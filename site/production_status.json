@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1795901405,
-  "inventory_updated_at": 1795901081,
+  "updated_at": 1795902606,
+  "inventory_updated_at": 1795902595,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5525,
-      "shortfall": 4475
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 150,
-    "active_or_recovering_sources": 5,
-    "waiting_candidates": 0,
+    "active_or_recovering_sources": 4,
+    "waiting_candidates": 3,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -496,17 +496,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1795901403,
-    "records": 21041,
-    "video_records": 18401,
-    "initial_candidates": 211,
-    "duration_eligible_records": 0,
-    "candidate_count": 0,
-    "known_duration_candidates": 0,
+    "updated_at": 1795902603,
+    "records": 21050,
+    "video_records": 18410,
+    "initial_candidates": 217,
+    "duration_eligible_records": 6,
+    "candidate_count": 3,
+    "known_duration_candidates": 3,
     "unknown_duration_candidates": 0,
     "excluded": {
-      "speaker_unconfirmed": 10691,
-      "already_attempted_or_cooling": 4862,
+      "speaker_unconfirmed": 10693,
+      "already_attempted_or_cooling": 4863,
       "clip_title": 1689,
       "unrelated": 110,
       "ai_content": 39,
@@ -516,9 +516,34 @@
       "published_topic_cooldown": 2,
       "too_short": 163,
       "over_limit": 48,
-      "duplicate_source": 0
+      "duplicate_source": 3
     },
-    "candidates": []
+    "candidates": [
+      {
+        "key": "weibo_search:5198417019273270",
+        "title": "2025.8.8，新华财经专访林园（七）：\n片仔癀发展也不会慢，\n至少也算是快的，我们没想赚快钱。\n投资思路就是拿住全国",
+        "source": "weibo_search",
+        "author": "科迈GenMedi",
+        "url": "https://m.weibo.cn/detail/5198417019273270",
+        "duration_sec": 445.0
+      },
+      {
+        "key": "weibo_search:5198418590832010",
+        "title": "2025.8.8，新华财经专访林园（四）：\n我们投资的是人口老龄化赛道，\n现在的年轻人他们的年纪没有老年疾病，\n所以可能",
+        "source": "weibo_search",
+        "author": "科迈GenMedi",
+        "url": "https://m.weibo.cn/detail/5198418590832010",
+        "duration_sec": 127.0
+      },
+      {
+        "key": "weibo_search:5198418907760118",
+        "title": "2025.8.8，新华财经专访林园（三）：\n投资生涯中如何应对股价大幅波动，\n保持良好形态的心得。\n\n降低预期，不奢求股",
+        "source": "weibo_search",
+        "author": "科迈GenMedi",
+        "url": "https://m.weibo.cn/detail/5198418907760118",
+        "duration_sec": 106.0
+      }
+    ]
   },
   "inventory": {
     "verified_live": 150,
@@ -536,14 +561,13 @@
     "complete": 227,
     "failed": 2938,
     "paused": 5,
-    "interrupted": 10,
+    "interrupted": 11,
     "excluded": 115,
     "experiment_fallback": 194,
     "ready": 39,
     "validation_failed": 2,
     "retry_queued": 4,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -64106,8 +64130,8 @@
     },
     {
       "slug": "ly-1128-ea17db",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1795896669,
         "failed": null,
@@ -64120,7 +64144,7 @@
       "run_id": 46185045585,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46185045585",
       "run_started_at": "2026-11-28T20:11:09Z",
-      "run_updated_at": "2026-11-28T20:11:13Z"
+      "run_updated_at": "2026-11-28T21:46:07Z"
     },
     {
       "slug": "ly-1128-2f3039",
@@ -98763,10 +98787,10 @@
     },
     "ly-1128-ea17db": {
       "id": 46185045585,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-11-28T20:11:09Z",
-      "updated_at": "2026-11-28T20:11:13Z",
+      "updated_at": "2026-11-28T21:46:07Z",
       "run_started_at": "2026-11-28T20:11:09Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46185045585",
       "run_number": 5476,
