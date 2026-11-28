@@ -162322,7 +162322,120 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-03-12T13:55:12+00:00"
+   "publish_time": "2025-03-12T13:55:12+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1128-36e1eb",
+    "run_id": 46166822511,
+    "artifact_id": 15275958364,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6ddccaf33ad74bb6ca215cc03a68ec40fa4b7483d8b3a625f2b1016a2fe1401b",
+     "duration_sec": 2913.97,
+     "resolution": {
+      "width": 1920,
+      "height": 864,
+      "short_edge": 864
+     },
+     "source_url": "https://www.bilibili.com/video/BV1VqQWY4EhB"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 85%（BV1ruev6XE4S）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1008.92s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 94%（BV1aJWd6gE29）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 77%（BV1hmYt6SEJd）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾未就核心话题（人口趋势或风险管理）做出实质性判断。句子 0 为主持人提问；句子 1-2 虽提及人口数据，但属于陈述现象而非独立观点结论，且缺乏明确的投资判断属性；句子 3-5 为自我谦；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 626.00s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2683.82s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 97%（BV1knWe6FEJd）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1573.64s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1950.02s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2843.75s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2500.88s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2320.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46166822511,
+    "artifact_id": 15275958364,
+    "name": "production-reject-ly-1128-36e1eb",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV16i4y1671u",
@@ -162384,7 +162497,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1uUdDYBEKi",
@@ -291517,6 +291631,13 @@
    "video_id": "BV1nC4y1E7h7",
    "ts": 1795883823,
    "error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制"
+  },
+  {
+   "slug": "ly-1128-36e1eb",
+   "key": "bilibili_search:BV1VqQWY4EhB",
+   "video_id": "BV1VqQWY4EhB",
+   "ts": 1795892207,
+   "error": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足"
   }
  ],
  "reviewed_third_video_0910": {
