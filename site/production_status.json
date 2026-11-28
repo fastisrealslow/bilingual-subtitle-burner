@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1795903022,
+  "updated_at": 1795903174,
   "inventory_updated_at": 1795903012,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5525,
+      "shortfall": 4475
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 150,
-    "active_or_recovering_sources": 5,
+    "active_or_recovering_sources": 6,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -496,7 +496,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1795903019,
+    "updated_at": 1795903172,
     "records": 21050,
     "video_records": 18410,
     "initial_candidates": 211,
@@ -534,14 +534,14 @@
   },
   "counts": {
     "complete": 227,
-    "failed": 2938,
+    "failed": 2940,
     "paused": 5,
-    "interrupted": 13,
+    "interrupted": 10,
     "excluded": 115,
     "experiment_fallback": 194,
     "ready": 39,
     "validation_failed": 2,
-    "retry_queued": 2,
+    "retry_queued": 3,
     "unknown": 2,
     "running": 3
   },
@@ -64178,11 +64178,11 @@
     },
     {
       "slug": "ly-1128-0b5ad4",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1795902745,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -64196,11 +64196,11 @@
     },
     {
       "slug": "ly-1128-a13e43",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1795902754,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -64214,14 +64214,14 @@
     },
     {
       "slug": "ly-1128-1ae9bd",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1795902765,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1795904890,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -98793,39 +98793,6 @@
       "run_number": 5476,
       "display_title": "中文源出片 · ly-1128-ea17db"
     },
-    "ly-1128-2c2b82": {
-      "id": 46193855814,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-11-28T21:53:19Z",
-      "updated_at": "2026-11-28T21:53:24Z",
-      "run_started_at": "2026-11-28T21:53:19Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46193855814",
-      "run_number": 5490,
-      "display_title": "中文源出片 · ly-1128-2c2b82"
-    },
-    "ly-1128-5db508": {
-      "id": 46193841250,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-11-28T21:53:08Z",
-      "updated_at": "2026-11-28T21:53:13Z",
-      "run_started_at": "2026-11-28T21:53:08Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46193841250",
-      "run_number": 5489,
-      "display_title": "中文源出片 · ly-1128-5db508"
-    },
-    "ly-1128-e96b1e": {
-      "id": 46193824432,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-11-28T21:52:56Z",
-      "updated_at": "2026-11-28T21:53:00Z",
-      "run_started_at": "2026-11-28T21:52:56Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46193824432",
-      "run_number": 5488,
-      "display_title": "中文源出片 · ly-1128-e96b1e"
-    },
     "ly-1128-1ae9bd": {
       "id": 46193809871,
       "status": "completed",
@@ -98858,6 +98825,39 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46193781889",
       "run_number": 5485,
       "display_title": "中文源出片 · ly-1128-0b5ad4"
+    },
+    "ly-1128-2c2b82": {
+      "id": 46193855814,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-28T21:53:19Z",
+      "updated_at": "2026-11-28T21:53:24Z",
+      "run_started_at": "2026-11-28T21:53:19Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46193855814",
+      "run_number": 5490,
+      "display_title": "中文源出片 · ly-1128-2c2b82"
+    },
+    "ly-1128-5db508": {
+      "id": 46193841250,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-28T21:53:08Z",
+      "updated_at": "2026-11-28T21:53:13Z",
+      "run_started_at": "2026-11-28T21:53:08Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46193841250",
+      "run_number": 5489,
+      "display_title": "中文源出片 · ly-1128-5db508"
+    },
+    "ly-1128-e96b1e": {
+      "id": 46193824432,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-28T21:52:56Z",
+      "updated_at": "2026-11-28T21:53:00Z",
+      "run_started_at": "2026-11-28T21:52:56Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46193824432",
+      "run_number": 5488,
+      "display_title": "中文源出片 · ly-1128-e96b1e"
     }
   }
 }
