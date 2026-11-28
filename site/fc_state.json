@@ -162714,7 +162714,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-23T09:55:04+00:00"
+   "publish_time": "2024-01-23T09:55:04+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1128-2f3039",
+    "run_id": 46185871845,
+    "artifact_id": 15281310346,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "52d797a666f9302c9ca641f529005953567dfab69421fef2607fea216492a209",
+     "duration_sec": 1092.23,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1CK411a7Yn"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1139，总帧数5693；身份匹配但人脸短边不足96px的帧数1139"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：句子 0-2 为提问及重复强调，不构成观点；句子 4-9 为语气词、重复或无意义填充（如‘再泡一个药’），未提供有效理由或结论支撑核心判断，导致表达在逻辑上被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46185871845,
+    "artifact_id": 15281310346,
+    "name": "production-reject-ly-1128-2f3039",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1139，总帧数5693；身份匹配但人脸短边不足96px的帧数1139",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -291823,6 +291864,13 @@
    "video_id": "BV1VqQWY4EhB",
    "ts": 1795892207,
    "error": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足"
+  },
+  {
+   "slug": "ly-1128-2f3039",
+   "key": "bilibili_search:BV1CK411a7Yn",
+   "video_id": "BV1CK411a7Yn",
+   "ts": 1795899607,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1139，总帧数5693；身份匹配但人脸短边不足96px的帧数1139"
   }
  ],
  "reviewed_third_video_0910": {
