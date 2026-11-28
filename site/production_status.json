@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1795899961,
+  "updated_at": 1795900135,
   "inventory_updated_at": 1795899956,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5516,
+      "shortfall": 4484
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 150,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 4,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -496,7 +496,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1795899960,
+    "updated_at": 1795900134,
     "records": 21040,
     "video_records": 18400,
     "initial_candidates": 211,
@@ -534,14 +534,14 @@
   },
   "counts": {
     "complete": 227,
-    "failed": 2936,
+    "failed": 2938,
     "paused": 5,
-    "interrupted": 14,
+    "interrupted": 10,
     "excluded": 115,
     "experiment_fallback": 194,
     "ready": 39,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 3,
     "unknown": 2,
     "running": 1
   },
@@ -64142,11 +64142,11 @@
     },
     {
       "slug": "ly-1128-e9303d",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1795899647,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -64160,11 +64160,11 @@
     },
     {
       "slug": "ly-1128-478071",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1795899657,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -64178,14 +64178,14 @@
     },
     {
       "slug": "ly-1128-a13e43",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1795899669,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1795901821,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -64196,14 +64196,14 @@
     },
     {
       "slug": "ly-1128-0b5ad4",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1795899679,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1795901814,
         "weekly_full_week": ""
       },
       "history_count": 1,
