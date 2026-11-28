@@ -162912,7 +162912,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 93%（BV18bpQ69E4v）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5198418590832010",
@@ -162996,8 +162997,8 @@
    "publish_time": "2025-11-21T00:26:16+00:00",
    "production_failure_summary": {
     "slug": "ly-1128-ea17db",
-    "run_id": 46185045585,
-    "artifact_id": 15282925019,
+    "run_id": 46195422766,
+    "artifact_id": 15283888024,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -163012,12 +163013,20 @@
     },
     "failures": [
      {
-      "stage": "editorial-service",
-      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2380.17s，来源角标覆盖必须保留的人脸或头顶区域"
      },
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 2380.17s，来源角标覆盖必须保留的人脸或头顶区域"
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1G9W76YEN4）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3303.93s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
      },
      {
       "stage": "part-quality",
@@ -163041,15 +163050,27 @@
      },
      {
       "stage": "part-quality",
+      "reason": "整段取景预检：源 2471.73s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
       "reason": "整段取景预检：源 770.27s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
    "source_check_report_id": 15282925019,
    "source_check_run_id": 46185045585,
-   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "last_error": "整段取景预检：源 2380.17s，来源角标覆盖必须保留的人脸或头顶区域",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46195422766,
+    "artifact_id": 15283888024,
+    "name": "production-reject-ly-1128-ea17db",
+    "retained": true
+   },
+   "source_quality_rejected": true
   }
  ],
  "makeup_receipts": {
@@ -292186,6 +292207,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/z4jZ0l7mlx08qwnqUIE0010412019AUw0E010.mp4",
    "ts": 1795904378,
    "error": "与已发布内容文字指纹重复：转写片段重合 93%（BV18bpQ69E4v）"
+  },
+  {
+   "slug": "ly-1128-ea17db",
+   "key": "bilibili_search:BV1EqyKBtEPK",
+   "video_id": "BV1EqyKBtEPK",
+   "ts": 1795905244,
+   "error": "整段取景预检：源 2380.17s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
