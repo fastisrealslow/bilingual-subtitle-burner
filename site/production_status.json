@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1795918942,
-  "inventory_updated_at": 1795918873,
+  "updated_at": 1795936722,
+  "inventory_updated_at": 1795936714,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 152,
-      "shortfall": 748,
+      "verified": 151,
+      "shortfall": 749,
       "by_layout": {
         "portrait": 27,
-        "landscape": 125
+        "landscape": 124
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5540,
-      "shortfall": 4460
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,7 +38,7 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 153,
+    "verified_daily_stock": 152,
     "active_or_recovering_sources": 1,
     "waiting_candidates": 0,
     "status": "at_risk",
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 153,
+      "verified_stock_snapshot": 152,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 27,
-        "landscape": 126
+        "landscape": 125
       },
       "full_schedule_days": 9,
       "required_week_shortfall": 0,
@@ -88,7 +88,7 @@
       }
     },
     "normal_stock_status": "covered",
-    "alert": "insufficient_treatment_by_layout"
+    "alert": "daily_treatment_gap"
   },
   "publishing_experiment": {
     "experiment_id": "field-story-30d-20261018",
@@ -102,8 +102,8 @@
       "date": "2026-11-29",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 0,
-      "gap_by_now": 0,
+      "expected_by_now": 1,
+      "gap_by_now": 1,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
@@ -489,14 +489,22 @@
         "controls": 2,
         "fallback": 0,
         "valid_comparison": false
+      },
+      {
+        "date": "2026-11-29",
+        "published": 1,
+        "treatment": 0,
+        "controls": 1,
+        "fallback": 0,
+        "valid_comparison": false
       }
     ],
     "status": "needs_attention",
-    "alert": "insufficient_treatment_by_layout"
+    "alert": "daily_treatment_gap"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1795918940,
+    "updated_at": 1795936720,
     "records": 21060,
     "video_records": 18420,
     "initial_candidates": 211,
@@ -521,22 +529,22 @@
     "candidates": []
   },
   "inventory": {
-    "verified_live": 153,
+    "verified_live": 152,
     "verified_audio_card": 0,
-    "verified_landscape": 126,
+    "verified_landscape": 125,
     "verified_portrait": 27,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 153,
+    "daily_mix_usable": 152,
     "target_reserve": 12,
     "publishable_now": 1
   },
   "counts": {
     "complete": 227,
-    "failed": 2946,
+    "failed": 2947,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 115,
     "experiment_fallback": 194,
     "ready": 41,
@@ -64304,12 +64312,12 @@
     {
       "slug": "ly-1128-c056cb",
       "status": "ready",
-      "detail": "2 条成片已验收，等待发布时段及配额",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1795905522,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": ""
       },
@@ -64339,11 +64347,11 @@
     },
     {
       "slug": "ly-1129-de86e9",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
       "signature": {
         "ts": 1795915503,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
