@@ -518,54 +518,15 @@ jobs:
     name: 实产验收 · ${{ matrix.case.slug }}
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 1
       matrix:
         case:
-        - slug: preview-2026112901
+        - slug: preview-2026112905
           source: https://www.bilibili.com/video/BV1fi421Z7Nq
           editorial_profile: field-story-v1
           output_layout: landscape
-          recovery_run_id: '45562401481'
+          recovery_run_id: ''
           occasion: 林园经典访谈
-          auto_publish: false
-          include_full: false
-          prefer_live_video: true
-          selected_parts: ''
-          reviewed_parts: ''
-          repair_bvid: ''
-          target_parts: '0'
-        - slug: preview-2026112902
-          source: https://www.bilibili.com/video/BV1D64y1A7VU
-          editorial_profile: field-story-v1
-          output_layout: landscape
-          recovery_run_id: '45953869477'
-          occasion: 林园访谈
-          auto_publish: false
-          include_full: false
-          prefer_live_video: true
-          selected_parts: ''
-          reviewed_parts: ''
-          repair_bvid: ''
-          target_parts: '0'
-        - slug: preview-2026112903
-          source: https://www.bilibili.com/video/BV1Cg4y1S73Z
-          editorial_profile: field-story-v1
-          output_layout: landscape
-          recovery_run_id: ''
-          occasion: 总裁驾到对话林园
-          auto_publish: false
-          include_full: false
-          prefer_live_video: true
-          selected_parts: ''
-          reviewed_parts: ''
-          repair_bvid: ''
-          target_parts: '0'
-        - slug: preview-2026112904
-          source: https://www.bilibili.com/video/BV1otni6HE1W
-          editorial_profile: baseline
-          output_layout: auto
-          recovery_run_id: ''
-          occasion: 林园交流长片
           auto_publish: false
           include_full: false
           prefer_live_video: true
