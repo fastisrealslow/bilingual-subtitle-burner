@@ -1,0 +1,150 @@
+name: 林园 1000 条原链接音画抽检（只读）
+on:
+  push:
+    branches: [audit/linyuan-av-1000-20261129]
+    paths: [.github/workflows/linyuan-av-1000-readonly.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Probe pinned random sample without platform credentials
+        run: |
+          command -v ffmpeg
+          python3 - <<'PYTHON'
+          import concurrent.futures, collections, gzip, html.parser, json, pathlib, random, re
+          import subprocess, tempfile, time, urllib.error, urllib.request, urllib.parse, sys
+          
+          ROOT = pathlib.Path('linyuan')
+          PAGES = {'www.bilibili.com':'bilibili','m.weibo.cn':'weibo','www.163.com':'netease','haokan.baidu.com':'haokan'}
+          CDNS = ('bilivideo.com','akamaized.net','hdslb.com','weibocdn.com','sinaimg.cn','126.net','163.com','baidubce.com','bdstatic.com','baidu.com')
+          LIMIT = 24 * 1024 * 1024
+          class Direct(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = urllib.request.build_opener(Direct())
+          class MediaTags(html.parser.HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.urls=[]
+              def handle_starttag(self,t,attrs):
+                  a=dict(attrs)
+                  if t in ('video','source') and a.get('src'): self.urls.append(a['src'])
+                  if t=='meta' and a.get('property') in ('og:video','og:video:url','og:video:secure_url') and a.get('content'):
+                      self.urls.append(a['content'])
+          
+          def pool():
+              sys.path.insert(0,str((ROOT/'fc').resolve()))
+              import index
+              state=json.loads((ROOT/'.automation/fc_state.json').read_text())
+              d=json.loads((ROOT/'dashboard/data.json').read_text()); items=d if isinstance(d,list) else d['items']
+              real_time=time.time
+              index.time.time=lambda:1795918940
+              found=[]
+              real=index.item_has_target_speaker
+              def capture(row,extra):
+                  result=real(row,extra)
+                  if not result:found.append(row)
+                  return result
+              index.item_has_target_speaker=capture
+              result=index.source_admission_audit(items,state)
+              index.time.time=real_time
+              assert result['excluded']['speaker_unconfirmed']==len(found)==10700
+              return random.Random(2026112903).sample(found,1000)
+          
+          def request(url,n,referer=None):
+              hdr={'User-Agent':'Mozilla/5.0','Accept-Encoding':'identity'}
+              if referer: hdr['Referer']=referer
+              return opener.open(urllib.request.Request(url,headers=hdr),timeout=6)
+          
+          def stream_ok(url,page):
+              u=urllib.parse.urlsplit(url); h=u.hostname or ''
+              if u.scheme!='https' or u.username or u.port not in (443,None) or not any(h==d or h.endswith('.'+d) for d in CDNS):
+                  return 'media_host_not_allowlisted'
+              try:
+                  deadline=time.monotonic()+12
+                  with request(url,LIMIT,page) as r, tempfile.TemporaryDirectory() as d:
+                      p=pathlib.Path(d)/'probe.mp4'
+                      n=0
+                      with p.open('wb') as f:
+                          while n<=LIMIT and time.monotonic()<deadline:
+                              b=r.read1(65536)
+                              if not b: break
+                              f.write(b);n+=len(b)
+                          else: return 'bounded_transfer_incomplete'
+                      args=['ffmpeg','-nostdin','-xerror','-v','error','-i',str(p),'-map','0:v:0','-map','0:a:0','-t','4','-progress','pipe:1','-f','null','-']
+                      verdict=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=10)
+                      return 'decoded_audio_and_video_4s' if verdict.returncode==0 and any(int(t)>=3500000 for t in re.findall(rb'out_time_us=(\d+)',verdict.stdout)) and any(int(t)>0 for t in re.findall(rb'frame=(\d+)',verdict.stdout)) else 'audio_video_decode_failed'
+              except urllib.error.HTTPError as e:
+                  return 'media_http_'+str(e.code)
+              except (OSError,ValueError,subprocess.TimeoutExpired):
+                  return 'media_unverified'
+          
+          def check(row):
+              page=row.get('url') or ''; u=urllib.parse.urlsplit(page)
+              if u.scheme!='https' or u.username or u.port not in (443,None) or u.hostname not in PAGES:
+                  return 'unsupported_page'
+              try:
+                  with request(page,750000) as r:
+                      raw=r.read(750000)
+                  if raw[:2]==bytes([31,139]):
+                      import io
+                      with gzip.GzipFile(fileobj=io.BytesIO(raw)) as z: raw=z.read(1500000)
+                  s=raw.decode(errors='replace'); low=s.lower()
+                  if any(x in low for x in ('risk-captcha-app','sina visitor system','<title>验证码','captcha challenge')):
+                      return 'platform_access_challenge'
+                  if any(x in low for x in ('稿件不可见','该视频不存在','视频已失效','视频已被删除')):
+                      return 'page_reports_unavailable'
+                  parser=MediaTags();parser.feed(s)
+                  m=re.search(r'window\.__playinfo__\s*=\s*(\{)',s)
+                  if m:
+                      try:
+                          o,_=json.JSONDecoder().raw_decode(s[m.start(1):]); obj=o.get('data') or o.get('result') or {}
+                          parser.urls += [x.get('url') for x in obj.get('durl',[]) if x.get('url')]
+                      except (ValueError,TypeError,AttributeError): pass
+                  extra=row.get('extra') or {}
+                  if isinstance(extra,dict) and not extra.get('video_expires_at'):
+                      static=row.get('video_url') or extra.get('video_url') or extra.get('mp4_url')
+                      if isinstance(static,str) and not urllib.parse.urlsplit(static).query:parser.urls.append(static)
+                  if parser.urls: return stream_ok(urllib.parse.urljoin(page,parser.urls[0]),page)
+                  return 'page_no_direct_playable_media'
+              except urllib.error.HTTPError as e:
+                  return 'page_http_'+str(e.code)
+              except (OSError,ValueError):
+                  return 'page_unverified'
+          
+          def run(rows):
+              t=time.monotonic(); groups=collections.defaultdict(list)
+              for k,r in enumerate(rows,1):
+                  groups[urllib.parse.urlsplit(r.get('url') or '').hostname].append((k,r))
+              blocked={'platform_access_challenge','page_http_401','page_http_403','page_http_412','page_http_429','media_http_403','media_http_429'}
+              def domain(bucket):
+                  out=[]; stop=False
+                  for k,row in bucket:
+                      attempted=not stop and time.monotonic()-t<550
+                      verdict=check(row) if attempted else ('not_attempted_platform_guard' if stop else 'not_attempted_time_budget')
+                      stop|=verdict in blocked
+                      out.append(dict(row=k,provider=row['source'],attempted=attempted,status=verdict))
+                      if attempted and not stop: time.sleep(.35)
+                  return out
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                  result=sorted((y for x in ex.map(domain,groups.values()) for y in x),key=lambda x:x['row'])
+              summary=dict(sample_rows=len(result),attempted=sum(x['attempted'] for x in result),status=dict(collections.Counter(x['status'] for x in result)),speaker_verdict='not_tested_by_link_probe')
+              pathlib.Path('media-audit-result.json').write_text(json.dumps(dict(summary=summary,rows=result),ensure_ascii=False))
+              print('MEDIA_AUDIT_RESULT',json.dumps(summary,ensure_ascii=False))
+          
+          if __name__=='__main__':
+              run(pool())
+          PYTHON
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linyuan-av-1000-results
+          path: media-audit-result.json
+          retention-days: 7
+          if-no-files-found: warn
