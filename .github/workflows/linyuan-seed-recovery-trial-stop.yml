@@ -1,0 +1,26 @@
+name: 取消已替换的试产批次
+'on':
+  push:
+    branches: [trial/seed-recovery-20261129]
+    paths: [.github/workflows/linyuan-seed-recovery-trial-stop.yml]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cancel-superseded:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: 仅取消已被替换的旧批次
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/46243515754"
+          read -r branch head status < <(gh api "$endpoint" --jq '[.head_branch,.head_sha,.status] | @tsv')
+          test "$branch" = 'trial/seed-recovery-20261129'
+          test "$head" = '4c4480ba37893275c0fa8d07c481feeb07203a00'
+          if [ "$status" != 'completed' ]; then
+            gh api --method POST "$endpoint/cancel"
+          fi
