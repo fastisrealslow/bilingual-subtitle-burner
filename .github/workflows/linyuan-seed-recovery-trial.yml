@@ -74,7 +74,7 @@ jobs:
         restore-keys: source-download-v1-${{ steps.source_cache_key.outputs.key }}-
     - name: 下载缓存被淘汰时恢复独立母片检查点
       if: contains(env.RUN_SOURCE, 'bilibili.com/video/BV')
-      continue-on-error: 'true'
+      continue-on-error: true
       timeout-minutes: 12
       env:
         GH_TOKEN: ${{ github.token }}
@@ -92,7 +92,7 @@ jobs:
         \ $GITHUB_OUTPUT\nfi\n"
     - name: 保存未完成下载供下一次续传
       if: failure() && steps.src.outcome == 'failure'
-      continue-on-error: 'true'
+      continue-on-error: true
       uses: actions/cache/save@v4
       with:
         path: linyuan/_src/
@@ -105,14 +105,14 @@ jobs:
         \ \"${{ env.RUN_SLUG }}\" \\\n  --speaker \"${{ env.RUN_SPEAKER }}\" \\\n  --source-check-only \\\n  --source-report \"deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json\"\n"
     - name: 保存完整母片供后续取景失败及选段重试复用
       if: steps.source_gate.outcome == 'success'
-      continue-on-error: 'true'
+      continue-on-error: true
       uses: actions/cache/save@v4
       with:
         path: linyuan/_src/
         key: source-download-v1-${{ steps.source_cache_key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
     - name: 独立保存已通过素材检查的完整母片
       if: steps.source_gate.outcome == 'success' && contains(env.RUN_SOURCE, 'bilibili.com/video/BV')
-      continue-on-error: 'true'
+      continue-on-error: true
       uses: actions/upload-artifact@v4
       with:
         name: trial-mother-media-${{ steps.source_cache_key.outputs.key }}
@@ -186,20 +186,20 @@ jobs:
           '
     - name: 缓存 CPU 本地文本模型
       id: ollama-cache
-      continue-on-error: 'true'
+      continue-on-error: true
       uses: actions/cache/restore@v4
       with:
         path: ~/.ollama/models
         key: ${{ env.RUN_TEXT_MODEL == 'qwen3.5:9b' && 'ollama-qwen35-9b-v1' || env.RUN_TEXT_MODEL == 'qwen3:8b' && 'ollama-qwen3-8b-v1' || env.RUN_TEXT_MODEL == 'qwen3:4b' && 'ollama-qwen3-4b-v1' || 'ollama-qwen3-4b-instruct-2507-q4-v1' }}
     - name: 缓存已校验的 Ollama 安装包
       uses: actions/cache@v4
-      continue-on-error: 'true'
+      continue-on-error: true
       with:
         path: /tmp/ollama-runtime
         key: ollama-linux-amd64-v0.33.3-c13cea8f3389db41
     - name: 启动 CPU 本地文本模型（禁止云 API）
       id: local_text
-      continue-on-error: 'true'
+      continue-on-error: true
       env:
         OLLAMA_VERSION: v0.33.3
         OLLAMA_SHA256: c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
@@ -210,7 +210,7 @@ jobs:
         \ > /tmp/ollama-warmup.json\ncurl -fsS --max-time 600 http://127.0.0.1:11434/api/chat \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @/tmp/ollama-warmup.json \\\n  | python -c 'import json,sys; d=json.load(sys.stdin); assert (d.get(\"message\") or {}).get(\"content\")'\n"
     - name: 保存 CPU 本地文本模型缓存
       if: steps.local_text.outcome == 'success' && steps.ollama-cache.outputs.cache-hit != 'true'
-      continue-on-error: 'true'
+      continue-on-error: true
       uses: actions/cache/save@v4
       with:
         path: ~/.ollama/models
@@ -269,7 +269,7 @@ jobs:
       run: python production_failure_report.py
     - name: 保存已经完成的文本推理（后续失败仍保留）
       if: always() && steps.llm-cache.outcome == 'success' && steps.render.outcome != 'skipped'
-      continue-on-error: 'true'
+      continue-on-error: true
       uses: actions/cache/save@v4
       with:
         path: linyuan/.llm_cache
