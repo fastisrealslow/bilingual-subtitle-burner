@@ -17,10 +17,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/46243515754"
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/46244116909"
           read -r branch head status < <(gh api "$endpoint" --jq '[.head_branch,.head_sha,.status] | @tsv')
           test "$branch" = 'trial/seed-recovery-20261129'
-          test "$head" = '4c4480ba37893275c0fa8d07c481feeb07203a00'
+          test "$head" = '80f088a3e99377939cdc842d3e1f8331f2c4d9ae'
           if [ "$status" != 'completed' ]; then
             gh api --method POST "$endpoint/cancel"
           fi
