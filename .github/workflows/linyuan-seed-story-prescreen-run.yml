@@ -136,7 +136,7 @@ jobs:
       id: source_gate
       env:
         LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
-      run: "set -euo pipefail\n# 所有渠道都确认音视频轨、时长漂移与头尾可解码；\n# 避免 DASH/HLS 合流“命令成功但下到半截”继续进 ASR。\npython3 ci_fetch_bilibili.py --validate-only \"${{ steps.src.outputs.path }}\" \\\n  --failure-report \"deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json\"\npython3 -u ../.github/scripts/seed-prescreen-story.py \\\n  --source \"${{ steps.src.outputs.path }}\" \\\n  --slug\
+      run: "set -euo pipefail\n# 所有渠道都确认音视频轨、时长漂移与头尾可解码；\n# 避免 DASH/HLS 合流“命令成功但下到半截”继续进 ASR。\npython3 ci_fetch_bilibili.py --validate-only \"${{ steps.src.outputs.path }}\" \\\n  --failure-report \"deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json\"\npython3 -u produce_cn.py \\\n  --source \"${{ steps.src.outputs.path }}\" \\\n  --slug\
         \ \"${{ env.RUN_SLUG }}\" \\\n  --speaker \"${{ env.RUN_SPEAKER }}\" \\\n  --source-check-only \\\n  --source-report \"deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json\"\n"
     - name: 保存完整母片供后续取景失败及选段重试复用
       if: steps.source_gate.outcome == 'success'
@@ -277,7 +277,7 @@ jobs:
         OUTPUT_LAYOUT: ${{ matrix.case.output_layout || 'auto' }}
         LINYUAN_EDITORIAL_PROFILE: ${{ matrix.case.editorial_profile || 'baseline' }}
       run: "set -euo pipefail\n# The history snapshot was validated before downloads or inference.\npython -c 'from publication_history import read; read(\"_publication_state.json\")'\nif [ -n \"$REPAIR_BVID\" ]; then\n  test '${{ matrix.case.auto_publish }}' != 'true'\n  python media_revision.py --bvid \"$REPAIR_BVID\" --slug \"$RENDER_SLUG\" --state\
-        \ \"$PUBLICATION_STATE_PATH\"\nfi\npython3 -u produce_cn.py \\\n  --source \"${{ steps.src.outputs.path }}\" \\\n  --slug \"${{ env.RUN_SLUG }}\" \\\n  --speaker \"${{ env.RUN_SPEAKER }}\" \\\n  --occasion \"${{ env.RUN_OCCASION }}\" \\\n  --source-platform \"${{ env.RUN_SOURCE_PLATFORM }}\" \\\n  --source-report \"deliver/${{ env.RUN_SLUG\
+        \ \"$PUBLICATION_STATE_PATH\"\nfi\npython3 -u ../.github/scripts/seed-prescreen-story.py \\\n  --source \"${{ steps.src.outputs.path }}\" \\\n  --slug \"${{ env.RUN_SLUG }}\" \\\n  --speaker \"${{ env.RUN_SPEAKER }}\" \\\n  --occasion \"${{ env.RUN_OCCASION }}\" \\\n  --source-platform \"${{ env.RUN_SOURCE_PLATFORM }}\" \\\n  --source-report \"deliver/${{ env.RUN_SLUG\
         \ }}/_tmp/source_quality.json\" \\\n  --split-highlights \\\n  ${{ matrix.case.repair_bvid == '' && matrix.case.reviewed_parts == '' && matrix.case.selected_parts == '' && (matrix.case.target_parts == '' || matrix.case.target_parts == '0') && '--max-outputs 2' || '' }} \\\n  --require-live-video \\\n  --only-reviewed-parts \"$REVIEWED_PARTS\" \\\n  --only-selected-parts\
         \ \"$SELECTED_PARTS\" \\\n  ${{ matrix.case.target_parts != '' && matrix.case.target_parts != '0' && format('--target-parts {0}', matrix.case.target_parts) || '' }} \\\n  ${{ matrix.case.include_full && '--include-full' || '' }} \\\n  ${{ (github.event_name == 'push' || matrix.case.prefer_live_video) && '--prefer-live-video' || '' }}\n"
     - name: 留存独立实验交付结果（普通出片成功不代表实验成功）
