@@ -522,58 +522,16 @@ jobs:
     name: 实产验收 · ${{ matrix.case.slug }}
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 1
       matrix:
         case:
-        - slug: preview-2026112921
+        - slug: preview-2026112925
           source: "https://www.bilibili.com/video/BV1m7WL6JEoP"
           editorial_profile: field-story-v1
           output_layout: landscape
-          recovery_run_id: '42949986773'
-          expected_source_sha256: 'db88fc6bb827693717e1d7c2b5cad4e9e558e48cb35b1bd10f3cf0ba0b9a17ae'
+          recovery_run_id: ''
+          expected_source_sha256: ''
           occasion: "BV1m7WL6JEoP"
-          auto_publish: false
-          include_full: false
-          prefer_live_video: true
-          selected_parts: ''
-          reviewed_parts: ''
-          repair_bvid: ''
-          target_parts: '0'
-        - slug: preview-2026112922
-          source: "https://www.bilibili.com/video/BV1krSoBsEQk"
-          editorial_profile: field-story-v1
-          output_layout: landscape
-          recovery_run_id: '43936337590'
-          expected_source_sha256: '5dcccfa0dc61804d320677c8e7f4d521cefbffcba04db23ebb5b3d96001affe4'
-          occasion: "BV1krSoBsEQk"
-          auto_publish: false
-          include_full: false
-          prefer_live_video: true
-          selected_parts: ''
-          reviewed_parts: ''
-          repair_bvid: ''
-          target_parts: '0'
-        - slug: preview-2026112923
-          source: "https://www.bilibili.com/video/BV1gi4y1c7Xh?p=3"
-          editorial_profile: field-story-v1
-          output_layout: landscape
-          recovery_run_id: ''
-          expected_source_sha256: ''
-          occasion: "投机和投资没有区别"
-          auto_publish: false
-          include_full: false
-          prefer_live_video: true
-          selected_parts: ''
-          reviewed_parts: ''
-          repair_bvid: ''
-          target_parts: '0'
-        - slug: preview-2026112924
-          source: "https://www.bilibili.com/video/BV1gi4y1c7Xh?p=8"
-          editorial_profile: field-story-v1
-          output_layout: landscape
-          recovery_run_id: ''
-          expected_source_sha256: ''
-          occasion: "雪球投资者大会"
           auto_publish: false
           include_full: false
           prefer_live_video: true
