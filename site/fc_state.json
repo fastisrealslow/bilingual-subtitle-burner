@@ -163163,7 +163163,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV11arvBkExh",
@@ -163186,7 +163187,52 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-01-12T14:31:49+00:00"
+   "publish_time": "2026-01-12T14:31:49+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1129-de86e9",
+    "run_id": 46211082585,
+    "artifact_id": 15291412870,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "698b49caf3b79be65255e71ec113a6d50758d05df1f5f8733639dd6e578404cf",
+     "duration_sec": 1193.53,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV11arvBkExh"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46211082585,
+    "artifact_id": 15291412870,
+    "name": "production-reject-ly-1129-de86e9",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -292330,6 +292376,13 @@
    "video_id": "BV1EqyKBtEPK",
    "ts": 1795905244,
    "error": "整段取景预检：源 2380.17s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1129-de86e9",
+   "key": "bilibili_search:BV11arvBkExh",
+   "video_id": "BV11arvBkExh",
+   "ts": 1795919181,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
