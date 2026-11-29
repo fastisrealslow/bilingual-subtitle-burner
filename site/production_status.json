@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1795958211,
+  "updated_at": 1795958418,
   "inventory_updated_at": 1795958205,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5552,
+      "shortfall": 4448
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 151,
-    "active_or_recovering_sources": 1,
+    "active_or_recovering_sources": 2,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -504,7 +504,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1795958210,
+    "updated_at": 1795958417,
     "records": 21100,
     "video_records": 18460,
     "initial_candidates": 211,
@@ -544,12 +544,12 @@
     "complete": 228,
     "failed": 2952,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 115,
     "experiment_fallback": 195,
     "ready": 40,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2
   },
   "tasks": [
@@ -64475,14 +64475,14 @@
     },
     {
       "slug": "ly-1129-9ddd20",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1795957882,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1795960146,
         "weekly_full_week": ""
       },
       "history_count": 1,
