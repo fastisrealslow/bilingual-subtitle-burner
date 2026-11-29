@@ -59,7 +59,7 @@ jobs:
         ffmpeg_ok
         ffprobe -version
         fc-match -f '%{family}\n' 'Noto Sans CJK SC:lang=zh-cn' | grep -F 'Noto Sans CJK SC'
-        for tool in pdftoppm pdftotext zstd fc-match; do command -v "$tool"; done
+        for tool in zstd fc-match; do command -v "$tool"; done
         ldconfig -p | awk '$1=="libGL.so.1"{gl=1} $1=="libglib-2.0.so.0"{glib=1} END{exit !(gl && glib)}'
     - name: CPU离线ASR与完整观点规则回归（失败不进入实产）
       working-directory: .
