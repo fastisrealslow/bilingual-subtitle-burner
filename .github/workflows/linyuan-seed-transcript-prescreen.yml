@@ -1,0 +1,32 @@
+name: 现有转写查重预筛
+'on':
+  push:
+    branches: [trial/seed-recovery-20261129]
+    paths: [.github/workflows/linyuan-seed-transcript-prescreen.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 23
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 加载仓库发布回执与生产指纹依赖
+        run: |
+          pip install -q pillow numpy jieba
+          python linyuan/publication_history.py --out publication-history.json
+      - name: 检查 279 条技术故障的留存转写并分段去重
+        run: python .github/scripts/seed-prescreen-transcripts.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seed-transcript-audit
+          path: seed-transcript-audit.json
+          retention-days: 7
+          if-no-files-found: error
