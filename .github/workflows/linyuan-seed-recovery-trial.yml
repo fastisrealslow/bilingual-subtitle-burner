@@ -11,7 +11,7 @@ permissions:
   actions: read
 jobs:
   produce:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 240
     defaults:
       run:
@@ -25,7 +25,9 @@ jobs:
     - name: 安装 ffmpeg 与中文字体
       id: media_setup
       timeout-minutes: 15
-      run: bash ci_install_media_tools.sh
+      run: |
+        sed -e 's/Acquire::ForceIPv4=true/Acquire::ForceIPv4=true -o Acquire::Languages=none -o Acquire::IndexTargets::deb::DEP-11::DefaultEnabled=false -o Acquire::IndexTargets::deb::CNF::DefaultEnabled=false/' ci_install_media_tools.sh > "$RUNNER_TEMP/trial-media-tools.sh"
+        bash "$RUNNER_TEMP/trial-media-tools.sh"
     - name: CPU离线ASR与完整观点规则回归（失败不进入实产）
       working-directory: .
       env:
