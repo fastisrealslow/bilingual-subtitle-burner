@@ -164061,11 +164061,13 @@
     "basis": "unknown"
    },
    "publish_time": "2026-11-29T09:15:00+00:00",
-   "source_check_report_id": 15309739789,
-   "source_check_run_id": 46261707655,
-   "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 403: Forbidden",
+   "source_check_report_id": 15311616634,
+   "source_check_run_id": 46265033636,
+   "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
    "failure_stage": "source-fetch",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "bilibili_search:BV1iZ1Tz1EV6",
@@ -164088,7 +164090,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-11-28T09:07:31+00:00"
+   "publish_time": "2026-11-28T09:07:31+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46265049411,
+    "artifact_id": 15310844731,
+    "name": "source-reject-ly-1129-384917",
+    "retained": true
+   },
+   "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -294414,6 +294426,13 @@
    "video_id": "BV1knxbeGEVC",
    "ts": 1795955977,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1129-384917",
+   "key": "bilibili_search:BV1iZ1Tz1EV6",
+   "video_id": "BV1iZ1Tz1EV6",
+   "ts": 1795957442,
+   "error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制"
   }
  ],
  "reviewed_third_video_0910": {
