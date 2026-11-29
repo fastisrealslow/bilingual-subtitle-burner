@@ -22,12 +22,45 @@ jobs:
       with:
         python-version: '3.11'
         cache: pip
-    - name: 安装 ffmpeg 与中文字体
+    - name: 安装并核验固定版 FFmpeg 与中文字体
       id: media_setup
-      timeout-minutes: 15
+      timeout-minutes: 9
+      shell: bash
       run: |
-        sed -e 's/Acquire::ForceIPv4=true/Acquire::ForceIPv4=true -o Acquire::Languages=none -o Acquire::IndexTargets::deb::DEP-11::DefaultEnabled=false -o Acquire::IndexTargets::deb::CNF::DefaultEnabled=false/' ci_install_media_tools.sh > "$RUNNER_TEMP/trial-media-tools.sh"
-        bash "$RUNNER_TEMP/trial-media-tools.sh"
+        set -euo pipefail
+        stage="$RUNNER_TEMP/seed-trial-tools"
+        mkdir -p "$stage/bin" "$HOME/.local/share/fonts"
+        ffmpeg_ok() {
+          command -v ffmpeg >/dev/null &&
+          command -v ffprobe >/dev/null &&
+          ffmpeg -hide_banner -filters 2>/dev/null | awk '$2=="subtitles"{found=1} END{exit !found}'
+        }
+        if ! ffmpeg_ok; then
+          bundle=ffmpeg-n8.1.3-1004-g8524289d26-linux64-gpl-8.1.tar.xz
+          curl -fLSs --retry 2 --connect-timeout 12 --max-time 125 -o "$stage/$bundle" "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-28-13-45/$bundle"
+          echo "5c97758c6de152d80615d47410c8d785f0a0e4f7b7bca8b994d71e471cd14666  $stage/$bundle" | sha256sum -c -
+          tar -xJf "$stage/$bundle" -C "$stage/bin" --strip-components=2 --wildcards '*/bin/ffmpeg' '*/bin/ffprobe'
+        fi
+        export PATH="$stage/bin:$PATH"
+        echo "$stage/bin" >> "$GITHUB_PATH"
+        if ! fc-match -f '%{family}' 'Noto Sans CJK SC:lang=zh-cn' | grep -Fq 'Noto Sans CJK SC'; then
+          for proof in Regular:dc15562470b4f842321894787a0d066879ccff8b Bold:ff4c0450e8a5bf0290fbb6013a72dc61a10e8e56; do
+            face="${proof%%:*}"
+            object="${proof#*:}"
+            file="NotoSansCJKsc-$face.otf"
+            if ! curl -fLSs --connect-timeout 12 --max-time 90 -o "$stage/$file" "https://raw.githubusercontent.com/notofonts/noto-cjk/Sans2.004/Sans/OTF/SimplifiedChinese/$file"; then
+              curl -fLSs --connect-timeout 12 --max-time 120 -H 'Accept: application/vnd.github.raw+json' -o "$stage/$file" "https://api.github.com/repos/notofonts/noto-cjk/git/blobs/$object"
+            fi
+            test "$(git hash-object "$stage/$file")" = "$object"
+            install -m 644 "$stage/$file" "$HOME/.local/share/fonts/$file"
+          done
+          fc-cache -f "$HOME/.local/share/fonts"
+        fi
+        ffmpeg_ok
+        ffprobe -version
+        fc-match -f '%{family}\n' 'Noto Sans CJK SC:lang=zh-cn' | grep -F 'Noto Sans CJK SC'
+        for tool in pdftoppm pdftotext zstd fc-match; do command -v "$tool"; done
+        ldconfig -p | awk '$1=="libGL.so.1"{gl=1} $1=="libglib-2.0.so.0"{glib=1} END{exit !(gl && glib)}'
     - name: CPU离线ASR与完整观点规则回归（失败不进入实产）
       working-directory: .
       env:
