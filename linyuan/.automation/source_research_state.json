@@ -10417,33 +10417,66 @@
       "role": "mother",
       "family": "historical_long_leads_20261010",
       "priority": 5,
-      "status": "pending",
-      "attempts": 0,
+      "status": "retry_wait",
+      "attempts": 1,
       "family_status": "search_clue_not_verified",
       "fingerprint_cache_available": false,
-      "cache_recovery_needed": false
+      "cache_recovery_needed": false,
+      "last_error": "CalledProcessError",
+      "last_attempt_at": 1796008911.622665,
+      "next_retry_at": 1796030511.622665,
+      "download_partial_bytes": 0
     },
     "6f471c31e11dc51b9e23": {
       "url": "https://www.bilibili.com/video/BV1mXWo6iEQR",
       "role": "mother",
       "family": "dadao_2026_06",
       "priority": 5,
-      "status": "pending",
+      "status": "inspected",
       "attempts": 0,
       "family_status": "search_clue_not_verified",
-      "fingerprint_cache_available": false,
-      "cache_recovery_needed": false
+      "fingerprint_cache_available": true,
+      "cache_recovery_needed": false,
+      "last_attempt_at": 1796008609.1750424,
+      "next_retry_at": 0,
+      "last_error": null,
+      "evidence": {
+        "sha256": "26ff4185614ab093cf7c4d704c27638f443099fa321afd59d0c5f2dc4535e77a",
+        "duration_sec": 3124.566625,
+        "frames": [
+          {
+            "file": "frame-0.jpg",
+            "seconds": 5
+          },
+          {
+            "file": "frame-1.jpg",
+            "seconds": 15
+          },
+          {
+            "file": "frame-2.jpg",
+            "seconds": 1562.28
+          }
+        ],
+        "audio_fingerprint_count": 25215,
+        "media_integrity": "passed",
+        "production_quality": "not_evaluated"
+      },
+      "evidence_run_id": "46345371909"
     },
     "97b27796442020bce5a1": {
       "url": "https://www.bilibili.com/video/BV189F5zkEse",
       "role": "mother",
       "family": "dadao_2026_06",
       "priority": 5,
-      "status": "pending",
-      "attempts": 0,
+      "status": "retry_wait",
+      "attempts": 1,
       "family_status": "search_clue_not_verified",
       "fingerprint_cache_available": false,
-      "cache_recovery_needed": false
+      "cache_recovery_needed": false,
+      "last_error": "TimeoutExpired",
+      "last_attempt_at": 1796008909.1939876,
+      "next_retry_at": 1796030509.1939876,
+      "download_partial_bytes": 0
     }
   },
   "searches": {
@@ -10508,9 +10541,9 @@
     },
     "phoenix_2026_09|凤凰网财经 林园 AI 2026 9月": {
       "status": "searched",
-      "checked_at": 1795956355.8387887,
-      "next_retry_at": 1795999555.8387887,
-      "found": 1,
+      "checked_at": 1796008550.7000697,
+      "next_retry_at": 1796051750.7000697,
+      "found": 0,
       "new_ids": []
     },
     "dadao_2026_06|大道财经 对话林园 2026 6 完整版": {
@@ -10566,18 +10599,42 @@
     }
   },
   "reference_refresh": {
-    "status": "retry_next_run",
-    "error": "RuntimeError",
+    "status": "searched",
     "new_bvids": [],
     "collections": {
       "account_feed_complete": false,
-      "collection_listing_complete": true,
+      "collection_listing_complete": false,
       "discovery": "public_collections_plus_existing_reference_catalog",
-      "errors": []
+      "errors": [
+        {
+          "stage": "collection_page",
+          "season_id": 6285434,
+          "page": 2,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 8098861,
+          "page": 1,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 5016608,
+          "page": 1,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 6836119,
+          "page": 1,
+          "error": "ValueError"
+        }
+      ]
     }
   },
-  "search_cursor": 15,
-  "updated_at": 1795999087,
-  "last_run_id": "46329502555",
+  "search_cursor": 2,
+  "updated_at": 1796008911,
+  "last_run_id": "46345371909",
   "audio_match_candidates": []
 }
