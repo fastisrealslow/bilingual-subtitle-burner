@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796035534,
+  "updated_at": 1796035747,
   "inventory_updated_at": 1796035523,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5578,
+      "shortfall": 4422
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 151,
-    "active_or_recovering_sources": 2,
-    "waiting_candidates": 2,
+    "active_or_recovering_sources": 5,
+    "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -512,18 +512,18 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796035531,
+    "updated_at": 1796035745,
     "records": 21350,
     "video_records": 18708,
-    "initial_candidates": 307,
-    "duration_eligible_records": 94,
-    "candidate_count": 2,
-    "known_duration_candidates": 2,
+    "initial_candidates": 213,
+    "duration_eligible_records": 0,
+    "candidate_count": 0,
+    "known_duration_candidates": 0,
     "unknown_duration_candidates": 0,
     "excluded": {
-      "speaker_unconfirmed": 10943,
+      "speaker_unconfirmed": 10935,
       "no_video": 2642,
-      "already_attempted_or_cooling": 4810,
+      "already_attempted_or_cooling": 4912,
       "clip_title": 1697,
       "noise": 51,
       "unrelated": 110,
@@ -532,26 +532,9 @@
       "published_topic_cooldown": 2,
       "too_short": 163,
       "over_limit": 50,
-      "duplicate_source": 92
+      "duplicate_source": 0
     },
-    "candidates": [
-      {
-        "key": "weibo_search:4858746800964156",
-        "title": "//@名校公开课bot:​值得看的视频：林园一个半小时精彩访谈，聊2023年的变与不变！讲得很通透！干货不少！视频较长，",
-        "source": "weibo_search",
-        "author": "撩人的皓皓0837",
-        "url": "https://m.weibo.cn/detail/4858746800964156",
-        "duration_sec": 5200.0
-      },
-      {
-        "key": "bilibili_search:BV1TQovB9EMB",
-        "title": "林园经典采访﹣2018.01.17﹣投资名人堂",
-        "source": "bilibili_search",
-        "author": "昕礽果复利增长",
-        "url": "https://www.bilibili.com/video/BV1TQovB9EMB",
-        "duration_sec": 597.0
-      }
-    ]
+    "candidates": []
   },
   "inventory": {
     "verified_live": 151,
@@ -569,14 +552,14 @@
     "complete": 228,
     "failed": 2954,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 116,
     "experiment_fallback": 194,
     "ready": 41,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2,
-    "running": 1
+    "running": 3
   },
   "tasks": [
     {
@@ -64575,14 +64558,14 @@
     },
     {
       "slug": "ly-1130-189f1a",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796035004,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796037424,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -64590,6 +64573,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46401632908",
       "run_started_at": "2026-11-30T10:36:44Z",
       "run_updated_at": "2026-11-30T10:39:32Z"
+    },
+    {
+      "slug": "ly-1130-ddc4f4",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796035679,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 46403349142,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46403349142",
+      "run_started_at": "2026-11-30T10:47:58Z",
+      "run_updated_at": "2026-11-30T10:48:02Z"
+    },
+    {
+      "slug": "ly-1130-1c402f",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796035687,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 46403370969,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46403370969",
+      "run_started_at": "2026-11-30T10:48:07Z",
+      "run_updated_at": "2026-11-30T10:48:10Z"
     }
   ],
   "runs": {
@@ -99319,6 +99338,28 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46401632908",
       "run_number": 5521,
       "display_title": "中文源出片 · ly-1130-189f1a"
+    },
+    "ly-1130-1c402f": {
+      "id": 46403370969,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-30T10:48:07Z",
+      "updated_at": "2026-11-30T10:48:10Z",
+      "run_started_at": "2026-11-30T10:48:07Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46403370969",
+      "run_number": 5523,
+      "display_title": "中文源出片 · ly-1130-1c402f"
+    },
+    "ly-1130-ddc4f4": {
+      "id": 46403349142,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-30T10:47:58Z",
+      "updated_at": "2026-11-30T10:48:02Z",
+      "run_started_at": "2026-11-30T10:47:58Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46403349142",
+      "run_number": 5522,
+      "display_title": "中文源出片 · ly-1130-ddc4f4"
     },
     "ly-1130-210432": {
       "id": 46397877110,
