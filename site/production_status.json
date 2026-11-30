@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796042066,
+  "updated_at": 1796042249,
   "inventory_updated_at": 1796042059,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5578,
+      "shortfall": 4422
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -512,7 +512,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796042064,
+    "updated_at": 1796042248,
     "records": 21350,
     "video_records": 18708,
     "initial_candidates": 213,
@@ -550,16 +550,16 @@
   },
   "counts": {
     "complete": 228,
-    "failed": 2955,
+    "failed": 2956,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 116,
     "experiment_fallback": 195,
     "ready": 41,
     "validation_failed": 2,
-    "retry_queued": 2,
+    "retry_queued": 1,
     "unknown": 2,
-    "running": 1
+    "running": 2
   },
   "tasks": [
     {
@@ -64557,24 +64557,6 @@
       "run_updated_at": "2026-11-30T11:30:12Z"
     },
     {
-      "slug": "ly-1130-1c402f",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1796037445,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1796039637,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 46407926637,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46407926637",
-      "run_started_at": "2026-11-30T11:17:25Z",
-      "run_updated_at": "2026-11-30T11:19:18Z"
-    },
-    {
       "slug": "ly-1130-189f1a",
       "status": "failed",
       "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
@@ -64612,11 +64594,11 @@
     },
     {
       "slug": "ly-1130-210432",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：每屏末词编号必须有效且严格递增，最后一项必须等于总词数（首项不必为1）。请重新按原文输出全部字幕。",
       "signature": {
         "ts": 1796039229,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -64627,6 +64609,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46412483577",
       "run_started_at": "2026-11-30T11:47:09Z",
       "run_updated_at": "2026-11-30T12:30:19Z"
+    },
+    {
+      "slug": "ly-1130-1c402f",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796042185,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 46420252085,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46420252085",
+      "run_started_at": "2026-11-30T12:36:25Z",
+      "run_updated_at": "2026-11-30T12:36:29Z"
     }
   ],
   "runs": {
@@ -99347,14 +99347,14 @@
       "display_title": "中文源出片 · ly-1130-f6aafb"
     },
     "ly-1130-1c402f": {
-      "id": 46407926637,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-11-30T11:17:25Z",
-      "updated_at": "2026-11-30T11:19:18Z",
-      "run_started_at": "2026-11-30T11:17:25Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46407926637",
-      "run_number": 5524,
+      "id": 46420252085,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-30T12:36:25Z",
+      "updated_at": "2026-11-30T12:36:29Z",
+      "run_started_at": "2026-11-30T12:36:25Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46420252085",
+      "run_number": 5528,
       "display_title": "中文源出片 · ly-1130-1c402f"
     },
     "ly-1130-189f1a": {
