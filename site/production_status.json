@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1796037525,
-  "inventory_updated_at": 1796037311,
+  "updated_at": 1796037750,
+  "inventory_updated_at": 1796037740,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5578,
-      "shortfall": 4422
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 151,
-    "active_or_recovering_sources": 5,
-    "waiting_candidates": 0,
+    "active_or_recovering_sources": 4,
+    "waiting_candidates": 1,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -512,18 +512,18 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796037522,
+    "updated_at": 1796037748,
     "records": 21350,
     "video_records": 18708,
-    "initial_candidates": 213,
-    "duration_eligible_records": 0,
-    "candidate_count": 0,
-    "known_duration_candidates": 0,
+    "initial_candidates": 214,
+    "duration_eligible_records": 1,
+    "candidate_count": 1,
+    "known_duration_candidates": 1,
     "unknown_duration_candidates": 0,
     "excluded": {
       "speaker_unconfirmed": 10935,
       "no_video": 2642,
-      "already_attempted_or_cooling": 4912,
+      "already_attempted_or_cooling": 4911,
       "clip_title": 1697,
       "noise": 51,
       "unrelated": 110,
@@ -534,7 +534,16 @@
       "over_limit": 50,
       "duplicate_source": 0
     },
-    "candidates": []
+    "candidates": [
+      {
+        "key": "weibo_search:4589728567661046",
+        "title": "【林园：寻找中国的巴菲特】\n\n这是林园总2007年的专访，当时中国股市牛气冲天，随着指数不断上扬，中国再现全民炒股的盛况",
+        "source": "weibo_search",
+        "author": "昕礽果复利增长",
+        "url": "https://m.weibo.cn/detail/4589728567661046",
+        "duration_sec": 3684.0
+      }
+    ]
   },
   "inventory": {
     "verified_live": 151,
@@ -552,14 +561,14 @@
     "complete": 228,
     "failed": 2954,
     "paused": 5,
-    "interrupted": 10,
+    "interrupted": 11,
     "excluded": 116,
     "experiment_fallback": 194,
     "ready": 41,
     "validation_failed": 2,
     "retry_queued": 2,
     "unknown": 2,
-    "running": 3
+    "running": 2
   },
   "tasks": [
     {
@@ -64576,8 +64585,8 @@
     },
     {
       "slug": "ly-1130-1c402f",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1796037445,
         "failed": null,
@@ -64590,7 +64599,7 @@
       "run_id": 46407926637,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46407926637",
       "run_started_at": "2026-11-30T11:17:25Z",
-      "run_updated_at": "2026-11-30T11:17:28Z"
+      "run_updated_at": "2026-11-30T11:19:18Z"
     },
     {
       "slug": "ly-1130-189f1a",
@@ -99328,6 +99337,17 @@
       "run_number": 5516,
       "display_title": "中文源出片 · ly-1130-f6aafb"
     },
+    "ly-1130-210432": {
+      "id": 46397877110,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-30T10:12:55Z",
+      "updated_at": "2026-11-30T11:10:33Z",
+      "run_started_at": "2026-11-30T10:12:55Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46397877110",
+      "run_number": 5519,
+      "display_title": "中文源出片 · ly-1130-210432"
+    },
     "ly-1130-189f1a": {
       "id": 46407950190,
       "status": "in_progress",
@@ -99341,25 +99361,14 @@
     },
     "ly-1130-1c402f": {
       "id": 46407926637,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-11-30T11:17:25Z",
-      "updated_at": "2026-11-30T11:17:28Z",
+      "updated_at": "2026-11-30T11:19:18Z",
       "run_started_at": "2026-11-30T11:17:25Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46407926637",
       "run_number": 5524,
       "display_title": "中文源出片 · ly-1130-1c402f"
-    },
-    "ly-1130-210432": {
-      "id": 46397877110,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-11-30T10:12:55Z",
-      "updated_at": "2026-11-30T11:10:33Z",
-      "run_started_at": "2026-11-30T10:12:55Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46397877110",
-      "run_number": 5519,
-      "display_title": "中文源出片 · ly-1130-210432"
     },
     "ly-1130-ddc4f4": {
       "id": 46403349142,
