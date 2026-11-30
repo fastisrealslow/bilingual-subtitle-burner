@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796036026,
+  "updated_at": 1796036189,
   "inventory_updated_at": 1796036019,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5578,
+      "shortfall": 4422
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 151,
-    "active_or_recovering_sources": 4,
+    "active_or_recovering_sources": 5,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -512,7 +512,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796036025,
+    "updated_at": 1796036188,
     "records": 21350,
     "video_records": 18708,
     "initial_candidates": 213,
@@ -552,12 +552,12 @@
     "complete": 228,
     "failed": 2954,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 116,
     "experiment_fallback": 194,
     "ready": 41,
     "validation_failed": 2,
-    "retry_queued": 2,
+    "retry_queued": 3,
     "unknown": 2,
     "running": 2
   },
@@ -64594,14 +64594,14 @@
     },
     {
       "slug": "ly-1130-1c402f",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796035687,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796036987,
         "weekly_full_week": ""
       },
       "history_count": 1,
