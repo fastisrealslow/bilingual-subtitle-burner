@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796057166,
+  "updated_at": 1796057374,
   "inventory_updated_at": 1796057156,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5580,
+      "shortfall": 4420
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 151,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 6,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -512,7 +512,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796057164,
+    "updated_at": 1796057372,
     "records": 21358,
     "video_records": 18716,
     "initial_candidates": 213,
@@ -552,12 +552,12 @@
     "complete": 228,
     "failed": 2957,
     "paused": 5,
-    "interrupted": 14,
+    "interrupted": 10,
     "excluded": 116,
     "experiment_fallback": 196,
     "ready": 41,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 5,
     "unknown": 2,
     "running": 1
   },
@@ -64630,14 +64630,14 @@
     },
     {
       "slug": "ly-1130-83012c",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796056792,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796059059,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -64648,14 +64648,14 @@
     },
     {
       "slug": "ly-1130-d8f10e",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796056804,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796059049,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -64666,14 +64666,14 @@
     },
     {
       "slug": "ly-1130-35ae91",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796056817,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796059041,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -64702,14 +64702,14 @@
     },
     {
       "slug": "ly-1130-535843",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796056844,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796058131,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -99502,17 +99502,6 @@
       "run_number": 5536,
       "display_title": "中文源出片 · ly-1130-535843"
     },
-    "ly-1130-b22ad4": {
-      "id": 46464600736,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-11-30T16:40:29Z",
-      "updated_at": "2026-11-30T16:40:34Z",
-      "run_started_at": "2026-11-30T16:40:29Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46464600736",
-      "run_number": 5535,
-      "display_title": "中文源出片 · ly-1130-b22ad4"
-    },
     "ly-1130-35ae91": {
       "id": 46464560931,
       "status": "completed",
@@ -99545,6 +99534,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46464480989",
       "run_number": 5532,
       "display_title": "中文源出片 · ly-1130-83012c"
+    },
+    "ly-1130-b22ad4": {
+      "id": 46464600736,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-30T16:40:29Z",
+      "updated_at": "2026-11-30T16:40:34Z",
+      "run_started_at": "2026-11-30T16:40:29Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46464600736",
+      "run_number": 5535,
+      "display_title": "中文源出片 · ly-1130-b22ad4"
     }
   }
 }
