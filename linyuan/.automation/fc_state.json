@@ -165255,7 +165255,88 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-17T02:08:03+00:00"
+   "publish_time": "2024-01-17T02:08:03+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1201-13ee48",
+    "run_id": 46574103840,
+    "artifact_id": 15454127893,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "19d9f1eb72d213e01fca736ffac6ed765c04e4812b98c922f3e7bdbb14ef6b51",
+     "duration_sec": 1641.32,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1gk4y1D7w4"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 83%（BV13QHA6DEar）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 85%（BV1cHeE66Euf）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 65%（BV1YAn46mEgJ）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 96%（BV1Aan96CEyB）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1Y9Wk6zEzp）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/110，总帧数546；身份匹配但人脸短边不足96px的帧数53"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 77%（BV1MEe46yE8F）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配198/349，总帧数754；身份匹配但人脸短边不足96px的帧数151"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 82%（BV1kSYk6yEx7）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1185.56s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 83%（BV16h1hzHEpZ）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46574103840,
+    "artifact_id": 15454127893,
+    "name": "production-reject-ly-1201-13ee48",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 83%（BV13QHA6DEar）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1yj411Q7nq",
@@ -296719,6 +296800,13 @@
    "video_id": "BV1iZ1Tz1EV6",
    "ts": 1795957442,
    "error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制"
+  },
+  {
+   "slug": "ly-1201-13ee48",
+   "key": "bilibili_search:BV1gk4y1D7w4",
+   "video_id": "BV1gk4y1D7w4",
+   "ts": 1796101184,
+   "error": "与已发布内容文字指纹重复：转写片段重合 83%（BV13QHA6DEar）"
   }
  ],
  "reviewed_third_video_0910": {
