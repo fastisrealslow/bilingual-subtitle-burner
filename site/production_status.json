@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1796083170,
-  "inventory_updated_at": 1796082975,
+  "updated_at": 1796089710,
+  "inventory_updated_at": 1796089704,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5591,
-      "shortfall": 4409
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 152,
-    "active_or_recovering_sources": 4,
-    "waiting_candidates": 0,
+    "active_or_recovering_sources": 3,
+    "waiting_candidates": 1,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -512,17 +512,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796083168,
+    "updated_at": 1796089708,
     "records": 21385,
     "video_records": 18743,
-    "initial_candidates": 213,
-    "duration_eligible_records": 0,
-    "candidate_count": 0,
-    "known_duration_candidates": 0,
+    "initial_candidates": 229,
+    "duration_eligible_records": 16,
+    "candidate_count": 1,
+    "known_duration_candidates": 1,
     "unknown_duration_candidates": 0,
     "excluded": {
       "speaker_unconfirmed": 10962,
-      "already_attempted_or_cooling": 4917,
+      "already_attempted_or_cooling": 4901,
       "no_video": 2642,
       "clip_title": 1698,
       "noise": 51,
@@ -532,9 +532,18 @@
       "published_topic_cooldown": 2,
       "too_short": 163,
       "over_limit": 50,
-      "duplicate_source": 0
+      "duplicate_source": 15
     },
-    "candidates": []
+    "candidates": [
+      {
+        "key": "weibo_search:5167967240719849",
+        "title": "【#林园辟谣40元以上不加仓茅台#：最近还在买茅台股票】#林园称最近还在买茅台股票# 5月19日，日前，知名私募林园现身",
+        "source": "weibo_search",
+        "author": "新浪财经VIP",
+        "url": "https://m.weibo.cn/detail/5167967240719849",
+        "duration_sec": 31.0
+      }
+    ]
   },
   "inventory": {
     "verified_live": 152,
@@ -554,12 +563,11 @@
     "paused": 5,
     "interrupted": 10,
     "excluded": 116,
-    "experiment_fallback": 197,
+    "experiment_fallback": 198,
     "ready": 41,
     "validation_failed": 2,
     "retry_queued": 3,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -64738,8 +64746,8 @@
     },
     {
       "slug": "ly-1130-a5616b",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796082550,
         "failed": null,
@@ -64752,7 +64760,7 @@
       "run_id": 46539949365,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46539949365",
       "run_started_at": "2026-11-30T23:49:10Z",
-      "run_updated_at": "2026-11-30T23:49:15Z"
+      "run_updated_at": "2026-12-01T01:44:51Z"
     },
     {
       "slug": "ly-1130-8419f0",
@@ -99624,10 +99632,10 @@
     },
     "ly-1130-a5616b": {
       "id": 46539949365,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-11-30T23:49:10Z",
-      "updated_at": "2026-11-30T23:49:15Z",
+      "updated_at": "2026-12-01T01:44:51Z",
       "run_started_at": "2026-11-30T23:49:10Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46539949365",
       "run_number": 5544,
