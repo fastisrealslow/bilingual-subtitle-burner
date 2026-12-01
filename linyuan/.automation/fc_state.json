@@ -165754,7 +165754,8 @@
    },
    "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4987165285289740",
@@ -165800,7 +165801,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-01T20:05:13+08:00"
+   "publish_time": "2026-12-01T20:05:13+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1201-eab025",
+    "run_id": 46691693044,
+    "artifact_id": 15512726153,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "588256270b75b434dac4316cee4fde14d8856db8ba6c8d99670d0df73ebb8d2b",
+     "duration_sec": 24.57,
+     "resolution": {
+      "width": 590,
+      "height": 1280,
+      "short_edge": 590
+     },
+     "source_url": "https://m.weibo.cn/detail/5371407112339577"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46691693044,
+    "artifact_id": 15512726153,
+    "name": "production-reject-ly-1201-eab025",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1mP1sz1EHc",
@@ -297742,6 +297776,13 @@
    "video_id": "BV1h7VH67E8U",
    "ts": 1796142996,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1201-eab025",
+   "key": "weibo_search:5371407112339577",
+   "video_id": "https://f.video.weibocdn.com/o0/xwT8CAMnlx08CNSweGZG010412005XoJ0E010.mp4",
+   "ts": 1796143375,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
