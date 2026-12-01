@@ -165883,7 +165883,59 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-23T10:07:34+08:00"
+   "publish_time": "2025-11-23T10:07:34+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1201-1f9c9b",
+    "run_id": 46694700016,
+    "artifact_id": 15523570950,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "482eb8a2198f83338685688448cd780fe1a47310dc1de2b65adadfecdfef0e04",
+     "duration_sec": 3445.33,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5236086030731208"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1747.60s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出跨帧变化的原素材字幕；中部字幕也须清理，不能叠加两套字幕"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2038.70s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2558.53s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1033.00s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "source_check_report_id": 15523570950,
+   "source_check_run_id": 46694700016,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1796149634
   },
   {
    "key": "weibo_search:5190916243458523",
@@ -165970,7 +166022,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   }
  ],
  "makeup_receipts": {
