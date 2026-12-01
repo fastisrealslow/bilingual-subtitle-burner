@@ -165974,8 +165974,8 @@
    "publish_time": "2025-11-23T10:07:34+08:00",
    "production_failure_summary": {
     "slug": "ly-1201-1f9c9b",
-    "run_id": 46694700016,
-    "artifact_id": 15523570950,
+    "run_id": 46764120790,
+    "artifact_id": 15548724245,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -165990,8 +165990,12 @@
     },
     "failures": [
      {
-      "stage": "editorial-service",
-      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1G9W76YEN4）"
      },
      {
       "stage": "part-quality",
@@ -166015,15 +166019,27 @@
      },
      {
       "stage": "part-quality",
+      "reason": "整段取景预检：源 2532.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
       "reason": "整段取景预检：源 1033.00s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
    "source_check_report_id": 15523570950,
    "source_check_run_id": 46694700016,
-   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "last_error": "来源角标无法避开且保留完整人脸，须换取景或素材",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46764120790,
+    "artifact_id": 15548724245,
+    "name": "production-reject-ly-1201-1f9c9b",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "bilibili_search:BV1So4y1M7Yj",
@@ -298003,6 +298019,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/S7UTaHMigx08pZt5nxFK01041202PcpK0E010.mp4",
    "ts": 1796144517,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1201-1f9c9b",
+   "key": "weibo_search:5236086030731208",
+   "video_id": "https://f.video.weibocdn.com/o0/2yQdkT3dlx08taI5JrLW0104120bZcLe0E050.mp4",
+   "ts": 1796166967,
+   "error": "来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
