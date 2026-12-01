@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796142884,
+  "updated_at": 1796143096,
   "inventory_updated_at": 1796142878,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5618,
+      "shortfall": 4382
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -520,7 +520,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796142882,
+    "updated_at": 1796143095,
     "records": 21416,
     "video_records": 18774,
     "initial_candidates": 214,
@@ -558,16 +558,16 @@
   },
   "counts": {
     "complete": 228,
-    "failed": 2967,
+    "failed": 2968,
     "paused": 5,
-    "interrupted": 12,
+    "interrupted": 11,
     "excluded": 118,
     "experiment_fallback": 198,
     "ready": 41,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2,
-    "running": 3
+    "running": 2
   },
   "tasks": [
     {
@@ -64910,11 +64910,11 @@
     },
     {
       "slug": "ly-1201-870424",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
       "signature": {
         "ts": 1796142515,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -64946,8 +64946,8 @@
     },
     {
       "slug": "ly-1201-eab025",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1796142540,
         "failed": null,
@@ -64960,18 +64960,18 @@
       "run_id": 46691693044,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46691693044",
       "run_started_at": "2026-12-01T16:29:00Z",
-      "run_updated_at": "2026-12-01T16:29:04Z"
+      "run_updated_at": "2026-12-01T16:35:11Z"
     },
     {
       "slug": "ly-1201-49526b",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796142554,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796143885,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -99931,10 +99931,10 @@
     },
     "ly-1201-eab025": {
       "id": 46691693044,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-01T16:29:00Z",
-      "updated_at": "2026-12-01T16:29:04Z",
+      "updated_at": "2026-12-01T16:35:11Z",
       "run_started_at": "2026-12-01T16:29:00Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46691693044",
       "run_number": 5562,
