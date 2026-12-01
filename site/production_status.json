@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1796090773,
+  "updated_at": 1796090930,
   "inventory_updated_at": 1796090765,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 152,
-      "shortfall": 748,
+      "verified": 151,
+      "shortfall": 749,
       "by_layout": {
         "portrait": 26,
-        "landscape": 126
+        "landscape": 125
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5596,
+      "shortfall": 4404
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 152,
-    "active_or_recovering_sources": 3,
-    "waiting_candidates": 1,
+    "active_or_recovering_sources": 4,
+    "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -505,6 +505,14 @@
         "controls": 2,
         "fallback": 0,
         "valid_comparison": false
+      },
+      {
+        "date": "2026-12-01",
+        "published": 1,
+        "treatment": 0,
+        "controls": 1,
+        "fallback": 0,
+        "valid_comparison": false
       }
     ],
     "status": "needs_attention",
@@ -512,17 +520,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796090771,
+    "updated_at": 1796090928,
     "records": 21386,
     "video_records": 18744,
-    "initial_candidates": 214,
-    "duration_eligible_records": 1,
-    "candidate_count": 1,
-    "known_duration_candidates": 1,
+    "initial_candidates": 213,
+    "duration_eligible_records": 0,
+    "candidate_count": 0,
+    "known_duration_candidates": 0,
     "unknown_duration_candidates": 0,
     "excluded": {
       "speaker_unconfirmed": 10961,
-      "already_attempted_or_cooling": 4917,
+      "already_attempted_or_cooling": 4918,
       "no_video": 2642,
       "clip_title": 1698,
       "noise": 51,
@@ -534,16 +542,7 @@
       "over_limit": 50,
       "duplicate_source": 0
     },
-    "candidates": [
-      {
-        "key": "bilibili_search:BV1pV2oYWEJc",
-        "title": "林园 P1 中国股神林园：A股6124点不是中国股市的最高点，随时有可能爆发！！！",
-        "source": "bilibili_collection",
-        "author": "书豪创业笔记",
-        "url": "https://www.bilibili.com/video/BV1pV2oYWEJc",
-        "duration_sec": 1642.0
-      }
-    ]
+    "candidates": []
   },
   "inventory": {
     "verified_live": 152,
@@ -567,7 +566,8 @@
     "ready": 41,
     "validation_failed": 2,
     "retry_queued": 3,
-    "unknown": 2
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -23153,7 +23153,7 @@
     {
       "slug": "ly-1019-6a26f5",
       "status": "experiment_fallback",
-      "detail": "实验未达标；3 条常规成片可补位，不计入实验库存",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1792422078,
         "failed": null,
@@ -23279,12 +23279,14 @@
     {
       "slug": "ly-story-106072c713",
       "status": "experiment_fallback",
-      "detail": "实验未达标；3 条常规成片可补位，不计入实验库存",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1792484728,
         "failed": null,
         "published_parts": 1,
-        "processed_part_indices": [],
+        "processed_part_indices": [
+          4
+        ],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
@@ -23567,7 +23569,7 @@
     {
       "slug": "ly-story-d13b5dbaa8",
       "status": "experiment_fallback",
-      "detail": "实验未达标；3 条常规成片可补位，不计入实验库存",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1792493526,
         "failed": null,
@@ -24341,7 +24343,7 @@
     {
       "slug": "ly-story-cc7384a98b",
       "status": "experiment_fallback",
-      "detail": "实验未达标；3 条常规成片可补位，不计入实验库存",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1792681925,
         "failed": null,
@@ -29781,7 +29783,7 @@
     {
       "slug": "ly-story-39d9f5caa9",
       "status": "experiment_fallback",
-      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1793248147,
         "failed": null,
@@ -64797,6 +64799,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46556444167",
       "run_started_at": "2026-12-01T01:50:05Z",
       "run_updated_at": "2026-12-01T01:54:10Z"
+    },
+    {
+      "slug": "ly-1201-cc422f",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796090866,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 46558693423,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46558693423",
+      "run_started_at": "2026-12-01T02:07:46Z",
+      "run_updated_at": "2026-12-01T02:07:50Z"
     }
   ],
   "runs": {
@@ -99669,6 +99689,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46556444167",
       "run_number": 5548,
       "display_title": "中文源出片 · ly-1201-9131c6"
+    },
+    "ly-1201-cc422f": {
+      "id": 46558693423,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-01T02:07:46Z",
+      "updated_at": "2026-12-01T02:07:50Z",
+      "run_started_at": "2026-12-01T02:07:46Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46558693423",
+      "run_number": 5549,
+      "display_title": "中文源出片 · ly-1201-cc422f"
     }
   }
 }
