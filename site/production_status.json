@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796224414,
+  "updated_at": 1796224650,
   "inventory_updated_at": 1796224404,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5637,
+      "shortfall": 4363
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 155,
-    "active_or_recovering_sources": 1,
+    "active_or_recovering_sources": 3,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -528,7 +528,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796224412,
+    "updated_at": 1796224648,
     "records": 21497,
     "video_records": 18855,
     "initial_candidates": 214,
@@ -566,14 +566,14 @@
   },
   "counts": {
     "complete": 229,
-    "failed": 2976,
+    "failed": 2978,
     "paused": 5,
-    "interrupted": 14,
+    "interrupted": 10,
     "excluded": 119,
     "experiment_fallback": 201,
     "ready": 42,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 3,
     "unknown": 2
   },
   "tasks": [
@@ -65169,11 +65169,11 @@
     },
     {
       "slug": "ly-1202-a5e6f2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796224075,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -65187,14 +65187,14 @@
     },
     {
       "slug": "ly-1202-558a61",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796224089,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796226339,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -65205,14 +65205,14 @@
     },
     {
       "slug": "ly-1202-09fcf3",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796224103,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796226327,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -65223,11 +65223,11 @@
     },
     {
       "slug": "ly-1202-fd5fdb",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796224119,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
