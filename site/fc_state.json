@@ -166088,7 +166088,72 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-13T03:25:48+00:00"
+   "publish_time": "2026-05-13T03:25:48+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1201-4d76df",
+    "run_id": 46768208071,
+    "artifact_id": 15556851478,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dd806a36d7f092742a722b39b151fe9b97514d1ea9fa07a89f914d202d5b6703",
+     "duration_sec": 2120.87,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Ch556EEwD"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2037.27s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出跨帧变化的原素材字幕；中部字幕也须清理，不能叠加两套字幕"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46768208071,
+    "artifact_id": 15556851478,
+    "name": "production-reject-ly-1201-4d76df",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 2037.27s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1s94y1T7xE",
@@ -166197,7 +166262,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：封面组帧仍有无法安全逐帧排除的持久角标",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1So4y1M7Yj:p2",
@@ -298168,6 +298234,13 @@
    "video_id": "BV1s94y1T7xE",
    "ts": 1796170463,
    "error": "封面生成/人物/角标复检失败：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1201-4d76df",
+   "key": "bilibili_search:BV1Ch556EEwD",
+   "video_id": "BV1Ch556EEwD",
+   "ts": 1796171897,
+   "error": "整段取景预检：源 2037.27s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
