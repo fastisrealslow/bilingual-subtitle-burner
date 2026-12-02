@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796188534,
+  "updated_at": 1796188679,
   "inventory_updated_at": 1796188526,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5632,
+      "shortfall": 4368
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 156,
-    "active_or_recovering_sources": 1,
+    "active_or_recovering_sources": 2,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -528,16 +528,16 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796188532,
-    "records": 21475,
-    "video_records": 18833,
+    "updated_at": 1796188678,
+    "records": 21482,
+    "video_records": 18840,
     "initial_candidates": 214,
     "duration_eligible_records": 0,
     "candidate_count": 0,
     "known_duration_candidates": 0,
     "unknown_duration_candidates": 0,
     "excluded": {
-      "speaker_unconfirmed": 11018,
+      "speaker_unconfirmed": 11025,
       "already_attempted_or_cooling": 4944,
       "no_video": 2642,
       "clip_title": 1703,
@@ -566,14 +566,14 @@
   },
   "counts": {
     "complete": 228,
-    "failed": 2975,
+    "failed": 2976,
     "paused": 5,
-    "interrupted": 12,
+    "interrupted": 10,
     "excluded": 119,
     "experiment_fallback": 201,
     "ready": 42,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2
   },
   "tasks": [
@@ -65133,11 +65133,11 @@
     },
     {
       "slug": "ly-1202-24163e",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 403: Forbidden",
       "signature": {
         "ts": 1796188236,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -65151,14 +65151,14 @@
     },
     {
       "slug": "ly-1202-a5e6f2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796188245,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796189493,
         "weekly_full_week": ""
       },
       "history_count": 1,
