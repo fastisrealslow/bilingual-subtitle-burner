@@ -1,5 +1,5 @@
 {
-  "run_id": "46767048742",
+  "run_id": "46797197491",
   "processed": 3,
   "inspected": 2,
   "historical_media_verified": 266,
@@ -7,13 +7,39 @@
   "pending": 333,
   "audio_matches": [],
   "reference_refresh": {
-    "status": "searched",
+    "status": "retry_next_run",
+    "error": "RuntimeError",
     "new_bvids": [],
     "collections": {
       "account_feed_complete": false,
-      "collection_listing_complete": true,
+      "collection_listing_complete": false,
       "discovery": "public_collections_plus_existing_reference_catalog",
-      "errors": []
+      "errors": [
+        {
+          "stage": "collection_page",
+          "season_id": 6285434,
+          "page": 2,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 8098861,
+          "page": 1,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 5016608,
+          "page": 1,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 6836119,
+          "page": 1,
+          "error": "ValueError"
+        }
+      ]
     }
   },
   "jobs": {
@@ -2839,10 +2865,10 @@
       "family": "unresolved",
       "priority": 1,
       "status": "retry_wait",
-      "attempts": 60,
+      "attempts": 61,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1796081432.5406706,
-      "next_retry_at": 1796167832.5406706,
+      "last_attempt_at": 1796179818.1770267,
+      "next_retry_at": 1796266218.1770267,
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "download_partial_bytes": 0
@@ -2853,10 +2879,10 @@
       "family": "unresolved",
       "priority": 1,
       "status": "retry_wait",
-      "attempts": 60,
+      "attempts": 61,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1796081443.0456955,
-      "next_retry_at": 1796167843.0456955,
+      "last_attempt_at": 1796179831.096912,
+      "next_retry_at": 1796266231.096912,
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "download_partial_bytes": 0
@@ -7274,12 +7300,12 @@
       "family": "unresolved",
       "priority": 1,
       "status": "retry_wait",
-      "attempts": 37,
+      "attempts": 38,
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1796081398.2413206,
-      "next_retry_at": 1796167798.2413206,
+      "last_attempt_at": 1796179767.7990506,
+      "next_retry_at": 1796266167.7990506,
       "download_partial_bytes": 0
     },
     "f96db97e6f05b0475296": {
@@ -10558,19 +10584,22 @@
     "maotai_table_exchange|林园 茅台 股东 聚餐": {
       "status": "retry_wait",
       "checked_at": 1796017728.7507756,
-      "next_retry_at": 1796103998.1381407,
+      "next_retry_at": 1796222950.4288666,
       "found": 1,
+      "new_ids": [],
+      "attempts": 2,
+      "last_error": "RuntimeError",
+      "last_attempt_at": 1796179750.4288666
+    },
+    "maotai_table_exchange|林园 茅台 晚宴 红衬衫": {
+      "status": "retry_wait",
+      "checked_at": 1796090607.2156584,
+      "next_retry_at": 1796201350.4288666,
+      "found": 0,
       "new_ids": [],
       "attempts": 1,
       "last_error": "RuntimeError",
-      "last_attempt_at": 1796082398.1381407
-    },
-    "maotai_table_exchange|林园 茅台 晚宴 红衬衫": {
-      "status": "searched",
-      "checked_at": 1796090607.2156584,
-      "next_retry_at": 1796133807.2156584,
-      "found": 0,
-      "new_ids": []
+      "last_attempt_at": 1796179750.4288666
     },
     "fudan_2026_05|林园 复旦 2026 5月23 完整版": {
       "status": "searched",
@@ -10626,12 +10655,12 @@
     "phoenix_2026_09|凤凰网财经 林园 AI 2026 9月": {
       "status": "retry_wait",
       "checked_at": 1796055833.6541178,
-      "next_retry_at": 1796128082.1851444,
+      "next_retry_at": 1796222950.4288666,
       "found": 1,
       "new_ids": [],
-      "attempts": 1,
+      "attempts": 2,
       "last_error": "RuntimeError",
-      "last_attempt_at": 1796106482.1851444
+      "last_attempt_at": 1796179750.4288666
     },
     "dadao_2026_06|大道财经 对话林园 2026 6 完整版": {
       "status": "searched",
