@@ -166749,7 +166749,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-10-19T15:41:25+00:00"
+   "publish_time": "2021-10-19T15:41:25+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1202-91ba14",
+    "run_id": 46979712121,
+    "artifact_id": 15662300904,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "62523244c60e77dc56b0b0ff8a7b453530a7aa0082f153fcb23763e067d90a0b",
+     "duration_sec": 1184.54,
+     "resolution": {
+      "width": 1944,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV193411C7Xe"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1Cz4g66E92）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配2679/3512，总帧数4163；身份匹配但人脸短边不足96px的帧数787"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 50%（BV1nesd69Ens）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"一个时期的竞争力，如果中国人的工资现在是一千块钱，我不说这个话。\", \"suspect_quote\": \"一千块钱\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘中国人的工资现在是一千块钱’数值过低，与当前经济背景矛盾，疑似漏听单位（如‘万’）或误识数字，需复核原音。\"}]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 46979712121,
+    "artifact_id": 15662300904,
+    "name": "production-reject-ly-1202-91ba14",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1Cz4g66E92）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -299325,6 +299370,13 @@
    "video_id": "BV1Ch556EEwD",
    "ts": 1796171897,
    "error": "整段取景预检：源 2037.27s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1202-91ba14",
+   "key": "bilibili_search:BV193411C7Xe",
+   "video_id": "BV193411C7Xe",
+   "ts": 1796250935,
+   "error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1Cz4g66E92）"
   }
  ],
  "reviewed_third_video_0910": {
