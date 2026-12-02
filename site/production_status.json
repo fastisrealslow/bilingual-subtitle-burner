@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1796221782,
-  "inventory_updated_at": 1796221521,
+  "updated_at": 1796222074,
+  "inventory_updated_at": 1796222066,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5637,
-      "shortfall": 4363
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 155,
-    "active_or_recovering_sources": 6,
+    "active_or_recovering_sources": 4,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -528,7 +528,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796221780,
+    "updated_at": 1796222072,
     "records": 21497,
     "video_records": 18855,
     "initial_candidates": 214,
@@ -568,14 +568,14 @@
     "complete": 229,
     "failed": 2976,
     "paused": 5,
-    "interrupted": 10,
+    "interrupted": 12,
     "excluded": 119,
     "experiment_fallback": 200,
     "ready": 42,
     "validation_failed": 2,
     "retry_queued": 3,
     "unknown": 2,
-    "running": 3
+    "running": 1
   },
   "tasks": [
     {
@@ -65206,8 +65206,8 @@
     },
     {
       "slug": "ly-1202-fd5fdb",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1796221706,
         "failed": null,
@@ -65220,12 +65220,12 @@
       "run_id": 46902982075,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46902982075",
       "run_started_at": "2026-12-02T14:28:26Z",
-      "run_updated_at": "2026-12-02T14:28:30Z"
+      "run_updated_at": "2026-12-02T14:30:16Z"
     },
     {
       "slug": "ly-1202-09fcf3",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1796221715,
         "failed": null,
@@ -65238,7 +65238,7 @@
       "run_id": 46903009977,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46903009977",
       "run_started_at": "2026-12-02T14:28:35Z",
-      "run_updated_at": "2026-12-02T14:28:40Z"
+      "run_updated_at": "2026-12-02T14:30:41Z"
     }
   ],
   "runs": {
@@ -100321,17 +100321,6 @@
       "run_number": 5579,
       "display_title": "中文源出片 · ly-1202-24163e"
     },
-    "ly-1202-fd5fdb": {
-      "id": 46902982075,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-02T14:28:26Z",
-      "updated_at": "2026-12-02T14:28:30Z",
-      "run_started_at": "2026-12-02T14:28:26Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46902982075",
-      "run_number": 5585,
-      "display_title": "中文源出片 · ly-1202-fd5fdb"
-    },
     "ly-1202-a5e6f2": {
       "id": 46898179488,
       "status": "completed",
@@ -100356,14 +100345,25 @@
     },
     "ly-1202-09fcf3": {
       "id": 46903009977,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-02T14:28:35Z",
-      "updated_at": "2026-12-02T14:28:40Z",
+      "updated_at": "2026-12-02T14:30:41Z",
       "run_started_at": "2026-12-02T14:28:35Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46903009977",
       "run_number": 5586,
       "display_title": "中文源出片 · ly-1202-09fcf3"
+    },
+    "ly-1202-fd5fdb": {
+      "id": 46902982075,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-02T14:28:26Z",
+      "updated_at": "2026-12-02T14:30:16Z",
+      "run_started_at": "2026-12-02T14:28:26Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/46902982075",
+      "run_number": 5585,
+      "display_title": "中文源出片 · ly-1202-fd5fdb"
     },
     "ly-1202-734e2f": {
       "id": 46898211253,
