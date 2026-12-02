@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1796171969,
-  "inventory_updated_at": 1796171837,
+  "updated_at": 1796178877,
+  "inventory_updated_at": 1796178869,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 155,
-      "shortfall": 745,
+      "verified": 154,
+      "shortfall": 746,
       "by_layout": {
         "portrait": 24,
-        "landscape": 131
+        "landscape": 130
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5626,
-      "shortfall": 4374
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,7 +38,7 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 155,
+    "verified_daily_stock": 154,
     "active_or_recovering_sources": 2,
     "waiting_candidates": 0,
     "status": "at_risk",
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 155,
+      "verified_stock_snapshot": 154,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 24,
-        "landscape": 131
+        "landscape": 130
       },
       "full_schedule_days": 8,
       "required_week_shortfall": 0,
@@ -513,6 +513,14 @@
         "controls": 2,
         "fallback": 0,
         "valid_comparison": false
+      },
+      {
+        "date": "2026-12-02",
+        "published": 1,
+        "treatment": 0,
+        "controls": 1,
+        "fallback": 0,
+        "valid_comparison": false
       }
     ],
     "status": "needs_attention",
@@ -520,7 +528,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796171968,
+    "updated_at": 1796178875,
     "records": 21461,
     "video_records": 18819,
     "initial_candidates": 214,
@@ -545,14 +553,14 @@
     "candidates": []
   },
   "inventory": {
-    "verified_live": 155,
+    "verified_live": 154,
     "verified_audio_card": 0,
-    "verified_landscape": 131,
+    "verified_landscape": 130,
     "verified_portrait": 24,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 155,
+    "daily_mix_usable": 154,
     "target_reserve": 12,
     "publishable_now": 0
   },
@@ -561,8 +569,8 @@
     "failed": 2974,
     "paused": 5,
     "interrupted": 10,
-    "excluded": 118,
-    "experiment_fallback": 201,
+    "excluded": 119,
+    "experiment_fallback": 200,
     "ready": 42,
     "validation_failed": 2,
     "retry_queued": 2,
@@ -64385,8 +64393,8 @@
     },
     {
       "slug": "ly-story-c8dc3106df",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1795938194,
         "failed": null,
@@ -65036,12 +65044,12 @@
     {
       "slug": "ly-1201-43b378",
       "status": "experiment_fallback",
-      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796166425,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": ""
       },
