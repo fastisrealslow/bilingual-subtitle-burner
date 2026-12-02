@@ -7,9 +7,9 @@
       "netease": 2,
       "yicai": 9,
       "weibo": 1126,
-      "bilibili": 4424
+      "bilibili": 4427
     },
-    "total": 5623,
+    "total": 5626,
     "reference_only": 1086,
     "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
   },
@@ -20,19 +20,55 @@
       "netease": 2,
       "yicai": 9,
       "weibo": 1126,
-      "bilibili": 4427
+      "bilibili": 4431
     },
-    "total": 5626,
+    "total": 5630,
     "reference_only": 1086,
     "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
   },
-  "added_count": 3,
+  "added_count": 4,
   "providers": {
     "known_long_refresh": {
-      "checked_count": 0,
+      "checked_count": 2,
       "refreshed_count": 0,
       "denied_count": 0,
-      "rows": [],
+      "rows": [
+        {
+          "bvid": "BV1JERDByE4E",
+          "status": "native_scene_geometry_unavailable",
+          "pages": [
+            {
+              "page": 1,
+              "cid": 38201854822,
+              "width": 578,
+              "height": 252,
+              "native_geometry_available": false,
+              "native_header_probe": {
+                "width": 578,
+                "height": 252,
+                "method": "exact_stream_prefix_ffprobe_v1",
+                "prefix_sha256": "17de698606f97b3c95209aee97fe2e8701e9744e4b962ba6ab7ff51aaa5b1978",
+                "bytes_read": 1048576,
+                "byte_limit": 1048576,
+                "media_approved": false
+              }
+            }
+          ]
+        },
+        {
+          "bvid": "BV1144y1D769",
+          "status": "native_scene_geometry_unavailable",
+          "pages": [
+            {
+              "page": 1,
+              "cid": 908912851,
+              "width": 942,
+              "height": 720,
+              "native_geometry_available": false
+            }
+          ]
+        }
+      ],
       "accepted_mp4_count": 0,
       "production_dispatch": false,
       "media_approved": false,
@@ -47,9 +83,9 @@
           "netease": 2,
           "yicai": 9,
           "weibo": 1126,
-          "bilibili": 4424
+          "bilibili": 4427
         },
-        "total": 5623,
+        "total": 5626,
         "reference_only": 1086,
         "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
       },
@@ -57,53 +93,55 @@
       "accepted_mp4_count": 0,
       "rights_approved_count": 0,
       "production_dispatch": false,
-      "added_count": 3,
+      "added_count": 4,
       "errors": [],
       "counting_policy": "unique_parent_id_not_parts_or_stock",
       "long_discovery_priority": true,
       "search_query_policy": "two_long_one_breadth",
       "search_pages": {
-        "林园 茅台 可口可乐 投资 访谈": [
+        "林园 看走眼 亏损 访谈": [
           19,
           20
         ],
-        "林园 实地调研 访谈": [
+        "林园 投资者交流 完整": [
           19,
           20
         ],
-        "林园 白酒": [
+        "林园 苹果 腾讯": [
           11,
           12
         ]
       },
       "search_duration_filters": {
-        "林园 茅台 可口可乐 投资 访谈": 3,
-        "林园 实地调研 访谈": 2
+        "林园 看走眼 亏损 访谈": 3,
+        "林园 投资者交流 完整": 2
       },
       "discovery_excluded": {
-        "ineligible_author": 6
+        "ineligible_author": 2
       },
       "preverification_excluded": {
         "unrelated_or_non_live_title": 11,
         "ineligible_author": 145
       },
       "pending_eligible_lead_count": 24,
-      "verification_ready_lead_count": 3,
-      "verification_deferred_lead_count": 24,
-      "exact_checks": 3,
+      "verification_ready_lead_count": 6,
+      "verification_deferred_lead_count": 22,
+      "exact_checks": 6,
       "added_bvids": [
-        "BV1Ch556EEwD",
-        "BV1s94y1T7xE",
-        "BV1kNXGYkEJK"
+        "BV1QYzhBBEHf",
+        "BV1eq9qBcEbo",
+        "BV1FyxxeFEM5",
+        "BV18i4Nz7E1p"
       ],
       "pending_lead_count": 180,
       "roles": {
-        "mother_candidate": 2,
-        "catalog_only": 1
+        "catalog_only": 3,
+        "mother_candidate": 1
       },
-      "new_long_parent_count": 2,
+      "new_long_parent_count": 3,
       "verification": {
-        "verified_metadata": 3
+        "verified_metadata": 4,
+        "not_verified": 2
       },
       "after": {
         "counts": {
@@ -112,21 +150,29 @@
           "netease": 2,
           "yicai": 9,
           "weibo": 1126,
-          "bilibili": 4427
+          "bilibili": 4431
         },
-        "total": 5626,
+        "total": 5630,
         "reference_only": 1086,
         "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
       },
-      "verification_errors": {},
-      "verification_rejections": {},
+      "verification_errors": {
+        "ValueError": 2
+      },
+      "verification_rejections": {
+        "no_eligible_video_pages": 1,
+        "exact_metadata_unavailable": 1
+      },
       "verification_http_status": {},
-      "verification_api_codes": {}
+      "verification_api_codes": {
+        "0": 1,
+        "62002": 1
+      }
     },
     "weibo": {
       "provider": "weibo",
       "target": 10000,
-      "before": 5626,
+      "before": 5630,
       "added_count": 0,
       "accepted_mp4_count": 0,
       "rights_approved_count": 0,
@@ -134,12 +180,27 @@
       "errors": [
         {
           "stage": "exact_video",
-          "mid": "4408826297636518",
+          "mid": "4964427487513791",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "4236098279013664",
+          "mid": "4981475858713296",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5294252451956413",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5314214987565488",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4461110143390067",
           "error": "SeedMetadataRejected",
           "checks": [
             "stable_video_identity"
@@ -147,33 +208,96 @@
         },
         {
           "stage": "exact_video",
-          "mid": "4592846521240676",
+          "mid": "4466919513922498",
+          "error": "SeedMetadataRejected",
+          "checks": [
+            "stable_video_identity"
+          ]
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4711292583543495",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "4408732928427683",
+          "mid": "4956315862960446",
           "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4525616831871323",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4461042795389609",
+          "error": "SeedMetadataRejected",
+          "checks": [
+            "stable_video_identity"
+          ]
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4599742158084413",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5011433202387960",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4466184130778229",
+          "error": "SeedMetadataRejected",
+          "checks": [
+            "stable_video_identity"
+          ]
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4466203919969931",
+          "error": "SeedMetadataRejected",
+          "checks": [
+            "stable_video_identity"
+          ]
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4470314463565480",
+          "error": "SeedMetadataRejected",
+          "checks": [
+            "stable_video_identity"
+          ]
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4236096134589103",
+          "error": "SeedMetadataRejected",
+          "checks": [
+            "stable_video_identity"
+          ]
         }
       ],
       "discovery_leads": 897,
-      "eligible_checks": 4,
-      "deferred_checks": 100,
-      "exact_checks": 4,
+      "eligible_checks": 40,
+      "deferred_checks": 64,
+      "exact_checks": 16,
       "known_duplicate_leads": 793,
-      "long_checks": 0,
-      "after": 5626
+      "long_checks": 2,
+      "after": 5630
     }
   },
   "accepted_mp4_count": 0,
   "rights_approved_count": 0,
   "production_dispatch": false,
-  "remaining_to_target": 4374,
+  "remaining_to_target": 4370,
   "counting_policy": "unique_parent_video_ids_not_parts_queries_or_accepted_stock",
   "priority_milestone": {
     "baseline": 5096,
     "target": 7096,
-    "net_added": 530,
-    "remaining": 1470
+    "net_added": 534,
+    "remaining": 1466
   }
 }
