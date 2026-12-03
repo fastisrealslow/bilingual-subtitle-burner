@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796334007,
+  "updated_at": 1796334182,
   "inventory_updated_at": 1796333999,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5669,
+      "shortfall": 4331
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 154,
-    "active_or_recovering_sources": 3,
+    "active_or_recovering_sources": 2,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -536,7 +536,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796334005,
+    "updated_at": 1796334181,
     "records": 21597,
     "video_records": 18953,
     "initial_candidates": 215,
@@ -576,12 +576,12 @@
     "complete": 229,
     "failed": 2986,
     "paused": 5,
-    "interrupted": 10,
+    "interrupted": 11,
     "excluded": 119,
     "experiment_fallback": 201,
     "ready": 42,
     "validation_failed": 2,
-    "retry_queued": 2,
+    "retry_queued": 1,
     "unknown": 2,
     "running": 1
   },
@@ -65358,8 +65358,8 @@
     },
     {
       "slug": "ly-1203-daaf4b",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1796328029,
         "failed": null,
@@ -65372,25 +65372,25 @@
       "run_id": 47191218624,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47191218624",
       "run_started_at": "2026-12-03T20:00:29Z",
-      "run_updated_at": "2026-12-03T20:00:34Z"
+      "run_updated_at": "2026-12-03T21:42:08Z"
     },
     {
       "slug": "ly-1203-02fc70",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "status": "running",
+      "detail": "正在出片",
       "signature": {
-        "ts": 1796329198,
+        "ts": 1796334110,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": 1796331457,
+        "source_check_retry_after": null,
         "weekly_full_week": ""
       },
       "history_count": 1,
-      "run_id": 47194789767,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47194789767",
-      "run_started_at": "2026-12-03T20:19:57Z",
-      "run_updated_at": "2026-12-03T20:22:03Z"
+      "run_id": 47209381851,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47209381851",
+      "run_started_at": "2026-12-03T21:41:50Z",
+      "run_updated_at": "2026-12-03T21:41:54Z"
     }
   ],
   "runs": {
@@ -100595,22 +100595,22 @@
       "display_title": "中文源出片 · ly-1203-fd4692"
     },
     "ly-1203-02fc70": {
-      "id": 47194789767,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-03T20:19:57Z",
-      "updated_at": "2026-12-03T20:22:03Z",
-      "run_started_at": "2026-12-03T20:19:57Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47194789767",
-      "run_number": 5607,
+      "id": 47209381851,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-03T21:41:50Z",
+      "updated_at": "2026-12-03T21:41:54Z",
+      "run_started_at": "2026-12-03T21:41:50Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47209381851",
+      "run_number": 5608,
       "display_title": "中文源出片 · ly-1203-02fc70"
     },
     "ly-1203-daaf4b": {
       "id": 47191218624,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-03T20:00:29Z",
-      "updated_at": "2026-12-03T20:00:34Z",
+      "updated_at": "2026-12-03T21:42:08Z",
       "run_started_at": "2026-12-03T20:00:29Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47191218624",
       "run_number": 5605,
