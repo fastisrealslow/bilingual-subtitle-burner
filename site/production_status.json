@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796328613,
+  "updated_at": 1796328800,
   "inventory_updated_at": 1796328603,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5669,
+      "shortfall": 4331
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -536,23 +536,23 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796328611,
-    "records": 21580,
-    "video_records": 18936,
+    "updated_at": 1796328798,
+    "records": 21583,
+    "video_records": 18939,
     "initial_candidates": 215,
     "duration_eligible_records": 0,
     "candidate_count": 0,
     "known_duration_candidates": 0,
     "unknown_duration_candidates": 0,
     "excluded": {
-      "speaker_unconfirmed": 11099,
+      "speaker_unconfirmed": 11101,
       "already_attempted_or_cooling": 4965,
       "no_video": 2644,
       "clip_title": 1703,
       "noise": 51,
       "unrelated": 110,
       "ai_content": 39,
-      "reference_only": 752,
+      "reference_only": 753,
       "published_topic_cooldown": 2,
       "too_short": 164,
       "over_limit": 51,
@@ -574,9 +574,9 @@
   },
   "counts": {
     "complete": 229,
-    "failed": 2985,
+    "failed": 2986,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 119,
     "experiment_fallback": 201,
     "ready": 42,
@@ -65340,11 +65340,11 @@
     },
     {
       "slug": "ly-1203-fd4692",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796328016,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
