@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796395640,
+  "updated_at": 1796395841,
   "inventory_updated_at": 1796395632,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5675,
+      "shortfall": 4325
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 152,
-    "active_or_recovering_sources": 2,
-    "waiting_candidates": 1,
+    "active_or_recovering_sources": 3,
+    "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -544,17 +544,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796395639,
+    "updated_at": 1796395840,
     "records": 21638,
     "video_records": 18994,
-    "initial_candidates": 306,
-    "duration_eligible_records": 91,
-    "candidate_count": 1,
-    "known_duration_candidates": 1,
+    "initial_candidates": 215,
+    "duration_eligible_records": 0,
+    "candidate_count": 0,
+    "known_duration_candidates": 0,
     "unknown_duration_candidates": 0,
     "excluded": {
-      "speaker_unconfirmed": 11151,
-      "already_attempted_or_cooling": 4870,
+      "speaker_unconfirmed": 11143,
+      "already_attempted_or_cooling": 4969,
       "clip_title": 1707,
       "unrelated": 111,
       "no_video": 2644,
@@ -564,18 +564,9 @@
       "published_topic_cooldown": 2,
       "too_short": 164,
       "over_limit": 51,
-      "duplicate_source": 90
+      "duplicate_source": 0
     },
-    "candidates": [
-      {
-        "key": "weibo_search:4858722348435552",
-        "title": "//@名校公开课bot:​值得看的视频：林园一个半小时精彩访谈，聊2023年的变与不变！讲得很通透！干货不少！视频较长，",
-        "source": "weibo_search",
-        "author": "勤智巧",
-        "url": "https://m.weibo.cn/detail/4858722348435552",
-        "duration_sec": 5200.0
-      }
-    ]
+    "candidates": []
   },
   "inventory": {
     "verified_live": 152,
@@ -598,8 +589,9 @@
     "experiment_fallback": 199,
     "ready": 41,
     "validation_failed": 2,
-    "retry_queued": 2,
-    "unknown": 2
+    "retry_queued": 1,
+    "unknown": 2,
+    "running": 2
   },
   "tasks": [
     {
@@ -65447,24 +65439,6 @@
       "run_updated_at": "2026-12-04T07:03:29Z"
     },
     {
-      "slug": "ly-1204-5910df",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1796382699,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1796384833,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 47322949278,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47322949278",
-      "run_started_at": "2026-12-04T11:11:39Z",
-      "run_updated_at": "2026-12-04T11:13:35Z"
-    },
-    {
       "slug": "ly-1204-35f113",
       "status": "failed",
       "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 403: Forbidden",
@@ -65481,6 +65455,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47322973999",
       "run_started_at": "2026-12-04T11:11:48Z",
       "run_updated_at": "2026-12-04T11:14:32Z"
+    },
+    {
+      "slug": "ly-1204-5910df",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796395754,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47357994709,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47357994709",
+      "run_started_at": "2026-12-04T14:49:14Z",
+      "run_updated_at": "2026-12-04T14:49:19Z"
+    },
+    {
+      "slug": "ly-1204-f96b04",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796395764,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47358024766,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47358024766",
+      "run_started_at": "2026-12-04T14:49:24Z",
+      "run_updated_at": "2026-12-04T14:49:28Z"
     }
   ],
   "runs": {
@@ -100729,14 +100739,14 @@
       "display_title": "中文源出片 · ly-1204-82395a"
     },
     "ly-1204-5910df": {
-      "id": 47322949278,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-04T11:11:39Z",
-      "updated_at": "2026-12-04T11:13:35Z",
-      "run_started_at": "2026-12-04T11:11:39Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47322949278",
-      "run_number": 5614,
+      "id": 47357994709,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-04T14:49:14Z",
+      "updated_at": "2026-12-04T14:49:19Z",
+      "run_started_at": "2026-12-04T14:49:14Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47357994709",
+      "run_number": 5616,
       "display_title": "中文源出片 · ly-1204-5910df"
     },
     "ly-1204-35f113": {
@@ -100749,6 +100759,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47322973999",
       "run_number": 5615,
       "display_title": "中文源出片 · ly-1204-35f113"
+    },
+    "ly-1204-f96b04": {
+      "id": 47358024766,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-04T14:49:24Z",
+      "updated_at": "2026-12-04T14:49:28Z",
+      "run_started_at": "2026-12-04T14:49:24Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47358024766",
+      "run_number": 5617,
+      "display_title": "中文源出片 · ly-1204-f96b04"
     }
   }
 }
