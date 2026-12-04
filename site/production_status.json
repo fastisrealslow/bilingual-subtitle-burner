@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1796397469,
-  "inventory_updated_at": 1796397301,
+  "updated_at": 1796403905,
+  "inventory_updated_at": 1796403897,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5676,
-      "shortfall": 4324
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 12,
     "verified_daily_stock": 152,
     "active_or_recovering_sources": 1,
-    "waiting_candidates": 0,
+    "waiting_candidates": 1,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -52,13 +52,13 @@
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
       "dates": [
-        "2026-12-04",
         "2026-12-05",
         "2026-12-06",
         "2026-12-07",
         "2026-12-08",
         "2026-12-09",
-        "2026-12-10"
+        "2026-12-10",
+        "2026-12-11"
       ],
       "requires_publish_time_revalidation": true,
       "includes_unfinished_production": false,
@@ -88,7 +88,7 @@
       }
     },
     "normal_stock_status": "covered",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "publishing_experiment": {
     "experiment_id": "field-story-30d-20261018",
@@ -99,21 +99,15 @@
       "policy_id": "daily-two-field-stories-20261114",
       "policy_version": 2026111401,
       "active": true,
-      "date": "2026-12-04",
+      "date": "2026-12-05",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 2,
-      "gap_by_now": 2,
+      "expected_by_now": 0,
+      "gap_by_now": 0,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
-        {
-          "date": "2026-11-27",
-          "actual_treatment": 0,
-          "target": 2,
-          "passed": false
-        },
         {
           "date": "2026-11-28",
           "actual_treatment": 0,
@@ -146,6 +140,12 @@
         },
         {
           "date": "2026-12-03",
+          "actual_treatment": 0,
+          "target": 2,
+          "passed": false
+        },
+        {
+          "date": "2026-12-04",
           "actual_treatment": 0,
           "target": 2,
           "passed": false
@@ -540,20 +540,20 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796397468,
-    "records": 21647,
-    "video_records": 19003,
-    "initial_candidates": 215,
-    "duration_eligible_records": 0,
-    "candidate_count": 0,
-    "known_duration_candidates": 0,
+    "updated_at": 1796403904,
+    "records": 21650,
+    "video_records": 19006,
+    "initial_candidates": 216,
+    "duration_eligible_records": 1,
+    "candidate_count": 1,
+    "known_duration_candidates": 1,
     "unknown_duration_candidates": 0,
     "excluded": {
-      "speaker_unconfirmed": 11145,
+      "speaker_unconfirmed": 11147,
       "already_attempted_or_cooling": 4969,
       "clip_title": 1711,
       "unrelated": 111,
@@ -566,7 +566,16 @@
       "over_limit": 51,
       "duplicate_source": 0
     },
-    "candidates": []
+    "candidates": [
+      {
+        "key": "netease_video:VOCD4NNRE",
+        "title": "林园：我买入就是永远持有，买入的时候我已经把这部分资产记作零了",
+        "source": "netease_video",
+        "author": "网易视频",
+        "url": "https://www.163.com/v/video/VOCD4NNRE.html",
+        "duration_sec": 27.28
+      }
+    ]
   },
   "inventory": {
     "verified_live": 152,
