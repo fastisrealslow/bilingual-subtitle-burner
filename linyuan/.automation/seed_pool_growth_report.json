@@ -30,19 +30,19 @@
   "providers": {
     "known_long_refresh": {
       "checked_count": 1,
-      "refreshed_count": 1,
+      "refreshed_count": 0,
       "denied_count": 0,
       "rows": [
         {
-          "bvid": "BV1Cg4y1S73Z",
-          "status": "native_long_metadata_refreshed",
+          "bvid": "BV1otni6HE1W",
+          "status": "native_scene_geometry_unavailable",
           "pages": [
             {
               "page": 1,
-              "cid": 1403009322,
-              "width": 1920,
-              "height": 1080,
-              "native_geometry_available": true
+              "cid": 42911664302,
+              "width": 854,
+              "height": 480,
+              "native_geometry_available": false
             }
           ]
         }
@@ -77,39 +77,41 @@
       "long_discovery_priority": true,
       "search_query_policy": "two_long_one_breadth",
       "search_pages": {
-        "林园 创业 经历 访谈": [
+        "林园 茅台 可口可乐 投资 访谈": [
           1,
           2
         ],
-        "林园 第一笔钱 买房 访谈": [
+        "林园 实地调研 访谈": [
           1,
           2
         ],
-        "林园 财富非常道": [
+        "林园 资本人物": [
           11,
           12
         ]
       },
       "search_duration_filters": {
-        "林园 创业 经历 访谈": 3,
-        "林园 第一笔钱 买房 访谈": 2
+        "林园 茅台 可口可乐 投资 访谈": 3,
+        "林园 实地调研 访谈": 2
       },
       "discovery_excluded": {
-        "ineligible_author": 3
+        "ineligible_author": 6
       },
       "preverification_excluded": {
         "unrelated_or_non_live_title": 11,
         "ineligible_author": 145
       },
       "pending_eligible_lead_count": 24,
-      "verification_ready_lead_count": 0,
-      "verification_deferred_lead_count": 24,
-      "exact_checks": 0,
+      "verification_ready_lead_count": 12,
+      "verification_deferred_lead_count": 12,
+      "exact_checks": 12,
       "added_bvids": [],
       "pending_lead_count": 180,
       "roles": {},
       "new_long_parent_count": 0,
-      "verification": {},
+      "verification": {
+        "not_verified": 12
+      },
       "after": {
         "counts": {
           "douyin": 51,
@@ -123,10 +125,20 @@
         "reference_only": 1089,
         "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
       },
-      "verification_errors": {},
-      "verification_rejections": {},
+      "verification_errors": {
+        "ValueError": 12
+      },
+      "verification_rejections": {
+        "exact_metadata_unavailable": 5,
+        "no_eligible_video_pages": 4,
+        "unrelated_or_non_live_title": 3
+      },
       "verification_http_status": {},
-      "verification_api_codes": {}
+      "verification_api_codes": {
+        "-404": 1,
+        "0": 7,
+        "62002": 4
+      }
     },
     "weibo": {
       "provider": "weibo",
@@ -139,7 +151,67 @@
       "errors": [
         {
           "stage": "exact_video",
-          "mid": "4467795217340754",
+          "mid": "5068997521834075",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5292316664531713",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5355034250578939",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5236086030731208",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5322310462735466",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4454870318713950",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4454897887688346",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4454987713043218",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4964427487513791",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4497736256342520",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4982168537534052",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4981475858713296",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4238536456096974",
           "error": "SeedMetadataRejected",
           "checks": [
             "stable_video_identity"
@@ -147,87 +219,21 @@
         },
         {
           "stage": "exact_video",
-          "mid": "5300409242752301",
+          "mid": "4646791004553516",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "4466908345120974",
+          "mid": "4652810891957419",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4295869765652050",
           "error": "SeedMetadataRejected",
           "checks": [
             "stable_video_identity"
           ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4466919513922498",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4468502650244758",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4711292583543495",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "5198758955975533",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4956315862960446",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4732899372565758",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4524907117428043",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4525616831871323",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4525635844068276",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4525827410752632",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4694159019737231",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4486026066485378",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "5338839234642991",
-          "error": "ValueError"
         }
       ],
       "discovery_leads": 907,
@@ -235,7 +241,7 @@
       "deferred_checks": 80,
       "exact_checks": 16,
       "known_duplicate_leads": 803,
-      "long_checks": 0,
+      "long_checks": 12,
       "after": 5669
     }
   },
