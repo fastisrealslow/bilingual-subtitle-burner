@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1796397044,
-  "inventory_updated_at": 1796396847,
+  "updated_at": 1796397308,
+  "inventory_updated_at": 1796397301,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5676,
-      "shortfall": 4324
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 152,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 1,
     "waiting_candidates": 0,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -544,7 +544,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796397042,
+    "updated_at": 1796397306,
     "records": 21647,
     "video_records": 19003,
     "initial_candidates": 215,
@@ -586,12 +586,11 @@
     "paused": 5,
     "interrupted": 10,
     "excluded": 121,
-    "experiment_fallback": 199,
+    "experiment_fallback": 200,
     "ready": 41,
     "validation_failed": 2,
     "retry_queued": 1,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -65476,8 +65475,8 @@
     },
     {
       "slug": "ly-1204-f96b04",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796395764,
         "failed": null,
@@ -65490,7 +65489,7 @@
       "run_id": 47358024766,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47358024766",
       "run_started_at": "2026-12-04T14:49:24Z",
-      "run_updated_at": "2026-12-04T14:49:28Z"
+      "run_updated_at": "2026-12-04T15:11:22Z"
     }
   ],
   "runs": {
@@ -100762,10 +100761,10 @@
     },
     "ly-1204-f96b04": {
       "id": 47358024766,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-04T14:49:24Z",
-      "updated_at": "2026-12-04T14:49:28Z",
+      "updated_at": "2026-12-04T15:11:22Z",
       "run_started_at": "2026-12-04T14:49:24Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47358024766",
       "run_number": 5617,
