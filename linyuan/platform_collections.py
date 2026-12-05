@@ -8,19 +8,38 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import time
 from datetime import datetime, timezone, timedelta
-from audience_copy import collection_copy, speech_date_evidence
+from audience_copy import collection_copy
 from collection_registry import Store, RegistryError, validate as validate_registry
 
 OWNER_MID=275211725
 CREATOR='https://member.bilibili.com'
 PUBLIC='https://api.bilibili.com'
 MARKER='自动整理标识：ly-series:'
-# Keep existing same-source collections in place. New daily collections use
-# actual publication receipts, not filming dates or unpublished inventory.
-DAILY_COLLECTION_START = '2026-10-15'
+# Earlier receipts belong to the existing same-source workflow.
+THEME_START = '2026-10-15'
+THEME_SOURCE = 'editorial-theme:'
+THEMES = (
+    ('field-story', '现场故事', '收录林园的现场问答和完整讲述。', None),
+    ('consumer-health', '白酒、消费与医药', '林园谈白酒、消费需求和医药行业。',
+     re.compile(r'茅台|五粮液|白酒|消费|嘴巴经济|医药|制药|牙科|眼科|片仔癀|同仁堂|牛磺酸')),
+    ('valuation-market', '市场、估值与可转债', '林园谈市场周期、估值和可转债。',
+     re.compile(r'可转债|估值|市盈率|\bPE\b|港股|牛市|熊市|牛熊|低估|泡沫|核心资产', re.I)),
+    ('business', '企业与商业模式', '林园谈好生意、行业龙头和企业竞争优势。',
+     re.compile(r'商业模式|好生意|好公司|行业龙头|垄断|寡头|竞争优势|财务数据|盈利能力|供求|供需')),
+    ('investing', '投资方法与风控', '林园谈选股、持有、仓位和风险管理。',
+     re.compile(r'杠杆|选股|仓位|风控|承受力|风险|复利|持有|投资原则|投资方法|能力圈|归零|超额收益')),
+)
+
+
+def theme_for(part):
+    if part.get('editorial_profile') == 'field-story-v1':
+        return 'field-story'
+    title = str(part.get('title') or '')
+    return next((key for key, _, _, pattern in THEMES if pattern and pattern.search(title)), None)
 
 
 def published_day(part):
@@ -108,51 +127,60 @@ class Client:
         return rows
 
 
-def plans(state):
-    """Same-source published batches only; not assumed full interviews/series."""
-    result=[]
-    daily={}
-    entries={e.get('slug'):e for e in sorted(state.get('dispatched') or [],
-                                            key=lambda e:e.get('ts') or 0)}
-    for slug,receipt in sorted((state.get('published') or {}).items()):
-        source=receipt.get('source_url')
-        parts=[p for p in receipt.get('parts') or [] if p.get('bvid')
-               and p.get('status','published')=='published']
-        legacy=[]
-        for part in parts:
-            day=published_day(part)
-            if source and day and day>=DAILY_COLLECTION_START:
-                daily.setdefault(day,[]).append((slug,part,entries.get(slug) or {}))
-            else: legacy.append(part)
-        parts=legacy
-        if not source or not 2<=len(parts)<=50:continue
-        if len({p['bvid'] for p in parts})!=len(parts):continue
-        if not all(isinstance(p.get('part_index'),int) and p['part_index']>=0 for p in parts):
+def plans(state, registry=None):
+    """Group public receipts by topic, keeping known collection membership stable."""
+    result = []
+    bindings = (registry or {}).get('collections', {})
+    assigned = {bvid: binding['source_url'] for binding in bindings.values()
+                if binding.get('season_id') or str(binding.get('source_url')).startswith(THEME_SOURCE)
+                for bvid in binding.get('bvids', [])}
+    themed = {}
+    receipts = sorted((state.get('published') or {}).items())
+    for slug, receipt in receipts:
+        source = receipt.get('source_url')
+        if not source:
             continue
-        parts.sort(key=lambda p:(p['part_index'],p.get('ts',0)))
-        if len({p['part_index'] for p in parts})!=len(parts):continue
-        key=hashlib.sha256((slug+'\n'+source).encode()).hexdigest()[:20]
-        title, description = collection_copy(parts[0].get('title'),
-            episode_titles=[str(p.get('title') or '') for p in parts])
-        result.append(dict(key=key,slug=slug,source_url=source,
-            title=title, description=description,
-            bvids=[p['bvid'] for p in parts]))
-    for day,rows in sorted(daily.items(), reverse=True):
-        rows.sort(key=lambda row:(row[1]['ts'],row[1]['bvid']))
-        if not 2<=len(rows)<=50 or len({row[1]['bvid'] for row in rows})!=len(rows):continue
-        key=hashlib.sha256(('daily-published-v1\n'+day).encode()).hexdigest()[:20]
-        dates=set()
-        for _,part,entry in rows:
-            hint=speech_date_evidence(entry)['date']
-            if hint: dates.add(hint)
-        context=('原片标注日期：'+ '、'.join(sorted(dates)[:3])+'（待核实）。'
-                 if dates else '')
-        result.insert(0,dict(key=key,slug='daily-'+day,source_url='daily-published:'+day,
-            title='林园｜'+day+' 更新',description=(
-                f'共 {len(rows)} 条，按当天发布顺序整理，包含长短视频；标题日期是更新日期，不是讲话日期。'
-                +context+'每条讲话时间和原片位置见视频简介；未知日期会标明未核实。'),
-            bvids=[part['bvid'] for _,part,_ in rows]))
-    return result
+        legacy = []
+        for part in receipt.get('parts') or []:
+            bvid = part.get('bvid')
+            if not bvid or part.get('status', 'published') != 'published':
+                continue
+            day = published_day(part)
+            if not day or day < THEME_START:
+                legacy.append(part)
+                continue
+            assigned_source = assigned.get(bvid)
+            if assigned_source and not assigned_source.startswith(THEME_SOURCE):
+                continue
+            topic = assigned_source.removeprefix(THEME_SOURCE) if assigned_source else theme_for(part)
+            if topic:
+                themed.setdefault(topic, {})[bvid] = part['ts']
+        if not 2 <= len(legacy) <= 50:
+            continue
+        if len({p['bvid'] for p in legacy}) != len(legacy):
+            continue
+        if not all(isinstance(p.get('part_index'), int) and p['part_index'] >= 0 for p in legacy):
+            continue
+        if len({p['part_index'] for p in legacy}) != len(legacy):
+            continue
+        legacy.sort(key=lambda p: (p['part_index'], p.get('ts', 0)))
+        key = hashlib.sha256((slug + '\n' + source).encode()).hexdigest()[:20]
+        title, description = collection_copy(legacy[0].get('title'),
+            episode_titles=[str(p.get('title') or '') for p in legacy])
+        result.append(dict(key=key, slug=slug, source_url=source, title=title,
+                           description=description, bvids=[p['bvid'] for p in legacy]))
+
+    theme_plans = []
+    for topic, title, description, _ in THEMES:
+        parts = themed.get(topic, {})
+        if len(parts) < 2:
+            continue
+        source = THEME_SOURCE + topic
+        key = hashlib.sha256(source.encode()).hexdigest()[:20]
+        theme_plans.append(dict(key=key, slug='theme-' + topic, source_url=source,
+                                title='林园｜' + title, description=description,
+                                bvids=sorted(parts, key=lambda bvid: (parts[bvid], bvid))))
+    return theme_plans + result
 
 
 def managed(seasons,key):
@@ -185,8 +213,8 @@ def sync(client,state,*,apply=False,max_new=1,registry=None,persist_registry=Non
         try:persist_registry(registry)
         except Exception:raise CollectionError('registry_persistence_failed') from None
     seasons=client.seasons()
-    for plan in plans(state):
-        detail=dict(key=plan['key'],slug=plan['slug'],episode_count=len(plan['bvids']))
+    for plan in plans(state, registry):
+        detail=dict(key=plan['key'],slug=plan['slug'],title=plan['title'],episode_count=len(plan['bvids']))
         result['plans'].append(detail)
         if not apply:continue
         try:
@@ -213,10 +241,20 @@ def sync(client,state,*,apply=False,max_new=1,registry=None,persist_registry=Non
                     persist()
             if collection is None and result['created']>=max_new:
                 detail['status']='new_collection_budget_deferred';continue
-            videos=[client.video(b) for b in plan['bvids']]
             season_id=(collection.get('season') or {}).get('id') if collection else None
-            if any(v.get('_existing_season') not in (None,season_id) for v in videos):
+            candidates = [(bvid, client.video(bvid)) for bvid in plan['bvids']]
+            elsewhere = {bvid for bvid, video in candidates
+                         if video.get('_existing_season') not in (None, season_id)}
+            if elsewhere and (not plan['source_url'].startswith(THEME_SOURCE)
+                              or elsewhere.intersection((binding or {}).get('bvids', []))):
                 detail['status']='video_already_in_other_collection';continue
+            bvids = [bvid for bvid, _ in candidates if bvid not in elsewhere]
+            videos = [video for bvid, video in candidates if bvid not in elsewhere]
+            if elsewhere:
+                detail['already_in_other_collection'] = len(elsewhere)
+            if len(videos) < 2:
+                detail['status'] = 'insufficient_eligible_episodes'
+                continue
             # Verify eligibility before creating a collection, avoiding empty debris.
             for v in videos:
                 if season_id and v.get('_existing_season')==season_id:continue
@@ -230,7 +268,7 @@ def sync(client,state,*,apply=False,max_new=1,registry=None,persist_registry=Non
                 if not host.endswith('.hdslb.com') or not cover.startswith('https://'):
                     raise CollectionError('invalid_platform_cover')
                 binding=dict(slug=plan['slug'],source_url=plan['source_url'],
-                    bvids=plan['bvids'],status='create_requested',requested_at=int(time.time()))
+                    bvids=bvids,status='create_requested',requested_at=int(time.time()))
                 registry['collections'][plan['key']]=binding
                 persist()  # Fail closed before the non-idempotent platform call.
                 created=client.call('/x2/creative/web/season/add',payload={
@@ -273,10 +311,10 @@ def sync(client,state,*,apply=False,max_new=1,registry=None,persist_registry=Non
                 if [e.get('aid') for e in episodes]!=[v['aid'] for v in videos]:
                     raise CollectionError('sort_readback_mismatch')
             detail.update(status='verified',season_id=season_id)
-            binding.update(status='verified',bvids=plan['bvids'])
+            binding.update(status='verified',bvids=bvids)
             persist()
             result['verified_collections'].append(dict(season_id=season_id,key=plan['key'],
-                bvids=plan['bvids'],episode_count=len(episodes)))
+                bvids=bvids,episode_count=len(episodes)))
         except CollectionError as exc:
             detail['status']='blocked';result['errors'].append({'key':plan['key'],'error':str(exc)})
             # Stop all mutations on auth/permission/captcha/unknown outcomes.

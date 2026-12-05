@@ -164,3 +164,27 @@ def test_foreign_binding_and_missing_registry_never_mutate():
     assert result['errors'][0]['error']=='registry_source_binding_mismatch' and not fake.calls
     with pytest.raises(c.CollectionError,match='durable_registry_required'):
         c.sync(Fake(),state(),apply=True)
+
+
+def test_theme_sync_can_add_free_episodes_without_moving_an_existing_member():
+    fake = Fake()
+    original = fake.video
+
+    def video(bvid):
+        if bvid == 'BVother':
+            return dict(original(bvid), aid=3, _existing_season=42)
+        return original(bvid)
+
+    fake.video = video
+    data = state()
+    parts = data['published']['batch']['parts']
+    parts.append({'bvid': 'BVother', 'part_index': 2, 'title': '林园谈白酒'})
+    for i, part in enumerate(parts):
+        part.update(ts=1792281600 + i, title='林园谈白酒')
+    result = sync(fake, data, apply=True)
+    assert not result['errors']
+    assert result['created'] == 1 and result['added'] == 2
+    assert result['plans'][0]['already_in_other_collection'] == 1
+    assert result['verified_collections'][0]['bvids'] == ['BVtwo', 'BVone']
+    result = sync(fake, data, apply=True)
+    assert not result['errors'] and result['created'] == result['added'] == 0

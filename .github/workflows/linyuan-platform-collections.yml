@@ -37,7 +37,7 @@ jobs:
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python -u linyuan/reference_audit.py --output /tmp/linyuan-reference-audit.json
-      - name: 实际创建并同步自有已发布同场合集（每轮最多新建一个）
+      - name: 同步已发布稿件的主题合集（每轮最多新建一个）
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
