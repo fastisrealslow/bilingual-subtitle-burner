@@ -112,6 +112,7 @@ def validate_intent(fc, event, manifest, now=None):
             or binding.get('bundle_sha256')!=event.get('bundle_sha256')
             or binding.get('manifest_sha256')!=event.get('manifest_sha256')
             or intent.get('title')!=submission.get('title')
+            or intent.get('activity_topic')!=submission.get('activity_topic')
             or intent.get('slug')!=submission.get('slug')
             or intent.get('part_index')!=submission.get('part_index')
             or intent.get('artifact_id')!=submission.get('artifact_id')
@@ -208,7 +209,15 @@ def worker(fc,event):
             validate_intent(fc,event,manifest)
             prepared=time.monotonic()
             attempted=True
-            process=subprocess.run(cmd,capture_output=True,text=True,timeout=1620,env=env)
+            topic = submission.get('activity_topic')
+            if topic:
+                from activity_topics import append_topic_argument
+                from ci_upload import execute
+                append_topic_argument(cmd, topic)
+                process = execute(cmd, (part.get('fingerprints') or {}).get('sha256'),
+                                  fc.OWNER_MID, topic_closes_at=topic['closes_at'])
+            else:
+                process=subprocess.run(cmd,capture_output=True,text=True,timeout=1620,env=env)
             matches=set(re.findall(r'BV[a-zA-Z0-9]{10}',(process.stdout or '')+(process.stderr or '')))
             result.update(upload_called=True,returncode=process.returncode,
                 bvid=next(iter(matches)) if process.returncode==0 and len(matches)==1 else None,

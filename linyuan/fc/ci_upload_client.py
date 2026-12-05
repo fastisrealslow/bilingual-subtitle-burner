@@ -14,6 +14,9 @@ class UploadDefinitelyNotStarted(RuntimeError):
 def execute(fc,state,entry,part,cmd,directory):
     sha=(part.get('fingerprints') or {}).get('sha256')
     try:
+        topic = (entry.get('upload_receipt_intent') or {}).get('activity_topic')
+        if topic:
+            return upload_on_ci(cmd, sha, fc.OWNER_MID, topic_closes_at=topic['closes_at'])
         return upload_on_ci(cmd,sha,fc.OWNER_MID)
     except RemoteUploadPending as exc:
         evidence=getattr(exc,'safe_evidence',None)

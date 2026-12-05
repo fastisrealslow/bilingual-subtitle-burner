@@ -41,11 +41,13 @@ def command_values(cmd):
     values={}
     allowed={'--title','--tid','--copyright','--source','--desc','--tag','--limit','--submit','--cover'}
     for flag,value in zip(tail[::2],tail[1::2]):
-        if flag not in allowed or flag in values:raise ValueError('Unexpected upload option')
+        if flag not in allowed | {'--topic-id'} or flag in values:raise ValueError('Unexpected upload option')
         values[flag]=str(value)
-    if (set(values)!=allowed or values['--tid']!='207' or values['--copyright']!='3'
+    if (set(values)-{'--topic-id'}!=allowed or values['--tid']!='207' or values['--copyright']!='3'
             or values['--submit']!='web' or values['--limit']!='1'):
         raise ValueError('Upload does not preserve the approved publication policy')
+    if '--topic-id' in values and not re.fullmatch(r'[1-9][0-9]{0,15}', values['--topic-id']):
+        raise ValueError('Invalid official topic ID')
     return video,cookie,values
 
 
@@ -68,7 +70,7 @@ def sdk():
     return BiliBili(data),data
 
 
-def execute(cmd,expected_sha256,owner_mid):
+def execute(cmd,expected_sha256,owner_mid,*,topic_closes_at=None):
     started=time.monotonic();submission_entered=False
     old_disable=logging.root.manager.disable
     try:
@@ -109,10 +111,19 @@ def execute(cmd,expected_sha256,owner_mid):
             data.append(uploaded)
             data.title=values['--title'];data.desc=values['--desc'];data.tag=values['--tag']
             data.tid=207;data.copyright=3;data.source=values['--source'];data.cover=cover_url
-            submission_entered=True
             # One explicit web submit. Do not let the SDK switch to another
             # API or retry a request after a lost/ambiguous response.
-            response=client.submit_web()
+            if '--topic-id' in values and (topic_closes_at is None or time.time() < topic_closes_at):
+                from dataclasses import asdict
+                submission = asdict(data)
+                submission['topic_id'] = int(values['--topic-id'])
+                submission_entered = True
+                response = session.post('https://member.bilibili.com/x/vu/web/add',
+                    params={'csrf': cookies['bili_jct']}, json=submission,
+                    timeout=5, allow_redirects=False).json()
+            else:
+                submission_entered = True
+                response=client.submit_web()
             info=response.get('data') or {}
             bvid=info.get('bvid')
             if response.get('code')==21138 and not info.get('bvid') and not info.get('aid'):

@@ -73,6 +73,8 @@ def prepare(fc,directory,part,entry,cmd):
         artifact_id=entry['upload_artifact_id'],created_at=int(time.time()),title=values['--title'],
         source=values['--source'],desc=values['--desc'],tags=values['--tag'],
         tid=fc.TID,copyright=fc.COPYRIGHT)
+    if '--topic-id' in values:
+        submission['activity_topic'] = entry['upload_receipt_intent']['activity_topic']
     bundle=Path(directory).parent/(task_id+'.zip')
     manifest=pack(directory,part,submission,bundle)
     try:

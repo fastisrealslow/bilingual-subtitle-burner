@@ -2426,7 +2426,11 @@ def reconcile_upload_intents(st):
     runtime=SimpleNamespace(_latest_dispatches=_latest_dispatches,OWNER_MID=OWNER_MID,
         COOKIES_JSON=COOKIES_JSON,save_state=save_state,mark_part_processed=mark_part_processed,
         record_publication_slot=record_publication_slot)
-    return upload_recovery.reconcile(runtime,st)
+    result = upload_recovery.reconcile(runtime,st)
+    from activity_topics import reconcile_topics
+    if not result.get('persist_failed') and reconcile_topics(st, int(time.time())):
+        save_state(st)
+    return result
 
 
 def publish_catchup(event, context=None):
@@ -5727,6 +5731,15 @@ def publish_handler(event=None, context=None):
         log.info(f"⛔ {slug} 标题搜索命中（{dup}），跳过上传，不计新发布")
         return _continue_after_rejection(
             event, context, slug, {"published": 0, "existing": 1}, tmp)
+    from activity_topics import append_topic_argument, select_topic
+    topic = None
+    try:
+        topic = select_topic(gh, (meta_info.get('fingerprints') or {}).get('sha256'),
+                             part.get('duration_sec') or meta_info.get('duration_sec'), time.time())
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        log.warning('官方活动话题查询失败，按常规投稿: %s', type(exc).__name__)
+    if topic:
+        append_topic_argument(cmd, topic)
     # 4) 落盘上传意图：万一上传后崩溃，下轮凭 uploading 标记走恢复逻辑而非重传
     e["uploading"] = True
     e["uploading_ts"] = int(time.time())
@@ -5751,6 +5764,8 @@ def publish_handler(event=None, context=None):
         publishing_experiment=experiment.receipt(part,now,makeup_slot) if publication_plan else None,
         **({'scheduled_slot':publication_plan['slot']} if publication_plan else {}),
         **({'makeup_slot':makeup_slot} if makeup_slot else {}))
+    if topic:
+        e['upload_receipt_intent']['activity_topic'] = topic
     experiment_receipt=experiment.receipt(part,now,makeup_slot) if publication_plan else None
     if experiment_receipt:e['upload_experiment']=experiment_receipt
     else:e.pop('upload_experiment',None)
@@ -5788,6 +5803,18 @@ def publish_handler(event=None, context=None):
                 save_state(st)
                 shutil.rmtree(tmp,ignore_errors=True)
                 return {"published":0,"upload_definitely_not_started":1}
+        elif topic:
+            from ci_upload import UploadNotSubmitted, execute
+            try:
+                r = execute(cmd, e['upload_expected_sha256'], OWNER_MID,
+                            topic_closes_at=topic['closes_at'])
+            except UploadNotSubmitted:
+                e.pop('uploading', None)
+                e.pop('uploading_ts', None)
+                e['upload_process_result'] = dict(completed_at=int(time.time()), outcome='not_started')
+                save_state(st)
+                shutil.rmtree(tmp, ignore_errors=True)
+                return {'published': 0, 'upload_definitely_not_started': 1}
         else:
             r = subprocess.run(cmd, capture_output=True, text=True,
                                timeout=1620, env=env)
@@ -5864,6 +5891,8 @@ def publish_handler(event=None, context=None):
                           "source_sha256": part.get("source_sha256"),
                           "ts": int(time.time()),
                           "fingerprints": meta_info.get("fingerprints") or {}})
+        if topic:
+            parts_log[-1]['activity_topic'] = topic
         e.pop('upload_experiment',None)
         st["published"][slug] = {
             "bvid": bvid,  # 最新一条的 bvid
@@ -5896,6 +5925,10 @@ def publish_handler(event=None, context=None):
             except Exception as ae:
                 log.warning(f"删除 artifact 失败: {ae}")
         save_state(st)
+        if topic:
+            from activity_topics import reconcile_topics
+            if reconcile_topics(st, int(time.time())):
+                save_state(st)
         refresh_after_experiment_publication(st,experiment_receipt)
         if experiment_receipt and not experiment_receipt['compliant']:
             log_event('experiment_fallback','实验分组使用合格库存补位，单独统计',

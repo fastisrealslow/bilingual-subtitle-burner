@@ -343,3 +343,69 @@ def test_pending_evidence_is_saved_without_invoking_a_second_uploader(monkeypatc
     monkeypatch.setattr(strategy,'upload_on_ci',unknown)
     with pytest.raises(RemoteUploadPending):strategy.execute(fc,state,entry,part,[],'.')
     assert calls==['save'] and entry['upload_ci_outcome']['response_code']==-500
+
+
+def test_official_topic_is_submitted_as_id_and_preserves_ordinary_tags(case, monkeypatch):
+    import dataclasses
+    from dataclasses import asdict, make_dataclass
+
+    # The fixture is not a dataclass; the pinned real uploader is.
+    real_asdict = asdict
+    def serialize(value):
+        payload = make_dataclass('Payload', [(name, type(field)) for name, field in vars(value).items()])
+        return real_asdict(payload(**vars(value)))
+    monkeypatch.setattr(dataclasses, 'asdict', serialize)
+    session = case.client._BiliBili__session
+    cover = session.post
+
+    def post(url, **kwargs):
+        if url.endswith('/cover/up'):
+            return cover(url, **kwargs)
+        assert url == 'https://member.bilibili.com/x/vu/web/add'
+        assert kwargs['json']['topic_id'] == 42
+        assert kwargs['json']['tag'] == '林园,投资'
+        assert kwargs['allow_redirects'] is False
+        case.events.append('topic-submit')
+        return NS(json=lambda: {'code': 0, 'data': {'bvid': 'BV1Xa4j6zEVQ'}})
+
+    monkeypatch.setattr(session, 'post', post)
+    cmd = case.cmd + ['--topic-id', '42']
+    result = upload.execute(cmd, case.sha, 275211725, topic_closes_at=4_102_444_800)
+    assert result.stdout == 'BV1Xa4j6zEVQ'
+    assert case.events.count('topic-submit') == 1 and 'submit' not in case.events
+    case.events.clear()
+    upload.execute(cmd, case.sha, 275211725, topic_closes_at=0)
+    assert 'submit' in case.events and 'topic-submit' not in case.events
+
+
+def test_official_topic_matches_exact_reviewed_file_and_reports_feed_evidence():
+    from activity_topics import check_topic, reconcile_topics, resolve_topic
+
+    bvid = 'BV1Xa4j6zEVQ'
+    sha = 'a' * 64
+    now = 2_000_000_000
+    row = dict(entry='official_topic_only', topic_id=42, topic_name='活动话题',
+               rule_url='https://www.bilibili.com/opus/42', opens_at=now-100,
+               closes_at=now+100, min_duration_sec=30, approved_video_sha256=[sha])
+
+    def topic_info(*args, **kwargs):
+        return {'top_details': {'topic_item': {'id': 42, 'name': '活动话题'}}}
+
+    topic = resolve_topic([row], sha, 33, now, reader=topic_info)
+    assert topic['topic_id'] == 42
+    assert resolve_topic([row], 'b' * 64, 33, now, reader=topic_info) is None
+    assert resolve_topic([row], sha, 29, now, reader=topic_info) is None
+    assert resolve_topic([row], sha, 33, now+100, reader=topic_info) is None
+
+    def feed(*args, **kwargs):
+        assert kwargs['sort_by'] == 3
+        return {'topic_card_list': {'items': [
+            {'dynamic_card_item': {'modules': {'module_dynamic':
+                {'major': {'archive': {'bvid': bvid}}}}}}]}}
+
+    assert check_topic('BVother', topic, reader=feed) == 'awaiting_topic_index'
+    part = dict(status='published', bvid=bvid, activity_topic=topic, ts=now)
+    state = {'published': {'slug': {'parts': [part]}}}
+    assert reconcile_topics(state, now, reader=feed) == 1
+    assert part['activity_topic_check']['status'] == 'listed_on_official_topic'
+    assert reconcile_topics(state, now+1800, reader=feed) == 0
