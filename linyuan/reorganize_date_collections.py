@@ -58,14 +58,62 @@ def membership(client, section, aid):
     return rows[0] if rows else None
 
 
-def migrate(client, store, registry, item):
-    bvid = item['bvid']
-    bindings = registry['collections']
-    date_rows = [row for row in bindings.values()
+def date_source(registry, item):
+    date_rows = [row for row in registry['collections'].values()
                  if row.get('season_id') == item['source'] and row['slug'].startswith('daily-')]
     if len(date_rows) != 1:
         raise CollectionError('source_not_managed_date_collection')
-    source = date_rows[0]
+    return date_rows[0]
+
+
+def eligible_episode(episode, video):
+    return (episode and episode.get('id') and episode.get('cid') == video['pages'][0]['cid']
+            and episode.get('archiveState', 0) == 0 and not episode.get('charging_pay')
+            and not episode.get('member_first') and not episode.get('pugv_pay')
+            and episode.get('aid_owner') is not False)
+
+
+def leave_standalone(client, store, registry, item):
+    bvid = item['bvid']
+    standalone = registry.setdefault('standalone_date_episodes', [])
+    source = date_source(registry, item)
+    if bvid in standalone and bvid not in source['bvids']:
+        return 'already_verified'
+    if bvid not in source['bvids']:
+        raise CollectionError('source_bvid_not_registered')
+    stamp = dict(bvid=bvid, source=item['source'], theme=None)
+    pending = registry.get('pending_date_move')
+    if pending and pending != stamp:
+        raise CollectionError('other_date_move_pending')
+    video = client.video(bvid)
+    public_season = video.get('_existing_season')
+    if (not pending and public_season != item['source']) or public_season not in (None, item['source']):
+        raise CollectionError('public_source_membership_changed')
+    seasons = {row['season']['id']: row for row in client.seasons()}
+    if item['source'] not in seasons:
+        raise CollectionError('migration_collection_not_visible')
+    section = section_id(seasons[item['source']])
+    episode = membership(client, section, video['aid'])
+    if not pending:
+        if not eligible_episode(episode, video):
+            raise CollectionError('source_episode_not_eligible')
+        registry['pending_date_move'] = stamp
+        store.save(registry)
+    if episode:
+        client.call(REMOVE, payload={'id': episode['id']}, form=True)
+    if membership(client, section, video['aid']) or client.video(bvid).get('_existing_season'):
+        raise CollectionError('public_standalone_status_not_verified')
+    source['bvids'].remove(bvid)
+    standalone.append(bvid)
+    registry.pop('pending_date_move')
+    store.save(registry)
+    return 'standalone'
+
+
+def migrate(client, store, registry, item):
+    bvid = item['bvid']
+    bindings = registry['collections']
+    source = date_source(registry, item)
     theme_source = THEME_SOURCE + item['theme']
     existing = next((v for v in bindings.values() if v.get('source_url') == theme_source), None)
     if existing and bvid in existing['bvids'] and bvid not in source['bvids']:
@@ -97,9 +145,7 @@ def migrate(client, store, registry, item):
         raise CollectionError('episode_present_in_both_collections')
     if not pending:
         cid = video['pages'][0]['cid']
-        if (not old or not old.get('id') or old.get('cid') != cid or new
-                or old.get('archiveState', 0) != 0 or old.get('charging_pay')
-                or old.get('member_first') or old.get('pugv_pay') or old.get('aid_owner') is False):
+        if not eligible_episode(old, video) or new:
             raise CollectionError('source_episode_not_eligible')
         pending = dict(bvid=bvid, source=item['source'], theme=item['theme'],
                        target=target['season_id'], aid=aid, cid=cid,
@@ -148,19 +194,21 @@ def run(client, store, plan):
     summary = Counter()
     errors = []
     for item in records:
-        if not item['theme']:
+        keep_standalone = item.get('disposition') == 'standalone'
+        if not item['theme'] and not keep_standalone:
             summary['awaiting_editorial_review'] += 1
             continue
-        if summary['moved'] >= limit:
+        if summary['moved'] + summary['standalone'] >= limit:
             break
         try:
-            state = migrate(client, store, registry, item)
+            operation = leave_standalone if keep_standalone else migrate
+            state = operation(client, store, registry, item)
         except (CollectionError, RegistryError) as exc:
             errors.append(dict(bvid=item['bvid'], source=item['source'], theme=item['theme'],
                                error=str(exc)))
             break
         summary[state] += 1
-        if state == 'moved':
+        if state in ('moved', 'standalone'):
             print(json.dumps(dict(bvid=item['bvid'], theme=item['theme'], status=state)), flush=True)
     return dict(summary=dict(summary), errors=errors, pending=registry.get('pending_date_move'))
 

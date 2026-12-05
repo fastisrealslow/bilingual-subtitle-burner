@@ -96,3 +96,14 @@ def test_blocks_other_sources_before_any_removal():
     with pytest.raises(migration.CollectionError, match='source_not_managed'):
         migration.migrate(client, store, store.load(), dict(ITEM, source=999))
     assert not client.removes
+
+
+def test_standalone_preserves_a_public_video_and_clears_only_membership():
+    store = Store()
+    client = Client(store)
+    item = dict(ITEM, theme=None, disposition='standalone')
+    assert migration.leave_standalone(client, store, store.load(), item) == 'standalone'
+    assert store.saved['collections']['old']['bvids'] == []
+    assert store.saved['standalone_date_episodes'] == ['BVtest']
+    assert client.video('BVtest')['aid'] == 8
+    assert migration.leave_standalone(client, store, store.load(), item) == 'already_verified'
