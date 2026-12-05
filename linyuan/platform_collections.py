@@ -71,14 +71,18 @@ class Client:
         self.session.headers.update({'Referer':CREATOR+'/',
             'Origin':CREATOR,'User-Agent':'Mozilla/5.0'})
 
-    def call(self, path, *, public=False, payload=None, params=None):
+    def call(self, path, *, public=False, payload=None, params=None, form=False):
         # Fixed hosts, no redirect credential propagation or blind POST retries.
         query=dict(params or {})
-        if payload is not None:query['csrf']=self.csrf
+        body = {'json': payload}
+        if form:
+            body = {'data': dict(payload, csrf=self.csrf)}
+        elif payload is not None:
+            query['csrf'] = self.csrf
         try:
             r=self.session.request('POST' if payload is not None else 'GET',
                 (PUBLIC if public else CREATOR)+path,params=query,
-                json=payload,timeout=25,allow_redirects=False)
+                timeout=25,allow_redirects=False,**body)
             if r.status_code!=200:raise CollectionError('http_'+str(r.status_code))
             value=r.json()
         except CollectionError:raise

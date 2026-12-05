@@ -1,0 +1,37 @@
+name: 林园旧合集整理
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/linyuan-collection-reorganization.yml
+      - linyuan/collection_reorganization.json
+      - linyuan/reorganize_date_collections.py
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: linyuan-platform-collections
+  cancel-in-progress: false
+jobs:
+  move-reviewed-episodes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pytest requests
+      - run: python -m pytest -q tests/test_linyuan_platform_collections.py tests/test_linyuan_daily_collections.py tests/test_linyuan_collection_registry.py tests/test_linyuan_collection_reorganization.py
+      - name: 整理已核对的旧稿并回读归属
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          GH_TOKEN: ${{ github.token }}
+        run: python -u linyuan/reorganize_date_collections.py --output /tmp/collection-reorganization.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: collection-reorganization
+          path: /tmp/collection-reorganization.json
