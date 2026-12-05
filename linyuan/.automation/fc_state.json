@@ -168729,11 +168729,13 @@
     "basis": "unknown"
    },
    "publish_time": "2026-12-05T02:33:58+00:00",
-   "source_check_report_id": 15926851418,
-   "source_check_run_id": 47506195532,
+   "source_check_report_id": 15928472096,
+   "source_check_run_id": 47510501730,
    "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
    "failure_stage": "source-fetch",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "bilibili_search:BV1W21nzhEF2",
@@ -168759,9 +168761,17 @@
    "publish_time": "2026-12-05T02:24:00+00:00",
    "source_check_report_id": 15926962009,
    "source_check_run_id": 47506178064,
-   "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
-   "failure_stage": "source-fetch",
-   "source_check_attempts": 2
+   "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
+   "failure_stage": "source-quality",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47510516264,
+    "artifact_id": 15929375040,
+    "name": "source-reject-ly-1205-775009",
+    "retained": true
+   },
+   "source_quality_rejected": true
   }
  ],
  "makeup_receipts": {
@@ -303622,6 +303632,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/tUv4tjWLlx08CRQ1OGcg01041200hmOU0E010.mp4",
    "ts": 1796368073,
    "error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1eGxC65EXX）"
+  },
+  {
+   "slug": "ly-1205-775009",
+   "key": "bilibili_search:BV1W21nzhEF2",
+   "video_id": "BV1W21nzhEF2",
+   "ts": 1796467553,
+   "error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制"
   }
  ],
  "reviewed_third_video_0910": {
