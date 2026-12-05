@@ -1,0 +1,154 @@
+name: Send verified targeted Lin Yuan comment replies
+on:
+  push:
+    branches: ['dot/comments-read-probe-20261115']
+    paths: ['.github/workflows/linyuan-comment-increment-send-20261205.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linyuan-comment-one-off-20261205
+  cancel-in-progress: false
+jobs:
+  reply:
+    if: github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Send reviewed neutral replies and verify
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys, time
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.parse import urlencode
+
+          # Only the three reviewed comment targets; never read or print secret values outside this process.
+          OWNER = "275211725"
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = build_opener(NoRedirect())
+          def emit(kind, **data):
+              # JSON escaping prevents comment text from becoming workflow commands.
+              print(json.dumps(dict(kind=kind, **data), ensure_ascii=True))
+          try:
+              raw = os.environ.pop("BILIBILI_COOKIES", "")
+              if not raw:
+                  emit("blocked", reason="existing_ci_secret_unavailable")
+                  sys.exit(1)
+              payload = json.loads(raw)
+              entries = (payload.get("cookie_info") or {}).get("cookies") or payload.get("cookies") or []
+              cookies = {str(c["name"]): str(c["value"]) for c in entries}
+              if cookies.get("DedeUserID") != OWNER or not cookies.get("bili_jct"):
+                  emit("blocked", reason="cookie_owner_mismatch_or_missing_csrf")
+                  sys.exit(1)
+              if any("\r" in x or "\n" in x for pair in cookies.items() for x in pair):
+                  raise ValueError("invalid_cookie")
+              cookie_header = "; ".join(k+"="+v for k,v in cookies.items())
+              def get(path, **params):
+                  assert path in ("/x/web-interface/nav", "/x/web-interface/view", "/x/v2/reply", "/x/v2/reply/reply")
+                  time.sleep(3)
+                  req = Request("https://api.bilibili.com"+path+("?" + urlencode(params) if params else ""),
+                      headers={"Cookie":cookie_header,"User-Agent":"Mozilla/5.0",
+                               "Referer":"https://www.bilibili.com/"}, method="GET")
+                  with opener.open(req, timeout=15) as response:
+                      result = json.load(response)
+                  if result.get("code") != 0:
+                      emit("api_error", endpoint=path, code=result.get("code"))
+                      return None
+                  return result.get("data") or {}
+              nav = get("/x/web-interface/nav")
+              if not nav or not nav.get("isLogin") or str(nav.get("mid")) != OWNER:
+                  emit("blocked", reason="authenticated_owner_not_verified")
+                  sys.exit(1)
+              emit("account_verified", owner=OWNER)
+              if not (1796478600 <= int(time.time()) <= 1796481000):
+                  raise ValueError("one_time_expiry_guard")
+              if os.environ.get("GITHUB_RUN_ATTEMPT") != "1" or os.environ.get("GITHUB_RUN_NUMBER") != "1":
+                  raise ValueError("one_time_execution_guard")
+              targets = [["BV1mDHg6eEk9",117499081261301,"321910649201","321910649201","产业升级，某些东西还是太贵了","升级不等于所有东西都会变便宜。拿视频里说的牛肉举例，不同部位、产地和渠道，价格就能差不少。"],["BV1yXkbzmErk",117731261155006,"322289478225","322289478225","23年的老视频了","谢谢提醒。投稿日不是录制日，具体是不是 2023 年，我还没找到原始出处核实。"],["BV1RKkxzpEsN",117727301797186,"322197375121","322197375121","啥時間的","具体录制时间还没核实。片段里说的「熊市」是当时的判断，不是对现在行情的更新。"]]
+              def required(data):
+                  if data is None:
+                      raise ValueError("read_failed")
+                  return data
+              def pages(path, cap, **args):
+                  rows = {}
+                  for pn in range(1,cap+1):
+                      data = required(get(path,pn=pn,ps=20,**args))
+                      batch = data.get("replies") or []
+                      total = (data.get("page") or {}).get("count")
+                      new = 0
+                      for k in batch:
+                          rk = str(k.get("rpid"))
+                          if rk.isdigit() and rk not in rows:
+                              rows[rk] = k
+                              new += 1
+                      if isinstance(total,int) and len(rows) >= total:
+                          return list(rows.values()), True
+                      if len(batch)<20:
+                          return list(rows.values()), not isinstance(total,int)
+                      if new==0:
+                          return list(rows.values()), False
+                  return list(rows.values()), False
+              def children(aid, root):
+                  return pages("/x/v2/reply/reply",5,type=1,oid=aid,root=root)
+              def body(row):
+                  return str((row.get("content") or {}).get("message") or "").strip()
+              sent = 0
+              for bvid, aid, root, target, expected, message in targets:
+                  v = required(get("/x/web-interface/view", bvid=bvid))
+                  if str((v.get("owner") or {}).get("mid")) != OWNER or v.get("aid") != aid:
+                      emit("skipped", root=root, reason="video_mismatch")
+                      continue
+                  roots, _ = pages("/x/v2/reply", 10, type=1, oid=aid, sort=0)
+                  row = next((k for k in roots if str(k.get("rpid"))==root), None)
+                  if not row:
+                      emit("skipped", target=target, reason="root_missing")
+                      continue
+                  kids, complete = children(aid,root) if row.get("rcount") or row.get("replies") else ([],True)
+                  if not complete or len(kids)<int(row.get("rcount") or 0):
+                      emit("skipped", target=target, reason="incomplete_thread")
+                      continue
+                  owners = {str(k.get("rpid")) for k in kids+[row] if str(k.get("mid"))==OWNER}
+                  already = {str(k.get("parent")) for k in kids if str(k.get("mid"))==OWNER}
+                  candidate = row if target == root else next((k for k in kids if str(k.get("rpid"))==target), None)
+                  valid = candidate and str(candidate.get("mid"))!=OWNER and body(candidate)==expected
+                  if target==root:
+                      valid = valid and not owners
+                  else:
+                      valid = valid and str(candidate.get("parent")) in owners and target not in already
+                  if not valid:
+                      emit("skipped", target=target, reason="already_replied_or_changed")
+                      continue
+                  form = urlencode(dict(type=1, oid=aid, root=root, parent=target, message=message, csrf=cookies["bili_jct"])).encode()
+                  req = Request("https://api.bilibili.com/x/v2/reply/add", data=form, headers={
+                      "Cookie":cookie_header,"User-Agent":"Mozilla/5.0","Referer":"https://www.bilibili.com/video/"+bvid,
+                      "Content-Type":"application/x-www-form-urlencoded"}, method="POST")
+                  time.sleep(3)
+                  emit("submission_started", bvid=bvid, root=root, target=target)
+                  with opener.open(req, timeout=20) as response:
+                      result = json.load(response)
+                  if result.get("code") != 0:
+                      emit("submission_not_confirmed", root=root, code=result.get("code"))
+                      sys.exit(1)
+                  info = result.get("data") or {}
+                  rid = str(info.get("rpid") or (info.get("reply") or {}).get("rpid") or "")
+                  if not rid.isdigit():
+                      raise ValueError("missing_reply_id")
+                  emit("accepted", root=root, reply_id=rid)
+                  for _ in range(3):
+                      kids, _total = children(aid, root)
+                      if any(str(k.get("rpid")) == rid and str(k.get("mid")) == OWNER and str(k.get("parent")) == target
+                             and (body(k)==message or (target!=root and body(k).startswith("回复 @") and body(k).endswith(message))) for k in kids):
+                          sent += 1
+                          emit("verified_visible", root=root, bvid=bvid, target=target, reply_id=rid)
+                          break
+                  else:
+                      emit("verification_pending", root=root, reply_id=rid)
+                      sys.exit(1)
+              emit("complete", verified=sent)
+          except Exception as exc:
+              emit("stopped", reason=type(exc).__name__, http_status=getattr(exc,"code",None))
+              sys.exit(1)
+          PY
