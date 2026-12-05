@@ -324,6 +324,7 @@ def sync(client,state,*,apply=False,max_new=1,registry=None,persist_registry=Non
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--apply',action='store_true')
+    ap.add_argument('--max-new', type=int, choices=range(1, len(THEMES) + 1), default=1)
     base=Path(__file__).resolve().parent
     ap.add_argument('--state',type=Path,default=base/'.automation/fc_state.json')
     ap.add_argument('--output',type=Path,default=base/'.automation/collection_sync_report.json')
@@ -332,7 +333,7 @@ def main():
     try:
         store=Store(args.registry)
         result=sync(Client(os.environ.get('BILIBILI_COOKIES','')),
-                    json.loads(args.state.read_text()),apply=args.apply,
+                    json.loads(args.state.read_text()),apply=args.apply,max_new=args.max_new,
                     registry=store.load(),persist_registry=store.save)
     except (CollectionError,RegistryError) as exc:
         result=dict(checked_at=int(time.time()),apply=args.apply,errors=[{'error':str(exc)}])

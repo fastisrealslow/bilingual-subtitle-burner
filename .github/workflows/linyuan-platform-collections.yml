@@ -37,11 +37,11 @@ jobs:
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python -u linyuan/reference_audit.py --output /tmp/linyuan-reference-audit.json
-      - name: 同步已发布稿件的主题合集（每轮最多新建一个）
+      - name: 同步已发布稿件的主题合集
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
-        run: python -u linyuan/platform_collections.py --apply --output /tmp/linyuan-collection-sync.json
+        run: python -u linyuan/platform_collections.py --apply --max-new 4 --output /tmp/linyuan-collection-sync.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
