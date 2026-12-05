@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1796479474,
-  "inventory_updated_at": 1796479283,
+  "updated_at": 1796496231,
+  "inventory_updated_at": 1796496224,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5688,
-      "shortfall": 4312
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 12,
     "verified_daily_stock": 150,
     "active_or_recovering_sources": 1,
-    "waiting_candidates": 1,
+    "waiting_candidates": 2,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -52,13 +52,13 @@
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
       "dates": [
-        "2026-12-05",
         "2026-12-06",
         "2026-12-07",
         "2026-12-08",
         "2026-12-09",
         "2026-12-10",
-        "2026-12-11"
+        "2026-12-11",
+        "2026-12-12"
       ],
       "requires_publish_time_revalidation": true,
       "includes_unfinished_production": false,
@@ -88,7 +88,7 @@
       }
     },
     "normal_stock_status": "covered",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "publishing_experiment": {
     "experiment_id": "field-story-30d-20261018",
@@ -99,21 +99,15 @@
       "policy_id": "daily-two-field-stories-20261114",
       "policy_version": 2026111401,
       "active": true,
-      "date": "2026-12-05",
+      "date": "2026-12-06",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 2,
-      "gap_by_now": 2,
+      "expected_by_now": 0,
+      "gap_by_now": 0,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
-        {
-          "date": "2026-11-28",
-          "actual_treatment": 0,
-          "target": 2,
-          "passed": false
-        },
         {
           "date": "2026-11-29",
           "actual_treatment": 1,
@@ -146,6 +140,12 @@
         },
         {
           "date": "2026-12-04",
+          "actual_treatment": 0,
+          "target": 2,
+          "passed": false
+        },
+        {
+          "date": "2026-12-05",
           "actual_treatment": 0,
           "target": 2,
           "passed": false
@@ -548,31 +548,31 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796479472,
-    "records": 21705,
-    "video_records": 19060,
-    "initial_candidates": 216,
-    "duration_eligible_records": 1,
-    "candidate_count": 1,
-    "known_duration_candidates": 1,
+    "updated_at": 1796496229,
+    "records": 21714,
+    "video_records": 19069,
+    "initial_candidates": 230,
+    "duration_eligible_records": 15,
+    "candidate_count": 2,
+    "known_duration_candidates": 2,
     "unknown_duration_candidates": 0,
     "excluded": {
-      "already_attempted_or_cooling": 4981,
-      "speaker_unconfirmed": 11182,
-      "clip_title": 1714,
+      "already_attempted_or_cooling": 4967,
+      "speaker_unconfirmed": 11187,
+      "clip_title": 1715,
       "no_video": 2645,
       "unrelated": 111,
       "noise": 51,
       "ai_content": 39,
-      "reference_only": 764,
+      "reference_only": 767,
       "published_topic_cooldown": 2,
       "too_short": 164,
       "over_limit": 51,
-      "duplicate_source": 0
+      "duplicate_source": 13
     },
     "candidates": [
       {
@@ -582,6 +582,14 @@
         "author": "网易视频",
         "url": "https://www.163.com/v/video/VOCD4NNRE.html",
         "duration_sec": 27.28
+      },
+      {
+        "key": "weibo_search:5167967243338232",
+        "title": "【#林园辟谣40元以上不加仓茅台#：最近还在买茅台股票】#林园称最近还在买茅台股票# 5月19日，日前，知名私募林园现身",
+        "source": "weibo_search",
+        "author": "财经大V频道",
+        "url": "https://m.weibo.cn/detail/5167967243338232",
+        "duration_sec": 31.0
       }
     ]
   },
