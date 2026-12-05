@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796502930,
+  "updated_at": 1796503120,
   "inventory_updated_at": 1796502921,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5698,
+      "shortfall": 4302
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 152,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 1,
     "waiting_candidates": 1,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -552,7 +552,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796502928,
+    "updated_at": 1796503119,
     "records": 21769,
     "video_records": 19124,
     "initial_candidates": 216,
@@ -599,16 +599,15 @@
   },
   "counts": {
     "complete": 232,
-    "failed": 2998,
+    "failed": 3002,
     "paused": 5,
-    "interrupted": 13,
+    "interrupted": 10,
     "excluded": 122,
     "experiment_fallback": 200,
     "ready": 39,
     "validation_failed": 2,
     "retry_queued": 1,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -65637,11 +65636,11 @@
     },
     {
       "slug": "ly-1205-5eabc6",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796502607,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -65655,11 +65654,11 @@
     },
     {
       "slug": "ly-1205-d8c120",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796502618,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -65673,11 +65672,11 @@
     },
     {
       "slug": "ly-1205-08c0f6",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "工作流步骤失败，未形成素材不合格结论：render",
       "signature": {
         "ts": 1796502630,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -65687,15 +65686,15 @@
       "run_id": 47565799272,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47565799272",
       "run_started_at": "2026-12-05T20:30:30Z",
-      "run_updated_at": "2026-12-05T20:30:34Z"
+      "run_updated_at": "2026-12-05T20:34:27Z"
     },
     {
       "slug": "ly-1205-9829f1",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796502640,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -101074,17 +101073,6 @@
       "run_number": 5642,
       "display_title": "中文源出片 · ly-1205-9829f1"
     },
-    "ly-1205-08c0f6": {
-      "id": 47565799272,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-05T20:30:30Z",
-      "updated_at": "2026-12-05T20:30:34Z",
-      "run_started_at": "2026-12-05T20:30:30Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47565799272",
-      "run_number": 5641,
-      "display_title": "中文源出片 · ly-1205-08c0f6"
-    },
     "ly-1205-d8c120": {
       "id": 47565776509,
       "status": "completed",
@@ -101106,6 +101094,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47565754446",
       "run_number": 5639,
       "display_title": "中文源出片 · ly-1205-5eabc6"
+    },
+    "ly-1205-08c0f6": {
+      "id": 47565799272,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-05T20:30:30Z",
+      "updated_at": "2026-12-05T20:34:27Z",
+      "run_started_at": "2026-12-05T20:30:30Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47565799272",
+      "run_number": 5641,
+      "display_title": "中文源出片 · ly-1205-08c0f6"
     }
   }
 }
