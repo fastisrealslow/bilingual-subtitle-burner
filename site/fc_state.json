@@ -169012,7 +169012,12 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-12-05T14:13:51+00:00"
+   "publish_time": "2026-12-05T14:13:51+00:00",
+   "source_check_report_id": 15947413736,
+   "source_check_run_id": 47555619951,
+   "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
+   "failure_stage": "source-fetch",
+   "source_check_retry_after": 1796497609
   },
   {
    "key": "weibo_search:5372858890458644",
@@ -169035,7 +169040,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-05T20:14:05+08:00"
+   "publish_time": "2026-12-05T20:14:05+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47555635767,
+    "artifact_id": 15948270370,
+    "name": "source-reject-ly-1205-e71f15",
+    "retained": true
+   },
+   "last_error": "原始素材短边 166 < 480（294x166），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -303910,6 +303925,13 @@
    "video_id": "BV189yszEE2u",
    "ts": 1796472514,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1752，总帧数8758；身份匹配但人脸短边不足96px的帧数1752"
+  },
+  {
+   "slug": "ly-1205-e71f15",
+   "key": "weibo_search:5372858890458644",
+   "video_id": "https://f.video.weibocdn.com/o0/nT0PndXWlx08CTF6taY801041200hn5E0E010.mp4",
+   "ts": 1796496708,
+   "error": "原始素材短边 166 < 480（294x166），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
