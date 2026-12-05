@@ -29,24 +29,10 @@
   "added_count": 0,
   "providers": {
     "known_long_refresh": {
-      "checked_count": 1,
+      "checked_count": 0,
       "refreshed_count": 0,
       "denied_count": 0,
-      "rows": [
-        {
-          "bvid": "BV1JERDByE4E",
-          "status": "native_dimensions_unknown",
-          "pages": [
-            {
-              "page": 1,
-              "cid": 38201854822,
-              "width": null,
-              "height": 0,
-              "native_geometry_available": false
-            }
-          ]
-        }
-      ],
+      "rows": [],
       "accepted_mp4_count": 0,
       "production_dispatch": false,
       "media_approved": false,
@@ -74,42 +60,40 @@
       "added_count": 0,
       "errors": [],
       "counting_policy": "unique_parent_id_not_parts_or_stock",
-      "long_discovery_priority": true,
-      "search_query_policy": "two_long_one_breadth",
+      "long_discovery_priority": false,
+      "search_query_policy": "three_general",
       "search_pages": {
-        "林园 北大": [
-          1,
-          2
+        "林园 雪球嘉年华": [
+          5,
+          6
         ],
-        "林园 春瑜会客厅": [
-          1,
-          2
+        "林园 财联社": [
+          5,
+          6
         ],
-        "林园 2026": [
-          11,
-          12
+        "林园 凤凰论坛": [
+          5,
+          6
         ]
       },
-      "search_duration_filters": {
-        "林园 北大": 3,
-        "林园 春瑜会客厅": 2
-      },
       "discovery_excluded": {
-        "ineligible_author": 4
+        "ineligible_author": 3
       },
       "preverification_excluded": {
         "unrelated_or_non_live_title": 11,
         "ineligible_author": 145
       },
       "pending_eligible_lead_count": 25,
-      "verification_ready_lead_count": 0,
-      "verification_deferred_lead_count": 25,
-      "exact_checks": 0,
+      "verification_ready_lead_count": 12,
+      "verification_deferred_lead_count": 13,
+      "exact_checks": 12,
       "added_bvids": [],
       "pending_lead_count": 181,
       "roles": {},
       "new_long_parent_count": 0,
-      "verification": {},
+      "verification": {
+        "not_verified": 12
+      },
       "after": {
         "counts": {
           "douyin": 51,
@@ -123,10 +107,20 @@
         "reference_only": 1089,
         "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
       },
-      "verification_errors": {},
-      "verification_rejections": {},
+      "verification_errors": {
+        "ValueError": 12
+      },
+      "verification_rejections": {
+        "exact_metadata_unavailable": 5,
+        "no_eligible_video_pages": 4,
+        "unrelated_or_non_live_title": 3
+      },
       "verification_http_status": {},
-      "verification_api_codes": {}
+      "verification_api_codes": {
+        "-404": 1,
+        "0": 7,
+        "62002": 4
+      }
     },
     "weibo": {
       "provider": "weibo",
@@ -139,7 +133,67 @@
       "errors": [
         {
           "stage": "exact_video",
-          "mid": "4466919513922498",
+          "mid": "5068997521834075",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5292316664531713",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5355034250578939",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5236086030731208",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5322310462735466",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4454870318713950",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4454897887688346",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4454987713043218",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4964427487513791",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4497736256342520",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4982168537534052",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4981475858713296",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4238536456096974",
           "error": "SeedMetadataRejected",
           "checks": [
             "stable_video_identity"
@@ -147,86 +201,17 @@
         },
         {
           "stage": "exact_video",
-          "mid": "4468502650244758",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4711292583543495",
+          "mid": "4646791004553516",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "5198758955975533",
+          "mid": "4652810891957419",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "4956315862960446",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4732899372565758",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4466183572844514",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "5249542410209480",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "5345763869590021",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "5244125997700662",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "5107817927935267",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4486026066485378",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "5338839234642991",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4467795217340754",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "5300409242752301",
-          "error": "ValueError"
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4466908345120974",
+          "mid": "4295869765652050",
           "error": "SeedMetadataRejected",
           "checks": [
             "stable_video_identity"
@@ -238,7 +223,7 @@
       "deferred_checks": 88,
       "exact_checks": 16,
       "known_duplicate_leads": 803,
-      "long_checks": 0,
+      "long_checks": 12,
       "after": 5681
     }
   },
