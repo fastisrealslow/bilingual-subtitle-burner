@@ -1,0 +1,166 @@
+name: Validate comment discovery on new and older Lin Yuan videos
+on:
+  push:
+    branches: ['dot/comments-read-probe-20261115']
+    paths: ['.github/workflows/linyuan-comment-increment-test-20261205.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linyuan-comments-read-probe
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Read recent top-level and direct threaded comments
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python3 -u - <<'PY'
+          import json, os, re, sys, time
+          from pathlib import Path
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.parse import urlencode
+
+          # Existing authorized account, read only. No secret values in logs.
+          OWNER = "275211725"
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = build_opener(NoRedirect())
+          def emit(kind, **data):
+              # JSON escaping prevents comment text from becoming workflow commands.
+              print(json.dumps(dict(kind=kind, **data), ensure_ascii=True))
+          try:
+              raw = os.environ.pop("BILIBILI_COOKIES", "")
+              if not raw:
+                  emit("blocked", reason="existing_ci_secret_unavailable")
+                  sys.exit(1)
+              payload = json.loads(raw)
+              entries = (payload.get("cookie_info") or {}).get("cookies") or payload.get("cookies") or []
+              cookies = {str(c["name"]): str(c["value"]) for c in entries}
+              if cookies.get("DedeUserID") != OWNER or not cookies.get("bili_jct"):
+                  emit("blocked", reason="cookie_owner_mismatch_or_missing_csrf")
+                  sys.exit(1)
+              if any("\r" in x or "\n" in x for pair in cookies.items() for x in pair):
+                  raise ValueError("invalid_cookie")
+              cookie_header = "; ".join(k+"="+v for k,v in cookies.items())
+              def get(path, **params):
+                  assert path in ("/x/web-interface/nav", "/x/web-interface/view", "/x/v2/reply", "/x/v2/reply/reply")
+                  time.sleep(3)
+                  req = Request("https://api.bilibili.com"+path+("?" + urlencode(params) if params else ""),
+                      headers={"Cookie":cookie_header,"User-Agent":"Mozilla/5.0",
+                               "Referer":"https://www.bilibili.com/"}, method="GET")
+                  with opener.open(req, timeout=15) as response:
+                      result = json.load(response)
+                  if result.get("code") != 0:
+                      emit("api_error", endpoint=path, code=result.get("code"))
+                      if path == "/x/web-interface/view" and result.get("code") in (-404, 62002):
+                          return None
+                      raise ValueError("api_nonzero")
+                  return result.get("data") or {}
+              nav = get("/x/web-interface/nav")
+              if not nav or not nav.get("isLogin") or str(nav.get("mid")) != OWNER:
+                  emit("blocked", reason="authenticated_owner_not_verified")
+                  sys.exit(1)
+              emit("account_verified", owner=OWNER)
+              from collections import Counter
+              since = 1796129880
+              state = json.loads(Path("site/fc_state.json").read_text())
+              ledger = sorted((state.get("published") or {}).values(), key=lambda r: float(r.get("ts") or 0), reverse=True)
+              bvids = []
+              for row in ledger:
+                  for item in (row.get("parts") or []) + [row]:
+                      bv = item.get("bvid")
+                      if isinstance(bv,str) and re.fullmatch(r"BV[A-Za-z0-9]{10}",bv):
+                          bvids.append(bv)
+              bvids = list(dict.fromkeys(bvids))
+              full = bvids
+              controls = {"BV1n5sm6vEzQ": "325632130400", "BV1mDHg6eEk9": "321776616097", "BV1t9sJ6NEcL": "324707654352"}
+              old = full[24:]
+              spread = [old[i * (len(old)-1) // 11] for i in range(12)] if old else []
+              bvids = list(dict.fromkeys(list(controls) + full[:24] + spread))
+              emit("scope", videos=len(bvids), ledger_total=len(full), older_sample=sum(b not in full[:24] for b in bvids))
+              counts = Counter()
+              def pages(path, cap, **args):
+                  seen = {}
+                  for pn in range(1,cap+1):
+                      data = get(path,pn=pn,ps=20,**args)
+                      rs = data.get("replies") or []
+                      new = 0
+                      for row in rs:
+                          rid = str(row.get("rpid"))
+                          if rid.isdigit() and rid not in seen:
+                              seen[rid] = row
+                              new += 1
+                      if len(rs)<20:
+                          return list(seen.values()), True
+                      if new==0:
+                          return list(seen.values()),False
+                  return list(seen.values()),False
+              for i,bv in enumerate(bvids,1):
+                  v = get("/x/web-interface/view",bvid=bv)
+                  if not v:
+                      counts["not_public_or_unavailable"]+=1
+                      continue
+                  if str((v.get("owner") or {}).get("mid")) != OWNER or not isinstance(v.get("aid"), int):
+                      counts["owner_or_id_mismatch"]+=1
+                      continue
+                  counts["verified_videos"]+=1
+                  if i % 50 == 0:
+                      emit("scan_progress", index=i, counts=counts)
+                  if (v.get("stat") or {}).get("reply") == 0:
+                      continue
+                  aid = v["aid"]
+                  roots, complete = pages("/x/v2/reply",10,type=1,oid=aid,sort=0)
+                  if not complete:
+                      counts["incomplete_top_level"]+=1
+                  for row in roots:
+                      counts["roots_checked"]+=1
+                      rid = str(row.get("rpid"))
+                      n = int(row.get("rcount") or 0)
+                      preview = row.get("replies") or []
+                      kids, done = pages("/x/v2/reply/reply",5,type=1,oid=aid,root=rid) if n or preview else ([], True)
+                      if not done or len(kids) < n:
+                          counts["incomplete_threads"]+=1
+                          continue
+                      owner_ids = {str(k.get("rpid")) for k in kids if str(k.get("mid")) == OWNER}
+                      root_own = str(row.get("mid")) == OWNER
+                      if root_own:
+                          owner_ids.add(rid)
+                      targets_with_reply = {str(k.get("parent")) for k in kids if str(k.get("mid")) == OWNER}
+                      if controls.get(bv) == rid:
+                          direct = [k for k in kids if str(k.get("mid")) != OWNER and str(k.get("parent")) in owner_ids]
+                          emit("positive_control", bvid=bv, root_seen=True, creator_replied=bool(owner_ids),
+                               direct_nested_seen=bool(direct), direct_nested_already_answered=any(str(k.get("rpid")) in targets_with_reply for k in direct))
+                      def candidate(k, mode):
+                          msg = (k.get("content") or {}).get("message") or ""
+                          if not isinstance(msg, str) or not msg.strip():
+                              return
+                          counts[mode+"_candidates"]+=1
+                          emit("candidate",mode=mode,bvid=bv,aid=aid,root=rid,target=str(k.get("rpid")),created=k.get("ctime"),outside_recent24=bv not in full[:24])
+                      if not root_own and int(row.get("ctime") or 0) >= since:
+                          counts["recent_roots"]+=1
+                          if owner_ids:
+                              counts["recent_roots_already_replied"]+=1
+                          else:
+                              candidate(row,"root")
+                      for k in kids:
+                          if str(k.get("mid")) == OWNER or int(k.get("ctime") or 0) < since:
+                              continue
+                          counts["recent_children"]+=1
+                          if str(k.get("parent")) in owner_ids and str(k.get("rpid")) not in targets_with_reply:
+                              candidate(k,"child")
+                          elif str(k.get("rpid")) in targets_with_reply:
+                              counts["recent_children_already_replied"]+=1
+              emit("complete", videos=len(bvids), counts=counts, writes=0)
+          except Exception as exc:
+              emit("stopped", reason=type(exc).__name__, http_status=getattr(exc,"code",None))
+              sys.exit(1)
+          PY
