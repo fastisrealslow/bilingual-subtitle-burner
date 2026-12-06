@@ -3194,7 +3194,8 @@ def partial_qr_finder_score(gray):
 
 
 def verify_live_region_after_render(final, frames=6, api_key=None,
-                                    speaker='林园', reference=None, extra_times=(), actor_times=(),live_region=None):
+                                    speaker='林园', reference=None, extra_times=(), actor_times=(),live_region=None,
+                                    caption_free_plate=None):
     """复检嵌入的真人动态区：拒绝黑边、二维码和稳定外部角标。"""
     import tempfile
     try:
@@ -3210,6 +3211,7 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
     actor_indices={min(total-1,max(0,int(t*fps))) for t in actor_times}
     sample_indices=sorted({int(total*(i+.5)/max(1,frames)) for i in range(frames)}|junction_indices|actor_indices)
     frame_paths = []
+    ocr_paths = []
     black_edge_hits = 0
     black_edge_frames = []
     qr_hits = 0
@@ -3218,7 +3220,13 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
     tmp = Path(final).parent / "_tmp" / ("live-region-"+Path(final).stem)
     tmp.mkdir(parents=True,exist_ok=True)
     got = 0
+    plate = cv2.VideoCapture(str(caption_free_plate)) if caption_free_plate else None
     try:
+        if plate is not None and (
+                not plate.isOpened()
+                or plate.get(cv2.CAP_PROP_FRAME_COUNT) != total
+                or abs(plate.get(cv2.CAP_PROP_FPS) - fps) > .001):
+            raise VisualQualityError('叠字前后画面轨帧数或帧率不一致')
         qr = cv2.QRCodeDetector()
         for i,frame_index in enumerate(sample_indices):
             cap.set(cv2.CAP_PROP_POS_FRAMES,frame_index)
@@ -3236,6 +3244,16 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
             if not cv2.imwrite(str(fp), region):
                 raise VisualQualityError("真人动态区抽帧失败")
             frame_paths.append(fp)
+            if plate is not None:
+                plate.set(cv2.CAP_PROP_POS_FRAMES,frame_index)
+                plate_ok, plate_frame = plate.read()
+                if not plate_ok or plate_frame.shape != frame.shape:
+                    raise VisualQualityError('叠字前画面轨无法在成片抽检时间点解码')
+                ocr_path = tmp / 'before-captions' / fp.name
+                ocr_path.parent.mkdir(exist_ok=True)
+                if not cv2.imwrite(str(ocr_path),plate_frame[y:y+h,x:x+w]):
+                    raise VisualQualityError('叠字前画面轨抽帧失败')
+                ocr_paths.append(ocr_path)
 
             gray = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
             partial_qr_hits += int(partial_qr_finder_score(gray) >= 0.70)
@@ -3264,6 +3282,8 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
                 pass
     finally:
         cap.release()
+        if plate is not None:
+            plate.release()
 
     # Retain the exact measurements behind a black-edge rejection. A dark
     # studio background and encoded padding can otherwise produce the same
@@ -3305,9 +3325,11 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
         raise VisualQualityError('访谈人物镜头完整人脸复检不足5/6')
     if not actor_indices and full_face_frames < max(3, int(got*.8+.999)):
         raise VisualQualityError(f"真人窗口完整人脸抽帧不足：{full_face_frames}/{got}，拒绝裁头/裁下巴或空镜")
-    logos = detect_corner_logos_in_images(frame_paths, stable_ratio=0.5,
-                                          max_area=0.04)
-    text_evidence=json.loads((tmp/'corner_ocr.json').read_text())['evidence']
+    # OCR reads the complete picture from before ASS, with no subtitle-sized
+    # exclusion. The final pixels above still go through QR, edges and faces.
+    source_frames = ocr_paths if caption_free_plate else frame_paths
+    logos = detect_corner_logos_in_images(source_frames, stable_ratio=0.5, max_area=0.04)
+    text_evidence=json.loads((source_frames[0].parent/'corner_ocr.json').read_text())['evidence']
     from temporal_source_text import changing_text_tracks, VERSION as TEMPORAL_TEXT_VERSION
     changing_text=changing_text_tracks(text_evidence)
     (tmp/'changing_source_text.json').write_text(json.dumps(dict(
@@ -3333,7 +3355,10 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
             "corner_review":dict(version=2026091302,passed=True,sampled_frames=got,
                 moving_wordmark_version=2026091501,
                 changing_source_text_version=TEMPORAL_TEXT_VERSION,
-                media_sha256=_file_sha256(final),policy='platform_persistent_text_source_edges_and_changing_captions')}
+                media_sha256=_file_sha256(final),policy='platform_persistent_text_source_edges_and_changing_captions',
+                **({'caption_free_plate_sha256':_file_sha256(caption_free_plate),
+                    'ocr_scope':'whole_picture_before_generated_captions'}
+                   if caption_free_plate else {}))}
 
 
 def run_source_quality_gate(src, work, speaker, api_key, report_path=None):
@@ -3945,12 +3970,18 @@ def _sc_face_index(ttc_path, want_name="Noto Sans CJK SC"):
     简体字会「细一号」。"""
     try:
         from fontTools.ttLib import TTCollection
-        for i, f in enumerate(TTCollection(ttc_path).fonts):
-            if want_name in f["name"].toUnicode() if isinstance(f["name"].toUnicode(), str) else False:
-                return i
-            names = f["name"].names
-            if any(want_name in (n.toUnicode() if hasattr(n, "toUnicode") else "") for n in names):
-                return i
+        with TTCollection(ttc_path, lazy=True) as collection:
+            simplified = []
+            for i, face in enumerate(collection.fonts):
+                names = face['name']
+                family = names.getDebugName(16) or names.getDebugName(1) or ''
+                if family == want_name:
+                    return i
+                if family == 'PingFang SC':
+                    style = names.getDebugName(17) or names.getDebugName(2)
+                    simplified.append((style != 'Semibold', i))
+            if simplified:
+                return min(simplified)[1]
     except Exception:
         pass
     return 0
@@ -4942,6 +4973,29 @@ def selected_frame_logos(frame, directory, index, shot_local=False):
     return marks
 
 
+def verify_review_tiled_source_marks(src, start, end, proof_path):
+    from source_publisher_marks import tiled_tianyu_marks
+    import cv2
+
+    cap = cv2.VideoCapture(str(src))
+    samples = []
+    try:
+        for i in range(6):
+            timestamp = start + (end-start)*(i+.5)/6
+            cap.set(cv2.CAP_PROP_POS_MSEC, timestamp*1000)
+            ok, frame = cap.read()
+            if not ok:
+                raise VisualQualityError('斜铺来源水印复检抽帧不足')
+            samples.append(dict(time_sec=timestamp, marks=tiled_tianyu_marks(frame, _ocr())))
+    finally:
+        cap.release()
+    hits = sum(bool(row['marks']) for row in samples)
+    proof_path.write_text(json.dumps(dict(version=1, passed=hits<2, samples=samples),
+                                     ensure_ascii=False, indent=2))
+    if hits >= 2:
+        raise VisualQualityError('原片存在多处斜铺半透明「天玉朋友圈」水印，禁止作为新版对照片')
+
+
 def selected_segment_exclusions(src,start,duration,directory,initial=()):
     """Know recurring source text bands before locking the first shot's scale."""
     import cv2
@@ -5471,7 +5525,7 @@ def extract_audio_card_portrait(reference_image, out_path):
 
 def make_audio_card(out_path, speaker, topic, width=None, height=None,
                     portrait_path=None, require_portrait=False, cover_style=None, live_video=False,
-                    live_theme=None):
+                    live_theme=None, live_region=None):
     """生成不携带第三方字幕/角标的品牌音频卡。
 
     只在原画无法安全清理时使用。背景、文案和品牌均由本流水线生成；原素材
@@ -5527,10 +5581,13 @@ def make_audio_card(out_path, speaker, topic, width=None, height=None,
         tag = _audio_card_topic_tag(display_topic, speaker)
         tag_bbox = draw.textbbox((0, 0), tag, font=small_font)
         tag_w = tag_bbox[2] - tag_bbox[0] + int(28 * unit)
+        compact_header = live_region is not None and live_region['y'] < 325
+        label_x = round(48 * unit)
+        tag_y = round((36 if compact_header else 96) * unit)
         draw.rounded_rectangle(
-            (48, 96, 48 + tag_w, 142), radius=max(8, int(10 * unit)),
+            (label_x, tag_y, label_x + tag_w, tag_y + round(46 * unit)), radius=max(8, int(10 * unit)),
             fill=(38, 38, 38) if contrast else (35, 86, 170))
-        draw.text((48 + int(14 * unit), 101), tag, font=small_font,
+        draw.text((label_x + int(14 * unit), tag_y + round(5 * unit)), tag, font=small_font,
                   fill=(255, 255, 255))
 
         from presentation import cover_headline
@@ -5538,23 +5595,35 @@ def make_audio_card(out_path, speaker, topic, width=None, height=None,
         topic_size = max(34, int(58 * unit))
         topic_font = ImageFont.truetype(font_path, topic_size, index=index)
         line_h = int(topic_size * 1.15)
-        title_y = 165
+        title_y = round(165 * unit)
+        title_top = round(150 * unit)
+        title_limit = round(325 * unit)
+        if compact_header:
+            topic_size = round(52 * unit)
+            topic_font = ImageFont.truetype(font_path, topic_size, index=index)
+            line_h = round(56 * unit)
+            title_y = round(101 * unit)
+            title_top = title_y
+            title_limit = live_region['y'] - round(12 * unit)
         title_boxes = []
         for i, line in enumerate(lines):
-            draw.text((48, title_y + i * line_h), line, font=topic_font,
+            draw.text((label_x, title_y + i * line_h), line, font=topic_font,
                       fill=((255, 220, 72) if i == 0 else (255, 255, 255)) if contrast else (24, 44, 66))
-            title_boxes.append(draw.textbbox((48,title_y+i*line_h),line,
+            title_boxes.append(draw.textbbox((label_x,title_y+i*line_h),line,
                                font=topic_font))
-        if len(lines)>2 or any(b[0]<38 or b[2]>682 or b[1]<150 or b[3]>325
+        if len(lines)>2 or any(b[0]<round(38 * unit) or b[2]>width-round(38 * unit)
+                               or b[1]<title_top or b[3]>title_limit
                                for b in title_boxes):
             raise VisualQualityError('视频顶部短标题超出两行安全区域')
         Path(str(out_path)+'.title-proof.json').write_text(json.dumps({
             'version':1,'title':topic,'headline_lines':lines,'font_px':topic_size,
-            'text_boxes':title_boxes,'max_lines':2,'bottom_limit':325,
+            'text_boxes':title_boxes,'max_lines':2,'bottom_limit':title_limit,
             'live_card_theme':live_theme if live_video else None,
             'matches_cover_headline':True},ensure_ascii=False,indent=2))
 
-        x0, y0, x1, y1 = 44, 360, 676, 830
+        region = live_region or LIVE_REGION
+        x0, y0 = region['x'], region['y']
+        x1, y1 = x0 + region['width'], y0 + region['height']
         draw.rounded_rectangle((x0, y0, x1, y1), radius=18,
                                fill=(218, 215, 206),
                                outline=(193, 151, 64), width=3)
@@ -5583,14 +5652,18 @@ def make_audio_card(out_path, speaker, topic, width=None, height=None,
             draw.rounded_rectangle((170, 590, 550, 790), radius=100,
                                    fill=(35, 48, 64))
 
-        if not contrast:
+        if not contrast and live_region is None:
             draw.rounded_rectangle((38, 874, 682, 1040), radius=18,
                                    fill=(249, 249, 247),
                                    outline=(214, 210, 200), width=2)
-        draw.text((48, 1080), ("公开发言原声｜原始访谈画面" if live_video else
+        footer_y = max(round(1080 * unit), y1 + round(24 * unit))
+        disclaimer_y = footer_y + round(40 * unit)
+        if disclaimer_y + 2 * small_size > height:
+            raise VisualQualityError('视频来源和免责声明超出画布')
+        draw.text((label_x, footer_y), ("公开发言原声｜原始访谈画面" if live_video else
                              "公开发言原声｜人物资料图，非现场画面"),
                   font=small_font, fill=(175, 175, 175) if contrast else (89, 94, 99))
-        draw.text((48, 1120), AUDIO_CARD_DISCLAIMER, font=small_font,
+        draw.text((label_x, disclaimer_y), AUDIO_CARD_DISCLAIMER, font=small_font,
                   fill=(160, 160, 160) if contrast else (105, 105, 105))
     else:
         # 16:9 封面：结论在左、人物在右且占 35%~45%，缩略图仍可辨认。
@@ -5776,6 +5849,43 @@ def argument_record_for_render(cues,picks,speaker,api_key,work,suffix):
     return proof
 
 
+def _concat_parts(parts, target):
+    playlist = parts[0].parent / (target.stem + '-concat.txt')
+    playlist.write_text("".join(f"file '{part.name}'\n" for part in parts), encoding='utf-8')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat',
+                    '-safe', '0', '-i', str(playlist), '-c', 'copy', str(target)],
+                   check=True, timeout=120)
+
+
+def render_live_card_segment(cmd, region, ass, fade, segment, audio_and_timeline, timeout,
+                             caption_free_plate=None):
+    # The same source track that will be visible in the final supplies the
+    # caption-free OCR plate. No blur, mask, or source-text exclusion is added.
+    overlay = ('[2:v]setpts=PTS-STARTPTS[live];'
+               f'[0:v][live]overlay={region["x"]}:{region["y"]}')
+    video_encoding = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20']
+    if caption_free_plate is not None:
+        # Normalize the frame rate before ASS so the plate and the final share
+        # the encoded frame grid. Apply the opening/ending fade after ASS.
+        subprocess.run([*cmd, '-filter_complex', overlay+',fps=30[outv]',
+                        '-map', '[outv]', '-map', '1:a:0', *audio_and_timeline,
+                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '0', '-pix_fmt', 'yuv420p',
+                        str(caption_free_plate)], check=True, timeout=timeout)
+        burn_review_captions(caption_free_plate, ass, segment, timeout, fade=fade)
+        return
+    subprocess.run([*cmd, '-filter_complex', overlay+f'[card];[card]ass={ass},{fade}[outv]',
+                    '-map', '[outv]', '-map', '1:a:0', *audio_and_timeline, *video_encoding, str(segment)],
+                   check=True, timeout=timeout)
+
+
+def burn_review_captions(plate, ass, target, timeout, *, fade='null'):
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(plate),
+                    '-vf', f'ass={ass},{fade}', '-map', '0:v:0', '-map', '0:a:0',
+                    '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
+                    '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', str(target)],
+                   check=True, timeout=timeout)
+
+
 def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                  existing_subtitles, W, H, suffix, pick_cache_suffix="", target_sec=None,
                  allow_empty=False, visual_report=None, source_report=None,
@@ -5785,6 +5895,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     """出一段视频。suffix='' 或 '_2' 等。target_sec 控制时长（短金句 180 / 中视频 420）。
     返回 meta dict；allow_empty=True 且本段没有够格金句时返回 None（不出片）。"""
     prefer_live_video = prefer_live_video or require_live_video
+    layout_review = os.environ.get('LINYUAN_LAYOUT_REVIEW') == '1'
     picks = (preselected_picks if preselected_picks is not None else
              pick_highlights(cues, speaker, api_key, work, pick_cache_suffix,
                              target_sec, allow_empty=allow_empty))
@@ -5881,6 +5992,10 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         return cw
 
     if _picture_phase is not None:_picture_phase['picture_started']=True
+    if layout_review:
+        for i, pick in enumerate(picks,1):
+            verify_review_tiled_source_marks(src, cues[pick['start']]['start'], cues[pick['end']]['end'],
+                                             work/f'layout-tiled-source{suffix}-{i}.json')
     # A static screen portrait may match identity better than the tiny live
     # presenter. Preserve the real stage instead of forcing a close-up.
     # The legacy stage renderer supplies a static-portrait cover. A requested
@@ -5897,6 +6012,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             result=stage_context.render(src,a,b-a,out,work,rows,cw,source_report or {'source_sha256':_sha256_file(src)},stage,suffix,producer=sys.modules[__name__])
             result.update(editorial_review=argument_review,editorial_policy_version=editorial.VERSION,
                           **editorial.duration_metadata(result['duration_sec']))
+            if layout_review:
+                result['layout_review_only'] = True
             print('[舞台适配] 保留真人、讲台和原始舞台；人物动作与屏幕照片分别核验',flush=True)
             return result
 
@@ -6046,14 +6163,25 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     # successful source is not decoded/tracked twice and a failed one makes
     # no title or semantic-caption model request.
     prepared_live = {}
-    if use_live_video:
+    portrait_release = (not layout_review and os.environ.get('LINYUAN_LAYOUT_RELEASE') == '1'
+                        and not os.environ.get('REPAIR_BVID'))
+    portrait_in_picture = ((layout_review or portrait_release) and use_live_video and not interview_plan
+                           and os.environ.get('OUTPUT_LAYOUT') == 'portrait')
+    live_region = LIVE_REGION
+
+    class CaptionClearanceError(ValueError):
+        pass
+
+    def prepare_live_windows(region, marker=''):
+        tracked_region = {**region, 'x': 0, 'y': 0}
+        windows = {}
         for n, pick in enumerate(picks, 1):
             s0 = cues[pick['start']]['start']
             seg_dur = cues[pick['end']]['end'] - s0
             # Fixed crops become empty when the source switches cameras.
             # Track identity in the selected interval before composing the card.
             from live_tracking import render_tracked,source_reference_samples
-            tracked=work/f'tracked{suffix}{n}.mp4'
+            tracked=work/f'tracked{suffix}{marker}{n}.mp4'
             source_marks=selected_segment_exclusions(src,s0,seg_dur,
                 work/f'source-corners{suffix}{n}',source_report.get('detected_corner_logos') or ())
             def render_window(path, marks):
@@ -6065,13 +6193,14 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                         frame,work/f'source-corners{suffix}{n}',index,shot_local=True),
                     context_crop=(interview_plan['native_context_proof']['crop_xywh'] if interview_plan else None),
                     participant_reference=participant_reference,
-                    reference_samples=source_reference_samples(work,source_report))
+                    reference_samples=source_reference_samples(work,source_report),
+                    output_size=(region['width'], region['height']))
             tracking=render_window(tracked,source_marks)
             # The prepared moving window is the exact one composed below.
             # Check its subtitles, logos, QR, borders and face geometry now,
             # before title/caption inference. Final checks still run again.
             try:
-                verify_live_region_after_render(tracked,live_region=dict(x=0,y=0,width=632,height=470))
+                verify_live_region_after_render(tracked,live_region=tracked_region)
             except VisualQualityError as exc:
                 if (os.environ.get('LINYUAN_STATIC_CORNER_REPAIR', '0') != '1'
                         or not str(exc).startswith('真人动态区仍有稳定来源角标：')):
@@ -6091,10 +6220,43 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     reason=str(exc),source_exclusions=extra,original_tracking=tracking,
                     original_ocr=ocr,final_quality_approved=False),ensure_ascii=False,indent=2))
                 tracking=render_window(repair,list(source_marks)+extra)
-                verify_live_region_after_render(repair,live_region=dict(x=0,y=0,width=632,height=470))
+                verify_live_region_after_render(repair,live_region=tracked_region)
                 tracked=repair
             verify_prepared_live_motion(tracked,work/f'tracked-motion{suffix}{n}.json')
-            prepared_live[n] = (tracked, tracking)
+            if portrait_in_picture:
+                from portrait_replay import validate_enlargement
+                from presentation import portrait_review_layout
+                caption = portrait_review_layout(os.environ.get('LIVE_CARD_THEME', 'contrast'), region)
+                try:
+                    validate_enlargement(tracked, tracked_region,
+                        (0, 0, region['width'], region['height']), region,
+                        caption_top=caption['subtitle_region']['y'])
+                except ValueError as exc:
+                    raise CaptionClearanceError(str(exc)) from exc
+                verify_review_tiled_source_marks(tracked, 0, seg_dur,
+                                                work/f'tiled-portrait{suffix}{marker}{n}.json')
+            windows[n] = (tracked, tracking)
+        return windows
+
+    if portrait_in_picture and portrait_release:
+        from presentation import PORTRAIT_LARGE_LIVE_REGION
+        try:
+            prepared_live = prepare_live_windows(PORTRAIT_LARGE_LIVE_REGION, '-large-')
+            live_region = PORTRAIT_LARGE_LIVE_REGION
+        except (ValueError, VisualQualityError) as exc:
+            print('[竖版] 大画窗未通过取景复检，重新核验标准画窗：'+str(exc), flush=True)
+    if use_live_video and not prepared_live:
+        try:
+            prepared_live = prepare_live_windows(live_region)
+        except CaptionClearanceError as exc:
+            if not portrait_in_picture or not portrait_release:
+                raise
+            print('[竖版] 画内字幕空间不足，重新核验原有画窗与字幕位置：'+str(exc), flush=True)
+            portrait_in_picture = False
+            prepared_live = prepare_live_windows(live_region, '-standard-')
+            for n, (tracked, tracking) in prepared_live.items():
+                verify_review_tiled_source_marks(tracked, 0, tracking['duration'],
+                                                work/f'tiled-portrait{suffix}-standard-{n}.json')
     cw = get_copy()
 
     brand = brand_watermark_path()
@@ -6108,17 +6270,28 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             work / f"audio_card_portrait{suffix}.png")
         audio_card = make_audio_card(
             work / f"audio_card{suffix}.png", speaker, cw["cover_title"],
-            portrait_path=audio_card_portrait, require_portrait=True, live_video=use_live_video)
+            portrait_path=audio_card_portrait, require_portrait=True, live_video=use_live_video,
+            live_region=live_region if live_region != LIVE_REGION else None)
     from presentation import layout_for, VERSION as PRESENTATION_VERSION
     layout = layout_for(crop_w, crop_h, strategy == "audio_card")
     if use_live_video:
         from presentation import live_card_layout
         layout = live_card_layout(os.environ.get('LIVE_CARD_THEME', 'contrast'))
-    # Rehearsal-only until the actual native video has been visually reviewed.
-    if strategy != 'audio_card' and (os.environ.get('SUBTITLE_LAYOUT') == 'footer'
-                                   or source_report.get('use_caption_footer')):
+    native_landscape_review = layout_review and layout['mode']=='landscape'
+    if native_landscape_review and (source_report.get('use_caption_footer')
+            or (source_report.get('native_context_proof') or {}).get('subtitle_strip_xywh')):
+        raise VisualQualityError('此原画清理方案依赖独立字幕带，需先核验画内位置')
+    # Keep the established optional footer in standard production.
+    if strategy != 'audio_card' and not native_landscape_review and (
+            os.environ.get('SUBTITLE_LAYOUT') == 'footer' or source_report.get('use_caption_footer')):
         from presentation import footer_layout_for
         layout = footer_layout_for(crop_w, crop_h,single_line=bool(source_report.get('use_caption_footer')))
+    if portrait_in_picture:
+        from presentation import portrait_review_layout
+        layout = portrait_review_layout(layout['live_card_theme'], live_region)
+    if native_landscape_review:
+        layout['subtitle_position'] = 'in_picture'
+    caption_free_parts = []
     en_map = {}
     parts = []
     render_audio=audio_render_prefix(audio_policy(_sha256_file(src)))
@@ -6158,13 +6331,6 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                         source_report['source_sha256'],work/f'graphics{suffix}{n}')
                     interview_tracking={**tracking,'source_sha256':source_report['source_sha256']}
                 cmd += ["-i",str(tracked)]
-                live = (
-                    "[2:v]setpts=PTS-STARTPTS[live];"
-                    "[0:v][live]overlay=44:360[card];"
-                    f"[card]ass={ass},{fade}[outv]"
-                )
-                cmd += ["-filter_complex", live,
-                        "-map", "[outv]", "-map", "1:a:0"]
             else:
                 vf = f"ass={ass},{fade}"
                 cmd += ["-filter_complex", f"[0:v]{vf}[outv]",
@@ -6179,23 +6345,29 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 "-filter_complex", brand_overlay_filter(vf, crop_w, crop_h),
                 "-map", "[outv]", "-map", "0:a:0",
             ]
-        cmd += [
+        audio_and_timeline = [
             "-af", render_audio+"asetpts=PTS-STARTPTS,highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11",
-            "-c:v", "libx264", "-preset", ("veryfast" if use_live_video else "slow"),
-            "-crf", ("20" if use_live_video else "18"),
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-r", "30",
-            "-t", str(seg_dur), "-shortest", str(seg),
+            "-t", str(seg_dur), "-shortest",
         ]
-        subprocess.run(cmd, check=True, timeout=max(180, int(seg_dur * 8)))
+        timeout = max(180, int(seg_dur * 8))
+        if use_live_video:
+            plate = work / f'caption-free{suffix}-{n}.mp4' if portrait_in_picture else None
+            render_live_card_segment(cmd, live_region, ass, fade, seg, audio_and_timeline, timeout, plate)
+            if plate is not None:
+                caption_free_parts.append(plate)
+        else:
+            subprocess.run([*cmd, *audio_and_timeline, '-c:v', 'libx264', '-preset', 'slow',
+                            '-crf', '18', str(seg)], check=True, timeout=timeout)
         parts.append(seg)
 
-    lst = work / f"concat{suffix}.txt"
-    lst.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
     final = out / f"final{suffix}.mp4"
     final_name = final.name          # 真实文件名，跳段后编号会与列表下标脱节，必须回传
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat",
-                    "-safe", "0", "-i", str(lst), "-c", "copy", str(final)],
-                   check=True, timeout=120)
+    _concat_parts(parts, final)
+    caption_free_plate = None
+    if caption_free_parts:
+        caption_free_plate = work / f'caption-free-final{suffix}.mp4'
+        _concat_parts(caption_free_parts, caption_free_plate)
     dur = float(subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=nw=1:nk=1", str(final)],
@@ -6216,11 +6388,13 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             elapsed+=cues[pick['end']]['end']-cues[pick['start']]['start']
             junction_times.extend((max(0,elapsed-.25),elapsed+.25))
         live_checks.update(verify_live_region_after_render(final,extra_times=junction_times,
-            actor_times=interview_tracking['target_sample_times'] if interview_tracking else ()))
+            actor_times=interview_tracking['target_sample_times'] if interview_tracking else (),
+            live_region=live_region,caption_free_plate=caption_free_plate))
         live_checks['junction_frames_checked']=len(junction_times)
         live_checks['final_live_identity']=verify_final_live_identity(
             final,work,speaker,api_key,suffix,
-            target_times=interview_tracking['target_sample_times'] if interview_tracking else None)
+            target_times=interview_tracking['target_sample_times'] if interview_tracking else None,
+            live_region=live_region)
         external_logos = []
     else:
         external_logos = detect_external_logos_after_render(
@@ -6373,6 +6547,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         print('[横版] 保留已核验真人窗口与完整音频，重新排字幕并复检实际成片',flush=True)
         meta=optional_reframe(meta,out,work/f'landscape{suffix}',speaker,api_key,
                               requested=requested)
+    if layout_review:
+        meta['layout_review_only'] = True
     if story_treatment:
         from publishing_experiment import attach_proof
         try:

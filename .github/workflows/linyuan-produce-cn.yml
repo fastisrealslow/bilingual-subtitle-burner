@@ -457,6 +457,7 @@ jobs:
           REPAIR_BVID: ${{ inputs.repair_bvid }}
           RENDER_SLUG: ${{ env.RUN_SLUG }}
           OUTPUT_LAYOUT: ${{ inputs.output_layout || 'auto' }}
+          LINYUAN_LAYOUT_RELEASE: '1'
           LINYUAN_EDITORIAL_PROFILE: ${{ inputs.editorial_profile || 'baseline' }}
         run: |
           set -euo pipefail

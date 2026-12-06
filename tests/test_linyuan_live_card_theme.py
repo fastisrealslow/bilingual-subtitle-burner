@@ -12,6 +12,86 @@ import produce_cn as P
 import editorial_cover as C
 
 
+def test_portrait_review_moves_only_the_caption_anchor(tmp_path):
+    from portrait_replay import move_ass
+
+    old = V.live_card_layout()
+    new = V.portrait_review_layout('contrast', P.LIVE_REGION)
+    assert new['canvas'] == old['canvas']
+    assert new['live_region'] == P.LIVE_REGION
+    assert new['subtitle_font_px'] == old['subtitle_font_px']
+    region = new['subtitle_region']
+    assert region['y'] + region['height'] < P.LIVE_REGION['y'] + P.LIVE_REGION['height']
+    before, after = tmp_path / 'before.ass', tmp_path / 'after.ass'
+    font = 'Noto Sans CJK SC'
+    V.write_ass([dict(start_sec=.35, end_sec=2.3, zh='我看好这个行业？')], before, old, font)
+    move_ass(before, after, old['subtitle_region'], region, font)
+    anchor = region['y'] + region['height'] // 2
+    assert after.read_text() == before.read_text().replace(r'\pos(360,957)', rf'\pos(360,{anchor})')
+
+
+def test_portrait_enlargement_rejects_excessive_zoom_or_distortion(tmp_path):
+    from portrait_replay import validate_enlargement
+
+    for crop in ((0, 48, 300, 332), (0, 48, 400, 332), (300, 48, 380, 420)):
+        with pytest.raises(ValueError, match='在原真人区内等比取景'):
+            validate_enlargement(tmp_path / 'unused.mp4', P.LIVE_REGION, crop,
+                                 V.PORTRAIT_LARGE_LIVE_REGION)
+
+
+def test_single_person_view_can_wrap_without_rewriting_the_ass_cue(tmp_path):
+    from portrait_replay import move_ass
+
+    old = V.live_card_layout()
+    new = V.portrait_review_layout('contrast', dict(x=124, y=256, width=472, height=752))
+    before, after = tmp_path / 'before.ass', tmp_path / 'after.ass'
+    font = 'Noto Sans CJK SC'
+    V.write_ass([dict(start_sec=.35, end_sec=2.3, zh='我觉得我们看好这个行业')], before, old, font)
+    move_ass(before, after, old['subtitle_region'], new['subtitle_region'], font, line_capacity=9)
+    cue = next(line for line in after.read_text().splitlines() if line.startswith('Dialogue:'))
+    assert r'\N' in cue
+    assert cue.split(',', 9)[1:3] == ['0:00:00.35', '0:00:02.30']
+    assert cue.split('}', 1)[1].replace(r'\N', '') == '我觉得我们看好这个行业'
+
+
+def test_fixed_guest_plan_uses_the_whole_timeline_without_a_host_pane(tmp_path):
+    from portrait_replay import single_person_turns
+
+    plan = tmp_path / 'guest.json'
+    guest = [242, 134, 236, 376]
+    plan.write_text(json.dumps(dict(input_sha256='accepted', panes=dict(guest=guest), host_turns=[])))
+    region = dict(x=124, y=256, width=472, height=752)
+    assert single_person_turns(plan, 'accepted', region, (0, 94, 480, 422), 110) == (
+        {'guest': guest}, [], None)
+
+
+def test_wider_guest_framing_requires_the_explicit_preview_option(tmp_path):
+    from portrait_replay import single_person_turns
+
+    plan = tmp_path / 'guest.json'
+    panes = dict(guest=[242, 158, 236, 352])
+    plan.write_text(json.dumps(dict(input_sha256='accepted', panes=panes, host_turns=[])))
+    region = dict(x=64, y=228, width=592, height=884)
+    with pytest.raises(ValueError, match='不超过 2 倍'):
+        single_person_turns(plan, 'accepted', region, (0, 94, 480, 422), 110)
+    assert single_person_turns(plan, 'accepted', region, (0, 94, 480, 422), 110, framing_preview=True) == (
+        panes, [], None)
+
+
+def test_compact_portrait_scales_ass_coordinates_and_type_together(tmp_path):
+    from portrait_replay import move_ass
+
+    old = V.live_card_layout()
+    before, after = tmp_path / 'before.ass', tmp_path / 'after.ass'
+    font = 'Noto Sans CJK SC'
+    V.write_ass([dict(start_sec=.35, end_sec=2.3, zh='投资这个行业')], before, old, font)
+    move_ass(before, after, old['subtitle_region'], dict(x=64, y=770, width=448, height=112), font,
+             line_capacity=11, canvas=dict(width=576, height=1024))
+    ass = after.read_text()
+    assert 'PlayResX: 576\nPlayResY: 1024' in ass
+    assert r'{\an5\pos(288,826)\fs51}投资这个行业' in ass
+
+
 def test_black_card_caption_contrast_and_geometry(tmp_path, monkeypatch):
     try:
         font = C.font_path()

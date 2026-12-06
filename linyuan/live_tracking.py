@@ -116,7 +116,7 @@ def scene_cover_crop(face, width, height, exclusions, maximum_width=None):
     raise ValueError('原始像素中没有避开来源文字且保留完整人物的清晰现场封面')
 
 
-def crop_box(face, width, height, ratio=632/470, exclusions=()):
+def crop_box(face, width, height, ratio=632/470, exclusions=(), output_size=(632, 470)):
     x,y,w,h=map(float,face[:4])
     candidates=[]
     # The preferred half-body framing may be wider than the clean corridor
@@ -126,12 +126,14 @@ def crop_box(face, width, height, ratio=632/470, exclusions=()):
         # A small face does not imply the source is low resolution. #879/#883
         # cropped a clean interview down to 208–292px and then rejected the
         # resulting upscaling. Retain more real surrounding pixels first.
-        minimum_h=math.ceil(max(470/2,632/2/ratio)/2)*2
+        minimum_h=math.ceil(max(output_size[1]/2,output_size[0]/2/ratio)/2)*2
         ch=min(height,max(h*scale,minimum_h),width/ratio);cw=ch*ratio
-        if cw<316 or ch<235:break
+        if cw < output_size[0]/2 or ch < output_size[1]/2:break
         left=max(0,min(width-cw,x+w/2-cw/2))
         top=max(0,min(height-ch,y-h*.48))
         box=tuple(int(v)//2*2 for v in (left,top,cw,ch))
+        if box[2] < output_size[0]/2 or box[3] < output_size[1]/2:
+            continue
         try:
             clean=avoid_overlays(box,face,width,height,exclusions)
             # A wide window translated far above/beside the face can lock a
@@ -149,6 +151,8 @@ def crop_box(face, width, height, ratio=632/470, exclusions=()):
 
 
 def shot_crop(framing,face,width,height,n,exclusions=()):
+    output_size = framing.output_size
+    ratio = output_size[0] / output_size[1]
     # Run 801 failed on a larger jittered proposal before StableFraming could
     # reuse its valid locked crop. Reframe only at a source camera cut; keep
     # scale fixed while that crop remains feasible. Embedded black margins can
@@ -158,11 +162,11 @@ def shot_crop(framing,face,width,height,n,exclusions=()):
         try:
             avoid_overlays(framing.box,face,width,height,exclusions)
         except ValueError as exc:
-            replacement=crop_box(face,width,height,exclusions=exclusions)
+            replacement=crop_box(face,width,height,ratio,exclusions,output_size)
             framing.geometry_reframes.append(dict(frame=n,previous=list(framing.box),
                 replacement=list(replacement),reason=str(exc)))
             framing.box=None
-    proposed=(crop_box(face,width,height,exclusions=exclusions)
+    proposed=(crop_box(face,width,height,ratio,exclusions,output_size)
               if framing.box is None or framing.pending_cut else framing.box)
     return framing.update(proposed,face,width,height,n,exclusions=exclusions)
 
@@ -308,7 +312,8 @@ def reference_faces(frames,reference,model_paths,threshold=.363):
 
 
 def render_tracked(src,start,duration,output,reference,model_paths,threshold=.363,exclusions=(),
-                   context_crop=None,participant_reference=None,reference_samples=(),overlay_probe=None):
+                   context_crop=None,participant_reference=None,reference_samples=(),overlay_probe=None,
+                   output_size=(632,470)):
     """Track the reference identity through camera cuts, with no static fallback."""
     import cv2
     cv2.setNumThreads(2)
@@ -369,6 +374,10 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
         except BaseException:
             cap.release()
             raise
+    output_width, output_height = output_size
+    if context_crop is not None and output_size != (632, 470):
+        cap.release()
+        raise ValueError('保留访谈双方和插图的原验证画框')
     matched=0;missing=0;longest_missing=0;previous=None;first=None;last=None
     other_faces=0;no_face=0;blank_streak=0
     small_target_frames=0;largest_target_short_edge=0.
@@ -376,7 +385,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     last_target_time=None
     target_times=[];roles=[];context_frames=0;picture_frames=0;unmatched_detections=0
     from stable_framing import StableFraming
-    framing = StableFraming(fps)
+    framing = StableFraming(fps, output_size)
     source_exclusions=list(exclusions)
 
     def evidence(error=None):
@@ -425,7 +434,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
         return proof
     with log.open('wb') as errors:
         proc=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo',
-            '-pix_fmt','bgr24','-s','632x470','-r',str(fps),'-i','-',
+            '-pix_fmt','bgr24','-s',f'{output_width}x{output_height}','-r',str(fps),'-i','-',
             '-an','-c:v','libx264','-preset','veryfast','-crf','18',
             '-pix_fmt','yuv420p',str(output)],stdin=subprocess.PIPE,stderr=errors)
         try:
@@ -503,8 +512,13 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                             box=(0,0,width,height);role='source_illustration'
                         else:box=previous
                 x,y,w,h=box
-                if role in {'guest','participant'} and (w < 316 or h < 235):
+                if role in {'guest','participant'} and (w < output_width/2 or h < output_height/2):
                     raise ValueError(f'真人取景源区域仅{w}x{h}像素，超过2倍放大上限，疑似远景小头像')
+                if output_size != (632, 470) and len(detected) > 1:
+                    for fx, fy, fw, fh in (face[:4] for face in detected if min(face[2:4]) >= 96):
+                        if not (x <= fx - 8 and y <= fy - max(8, fh*.22)
+                                and fx + fw + 8 <= x + w and fy + fh + 2 <= y + h):
+                            raise ValueError('竖版窄窗口无法保留同屏人物，须沿用原画幅')
                 region=frame[y:y+h,x:x+w]
                 if region.shape[:2]!=(h,w):raise ValueError('动态取景越出源画面')
                 if role=='source_illustration':
@@ -512,12 +526,12 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     # its aspect ratio. Never freeze a guest portrait over it.
                     if float(region.mean())<5 and float(region.std())<2:
                         raise ValueError('资料画面为空黑帧')
-                    scale=min(632/w,470/h);rw,rh=round(w*scale),round(h*scale)
+                    scale=min(output_width/w,output_height/h);rw,rh=round(w*scale),round(h*scale)
                     fitted=cv2.resize(region,(rw,rh),interpolation=cv2.INTER_LANCZOS4)
-                    result=cv2.copyMakeBorder(fitted,(470-rh)//2,470-rh-(470-rh)//2,
-                        (632-rw)//2,632-rw-(632-rw)//2,cv2.BORDER_CONSTANT,value=(250,250,250))
+                    result=cv2.copyMakeBorder(fitted,(output_height-rh)//2,output_height-rh-(output_height-rh)//2,
+                        (output_width-rw)//2,output_width-rw-(output_width-rw)//2,cv2.BORDER_CONSTANT,value=(250,250,250))
                 else:
-                    result=cv2.resize(region,(632,470),interpolation=cv2.INTER_LANCZOS4)
+                    result=cv2.resize(region,output_size,interpolation=cv2.INTER_LANCZOS4)
                 if context_crop is not None:
                     if roles and roles[-1]['role']==role:roles[-1]['end_frame']=n+1
                     else:roles.append(dict(role=role,start_frame=n,end_frame=n+1))

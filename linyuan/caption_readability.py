@@ -231,5 +231,5 @@ def display_payload_text(text):
 def ass_font_size(glyph_px, font_name):
     # libass uses the hhea ascent/descent, not the em-square. Noto CJK's 1448
     # units per 1000 em made the old "48px" captions only ~33 visible pixels.
-    factor = 1.448 if 'Noto Sans CJK' in font_name else 1.0
+    factor = 1.448 if 'Noto Sans CJK' in font_name or font_name == 'Noto Sans SC' else 1.0
     return round(glyph_px * factor)

@@ -20,7 +20,43 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--sample', type=int, required=True)
     parser.add_argument('--input-run-id',default='35565180877')
+    parser.add_argument('--review-top-trim',type=int,default=0)
+    parser.add_argument('--format', choices=('landscape', 'portrait'), default='landscape')
+    side_fill = parser.add_mutually_exclusive_group()
+    side_fill.add_argument('--edge-gradient', action='store_true',
+                           help='Preview a dark, source-coloured gradient in the landscape side gutters')
+    side_fill.add_argument('--edge-blur', action='store_true',
+                           help='Preview softened extensions of the landscape picture edges')
+    parser.add_argument('--portrait-window', type=int, nargs=4, metavar=('X', 'Y', 'W', 'H'),
+                        help='Offline enlargement crop, relative to the verified portrait picture window')
+    parser.add_argument('--portrait-output-window', type=int, nargs=4, metavar=('X', 'Y', 'W', 'H'),
+                        help='Output rectangle for an archived single-person crop within the 720×1280 canvas')
+    parser.add_argument('--paired-source', type=Path, help='Directory containing the verified paired source')
+    parser.add_argument('--paired-window', type=int, nargs=4, metavar=('X', 'Y', 'W', 'H'))
+    single_guest = parser.add_mutually_exclusive_group()
+    single_guest.add_argument('--single-person-turns', type=Path,
+                              help='Verified portrait crop plan; an empty host-turn list holds on the guest')
+    single_guest.add_argument('--auto-fixed-guest', action='store_true',
+                              help='Detect the paired window and hold on the pane matching the guest reference')
+    canvas = parser.add_mutually_exclusive_group()
+    canvas.add_argument('--compact-portrait', action='store_true',
+                        help='Keep the source scaling limit with a tighter 9:16 review canvas')
+    canvas.add_argument('--full-width-preview', action='store_true',
+                        help='Compare a larger fixed-guest crop on the original 720×1280 canvas, for review only')
     args = parser.parse_args()
+    if args.portrait_window and args.format != 'portrait':
+        parser.error('--portrait-window requires --format portrait')
+    if (args.edge_gradient or args.edge_blur) and args.format != 'landscape':
+        parser.error('landscape side fill requires --format landscape')
+    if args.portrait_output_window and not args.portrait_window:
+        parser.error('--portrait-output-window requires --portrait-window')
+    guest_mode = args.single_person_turns or args.auto_fixed_guest
+    if (args.paired_window and not args.paired_source
+            or args.paired_source and (args.format != 'portrait' or args.portrait_window
+                                      or not (args.paired_window or args.auto_fixed_guest))
+            or guest_mode and not args.paired_source
+            or (args.compact_portrait or args.full_width_preview) and not guest_mode):
+        parser.error('paired replay requires --format portrait and both paired arguments')
     files = list(args.input.glob('meta*.json'))
     if len(files) != 1:
         raise ValueError('expected one frozen final metadata file')
@@ -55,7 +91,17 @@ def main():
                 or meta.get('corner_review',{}).get('media_sha256')!=original_hash
                 or meta.get('corner_review',{}).get('passed') is not True):
             raise ValueError('layout replay needs a byte-bound accepted input')
-        revised = landscape.reframe(meta, output, args.output/'work')
+        if args.format == 'portrait':
+            import portrait_replay
+            if args.review_top_trim:
+                raise ValueError('竖屏字幕重排须保持原有取景')
+            revised = portrait_replay.reframe(meta, output, args.output/'work', enlarged_crop=args.portrait_window,
+                paired_source=args.paired_source, paired_crop=args.paired_window, turn_plan=args.single_person_turns,
+                compact_portrait=args.compact_portrait, full_width_preview=args.full_width_preview,
+                auto_fixed_guest=args.auto_fixed_guest, output_window=args.portrait_output_window)
+        else:
+            revised = landscape.reframe(meta, output, args.output/'work', review_top_trim=args.review_top_trim,
+                                        edge_gradient=args.edge_gradient, edge_blur=args.edge_blur)
         corner=revised.get('corner_review',{})
         if (corner.get('version')!=2026091302 or corner.get('passed') is not True
                 or corner.get('media_sha256')!=revised['fingerprints']['sha256']
@@ -69,7 +115,7 @@ def main():
             '-map', '0:v:0', '-map', '0:a:0', '-f', 'null', '-'], check=True, timeout=300)
         (output / files[0].name).write_text(json.dumps(revised, ensure_ascii=False, indent=2))
         row.update(status='layout_verified', output_final_sha256=revised['fingerprints']['sha256'],
-            layout_proof=revised['layout_proof'], reframe=revised['landscape_reframe'],
+            layout_proof=revised['layout_proof'], reframe=revised[f'{args.format}_reframe'],
             video_audio_full_decode=True, title=revised['title'],cover_title=revised['cover_title'],
             copy_and_cover_unchanged=True)
     except Exception as exc:

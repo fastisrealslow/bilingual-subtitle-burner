@@ -20,6 +20,8 @@ def source_window(meta):
     if meta.get('fingerprints',{}).get('sha256')=='a0a1a9c3674e4620ad36595fde0b17abca69ddb44e17376a1734d25d76d302ec':
         raise ValueError('原片动态黄色大字遮挡人物，不能以裁切冒充干净横版')
     spec=meta.get('layout_proof',{})
+    if spec.get('template') in {'live-card-in-picture-v1','landscape-live-in-picture-v1'}:
+        raise ValueError('嵌入字幕的成片不能充当无字原画')
     if spec.get('canvas')==dict(width=1280,height=720):
         # Read older quiet outputs only when both recorded regions match the
         # previous renderer exactly; never guess a crop for unknown layouts.
@@ -79,6 +81,24 @@ def layout(style=None):
     return result
 
 
+def in_picture_layout(window, style):
+    spec = layout(style)
+    width, height = CANVAS
+    picture_width = 4 * round(window['width'] * height / window['height'] / 4)
+    if picture_width > width:
+        raise ValueError('原画保留完整构图时无法填满横版的高度')
+    picture_x = (width - picture_width) // 2
+    region = dict(x=picture_x, y=0, width=picture_width, height=height)
+    caption = spec['subtitle_region']
+    # Keep the original caption anchor. Only its background changes from a
+    # separate footer to the lower part of the same moving picture.
+    caption_width = min(caption['width'], picture_width - 32)
+    spec.update(live_region=region,
+                subtitle_region={**caption,'x':(width-caption_width)//2,'width':caption_width},
+                subtitle_position='in_picture',template='landscape-live-in-picture-v1')
+    return spec
+
+
 def background(path, style=None):
     from PIL import Image, ImageDraw
     if style_name(style)=='quiet':
@@ -90,6 +110,52 @@ def background(path, style=None):
     for x,y,r in [(65,150,22),(96,500,28),(1215,500,22)]:
         draw.ellipse((x-r,y-r,x+r,y+r),outline=(171,111,78),width=3)
     image.save(path)
+
+
+def edge_gradient_background(path, source, source_region, output_region):
+    """Make a restrained gutter fill from averaged colours, never source imagery."""
+    import cv2
+    import numpy as np
+    from PIL import Image
+
+    x, y, w, h = (source_region[k] for k in ('x', 'y', 'width', 'height'))
+    edge = max(8, w // 25)
+    capture = cv2.VideoCapture(str(source))
+    samples = []
+    try:
+        count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+        for i in range(8):
+            capture.set(cv2.CAP_PROP_POS_FRAMES, int(count * (i + .5) / 8))
+            ok, frame = capture.read()
+            if not ok:
+                raise ValueError('横版取色抽帧不足')
+            crop = frame[y:y+h, x:x+w, ::-1]
+            if crop.shape != (h, w, 3):
+                raise ValueError('横版取色原画区域不完整')
+            samples.append([np.median(band.reshape(-1, 3), axis=0)
+                for strip in (crop[:, :edge], crop[:, -edge:]) for band in np.array_split(strip, 4)])
+    finally:
+        capture.release()
+    palettes = np.median(samples, axis=0).reshape(2, 4, 3)
+    width, height = CANVAS
+    base_colour = np.array([23, 25, 28])
+    canvas = np.broadcast_to(base_colour, (height, width, 3)).copy().astype(float)
+    centres = (np.arange(4) + .5) * height / 4
+    left, right = output_region['x'], output_region['x'] + output_region['width']
+    for palette, (begin, end), reverse in zip(palettes, ((0, left), (right, width)), (False, True)):
+        if begin == end:
+            continue
+        luma = palette @ np.array([.2126, .7152, .0722])
+        muted = .4 * palette + .6 * luma[:, None]
+        edge_colour = np.clip(.38 * base_colour + .26 * muted, 17, 68)
+        columns = np.linspace(0, 1, end - begin)
+        if reverse:
+            columns = columns[::-1]
+        ramp = (columns * columns * (3 - 2 * columns))[None, :, None]
+        vertical = np.stack([np.interp(np.arange(height), centres, edge_colour[:, channel])
+                             for channel in range(3)], axis=-1)[:, None, :]
+        canvas[:, begin:end] = base_colour + (vertical - base_colour) * ramp
+    Image.fromarray(np.rint(canvas).astype('uint8')).save(path)
 
 
 def read_captions(directory, names):
@@ -155,7 +221,8 @@ def optional_reframe(meta, directory, work, speaker='林园', api_key=None,
             retained_asset_sha256=hashes, rejected_layout_accepted=False)}
 
 
-def reframe(meta, directory, work, speaker='林园', api_key=None):
+def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top_trim=0,
+            edge_gradient=False, edge_blur=False):
     """Reuse verified source pixels/audio and timing, then verify the actual new file."""
     import produce_cn as producer
     import presentation
@@ -171,8 +238,27 @@ def reframe(meta, directory, work, speaker='林园', api_key=None):
     work.mkdir(parents=True,exist_ok=True)
     # Existing illustrated chart footers have source-bound coordinates. Keep
     # their proven layout until a separate chart layout has been verified.
-    chosen_style='classic' if (meta.get('interview_context') or {}).get('illustration_cards') else style_name()
-    spec=layout(chosen_style);region=spec['live_region']
+    context=meta.get('interview_context') or {}
+    charts=context.get('illustration_cards')
+    chosen_style='classic' if charts else style_name()
+    layout_review = os.environ.get('LINYUAN_LAYOUT_REVIEW') == '1'
+    if (edge_gradient or edge_blur) and not layout_review:
+        raise ValueError('横版两侧填充试验仅供离线审阅')
+    if edge_gradient and edge_blur:
+        raise ValueError('横版两侧填充试验只能选择一种效果')
+    if review_top_trim:
+        if (not layout_review or type(review_top_trim) is not int or review_top_trim % 2
+                or not 0 < review_top_trim <= window['height'] * .10):
+            raise ValueError('审阅裁切必须在原真人窗口顶部 10% 内，不能修改生产出片')
+        window = {**window, 'y': window['y']+review_top_trim, 'height': window['height']-review_top_trim}
+    if layout_review and charts:
+        raise producer.VisualQualityError('图表内说明仍占用画面底部，需单独核验可用字幕位置')
+    released = (not layout_review and chosen_style == 'quiet'
+                and os.environ.get('LINYUAN_LAYOUT_RELEASE') == '1')
+    in_picture = layout_review or released
+    spec = in_picture_layout(window, chosen_style) if in_picture else layout(chosen_style)
+    region=spec['live_region']
+    edge_blur = edge_blur or (released and region['x'] > 0)
     font=os.environ.get('ZH_FONT','Noto Sans CJK SC')
     matched=subprocess.check_output(['fc-match','-f','%{family}',font],text=True)
     if font.casefold() not in matched.casefold():
@@ -182,12 +268,15 @@ def reframe(meta, directory, work, speaker='林园', api_key=None):
     presentation.write_ass(captions,subtitle,spec,font)
     if text_digest(subtitle_files_text(directory,[subtitle.name])) != meta['subtitle_text_sha256']:
         raise ValueError('横版重排改变了字幕文字')
-    bg=work/'landscape-background.png';background(bg,chosen_style)
+    bg=work/'landscape-background.png'
+    if edge_gradient:
+        edge_gradient_background(bg, original, window, region)
+    elif not edge_blur:
+        background(bg, chosen_style)
     target=work/'landscape.mp4';brand=producer.brand_watermark_path()
     rate=subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0',
         '-show_entries','stream=avg_frame_rate','-of','default=nw=1:nk=1',str(original)],text=True).strip()
     card_footer=''
-    context=meta.get('interview_context') or {}
     # Reposition the footer on our own generated chart so overlaid captions do
     # not collide with it. The chart's values and attribution remain visible.
     if context.get('graphics_profile_source_sha256')=='67ed2a6894ef419b44607632623c02153fc724907c233a20e33629e7125cd42e':
@@ -198,24 +287,66 @@ def reframe(meta, directory, work, speaker='林园', api_key=None):
             card_footer+=(f",drawbox=x=0:y=570:w=iw:h=150:color=0xfafafa:t=fill:enable='{condition}'"
                 f",drawtext=font='Noto Sans CJK SC':text='数据为原访谈中的表述':fontsize=22:fontcolor=0x6e747b:"
                 f"x=(w-tw)/2:y=540:enable='{condition}'")
-    filters=(f'[0:v]crop={window["width"]}:{window["height"]}:{window["x"]}:{window["y"]},scale={region["width"]}:{region["height"]}:flags=lanczos,setsar=1{card_footer}[v];'
-             f'[1:v][v]overlay={region["x"]}:{region["y"]}:shortest=1,ass={subtitle}[base];'
-             f'[2:v]format=rgba,colorchannelmixer=aa=0.68,scale={BRAND_WIDTH}:-1[brand];'
-             '[base][brand]overlay=W-w-16:22:shortest=1[outv]')
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(original),
-        '-loop','1','-framerate',rate,'-i',str(bg),'-loop','1','-framerate',rate,'-i',str(brand),'-filter_complex',filters,
-        '-map','[outv]','-map','0:a:0','-c:v','libx264','-preset','veryfast','-crf','18',
-        # Stream-copying inherited any input packet offset.  Subtitle ASS is
-        # excerpt-relative, so normalize the audio clock with the video clock
-        # before muxing; packet identity is not evidence of A/V sync.
-        '-pix_fmt','yuv420p','-af','asetpts=PTS-STARTPTS,aresample=async=1:first_pts=0',
-        '-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(target)],
-        check=True,timeout=max(180,int(meta['duration_sec']*5)))
+    scaled_picture = (f'[0:v]crop={window["width"]}:{window["height"]}:{window["x"]}:{window["y"]},'
+                      f'scale={region["width"]}:{region["height"]}:flags=lanczos,setsar=1{card_footer}')
+    brand_width, brand_margin = BRAND_WIDTH, 16
+    side_gutter = CANVAS[0] - (region['x'] + region['width'])
+    inputs = ['-i', str(original)]
+    if edge_blur:
+        if min(region['x'], side_gutter) <= 0 or region['y'] != 0 or region['height'] != CANVAS[1]:
+            raise ValueError('模糊延展需要满高画面且左右均有留白')
+        # Stretch only the edges of the verified picture. The central panel
+        # continues through the render with the same framing and pixels.
+        edge_width = max(2, region['width'] // 20 * 2)
+        blur = 'setsar=1,gblur=sigma=24:sigmaV=32,eq=contrast=0.82:brightness=-0.10:saturation=0.60'
+        picture = (scaled_picture + ',split=3[center][left_source][right_source];'
+                   f'[left_source]crop={edge_width}:ih:0:0,scale={region["x"]}:ih:flags=bicubic,{blur}[left];'
+                   f'[right_source]crop={edge_width}:ih:iw-ow:0,scale={side_gutter}:ih:flags=bicubic,{blur}[right];'
+                   '[left][center][right]hstack=inputs=3:shortest=1')
+    else:
+        inputs += ['-loop', '1', '-framerate', rate, '-i', str(bg)]
+        picture = (scaled_picture + '[v];'
+                   f'[1:v][v]overlay={region["x"]}:{region["y"]}:shortest=1')
+    if in_picture and side_gutter >= 104:
+        # Keep our generated corner mark separate from the moving source.
+        # The complete source window can then keep its existing QR checks.
+        brand_width = min(BRAND_WIDTH, max(104, side_gutter-brand_margin))
+        brand_margin = min(brand_margin, side_gutter-brand_width)
+    brand_overlay = ('format=rgba,colorchannelmixer=aa=0.68,'
+                     f'scale={brand_width}:-1[brand];'
+                     f'[base][brand]overlay=W-w-{brand_margin}:22:shortest=1[outv]')
+    ffmpeg=['ffmpeg','-y','-loglevel','error']
+    brand_input=['-loop','1','-framerate',rate,'-i',str(brand)]
+    video_encoding=['-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p']
+    audio_encoding=['-af','asetpts=PTS-STARTPTS,aresample=async=1:first_pts=0',
+                    '-c:a','aac','-b:a','192k','-ar','48000']
+    timeout=max(180,int(meta['duration_sec']*5))
+    caption_free_plate=None
+    if in_picture:
+        caption_free_plate=work/'landscape-caption-free.mp4'
+        subprocess.run([*ffmpeg,*inputs,'-filter_complex',picture+'[outv]',
+                        '-map','[outv]','-map','0:a:0',*video_encoding,'-crf','0',
+                        *audio_encoding,str(caption_free_plate)],check=True,timeout=timeout)
+        if edge_blur:
+            producer.verify_review_tiled_source_marks(caption_free_plate, 0, meta['duration_sec'],
+                                                       work/'tiled-review.json')
+        # The same decoded, lossless plate goes to the existing OCR gates and
+        # supplies the pixels under the captions in the finished video.
+        filters=f'[0:v]ass={subtitle}[base];[1:v]'+brand_overlay
+        subprocess.run([*ffmpeg,'-i',str(caption_free_plate),*brand_input,'-filter_complex',filters,
+                        '-map','[outv]','-map','0:a:0',*video_encoding,'-crf','18',
+                        '-c:a','copy','-movflags','+faststart',str(target)],check=True,timeout=timeout)
+    else:
+        filters=picture+f',ass={subtitle}[base];[2:v]'+brand_overlay
+        subprocess.run([*ffmpeg,*inputs,*brand_input,'-filter_complex',filters,
+                        '-map','[outv]','-map','0:a:0',*video_encoding,'-crf','18',
+                        *audio_encoding,'-movflags','+faststart',str(target)],check=True,timeout=timeout)
     timeline=presentation.verify_caption_av_timeline(target,captions,meta['duration_sec'])
     checks=presentation.verify_render(target,spec)
-    context=meta.get('interview_context') or {}
     times=context.get('target_sample_times')
-    checks.update(producer.verify_live_region_after_render(target,actor_times=times or (),live_region=region))
+    in_picture_checks = {'caption_free_plate':caption_free_plate} if caption_free_plate else {}
+    checks.update(producer.verify_live_region_after_render(target,actor_times=times or (),
+                                                           live_region=region,**in_picture_checks))
     identity=producer.verify_final_live_identity(target,work,speaker,api_key,'-landscape',
                                                   target_times=times,live_region=region)
     # Recognition-aware final-image inspection distinguishes our generated
@@ -232,14 +363,18 @@ def reframe(meta, directory, work, speaker='林园', api_key=None):
     original_sha=meta['fingerprints']['sha256']
     target.replace(original)
     preview,sheet=producer.make_review_assets(original,directory,'-landscape',actual)
-    return {**meta,**checks,'layout_proof':spec,'resolution':dict(width=1280,height=720,short_edge=720),
+    return {**meta,**checks,**({'layout_review_only':True} if layout_review else {}),
+            'layout_proof':spec,'resolution':dict(width=1280,height=720,short_edge=720),
             'vertical':False,'duration_sec':round(actual,1),'final_live_identity':identity,
             'fingerprints':fingerprints,'subtitle_files':[subtitle.name],
             'video_title':None,'video_title_proof':None,'audio_card_template':spec['template'],
-            'brand_watermark':{**meta.get('brand_watermark',{}),'width_ratio':BRAND_WIDTH/CANVAS[0]},
+            'brand_watermark':{**meta.get('brand_watermark',{}),'width_ratio':brand_width/CANVAS[0]},
             'preview_30s':preview,'contact_sheet_6':sheet,
             'subtitle_timing_verified':True,'subtitle_timing_proof':timeline,
             'landscape_reframe':dict(version=6 if chosen_style=='quiet' else 4,style=chosen_style,input_sha256=original_sha,source_window=window,
-                output_window=region,audio_stream_copied=False,audio_timeline_normalized=True,
+                output_window=region,review_top_trim=review_top_trim,
+                **({'gutter_fill': 'muted_source_edge_gradient'} if edge_gradient else {}),
+                **({'gutter_fill': 'soft_source_edge_extension'} if edge_blur else {}),
+                audio_stream_copied=False,audio_timeline_normalized=True,
                 source_frame_rate=rate,subtitle_timing_preserved=True,
                 subtitle_timing_proof=timeline)}

@@ -102,6 +102,21 @@ def live_card_layout(theme='contrast'):
     return layout
 
 
+PORTRAIT_LARGE_LIVE_REGION = dict(x=20, y=256, width=680, height=752)
+
+
+def portrait_review_layout(theme, live_region):
+    layout = live_card_layout(theme)
+    # Keep the accepted composition. Use its lower picture area for the same
+    # single-line caption, with room for the outline above the picture edge.
+    layout.update(template='live-card-in-picture-v1', live_region=dict(live_region),
+                  subtitle_position='in_picture',
+                  subtitle_region=dict(x=live_region['x'] + 12,
+                      y=live_region['y'] + live_region['height'] - 120,
+                      width=live_region['width'] - 24, height=112))
+    return layout
+
+
 def footer_layout_for(width, height, *, single_line=False):
     """Opt-in caption band outside the original image; never cover a mouth.
 

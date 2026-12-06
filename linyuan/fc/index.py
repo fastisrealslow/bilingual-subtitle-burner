@@ -4054,6 +4054,8 @@ def artifact_quality_error(meta):
     """校验成片携带的新质量证明；旧 artifact 默认不可信，必须重做。"""
     if not isinstance(meta, dict):
         return "meta.json 不是对象"
+    if meta.get('layout_review_only') is True:
+        return "排版实跑仅供审阅，禁止进入发布库存"
     if meta.get('editorial_profile')==experiment.TREATMENT:
         issue=experiment.proof_error(meta)
         if issue:return '现场故事实验缺少完整证据：'+issue

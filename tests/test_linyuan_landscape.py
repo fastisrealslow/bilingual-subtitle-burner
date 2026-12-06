@@ -119,6 +119,25 @@ def test_known_moving_source_captions_are_held_instead_of_cropping_the_face():
     assert L.source_window(dict(fingerprints=dict(sha256='other'))) == dict(x=44,y=360,width=632,height=470)
 
 
+@pytest.mark.parametrize('style',['classic','quiet'])
+def test_in_picture_reflow_preserves_font_anchor_and_source_aspect(style):
+    archived=L.layout(style)
+    spec=L.in_picture_layout(archived['live_region'],style)
+    picture=spec['live_region']
+    caption=spec['subtitle_region']
+    assert picture['height']==L.CANVAS[1] and picture['y']==0
+    assert picture['x']%2==0 and 2*picture['x']+picture['width']==L.CANVAS[0]
+    assert abs(picture['width']/picture['height']
+               - archived['live_region']['width']/archived['live_region']['height'])<.003
+    assert spec['subtitle_font_px']==archived['subtitle_font_px']
+    assert caption['y']==archived['subtitle_region']['y']
+    assert caption['height']==archived['subtitle_region']['height']
+    assert picture['x']<=caption['x']<=caption['x']+caption['width']<=picture['x']+picture['width']
+    assert picture['y']<=caption['y']<caption['y']+caption['height']<=picture['height']
+    with pytest.raises(ValueError, match='不能充当无字原画'):
+        L.source_window({'layout_proof':spec})
+
+
 def test_default_quiet_keeps_readable_captions_and_classic_override(monkeypatch):
     monkeypatch.delenv("LINYUAN_LANDSCAPE_STYLE", raising=False)
     assert L.layout()==L.layout("quiet")

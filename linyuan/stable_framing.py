@@ -10,8 +10,9 @@ class StableFraming:
     Camera cuts come from source pixels, never a fluctuating face box. Floating
     point pan positions avoid the old two-pixel rounding feedback loop.
     """
-    def __init__(self, fps):
+    def __init__(self, fps, output_size=(632, 470)):
         self.fps = fps
+        self.output_size = output_size
         self.previous_image = None
         self.box = None
         self.pending_cut = False
@@ -37,6 +38,7 @@ class StableFraming:
         self.previous_image = small
 
     def update(self, proposed, face, width, height, n, exclusions=()):
+        output_width, output_height = self.output_size
         reset = self.box is None or self.pending_cut
         if reset:
             self.box = tuple(map(float, proposed))
@@ -65,7 +67,7 @@ class StableFraming:
             dx = max(-limit, min(limit, dx))
             dy = max(-limit, min(limit, dy))
             nx, ny = max(0., min(width-w, x+dx)), max(0., min(height-h, y+dy))
-            movement = math.hypot((nx-x)*632/w, (ny-y)*470/h)
+            movement = math.hypot((nx-x)*output_width/w, (ny-y)*output_height/h)
             self.max_pan_output_px = max(self.max_pan_output_px, movement)
             self.pan_frames += int(movement > .001)
             self.held_frames += int(movement <= .001)
@@ -77,7 +79,7 @@ class StableFraming:
             # aesthetic pan, in the evidence seen by the quality gate.
             if not reset:
                 self.max_pan_output_px = max(self.max_pan_output_px,
-                    math.hypot((self.box[0]-x)*632/w, (self.box[1]-y)*470/h))
+                    math.hypot((self.box[0]-x)*output_width/w, (self.box[1]-y)*output_height/h))
         box = tuple(round(v) for v in self.box)
         if reset or n % max(1, round(self.fps)) == 0:
             self.samples.append(dict(frame=n, crop=list(box), reset=reset))

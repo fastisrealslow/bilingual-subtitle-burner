@@ -72,3 +72,30 @@ def corner_publisher_rects(evidence, frame):
              min(1,max(b,(top+ys.max()+1)/height)+2/height))
         if box not in result:result.append(box)
     return result
+
+
+def tiled_tianyu_marks(frame, ocr):
+    """Confirm repeated low-contrast Tianyu lettering on the original raster."""
+    import cv2
+    import math
+
+    height, width = frame.shape[:2]
+    scale = min(1., 960 / width)
+    width, height = round(width * scale), round(height * scale)
+    gray = cv2.cvtColor(cv2.resize(frame, (width, height)), cv2.COLOR_BGR2GRAY)
+    deskew = cv2.getRotationMatrix2D((width / 2, height / 2), -40, 1)
+    gray = cv2.warpAffine(gray, deskew, (width, height), flags=cv2.INTER_CUBIC, borderValue=90)
+    enhanced = cv2.createCLAHE(clipLimit=3., tileGridSize=(12, 12)).apply(gray)
+    rows, _ = ocr(cv2.cvtColor(enhanced, cv2.COLOR_GRAY2BGR),
+                  use_det=True, use_rec=True, use_cls=False)
+    hits = []
+    for box, text, confidence in rows or []:
+        if confidence < .85 or '天玉朋友' not in re.sub(r'\W+', '', text):
+            continue
+        x = sum(point[0] for point in box) / (len(box) * width)
+        y = sum(point[1] for point in box) / (len(box) * height)
+        hits.append(dict(text=text, confidence=float(confidence), center=[float(x), float(y)]))
+    if not any(math.dist(a['center'], b['center']) > .12
+               for i, a in enumerate(hits) for b in hits[i+1:]):
+        return []
+    return hits
