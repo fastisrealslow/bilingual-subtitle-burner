@@ -1,0 +1,33 @@
+name: Isolated picture and ordinary inventory canary
+on:
+  push:
+    branches: [codex/isolated-picture-inventory-canary-20261206]
+    paths: [.github/workflows/linyuan-isolated-picture-inventory-canary.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  real-media:
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [preflight, ordinary]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q requests numpy 'opencv-python-headless<5' pyyaml pytest -r linyuan/fc/runtime-requirements.txt
+      - run: bash linyuan/ci_install_media_tools.sh
+      - run: python -u scripts/linyuan_isolated_picture_inventory_canary.py "${{ matrix.check }}" "canary-replay-proof/${{ matrix.check }}.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-picture-inventory-canary-${{ matrix.check }}
+          path: canary-replay-proof/
+          retention-days: 7
