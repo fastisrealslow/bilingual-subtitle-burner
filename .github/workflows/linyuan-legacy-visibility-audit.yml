@@ -1,0 +1,38 @@
+name: Verify old collection visibility
+on:
+  push:
+    branches: [codex/verify-legacy-collections-20261206]
+    paths: [.github/workflows/linyuan-legacy-visibility-audit.yml]
+permissions:
+  contents: read
+jobs:
+  read-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          PYTHONPATH=linyuan python - <<'PY'
+          import json, os, re
+          from platform_collections import Client, section_id
+          c = Client(os.environ['BILIBILI_COOKIES'])
+          c.identity()
+          registry = json.load(open('linyuan/.automation/managed_collections.json'))
+          ids = {v['season_id'] for v in registry['collections'].values()
+                 if v['slug'].startswith('daily-') and v.get('season_id')}
+          results = []
+          for row in c.seasons():
+              value = row['season']
+              title = value.get('title') or ''
+              if value['id'] not in ids and not re.search(r'\d{4}-\d\d-\d\d 更新$', title):
+                  continue
+              episodes = c.episodes(section_id(row))
+              results.append(dict(id=value['id'], registered=value['id'] in ids, count=len(episodes), title=title,
+                                  state=value.get('state'), forbid=value.get('forbid')))
+          print('LEGACY_AUDIT ' + json.dumps(results, ensure_ascii=False))
+          PY
