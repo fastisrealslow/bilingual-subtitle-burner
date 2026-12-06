@@ -169218,7 +169218,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-05T11:06:51+08:00"
+   "publish_time": "2026-12-05T11:06:51+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-1f6398",
+    "run_id": 47588024842,
+    "artifact_id": 15961479328,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6080b5d9a232325656f96114d4df5f62748278b85c44fa5c3fd1c7c49c49b98a",
+     "duration_sec": 814.77,
+     "resolution": {
+      "width": 888,
+      "height": 510,
+      "short_edge": 510
+     },
+     "source_url": "https://m.weibo.cn/detail/5372721174157272"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47588024842,
+    "artifact_id": 15961479328,
+    "name": "production-reject-ly-1206-1f6398",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5373038767638989",
@@ -169241,7 +169282,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-06T08:08:51+08:00"
+   "publish_time": "2026-12-06T08:08:51+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-8114f7",
+    "run_id": 47588039942,
+    "artifact_id": 15962065966,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "29bfb72deba7d3cd41696e597ce6469e4c0dd230313e98686e559b61d1fb116d",
+     "duration_sec": 195.74,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5373038767638989"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 67%（BV1Cq4M6PEWR）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47588039942,
+    "artifact_id": 15962065966,
+    "name": "production-reject-ly-1206-8114f7",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 67%（BV1Cq4M6PEWR）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -304129,6 +304203,20 @@
    "key": "weibo_search:5372849332427099",
    "video_id": "https://f.video.weibocdn.com/o0/6d6DRf8Wlx08CRc8ii6c01041200dEPb0E010.mp4",
    "ts": 1796497163,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1206-8114f7",
+   "key": "weibo_search:5373038767638989",
+   "video_id": "https://f.video.weibocdn.com/o0/iUvysLLVlx08CRcEPwJa01041200GgY70E010.mp4",
+   "ts": 1796518419,
+   "error": "与已发布内容文字指纹重复：转写片段重合 67%（BV1Cq4M6PEWR）"
+  },
+  {
+   "slug": "ly-1206-1f6398",
+   "key": "weibo_search:5372721174157272",
+   "video_id": "https://f.video.weibocdn.com/o0/zrd4CA8flx08CUZxaM8E01041201qoiA0E010.mp4",
+   "ts": 1796518419,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
