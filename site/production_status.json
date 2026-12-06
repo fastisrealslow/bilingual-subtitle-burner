@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796548520,
+  "updated_at": 1796548719,
   "inventory_updated_at": 1796548514,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5715,
+      "shortfall": 4285
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -560,7 +560,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796548519,
+    "updated_at": 1796548717,
     "records": 21871,
     "video_records": 19225,
     "initial_candidates": 216,
@@ -607,16 +607,17 @@
   },
   "counts": {
     "complete": 234,
-    "failed": 3012,
+    "failed": 3013,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 123,
     "experiment_fallback": 198,
     "ready": 39,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 2
+    "running": 1,
+    "awaiting_validation": 1
   },
   "tasks": [
     {
@@ -65915,8 +65916,8 @@
     },
     {
       "slug": "ly-1124-27a0f3",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "awaiting_validation",
+      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
       "signature": {
         "ts": 1796546577,
         "failed": false,
@@ -65929,15 +65930,15 @@
       "run_id": 47629306346,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47629306346",
       "run_started_at": "2026-12-06T08:42:57Z",
-      "run_updated_at": "2026-12-06T08:43:00Z"
+      "run_updated_at": "2026-12-06T09:14:14Z"
     },
     {
       "slug": "ly-1206-f979d1",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你是个大厂啊，这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十七，为什么？\", \"suspect_quote\": \"家说我闭着眼睛明年一开始又是增长百分之十七\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘家说’疑似识别污染，应为某人名或称呼；‘闭着眼睛’为口语比喻，但结合前后文‘人口红利’与‘人口下降’的矛盾逻辑，此处‘增长百分之十七’缺乏明确主语和语境支撑，且‘明年一开始’时间表述模糊，存在数值或指代不清风险。\"}]",
       "signature": {
         "ts": 1796547010,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -101501,10 +101502,10 @@
     },
     "ly-1124-27a0f3": {
       "id": 47629306346,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-06T08:42:57Z",
-      "updated_at": "2026-12-06T08:43:00Z",
+      "updated_at": "2026-12-06T09:14:14Z",
       "run_started_at": "2026-12-06T08:42:57Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47629306346",
       "run_number": 5666,
