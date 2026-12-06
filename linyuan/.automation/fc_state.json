@@ -170281,7 +170281,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"这不是我，我，我，我在想，我在观察。\", \"suspect_quote\": \"我，我，我在想\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的‘我’字及后续内容疑似填充词或识别污染，无法确定实际动作或意图。\"}, {\"sentence_id\": 7, \"quote\": \"中老年人，哪个不再看红果？\", \"suspect_quote\": \"红果\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’是否为具体应用名称、误识别或泛指不明，需原音核实。\"}, {\"sentence_id\": 12, \"quote\": \"连我自己都都是半夜睡觉睡不着，我翻着看个红果短剧，我不敢看眼睛看坏了，就听。\", \"suspect_quote\": \"红果短剧\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’作为专名存在识别污染，且‘眼睛看坏了’表述含糊，需核实实际动作。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1MrCgzMELT",
@@ -170431,7 +170432,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-06T20:05:39+08:00"
+   "publish_time": "2026-12-06T20:05:39+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-9b2c82",
+    "run_id": 47680226015,
+    "artifact_id": 16000857542,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d65387a0c784f983a4d36484e77a61fc1855e69ee4d9cba0c3d9f8f7bc194480",
+     "duration_sec": 23.27,
+     "resolution": {
+      "width": 540,
+      "height": 960,
+      "short_edge": 540
+     },
+     "source_url": "https://m.weibo.cn/detail/5373219154430364"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47680226015,
+    "artifact_id": 16000857542,
+    "name": "production-reject-ly-1206-9b2c82",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5373241067571193",
@@ -170454,7 +170488,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-06T21:32:43+08:00"
+   "publish_time": "2026-12-06T21:32:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-20ef7e",
+    "run_id": 47680243204,
+    "artifact_id": 16000329091,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "96c87a57b62ee6f1de392500a711732366e51c651f20028aa8b2f720226ed169",
+     "duration_sec": 38.1,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5373241067571193"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47680243204,
+    "artifact_id": 16000329091,
+    "name": "production-reject-ly-1206-20ef7e",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1hqMc6LEBj",
@@ -306386,6 +306453,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/zjU9vbHGlx08CV3T0bkA01041200yt0Q0E010.mp4",
    "ts": 1796578993,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"这不是我，我，我，我在想，我在观察。\", \"suspect_quote\": \"我，我，我在想\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的‘我’字及后续内容疑似填充词或识别污染，无法确定实际动作或意图。\"}, {\"sentence_id\": 7, \"quote\": \"中老年人，哪个不再看红果？\", \"suspect_quote\": \"红果\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’是否为具体应用名称、误识别或泛指不明，需原音核实。\"}, {\"sentence_id\": 12, \"quote\": \"连我自己都都是半夜睡觉睡不着，我翻着看个红果短剧，我不敢看眼睛看坏了，就听。\", \"suspect_quote\": \"红果短剧\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’作为专名存在识别污染，且‘眼睛看坏了’表述含糊，需核实实际动作。\"}]"
+  },
+  {
+   "slug": "ly-1206-20ef7e",
+   "key": "weibo_search:5373241067571193",
+   "video_id": "https://f.video.weibocdn.com/o0/YRdmeiE9lx08CVONFF1m010412007qTc0E010.mp4",
+   "ts": 1796579383,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1206-9b2c82",
+   "key": "weibo_search:5373219154430364",
+   "video_id": "https://f.video.weibocdn.com/o0/uOt4ang2lx08CRcPHIY8010412002wMn0E010.mp4",
+   "ts": 1796579384,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
