@@ -170299,7 +170299,12 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-06T14:02:50+00:00"
+   "publish_time": "2026-12-06T14:02:50+00:00",
+   "source_check_report_id": 16000417370,
+   "source_check_run_id": 47679350306,
+   "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
+   "failure_stage": "source-fetch",
+   "source_check_retry_after": 1796579455
   },
   {
    "key": "weibo_search:5373277577942013",
@@ -170322,7 +170327,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-06T23:57:48+08:00"
+   "publish_time": "2026-12-06T23:57:48+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-608297",
+    "run_id": 47679365882,
+    "artifact_id": 16000730664,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d9e4d26a9fe7c00a185d9a0bc13c96ed6f55abe7d01d68f684e78d1c38324c70",
+     "duration_sec": 894.33,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5373277577942013"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47679365882,
+    "artifact_id": 16000730664,
+    "name": "production-reject-ly-1206-608297",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1WyCMz4EZS",
@@ -170345,7 +170391,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-06T09:06:32+00:00"
+   "publish_time": "2026-12-06T09:06:32+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47679385180,
+    "artifact_id": 16000860214,
+    "name": "source-reject-ly-1206-930cda",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -306227,6 +306283,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/F9W1nHN9gx08CVzHr5Zu01041202AGOf0E010.mp4",
    "ts": 1796548604,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你是个大厂啊，这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十七，为什么？\", \"suspect_quote\": \"家说我闭着眼睛明年一开始又是增长百分之十七\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘家说’疑似识别污染，应为某人名或称呼；‘闭着眼睛’为口语比喻，但结合前后文‘人口红利’与‘人口下降’的矛盾逻辑，此处‘增长百分之十七’缺乏明确主语和语境支撑，且‘明年一开始’时间表述模糊，存在数值或指代不清风险。\"}]"
+  },
+  {
+   "slug": "ly-1206-930cda",
+   "key": "bilibili_search:BV1WyCMz4EZS",
+   "video_id": "BV1WyCMz4EZS",
+   "ts": 1796578554,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1206-608297",
+   "key": "weibo_search:5373277577942013",
+   "video_id": "https://f.video.weibocdn.com/u0/UmmKzBcrgx08CVadgqcE01041203hKS10E020.mp4",
+   "ts": 1796578555,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
