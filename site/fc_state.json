@@ -169545,7 +169545,80 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-05T14:04:22+08:00"
+   "publish_time": "2026-12-05T14:04:22+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-8e0317",
+    "run_id": 47603617781,
+    "artifact_id": 15970000017,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "bf730ceda0703b28488f736c65f1d77fc9daf38978273f8e4942e540a4f2eb4d",
+     "duration_sec": 1616.83,
+     "resolution": {
+      "width": 1280,
+      "height": 700,
+      "short_edge": 700
+     },
+     "source_url": "https://m.weibo.cn/detail/5372765853189681"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答缺乏明确判断主体与结论，仅以口语重复和话题转移（转向风险与海外影响）结束，未就‘是否坚持不卖’给出完整表达。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1288.03s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 94%（BV1vepj6eE1V）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 234.00s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 79%（BV1i4np61Ejf）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 404.17s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1088.33s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1320.03s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1440.83s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 48%（BV1Vo4666EGM）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47603617781,
+    "artifact_id": 15970000017,
+    "name": "production-reject-ly-1206-8e0317",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1wHCNz1E82",
@@ -169731,7 +169804,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1AnCNzjE2U",
@@ -305121,6 +305195,13 @@
    "video_id": "http://f.video.weibocdn.com/u0/UmmKzBcrgx08CVadgqcE01041203hKS10E020.mp4",
    "ts": 1796530057,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1206-8e0317",
+   "key": "weibo_search:5372765853189681",
+   "video_id": "http://f.video.weibocdn.com/o0/jiGrmya5lx08AiyH5mti01041205eTZr0E020.mp4",
+   "ts": 1796530700,
+   "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面"
   }
  ],
  "reviewed_third_video_0910": {
