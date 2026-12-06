@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796582196,
+  "updated_at": 1796582410,
   "inventory_updated_at": 1796582187,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5723,
+      "shortfall": 4277
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -560,7 +560,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796582194,
+    "updated_at": 1796582408,
     "records": 21996,
     "video_records": 19350,
     "initial_candidates": 216,
@@ -607,15 +607,16 @@
   },
   "counts": {
     "complete": 234,
-    "failed": 3020,
+    "failed": 3021,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 123,
     "experiment_fallback": 199,
     "ready": 40,
     "validation_failed": 2,
-    "retry_queued": 2,
-    "unknown": 2
+    "retry_queued": 1,
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -65986,11 +65987,11 @@
     },
     {
       "slug": "ly-1206-eca87b",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
       "signature": {
         "ts": 1796578102,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -66093,24 +66094,6 @@
       "run_updated_at": "2026-12-06T17:43:41Z"
     },
     {
-      "slug": "ly-1206-b2ec40",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1796579875,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1796582062,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 47682282344,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47682282344",
-      "run_started_at": "2026-12-06T17:57:54Z",
-      "run_updated_at": "2026-12-06T17:59:43Z"
-    },
-    {
       "slug": "ly-1206-000ef9",
       "status": "failed",
       "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 403: Forbidden",
@@ -66127,6 +66110,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47684632011",
       "run_started_at": "2026-12-06T18:20:23Z",
       "run_updated_at": "2026-12-06T18:22:06Z"
+    },
+    {
+      "slug": "ly-1206-b2ec40",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796582353,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47686578765,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47686578765",
+      "run_started_at": "2026-12-06T18:39:13Z",
+      "run_updated_at": "2026-12-06T18:39:16Z"
     }
   ],
   "runs": {
@@ -101749,14 +101750,14 @@
       "display_title": "中文源出片 · ly-1206-3943a6"
     },
     "ly-1206-b2ec40": {
-      "id": 47682282344,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-06T17:57:54Z",
-      "updated_at": "2026-12-06T17:59:43Z",
-      "run_started_at": "2026-12-06T17:57:54Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47682282344",
-      "run_number": 5679,
+      "id": 47686578765,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-06T18:39:13Z",
+      "updated_at": "2026-12-06T18:39:16Z",
+      "run_started_at": "2026-12-06T18:39:13Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47686578765",
+      "run_number": 5681,
       "display_title": "中文源出片 · ly-1206-b2ec40"
     },
     "ly-1206-000ef9": {
