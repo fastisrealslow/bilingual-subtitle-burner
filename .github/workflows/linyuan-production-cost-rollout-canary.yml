@@ -1,0 +1,51 @@
+name: Validate production cost rollout without publication
+on:
+  push:
+    branches: [codex/validate-production-cost-rollout-20261206]
+    paths: [.github/workflows/linyuan-production-cost-rollout-canary.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q requests numpy 'opencv-python-headless<5' pyyaml pytest -r linyuan/fc/runtime-requirements.txt
+      - name: Full regression and exact ordinary artifact
+        run: |
+          python -m pytest -q tests/test_linyuan_geometry_preflight.py tests/test_linyuan_story_reliability.py tests/test_linyuan_experiment_duration_probe.py tests/test_linyuan_production_status.py tests/test_linyuan_compact_delivery.py
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            bash linyuan/ci_install_media_tools.sh
+          fi
+          scratch=$(mktemp -d)
+          export ACTUAL_CANARY_DIR="$scratch/ly-1204-f96b04"
+          gh run download 47358024766 --repo "$GITHUB_REPOSITORY" --name deliver-ly-1204-f96b04 --dir "$ACTUAL_CANARY_DIR"
+          PYTHONPATH=linyuan:scripts python - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          from compact_delivery import compact
+          from source_supply import validate_part
+          from verify_linyuan_story_delivery import verify
+          root = Path(os.environ['ACTUAL_CANARY_DIR'])
+          calls = []
+          def checked(part, folder):
+              calls.append(folder)
+              return validate_part(part, folder)
+          started = time.monotonic()
+          bundle = compact(root, root.name, validate=checked)
+          assert bundle['parts'] == 1 and len(calls) == 1
+          verdict = verify(root, allow_archived_ordinary=True)
+          assert verdict['ordinary_count'] == 1 and verdict['experiment_complete'] is False
+          print('REAL_ORDINARY_CANARY', json.dumps({
+              'original_run': 47358024766, 'validation_passes': len(calls),
+              'ordinary_count': verdict['ordinary_count'], 'experiment_complete': verdict['experiment_complete'],
+              'seconds': round(time.monotonic() - started, 2)
+          }))
+          PY

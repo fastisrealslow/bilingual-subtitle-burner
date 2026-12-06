@@ -30,7 +30,8 @@ def test_bundle_keeps_all_required_companions_exactly_once_and_preserves_metadat
         calls.append(folder)
         assert part == meta and all((folder / name).is_file() for name in names)
     report = compact(tmp_path, 'ly-test', validate)
-    assert len(calls) == 2 and report['full_validation_passed']
+    assert len(calls) == 1 and report['full_validation_passed']
+    assert calls[0] != tmp_path and not calls[0].exists()
     assert set(p.name for p in (tmp_path / '_publish_ready').iterdir()) == {*names, 'meta.json'}
     assert report['metadata_unchanged'] and report['media_unchanged']
 
