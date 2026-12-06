@@ -109,3 +109,18 @@ def test_new_video_keeps_editorial_as_last_live_fallback(monkeypatch,tmp_path):
     assert P.make_new_video_cover('video.mp4',None,[(20,45)],'标题','林园',
         tmp_path/'cover.jpg')==('editorial','完整人脸无法保留')
     assert attempts==['scene','editorial']
+
+
+def test_story_cover_tries_all_source_intervals_without_adding_a_title(monkeypatch,tmp_path):
+    checked=[]
+
+    def live(src,tracked,start,end,title,speaker,out,**options):
+        assert src=='mother.mp4'
+        checked.append((start,end,options['style']))
+        raise P.VisualQualityError('原片现场封面无法避开角标')
+
+    monkeypatch.setattr(P,'make_live_clip_cover',live)
+    with pytest.raises(P.VisualQualityError,match='无法避开角标'):
+        P.make_new_video_cover('mother.mp4',None,[(20,45),(80,100)],'标题','林园',
+            tmp_path/'cover.jpg',allow_editorial_fallback=False)
+    assert checked==[(20,45,'scene'),(80,100,'scene')]

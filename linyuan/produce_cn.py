@@ -4108,7 +4108,7 @@ def make_live_clip_cover(src, tracked, start, end, title, speaker, out_path, *,
 
 def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                          clean_filter='', preferred_time=None, reference_path=None,
-                         style='scene', automatic=True):
+                         style='scene', automatic=True, allow_editorial_fallback=True):
     """Look across material actually included in the new video before adding text."""
     start,end=intervals[0]
     options=dict(clean_filter=clean_filter,preferred_time=preferred_time,
@@ -4137,9 +4137,12 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 return 'scene',None
             except VisualQualityError as exc:
                 errors.append(str(exc))
+    fallback_reason='；'.join(dict.fromkeys(errors))
+    if not allow_editorial_fallback:
+        raise VisualQualityError(fallback_reason)
     style,_=make_live_clip_cover(src,tracked,start,end,title,speaker,out_path,
                                  style='editorial',**options)
-    return style,'；'.join(dict.fromkeys(errors))
+    return style,fallback_reason
 
 
 def make_cover(src, seg_start, seg_end, title, speaker, out_path,
@@ -4172,12 +4175,15 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
     center=min(hi,max(lo,preferred_time)) if preferred_time is not None else mid
     offsets=(-.6,0,.6) if preferred_time is not None else tuple(
         p*(seg_end-seg_start) for p in (-.3,-.2,-.1,0,.1,.2,.3))
-    sample_times=sorted({min(hi,max(lo,center+d)) for d in offsets})
+    sample_times={min(hi,max(lo,center+d)) for d in offsets}
     if clean_scene_crop and style=='scene':
-        sample_times=sorted(set(sample_times)|{lo+(hi-lo)*p for p in (.10,.25,.40,.55,.70,.85,.95)})
+        # Always inspect the retained original excerpt as well as the
+        # identity anchor. A close-up can follow a wide or captioned shot.
+        sample_times.update(lo+(hi-lo)*p for p in (.09,.20,.32,.48,.62,.76,.90))
+    sample_times=sorted({round(t,3) for t in sample_times})
     def extract_frame(t, idx):
         fp = tmp.with_suffix(f".{idx}.png")
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.1f}",
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.3f}",
                "-i", str(src)]
         if video_filter:
             frame_filter=video_filter.replace('between(t,',f'between(t+{t-seg_start:.6f},')
@@ -4186,10 +4192,17 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         subprocess.run(cmd,
                        check=True, capture_output=True)
         return fp if fp.exists() else None
+    frame_times={}
     for idx, t in enumerate(sample_times):
-        fp = extract_frame(t, idx)
+        try:
+            fp = extract_frame(t, idx)
+        except subprocess.CalledProcessError:
+            if not (clean_scene_crop and style=='scene'):
+                raise
+            continue
         if fp is not None:
             frames.append(fp)
+            frame_times[fp]=t
 
     if not frames:
         raise VisualQualityError("封面无法抽帧")
@@ -4246,7 +4259,9 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 else:
                     raise VisualQualityError('现场封面复检人物占比不足，不进入候选池')
                 scene_crops[str(target)]=dict(input=[w,h],crop=[x,y,cw,ch],
-                    source_frame_sha256=_file_sha256(original),method='measured_overlay_avoidance_real_pixels')
+                    source_frame_sha256=_file_sha256(original),method='measured_overlay_avoidance_real_pixels',
+                    source_second=frame_times[original],source_interval=[seg_start,seg_end],
+                    source_filter_applied=bool(video_filter))
                 scene_crops[str(target)]['black_border_measurement']=border_proof
                 scene_crops[str(target)]['proposal_attempts']=proposal_attempt+1
                 cleaned.append(target)
@@ -5813,11 +5828,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 cw_,ch_,cx_,cy_=measured
                 cover_filter=f'crop={cw_}:{ch_}:{cx_}:{cy_}'
         try:
-            make_cover(src,cues[p0['start']]['start'],cues[p0['end']]['end'],
-                '',speaker,prepared_scene_cover,video_filter=cover_filter,
+            cover_intervals=[(cues[pick['start']]['start'],cues[pick['end']]['end']) for pick in picks]
+            make_new_video_cover(src,None,cover_intervals,'',speaker,prepared_scene_cover,
+                clean_filter=cover_filter,
                 preferred_time=(visual_report or {}).get('best_cover_time'),
                 reference_path=_download_speaker_reference(speaker,work),
-                style='scene',allow_editorial_fallback=False,clean_scene_crop=True)
+                style='scene',allow_editorial_fallback=False)
         except Exception as exc:
             if _picture_phase is not None:_picture_phase['cover_failed']=True
             raise VisualQualityError(f'封面生成/人物/角标复检失败：{exc}') from exc
@@ -6225,8 +6241,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     try:
         from presentation import select_cover_style
         requested_cover='scene' if story_treatment else os.environ.get("COVER_STYLE", "auto")
-        selected_cover_style = select_cover_style(strategy != "audio_card" or use_live_video, cw["title"],
-                                                  requested_cover)
+        original_cover_first=requested_cover=='auto'
+        selected_cover_style=select_cover_style(
+            original_cover_first or strategy!='audio_card' or use_live_video,cw['title'],requested_cover)
         if prepared_scene_cover is not None:
             if (cover!=prepared_scene_cover or selected_cover_style!='scene'
                     or _file_sha256(cover)!=prepared_scene_cover_sha):
