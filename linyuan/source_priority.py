@@ -128,3 +128,75 @@ def observed_priorities(state, now):
         result[key] = dict(**counts, observed_mothers=observed, adjustment=adjustment,
                            window_days=30, policy='observed_source_priority_v1')
     return result
+
+
+TOPIC_TEST_POLICY = '2026-12-topic-mix'
+TOPIC_TRIAL_LIMIT = 3
+TOPIC_TRIALS = ('dental', 'liquor')
+
+
+def editorial_topic(title):
+    """Classify the published claim, using specific subjects ahead of broad markets."""
+    import re
+    for topic, pattern in (
+        ('dental', r'牙科|牙医|口腔|牙齿|种植牙|正畸'),
+        ('liquor', r'白酒|茅台|五粮液|泸州老窖|汾酒'),
+        ('convertibles', r'可转债|可转换债'),
+        ('hong_kong', r'港股|港交所|恒生指数|香港股市'),
+        ('valuation', r'估值|市盈率|市净率|\bP[EB]\b|股息率|打折资产'),
+    ):
+        if re.search(pattern, title or '', re.I):
+            return topic
+    return None
+
+
+def beijing_date(stamp):
+    return datetime.fromtimestamp(stamp + 8 * 3600, timezone.utc).date()
+
+
+class TopicPublicationPriority:
+    """Use published BV receipts to balance a small trial without reserving slots."""
+
+    def __init__(self, state, now):
+        self.trials = dict.fromkeys(TOPIC_TRIALS, 0)
+        self.trial_published_today = False
+        seen = set()
+        for batch in (state.get('published') or {}).values():
+            for part in batch.get('parts') or []:
+                mark = part.get('publication_topic') or {}
+                bvid = part.get('bvid')
+                topic = mark.get('topic')
+                stamp = part.get('ts')
+                if (part.get('status') != 'published' or not bvid or bvid in seen
+                        or mark.get('policy') != TOPIC_TEST_POLICY or mark.get('trial') is not True
+                        or topic not in self.trials or not isinstance(stamp, (float, int))
+                        or not 0 < stamp <= now):
+                    continue
+                seen.add(bvid)
+                self.trials[topic] += 1
+                self.trial_published_today |= beijing_date(stamp) == beijing_date(now)
+
+    def source_bonus(self, title):
+        topic = editorial_topic(title)
+        if topic in self.trials:
+            return 8 if self.trials[topic] < TOPIC_TRIAL_LIMIT else 0
+        return 8 if topic else 0
+
+    def receipt(self, part):
+        if (part.get('editorial_profile', 'baseline') != 'baseline'
+                or part.get('content_type') == 'full_interview'):
+            return None
+        topic = editorial_topic(part.get('title'))
+        if topic is None:
+            return None
+        trial = (topic in self.trials and self.trials[topic] < TOPIC_TRIAL_LIMIT
+                 and not self.trial_published_today)
+        return dict(policy=TOPIC_TEST_POLICY, topic=topic, trial=trial)
+
+    def rank(self, part):
+        mark = self.receipt(part)
+        if not mark:
+            return 4
+        if mark['trial']:
+            return self.trials[mark['topic']]
+        return 3 if mark['topic'] not in self.trials else 4

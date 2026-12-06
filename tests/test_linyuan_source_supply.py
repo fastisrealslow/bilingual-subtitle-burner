@@ -272,6 +272,8 @@ def test_publisher_uses_later_live_part_and_keeps_earlier_audio_artifact(monkeyp
                                        archive_download_url='https://example.test/archive')])
         if method=='GET' and path.startswith('/contents/'+fc.SOURCE_INVENTORY_KEY):
             return json.dumps(reserve).encode()
+        if method=='GET' and path=='/contents/linyuan/activity_topics.json?ref=main':
+            return b'{"campaigns":[]}'
         raise AssertionError((method,path))
     def download(aid,index,dest):
         assert (aid,index)==(123,1)

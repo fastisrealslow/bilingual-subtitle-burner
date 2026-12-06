@@ -1707,7 +1707,8 @@ def pick(items, st, n, audit=None):
         a = (c.get("author") or "").strip()
         return -12 if a in HEAVY_PACKAGING else 0
 
-    from source_priority import family as source_family, observed_priorities
+    from source_priority import TopicPublicationPriority, family as source_family, observed_priorities
+    topic_priority = TopicPublicationPriority(st, now)
     source_history = observed_priorities(st, now)
     for candidate in cands:
         evidence = source_history.get(source_family(candidate))
@@ -1717,6 +1718,7 @@ def pick(items, st, n, audit=None):
     def quality_score(c):
         return (source_score(c) + title_score(c["title"]) +
                 freshness_score(c) + duration_score(c) + packaging_score(c) +
+                topic_priority.source_bonus(c['title']) +
                 (c.get('source_priority_evidence') or {}).get('adjustment', 0))
 
     # 按综合质量分降序
@@ -2391,6 +2393,8 @@ def inventory_catchup_request(st, payload, now=None):
     stock=source_inventory(st,payload)
     if not stock['inventory_fresh']:
         return None
+    from source_priority import TopicPublicationPriority
+    topic_priority = TopicPublicationPriority(st, now)
     latest = {e['slug']: e for e in _latest_dispatches(st)}
     for slot in due_publication_slots(st, now):
         if treatment_wait_until(stock,experiment.production_assignment(now,slot),now):continue
@@ -2409,7 +2413,8 @@ def inventory_catchup_request(st, payload, now=None):
                         candidates.append((record,entry,part))
             # Rank PARTS, not batches: a consumed or ineligible story in one
             # batch must never promote its baseline sibling above a real T.
-            candidates.sort(key=lambda row:(experiment.rank(row[2],plan),cover_source_rank(row[2])))
+            candidates.sort(key=lambda row: (experiment.rank(row[2], plan),
+                topic_priority.rank(row[2]), cover_source_rank(row[2])))
             for record,entry,part in candidates:
                 if (inventory_publication_error(part,entry,st)
                         or daily_mix_error(part,st.get('daily_publish') or {})):continue
@@ -3321,6 +3326,9 @@ def inventory_part_index(entry, artifact_id, records, daily, now=None, weekly_fa
     Automatic publication uses the same current-history/rights/topic eligibility
     as stock counts and catch-up BEFORE downloading a known inspected file.
     """
+    from source_priority import TopicPublicationPriority
+    topic_priority = (TopicPublicationPriority(publication_state, time.time())
+                      if now is not None and publication_state is not None else None)
     for record in records:
         if record.get('slug')!=entry['slug'] or record.get('artifact_id')!=artifact_id:
             continue
@@ -3333,6 +3341,7 @@ def inventory_part_index(entry, artifact_id, records, daily, now=None, weekly_fa
                            or not inventory_publication_error(p,entry,publication_state))),
                      key=lambda p:(experiment.rank(p,experiment.production_assignment(now)) if now is not None else 0,
                                    slot_layout_rank(p,now) if now is not None else 0,
+                                   topic_priority.rank(p) if topic_priority else 0,
                                    cover_source_rank(p) if now is not None and publication_state is not None else 0,
                                    int(p['index'])))
         if ready:
@@ -5364,6 +5373,8 @@ def publish_handler(event=None, context=None):
             log.warning('Reserve artifact index unavailable: %s',type(exc).__name__)
 
     publication_plan=experiment.production_assignment(now,makeup_slot) if not batch_slug or makeup_slot else None
+    from source_priority import TopicPublicationPriority
+    topic_priority = TopicPublicationPriority(st, now) if publication_plan else None
     if publication_plan:
         def pending_rank(entry):
             usable=[p for r in reserve_records if r.get('slug')==entry['slug']
@@ -5373,8 +5384,9 @@ def publish_handler(event=None, context=None):
                     and not inventory_publication_error(p,entry,st)
                     and content_fits_slot(p,entry,publication_slot_time(makeup_slot) if makeup_slot else now)]
             slot_time=publication_slot_time(makeup_slot) if makeup_slot else now
-            return min(((experiment.rank(p,publication_plan),slot_layout_rank(p,slot_time),cover_source_rank(p))
-                        for p in usable),default=(2,0,1))
+            return min(((experiment.rank(p,publication_plan), slot_layout_rank(p,slot_time),
+                         topic_priority.rank(p), cover_source_rank(p))
+                        for p in usable),default=(2,0,4,1))
         pending.sort(key=pending_rank)
     # 遍历 pending，找到第一个有 artifact 的
     # 无 artifact 且未超重试次数 → 自动重试出片
@@ -5540,7 +5552,9 @@ def publish_handler(event=None, context=None):
         if not usable:
             return _continue_after_rejection(event, context, slug,
                 {'published': 0, 'no_content_for_slot': 1}, tmp)
-        usable.sort(key=lambda i:(experiment.rank(parts[i],publication_plan),cover_source_rank(parts[i])))
+        usable.sort(key=lambda i: (experiment.rank(parts[i], publication_plan),
+            slot_layout_rank(parts[i], now), topic_priority.rank(parts[i]) if topic_priority else 0,
+            cover_source_rank(parts[i])))
         k = usable[0] if publication_plan else k if k in usable else usable[0]
     part = parts[k]
     if makeup_slot and (not content_fits_slot(part, e, publication_slot_time(makeup_slot),
@@ -5764,6 +5778,9 @@ def publish_handler(event=None, context=None):
         publishing_experiment=experiment.receipt(part,now,makeup_slot) if publication_plan else None,
         **({'scheduled_slot':publication_plan['slot']} if publication_plan else {}),
         **({'makeup_slot':makeup_slot} if makeup_slot else {}))
+    publication_topic = topic_priority.receipt({**part, 'title': title}) if topic_priority else None
+    if publication_topic:
+        e['upload_receipt_intent']['publication_topic'] = publication_topic
     if topic:
         e['upload_receipt_intent']['activity_topic'] = topic
     experiment_receipt=experiment.receipt(part,now,makeup_slot) if publication_plan else None
@@ -5891,6 +5908,8 @@ def publish_handler(event=None, context=None):
                           "source_sha256": part.get("source_sha256"),
                           "ts": int(time.time()),
                           "fingerprints": meta_info.get("fingerprints") or {}})
+        if publication_topic:
+            parts_log[-1]['publication_topic'] = publication_topic
         if topic:
             parts_log[-1]['activity_topic'] = topic
         e.pop('upload_experiment',None)

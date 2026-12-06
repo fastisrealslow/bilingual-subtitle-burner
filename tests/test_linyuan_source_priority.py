@@ -105,3 +105,32 @@ def test_future_missing_and_invalid_clocks_cannot_get_highest_recency_rank():
     for timestamp in ('2027-01-01T00:00:00Z','',None,'invalid'):
         assert freshness_evidence(dict(publish_time=timestamp),now)['score']==0
     assert freshness_evidence(dict(publish_time='2026-10-11T23:00:00Z',extra='broken'),now)['score']==15
+
+
+def test_topic_ranking_prefers_market_topics_and_limits_balanced_trials():
+    from source_priority import TOPIC_TEST_POLICY, TopicPublicationPriority
+
+    now = 1_800_001_800
+    yesterday = now - 86400
+    market = {'title': '林园：港股资产仍在打折'}
+    dental = {'title': '林园：牙科需求变化'}
+    liquor = {'title': '林园：白酒的供需'}
+    ordinary = {'title': '林园：管住自己的手'}
+
+    def record(topic, i, ts=yesterday):
+        return dict(bvid=f'BV{i}', status='published', ts=ts,
+                    publication_topic=dict(policy=TOPIC_TEST_POLICY, topic=topic, trial=True))
+
+    rows = [record('dental', 1), record('dental', 2), record('liquor', 3)]
+    priority = TopicPublicationPriority({'published': {'batch': {'parts': rows}}}, now)
+    assert sorted([ordinary, market, dental, liquor], key=priority.rank) == [
+        liquor, dental, market, ordinary]
+    assert priority.receipt({**dental, 'editorial_profile': 'field-story-v1'}) is None
+    assert priority.receipt({**dental, 'content_type': 'full_interview'}) is None
+
+    rows.append(record('dental', 4, now))
+    priority = TopicPublicationPriority({'published': {'batch': {'parts': rows}}}, now)
+    assert priority.receipt(liquor)['trial'] is False
+    assert priority.rank(market) < priority.rank(liquor)
+    assert priority.source_bonus(dental['title']) == 0
+    assert priority.source_bonus(liquor['title']) > 0
