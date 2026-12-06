@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796543474,
+  "updated_at": 1796543718,
   "inventory_updated_at": 1796543464,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5710,
+      "shortfall": 4290
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 152,
-    "active_or_recovering_sources": 1,
+    "active_or_recovering_sources": 4,
     "waiting_candidates": 1,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -560,19 +560,19 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796543471,
-    "records": 21834,
-    "video_records": 19189,
+    "updated_at": 1796543716,
+    "records": 21869,
+    "video_records": 19223,
     "initial_candidates": 216,
     "duration_eligible_records": 1,
     "candidate_count": 1,
     "known_duration_candidates": 1,
     "unknown_duration_candidates": 0,
     "excluded": {
-      "already_attempted_or_cooling": 5000,
-      "speaker_unconfirmed": 11266,
-      "clip_title": 1718,
-      "no_video": 2645,
+      "speaker_unconfirmed": 11294,
+      "no_video": 2646,
+      "already_attempted_or_cooling": 5004,
+      "clip_title": 1720,
       "unrelated": 111,
       "noise": 51,
       "ai_content": 39,
@@ -607,15 +607,16 @@
   },
   "counts": {
     "complete": 233,
-    "failed": 3008,
+    "failed": 3011,
     "paused": 5,
-    "interrupted": 13,
+    "interrupted": 10,
     "excluded": 122,
     "experiment_fallback": 200,
     "ready": 39,
     "validation_failed": 2,
     "retry_queued": 1,
-    "unknown": 2
+    "unknown": 2,
+    "running": 3
   },
   "tasks": [
     {
@@ -65842,11 +65843,11 @@
     },
     {
       "slug": "ly-1206-849921",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796543125,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -65860,11 +65861,11 @@
     },
     {
       "slug": "ly-1206-d1e771",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
       "signature": {
         "ts": 1796543134,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -65878,11 +65879,11 @@
     },
     {
       "slug": "ly-1206-cf87f4",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
       "signature": {
         "ts": 1796543143,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -65893,6 +65894,60 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47624440797",
       "run_started_at": "2026-12-06T07:45:42Z",
       "run_updated_at": "2026-12-06T07:47:01Z"
+    },
+    {
+      "slug": "ly-1206-7e6d74",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796543630,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47625094722,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47625094722",
+      "run_started_at": "2026-12-06T07:53:50Z",
+      "run_updated_at": "2026-12-06T07:53:54Z"
+    },
+    {
+      "slug": "ly-1206-ea5088",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796543641,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47625108956,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47625108956",
+      "run_started_at": "2026-12-06T07:54:01Z",
+      "run_updated_at": "2026-12-06T07:54:04Z"
+    },
+    {
+      "slug": "ly-1206-a004f6",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796543653,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47625125625,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47625125625",
+      "run_started_at": "2026-12-06T07:54:13Z",
+      "run_updated_at": "2026-12-06T07:54:17Z"
     }
   ],
   "runs": {
@@ -101403,6 +101458,39 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47624414822",
       "run_number": 5656,
       "display_title": "中文源出片 · ly-1206-849921"
+    },
+    "ly-1206-a004f6": {
+      "id": 47625125625,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-06T07:54:13Z",
+      "updated_at": "2026-12-06T07:54:17Z",
+      "run_started_at": "2026-12-06T07:54:13Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47625125625",
+      "run_number": 5661,
+      "display_title": "中文源出片 · ly-1206-a004f6"
+    },
+    "ly-1206-ea5088": {
+      "id": 47625108956,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-06T07:54:01Z",
+      "updated_at": "2026-12-06T07:54:04Z",
+      "run_started_at": "2026-12-06T07:54:01Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47625108956",
+      "run_number": 5660,
+      "display_title": "中文源出片 · ly-1206-ea5088"
+    },
+    "ly-1206-7e6d74": {
+      "id": 47625094722,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-06T07:53:50Z",
+      "updated_at": "2026-12-06T07:53:54Z",
+      "run_started_at": "2026-12-06T07:53:50Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47625094722",
+      "run_number": 5659,
+      "display_title": "中文源出片 · ly-1206-7e6d74"
     }
   }
 }
