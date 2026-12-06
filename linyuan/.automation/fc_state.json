@@ -170276,7 +170276,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-06T20:30:01+08:00"
+   "publish_time": "2026-12-06T20:30:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-0d101d",
+    "run_id": 47679332335,
+    "artifact_id": 16000104339,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "cf195ab34c5373c2f270e63584d5d3dc5dd7fd1b63af9c03e567d500ec22f528",
+     "duration_sec": 96.08,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5373225288598201"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"这不是我，我，我，我在想，我在观察。\", \"suspect_quote\": \"我，我，我在想\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的‘我’字及后续内容疑似填充词或识别污染，无法确定实际动作或意图。\"}, {\"sentence_id\": 7, \"quote\": \"中老年人，哪个不再看红果？\", \"suspect_quote\": \"红果\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’是否为具体应用名称、误识别或泛指不明，需原音核"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47679332335,
+    "artifact_id": 16000104339,
+    "name": "production-reject-ly-1206-0d101d",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"这不是我，我，我，我在想，我在观察。\", \"suspect_quote\": \"我，我，我在想\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的‘我’字及后续内容疑似填充词或识别污染，无法确定实际动作或意图。\"}, {\"sentence_id\": 7, \"quote\": \"中老年人，哪个不再看红果？\", \"suspect_quote\": \"红果\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’是否为具体应用名称、误识别或泛指不明，需原音核实。\"}, {\"sentence_id\": 12, \"quote\": \"连我自己都都是半夜睡觉睡不着，我翻着看个红果短剧，我不敢看眼睛看坏了，就听。\", \"suspect_quote\": \"红果短剧\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’作为专名存在识别污染，且‘眼睛看坏了’表述含糊，需核实实际动作。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1MrCgzMELT",
@@ -170368,7 +170401,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1WyCMz4EZS",
@@ -170401,7 +170435,8 @@
    },
    "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5373219154430364",
@@ -306343,6 +306378,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/UmmKzBcrgx08CVadgqcE01041203hKS10E020.mp4",
    "ts": 1796578555,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1206-0d101d",
+   "key": "weibo_search:5373225288598201",
+   "video_id": "https://f.video.weibocdn.com/o0/zjU9vbHGlx08CV3T0bkA01041200yt0Q0E010.mp4",
+   "ts": 1796578993,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"这不是我，我，我，我在想，我在观察。\", \"suspect_quote\": \"我，我，我在想\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的‘我’字及后续内容疑似填充词或识别污染，无法确定实际动作或意图。\"}, {\"sentence_id\": 7, \"quote\": \"中老年人，哪个不再看红果？\", \"suspect_quote\": \"红果\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’是否为具体应用名称、误识别或泛指不明，需原音核实。\"}, {\"sentence_id\": 12, \"quote\": \"连我自己都都是半夜睡觉睡不着，我翻着看个红果短剧，我不敢看眼睛看坏了，就听。\", \"suspect_quote\": \"红果短剧\", \"kind\": \"unintelligible_term\", \"reason\": \"‘红果’作为专名存在识别污染，且‘眼睛看坏了’表述含糊，需核实实际动作。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
