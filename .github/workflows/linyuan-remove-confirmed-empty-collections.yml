@@ -1,0 +1,77 @@
+name: Remove confirmed empty date collections
+on:
+  push:
+    branches: [codex/remove-empty-date-collections-20261206]
+    paths: [.github/workflows/linyuan-remove-confirmed-empty-collections.yml]
+permissions:
+  contents: read
+concurrency:
+  group: linyuan-platform-collections
+  cancel-in-progress: false
+jobs:
+  remove-confirmed-empty-collections:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - name: Verify exact targets, remove empty collections, and read back
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          PYTHONPATH=linyuan python -u - <<'PY'
+          import json, os, re, time
+          from platform_collections import Client, CollectionError, section_id
+
+          approved = {int(k): v for k, v in json.loads('{"9334599":"林园｜2026-10-15 更新","9339708":"林园｜2026-10-16 更新","9348050":"林园｜2026-10-17 更新","9357592":"林园｜2026-10-18 更新","9366683":"林园｜2026-10-19 更新","9373229":"林园｜2026-10-20 更新","9380460":"林园｜2026-10-21 更新","9387930":"林园｜2026-10-22 更新","9395547":"林园｜2026-10-23 更新","9403628":"林园｜2026-10-24 更新","9412738":"林园｜2026-10-25 更新","9421201":"林园｜2026-10-26 更新","9426705":"林园｜2026-10-27 更新","9434750":"林园｜2026-10-28 更新","9440842":"林园｜2026-10-29 更新","9451377":"林园｜2026-10-30 更新","9458328":"林园｜2026-10-31 更新","9468294":"林园｜2026-11-01 更新","9477290":"林园｜2026-11-02 更新","9487475":"林园｜2026-11-03 更新","9495329":"林园｜2026-11-04 更新","9503175":"林园｜2026-11-05 更新","9510642":"林园｜2026-11-06 更新","9518754":"林园｜2026-11-07 更新","9525569":"林园｜2026-11-08 更新","9541641":"林园｜2026-11-10 更新","9548552":"林园｜2026-11-11 更新","9557569":"林园｜2026-11-12 更新","9565154":"林园｜2026-11-13 更新","9572721":"林园｜2026-11-14 更新","9583512":"林园｜2026-11-15 更新","9592057":"林园｜2026-11-16 更新","9599425":"林园｜2026-11-17 更新"}').items()}
+          if len(approved) != 33 or any(not re.fullmatch(r'林园｜\d{4}-\d{2}-\d{2} 更新', title) for title in approved.values()):
+              raise CollectionError('unexpected_approved_scope')
+          client = Client(os.environ['BILIBILI_COOKIES'])
+          if not client.identity()['season_enabled']:
+              raise CollectionError('account_season_permission_disabled')
+
+          def seasons():
+              entries = client.seasons()
+              result = {row['season']['id']: row for row in entries}
+              if len(result) != len(entries):
+                  raise CollectionError('duplicate_creator_collection_id')
+              return result
+
+          def ensure_empty(collection_id, row):
+              if row['season'].get('title') != approved[collection_id]:
+                  raise CollectionError(f'creator_collection_title_changed_{collection_id}')
+              section = section_id(row)
+              if client.episodes(section):
+                  raise CollectionError(f'creator_collection_not_empty_{collection_id}')
+              return section
+
+          before = seasons()
+          active = [collection_id for collection_id in approved if collection_id in before]
+          checks = {collection_id: ensure_empty(collection_id, before[collection_id]) for collection_id in active}
+          print('PREFLIGHT', json.dumps(dict(approved=len(approved), still_present=len(active)), ensure_ascii=False))
+          removed = []
+          for collection_id, section in checks.items():
+              if client.episodes(section):
+                  raise CollectionError(f'creator_collection_became_nonempty_{collection_id}')
+              client.call('/x2/creative/web/season/del', payload={'id': collection_id}, form=True)
+              removed.append(collection_id)
+              print('REMOVED', collection_id, approved[collection_id])
+          for attempt in range(4):
+              after = seasons()
+              remaining = sorted(set(approved).intersection(after))
+              if not remaining:
+                  break
+              if attempt < 3:
+                  time.sleep(2)
+          other_ids_missing = sorted(set(before).difference(approved).difference(after))
+          print('FINAL', json.dumps(dict(approved=len(approved), removed=len(removed),
+                               already_absent=len(approved)-len(active), remaining=remaining,
+                               unrelated_before=len(set(before).difference(approved)),
+                               unrelated_after=len(set(after).difference(approved)),
+                               other_ids_missing=other_ids_missing), ensure_ascii=False))
+          if remaining or other_ids_missing:
+              raise CollectionError('creator_collection_readback_mismatch')
+          PY
