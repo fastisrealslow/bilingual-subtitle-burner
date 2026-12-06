@@ -169830,11 +169830,13 @@
     "basis": "source_metadata_unverified"
    },
    "publish_time": "2026-12-06T01:00:35+00:00",
-   "source_check_report_id": 15968692463,
-   "source_check_run_id": 47605469824,
+   "source_check_report_id": 15977495096,
+   "source_check_run_id": 47624414822,
    "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
    "failure_stage": "source-fetch",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "bilibili_search:BV1PECNzmEVd",
@@ -169860,9 +169862,17 @@
    "publish_time": "2026-12-06T01:52:06+00:00",
    "source_check_report_id": 15968473799,
    "source_check_run_id": 47605455426,
-   "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
-   "failure_stage": "source-fetch",
-   "source_check_attempts": 2
+   "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
+   "failure_stage": "source-quality",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47624428408,
+    "artifact_id": 15977350428,
+    "name": "source-reject-ly-1206-d1e771",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "bilibili_search:BV1AnCNzjE2U",
@@ -169888,9 +169898,17 @@
    "publish_time": "2026-12-06T01:50:16+00:00",
    "source_check_report_id": 15969406166,
    "source_check_run_id": 47605441121,
-   "last_error": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
-   "failure_stage": "source-fetch",
-   "source_check_attempts": 2
+   "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
+   "failure_stage": "source-quality",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47624440797,
+    "artifact_id": 15976757412,
+    "name": "source-reject-ly-1206-cf87f4",
+    "retained": true
+   },
+   "source_quality_rejected": true
   }
  ],
  "makeup_receipts": {
@@ -305200,6 +305218,20 @@
    "video_id": "http://f.video.weibocdn.com/o0/jiGrmya5lx08AiyH5mti01041205eTZr0E020.mp4",
    "ts": 1796530700,
    "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面"
+  },
+  {
+   "slug": "ly-1206-cf87f4",
+   "key": "bilibili_search:BV1AnCNzjE2U",
+   "video_id": "BV1AnCNzjE2U",
+   "ts": 1796543548,
+   "error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制"
+  },
+  {
+   "slug": "ly-1206-d1e771",
+   "key": "bilibili_search:BV1PECNzmEVd",
+   "video_id": "BV1PECNzmEVd",
+   "ts": 1796543549,
+   "error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制"
   }
  ],
  "reviewed_third_video_0910": {
