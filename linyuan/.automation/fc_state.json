@@ -170225,7 +170225,60 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-12-01T10:24:16+00:00"
+   "publish_time": "2022-12-01T10:24:16+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-eca87b",
+    "run_id": 47679309798,
+    "artifact_id": 16002862151,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "85b1c2b00a148a321930d6726ee753db5bde76aa4da68cf3e9081bc37f0d4f7f",
+     "duration_sec": 1584.93,
+     "resolution": {
+      "width": 942,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1144y1D769"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配274/425，总帧数751；身份匹配但人脸短边不足96px的帧数18"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1176/2784，总帧数8035；身份匹配但人脸短边不足96px的帧数2"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47679309798,
+    "artifact_id": 16002862151,
+    "name": "production-reject-ly-1206-eca87b",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5373225288598201",
@@ -170554,7 +170607,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   }
  ],
  "makeup_receipts": {
@@ -306471,6 +306525,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/uOt4ang2lx08CRcPHIY8010412002wMn0E010.mp4",
    "ts": 1796579384,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1206-eca87b",
+   "key": "bilibili_search:BV1144y1D769",
+   "video_id": "BV1144y1D769",
+   "ts": 1796582294,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
