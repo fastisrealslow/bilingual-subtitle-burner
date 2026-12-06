@@ -169666,7 +169666,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5373062224544110",
@@ -169689,7 +169690,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-06T09:42:04+08:00"
+   "publish_time": "2026-12-06T09:42:04+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1206-6fa325",
+    "run_id": 47604257177,
+    "artifact_id": 15969097335,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d9e4d26a9fe7c00a185d9a0bc13c96ed6f55abe7d01d68f684e78d1c38324c70",
+     "duration_sec": 894.33,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5373062224544110"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47604257177,
+    "artifact_id": 15969097335,
+    "name": "production-reject-ly-1206-6fa325",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1AnCNzjE2U",
@@ -305071,6 +305113,13 @@
    "key": "weibo_search:5373064189576434",
    "video_id": "http://f.video.weibocdn.com/u0/j4FAAkCfgx08CVaJ2oSc01041203hKUh0E020.mp4",
    "ts": 1796529609,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1206-6fa325",
+   "key": "weibo_search:5373062224544110",
+   "video_id": "http://f.video.weibocdn.com/u0/UmmKzBcrgx08CVadgqcE01041203hKS10E020.mp4",
+   "ts": 1796530057,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
