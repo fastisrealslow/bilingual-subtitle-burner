@@ -591,6 +591,7 @@ jobs:
         run: python compact_delivery.py --directory "deliver/${{ env.RUN_SLUG }}" --slug "${{ env.RUN_SLUG }}"
 
       - name: 上传成片到 Artifact
+        id: delivery_upload
         if: always() && steps.compact_delivery.outcome == 'success'
         # Publish only original manifest-required files, not duplicate slug
         # video aliases or previews. The full review/debug artifacts and the
@@ -745,7 +746,14 @@ jobs:
           done
           exit 1
 
-      - name: 验收实验目标（仅实际实验成片算成功）
+      - name: 验收实验目标或记录已归档普通成片
         if: always() && inputs.editorial_profile == 'field-story-v1' && steps.render.outcome == 'success'
         working-directory: .
-        run: python scripts/verify_linyuan_story_delivery.py "linyuan/deliver/$RUN_SLUG"
+        env:
+          DELIVERY_UPLOAD_SUCCEEDED: ${{ steps.delivery_upload.outcome == 'success' }}
+        run: |
+          args=()
+          if [ "$DELIVERY_UPLOAD_SUCCEEDED" = 'true' ]; then
+            args+=(--allow-archived-ordinary)
+          fi
+          python scripts/verify_linyuan_story_delivery.py "linyuan/deliver/$RUN_SLUG" "${args[@]}"

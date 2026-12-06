@@ -145,3 +145,37 @@ def test_geometry_recovery_does_not_reopen_unrelated_or_published_material(monke
     monkeypatch.setattr(fc,'gh',lambda *a,**k:dict(files=[dict(filename='linyuan/live_tracking.py' if changed else 'log.html')]))
     assert not fc._recover_changed_production_rule(state,entry,dict(id=8,conclusion='failure',head_sha='old'))
     assert entry['failed']
+
+
+@pytest.mark.parametrize('height,crop_reject,expected', [
+    (480, True, ['crop']),
+    (540, False, ['crop', 'scene', 'identity']),
+    (720, False, ['scene', 'identity', 'crop']),
+])
+def test_source_gate_reorders_only_borderline_crop_checks(monkeypatch, tmp_path, height, crop_reject, expected):
+    import produce_cn as producer
+
+    observed = []
+    monkeypatch.setattr(producer, '_file_sha256', lambda _: 'a' * 64)
+    monkeypatch.setattr(producer, 'verified_source_evidence', lambda *args: None)
+    monkeypatch.setattr(producer, 'probe', lambda *args: '180')
+    monkeypatch.setattr(producer, 'ensure_min_short_edge', lambda *args, **kw: (888, height))
+    monkeypatch.setattr(producer, 'has_existing_subtitles', lambda _: False)
+    monkeypatch.setattr(producer, 'scene_text_evidence', lambda _: observed.append('scene') or {})
+    monkeypatch.setattr(producer, 'verify_source_identity', lambda *args: observed.append('identity') or {'verified': True})
+
+    def crop(*args):
+        observed.append('crop')
+        if crop_reject:
+            raise producer.VisualQualityError('清理后预计短边 338 < 480')
+        return {'clean_filter_verified': True}
+
+    monkeypatch.setattr(producer, 'build_clean_source_plan', crop)
+    result = producer.run_source_quality_gate(tmp_path / 'source.mp4', tmp_path, '林园', '')
+    assert observed == expected
+    assert result['passed'] is (not crop_reject)
+    if crop_reject:
+        assert result['failure_stage'] == 'source-quality'
+        assert result['retryable'] is False
+    else:
+        assert result['visual_identity'] == {'verified': True}

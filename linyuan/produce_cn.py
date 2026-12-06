@@ -3383,12 +3383,22 @@ def run_source_quality_gate(src, work, speaker, api_key, report_path=None):
             "width": width, "height": height, "short_edge": min(width, height),
         }
         report["raw_has_existing_subtitles"] = has_existing_subtitles(src)
+        # The existing safe crop allows at most 30% vertical removal. Only
+        # borderline sources can fall below the minimum after this crop.
+        # Run the very same crop plan first for them and carry its result
+        # forward; passing sources still need the complete identity checks.
+        early_crop_check = (height * 7 // 20) * 2 < MIN_SHORT_EDGE
+        plan = None
+        if early_crop_check:
+            plan = build_clean_source_plan(src, work, width, height, duration,
+                                           report["raw_has_existing_subtitles"])
         report['scene_text_evidence']=scene_text_evidence(src)
         report["visual_identity"] = verify_source_identity(
             src, work, speaker, api_key)
-        report.update(build_clean_source_plan(
-            src, work, width, height, duration,
-            report["raw_has_existing_subtitles"]))
+        if plan is None:
+            plan = build_clean_source_plan(src, work, width, height, duration,
+                                           report["raw_has_existing_subtitles"])
+        report.update(plan)
         # 该字段描述进入成片画布后的状态，不再等同于原文件状态。
         report["has_existing_subtitles"] = False
         report["passed"] = True

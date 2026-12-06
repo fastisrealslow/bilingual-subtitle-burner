@@ -329,3 +329,44 @@ def test_historical_mother_reuse_keeps_provenance_and_source_guards(monkeypatch,
     if bad=='reference':item['extra']['source_role']='reference'
     if bad=='paused':monkeypatch.setattr(F,'REVIEW_PAUSED_SLUGS',{'consumed'})
     assert not list(F.experiment_reuse_candidates(state,dict(artifacts=[]),[item]))
+
+
+def test_archived_ordinary_delivery_has_no_story_credit(tmp_path):
+    import hashlib
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location('story_delivery', root / 'scripts/verify_linyuan_story_delivery.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    archive = tmp_path / '_publish_ready'
+    archive.mkdir()
+
+    def sha(data):
+        return hashlib.sha256(data).hexdigest()
+
+    video, cover = b'video', b'cover'
+    meta = dict(slug=tmp_path.name, editorial_profile=E.BASELINE, final='final.mp4',
+                cover='cover.jpg', fingerprints={'sha256': sha(video)}, cover_proof={'sha256': sha(cover)})
+    data = json.dumps(meta).encode()
+    (tmp_path / 'meta.json').write_bytes(data)
+    (archive / 'meta.json').write_bytes(data)
+    (archive / 'final.mp4').write_bytes(video)
+    (archive / 'cover.jpg').write_bytes(cover)
+    report_path = tmp_path / 'compact-report.json'
+    report = dict(slug=tmp_path.name, parts=1, files={'meta.json': sha(data)},
+                  preview_only=False, full_validation_passed=True)
+    report_path.write_text(json.dumps(report))
+
+    result = module.verify(tmp_path, allow_archived_ordinary=True)
+    assert not result['experiment_complete'] and not result['accepted']
+    assert result['ordinary_count'] == 1 and result['outcome'] == 'ordinary_archived'
+
+    report_path.write_text(json.dumps({**report, 'preview_only': True}))
+    with pytest.raises(ValueError, match='independently verified'):
+        module.verify(tmp_path, allow_archived_ordinary=True)
+
+    report_path.write_text(json.dumps(report))
+    (archive / 'final.mp4').write_bytes(b'replaced')
+    with pytest.raises(ValueError, match='bytes'):
+        module.verify(tmp_path, allow_archived_ordinary=True)

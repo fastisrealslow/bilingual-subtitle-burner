@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import tempfile
 
 from artifact_range import delivery_files
 
@@ -30,9 +31,6 @@ def compact(directory, slug, validate=None, preview_only=False):
         if row.get('slug') != slug:
             raise ValueError('Wrong delivery identity')
         names.update(delivery_files(row))
-        error = validate(row, directory)
-        if error:
-            raise ValueError('Original delivery fails full validation: ' + str(error))
     hashes = {}
     for name in sorted(names):
         path = directory / name
@@ -43,16 +41,25 @@ def compact(directory, slug, validate=None, preview_only=False):
         if hashes[row['final']] != (row.get('fingerprints') or {}).get('sha256'):
             raise ValueError('Original media fingerprint mismatch')
     destination = directory / '_publish_ready'
-    # No replacement of accepted or previous delivery directories.
-    destination.mkdir()
-    for name in sorted(names):
-        shutil.copyfile(directory / name, destination / name)
-        if hashlib.sha256((destination / name).read_bytes()).hexdigest() != hashes[name]:
-            raise ValueError('Publishing copy changed')
-    for row in rows:
-        error = validate(row, destination)
-        if error:
-            raise ValueError('Compact delivery fails full validation: ' + str(error))
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    # Validate the exact bytes that will be uploaded. The checksum comparison
+    # already proves that running the same media validators on the originals
+    # would duplicate the work. No pending or rejected package is publishable.
+    with tempfile.TemporaryDirectory(prefix='.publish-check-', dir=directory) as temporary:
+        staged = Path(temporary) / 'bundle'
+        staged.mkdir()
+        for name in sorted(names):
+            shutil.copyfile(directory / name, staged / name)
+            if hashlib.sha256((staged / name).read_bytes()).hexdigest() != hashes[name]:
+                raise ValueError('Publishing copy changed')
+        for row in rows:
+            error = validate(row, staged)
+            if error:
+                raise ValueError('Compact delivery fails full validation: ' + str(error))
+        if destination.exists() or destination.is_symlink():
+            raise FileExistsError(destination)
+        staged.rename(destination)
     report = dict(slug=slug, parts=len(rows), files=hashes,
         preview_only=preview_only,
         metadata_unchanged=(destination / 'meta.json').read_bytes() == raw,
