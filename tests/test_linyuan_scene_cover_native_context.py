@@ -65,3 +65,47 @@ def test_explicit_photo_keeps_existing_cleaned_body_context(tmp_path,monkeypatch
         style='photo',preferred_time=950)==('photo',None)
     assert calls[0][0][:3]==('tracked.mp4',0,112)
     assert not calls[0][1]['clean_scene_crop'] and calls[0][1]['preferred_time'] is None
+
+
+def test_new_video_tries_later_retained_segment_before_editorial(monkeypatch,tmp_path):
+    attempts=[]
+    def live(src,tracked,start,end,title,speaker,out,**options):
+        attempts.append((start,end,options['style'],options['preferred_time']))
+        if start==20:
+            raise P.VisualQualityError('第一个选段有角标')
+        return 'scene',None
+    monkeypatch.setattr(P,'make_live_clip_cover',live)
+    assert P.make_new_video_cover('video.mp4',None,[(20,45),(80,100)],'标题','林园',
+        tmp_path/'cover.jpg',preferred_time=31)==('scene',None)
+    assert attempts==[(20,45,'scene',31),(80,100,'scene',None)]
+
+
+def test_new_video_reuses_verified_crop_before_text_fallback(monkeypatch,tmp_path):
+    attempts=[]
+    def live(src,tracked,start,end,title,speaker,out,**options):
+        attempts.append((options['style'],start))
+        if options['style']=='scene':
+            raise P.VisualQualityError('原片角标挡住可用区域')
+        return 'editorial',None
+    def cleaned(src,start,end,title,speaker,out,**options):
+        assert options['video_filter']=='crop=1280:720:80:0'
+        assert options['clean_scene_crop'] and options['style']=='scene'
+        attempts.append(('clean scene',start))
+    monkeypatch.setattr(P,'make_live_clip_cover',live)
+    monkeypatch.setattr(P,'make_cover',cleaned)
+    assert P.make_new_video_cover('video.mp4',None,[(20,45),(80,100)],'标题','林园',
+        tmp_path/'cover.jpg',clean_filter='crop=1280:720:80:0')==('scene',None)
+    assert attempts==[('scene',20),('scene',80),('clean scene',20)]
+
+
+def test_new_video_keeps_editorial_as_last_live_fallback(monkeypatch,tmp_path):
+    attempts=[]
+    def live(src,tracked,start,end,title,speaker,out,**options):
+        attempts.append(options['style'])
+        if options['style']=='scene':
+            raise P.VisualQualityError('完整人脸无法保留')
+        return 'editorial',None
+    monkeypatch.setattr(P,'make_live_clip_cover',live)
+    assert P.make_new_video_cover('video.mp4',None,[(20,45)],'标题','林园',
+        tmp_path/'cover.jpg')==('editorial','完整人脸无法保留')
+    assert attempts==['scene','editorial']

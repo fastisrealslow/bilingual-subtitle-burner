@@ -4027,7 +4027,12 @@ def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
                 from cover_face_quality import measure
                 measurement=measure(crop)
                 sharp=measurement['value']
-            matched.append((score,sharp,fw*fh,path,(x,y,fw,fh),measurement))
+            face_turn=None
+            if scene_quality and len(face)>=9:
+                eye_span=abs(float(face[4]-face[6]))
+                if eye_span>=1:
+                    face_turn=abs(float(face[8]-(face[4]+face[6])/2))/eye_span
+            matched.append((score,sharp,fw*fh,path,(x,y,fw,fh),measurement,face_turn))
     if not matched:raise VisualQualityError('现场封面未找到与林园参考照匹配的人脸')
     # Identity is a gate, not a reason to prefer a blurred frame. The old
     # identity-first maximum could discard every usable scene even when a
@@ -4040,7 +4045,11 @@ def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
         raise VisualQualityError('现场封面匹配人脸原始像素不足96，禁止用小头像放大替代')
     sharp_matches=[row for row in native_matches if row[1]>=60]
     previous=max(matched,key=lambda r:(r[0],r[1],r[2]))
-    score,sharp,area,path,box,measurement=max(sharp_matches or native_matches,key=lambda r:(r[0],r[1],r[2]))
+    def preference(row):
+        if scene_quality:
+            return row[6] is not None and row[6]<=.20,row[0],row[1],row[2]
+        return row[0],row[1],row[2]
+    score,sharp,area,path,box,measurement,face_turn=max(sharp_matches or native_matches,key=preference)
     return path,box,{'engine':'opencv_yunet_sface_cpu','cosine_score':round(score,4),
                      'threshold':LOCAL_FACE_COSINE_THRESHOLD,'face_box':list(box),
                      'matched_faces':len(matched),'sharpness':round(sharp,2),
@@ -4049,7 +4058,8 @@ def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
                      'identity_first_sharpness':round(previous[1],2),
                      'selection_changed':path!=previous[3] or box!=previous[4],
                      'selected_frame':path.name,
-                     'selection_policy':('identity_native_pixels_then_display_sharpness_v4' if scene_quality
+                     **({'face_turn_ratio':round(face_turn,3)} if face_turn is not None else {}),
+                     'selection_policy':('identity_then_frontal_clear_scene_v5' if scene_quality
                                          else 'identity_native_pixels_then_sharpness_v3'),
                      **({'sharpness_measurement':measurement} if measurement else {})}
 
@@ -4094,6 +4104,42 @@ def make_live_clip_cover(src, tracked, start, end, title, speaker, out_path, *,
             allow_editorial_fallback=False,clean_scene_crop=False)
         return 'editorial',fallback_reason
     return style,None
+
+
+def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
+                         clean_filter='', preferred_time=None, reference_path=None,
+                         style='scene', automatic=True):
+    """Look across material actually included in the new video before adding text."""
+    start,end=intervals[0]
+    options=dict(clean_filter=clean_filter,preferred_time=preferred_time,
+                 reference_path=reference_path)
+    if style!='scene' or not automatic:
+        return make_live_clip_cover(src,tracked,start,end,title,speaker,out_path,
+                                    style=style,**options)
+    errors=[]
+    distinct_intervals=list(dict.fromkeys(intervals))
+    for lo,hi in distinct_intervals:
+        anchor=preferred_time if preferred_time is not None and lo<=preferred_time<hi else None
+        try:
+            return make_live_clip_cover(src,tracked,lo,hi,title,speaker,out_path,
+                                        style='scene',**{**options,'preferred_time':anchor})
+        except VisualQualityError as exc:
+            errors.append(str(exc))
+    if clean_filter:
+        # Retry with the approved source crop. These are still the same
+        # source pixels, before subtitles, branding, or video layout.
+        for lo,hi in distinct_intervals:
+            anchor=preferred_time if preferred_time is not None and lo<=preferred_time<hi else None
+            try:
+                make_cover(src,lo,hi,title,speaker,out_path,video_filter=clean_filter,
+                           style='scene',reference_path=reference_path,preferred_time=anchor,
+                           clean_scene_crop=True)
+                return 'scene',None
+            except VisualQualityError as exc:
+                errors.append(str(exc))
+    style,_=make_live_clip_cover(src,tracked,start,end,title,speaker,out_path,
+                                 style='editorial',**options)
+    return style,'；'.join(dict.fromkeys(errors))
 
 
 def make_cover(src, seg_start, seg_end, title, speaker, out_path,
@@ -4280,7 +4326,7 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         remaining_frames=list(frames)
         current_frame,current_face,current_identity=best_frame,best_face,identity_proof
         scene_attempts=[]
-        for _ in range(3):
+        for _ in range(len(remaining_frames)):
             try:
                 save_scene_cover(Image.open(current_frame).convert('RGB'),out_path,current_face,
                     {**current_identity,'scene_candidates_tried':len(scene_attempts)+1,
@@ -6177,7 +6223,6 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     cover = out / (f"cover{suffix}.jpg" if suffix else cover_name)
     cover_fallback_reason=None
     try:
-        p0 = picks[0]
         from presentation import select_cover_style
         requested_cover='scene' if story_treatment else os.environ.get("COVER_STYLE", "auto")
         selected_cover_style = select_cover_style(strategy != "audio_card" or use_live_video, cw["title"],
@@ -6198,13 +6243,14 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             cover_person_image_source = "authority_reference"
         else:
             try:
-                selected_cover_style,cover_fallback_reason=make_live_clip_cover(
+                cover_intervals=[(cues[pick['start']]['start'],cues[pick['end']]['end'])
+                                 for pick in picks]
+                selected_cover_style,cover_fallback_reason=make_new_video_cover(
                     src,prepared_live[1][0] if use_live_video else None,
-                    cues[p0['start']]['start'],cues[p0['end']]['end'],
-                    cw["cover_title"],speaker,cover,clean_filter=clean_vf,
+                    cover_intervals,cw["cover_title"],speaker,cover,clean_filter=clean_vf,
                     preferred_time=(visual_report or {}).get("best_cover_time"),
                     reference_path=work / "speaker_reference.jpg",style=selected_cover_style,
-                    allow_editorial_fallback=not story_treatment and os.environ.get('COVER_STYLE','auto')=='auto')
+                    automatic=not story_treatment and requested_cover=='auto')
                 cover_person_image_source = "verified_source_frame"
             except VisualQualityError as exc:
                 if story_treatment or os.environ.get('COVER_STYLE','auto') in {'photo','scene','editorial'}:raise
