@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796681990,
+  "updated_at": 1796682235,
   "inventory_updated_at": 1796681979,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5741,
+      "shortfall": 4259
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 150,
-    "active_or_recovering_sources": 3,
+    "active_or_recovering_sources": 2,
     "waiting_candidates": 1,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -568,7 +568,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796681987,
+    "updated_at": 1796682233,
     "records": 22149,
     "video_records": 19498,
     "initial_candidates": 216,
@@ -617,12 +617,12 @@
     "complete": 235,
     "failed": 3034,
     "paused": 5,
-    "interrupted": 10,
+    "interrupted": 11,
     "excluded": 125,
     "experiment_fallback": 199,
     "ready": 38,
     "validation_failed": 2,
-    "retry_queued": 2,
+    "retry_queued": 1,
     "unknown": 2,
     "running": 1
   },
@@ -66374,27 +66374,9 @@
       "run_updated_at": "2026-12-07T21:59:09Z"
     },
     {
-      "slug": "ly-1207-05fa1c",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1796680424,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1796681926,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 47928003230,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47928003230",
-      "run_started_at": "2026-12-07T21:53:43Z",
-      "run_updated_at": "2026-12-07T21:57:32Z"
-    },
-    {
       "slug": "ly-1207-293229",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1796681148,
         "failed": null,
@@ -66407,7 +66389,25 @@
       "run_id": 47930255461,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47930255461",
       "run_started_at": "2026-12-07T22:05:48Z",
-      "run_updated_at": "2026-12-07T22:05:51Z"
+      "run_updated_at": "2026-12-07T22:22:07Z"
+    },
+    {
+      "slug": "ly-1207-05fa1c",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796682172,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47933422468,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47933422468",
+      "run_started_at": "2026-12-07T22:22:51Z",
+      "run_updated_at": "2026-12-07T22:22:56Z"
     }
   ],
   "runs": {
@@ -102195,14 +102195,14 @@
       "display_title": "中文源出片 · ly-1207-a15856"
     },
     "ly-1207-05fa1c": {
-      "id": 47928003230,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-07T21:53:43Z",
-      "updated_at": "2026-12-07T21:57:32Z",
-      "run_started_at": "2026-12-07T21:53:43Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47928003230",
-      "run_number": 5697,
+      "id": 47933422468,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-07T22:22:51Z",
+      "updated_at": "2026-12-07T22:22:56Z",
+      "run_started_at": "2026-12-07T22:22:51Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47933422468",
+      "run_number": 5699,
       "display_title": "中文源出片 · ly-1207-05fa1c"
     },
     "ly-1207-484622": {
@@ -102218,10 +102218,10 @@
     },
     "ly-1207-293229": {
       "id": 47930255461,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-07T22:05:48Z",
-      "updated_at": "2026-12-07T22:05:51Z",
+      "updated_at": "2026-12-07T22:22:07Z",
       "run_started_at": "2026-12-07T22:05:48Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47930255461",
       "run_number": 5698,
