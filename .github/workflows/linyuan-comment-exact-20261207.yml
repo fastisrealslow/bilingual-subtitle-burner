@@ -1,0 +1,126 @@
+name: Lin Yuan exact public comment triage 2026-12-07
+on:
+  push:
+    branches: ['dot/comments-read-probe-20261115']
+    paths: ['.github/workflows/linyuan-comment-exact-20261207.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linyuan-comments-read-probe
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read candidate comments visible without account access
+        run: |
+          python3 -u - <<'PY'
+          import json, os, re, sys, time
+          from pathlib import Path
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.parse import urlencode
+
+          # Existing authorized account, read only. No secret values in logs.
+          OWNER = "275211725"
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = build_opener(NoRedirect())
+          def emit(kind, **data):
+              # JSON escaping prevents comment text from becoming workflow commands.
+              print(json.dumps(dict(kind=kind, **data), ensure_ascii=True))
+          try:
+              def get(path, **params):
+                  assert path in ("/x/web-interface/view", "/x/v2/reply", "/x/v2/reply/reply")
+                  time.sleep(3)
+                  req = Request("https://api.bilibili.com"+path+("?" + urlencode(params) if params else ""),
+                      headers={"User-Agent":"Mozilla/5.0",
+                               "Referer":"https://www.bilibili.com/"}, method="GET")
+                  with opener.open(req, timeout=15) as response:
+                      result = json.load(response)
+                  if result.get("code") != 0:
+                      emit("api_error", endpoint=path, code=result.get("code"))
+                      if path == "/x/web-interface/view" and result.get("code") in (-404, 62002):
+                          return None
+                      raise ValueError("api_nonzero")
+                  return result.get("data") or {}
+              target_by_bv = {"BV1RKkxzpEsN":{"322197375121":["322450138625"]},"BV1efknzrEv7":{"326233181344":["326233181344"],"322130430257":["322130430257"],"322129268433":["322129268433"]},"BV1FkkzzKEgX":{"325877434896":["325877434896"]},"BV16h1hzHEpZ":{"325687061872":["325687061872"],"325669462256":["325669462256"],"325663728256":["325663728256"]},"BV1oq19z1EeH":{"325648854208":["325648854208"],"321773942721":["321773942721"],"325604550048":["325604550048"]},"BV1cz1AzVEJK":{"321554973697":["321600573089"]},"BV1E71pzFEQW":{"325251627872":["325251627872"],"321426568609":["321426568609"]}}
+              bvids = list(target_by_bv)
+              counts = Counter()
+              def pages(path, cap, **args):
+                  seen = {}
+                  for pn in range(1,cap+1):
+                      data = get(path,pn=pn,ps=20,**args)
+                      rs = data.get("replies") or []
+                      new = 0
+                      for row in rs:
+                          rid = str(row.get("rpid"))
+                          if rid.isdigit() and rid not in seen:
+                              seen[rid] = row
+                              new += 1
+                      if len(rs)<20:
+                          return list(seen.values()), True
+                      if new==0:
+                          return list(seen.values()),False
+                  return list(seen.values()),False
+              for i,bv in enumerate(bvids,1):
+                  since = 1794060000
+                  partial = False
+                  v = get("/x/web-interface/view",bvid=bv)
+                  if not v:
+                      counts["not_public_or_unavailable"]+=1
+                      emit("uncovered",bvid=bv,reason="not_public_or_unavailable")
+                      continue
+                  if str((v.get("owner") or {}).get("mid")) != OWNER or not isinstance(v.get("aid"), int):
+                      counts["owner_or_id_mismatch"]+=1
+                      emit("uncovered",bvid=bv,reason="owner_or_id_mismatch")
+                      continue
+                  counts["verified_videos"]+=1
+                  if i % 50 == 0:
+                      emit("scan_progress", index=i, counts=counts)
+                  if (v.get("stat") or {}).get("reply") == 0:
+                      emit("covered", bvid=bv, checked_at=int(time.time()), since=since)
+                      continue
+                  aid = v["aid"]
+                  roots, complete = pages("/x/v2/reply",10,type=1,oid=aid,sort=0)
+                  if not complete:
+                      counts["incomplete_top_level"]+=1
+                      emit("uncovered",bvid=bv,reason="incomplete_top_level")
+                      continue
+                  for row in roots:
+                      counts["roots_checked"]+=1
+                      rid = str(row.get("rpid"))
+                      if rid not in target_by_bv[bv]:
+                          continue
+                      n = int(row.get("rcount") or 0)
+                      preview = row.get("replies") or []
+                      kids, done = pages("/x/v2/reply/reply",5,type=1,oid=aid,root=rid) if n or preview else ([], True)
+                      if not done or len(kids) < n:
+                          partial = True
+                          counts["incomplete_threads"]+=1
+                          emit("uncovered",bvid=bv,reason="incomplete_thread")
+                          continue
+                      owner_ids = {str(k.get("rpid")) for k in kids if str(k.get("mid")) == OWNER}
+                      root_own = str(row.get("mid")) == OWNER
+                      if root_own:
+                          owner_ids.add(rid)
+                      targets_with_reply = {str(k.get("parent")) for k in kids if str(k.get("mid")) == OWNER}
+                      for k in [row] + kids:
+                          target = str(k.get("rpid"))
+                          if target not in target_by_bv[bv][rid] or str(k.get("mid")) == OWNER:
+                              continue
+                          if (target == rid and owner_ids) or (target != rid and (str(k.get("parent")) not in owner_ids or target in targets_with_reply)):
+                              emit("skip", bvid=bv, target=target, reason="answered_or_no_longer_direct")
+                              continue
+                          msg = str((k.get("content") or {}).get("message") or "")
+                          if not msg.strip():
+                              continue
+                          msg = re.sub(r'https?://\S+|\b[\w.%-]+@[\w.-]+\.[A-Za-z]{2,}\b|\d{6,}|@[\w\u4e00-\u9fff-]+', '[redacted]', msg)
+                          emit("public_candidate", bvid=bv, aid=aid, root=rid, target=target, excerpt=msg[:100])
+              emit("complete", videos=len(bvids), writes=0)
+          except Exception as exc:
+              emit("stopped", reason=type(exc).__name__, http_status=getattr(exc,"code",None))
+              sys.exit(1)
+          PY
