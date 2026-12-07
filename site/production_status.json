@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796604627,
+  "updated_at": 1796604846,
   "inventory_updated_at": 1796604615,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5728,
+      "shortfall": 4272
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -560,7 +560,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796604624,
+    "updated_at": 1796604844,
     "records": 22052,
     "video_records": 19406,
     "initial_candidates": 216,
@@ -607,16 +607,16 @@
   },
   "counts": {
     "complete": 234,
-    "failed": 3023,
+    "failed": 3024,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 123,
     "experiment_fallback": 199,
     "ready": 40,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 1
+    "awaiting_validation": 1
   },
   "tasks": [
     {
@@ -66131,8 +66131,8 @@
     },
     {
       "slug": "ly-1206-0b8877",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "awaiting_validation",
+      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
       "signature": {
         "ts": 1796600466,
         "failed": null,
@@ -66145,7 +66145,7 @@
       "run_id": 47717673724,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47717673724",
       "run_started_at": "2026-12-06T23:41:06Z",
-      "run_updated_at": "2026-12-06T23:41:10Z"
+      "run_updated_at": "2026-12-07T00:48:49Z"
     },
     {
       "slug": "ly-1206-d2c86f",
@@ -66167,11 +66167,11 @@
     },
     {
       "slug": "ly-1206-18153d",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796604302,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -101860,10 +101860,10 @@
     },
     "ly-1206-0b8877": {
       "id": 47717673724,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-06T23:41:06Z",
-      "updated_at": "2026-12-06T23:41:10Z",
+      "updated_at": "2026-12-07T00:48:49Z",
       "run_started_at": "2026-12-06T23:41:06Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47717673724",
       "run_number": 5683,
