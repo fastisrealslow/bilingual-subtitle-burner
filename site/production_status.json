@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796682479,
+  "updated_at": 1796682706,
   "inventory_updated_at": 1796682470,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5741,
+      "shortfall": 4259
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -568,7 +568,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796682477,
+    "updated_at": 1796682704,
     "records": 22149,
     "video_records": 19498,
     "initial_candidates": 216,
@@ -615,16 +615,15 @@
   },
   "counts": {
     "complete": 235,
-    "failed": 3034,
+    "failed": 3035,
     "paused": 5,
-    "interrupted": 11,
+    "interrupted": 10,
     "excluded": 125,
     "experiment_fallback": 199,
     "ready": 38,
     "validation_failed": 2,
-    "retry_queued": 1,
-    "unknown": 2,
-    "running": 1
+    "retry_queued": 2,
+    "unknown": 2
   },
   "tasks": [
     {
@@ -66375,11 +66374,11 @@
     },
     {
       "slug": "ly-1207-293229",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1796681148,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -66393,21 +66392,21 @@
     },
     {
       "slug": "ly-1207-05fa1c",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796682172,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796684349,
         "weekly_full_week": ""
       },
       "history_count": 1,
       "run_id": 47933422468,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47933422468",
       "run_started_at": "2026-12-07T22:22:51Z",
-      "run_updated_at": "2026-12-07T22:22:56Z"
+      "run_updated_at": "2026-12-07T22:27:10Z"
     }
   ],
   "runs": {
@@ -102218,10 +102217,10 @@
     },
     "ly-1207-05fa1c": {
       "id": 47933422468,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-07T22:22:51Z",
-      "updated_at": "2026-12-07T22:22:56Z",
+      "updated_at": "2026-12-07T22:27:10Z",
       "run_started_at": "2026-12-07T22:22:51Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47933422468",
       "run_number": 5699,
