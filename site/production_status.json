@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796631790,
+  "updated_at": 1796631981,
   "inventory_updated_at": 1796631781,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5738,
+      "shortfall": 4262
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 150,
-    "active_or_recovering_sources": 1,
-    "waiting_candidates": 9,
+    "active_or_recovering_sources": 5,
+    "waiting_candidates": 5,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -568,18 +568,18 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796631788,
+    "updated_at": 1796631979,
     "records": 22075,
     "video_records": 19426,
-    "initial_candidates": 224,
-    "duration_eligible_records": 9,
-    "candidate_count": 9,
-    "known_duration_candidates": 9,
+    "initial_candidates": 220,
+    "duration_eligible_records": 5,
+    "candidate_count": 5,
+    "known_duration_candidates": 5,
     "unknown_duration_candidates": 0,
     "excluded": {
+      "already_attempted_or_cooling": 5030,
       "speaker_unconfirmed": 11422,
       "no_video": 2649,
-      "already_attempted_or_cooling": 5026,
       "clip_title": 1732,
       "unrelated": 111,
       "noise": 51,
@@ -591,38 +591,6 @@
       "duplicate_source": 0
     },
     "candidates": [
-      {
-        "key": "weibo_search:5373401627888917",
-        "title": "2026年12月5日，21世纪基金业年会，林园：产能过剩，需求不足，年轻人沉迷于游戏，老年人沉迷于短剧。#微博视频号续航",
-        "source": "weibo_search",
-        "author": "大川成长价值投资",
-        "url": "https://m.weibo.cn/detail/5373401627888917",
-        "duration_sec": 814.0
-      },
-      {
-        "key": "weibo_search:5373511435819763",
-        "title": "林园在演讲中指出未来最具确定性的投资方向就是老年人赛道。目前78岁以上人群约有三千多万，预计25年后将达到3亿，增长近1",
-        "source": "weibo_search",
-        "author": "林园投资-追求复合增长",
-        "url": "https://m.weibo.cn/detail/5373511435819763",
-        "duration_sec": 82.0
-      },
-      {
-        "key": "weibo_search:5373496574083392",
-        "title": "林园谈到挑选好企业的硬核标准：真正的好企业要把赚到的钱100%甚至更多都拿去现金分红，不留钱也不盲目融资。现在市场上有太",
-        "source": "weibo_search",
-        "author": "林园投资-追求复合增长",
-        "url": "https://m.weibo.cn/detail/5373496574083392",
-        "duration_sec": 79.0
-      },
-      {
-        "key": "weibo_search:5373482349364205",
-        "title": "#微博视频精选大赏##科普有答案# 大变局下未来投资机会在哪里？林园认为核心依然在人口趋势。当前78岁以上人群约3000",
-        "source": "weibo_search",
-        "author": "资本大事纪",
-        "url": "https://m.weibo.cn/detail/5373482349364205",
-        "duration_sec": 81.0
-      },
       {
         "key": "weibo_search:5373456856121690",
         "title": "#微博视频精选大赏# #科普有答案# 什么样的企业才是真正的好企业？林园分享硬核投资标准：能把每年赚的钱100%甚至更多",
@@ -640,6 +608,14 @@
         "duration_sec": 81.0
       },
       {
+        "key": "weibo_search:5373481944614025",
+        "title": "林园在演讲中直言当下消费不振的最大问题是大家被“无聊的企业”给绑架了！年轻人沉迷打游戏，中老年人刷短剧，连他自己半夜都忍",
+        "source": "weibo_search",
+        "author": "林园投资-追求复合增长",
+        "url": "https://m.weibo.cn/detail/5373481944614025",
+        "duration_sec": 86.0
+      },
+      {
         "key": "weibo_search:5373425680124793",
         "title": "为什么大家都不消费了？林园：年轻人玩游戏，老年人看短剧，大家整天连消费的时间都没了！ #微博AI创作季# http://",
         "source": "weibo_search",
@@ -654,14 +630,6 @@
         "author": "网易视频",
         "url": "https://www.163.com/v/video/VOCD4NNRE.html",
         "duration_sec": 27.28
-      },
-      {
-        "key": "weibo_search:5373481944614025",
-        "title": "林园在演讲中直言当下消费不振的最大问题是大家被“无聊的企业”给绑架了！年轻人沉迷打游戏，中老年人刷短剧，连他自己半夜都忍",
-        "source": "weibo_search",
-        "author": "林园投资-追求复合增长",
-        "url": "https://m.weibo.cn/detail/5373481944614025",
-        "duration_sec": 86.0
       }
     ]
   },
@@ -687,7 +655,8 @@
     "ready": 38,
     "validation_failed": 2,
     "retry_queued": 1,
-    "unknown": 2
+    "unknown": 2,
+    "running": 4
   },
   "tasks": [
     {
@@ -66255,6 +66224,78 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47724459208",
       "run_started_at": "2026-12-07T00:45:02Z",
       "run_updated_at": "2026-12-07T00:46:51Z"
+    },
+    {
+      "slug": "ly-1207-5a4f17",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796631912,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47780167456,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47780167456",
+      "run_started_at": "2026-12-07T08:25:11Z",
+      "run_updated_at": "2026-12-07T08:25:17Z"
+    },
+    {
+      "slug": "ly-1207-ce2c8e",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796631921,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47780194072,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47780194072",
+      "run_started_at": "2026-12-07T08:25:21Z",
+      "run_updated_at": "2026-12-07T08:25:26Z"
+    },
+    {
+      "slug": "ly-1207-46ead1",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796631932,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47780223882,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47780223882",
+      "run_started_at": "2026-12-07T08:25:32Z",
+      "run_updated_at": "2026-12-07T08:25:36Z"
+    },
+    {
+      "slug": "ly-1207-3cd6ba",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796631942,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 47780248466,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47780248466",
+      "run_started_at": "2026-12-07T08:25:42Z",
+      "run_updated_at": "2026-12-07T08:25:46Z"
     }
   ],
   "runs": {
@@ -101941,6 +101982,50 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47717673724",
       "run_number": 5683,
       "display_title": "中文源出片 · ly-1206-0b8877"
+    },
+    "ly-1207-3cd6ba": {
+      "id": 47780248466,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-07T08:25:42Z",
+      "updated_at": "2026-12-07T08:25:46Z",
+      "run_started_at": "2026-12-07T08:25:42Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47780248466",
+      "run_number": 5690,
+      "display_title": "中文源出片 · ly-1207-3cd6ba"
+    },
+    "ly-1207-46ead1": {
+      "id": 47780223882,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-07T08:25:32Z",
+      "updated_at": "2026-12-07T08:25:36Z",
+      "run_started_at": "2026-12-07T08:25:32Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47780223882",
+      "run_number": 5689,
+      "display_title": "中文源出片 · ly-1207-46ead1"
+    },
+    "ly-1207-ce2c8e": {
+      "id": 47780194072,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-07T08:25:21Z",
+      "updated_at": "2026-12-07T08:25:26Z",
+      "run_started_at": "2026-12-07T08:25:21Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47780194072",
+      "run_number": 5688,
+      "display_title": "中文源出片 · ly-1207-ce2c8e"
+    },
+    "ly-1207-5a4f17": {
+      "id": 47780167456,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-07T08:25:11Z",
+      "updated_at": "2026-12-07T08:25:17Z",
+      "run_started_at": "2026-12-07T08:25:11Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/47780167456",
+      "run_number": 5687,
+      "display_title": "中文源出片 · ly-1207-5a4f17"
     }
   }
 }
