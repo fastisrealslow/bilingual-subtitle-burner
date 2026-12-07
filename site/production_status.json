@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796634177,
+  "updated_at": 1796634409,
   "inventory_updated_at": 1796634167,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5738,
+      "shortfall": 4262
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -568,7 +568,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796634175,
+    "updated_at": 1796634407,
     "records": 22110,
     "video_records": 19461,
     "initial_candidates": 216,
@@ -615,9 +615,9 @@
   },
   "counts": {
     "complete": 235,
-    "failed": 3031,
+    "failed": 3033,
     "paused": 5,
-    "interrupted": 12,
+    "interrupted": 10,
     "excluded": 125,
     "experiment_fallback": 199,
     "ready": 38,
@@ -66266,11 +66266,11 @@
     },
     {
       "slug": "ly-1207-a15856",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1796632555,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -66338,11 +66338,11 @@
     },
     {
       "slug": "ly-1207-908382",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]",
       "signature": {
         "ts": 1796633017,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
