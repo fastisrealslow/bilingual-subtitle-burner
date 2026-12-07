@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1796615069,
+  "updated_at": 1796615237,
   "inventory_updated_at": 1796615061,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 152,
-      "shortfall": 748,
+      "verified": 151,
+      "shortfall": 749,
       "by_layout": {
         "portrait": 23,
-        "landscape": 129
+        "landscape": 128
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5728,
+      "shortfall": 4272
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -553,6 +553,14 @@
         "controls": 2,
         "fallback": 0,
         "valid_comparison": false
+      },
+      {
+        "date": "2026-12-07",
+        "published": 1,
+        "treatment": 0,
+        "controls": 1,
+        "fallback": 0,
+        "valid_comparison": false
       }
     ],
     "status": "needs_attention",
@@ -560,7 +568,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796615067,
+    "updated_at": 1796615235,
     "records": 22052,
     "video_records": 19406,
     "initial_candidates": 216,
@@ -610,8 +618,8 @@
     "failed": 3024,
     "paused": 5,
     "interrupted": 10,
-    "excluded": 123,
-    "experiment_fallback": 200,
+    "excluded": 124,
+    "experiment_fallback": 199,
     "ready": 40,
     "validation_failed": 2,
     "retry_queued": 1,
@@ -27436,13 +27444,15 @@
     },
     {
       "slug": "ly-story-6dc5b85679",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1792842596,
         "failed": false,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 0,
+        "processed_part_indices": [
+          1
+        ],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
