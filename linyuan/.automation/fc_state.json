@@ -171451,7 +171451,48 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-12-07T09:07"
+   "publish_time": "2026-12-07T09:07",
+   "production_failure_summary": {
+    "slug": "ly-1207-a15856",
+    "run_id": 47781837501,
+    "artifact_id": 16043904374,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a2871bd65889aae343537f9f2e8d44bdd18b94dd36969778c7ef02911f423a08",
+     "duration_sec": 835.88,
+     "resolution": {
+      "width": 852,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.163.com/v/video/VVCJRCE4O.html"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47781837501,
+    "artifact_id": 16043904374,
+    "name": "production-reject-ly-1207-a15856",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5373443673425022",
@@ -171621,7 +171662,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5373425680124793",
@@ -171644,7 +171686,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-07T09:46:18+08:00"
+   "publish_time": "2026-12-07T09:46:18+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1207-908382",
+    "run_id": 47783031347,
+    "artifact_id": 16044267414,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "155c14dc5d39c4b4588af1fa3be3f2b9d7853e339c8465d760eb1dffdc8a1cc2",
+     "duration_sec": 89.98,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5373425680124793"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 47783031347,
+    "artifact_id": 16044267414,
+    "name": "production-reject-ly-1207-908382",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -308476,6 +308551,20 @@
    "key": "weibo_search:5373456856121690",
    "video_id": "http://f.video.weibocdn.com/o0/UVQRowmBlx08CW143fqo01041200dIpv0E010.mp4",
    "ts": 1796633800,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1207-908382",
+   "key": "weibo_search:5373425680124793",
+   "video_id": "http://f.video.weibocdn.com/o0/UZi0MPdmlx08CWLmX4ek01041200bkWV0E010.mp4",
+   "ts": 1796634255,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]"
+  },
+  {
+   "slug": "ly-1207-a15856",
+   "key": "netease_video:VVCJRCE4O",
+   "video_id": "https://www.163.com/v/video/VVCJRCE4O.html",
+   "ts": 1796634265,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
