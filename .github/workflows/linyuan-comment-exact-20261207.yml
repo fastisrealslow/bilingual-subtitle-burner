@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scan:
-    if: github.run_number == 1 && github.run_attempt == 1
+    if: github.run_number == 2 && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -48,6 +48,7 @@ jobs:
                   return result.get("data") or {}
               target_by_bv = {"BV1RKkxzpEsN":{"322197375121":["322450138625"]},"BV1efknzrEv7":{"326233181344":["326233181344"],"322130430257":["322130430257"],"322129268433":["322129268433"]},"BV1FkkzzKEgX":{"325877434896":["325877434896"]},"BV16h1hzHEpZ":{"325687061872":["325687061872"],"325669462256":["325669462256"],"325663728256":["325663728256"]},"BV1oq19z1EeH":{"325648854208":["325648854208"],"321773942721":["321773942721"],"325604550048":["325604550048"]},"BV1cz1AzVEJK":{"321554973697":["321600573089"]},"BV1E71pzFEQW":{"325251627872":["325251627872"],"321426568609":["321426568609"]}}
               bvids = list(target_by_bv)
+              from collections import Counter
               counts = Counter()
               def pages(path, cap, **args):
                   seen = {}
