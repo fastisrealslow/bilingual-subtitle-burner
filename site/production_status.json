@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1796757044,
-  "inventory_updated_at": 1796755456,
+  "updated_at": 1796759477,
+  "inventory_updated_at": 1796759470,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5746,
-      "shortfall": 4254
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 148,
-    "active_or_recovering_sources": 2,
-    "waiting_candidates": 1,
+    "active_or_recovering_sources": 1,
+    "waiting_candidates": 3,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -576,17 +576,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796757042,
-    "records": 22193,
-    "video_records": 19542,
-    "initial_candidates": 216,
-    "duration_eligible_records": 1,
-    "candidate_count": 1,
-    "known_duration_candidates": 1,
+    "updated_at": 1796759475,
+    "records": 22196,
+    "video_records": 19545,
+    "initial_candidates": 218,
+    "duration_eligible_records": 3,
+    "candidate_count": 3,
+    "known_duration_candidates": 3,
     "unknown_duration_candidates": 0,
     "excluded": {
+      "already_attempted_or_cooling": 5043,
       "speaker_unconfirmed": 11491,
-      "already_attempted_or_cooling": 5042,
       "no_video": 2651,
       "clip_title": 1742,
       "unrelated": 111,
@@ -599,6 +599,22 @@
       "duplicate_source": 0
     },
     "candidates": [
+      {
+        "key": "weibo_search:5373957224269996",
+        "title": "林园：我这几年也是倒霉的很，都是亏损… http://t.cn/AXHYEC2J ​​​",
+        "source": "weibo_search",
+        "author": "麒炜投资",
+        "url": "https://m.weibo.cn/detail/5373957224269996",
+        "duration_sec": 63.0
+      },
+      {
+        "key": "weibo_search:5373923994897415",
+        "title": "林园：投资离不开需求，游戏和短剧抑制了消费需求！\n#股票##私募排排网##私募##A股##林园# http://t.cn",
+        "source": "weibo_search",
+        "author": "排排网",
+        "url": "https://m.weibo.cn/detail/5373923994897415",
+        "duration_sec": 86.0
+      },
       {
         "key": "netease_video:VOCD4NNRE",
         "title": "林园：我买入就是永远持有，买入的时候我已经把这部分资产记作零了",
@@ -627,12 +643,11 @@
     "paused": 5,
     "interrupted": 10,
     "excluded": 125,
-    "experiment_fallback": 198,
+    "experiment_fallback": 199,
     "ready": 38,
     "validation_failed": 2,
     "retry_queued": 1,
-    "unknown": 2,
-    "awaiting_validation": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -66547,8 +66562,8 @@
     },
     {
       "slug": "ly-1208-fc1d0a",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796754842,
         "failed": null,
