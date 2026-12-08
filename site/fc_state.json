@@ -172814,7 +172814,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-08T20:58:28+08:00"
+   "publish_time": "2026-12-08T20:58:28+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1208-90de6a",
+    "run_id": 48147400042,
+    "artifact_id": 16208579673,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1cabc13eec95e3e86583da23e138f6633484192f469582c1cd11c05a3fde5709",
+     "duration_sec": 63.88,
+     "resolution": {
+      "width": 868,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5373957224269996"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48147400042,
+    "artifact_id": 16208579673,
+    "name": "production-reject-ly-1208-90de6a",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5373923994897415",
@@ -310712,6 +310745,13 @@
    "video_id": "http://f.video.weibocdn.com/o0/flgojZZVlx08CYI4xGvu010412006lt90E010.mp4",
    "ts": 1796718141,
    "error": "封面生成/人物/角标复检失败：持续黑区超过安全裁边范围"
+  },
+  {
+   "slug": "ly-1208-90de6a",
+   "key": "weibo_search:5373957224269996",
+   "video_id": "http://f.video.weibocdn.com/o0/ClS0Yf1tlx08CZ6pksL6010412009KAT0E010.mp4",
+   "ts": 1796760285,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
