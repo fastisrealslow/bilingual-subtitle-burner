@@ -172155,7 +172155,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-08T10:52:43+08:00"
+   "publish_time": "2026-12-08T10:52:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1208-032965",
+    "run_id": 48013092560,
+    "artifact_id": 16146792601,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8b4b27c4a7939a34bdda6f2b5a71213e7278d17dc9ad38ec3232e500a17025b1",
+     "duration_sec": 132.15,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5373804782029709"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48013092560,
+    "artifact_id": 16146792601,
+    "name": "production-reject-ly-1208-032965",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1makXzJEFx",
@@ -309464,6 +309497,13 @@
    "key": "bilibili_search:BV1wokSziEQm",
    "video_id": "BV1wokSziEQm",
    "ts": 1796682559,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1208-032965",
+   "key": "weibo_search:5373804782029709",
+   "video_id": "http://f.video.weibocdn.com/o0/1eVjfdR5lx08CeVmeQK401041201je380E010.mp4",
+   "ts": 1796716293,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
