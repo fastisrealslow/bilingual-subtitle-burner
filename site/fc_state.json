@@ -172671,7 +172671,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-08T15:04:00+08:00"
+   "publish_time": "2026-12-08T15:04:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1208-5336f1",
+    "run_id": 48014529917,
+    "artifact_id": 16148965816,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5bb959c0138501ca5127b773d3f86275322f265e513ea7257ab7cf1b79bfbf25",
+     "duration_sec": 48.6,
+     "resolution": {
+      "width": 590,
+      "height": 1280,
+      "short_edge": 590
+     },
+     "source_url": "https://m.weibo.cn/detail/5373868018766247"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：持续黑区超过安全裁边范围"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48014529917,
+    "artifact_id": 16148965816,
+    "name": "production-reject-ly-1208-5336f1",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：持续黑区超过安全裁边范围",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1SAC5zUEnt",
@@ -310596,6 +310629,13 @@
    "video_id": "http://f.video.weibocdn.com/o0/VcDRhtDMlx08CYIl2gpa010412005lbm0E010.mp4",
    "ts": 1796717341,
    "error": "与已发布内容文字指纹重复：转写片段重合 62%（BV1BLCMzjEaV）"
+  },
+  {
+   "slug": "ly-1208-5336f1",
+   "key": "weibo_search:5373868018766247",
+   "video_id": "http://f.video.weibocdn.com/o0/flgojZZVlx08CYI4xGvu010412006lt90E010.mp4",
+   "ts": 1796718141,
+   "error": "封面生成/人物/角标复检失败：持续黑区超过安全裁边范围"
   }
  ],
  "reviewed_third_video_0910": {
