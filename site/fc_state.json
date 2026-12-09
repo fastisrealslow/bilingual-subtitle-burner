@@ -173164,7 +173164,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-09T13:56:21+08:00"
+   "publish_time": "2026-12-09T13:56:21+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1209-04a6fe",
+    "run_id": 48241551909,
+    "artifact_id": 16255396051,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c5d744b74c1d1b025ebc762ed9f42057733225ffff5db7cc2f31b427e6ec898a",
+     "duration_sec": 86.05,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5374213382737032"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.7927215189873418, 0.11914893617021277, 0.9984177215189873, 0.15531914893617021), (0.7927215189873418, 0.15531914893617021, 0.9984177215189873, 0.19148936170212766)]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48241551909,
+    "artifact_id": 16255396051,
+    "name": "production-reject-ly-1209-04a6fe",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有稳定来源角标：[(0.7927215189873418, 0.11914893617021277, 0.9984177215189873, 0.15531914893617021), (0.7927215189873418, 0.15531914893617021, 0.9984177215189873, 0.19148936170212766)]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1mbkDzCEEk",
@@ -311461,6 +311494,13 @@
    "video_id": "http://f.video.weibocdn.com/u0/wyeIDXAkgx08CYXn7LSg01041200cCVS0E010.mp4",
    "ts": 1796760764,
    "error": "真人动态区仍有稳定来源角标：[(0.7911392405063291, 0.12127659574468085, 0.9984177215189873, 0.15531914893617021), (0.7895569620253164, 0.1574468085106383, 0.9984177215189873, 0.19361702127659575)]"
+  },
+  {
+   "slug": "ly-1209-04a6fe",
+   "key": "weibo_search:5374213382737032",
+   "video_id": "http://f.video.weibocdn.com/u0/OdHGrUUWgx08D0ek1AQ001041200dnBA0E010.mp4",
+   "ts": 1796797503,
+   "error": "真人动态区仍有稳定来源角标：[(0.7927215189873418, 0.11914893617021277, 0.9984177215189873, 0.15531914893617021), (0.7927215189873418, 0.15531914893617021, 0.9984177215189873, 0.19148936170212766)]"
   }
  ],
  "reviewed_third_video_0910": {
