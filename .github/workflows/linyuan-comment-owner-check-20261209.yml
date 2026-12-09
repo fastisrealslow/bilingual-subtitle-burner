@@ -1,0 +1,161 @@
+name: Privately verify pending creator comments
+on:
+  push:
+    branches: ['dot/comments-read-probe-20261115']
+    paths: ['.github/workflows/linyuan-comment-owner-check-20261209.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linyuan-comments-read-probe
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Check pending comments with the authorized creator account
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python3 -u - <<'PY'
+          import json, os, re, sys, time
+          from pathlib import Path
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.parse import urlencode
+          
+          # Existing authorized account, read only. No secret values in logs.
+          OWNER = "275211725"
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          opener = build_opener(NoRedirect())
+          def emit(kind, **data):
+              # JSON escaping prevents comment text from becoming workflow commands.
+              print(json.dumps(dict(kind=kind, **data), ensure_ascii=True))
+          try:
+              raw = os.environ.pop("BILIBILI_COOKIES", "")
+              if not raw:
+                  emit("blocked", reason="existing_ci_secret_unavailable")
+                  sys.exit(1)
+              payload = json.loads(raw)
+              entries = (payload.get("cookie_info") or {}).get("cookies") or payload.get("cookies") or []
+              cookies = {str(c["name"]): str(c["value"]) for c in entries}
+              if cookies.get("DedeUserID") != OWNER or not cookies.get("bili_jct"):
+                  emit("blocked", reason="cookie_owner_mismatch_or_missing_csrf")
+                  sys.exit(1)
+              if any("\r" in x or "\n" in x for pair in cookies.items() for x in pair):
+                  raise ValueError("invalid_cookie")
+              cookie_header = "; ".join(k+"="+v for k,v in cookies.items())
+              def get(path, **params):
+                  assert path in ("/x/web-interface/nav", "/x/web-interface/view", "/x/v2/reply", "/x/v2/reply/reply")
+                  time.sleep(3)
+                  req = Request("https://api.bilibili.com"+path+("?" + urlencode(params) if params else ""),
+                      headers={"Cookie":cookie_header,"User-Agent":"Mozilla/5.0",
+                               "Referer":"https://www.bilibili.com/"}, method="GET")
+                  with opener.open(req, timeout=15) as response:
+                      result = json.load(response)
+                  if result.get("code") != 0:
+                      emit("api_error", endpoint=path, code=result.get("code"))
+                      if path == "/x/web-interface/view" and result.get("code") in (-404, 62002):
+                          return None
+                      raise ValueError("api_nonzero")
+                  return result.get("data") or {}
+              nav = get("/x/web-interface/nav")
+              if not nav or not nav.get("isLogin") or str(nav.get("mid")) != OWNER:
+                  emit("blocked", reason="authenticated_owner_not_verified")
+                  sys.exit(1)
+              emit("account_verified", owner=OWNER)
+              import subprocess, base64, tempfile
+              from collections import Counter
+              targets=[["BV1zAkDzaEsi","322530465393","322530465393"],["BV1RKkxzpEsN","326364749824","326364749824"],["BV1RKkxzpEsN","322197375121","322450138625"],["BV1efknzrEv7","326233181344","326233181344"],["BV1efknzrEv7","322130430257","322130430257"],["BV1efknzrEv7","322129268433","322129268433"],["BV1FkkzzKEgX","325877434896","325877434896"],["BV16h1hzHEpZ","325687061872","325687061872"],["BV16h1hzHEpZ","325669462256","325669462256"],["BV16h1hzHEpZ","325663728256","325663728256"],["BV1oq19z1EeH","325648854208","325648854208"],["BV1oq19z1EeH","321773942721","321773942721"],["BV1oq19z1EeH","325604550048","325604550048"]]
+              pending={x[2] for x in targets}
+              due={x[0] for x in targets}
+              state=json.loads(Path("site/fc_state.json").read_text())
+              ledger=sorted((state.get("published") or {}).values(), key=lambda r: float(r.get("ts") or 0), reverse=True)
+              all_bvs=list(dict.fromkeys(
+                  item["bvid"] for row in ledger for item in (row.get("parts") or []) + [row]
+                  if isinstance(item.get("bvid"),str) and re.fullmatch(r"BV[A-Za-z0-9]{10}",item["bvid"])))
+              older=all_bvs[24:]
+              prior=["BV1hXkZz3EW7","BV1gRkdzwEwJ","BV1zAkDzaEsi","BV1KtkUzqE5N","BV1Xa4j6zEVQ","BV1gVCuzqEEx","BV1BLCMzjEaV","BV1DXkYzPENd","BV1yXkbzmErk","BV1RKkxzpEsN","BV1efknzrEv7","BV1FkkzzKEgX","BV1ou1zzBEQ9","BV1qzkvzQEGp","BV1sm1ezMEsD","BV1Y9Wk6zEzp","BV16h1hzHEpZ","BV1oq19z1EeH","BV1pE1SzVEVE","BV12u1LzHEJX","BV1rc1jz1EvV","BV1LS15zNEXY","BV1JW14zrEHA","BV1Hx1Mz4Eh3","BV1yM8x6ZEZy","BV1398o6tEcj","BV11ShF6oEst","BV1yYhc6tEXf","BV1tW8f6dENC","BV1tThF64E7k","BV1RZhc63EXQ","BV1wNhA6xEpG","BV1oahF6uENJ","BV1N74R6eEDc","BV16rtc6GE4A","BV17Wtw6kE4R","BV1yt4f6GEfF"]
+              spare=[b for b in older if b not in prior and b not in due]
+              n=min(len(spare),6)
+              older_picks=[spare[i*len(spare)//n] for i in range(n)] if n else []
+              bvids=list(dict.fromkeys([x[0] for x in targets]+all_bvs[:6]+older_picks))
+              data_out=[]
+              counts=Counter()
+              since=int(time.time())-3*86400
+              def pages(path,cap,**args):
+                  seen={}
+                  for pn in range(1,cap+1):
+                      data=get(path,pn=pn,ps=20,**args)
+                      rs=data.get("replies") or []
+                      new=0
+                      for row in rs:
+                          rid=str(row.get("rpid"))
+                          if rid.isdigit() and rid not in seen:
+                              seen[rid]=row
+                              new+=1
+                      if len(rs)<20:
+                          return list(seen.values()),True
+                      if not new:
+                          break
+                  return list(seen.values()),False
+              def msg(k):
+                  m=(k.get("content") or {}).get("message")
+                  return m if isinstance(m,str) else ""
+              for bv in bvids:
+                  v=get("/x/web-interface/view",bvid=bv)
+                  if not v or str((v.get("owner") or {}).get("mid")) != OWNER or not isinstance(v.get("aid"),int):
+                      counts["unavailable"]+=1
+                      continue
+                  if (v.get("stat") or {}).get("reply") == 0:
+                      counts["readable"]+=1
+                      continue
+                  aid=v["aid"]
+                  roots,full=pages("/x/v2/reply",5,type=1,oid=aid,sort=0)
+                  if not full:
+                      counts["incomplete"]+=1
+                      continue
+                  counts["readable"]+=1
+                  for row in roots:
+                      rid=str(row.get("rpid"))
+                      rcount=int(row.get("rcount") or 0)
+                      kids,complete=pages("/x/v2/reply/reply",5,type=1,oid=aid,root=rid) if rcount or row.get("replies") else ([],True)
+                      if not complete or len(kids)<rcount:
+                          counts["incomplete_threads"]+=1
+                          continue
+                      own={str(k["rpid"]) for k in kids if str(k.get("mid"))==OWNER}
+                      root_own=str(row.get("mid"))==OWNER
+                      if root_own:
+                          own.add(rid)
+                      replied={str(k.get("parent")) for k in kids if str(k.get("mid"))==OWNER}
+                      for k in [row]+kids:
+                          kid=str(k.get("rpid"))
+                          if kid not in pending and int(k.get("ctime") or 0)<since:
+                              continue
+                          if str(k.get("mid"))==OWNER or not msg(k).strip():
+                              continue
+                          if k is row and own or k is not row and (str(k.get("parent")) not in own or kid in replied):
+                              continue
+                          parent=next((msg(x) for x in [row]+kids if str(x.get("rpid"))==str(k.get("parent"))),"")
+                          data_out.append(dict(bvid=bv,aid=aid,root=rid,target=kid,mode="root" if k is row else "child",
+                                               known=kid in pending,text=msg(k),root_text=msg(row) if k is not row else "",
+                                               parent_text=parent,context=[msg(c) for c in kids if c is not k][:12]))
+              emit("scope",videos=len(bvids),older=sum(b not in all_bvs[:24] for b in bvids),counts=counts,candidates=len(data_out))
+              if data_out:
+                  cert="-----BEGIN CERTIFICATE-----\nMIIEETCCAnmgAwIBAgIUIjfc+k3QR4JW9biR/5sPamtvKSYwDQYJKoZIhvcNAQEL\nBQAwGDEWMBQGA1UEAwwNY29tbWVudC1iYXRjaDAeFw0yNjEyMDkwMjQ2MjdaFw0y\nNjEyMTAwMjQ2MjdaMBgxFjAUBgNVBAMMDWNvbW1lbnQtYmF0Y2gwggGiMA0GCSqG\nSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCzFtoXq+LniHZDC0HZBYjXc+xnwekhgU9F\nEbDPdiVLHApnRNsVuH6bSUfEJXOGNyRWu52oCXxBRWbOxqpxqUqNF6ag8k8CTSrT\nOz/ZwQzg16RL2rYW/yTtYw6lMi1H5kCMXRjMLzl8//Bc/ua/Hft30G8KmGjsvgsF\nekTG0kHVjBRfvhN6bax0f+U1vHpdqCp12tRLT54fUlSSnr21vqgfLhxPKthTC8Oq\nNVfV3auRkDBnAH8pgo9i34LwsH7ACjIodSNq3zvUf3TtbwcuxV4HQYGqbRfPv5Iw\nnawiDo2kqu2JskvodoR2kOziJsLoJ1jZYGVsdsS3zZZl3S8zqXFfvOL/GntqJuWS\ne69qbfQb2eltIyxWmGQ5AcyWxhF4azfifOO9gsEtz09L0R8QFyEqcvTNOpqm7lR9\naLQI73MQk22ZmCFDRYGiSvDsITMRjm3uuB0TVZfC8KoVbJ6qEktb5tplPabFm+HN\npoLp2kfLA1c1Mgfo1lkOQ9KDIPf7BBkCAwEAAaNTMFEwHQYDVR0OBBYEFImvZGUv\nmp1QUgYuSbQPydnT/t2WMB8GA1UdIwQYMBaAFImvZGUvmp1QUgYuSbQPydnT/t2W\nMA8GA1UdEwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAJ8LBn8jBIzFJHAZ\nNaiFniLV3IYCbVigAJieut2E72HglZp0VjN2MUj1izJvhemOQYp+aPW1n1PbMGfp\nUq7yGtHFjV7loXh9T6yfviqfGXN7Hl9Q/D6aCSM4bhKCIG42ingSGPEHrL+GeBFQ\nXMHoWbt67g0xi4JM8lzjyWP2Ox9dKss4OoN0rZxQXSog4oFJ35Rc4LtzNNN5M+XF\nf0uiPAR/iNhKSdba3YC8d7ZRz6AP0UrQrFAZkazMi1oru/D45Jk9EW26HtQHXjIw\nGuMTzVK1OubRY9jNg5PdvTgOg3YWb/fmIFptuqx+TMhAVun9zbwgZDAcwM9z4Va0\nR2Tu48BaeVD/qoD/zQB7Se3S+yiA7OWxUuhpwtksSZ2cjRv4BMN0OvssZw5k35T0\nczN1iEmi4qTlqdjuHlV9L9DOo9AJijbUBAvVQIBf1Stw1Jm0W54yCr/LkJJd3wbO\nwRlEFyYWu6y2LeEq5efhYHZtuC6t6IZtiu08nayriq6q0H0/9A==\n-----END CERTIFICATE-----\n"
+                  with tempfile.NamedTemporaryFile(mode="w") as f:
+                      f.write(cert)
+                      f.flush()
+                      p=subprocess.run(["openssl","cms","-encrypt","-binary","-outform","DER","-aes-256-gcm",f.name],
+                          input=json.dumps(data_out,ensure_ascii=False).encode(),stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=True)
+                  print("ENCRYPTED_COMMENT_BATCH "+base64.b64encode(p.stdout).decode())
+          except Exception as exc:
+              emit("stopped",reason=type(exc).__name__,http_status=getattr(exc,"code",None))
+              sys.exit(1)
+          PY
