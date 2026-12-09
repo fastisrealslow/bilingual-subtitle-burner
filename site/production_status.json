@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1796795941,
-  "inventory_updated_at": 1796795717,
+  "updated_at": 1796796434,
+  "inventory_updated_at": 1796796426,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5756,
-      "shortfall": 4244
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 12,
     "verified_daily_stock": 147,
     "active_or_recovering_sources": 1,
-    "waiting_candidates": 2,
+    "waiting_candidates": 5,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -88,7 +88,7 @@
       }
     },
     "normal_stock_status": "covered",
-    "alert": "no_verified_treatment"
+    "alert": "daily_treatment_gap"
   },
   "publishing_experiment": {
     "experiment_id": "field-story-30d-20261018",
@@ -102,8 +102,8 @@
       "date": "2026-12-09",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 0,
-      "gap_by_now": 0,
+      "expected_by_now": 1,
+      "gap_by_now": 1,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
@@ -580,27 +580,27 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "no_verified_treatment"
+    "alert": "daily_treatment_gap"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796795938,
-    "records": 22289,
-    "video_records": 19638,
-    "initial_candidates": 217,
-    "duration_eligible_records": 2,
-    "candidate_count": 2,
-    "known_duration_candidates": 1,
+    "updated_at": 1796796432,
+    "records": 22331,
+    "video_records": 19680,
+    "initial_candidates": 220,
+    "duration_eligible_records": 5,
+    "candidate_count": 5,
+    "known_duration_candidates": 4,
     "unknown_duration_candidates": 1,
     "excluded": {
-      "speaker_unconfirmed": 11559,
+      "speaker_unconfirmed": 11591,
       "already_attempted_or_cooling": 5047,
       "no_video": 2651,
-      "clip_title": 1755,
+      "clip_title": 1757,
       "unrelated": 111,
       "noise": 51,
       "ai_content": 39,
-      "reference_only": 857,
+      "reference_only": 862,
       "published_topic_cooldown": 2,
       "too_short": 164,
       "over_limit": 51,
@@ -608,12 +608,36 @@
     },
     "candidates": [
       {
+        "key": "bilibili_search:BV1mbkDzCEEk",
+        "title": "股神林园12.5最新演讲：你投资什么，都是非常非常难的",
+        "source": "bilibili_search",
+        "author": "尧的投研",
+        "url": "https://www.bilibili.com/video/BV1mbkDzCEEk",
+        "duration_sec": 155.0
+      },
+      {
+        "key": "bilibili_search:BV1PVCczvEnP",
+        "title": "林园：投资离不开需求，游戏和短剧抑制了消费需求！",
+        "source": "bilibili_search",
+        "author": "私募排排网",
+        "url": "https://www.bilibili.com/video/BV1PVCczvEnP",
+        "duration_sec": 87.0
+      },
+      {
         "key": "tencent_live:20261208V0DNB200",
         "title": "林园：投资离不开需求，游戏和短剧抑制了消费需求！",
         "source": "tencent_live",
         "author": "腾讯新闻",
         "url": "https://news.qq.com/rain/a/20261208V0DNB200",
         "duration_sec": 0
+      },
+      {
+        "key": "weibo_search:5374213382737032",
+        "title": "看了林园这些年各种场合的演讲，他对白酒等消费痴迷有多深，就对游戏、短剧的恨意有多大…\n\n其实，打游戏看短剧是当下最低成本",
+        "source": "weibo_search",
+        "author": "张逸轩同学",
+        "url": "https://m.weibo.cn/detail/5374213382737032",
+        "duration_sec": 86.0
       },
       {
         "key": "netease_video:VOCD4NNRE",
