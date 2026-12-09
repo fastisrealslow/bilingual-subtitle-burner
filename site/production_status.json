@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796853352,
+  "updated_at": 1796853525,
   "inventory_updated_at": 1796853343,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5766,
+      "shortfall": 4234
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 146,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 3,
     "waiting_candidates": 2,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -584,7 +584,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796853350,
+    "updated_at": 1796853523,
     "records": 22364,
     "video_records": 19712,
     "initial_candidates": 217,
@@ -639,14 +639,14 @@
   },
   "counts": {
     "complete": 237,
-    "failed": 3048,
+    "failed": 3049,
     "paused": 5,
-    "interrupted": 12,
+    "interrupted": 10,
     "excluded": 125,
     "experiment_fallback": 198,
     "ready": 38,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2,
     "running": 1
   },
@@ -66689,14 +66689,14 @@
     },
     {
       "slug": "ly-1209-9c4011",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796852972,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796855219,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -66707,11 +66707,11 @@
     },
     {
       "slug": "ly-1209-5ca846",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 567: Unknown Status",
       "signature": {
         "ts": 1796852985,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
