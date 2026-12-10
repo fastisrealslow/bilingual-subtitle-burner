@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1796890819,
-  "inventory_updated_at": 1796890750,
+  "updated_at": 1796896093,
+  "inventory_updated_at": 1796896082,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 145,
-      "shortfall": 755,
+      "verified": 144,
+      "shortfall": 756,
       "by_layout": {
         "portrait": 23,
-        "landscape": 122
+        "landscape": 121
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5770,
-      "shortfall": 4230
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,7 +38,7 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 145,
+    "verified_daily_stock": 144,
     "active_or_recovering_sources": 2,
     "waiting_candidates": 3,
     "status": "at_risk",
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 145,
+      "verified_stock_snapshot": 144,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 23,
-        "landscape": 122
+        "landscape": 121
       },
       "full_schedule_days": 7,
       "required_week_shortfall": 0,
@@ -580,9 +580,9 @@
       },
       {
         "date": "2026-12-10",
-        "published": 1,
+        "published": 2,
         "treatment": 0,
-        "controls": 1,
+        "controls": 2,
         "fallback": 0,
         "valid_comparison": false
       }
@@ -592,24 +592,23 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796890817,
-    "records": 22369,
-    "video_records": 19717,
+    "updated_at": 1796896091,
+    "records": 22380,
+    "video_records": 19728,
     "initial_candidates": 218,
     "duration_eligible_records": 3,
     "candidate_count": 3,
     "known_duration_candidates": 2,
     "unknown_duration_candidates": 1,
     "excluded": {
-      "speaker_unconfirmed": 11605,
-      "clip_title": 1762,
+      "speaker_unconfirmed": 11609,
+      "clip_title": 1764,
       "already_attempted_or_cooling": 5054,
       "unrelated": 112,
       "no_video": 2652,
       "noise": 51,
       "ai_content": 39,
-      "reference_only": 874,
-      "published_topic_cooldown": 2,
+      "reference_only": 881,
       "too_short": 164,
       "over_limit": 51,
       "duplicate_source": 0
@@ -642,24 +641,24 @@
     ]
   },
   "inventory": {
-    "verified_live": 145,
+    "verified_live": 144,
     "verified_audio_card": 0,
-    "verified_landscape": 122,
+    "verified_landscape": 121,
     "verified_portrait": 23,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 145,
+    "daily_mix_usable": 144,
     "target_reserve": 12,
-    "publishable_now": 1
+    "publishable_now": 0
   },
   "counts": {
-    "complete": 238,
+    "complete": 239,
     "failed": 3050,
     "paused": 5,
     "interrupted": 10,
-    "excluded": 125,
-    "experiment_fallback": 198,
+    "excluded": 126,
+    "experiment_fallback": 196,
     "ready": 38,
     "validation_failed": 2,
     "retry_queued": 2,
@@ -51182,8 +51181,8 @@
     },
     {
       "slug": "ly-1110-96362e",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1794333801,
         "failed": null,
@@ -51470,13 +51469,13 @@
     },
     {
       "slug": "ly-story-12d36e6138",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1794342671,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
