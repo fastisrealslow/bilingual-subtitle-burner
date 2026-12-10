@@ -174040,7 +174040,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-10T10:40:43+08:00"
+   "publish_time": "2026-12-10T10:40:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1210-9202db",
+    "run_id": 48518761911,
+    "artifact_id": 16392776411,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c44193fdb3006654b5d91e11433a527af82babf56b13edeb775e996eb3cb443a",
+     "duration_sec": 479.1,
+     "resolution": {
+      "width": 1058,
+      "height": 886,
+      "short_edge": 886
+     },
+     "source_url": "https://m.weibo.cn/detail/5374526536814333"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林元”属专名错写。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reaso"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48518761911,
+    "artifact_id": 16392776411,
+    "name": "production-reject-ly-1210-9202db",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林元”属专名错写。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reason\": \"年份“二零零六年”与上下文时间线矛盾（后文提及 2008 年亏损），疑似识别污染。\"}, {\"sentence_id\": 4, \"quote\": \"你看这个故是当时是两千万，到今年的三月二十一号是四千六百一十一万。\", \"suspect_quote\": \"四千六百一十一万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“四千六百一十一万”与前后文“两千万”到“九千零七十六万”的语境不符，疑似识别污染。\"}, {\"sentence_id\": 5, \"quote\": \"我让他传了个单，是九千零七十六万。\", \"suspect_quote\": \"九千零七十六万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“九千零七十六万”与前后文逻辑不符，疑似识别污染。\"}, {\"sentence_id\": 11, \"quote\": \"二零零六年，在股市赚得盆满钵满之后，林源开通了博客，接连发布自己的炒股战绩和心得，一时间引来众多粉丝的关注。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林源”属专名错写。\"}, {\"sentence_id\": 17, \"quote\": \"截至二零零八年六月，在凌源公布的重仓股票中，贵州茅台已经从二零零八年年初最高点二百三十元跌到了一百二十八元，招商银行从四十六元跌到了二十二元，黄山旅游从三十三元跌到了最低的十二点九八元。\", \"suspect_quote\": \"凌源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“凌源”属专名错写。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1mk4y1p7dz",
@@ -313580,6 +313613,13 @@
    "video_id": "http://f.video.weibocdn.com/u0/OdHGrUUWgx08D0ek1AQ001041200dnBA0E010.mp4",
    "ts": 1796797503,
    "error": "真人动态区仍有稳定来源角标：[(0.7927215189873418, 0.11914893617021277, 0.9984177215189873, 0.15531914893617021), (0.7927215189873418, 0.15531914893617021, 0.9984177215189873, 0.19148936170212766)]"
+  },
+  {
+   "slug": "ly-1210-9202db",
+   "key": "weibo_search:5374526536814333",
+   "video_id": "http://f.video.weibocdn.com/u0/YCor3Qtsgx08j3VsWAXm01041202iR0D0E010.mp4",
+   "ts": 1796897593,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林元”属专名错写。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reason\": \"年份“二零零六年”与上下文时间线矛盾（后文提及 2008 年亏损），疑似识别污染。\"}, {\"sentence_id\": 4, \"quote\": \"你看这个故是当时是两千万，到今年的三月二十一号是四千六百一十一万。\", \"suspect_quote\": \"四千六百一十一万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“四千六百一十一万”与前后文“两千万”到“九千零七十六万”的语境不符，疑似识别污染。\"}, {\"sentence_id\": 5, \"quote\": \"我让他传了个单，是九千零七十六万。\", \"suspect_quote\": \"九千零七十六万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“九千零七十六万”与前后文逻辑不符，疑似识别污染。\"}, {\"sentence_id\": 11, \"quote\": \"二零零六年，在股市赚得盆满钵满之后，林源开通了博客，接连发布自己的炒股战绩和心得，一时间引来众多粉丝的关注。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林源”属专名错写。\"}, {\"sentence_id\": 17, \"quote\": \"截至二零零八年六月，在凌源公布的重仓股票中，贵州茅台已经从二零零八年年初最高点二百三十元跌到了一百二十八元，招商银行从四十六元跌到了二十二元，黄山旅游从三十三元跌到了最低的十二点九八元。\", \"suspect_quote\": \"凌源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“凌源”属专名错写。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
