@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796897533,
+  "updated_at": 1796897707,
   "inventory_updated_at": 1796897522,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5772,
+      "shortfall": 4228
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 144,
-    "active_or_recovering_sources": 5,
+    "active_or_recovering_sources": 4,
     "waiting_candidates": 2,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -592,7 +592,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796897530,
+    "updated_at": 1796897705,
     "records": 22431,
     "video_records": 19779,
     "initial_candidates": 218,
@@ -646,14 +646,14 @@
   },
   "counts": {
     "complete": 239,
-    "failed": 3050,
+    "failed": 3051,
     "paused": 5,
     "interrupted": 10,
     "excluded": 126,
     "experiment_fallback": 196,
     "ready": 38,
     "validation_failed": 2,
-    "retry_queued": 4,
+    "retry_queued": 3,
     "unknown": 2,
     "running": 1
   },
@@ -66750,11 +66750,11 @@
     },
     {
       "slug": "ly-1210-9202db",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林元”属专名错写。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reason\": \"年份“二零零六年”与上下文时间线矛盾（后文提及 2008 年亏损），疑似识别污染。\"}, {\"sentence_id\": 4, \"quote\": \"你看这个故是当时是两千万，到今年的三月二十一号是四千六百一十一万。\", \"suspect_quote\": \"四千六百一十一万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“四千六百一十一万”与前后文“两千万”到“九千零七十六万”的语境不符，疑似识别污染。\"}, {\"sentence_id\": 5, \"quote\": \"我让他传了个单，是九千零七十六万。\", \"suspect_quote\": \"九千零七十六万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“九千零七十六万”与前后文逻辑不符，疑似识别污染。\"}, {\"sentence_id\": 11, \"quote\": \"二零零六年，在股市赚得盆满钵满之后，林源开通了博客，接连发布自己的炒股战绩和心得，一时间引来众多粉丝的关注。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林源”属专名错写。\"}, {\"sentence_id\": 17, \"quote\": \"截至二零零八年六月，在凌源公布的重仓股票中，贵州茅台已经从二零零八年年初最高点二百三十元跌到了一百二十八元，招商银行从四十六元跌到了二十二元，黄山旅游从三十三元跌到了最低的十二点九八元。\", \"suspect_quote\": \"凌源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“凌源”属专名错写。\"}]",
       "signature": {
         "ts": 1796896244,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -66764,25 +66764,7 @@
       "run_id": 48518761911,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48518761911",
       "run_started_at": "2026-12-10T09:50:44Z",
-      "run_updated_at": "2026-12-10T09:50:49Z"
-    },
-    {
-      "slug": "ly-1210-642c17",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1796896258,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1796897626,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 48518801734,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48518801734",
-      "run_started_at": "2026-12-10T09:50:57Z",
-      "run_updated_at": "2026-12-10T09:53:11Z"
+      "run_updated_at": "2026-12-10T10:10:38Z"
     },
     {
       "slug": "ly-1210-76fdd9",
@@ -66801,6 +66783,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48520319129",
       "run_started_at": "2026-12-10T09:59:48Z",
       "run_updated_at": "2026-12-10T10:01:47Z"
+    },
+    {
+      "slug": "ly-1210-642c17",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1796897650,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 48522857470,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48522857470",
+      "run_started_at": "2026-12-10T10:14:10Z",
+      "run_updated_at": "2026-12-10T10:14:14Z"
     }
   ],
   "runs": {
@@ -102797,14 +102797,14 @@
       "display_title": "中文源出片 · ly-1209-9c4011"
     },
     "ly-1210-642c17": {
-      "id": 48518801734,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-10T09:50:57Z",
-      "updated_at": "2026-12-10T09:53:11Z",
-      "run_started_at": "2026-12-10T09:50:57Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48518801734",
-      "run_number": 5732,
+      "id": 48522857470,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-10T10:14:10Z",
+      "updated_at": "2026-12-10T10:14:14Z",
+      "run_started_at": "2026-12-10T10:14:10Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48522857470",
+      "run_number": 5734,
       "display_title": "中文源出片 · ly-1210-642c17"
     },
     "ly-1209-34312d": {
@@ -102831,10 +102831,10 @@
     },
     "ly-1210-9202db": {
       "id": 48518761911,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-10T09:50:44Z",
-      "updated_at": "2026-12-10T09:50:49Z",
+      "updated_at": "2026-12-10T10:10:38Z",
       "run_started_at": "2026-12-10T09:50:44Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48518761911",
       "run_number": 5731,
