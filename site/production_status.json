@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1796882655,
-  "inventory_updated_at": 1796882574,
+  "updated_at": 1796890759,
+  "inventory_updated_at": 1796890750,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 146,
-      "shortfall": 754,
+      "verified": 145,
+      "shortfall": 755,
       "by_layout": {
         "portrait": 23,
-        "landscape": 123
+        "landscape": 122
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5766,
-      "shortfall": 4234
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,16 +38,16 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 146,
+    "verified_daily_stock": 145,
     "active_or_recovering_sources": 2,
-    "waiting_candidates": 2,
+    "waiting_candidates": 3,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 146,
+      "verified_stock_snapshot": 145,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 23,
-        "landscape": 123
+        "landscape": 122
       },
       "full_schedule_days": 7,
       "required_week_shortfall": 0,
@@ -577,6 +577,14 @@
         "controls": 2,
         "fallback": 0,
         "valid_comparison": false
+      },
+      {
+        "date": "2026-12-10",
+        "published": 1,
+        "treatment": 0,
+        "controls": 1,
+        "fallback": 0,
+        "valid_comparison": false
       }
     ],
     "status": "needs_attention",
@@ -584,20 +592,20 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796882652,
-    "records": 22364,
-    "video_records": 19712,
-    "initial_candidates": 217,
-    "duration_eligible_records": 2,
-    "candidate_count": 2,
-    "known_duration_candidates": 1,
+    "updated_at": 1796890757,
+    "records": 22369,
+    "video_records": 19717,
+    "initial_candidates": 218,
+    "duration_eligible_records": 3,
+    "candidate_count": 3,
+    "known_duration_candidates": 2,
     "unknown_duration_candidates": 1,
     "excluded": {
-      "speaker_unconfirmed": 11603,
-      "already_attempted_or_cooling": 5053,
+      "speaker_unconfirmed": 11605,
+      "clip_title": 1762,
+      "already_attempted_or_cooling": 5054,
       "unrelated": 112,
       "no_video": 2652,
-      "clip_title": 1761,
       "noise": 51,
       "ai_content": 39,
       "reference_only": 874,
@@ -607,6 +615,14 @@
       "duplicate_source": 0
     },
     "candidates": [
+      {
+        "key": "weibo_search:5374526536814333",
+        "title": "林园：蓝筹十倍就是低估",
+        "source": "weibo_search",
+        "author": "向彼得林奇看齐",
+        "url": "https://m.weibo.cn/detail/5374526536814333",
+        "duration_sec": 479.0
+      },
       {
         "key": "tencent_live:20261208V0DNB200",
         "title": "林园：投资离不开需求，游戏和短剧抑制了消费需求！",
@@ -626,24 +642,24 @@
     ]
   },
   "inventory": {
-    "verified_live": 146,
+    "verified_live": 145,
     "verified_audio_card": 0,
-    "verified_landscape": 123,
+    "verified_landscape": 122,
     "verified_portrait": 23,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 146,
+    "daily_mix_usable": 145,
     "target_reserve": 12,
     "publishable_now": 1
   },
   "counts": {
-    "complete": 237,
+    "complete": 238,
     "failed": 3050,
     "paused": 5,
     "interrupted": 10,
     "excluded": 125,
-    "experiment_fallback": 199,
+    "experiment_fallback": 198,
     "ready": 38,
     "validation_failed": 2,
     "retry_queued": 2,
@@ -50465,7 +50481,7 @@
     {
       "slug": "ly-1110-66be3d",
       "status": "ready",
-      "detail": "2 条成片已验收，等待发布时段及配额",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1794295958,
         "failed": null,
@@ -66670,13 +66686,13 @@
     },
     {
       "slug": "ly-1209-11eb64",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1796851195,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": ""
       },
