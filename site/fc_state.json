@@ -175055,7 +175055,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-12-13T15:11:01+08:00"
+   "publish_time": "2023-12-13T15:11:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1211-f90526",
+    "run_id": 48876564786,
+    "artifact_id": 16571126246,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3300c0039f5195fce28ab588cf0f349f23b1cd67cc2e15d76c5dd8c19c55a4a6",
+     "duration_sec": 62.4,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4978504623720048"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48876564786,
+    "artifact_id": 16571126246,
+    "name": "production-reject-ly-1211-f90526",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -315491,6 +315524,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/Lzp79bWulx08D3IeB8Vy01041202dy820E010.mp4",
    "ts": 1797013906,
    "error": "整段取景预检：源 320.03s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1211-f90526",
+   "key": "weibo_search:4978504623720048",
+   "video_id": "https://f.video.weibocdn.com/o0/wIm8jINalx08aUbq7auI01041200tnmY0E010.mp4",
+   "ts": 1797024181,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
