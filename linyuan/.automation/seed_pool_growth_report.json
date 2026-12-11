@@ -7,9 +7,9 @@
       "netease": 2,
       "yicai": 9,
       "weibo": 1155,
-      "bilibili": 4542
+      "bilibili": 4544
     },
-    "total": 5770,
+    "total": 5772,
     "reference_only": 1090,
     "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
   },
@@ -20,13 +20,13 @@
       "netease": 2,
       "yicai": 9,
       "weibo": 1155,
-      "bilibili": 4544
+      "bilibili": 4553
     },
-    "total": 5772,
+    "total": 5781,
     "reference_only": 1090,
     "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
   },
-  "added_count": 2,
+  "added_count": 9,
   "providers": {
     "known_long_refresh": {
       "checked_count": 0,
@@ -47,9 +47,9 @@
           "netease": 2,
           "yicai": 9,
           "weibo": 1155,
-          "bilibili": 4542
+          "bilibili": 4544
         },
-        "total": 5770,
+        "total": 5772,
         "reference_only": 1090,
         "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
       },
@@ -57,28 +57,24 @@
       "accepted_mp4_count": 0,
       "rights_approved_count": 0,
       "production_dispatch": false,
-      "added_count": 2,
+      "added_count": 9,
       "errors": [],
       "counting_policy": "unique_parent_id_not_parts_or_stock",
-      "long_discovery_priority": true,
-      "search_query_policy": "two_long_one_breadth",
+      "long_discovery_priority": false,
+      "search_query_policy": "three_general",
       "search_pages": {
-        "林园 圆桌会议 完整": [
-          5,
-          6
-        ],
-        "林园 投资讲座 全程": [
-          5,
-          6
-        ],
         "林园 现金流": [
+          15,
+          16
+        ],
+        "林园 股东大会": [
+          13,
+          14
+        ],
+        "林园 牛市": [
           13,
           14
         ]
-      },
-      "search_duration_filters": {
-        "林园 圆桌会议 完整": 3,
-        "林园 投资讲座 全程": 2
       },
       "discovery_excluded": {
         "ineligible_author": 2
@@ -88,21 +84,29 @@
         "ineligible_author": 145
       },
       "pending_eligible_lead_count": 25,
-      "verification_ready_lead_count": 2,
-      "verification_deferred_lead_count": 25,
-      "exact_checks": 2,
+      "verification_ready_lead_count": 21,
+      "verification_deferred_lead_count": 13,
+      "exact_checks": 21,
       "added_bvids": [
-        "BV1o14y1g7Lt",
-        "BV1mk4y1p7dz"
+        "BV1EB3D6zEwu",
+        "BV1x54y1q78x",
+        "BV1HUAazDEUj",
+        "BV1LAySz8EQH",
+        "BV1q3411v7W8",
+        "BV1B8411y7Sz",
+        "BV13b4y1L7ra",
+        "BV1Ue411n7QJ",
+        "BV1mLwszKEFV"
       ],
       "pending_lead_count": 181,
       "roles": {
-        "catalog_only": 1,
-        "mother_candidate": 1
+        "catalog_only": 7,
+        "mother_candidate": 2
       },
       "new_long_parent_count": 1,
       "verification": {
-        "verified_metadata": 2
+        "not_verified": 12,
+        "verified_metadata": 9
       },
       "after": {
         "counts": {
@@ -111,21 +115,31 @@
           "netease": 2,
           "yicai": 9,
           "weibo": 1155,
-          "bilibili": 4544
+          "bilibili": 4553
         },
-        "total": 5772,
+        "total": 5781,
         "reference_only": 1090,
         "counting_policy": "unique_parent_video_id_not_parts_or_search_queries"
       },
-      "verification_errors": {},
-      "verification_rejections": {},
+      "verification_errors": {
+        "ValueError": 12
+      },
+      "verification_rejections": {
+        "exact_metadata_unavailable": 5,
+        "no_eligible_video_pages": 7
+      },
       "verification_http_status": {},
-      "verification_api_codes": {}
+      "verification_api_codes": {
+        "62012": 1,
+        "62002": 3,
+        "-404": 1,
+        "0": 7
+      }
     },
     "weibo": {
       "provider": "weibo",
       "target": 10000,
-      "before": 5772,
+      "before": 5781,
       "added_count": 0,
       "accepted_mp4_count": 0,
       "rights_approved_count": 0,
@@ -133,40 +147,52 @@
       "errors": [
         {
           "stage": "exact_video",
-          "mid": "5346449978296796",
+          "mid": "4726019811970178",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "5373869415993352",
+          "mid": "5306100496991735",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "4592846521240676",
+          "mid": "5372850842372497",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "5198474211492319",
+          "mid": "4719298554364888",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "4238536456096974",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4419719530733981",
+          "mid": "5277929908471407",
           "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "4497528131069954",
+          "mid": "5306922099807874",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4655882127803732",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4646791004553516",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4652810891957419",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4295869765652050",
           "error": "SeedMetadataRejected",
           "checks": [
             "stable_video_identity"
@@ -174,7 +200,22 @@
         },
         {
           "stage": "exact_video",
-          "mid": "4497557268771365",
+          "mid": "5345787401994450",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5294252451956413",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "5110888061208481",
+          "error": "ValueError"
+        },
+        {
+          "stage": "exact_video",
+          "mid": "4243635853404833",
           "error": "SeedMetadataRejected",
           "checks": [
             "stable_video_identity"
@@ -182,72 +223,33 @@
         },
         {
           "stage": "exact_video",
-          "mid": "4497631998840128",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
+          "mid": "5312983892756993",
+          "error": "ValueError"
         },
         {
           "stage": "exact_video",
-          "mid": "4497532010774044",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4497632284606420",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4497632766389221",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4497529955667900",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
-        },
-        {
-          "stage": "exact_video",
-          "mid": "4497632552594837",
-          "error": "SeedMetadataRejected",
-          "checks": [
-            "stable_video_identity"
-          ]
+          "mid": "5314214987565488",
+          "error": "ValueError"
         }
       ],
       "discovery_leads": 919,
-      "eligible_checks": 61,
-      "deferred_checks": 46,
+      "eligible_checks": 75,
+      "deferred_checks": 32,
       "exact_checks": 16,
       "known_duplicate_leads": 812,
-      "long_checks": 0,
-      "duplicate_video_count": 2,
-      "after": 5772
+      "long_checks": 7,
+      "after": 5781
     }
   },
   "accepted_mp4_count": 0,
   "rights_approved_count": 0,
   "production_dispatch": false,
-  "remaining_to_target": 4228,
+  "remaining_to_target": 4219,
   "counting_policy": "unique_parent_video_ids_not_parts_queries_or_accepted_stock",
   "priority_milestone": {
     "baseline": 5096,
     "target": 7096,
-    "net_added": 676,
-    "remaining": 1324
+    "net_added": 685,
+    "remaining": 1315
   }
 }
