@@ -1,8 +1,10 @@
 name: 林园创作活动只读采集
 on:
   push:
-    branches: ['preview/linyuan-activity-refresh-20261211-eve']
+    branches: [main]
     paths: [.github/workflows/linyuan-activity-watch.yml]
+  schedule:
+    - cron: '3 1,9 * * *'
   workflow_dispatch:
 permissions: {}
 jobs:
@@ -89,28 +91,4 @@ jobs:
               print('BILI_TASK_DATA '+encoded[i:i+3000])
           if result['identity']['mid'] != 275211725 or not result['identity']['logged_in']:
               raise SystemExit('Bilibili account session unavailable or owner mismatch')
-          PY
-  inventory:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - name: Read main inventory and activity receipts
-        run: |
-          python3 - <<'PY'
-          import json, re
-          from pathlib import Path
-          root=Path('linyuan')
-          inv=json.loads((root/'.automation/source_inventory.json').read_text())
-          state=json.loads((root/'.automation/fc_state.json').read_text())
-          cfg=json.loads((root/'activity_topics.json').read_text())
-          published=[(r,p) for r in state['published'].values() for p in r.get('parts',[])]
-          sha=lambda p:p.get('sha256') or (p.get('fingerprints') or {}).get('sha256')
-          seen={sha(p) for r,p in published if p.get('bvid')}
-          checks=[(p.get('bvid') or r.get('bvid'),p['activity_topic_check']) for r,p in published if p.get('activity_topic_check')]
-          pool=[(a,p) for a in inv.get('artifacts',[]) for p in a.get('parts',[]) if sha(p) and sha(p) not in seen]
-          rights=lambda a,p:{k:v for k,v in {**a,**p}.items() if re.search('rights|license|permission|original|copyright|authorization',k)}
-          candidates=[dict(title=p.get('title'),duration=p.get('duration_sec'),source=a.get('source_url'),rights=bool(rights(a,p))) for a,p in pool if re.search('播客|科学|实验|科普|气候|财经|知识',p.get('title') or '')]
-          print('ACTIVITY_AUDIT '+json.dumps(dict(campaigns=len(cfg['campaigns']),published_parts=len(published),checks=checks,unpublished_hashed_parts=len(pool),publishable_now=inv['inventory']['publishable_now'],rights_trace_count=sum(bool(rights(a,p)) for a,p in pool),candidates=candidates),ensure_ascii=False))
           PY
