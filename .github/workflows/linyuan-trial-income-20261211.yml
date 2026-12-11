@@ -1,0 +1,74 @@
+name: 林园试投单稿收益只读核对
+on:
+  push:
+    branches: ['preview/linyuan-trial-income-20261211']
+    paths: ['.github/workflows/linyuan-trial-income-20261211.yml']
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read exact archives and encrypt locally
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python3 - <<'PY'
+          import base64, concurrent.futures, datetime, gzip, json, os, re, secrets, subprocess
+          import urllib.error, urllib.parse, urllib.request
+          from pathlib import Path
+          raw=json.loads(os.environ['BILIBILI_COOKIES'].lstrip(chr(65279)))
+          rows=(raw.get('cookie_info') or {}).get('cookies') or raw.get('cookies') or []
+          cookie='; '.join(row['name']+'='+str(row['value']) for row in rows)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  return None
+          def get(host,path,params=None,ref='/york/excitation/pc/profit'):
+              url='https://'+host+path+('?' + urllib.parse.urlencode(params) if params else '')
+              req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36','Origin':'https://member.bilibili.com','Referer':'https://member.bilibili.com'+ref,'Cookie':cookie,'Accept':'application/json'})
+              try:
+                  with urllib.request.build_opener(NoRedirect()).open(req,timeout=15) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  return {'http':e.code}
+              except Exception as e:
+                  return {'error':type(e).__name__}
+          api='api.bilibili.com'
+          member='member.bilibili.com'
+          nav=get(api,'/x/web-interface/nav').get('data') or {}
+          assert nav.get('isLogin') is True and nav.get('mid')==275211725
+          
+          ids=('BV1gRkdzwEwJ','BV1hXkZz3EW7')
+          reports={}
+          for bvid in ids:
+              reply=get(api,'/studio/growup/up/income/archive',dict(page=1,limit=8,biz=1,bvid=bvid,**{'from':0}))
+              rows=[{'bvid':bvid,'total_income':x.get('total_income'),'date':x.get('date')}
+                    for x in (reply.get('data') or {}).get('list') or [] if x.get('bvid')==bvid]
+              reports[bvid]={'code':reply.get('code'),'http':reply.get('http'),'error':reply.get('error'),'rows':rows}
+          report={'when':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  'identity':{'mid':nav['mid'],'isLogin':nav['isLogin']},'archives':reports}
+          secret=secrets.token_hex(32).encode()
+          def enc(args,data,**kwargs):
+              return subprocess.run(['openssl',*args],input=data,capture_output=True,check=True,**kwargs).stdout
+          pub=Path('income-report.pem')
+          pub.write_bytes(base64.b64decode('LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUF0Mm80WHBndHRnT1JiMUxuNjQ5UwpVUkRBOFVyZERIL1JEUityYjhjcVJoMndhTTJlckEwU25qeXVqVWk4ZFNMWlVKMnNTakZoTUNRRHZkZndSL2tvCmhRcXoyZGd1RkdsbEgraVNpSy9VYStMeGlUc3VkaHRNdENvNGgzVGFyRkRqVzlObU9YejlIOTNVZk5CZXN3MFQKOU1EcmxFSHJrS2duU3NBb0dDOUl4eUdTUEY0dlVadWFvTDRMY3M0OEtOOXQ2UDA2RHhJQXhPM2tzcUJaV3hxNApMV0pOcmRSNDl0K0c4N21UYU5iRnhTcTA1WDZtNE9tSEFpNDd1YnZLZUxucWN2UEFBVENXTE5IR2xwY1JLQmtNCkRxZVE5VjRFdDNob3hoTkFOaVUvVEo1SlZYZ0JRMDRMTFlVWU84VjlkRTZxNXdETzV2dnZpek5QOXg1QUxMQWEKa1FJREFRQUIKLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0tCg=='))
+          wrapped=enc(['pkeyutl','-encrypt','-pubin','-inkey',str(pub),'-pkeyopt','rsa_padding_mode:oaep'],secret)
+          rd,wr=os.pipe()
+          os.write(wr,secret+b'\n')
+          os.close(wr)
+          try:
+              body=enc(['enc','-aes-256-cbc','-pbkdf2','-salt','-pass',f'fd:{rd}'],
+                       gzip.compress(json.dumps(report,ensure_ascii=False).encode()),pass_fds=(rd,))
+          finally:
+              os.close(rd)
+          folder=Path(os.environ['RUNNER_TEMP'])/'trial-income'
+          folder.mkdir(exist_ok=True)
+          (folder/'income-key.rsa').write_bytes(wrapped)
+          (folder/'income-report.enc').write_bytes(body)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-trial-income
+          path: ${{ runner.temp }}/trial-income/
+          retention-days: 1
