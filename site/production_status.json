@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1796960732,
+  "updated_at": 1796960906,
   "inventory_updated_at": 1796960724,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 5781,
+      "shortfall": 4219
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 143,
-    "active_or_recovering_sources": 1,
+    "active_or_recovering_sources": 3,
     "waiting_candidates": 2,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -600,7 +600,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796960730,
+    "updated_at": 1796960904,
     "records": 22437,
     "video_records": 19785,
     "initial_candidates": 218,
@@ -656,12 +656,12 @@
     "complete": 239,
     "failed": 3054,
     "paused": 5,
-    "interrupted": 12,
+    "interrupted": 10,
     "excluded": 126,
     "experiment_fallback": 197,
     "ready": 38,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 3,
     "unknown": 2
   },
   "tasks": [
@@ -66829,14 +66829,14 @@
     },
     {
       "slug": "ly-1211-e20adb",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796960407,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796961709,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -66847,14 +66847,14 @@
     },
     {
       "slug": "ly-1211-9e545a",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1796960420,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1796961700,
         "weekly_full_week": ""
       },
       "history_count": 1,
