@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1796989494,
-  "inventory_updated_at": 1796989418,
+  "updated_at": 1797008788,
+  "inventory_updated_at": 1797008777,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 143,
-      "shortfall": 757,
+      "verified": 142,
+      "shortfall": 758,
       "by_layout": {
         "portrait": 23,
-        "landscape": 120
+        "landscape": 119
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5781,
-      "shortfall": 4219
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,7 +38,7 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 143,
+    "verified_daily_stock": 142,
     "active_or_recovering_sources": 1,
     "waiting_candidates": 2,
     "status": "at_risk",
@@ -47,18 +47,18 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 143,
+      "verified_stock_snapshot": 142,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
       "dates": [
-        "2026-12-11",
         "2026-12-12",
         "2026-12-13",
         "2026-12-14",
         "2026-12-15",
         "2026-12-16",
-        "2026-12-17"
+        "2026-12-17",
+        "2026-12-18"
       ],
       "requires_publish_time_revalidation": true,
       "includes_unfinished_production": false,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 23,
-        "landscape": 120
+        "landscape": 119
       },
       "full_schedule_days": 7,
       "required_week_shortfall": 0,
@@ -88,7 +88,7 @@
       }
     },
     "normal_stock_status": "covered",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "publishing_experiment": {
     "experiment_id": "field-story-30d-20261018",
@@ -99,21 +99,15 @@
       "policy_id": "daily-two-field-stories-20261114",
       "policy_version": 2026111401,
       "active": true,
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 1,
-      "gap_by_now": 1,
+      "expected_by_now": 0,
+      "gap_by_now": 0,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
-        {
-          "date": "2026-12-04",
-          "actual_treatment": 0,
-          "target": 2,
-          "passed": false
-        },
         {
           "date": "2026-12-05",
           "actual_treatment": 0,
@@ -146,6 +140,12 @@
         },
         {
           "date": "2026-12-10",
+          "actual_treatment": 0,
+          "target": 2,
+          "passed": false
+        },
+        {
+          "date": "2026-12-11",
           "actual_treatment": 0,
           "target": 2,
           "passed": false
@@ -588,19 +588,19 @@
       },
       {
         "date": "2026-12-11",
-        "published": 1,
+        "published": 2,
         "treatment": 0,
-        "controls": 1,
+        "controls": 2,
         "fallback": 0,
         "valid_comparison": false
       }
     ],
     "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1796989491,
+    "updated_at": 1797008785,
     "records": 22441,
     "video_records": 19789,
     "initial_candidates": 218,
@@ -641,24 +641,24 @@
     ]
   },
   "inventory": {
-    "verified_live": 143,
+    "verified_live": 142,
     "verified_audio_card": 0,
-    "verified_landscape": 120,
+    "verified_landscape": 119,
     "verified_portrait": 23,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 143,
+    "daily_mix_usable": 142,
     "target_reserve": 12,
-    "publishable_now": 1
+    "publishable_now": 0
   },
   "counts": {
     "complete": 239,
     "failed": 3056,
     "paused": 5,
     "interrupted": 10,
-    "excluded": 126,
-    "experiment_fallback": 197,
+    "excluded": 131,
+    "experiment_fallback": 192,
     "ready": 38,
     "validation_failed": 2,
     "retry_queued": 1,
@@ -23247,8 +23247,8 @@
     },
     {
       "slug": "ly-1019-6a26f5",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1792422078,
         "failed": null,
@@ -23373,8 +23373,8 @@
     },
     {
       "slug": "ly-story-106072c713",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1792484728,
         "failed": null,
@@ -23663,8 +23663,8 @@
     },
     {
       "slug": "ly-story-d13b5dbaa8",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1792493526,
         "failed": null,
@@ -24437,8 +24437,8 @@
     },
     {
       "slug": "ly-story-cc7384a98b",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1792681925,
         "failed": null,
@@ -31196,12 +31196,12 @@
     {
       "slug": "ly-story-72ea9ffd14",
       "status": "experiment_fallback",
-      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1793333313,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
@@ -64795,8 +64795,8 @@
     },
     {
       "slug": "ly-1201-cc422f",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1796090866,
         "failed": null,
