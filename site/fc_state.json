@@ -174738,7 +174738,17 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-12-11T13:05:37+08:00"
+   "publish_time": "2026-12-11T13:05:37+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48843829040,
+    "artifact_id": 16554888533,
+    "name": "source-reject-ly-1211-7cb12a",
+    "retained": true
+   },
+   "last_error": "原始素材短边 368 < 480（640x368），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5374497138149969",
@@ -174761,7 +174771,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-10T08:43:54+08:00"
+   "publish_time": "2026-12-10T08:43:54+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1211-4a98da",
+    "run_id": 48843858046,
+    "artifact_id": 16555068728,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c5d744b74c1d1b025ebc762ed9f42057733225ffff5db7cc2f31b427e6ec898a",
+     "duration_sec": 86.05,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5374497138149969"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.7927215189873418, 0.11914893617021277, 0.9984177215189873, 0.15531914893617021), (0.7927215189873418, 0.15531914893617021, 0.9984177215189873, 0.19148936170212766)]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48843858046,
+    "artifact_id": 16555068728,
+    "name": "production-reject-ly-1211-4a98da",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有稳定来源角标：[(0.7927215189873418, 0.11914893617021277, 0.9984177215189873, 0.15531914893617021), (0.7927215189873418, 0.15531914893617021, 0.9984177215189873, 0.19148936170212766)]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5373961957278636",
@@ -174784,7 +174827,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-08T21:17:16+08:00"
+   "publish_time": "2026-12-08T21:17:16+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1211-e95f98",
+    "run_id": 48843908641,
+    "artifact_id": 16556320218,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ba67f8e3da9d576a84a834da2b466e421b04ad3259286d918309253ae9a7bf3a",
+     "duration_sec": 63.37,
+     "resolution": {
+      "width": 590,
+      "height": 1280,
+      "short_edge": 590
+     },
+     "source_url": "https://m.weibo.cn/detail/5373961957278636"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48843908641,
+    "artifact_id": 16556320218,
+    "name": "production-reject-ly-1211-e95f98",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5375039743462710",
@@ -174807,7 +174883,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-11T20:40:01+08:00"
+   "publish_time": "2026-12-11T20:40:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1211-e7b6cd",
+    "run_id": 48843940453,
+    "artifact_id": 16555306507,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ab457955013c03ead29e03e52a27ed15e85d3e37ef13427b052f7dabe503416f",
+     "duration_sec": 36.23,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5375039743462710"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 48843940453,
+    "artifact_id": 16555306507,
+    "name": "production-reject-ly-1211-e7b6cd",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5375004336460064",
@@ -315231,6 +315340,34 @@
    "video_id": "http://f.video.weibocdn.com/u0/YCor3Qtsgx08j3VsWAXm01041202iR0D0E010.mp4",
    "ts": 1796897593,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林元”属专名错写。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reason\": \"年份“二零零六年”与上下文时间线矛盾（后文提及 2008 年亏损），疑似识别污染。\"}, {\"sentence_id\": 4, \"quote\": \"你看这个故是当时是两千万，到今年的三月二十一号是四千六百一十一万。\", \"suspect_quote\": \"四千六百一十一万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“四千六百一十一万”与前后文“两千万”到“九千零七十六万”的语境不符，疑似识别污染。\"}, {\"sentence_id\": 5, \"quote\": \"我让他传了个单，是九千零七十六万。\", \"suspect_quote\": \"九千零七十六万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“九千零七十六万”与前后文逻辑不符，疑似识别污染。\"}, {\"sentence_id\": 11, \"quote\": \"二零零六年，在股市赚得盆满钵满之后，林源开通了博客，接连发布自己的炒股战绩和心得，一时间引来众多粉丝的关注。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林源”属专名错写。\"}, {\"sentence_id\": 17, \"quote\": \"截至二零零八年六月，在凌源公布的重仓股票中，贵州茅台已经从二零零八年年初最高点二百三十元跌到了一百二十八元，招商银行从四十六元跌到了二十二元，黄山旅游从三十三元跌到了最低的十二点九八元。\", \"suspect_quote\": \"凌源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“凌源”属专名错写。\"}]"
+  },
+  {
+   "slug": "ly-1211-e7b6cd",
+   "key": "weibo_search:5375039743462710",
+   "video_id": "https://f.video.weibocdn.com/o0/7F94HGxolx08D3slQ7B6010412005wfp0E010.mp4",
+   "ts": 1797012927,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1211-e95f98",
+   "key": "weibo_search:5373961957278636",
+   "video_id": "https://f.video.weibocdn.com/o0/yUNSJYOelx08CYbvuwmI010412008tkk0E010.mp4",
+   "ts": 1797012928,
+   "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1211-4a98da",
+   "key": "weibo_search:5374497138149969",
+   "video_id": "https://f.video.weibocdn.com/u0/4GSZIvVIgx08D0ekrN2U01041200lRgH0E010.mp4",
+   "ts": 1797012928,
+   "error": "真人动态区仍有稳定来源角标：[(0.7927215189873418, 0.11914893617021277, 0.9984177215189873, 0.15531914893617021), (0.7927215189873418, 0.15531914893617021, 0.9984177215189873, 0.19148936170212766)]"
+  },
+  {
+   "slug": "ly-1211-7cb12a",
+   "key": "weibo_search:5374925388907808",
+   "video_id": "https://f.video.weibocdn.com/o0/z1jmG55Llx08D1733sOA01041202V7NN0E020.mp4",
+   "ts": 1797012929,
+   "error": "原始素材短边 368 < 480（640x368），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
