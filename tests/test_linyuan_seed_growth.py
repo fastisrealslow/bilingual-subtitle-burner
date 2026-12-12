@@ -837,3 +837,47 @@ def test_excluded_videos_never_reenter_via_historical_catalog(tmp_path, monkeypa
     monkeypatch.setattr(G,'catalog_leads',lambda _:[dict(bvid=i,catalog_title='林园演讲',catalog_duration=301) for i in ids])
     report=G.run(tmp_path, search=False, verify=lambda _:pytest.fail('excluded video was fetched'))
     assert report['exact_checks']==report['added_count']==report['after']['total']==0
+
+
+def test_broad_archive_shares_slots_and_resumes_independently(tmp_path):
+    import seed_growth as G
+    path = tmp_path/'scan.json'
+    follow = G.BROAD_ARCHIVE_QUERIES[12]
+    state = dict(archive_followups=[follow, G.ARCHIVE_QUERIES[42]])
+    first = list(G.archive_batch(path, state, 6, broaden=True))
+    assert first[::3] == list(G.ARCHIVE_QUERIES[:2])
+    assert first[1::3] == list(G.BROAD_ARCHIVE_QUERIES[:2])
+    assert first[2::3] == [follow, G.ARCHIVE_QUERIES[42]]
+    second = list(G.archive_batch(path, json.loads(path.read_text()), 2, broaden=True))
+    assert second == [G.ARCHIVE_QUERIES[2], G.BROAD_ARCHIVE_QUERIES[2]]
+
+
+def test_repeated_exact_publisher_rejection_backs_off_without_admission(tmp_path, monkeypatch):
+    import seed_growth as G
+    monkeypatch.setattr(G, 'census', lambda _: dict(total=0))
+    monkeypatch.setattr(G, 'existing_roots', lambda _: set())
+    monkeypatch.setattr(G, 'catalog_leads', lambda _: [])
+    monkeypatch.setattr(G.time, 'sleep', lambda _: None)
+    clock = [1000]
+    monkeypatch.setattr(G.time, 'time', lambda: clock[0])
+    (tmp_path/'bilibili_seeds.json').write_text('{"seeds":[]}')
+    queue = tmp_path/'.automation/seed_growth_leads.json'
+    key = 'BV1NpBFYkEKx'
+    G.save_pending_leads(queue, {key: dict(bvid=key, discovery='indexed_public_video',
+                                            catalog_title='林园谈股市')})
+    calls = []
+
+    def reject(row):
+        calls.append(row['bvid'])
+        return dict(row, status='not_verified', api_code=0, error='ValueError',
+                    rejection_reason='ineligible_publisher')
+
+    for days in [1, 7]:
+        result = G.run(tmp_path, target=10000, search=False, verify=reject)
+        assert result['added_count'] == 0
+        until = G.pending_leads(queue)[key]['verification_retry_after']
+        assert until == clock[0] + days * 86400
+        clock[0] = until - 1
+        G.run(tmp_path, target=10000, search=False, verify=reject)
+        clock[0] += 1
+    assert calls == [key, key]

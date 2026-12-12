@@ -65,9 +65,21 @@ INTERVIEW_QUERIES = tuple('林园 ' + topic for topic in (
 ))
 
 
-def archive_batch(path, state, limit):
+# Common words in admitted titles that get crowded out by narrow phrases
+# ("选股" and "选股策略" can return very different result sets).
+BROAD_ARCHIVE_QUERIES = tuple('林园 ' + topic for topic in (
+    '行业', '赚钱', '风险', '公司', '股票', '市场', '未来', '股市', '机会',
+    '持有', '价值', '访谈', '专访', '分享', '龙头', '经济', '直播',
+    '炒股', '看好', '股东', '买入', '估值', '投资理念', '资产', '投资者',
+    '不卖', '逻辑', '便宜', '股票投资', '股价', '投资策略', '生意',
+    '持仓', '认知', '股民', '行情', '散户', '投资方法', '财富', '投资人',
+))
+
+
+def archive_batch(path, state, limit, *, broaden=False):
     """Reserve up to one in three archive slots for a productive next page."""
     ordinary = rotating_batch('archive_queries', ARCHIVE_QUERIES, path, limit, state=state)
+    broad = rotating_batch('broad_archive_queries', BROAD_ARCHIVE_QUERIES, path, limit, state=state)
     queue = state.setdefault('archive_followups', [])
     prior = list(queue)
     used = set()
@@ -76,10 +88,12 @@ def archive_batch(path, state, limit):
         if index % 3 == 2:
             while prior:
                 candidate = prior.pop(0)
-                if candidate in ARCHIVE_QUERIES and candidate in queue and candidate not in used:
+                if candidate in ARCHIVE_QUERIES + BROAD_ARCHIVE_QUERIES and candidate in queue and candidate not in used:
                     query = candidate
                     queue.remove(candidate)
                     break
+        if query is None and broaden and index % 3 == 1:
+            query = next((q for q in broad if q not in used), None)
         if query is None:
             query = next((q for q in ordinary if q not in used), None)
         if query is None:
@@ -568,7 +582,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 yield query, False
             if os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1' or replenishing:
                 return
-            archive = archive_batch(state, search_scan, 9)
+            archive = archive_batch(state, search_scan, 9, broaden=len(data['seeds']) >= 500)
             authors = uploader_queries(data['seeds'])
             by_author = rotating_batch('uploader_queries', authors, state, 1, state=search_scan)
             interviews = rotating_batch('interview_queries', INTERVIEW_QUERIES, state, 3, state=search_scan)
@@ -665,7 +679,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 # verified, change retry clocks or spend extra request slots.
                 new_count = len(pending) - previous_size
                 report.setdefault('search_new_leads', {})[label] = new_count
-                if query in ARCHIVE_QUERIES and duration_filter is None:
+                if query in ARCHIVE_QUERIES + BROAD_ARCHIVE_QUERIES and duration_filter is None:
                     queue = search_scan.setdefault('archive_followups', [])
                     if query in queue:
                         queue.remove(query)
@@ -758,7 +772,15 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             # metadata refresh without querying the same dead lead each batch.
             stable = (result.get('api_code') in {-404, 62002, 62012}
                       or result.get('api_code') == 0 and result.get('error') == 'ValueError')
-            pending[candidate['bvid']]['verification_retry_after'] = time.time() + (86400 if stable else 1800)
+            lead = pending[candidate['bvid']]
+            delay = 86400 if stable else 1800
+            # Keep the first retry unchanged. Recurring exact publisher
+            # rejections shouldn't consume fresh metadata slots every day.
+            if stable and result.get('rejection_reason') == 'ineligible_publisher':
+                if lead.get('publisher_rejected_once') is True:
+                    delay = 7 * 86400
+                lead['publisher_rejected_once'] = True
+            lead['verification_retry_after'] = time.time() + delay
         time.sleep(.5)
     for bvid, lead in series_leads.items():
         if bvid not in roots and bvid not in pending and not discovery_exclusion(lead):
