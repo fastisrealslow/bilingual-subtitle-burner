@@ -803,3 +803,18 @@ def test_verified_archive_hits_earn_one_page_and_keep_other_rotation(base, monke
     assert calls[6:8] == [('林园 ' + G.WEIBO_ARCHIVES[2], 1), (calls[2][0], 2)]
     assert calls[10][0] == '林园 ' + G.WEIBO_ARCHIVES[3]
     assert 'archive_followup_query' not in results[2]
+
+
+def test_large_archive_continues_investment_topic_once_in_four_slots(base):
+    tag = '#投资思维#'
+    state = dict(archive_followup=tag, topic_pages={tag: 8})
+    calls = []
+    report = {}
+
+    def request(url, headers):
+        calls.append(url)
+        return json.dumps(dict(statuses=[]))
+
+    G.search_weibo_topics(request, '', base/'scan.json', state, report, [{} for _ in range(500)])
+    assert report['topic_search'][tag] == 8 and len(calls) == 4
+    assert report['archive_followup_query'] == tag and 'archive_followup' not in state
