@@ -18,6 +18,13 @@ MAX_WINDOW_CHARS = 6000
 OVERLAP_SECONDS = 330
 
 
+def eligible_duration(duration):
+    """Allow a complete argument inside a medium source after rule selection fails."""
+    minimum = 60 if editorial.CONTENT_POLICY == 'reference_v1' else 900
+    return (type(duration) in (int, float) and math.isfinite(duration)
+            and minimum <= duration <= 5400)
+
+
 def digest(value):
     return hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True,
                                     separators=(',',':')).encode()).hexdigest()
@@ -115,9 +122,9 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
     source_sha=source_report.get('source_sha256')
     duration=source_report.get('duration_sec')
     if (source_report.get('passed') is not True or not re.fullmatch('[a-f0-9]{64}',str(source_sha))
-            or type(duration) not in (int,float) or not math.isfinite(duration) or not 900<=duration<=5400
+            or not eligible_duration(duration)
             or not cues or cues[-1]['end']>duration+1):
-        raise ValueError('Keynote proposals require the current independently checked long mother')
+        raise ValueError('Sentence proposals require a checked source and valid duration')
     identity=dict(version=VERSION,source_sha256=source_sha,transcript_sha256=digest(cues))
     previous={}
     if path.is_file():

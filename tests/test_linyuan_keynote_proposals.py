@@ -122,10 +122,19 @@ def test_invalid_or_timed_out_inference_stays_unresolved_and_is_not_replayed_as_
 
 
 @pytest.mark.parametrize('change',[dict(passed=False),dict(source_sha256='wrong'),
-    dict(duration_sec=899),dict(duration_sec=5401),dict(duration_sec=float('nan'))])
-def test_only_a_fresh_checked_long_mother_can_use_proposals(tmp_path,change):
+    dict(duration_sec=59),dict(duration_sec=5401),dict(duration_sec=float('nan'))])
+def test_only_a_fresh_checked_mother_can_use_proposals(tmp_path,change):
     s=source();s.update(change)
     with pytest.raises(ValueError):K.propose(cues(),s,lambda *a:pytest.fail('Unverified source'),tmp_path/'p.json')
+
+
+@pytest.mark.parametrize('duration', [75, 814.05, 894.33, 899])
+def test_medium_source_proposal_requires_complete_sentences(tmp_path, duration):
+    report = dict(source(), duration_sec=duration)
+    result = K.propose(cues(), report, lambda *args: '{"picks":[{"start":0,"end":3}]}',
+                       tmp_path/'proposal.json')
+    assert [(p['start'], p['end']) for p in result['picks']] == [(0, 3)]
+    assert result['media_approved'] is False
 
 
 @pytest.mark.parametrize('profile,width,height,expected',[

@@ -1,0 +1,39 @@
+name: 失败母片恢复实跑
+on:
+  push:
+    branches: [codex/linyuan-mother-recovery-1212]
+    paths: ['.github/workflows/linyuan-mother-recovery-pilot.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 只恢复历史失败且仍无发布记录的原任务
+        run: |
+          python linyuan/publication_history.py --out /tmp/history.json
+          python - <<'PY'
+          import json, os, subprocess
+          state = json.load(open('/tmp/history.json'))
+          entries = {e['slug']: e for e in state['dispatched']}
+          for slug in ['ly-1207-293229', 'ly-1206-608297', 'ly-1208-032965', 'ly-1207-34a8f5']:
+              entry = entries[slug]
+              if not entry.get('failed') or slug in state['published']:
+                  continue
+              if '起止边界明确' not in entry.get('last_error', ''):
+                  continue
+              source = entry['source_url']
+              platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
+              params = dict(slug=slug, source=source, source_platform=platform,
+                            occasion='林园投资观点分享', auto_publish='false',
+                            recovery_run_id=entry['failure_evidence']['run_id'])
+              args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
+              for key, value in params.items():
+                  args.extend(['-f', f'{key}={value}'])
+              print(slug, flush=True)
+              subprocess.run(args, check=True)
+          PY
