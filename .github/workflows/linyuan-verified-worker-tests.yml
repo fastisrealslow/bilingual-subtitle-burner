@@ -1,4 +1,4 @@
-name: 复核同音词分歧的原始分段录音
+name: 收益动词转写冲突隔离
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212]
@@ -9,49 +9,48 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: pilot-code
+          persist-credentials: false
+          sparse-checkout: |
+            speech-check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Download checked original and export two time ranges
+      - run: |
+          echo CHECKED_BASE "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})"
+          test "$(git hash-object linyuan/transcript_audit.py)" = d425c9a8abd0e2938c2ea629563f76b0f302d695
+          cp pilot-code/speech-check/linyuan/transcript_audit.py linyuan/transcript_audit.py
+          test "$(git hash-object tests/test_linyuan_transcript_audit.py)" = 7a414ccd81a57a73fc028dd629f70537c3d9d732
+          cp pilot-code/speech-check/tests/test_linyuan_transcript_audit.py tests/test_linyuan_transcript_audit.py
+          pip install -q pytest requests numpy pillow jieba 'opencv-python-headless<5' pyyaml
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pytest -q tests/test_linyuan_transcript_audit.py tests/test_linyuan_keynote_proposals.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_quality_gates.py
+      - name: Verify two unedited recognition runs both need audio review
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/16621138899/zip > /tmp/media.zip
-          python - <<'PY'
-          import zipfile,hashlib,subprocess
-          from pathlib import Path
-          with zipfile.ZipFile('/tmp/media.zip') as z:
-              matches=[n for n in z.namelist() if z.getinfo(n).file_size>100000000]
-              assert len(matches)==1
-              data=z.read(matches[0])
-              assert hashlib.sha256(data).hexdigest()=='4ba52d05c2f5aaa7aca084d3e0ea111dd3a55748972dbe8193a0f59f0282fd67'
-              Path('/tmp/original.mp4').write_bytes(data)
-          for start in (990,1041):
-              subprocess.run(['ffmpeg','-v','error','-i','/tmp/original.mp4','-ss',str(start),'-t','30','-vn','-af','pan=mono|c0=c0','-ar','16000',f'/tmp/{start}.wav'],check=True)
+          PYTHONPATH=linyuan python - <<'PY'
+          import subprocess,json,zipfile,io,pathlib
+          import transcript_audit as t
+          def noedit(*a):raise AssertionError('cannot approve or guess')
+          for i in [16621481059,16623972917]:
+              archive=zipfile.ZipFile(io.BytesIO(subprocess.check_output(['gh','api',f'repos/${{ github.repository }}/actions/artifacts/{i}/zip'])))
+              report=json.loads(archive.read('_tmp/source_quality.json'))
+              assert report['source_sha256']=='4ba52d05c2f5aaa7aca084d3e0ea111dd3a55748972dbe8193a0f59f0282fd67'
+              cues=json.loads(archive.read('_tmp/cues_raw.json'))
+              text=''.join(x['text'] for x in cues if 986.12<=x['start']<1067.32)
+              out=t.review(text,'林园','replay',noedit,pathlib.Path('/tmp/audit.json'))
+              assert out['passed'] is False and out['verdict']=='needs_audio'
+              q=out['issues'][0]['suspect_quote']
+              assert q in text
+              print('DISPUTED',i,q)
           PY
-      - name: Compare the same left channel without manual edits
-        run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-asr
-          cd linyuan
-          python -u - <<'PY'
-          from huggingface_hub import snapshot_download
-          from asr_cpu_benchmark import offline_only
-          from asr_context import specification
-          import torch
-          from qwen_asr import Qwen3ASRModel
-          weights=snapshot_download('Qwen/Qwen3-ASR-1.7B',revision='7278e1e70fe206f11671096ffdd38061171dd6e5')
-          offline_only()
-          torch.set_num_threads(2)
-          model=Qwen3ASRModel.from_pretrained(weights,dtype=torch.float32,device_map='cpu',max_inference_batch_size=1,max_new_tokens=256)
-          for start in (990,1041):
-              for name in ('none','finance-v1'):
-                  result=model.transcribe(audio=f'/tmp/{start}.wav',language='Chinese',context=specification(name)['text'])[0]
-                  print('SOURCE_AUDIO',start,name,result.text,flush=True)
-          PY
+          gh api repos/"$GITHUB_REPOSITORY"/commits/main --jq '"AUDITED_BASE " + .sha + " " + .commit.tree.sha'
