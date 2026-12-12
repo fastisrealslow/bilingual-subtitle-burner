@@ -288,3 +288,12 @@ def test_pending_topic_survives_until_its_exact_lookup(base,monkeypatch):
     monkeypatch.delenv('LINYUAN_SEED_ARCHIVE_SEARCH')
     result=G.grow_weibo(base,session=session(rows),limit=1)
     assert result['topic_pending']==0 and result['added_count']==1
+
+
+def test_internal_recording_is_not_a_video_seed_even_in_mp4(base):
+    lead(base)
+    row=status()
+    row['text_raw']='林园游轮演讲内部录音'
+    result=G.grow_weibo(base,session=session({MID:row}))
+    assert result['added_count']==0
+    assert 'relevant_live_title' in result['errors'][0]['checks']

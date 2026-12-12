@@ -24,6 +24,7 @@ PRIORITY_BASELINE = 5096
 PRIORITY_ADDITIONS = 2000
 WEIBO_LIMIT = 16
 WEIBO_RECHECK_SECONDS = 86400
+WEIBO_AUDIO = re.compile(r'内部录音|演讲录音|现场录音|访谈录音|录音整理')
 
 
 def lead_signature(lead):
@@ -130,7 +131,7 @@ def weibo_leads(base, fresh=()):
                     or not extra.get('has_video') or not eligible_duration(duration)
                     or not fc.title_has_target_speaker(own_text)
                     or fc.NOISE.search(title) or fc.AI_NOISE.search(title) or NO_MEDIA.search(title)
-                    or held_programme_hint(title)
+                    or WEIBO_AUDIO.search(title) or held_programme_hint(title)
                     or extra.get('source_role') in {'reference', 'catalog_only'}
                     or extra.get('direct_dispatch') is False or extra.get('reuse_hold_reason')
                     or row['author'] in {'', '园园滚雪球', '园来滚雪球'}):
@@ -163,7 +164,7 @@ def verify_weibo(lead, request, xsrf):
     media_id = str(page.get('object_id') or media.get('object_id') or '')
     checks = dict(known_author=bool(author and author not in {'园园滚雪球','园来滚雪球'}),
         speaker_title=fc.title_has_target_speaker(own_text),
-        relevant_live_title=not bool(fc.NOISE.search(text) or fc.AI_NOISE.search(text) or NO_MEDIA.search(text)),
+        relevant_live_title=not bool(fc.NOISE.search(text) or fc.AI_NOISE.search(text) or NO_MEDIA.search(text) or WEIBO_AUDIO.search(text)),
         programme_not_held=not held_programme_hint(text),eligible_duration=eligible_duration(duration),
         public_video_present=bool(best_mp4(media)),stable_video_identity=bool(re.fullmatch(r'\d{4}:\d{10,25}',media_id)))
     if not all(checks.values()):
