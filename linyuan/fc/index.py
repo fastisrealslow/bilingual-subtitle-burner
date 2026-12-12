@@ -5653,10 +5653,11 @@ def publish_handler(event=None, context=None):
         return _continue_after_rejection(event, context, slug, result, tmp)
     
     # Enrich queued clips too, using the actual hash-checked ASS, never source titles.
+    desc = editorial.clip_navigation(desc, title, part, tmp / slug)
     tags = ",".join(editorial.publication_tags(
         editorial.subtitle_files_text(tmp / slug, part.get('subtitle_files')),
         speaker=part.get('speaker') or '林园', existing=part.get('tags'),
-        content_type=part.get('content_type')))
+        content_type=part.get('content_type'), title=title))
 
     if fresh_budget is not None:
         review_error = fresh_six_review_error(part, video, slug, e.get("source_url") or "")

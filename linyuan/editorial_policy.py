@@ -32,7 +32,86 @@ def duration_metadata(seconds):
 MODEL_REVIEW_POLICY_VERSION = 2026090901
 
 
-def publication_tags(transcript, speaker='林园', existing=None, content_type=None):
+# Literal references only. Neither a subject mentioned in the source video
+# nor a title alone constitutes evidence in the published excerpt.
+_CLIP_TERMS = tuple("""
+港股 美股 可转债 股息率 分红 估值 市盈率 现金流 毛利率 资产负债表
+净利润 注册制 牛市 熊市 杠杆 满仓 仓位 垄断 护城河 核心资产
+老龄化 老年人 医药 中药 中成药 医疗器械 眼科 牙科 老年病
+白酒 茅台 五粮液 片仔癀 乳制品 券商 银行股 房地产 保险股
+人工智能 机器人 互联网 短剧 供大于求 消费不振 出生人口
+市场竞争 竞争 现金 财务数据 净资产 产能过剩 龙头 股灾 利率 负债 房子
+""".split())
+
+
+def _clip_terms(text, title):
+    terms = [term for term in _CLIP_TERMS if term in text
+             and (term in title or (text.count(term) >= 2
+                  and text.index(term) < len(text) * 0.8))]
+    terms = [t for t in terms if not any(t in other and t != other for other in terms)]
+    return sorted(terms, key=lambda t: (t not in title, -text.count(t), text.index(t)))
+
+
+def clip_navigation(desc, title, part, directory):
+    """Replace only an exact generated title echo with literal ASS bookmarks.
+
+    Single continuous subtitle clock only. Never quote or paraphrase an ASR
+    sentence, name a speaker, or infer a recording date from a timestamp.
+    """
+    names = part.get('subtitle_files')
+    if (not title or not desc or desc.splitlines()[0] != title
+            or not isinstance(names, list) or len(names) != 1
+            or not isinstance(names[0], str) or not names[0].endswith('.ass')):
+        return desc
+    try:
+        duration = float(part.get('duration_sec') or 0)
+        if not math.isfinite(duration) or duration < 60:
+            return desc
+        base = Path(directory).resolve()
+        path = (base / names[0]).resolve()
+        if path.parent != base:
+            return desc
+        content = path.read_text(encoding='utf-8-sig')
+        text = ass_dialogue_text(content)
+        if not text or text_digest(text) != part.get('subtitle_text_sha256'):
+            return desc
+        terms = _clip_terms(text, title)
+        marks = []
+        previous = -1
+        seen = set()
+        for line in content.splitlines():
+            if not line.startswith('Dialogue:'):
+                continue
+            fields = line.split(',', 9)
+            if len(fields) != 10:
+                return desc
+            times = []
+            for stamp in fields[1:3]:
+                if not re.fullmatch(r'\d:[0-5]\d:[0-5]\d\.\d\d', stamp):
+                    return desc
+                h, m, s = stamp.split(':')
+                times.append(3600 * int(h) + 60 * int(m) + float(s))
+            start, end = times
+            if start < previous or end <= start or end > duration + 0.5:
+                return desc
+            previous = start
+            visible = ass_dialogue_text(line)
+            hits = [t for t in terms if t not in seen and t in visible]
+            if (hits and len(marks) < 4 and start <= duration * 0.80
+                    and (not marks or int(start) - marks[-1][0] >= 15)):
+                chosen = min(hits, key=visible.index)
+                marks.append((int(start), chosen))
+                seen.add(chosen)
+    except (ValueError, TypeError, OSError, OverflowError, RuntimeError):
+        return desc
+    if len(marks) < 2:
+        return desc
+    index = '\n'.join(f'{t//60:02}:{t%60:02}  {term}' for t, term in marks)
+    result = index + desc[len(title):]
+    return result if len(result.encode('utf-8')) <= 1800 else desc
+
+
+def publication_tags(transcript, speaker='林园', existing=None, content_type=None, title=''):
     """Use clip evidence for topic tags; do not borrow a whole mother's topics."""
     text = re.sub(r'\s+', '', str(transcript or ''))
     tags = [speaker, '价值投资', '投资理念']
@@ -50,6 +129,10 @@ def publication_tags(transcript, speaker='林园', existing=None, content_type=N
     )
     if content_type == 'full_interview':
         tags.append('完整访谈')
+    if title:
+        # Broad nouns can orient viewers within a clip but make poor search tags.
+        tags.extend([term for term in _clip_terms(text, title)
+                     if term not in {'房子', '竞争', '现金', '龙头', '老年人', '负债'}][:2])
     for tag, phrases in topics:
         if any(phrase in text for phrase in phrases):
             tags.append(tag)

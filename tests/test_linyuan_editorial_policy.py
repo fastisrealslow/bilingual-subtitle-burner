@@ -309,3 +309,44 @@ def test_only_exact_reviewed_replacements_can_exclude_hidden_short_history():
         assert filtered['published']['old']['parts']==[{'bvid':'keep-me'}]
         assert fc.replacement_comparison_state(state,meta,'ly-long-six-0906-04') is state
     assert state==original
+
+
+def _indexed_clip(path):
+    content = '\n'.join(f'Dialogue: 0,0:00:{ts:02}.50,0:00:{ts+1:02}.00,ZH,,0,0,0,,{s}'
+                        for ts, s in [(4, r'{\an5}眼科\N牙科'), (15, '眼科'), (58, '牙科消费')])
+    (path/'part.ass').write_text(content, encoding='utf-8')
+    return dict(subtitle_files=['part.ass'], duration_sec=118,
+                subtitle_text_sha256=policy.text_digest(policy.ass_dialogue_text(content)))
+
+
+def test_reader_navigation_only_replaces_exact_duplicate_and_preserves_credits(tmp_path):
+    clip = _indexed_clip(tmp_path)
+    title = '林园：眼科和牙科'
+    credit = '\n\n第 1/2 集（已更新的片段见主页）\n来源：访谈\nAI生成插画\n\n发言时间：2022年1月1日。'
+    value = policy.clip_navigation(title+credit, title, clip, tmp_path)
+    assert value == '00:04  眼科\n00:58  牙科'+credit
+    for original in (value, '现场答问'+credit, title+'（节选）', title+'\n'+'甲'*610):
+        assert policy.clip_navigation(original, title, clip, tmp_path) == original
+
+
+def test_navigation_fallback_for_unverified_or_fragmented_timeline(tmp_path):
+    part = _indexed_clip(tmp_path)
+    title = '林园：眼科和牙科'
+    for update in (dict(subtitle_files=['../part.ass']), dict(duration_sec=59),
+                   dict(subtitle_files=['part.ass','other.ass']), dict(duration_sec='nan'),
+                   dict(subtitle_text_sha256='f'*64), dict(subtitle_files=['missing.ass'])):
+        assert policy.clip_navigation(title, title, {**part, **update}, tmp_path) == title
+    path = tmp_path/'part.ass'
+    original = path.read_text()
+    for clock in ('03.50', '80.50', 'xx', '0:02:00.00'):
+        path.write_text(original.replace('58.50', clock))
+        assert policy.clip_navigation(title, title, part, tmp_path) == title
+
+
+def test_exact_tag_evidence_never_uses_unspoken_title_or_trailing_question():
+    text = '我说的是可转债，核心资产。'+'等一等。'*30+'接下来问医药，医药'
+    tags = policy.publication_tags(text, title='林园：可转债与白酒', existing=['茅台'],
+                                   content_type='full_interview')
+    assert '可转债' in tags and '完整访谈' in tags
+    assert not set(tags) & {'白酒', '茅台', '医药','核心资产'}
+    assert len(tags) <= 8 and len(tags) == len(set(tags))
