@@ -117,6 +117,9 @@ def grow(base, target, fetch=public_page, seconds=45):
     pending = state.setdefault('pending', [])
     deferred = state.setdefault('deferred', {})
     deferred = state['deferred'] = {k:v for k,v in deferred.items() if v > time.time()}
+    # Advance past an unavailable result page on the next scheduled
+    # run. Never retry within the provider's cooldown.
+    stage = 'search'
     try:
         for attempt in range(3):
             if len(pending) >= 12 or time.monotonic() + 11 >= deadline:
@@ -129,15 +132,16 @@ def grow(base, target, fetch=public_page, seconds=45):
             # The playlist itself is never a seed. Each watch page must pass.
             if attempt == 2 and state.get('seeds'):
                 index = state.get('playlist_cursor',0) % len(PLAYLISTS)
+                stage = 'playlist'
                 result['playlist'] = PLAYLISTS[index]
-                found = discover(fetch('https://www.youtube.com/playlist?list=' + PLAYLISTS[index]))
                 state['playlist_cursor'] = (index+1) % len(PLAYLISTS)
+                found = discover(fetch('https://www.youtube.com/playlist?list=' + PLAYLISTS[index]))
             else:
                 index = state.get('cursor',0) % len(QUERIES)
                 result['query'] = QUERIES[index]
                 result.setdefault('queries', []).append(QUERIES[index])
-                found = discover(fetch('https://www.youtube.com/results?search_query=' + quote(QUERIES[index])))
                 state['cursor'] = (index+1) % len(QUERIES)
+                found = discover(fetch('https://www.youtube.com/results?search_query=' + quote(QUERIES[index])))
             pending.extend(vid for vid in found if vid not in known and vid not in deferred and vid not in pending)
         for _ in range(min(8,len(pending),remaining)):
             if time.monotonic() + 11 >= deadline:
@@ -148,7 +152,12 @@ def grow(base, target, fetch=public_page, seconds=45):
                 continue
             time.sleep(1.5)
             result['exact_checks'] += 1
-            row = watch(vid, fetch('https://www.youtube.com/watch?v=' + vid))
+            stage = 'watch'
+            try:
+                row = watch(vid, fetch('https://www.youtube.com/watch?v=' + vid))
+            except Exception:
+                pending.append(pending.pop(0))
+                raise
             pending.pop(0)
             if (not row or similar_programme(row,seen) or possible_repost(row, old + state['seeds'])
                     or not list(archive_seeds(dict(seeds=[row])))):
@@ -163,6 +172,7 @@ def grow(base, target, fetch=public_page, seconds=45):
     except Exception as exc:
         state['cooldown_until'] = int(time.time()) + 3600
         result['error'] = type(exc).__name__
+        result['error_stage'] = stage
     result['pending_count'] = len(pending)
     write_json(path, state)
     return result

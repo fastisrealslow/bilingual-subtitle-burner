@@ -87,7 +87,8 @@ WEIBO_TOPICS = (
     '红周刊 第一财经 深圳证券 大学演讲 喝酒 八千元 速效救心丸 心脑血管 '
     '股东交流会 现场提问 直播完整版 股民问答 '
     '追高 选股标准 关税 复合增长 媒体采访 资产价格 股市底部 组合投资 采访完整版 '
-    '民间股神 十年十倍 养老产业 健康产业 食品饮料 高分红 退市 老龄化社会 #股票市场# #股市分析# #投资心得# 牛市思维 底部区域 #股市行情# #今日股市#'
+    '民间股神 十年十倍 养老产业 健康产业 食品饮料 高分红 退市 老龄化社会 #股票市场# #股市分析# #投资心得# 牛市思维 底部区域 #股市行情# #今日股市# '
+    '牛市起点 加仓中国 经济复苏 震荡行情 #今日看盘# 增长空间 赚钱效应'
 ).split()
 
 
@@ -156,6 +157,8 @@ def weibo_speaker(text):
         r'(?:业绩查看|最新持仓名单|持仓明细|路演直播预约|直播预约|路演预约)\s*[:：]?\s*https?://', line))
     # A link to a full roadshow can advertise a different clip.
     text = re.sub(r'林园(?:完整)?路演直播回放\s*[:：]?\s*https?://\S+', '', text)
+    if '一句话说投资' in text and '但斌' in text:
+        return False
     if '马来西亚林园' in text or re.search(r'股市林园[：:]\s*K线一旦|聊聊林园总?.{0,8}演讲系列', text):
         return False
     # A comparison or generic hashtag alone does not identify the speaker.
@@ -286,6 +289,16 @@ def similar_programme(row, programmes):
     if not key:
         return False
     duration, title = key
+    # A syndicated live programme can drop the year and change its
+    # headline. Require an explicit event date and near-identical runtime.
+    if duration >= 1200 and not re.search(r'20[0-9]{6}', title):
+        match = re.search(r'(?<![0-9])(1[0-2]|0?[1-9])[·月./-](3[01]|[12][0-9]|0?[1-9])日?(?:的)?(?:直播|演讲|访谈|专访)',
+                          row.get('title') or '')
+        if match:
+            day = match[1].zfill(2) + match[2].zfill(2)
+            if any(abs(seconds-duration) <= 2 and re.search(r'20[0-9]{2}' + day, other)
+                   for seconds, other in programmes):
+                return True
     # The same upload may lose a short logo or end card on repost.
     if any((duration + delta, title) in programmes for delta in range(-5, 6)):
         return True

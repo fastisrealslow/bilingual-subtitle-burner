@@ -501,3 +501,17 @@ def test_request_not_to_share_keeps_interview_out_of_discovery():
                  '2024年林园演讲，未经许可不得擅自转载','林园现场交流，仅供内部学习'):
         assert G.held_programme_hint(text)
     assert not G.held_programme_hint('林园：不要追高，谈谈我的投资经历')
+
+
+def test_reposted_long_live_programme_with_month_day_only():
+    known=G.weibo_programme(dict(title='林园炒股秘籍《雪球投资者大会》2020.5.11',duration_sec=3158))
+    new=dict(title='【#基金# 】林园5·11直播：股票真正赚钱要靠泡沫！//@鸭大朱师兄',duration_sec=3158)
+    assert G.similar_programme(new,{known})
+    assert not G.similar_programme(dict(new,duration_sec=1680),{known})
+    for date in ('5月12日','2021年5月11日','15·11'):
+        assert not G.similar_programme(dict(new,title=new['title'].replace('5·11',date)),{known})
+
+
+def test_quote_compilation_is_not_guest_evidence():
+    assert not G.weibo_speaker('一句话说投资：林园：投资就是投垄断。但斌：投资就是做时间的朋友。')
+    assert G.weibo_speaker('林园：投资就是投垄断。')

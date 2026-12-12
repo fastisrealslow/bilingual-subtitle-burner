@@ -235,3 +235,27 @@ def test_different_clips_with_identical_topic_footers():
     assert not A.possible_repost(new,[old])
     assert A.possible_repost(dict(new,title='林园讲述不投高科技的理由！#财经#'),[new])
     assert A.possible_repost(dict(new,title='【#林园讲述不投高科技的理由#】'),[new])
+
+
+def test_invalid_result_page_resumes_after_cooldown(archive,monkeypatch):
+    clock=[1000]
+    monkeypatch.setattr(A.time,'time',lambda:clock[0])
+    calls=[]
+    def failed(url):
+        calls.append(url)
+        return 'var ytInitialData = {'
+    assert A.grow(archive,10,failed)['error_stage']=='search'
+    assert A.grow(archive,10,failed)['paused_until']==4600 and len(calls)==1
+    clock[0]=4601
+    assert A.grow(archive,10,failed)['query']==A.QUERIES[1]
+    assert len(set(calls))==2 and A.census(archive)['total']==0
+
+
+def test_failed_watch_moves_to_tail_without_losing_video(archive):
+    path=archive/'public_video_seeds.json'
+    ids=[f'{n:011d}' for n in range(12)]
+    path.write_text(json.dumps(dict(seeds=[],pending=ids)))
+    report=A.grow(archive,20,lambda _: 'no player')
+    assert report['error_stage']=='watch' and report['exact_checks']==1
+    assert json.loads(path.read_text())['pending']==ids[1:]+ids[:1]
+    assert report['added_count']==0
