@@ -1,4 +1,4 @@
-name: 核对首次成片及标题状态
+name: 复核真实转写时间戳异常与短窗识别
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -7,39 +7,62 @@ permissions:
   contents: read
   actions: read
 jobs:
-  check:
+  test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
           persist-credentials: false
-      - name: 只读核对正式调度和库存
-        run: |
-          python - <<'PY'
-          import json, pathlib, collections
-          root=pathlib.Path('linyuan/.automation')
-          state=json.loads((root/'fc_state.json').read_text())
-          inv=json.loads((root/'source_inventory.json').read_text())
-          entries={e['slug']:e for e in state['dispatched']}
-          target='ly-1207-46ead1'
-          for slug in [target,'ly-1114-5a8957','ly-1104-558df7','ly-1122-0ce3db','ly-1122-28d021','ly-1123-b528b9','ly-1129-eb4f64']:
-              e=entries.get(slug,{})
-              print('RECOVERY',slug,slug in state['published'],{k:e.get(k) for k in ('failed','uploading','failure_stage','source_check_retry_after','source_check_run_id')},[x.get('verified_available') for x in inv['source_outcomes']['mothers'] if slug in x['slugs']])
-          print('RECOVERY inventory keys',list(inv),inv.get('updated_at'))
-          print('RECOVERY state',list(entries[target]),[k for k in state if 'schedule' in k or 'inventory' in k])
-          records=[]
-          for slug,e in entries.items():
-              if not e.get('failed') or slug in state['published']:continue
-              r=e.get('production_failure_summary') or {}
-              c=r.get('source_context') or {}
-              records.append(dict(slug=slug,hash=c.get('source_sha256'),passed=c.get('passed'),duration=c.get('duration_sec'),size=c.get('resolution'),run=r.get('run_id'),stage=e.get('failure_stage'),reason=str(e.get('last_error'))[:35],history=list(e.get('automatic_rule_recoveries') or {}),profile=e.get('editorial_profile'),pending=bool(e.get('source_check_retry_after')),retained=bool((e.get('failure_evidence') or {}).get('retained'))))
-          print('RECOVERY failed',len(records))
-          pathlib.Path('inventory-recovery.json').write_text(json.dumps(records,ensure_ascii=False))
-          PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/setup-python@v5
         with:
-          name: recovery-status-only
-          path: inventory-recovery.json
-          retention-days: 2
+          python-version: '3.11'
+      - name: 校验原始音轨并取出两处异常的完整时段
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15377823731/zip > /tmp/media.zip
+          python - <<'PY'
+          import zipfile,hashlib,wave,io
+          from pathlib import Path
+          with zipfile.ZipFile('/tmp/media.zip') as archive:
+              print('PCM_FILES',[(Path(n).name,archive.getinfo(n).file_size) for n in archive.namelist() if n.endswith('.wav')][:8])
+              name,=[n for n in archive.namelist() if n.endswith('audio_16k.wav')]
+              with wave.open(io.BytesIO(archive.read(name))) as f:
+                  assert f.getframerate()==16000 and f.getnchannels()==1 and f.getsampwidth()==2
+                  pcm=f.readframes(f.getnframes())
+              assert hashlib.sha256(pcm).hexdigest()=='0408cdd4f5f7b371ba74a14b18659772f18cb0b333ba5b0ab4167f22b141dfd0'
+              Path('/tmp/pcm.raw').write_bytes(pcm)
+          PY
+      - name: 比较旧时轴与短窗口重新识别的真实字时
+        run: |
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-asr
+          cd linyuan
+          python -u - <<'PY'
+          import numpy as np,torch,gc,json,collections
+          from huggingface_hub import snapshot_download
+          from asr_cpu_benchmark import offline_only
+          from qwen_asr import Qwen3ASRModel, Qwen3ForcedAligner
+          from qwen_cpu_transcript import invalid_word_timings
+          torch.set_num_threads(2)
+          a=snapshot_download('Qwen/Qwen3-ASR-0.6B',revision='5eb144179a02acc5e5ba31e748d22b0cf3e303b0')
+          b=snapshot_download('Qwen/Qwen3-ForcedAligner-0.6B',revision='c7cbfc2048c462b0d63a45797104fc9db3ad62b7')
+          offline_only()
+          pcm=np.fromfile('/tmp/pcm.raw',dtype='<i2').astype('float32')/32768
+          model=Qwen3ASRModel.from_pretrained(a,dtype=torch.float32,device_map='cpu',max_inference_batch_size=1,max_new_tokens=512)
+          clips=[]
+          for start in (630,1650):
+              for c in range(start,start+30,10):
+                  audio=pcm[(c-2)*16000:(c+12)*16000]
+                  t=model.transcribe(audio=(audio,16000),language='Chinese')[0].text
+                  clips.append((c,audio,t))
+          del model
+          gc.collect()
+          align=Qwen3ForcedAligner.from_pretrained(b,dtype=torch.float32,device_map='cpu')
+          for c,audio,t in clips:
+              words=align.align(audio=(audio,16000),text=t,language='Chinese')[0]
+              rows=[dict(text=w.text,start=float(w.start_time),end=float(w.end_time)) for w in words]
+              owned=[r for r in rows if 2<=r['start']<12]
+              print('CLOCK_TEST',c,len(rows),len(owned),len(invalid_word_timings(rows,0,14)),max(collections.Counter(r['start'] for r in rows if r['start']==r['end']).values(),default=0),''.join(r['text'] for r in owned))
+          PY
