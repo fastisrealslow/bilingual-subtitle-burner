@@ -5185,6 +5185,8 @@ def verify_review_tiled_source_marks(src, start, end, proof_path):
 def selected_segment_exclusions(src,start,duration,directory,initial=(),source_text=None):
     """Know recurring source text bands before locking the first shot's scale."""
     import cv2
+    from stable_source_panel import candidate, exclusion
+    panels={}
     marks=[tuple(r) for r in initial]
     cap=cv2.VideoCapture(str(src));fps=cap.get(cv2.CAP_PROP_FPS)
     try:
@@ -5193,6 +5195,8 @@ def selected_segment_exclusions(src,start,duration,directory,initial=(),source_t
             index=round((start+duration*(i+.5)/6)*fps)
             cap.set(cv2.CAP_PROP_POS_FRAMES,index);ok,frame=cap.read()
             if not ok:raise VisualQualityError('来源文字预检抽帧不足')
+            if abs(cap.get(cv2.CAP_PROP_POS_FRAMES)-index-1)<=.5:
+                panels[index]=candidate(frame)
             for rect in selected_frame_logos(frame,directory,index):
                 if tuple(rect) not in marks:marks.append(tuple(rect))
             if source_text is not None:
@@ -5202,6 +5206,7 @@ def selected_segment_exclusions(src,start,duration,directory,initial=(),source_t
                 source_text.extend(dict(row,frame=index) for row in evidence)
     finally:
         cap.release()
+    marks.extend(rect for rect in exclusion(panels) if rect not in marks)
     return marks
 
 
