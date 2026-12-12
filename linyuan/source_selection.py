@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 49
+VERSION = 50
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -124,6 +124,9 @@ OUTRO = re.compile(
 PROMOTIONAL_REINTRO = re.compile(r'^大家好[，,]我是.{1,8}[，,].{0,30}(?:股东大会|直播)')
 HOST_RECAP = r'(?:^|[。！？!?])(?:[啊嗯呃][。！？!?，,\s]*)?好的[，,\s]*(?:刚才|刚刚|前面)(?:您)?(?:说到|提到|谈到)'
 HOST_BRIDGE = re.compile(
+    r'^(?:嗯|啊|[，, ])*明白[，, ]+(?:那)?(?:我)?(?:刚刚|刚才)林(?:总|老师)(?:跟|给)我们讲(?:的|得).{0,12}(?:充分|清楚|详细)'
+    r'|'
+
     r'总结来看[^。！？!?]{0,24}(?:两位|几位|各位)(?:两位|几位|的|这个|[，,])*嘉宾'
     r'|'
     r'^(?:啊[，,]?|嗯[，,]?|那|好(?:的|了)?[，,]?)*'
@@ -154,6 +157,13 @@ HOST_PREMISE = re.compile(
 BACKREF_QUESTION = re.compile(r'^(?:这{1,2}|那{1,2})(?:一)?点(?:是)?(?:怎么|如何)[^。！？?]{0,40}[？?]')
 
 
+RECALL_REQUEST = re.compile(
+    r'^(?:那|那么)?林(?:总|老师)[，, ]*(?:您)?(?:能不能|可不可以|能否)(?:帮|给|为)我们回忆')
+INDEX_PREMISE = re.compile(
+    r'^(?:那)?我们(?:发现|看到)(?:其实)?(?:上证指数|深证成指|沪深三百|沪深300|恒生指数)'
+    r'.{0,24}(?:高位|低位|高点|低点)(?:就)?是[0-9一二三四五六七八九十百千万零]+点')
+
+
 def host_premise_start(units, cues, question, lower=0):
     """Recover an explicit addressed premise, never invent an antecedent.
 
@@ -166,6 +176,8 @@ def host_premise_start(units, cues, question, lower=0):
         if (cues[units[question]['start']]['start']-cues[units[i]['start']]['start']>30
                 or question_unit(units[i]['text'])):
             break
+        if (RECALL_REQUEST.search(units[question]['text']) and INDEX_PREMISE.search(units[i]['text'])):
+            return i
         if HOST_PREMISE.search(units[i]['text']):
             return i
     return None
@@ -202,7 +214,7 @@ def question_unit(text):
     if not re.search(r'您|请问|请教', text) and re.search(
             r'比如|就像|我说[：:]|很多人问我|所以很多人问我|我的意思', text):
         return False
-    return bool(QUESTION.search(text))
+    return bool(QUESTION.search(text) or RECALL_REQUEST.search(text))
 
 
 def unresolved_question_tail(text):
