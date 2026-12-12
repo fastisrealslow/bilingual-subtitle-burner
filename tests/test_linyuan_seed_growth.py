@@ -639,6 +639,7 @@ def test_web_lead_requires_exact_pages_and_retains_retry(tmp_path, monkeypatch):
     '林园大弟子余军：长期持有', '【林园大弟子】余军：好公司',
     '“林园”大弟子余军：熊市', '林园弟子：长期投资',
     '《护林员之路：国家公园模拟器》维修大型林园', '林园完成度，典藏家具',
+    '通化往事之林园烧烤', '股神郑翔锐评股神林园', '贵州茅台，林园的最爱｜价值事务所',
     '海淀观林园电梯房', '侏罗纪公园：逃离挑战模式10重振林园',
     '大连又拿地了 美林园'])
 def test_namesakes_and_disciple_only_speech_excluded_at_both_gates(title):
@@ -881,3 +882,41 @@ def test_repeated_exact_publisher_rejection_backs_off_without_admission(tmp_path
         G.run(tmp_path, target=10000, search=False, verify=reject)
         clock[0] += 1
     assert calls == [key, key]
+
+
+def test_single_video_same_runtime_and_specific_title_go_to_review():
+    data = dict(seeds=[])
+    existing = set()
+    one, two, three = [evidence(b) for b in ('BV1NpBFYkEKx','BV1LQVc6eEFu','BV1Nfji64E9e')]
+    for r in (one, two, three):
+        r['pages'] = r['pages'][:1]
+    two['title'] = one['title'].replace('：', ' ')
+    three['pages'][0]['duration'] += 10
+    assert len(admit_verified(data, [one, two, three], existing, 3)) == 2
+    assert len(existing) == 3
+    held, = data['quarantined_possible_reposts']
+    assert held['bvid'] == two['bvid'] and held['direct_dispatch'] is False
+    assert held['source_role'] == 'catalog_only'
+    assert not admit_verified(data, [two], existing, 3)
+    assert len(data['quarantined_possible_reposts']) == 1
+
+
+def test_review_only_batch_persisted_and_removed_from_pending(tmp_path, monkeypatch):
+    import seed_growth as growth
+    original = evidence()
+    original['pages'] = original['pages'][:1]
+    repeat = dict(original, bvid='BV1LQVc6eEFu')
+    f = tmp_path / 'bilibili_seeds.json'
+    f.write_text(json.dumps(dict(seeds=[original])))
+    monkeypatch.setattr(growth, 'census', lambda base: dict(total=1))
+    monkeypatch.setattr(growth, 'existing_roots', lambda base: {original['bvid']})
+    monkeypatch.setattr(growth, 'catalog_leads', lambda path: [])
+    monkeypatch.setattr(growth.time, 'sleep', lambda _: None)
+    queue = tmp_path / '.automation' / 'seed_growth_leads.json'
+    growth.save_pending_leads(queue, {repeat['bvid']:dict(
+        bvid=repeat['bvid'], catalog_title=repeat['title'], catalog_duration=1800,
+        catalog_author='其他作者', discovery='normal_public_search')})
+    report = growth.run(tmp_path, target=10000, search=False, verify=lambda _: repeat)
+    assert report['added_count'] == 0 and report['new_possible_reposts'] == 1
+    assert json.loads(f.read_text())['quarantined_possible_reposts'][0]['bvid'] == repeat['bvid']
+    assert not growth.pending_leads(queue)

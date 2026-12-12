@@ -372,8 +372,21 @@ def catalog_leads(db):
     return sorted(rows.values(), key=lambda r: (-r['catalog_duration'], r['bvid']))
 
 
+def single_video_hint(entry):
+    # Never collapse episodes of a multi-part parent or match generic titles.
+    pages = entry.get('pages') or []
+    if len(pages) != 1:
+        return None
+    duration = pages[0].get('duration')
+    title = re.sub(r'[\W_]+', '', entry.get('title') or '')
+    if len(title) >= 12 and '林园' in title and type(duration) is int and duration >= 20:
+        return (title, duration)
+    return None
+
+
 def admit_verified(seed_data, rows, existing, limit):
     """Exact parent dedup; never promote metadata into media/editorial approval."""
+    seen = {key for record in seed_data['seeds'] if (key := single_video_hint(record))}
     added = []
     for row in rows:
         if len(added) >= max(0, limit):
@@ -417,6 +430,15 @@ def admit_verified(seed_data, rows, existing, limit):
                 entry['content_date_hint_provenance'] = 'uploader_title_unverified'
             except ValueError:
                 pass
+        key = single_video_hint(entry)
+        if key and key in seen:
+            # Metadata is only a similarity hint. Retain the entire record for review.
+            seed_data.setdefault('quarantined_possible_reposts', []).append(
+                dict(entry, direct_dispatch=False, source_role='catalog_only'))
+            existing.add(bvid)
+            continue
+        if key:
+            seen.add(key)
         seed_data['seeds'].append(entry)
         existing.add(bvid)
         added.append(entry)
@@ -787,6 +809,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             pending[bvid] = lead
     report['indexed_checks'] = sum(row.get('discovery') == 'indexed_public_video' for row in rows)
     report['series_checks'] = sum(row.get('discovery') == 'uploader_series' for row in rows)
+    prior_holds = len(data.get('quarantined_possible_reposts', []))
     if replenishing:
         # Reuse the same identity/no-reprint/programme-hold checks, then keep
         # only dispatchable long metadata. Rejected research leads do not grow
@@ -808,7 +831,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     else:
         added = admit_verified(data, rows, roots, min(remaining, limit))
     from batch_delivery import write_json
-    if added:
+    report['new_possible_reposts'] = len(data.get('quarantined_possible_reposts', [])) - prior_holds
+    if added or report['new_possible_reposts']:
         from datetime import datetime, timezone
         data['updated_at'] = datetime.now(timezone.utc).strftime('%Y-%m-%d')
         write_json(base / 'bilibili_seeds.json', data)
