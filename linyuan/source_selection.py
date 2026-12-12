@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 44
+VERSION = 45
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -374,6 +374,24 @@ def boundary_error(cues,pick):
     return None
 
 
+def opening_bonus(cues, pick):
+    """Rank intact answers. No cuts, generated cold open or attribution inference."""
+    first = pick['start']
+    deadline = cues[first]['start'] + 8
+    opening = []
+    for i in range(first, pick['end']+1):
+        if cues[i]['start'] >= deadline:
+            break
+        opening.append(cues[i]['text'])
+    text = ''.join(opening)
+    specific = re.search(r'港股|可转债|杠杆|白酒|中药|医药|牙科|眼科|券商|茅台|股息|估值|分红|现金流|新能源|老龄化|垄断|核心资产|利润|满仓|股价|股票|牛市|股市|消费|龙头|泡沫|风险|点位|银行|需求|市盈率|(?<![a-z])pe(?![a-z])', text, re.I)
+    if specific:
+        return 3
+    if re.search(r'大家好|最后一个问题|聊一聊|跟大家分享|今天的主题|直播之前|主办方|这个板块|您对这个怎么看',text):
+        return -2
+    return 0
+
+
 def select(cues, limit=2, whole_source=False, diagnostics=None):
     units=sentence_units(cues)
     # A host's closing narration is not the guest's final answer. It must not
@@ -553,7 +571,7 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
     # limit=None exposes every structurally valid interval to picture ranking.
     # Never change an answer boundary merely to fit a cleaner frame.
     ranked=[dict(p,editorial_rank=rank) for rank,(_,p) in
-            enumerate(sorted(options,key=lambda x:x[0],reverse=True))]
+            enumerate(sorted(options,key=lambda x:x[0]+opening_bonus(cues,x[1]),reverse=True))]
     selected=sorted(ranked[:limit],key=lambda p:p['start'])
     if diagnostics is not None:
         diagnostics.update(accepted=len(selected),picks=selected,

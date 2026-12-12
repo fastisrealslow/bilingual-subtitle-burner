@@ -1,6 +1,7 @@
 """Bounded dispatch preference from observed source outcomes, never a new gate."""
 from collections import defaultdict
 import json
+import re
 from urllib.parse import urlsplit
 from datetime import datetime, timezone
 
@@ -137,13 +138,12 @@ TOPIC_TRIALS = ('dental', 'liquor')
 
 def editorial_topic(title):
     """Classify the published claim, using specific subjects ahead of broad markets."""
-    import re
     for topic, pattern in (
         ('dental', r'牙科|牙医|口腔|牙齿|种植牙|正畸'),
         ('liquor', r'白酒|茅台|五粮液|泸州老窖|汾酒'),
         ('convertibles', r'可转债|可转换债'),
         ('hong_kong', r'港股|港交所|恒生指数|香港股市'),
-        ('valuation', r'估值|市盈率|市净率|\bP[EB]\b|股息率|打折资产'),
+        ('valuation', r'估值|市盈率|市净率|(?<![A-Za-z])P[EB](?![A-Za-z])|股息率|打折资产'),
     ):
         if re.search(pattern, title or '', re.I):
             return topic
@@ -152,6 +152,55 @@ def editorial_topic(title):
 
 def beijing_date(stamp):
     return datetime.fromtimestamp(stamp + 8 * 3600, timezone.utc).date()
+
+
+# Soft ordering only. A topic label alone never authorizes upload.
+_SUBJECTS = (
+    ('moat', r'垄断|护城河|寡头'),
+    ('health', r'三种病|三大病|高血压|糖尿病|中成药|中药|医药|药企|医疗器械|眼科|老龄化|老年人|慢性病'),
+    ('risk', r'杠杆|满仓|解套|仓位|亏钱'),
+    ('cash', r'毛利率|现金流|分红|派息|回本|股息|净利润'),
+    ('industry', r'猪肉股|券商|银行股|消费股|金融板块|新能源'),
+)
+
+
+def reader_subject(title):
+    return editorial_topic(title) or next((k for k,pattern in _SUBJECTS
+                                           if re.search(pattern, title or '')), None)
+
+
+def reader_order(part, recent):
+    """Prefer specific decisions and distinct, verified images within a topic tier."""
+    title = str(part.get('title') or '').split('：', 1)[-1]
+    topic = reader_subject(title)
+    source = part.get('source_sha256')
+    proof = part.get('cover_proof') or {}
+    style = part.get('cover_style') or proof.get('style')
+    source_frame = (part.get('cover_person_image_verified') is True
+                    and part.get('cover_person_image_source') == 'verified_source_frame'
+                    and style in {'scene', 'editorial', 'photo'})
+    duration = part.get('duration_sec')
+    score = 3 * bool(topic) + 7 * source_frame
+    if topic and re.search(r'我(?:们)?(?:只|不|也|还|当时|以前|就)|为什么|为何|怎么|不买|不卖|宁可|却|但|还是', title):
+        score += 2
+    if topic and isinstance(duration,(int,float)) and 60 < duration <= 120:
+        score += 1
+    if topic and isinstance(duration,(int,float)) and duration > 120 and re.search(r'垄断|护城河|满仓|我当年|我当时',title):
+        score += 1
+    if re.search(r'抓住机遇|改变命运|核心逻辑|投资理念|基本的判断|深度解读|必出大问题|不会错|稳赚|必创新高|满嘴胡说|只有.{1,12}能赚钱|保障盈利|爆发期',title):
+        score -= 3
+    if len(title)>26 or re.search(r'[一二三四五六七八九十百千万亿]%',title):
+        score -= 1
+    if source and any(v.get('source_sha256') == source for v in recent):
+        score -= 6
+    if topic:
+        for weight, prior in zip((5, 3, 2), recent):
+            if reader_subject(prior.get('title')) == topic:
+                score -= weight
+    if style and len(recent)>=2 and all(v.get('cover_style') == style for v in recent[:2]):
+        score -= 5
+    # One integer step separates established trial, market and regular tiers.
+    return -max(-12,min(12,score)) / 32
 
 
 class TopicPublicationPriority:
@@ -164,12 +213,16 @@ class TopicPublicationPriority:
         self.trials = dict.fromkeys(TOPIC_TRIALS, 0)
         self.trial_published_today = False
         seen = set()
+        recent = {}
         for batch in (state.get('published') or {}).values():
             for part in batch.get('parts') or []:
                 mark = part.get('publication_topic') or {}
                 bvid = part.get('bvid')
                 topic = mark.get('topic')
                 stamp = part.get('ts')
+                if (part.get('status') == 'published' and bvid and isinstance(stamp, (int, float))
+                        and 0 <= now-stamp < 3*86400):
+                    recent[bvid] = part
                 if (part.get('status') != 'published' or not bvid or bvid in seen
                         or mark.get('policy') != TOPIC_TEST_POLICY or mark.get('trial') is not True
                         or topic not in self.trials or not isinstance(stamp, (float, int))
@@ -179,11 +232,13 @@ class TopicPublicationPriority:
                 self.trials[topic] += 1
                 self.trial_published_today |= beijing_date(stamp) == beijing_date(now)
 
+        self.recent = sorted(recent.values(), key=lambda v:v['ts'], reverse=True)[:3]
+
     def source_bonus(self, title):
         topic = editorial_topic(title)
         if topic in self.trials:
             return 8 if self.trials[topic] < TOPIC_TRIAL_LIMIT else 0
-        return 8 if topic else 0
+        return 8 if topic else (4 if reader_subject(title) else 0)
 
     def receipt(self, part):
         if (part.get('editorial_profile', 'baseline') != 'baseline'
@@ -202,8 +257,9 @@ class TopicPublicationPriority:
                 == '4c6f32c59c5e3fdfe43857ed03a47a90fa2d1930c9b0a1007e8ad95e727b545c'):
             return -1
         mark = self.receipt(part)
-        if not mark:
+        if part.get('editorial_profile','baseline') != 'baseline' or part.get('content_type') == 'full_interview':
             return 4
-        if mark['trial']:
+        if mark and mark['trial']:
             return self.trials[mark['topic']]
-        return 3 if mark['topic'] not in self.trials else 4
+        tier = 3 if mark and mark['topic'] not in self.trials else 4
+        return tier + reader_order(part, self.recent)

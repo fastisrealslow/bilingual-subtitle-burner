@@ -1542,12 +1542,47 @@ def editorial_features(item):
     )
 
 
+def draft_time_issue(item, transcript):
+    """New drafts only. Keep historical comparisons out of forward guidance."""
+    text = re.sub(r'\s+', '', transcript)
+    for copy in (item.get('title'), item.get('cover_title')):
+        if not isinstance(copy, str):
+            continue
+        if re.search(r'[一二三四五六七八九十百千万亿]%',copy):
+            return '数字和百分号混排，请用原文的百分之几或阿拉伯数字加百分号'
+        if (re.search(r'(?:现在|当前|当下)(?:还是|是|处于|进入|已经是|就是)?(?:牛市|熊市|低位|高位)',copy)
+                and re.search(r'(?:20[0-9]{2}|二[〇零一二三四五六七八九]{3})年(?:开年|年初|初|上半年|下半年)',text[:90])
+                and not re.search(r'(?:20[0-9]{2}|二[〇零一二三四五六七八九]{3})年',copy)):
+            return '提问明确提到年份，不用无日期的现在代替当时语境，请保留原问题的时间背景'
+        for metric in ('股息率','分红率','市盈率','净利率','毛利率'):
+            if (re.search(metric+r'.{0,6}将(?:从|升至|涨到|增加到|降至|达到)',copy)
+                    and re.search(r'(?:过去|以前|年前).{0,24}'+metric+r'.{0,22}(?:百分之|%)',text)
+                    and re.search(r'(?:现在|目前).{0,16}'+metric+r'.{0,15}(?:百分之|%)',text)
+                    and not re.search(metric+r'.{0,6}将(?:从|升至|涨到|增加到|降至|达到)',text)):
+                return '原话比较过去与访谈当时的比率，请按原文回顾，不能写成未来预测'
+    return None
+
+
+def reader_copy_key(title, cover):
+    """Prefer readable, concrete pairs; never splice or invent a quote."""
+    copy = title.split('：',1)[-1]
+    subject = r'核心资产|港股|转债|估值|股息|医药|中药|中成药|牙科|眼科|白酒|杠杆|现金流|分红|茅台|券商|满仓|垄断|老龄化|药企|护城河'
+    malformed = re.search(r'[一二三四五六七八九十百千万亿]%|[，、][，、]',copy+cover)
+    hype = re.search(r'必出大问题|一定翻倍|一定赚钱|稳赚|必创新高|不会错|跑赢大盘|疗效明确|全球最便宜',copy+cover)
+    return (not malformed, not hype, bool(re.search(subject,copy[:12])),
+            bool(re.search(subject,cover)), 4<=len(compact(cover))<=12)
+
+
 def select_reviewed_candidate(accepted, candidates):
     """Retain the review gate; resolve ubiquitous 4/5 ties by explicit features."""
     def key(row):
         f = editorial_features(candidates[row['index']])
-        return (not f['generic'], row['appeal'], f['sourced_detail'], f['sourced_contrast'],
-                f['subject_early'], f['sourced_voice'], f['concise'])
+        item = candidates[row['index']]
+        clean, measured, concrete, named_cover, short_cover = reader_copy_key(
+            item['title'], item.get('cover_title') or '')
+        return (clean, measured, not f['generic'], row['appeal'],
+                f['sourced_detail'], f['sourced_contrast'], f['sourced_voice'],
+                concrete, f['subject_early'], named_cover, short_cover, f['concise'])
     # Lexical final tie-break makes candidate order irrelevant.
     return sorted(accepted, key=lambda r: (tuple(-int(x) for x in key(r)),
                   candidates[r['index']]['title']))[0]
@@ -1980,6 +2015,7 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
                     candidates = bound
             from publishing_experiment import title_focus_error
             errors = [((title_focus_error(c.get('title'),editorial_focus,speaker,c.get('cover_title')) if editorial_focus else None)
+                       or draft_time_issue(c, transcript)
                        or _candidate_error(c, transcript, speaker, existing_titles)
                        if isinstance(c, dict) else '候选不是JSON对象') for c in candidates]
             # Review every distinct, structurally valid draft in this attempt.

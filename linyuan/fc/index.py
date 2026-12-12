@@ -2407,6 +2407,13 @@ def treatment_wait_until(stock,plan,now=None):
     return deadline if start<=stamp<deadline else None
 
 
+def bound_slot_records(records, digest):
+    """Preserve the planned SHA and original index through the per-batch sort."""
+    return [dict(r, parts=[p for p in r.get('parts', [])
+                          if p.get('status') == 'verified' and p.get('sha256') == digest])
+            for r in records]
+
+
 def inventory_catchup_request(st, payload, now=None):
     """Select the oldest due slot, ranking actual remaining parts globally."""
     now = time.time() if now is None else now
@@ -5361,8 +5368,8 @@ def publish_handler(event=None, context=None):
             return {'published': 0, 'makeup_inventory_stale': 1}
         reserve_records = [r for r in reserve.get('artifacts', [])
                            if r.get('slug') == batch_slug and r.get('artifact_id') == requested_artifact_id]
-        if not any(p.get('status') == 'verified' and p.get('sha256') == event['expected_sha256']
-                   for r in reserve_records for p in r.get('parts', [])):
+        reserve_records = bound_slot_records(reserve_records, event['expected_sha256'])
+        if not any(r['parts'] for r in reserve_records):
             return {'published': 0, 'makeup_inventory_mismatch': 1}
     if batch_slug:
         # 用户验收后可绑定精确 Artifact。Release 成品库长期累积后可能达到
@@ -5798,6 +5805,7 @@ def publish_handler(event=None, context=None):
     e['upload_expected_sha256'] = (meta_info.get('fingerprints') or {}).get('sha256')
     e['upload_receipt_intent'] = dict(
         title=title, slug=slug, part_index=k, artifact_id=art_ids.get(slug),
+        cover_style=part.get("cover_style") or (part.get("cover_proof") or {}).get("style"),
         duration_sec=part.get('duration_sec') or meta_info.get('duration_sec'),
         fingerprints=meta_info.get('fingerprints') or {},
         source_sha256=part.get('source_sha256'), source_segments=part.get('segments') or [],
@@ -5929,6 +5937,7 @@ def publish_handler(event=None, context=None):
                           "copyright_requested": COPYRIGHT,
                           **({'makeup_slot': makeup_slot} if makeup_slot else {}),
                           "part_index": k, "tags": tags.split(","),
+                          "cover_style": part.get("cover_style") or (part.get("cover_proof") or {}).get("style"),
                           "resolution": part.get("resolution") or {},
                           "render_mode": part.get("render_mode"),
                           "content_type": part.get("content_type"),
