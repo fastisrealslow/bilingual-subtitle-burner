@@ -5,6 +5,15 @@ import keynote_proposals as k
 from source_picture_windows import stable_groups
 
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def current_daily_policy(monkeypatch):
+    monkeypatch.setattr(k.editorial,'CONTENT_POLICY','reference_v1')
+    monkeypatch.setattr(k.editorial,'MIN_SECONDS',20)
+
+
 def cues():
     texts=['茅台是消费品嘛，消费品呢还要。','这是产生大牛股的一种基因，是吧？',
            '还有一个就是我们说的，就是。','和人口有关，一健康医疗。',
