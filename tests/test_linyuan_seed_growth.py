@@ -690,3 +690,34 @@ def test_short_only_history_finds_other_interview_authors_within_budget(tmp_path
     assert G.run(tmp_path,limit=4,verify=check)['search_query_policy']=='three_general'
     assert G.discovery_exclusion(dict(catalog_title='北京海淀两居 #观林园 #观景园'))
     assert not G.discovery_exclusion(dict(catalog_title='围观林园最新演讲'))
+
+
+def test_older_pages_preserve_recent_and_long_checks_and_wrap(tmp_path,monkeypatch):
+    import seed_growth as G
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    monkeypatch.setattr(G,'census',lambda _:dict(total=5200))
+    monkeypatch.setattr(G,'existing_roots',lambda _:set())
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    history=[dict(bvid=f'BV{i:010d}',observed_author='公开访谈',no_reprint=0,direct_dispatch=True,
+                  metadata_provenance='bilibili_view_exact_id_author_pages') for i in range(500)]
+    (tmp_path/'bilibili_seeds.json').write_text(json.dumps(dict(seeds=history)))
+    state=tmp_path/'.automation/seed_growth_scan.json'
+    state.parent.mkdir()
+    state.write_text(json.dumps(dict(older_page_cursors={'股神 林园':49})))
+    calls=[]
+    def search(self,q):
+        calls.append((q,self.config['start_page'],self.config['pages'],self.config['latest_first']))
+        if self.config['start_page']==49:
+            return [dict(bvid='BV1NpBFYkEKx',title='林园访谈',duration=1500,up='实际作者')]
+        return []
+    monkeypatch.setattr(monitor.BilibiliSearchSource,'_fetch_via_api',search)
+    for n,(q,start) in enumerate([('股神 林园',49),('林园',21),('股神 林园',21)]):
+        calls.clear()
+        r=G.run(tmp_path,limit=48,verify=lambda lead:evidence(lead['bvid']))
+        assert sum(c[2] for c in calls)==24
+        assert (q,start,2,True) in calls
+        assert r['search_pages'][q+' [older]']==[start,start+1]
+        assert r['search_pages'][q]==[1+2*n,2+2*n]
+        assert r['search_new_leads'][q+' [older]']==(1 if n==0 else 0)
+        assert r['exact_checks']==r['added_count']==(1 if n==0 else 0)

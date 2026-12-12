@@ -476,7 +476,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     discovery_excluded=Counter()
     if search:
         search_scan = json.loads(state.read_text()) if state.exists() else {}
-        def queries():
+        def initial_queries():
             if recover_long and (publishers := long_uploader_queries(data['seeds'])):
                 # Replace one generic query, retain one long and one broad search.
                 query = next(rotating_batch('long_uploaders', publishers, state, 1, state=search_scan))
@@ -487,6 +487,9 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 yield from rotating_batch('breadth_queries', breadth or QUERIES, state, 1, state=search_scan)
             else:
                 yield from discovery_queries(state, prefer_long, state=search_scan)
+        def queries():
+            for query in initial_queries():
+                yield query, False
             if os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1' or replenishing:
                 return
             archive = archive_batch(state, search_scan, 9)
@@ -498,6 +501,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                     break
                 ready = [row for row in pending.values() if not discovery_exclusion(row)
                          and float(row.get('verification_retry_after') or 0) <= time.time()]
+                older = False
                 budget = min(remaining, limit)
                 if len(ready) >= budget:
                     # A full queue of short clips must not prevent long discovery.
@@ -510,15 +514,22 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 elif authors and extra in (1, 4):
                     query = '林园' if extra == 1 else '股神 林园'
                     report.setdefault('recent_searches', []).append(query)
+                elif authors and extra == 3 and len(data['seeds']) >= 500:
+                    # Borrow one general slot for older date-sorted results.
+                    # Recent searches keep their independent 1–20 rotation.
+                    query = next(rotating_batch('older_search_terms', ('股神 林园','林园'),
+                                                state, 1, state=search_scan))
+                    older = True
+                    report['older_search'] = query
                 elif authors and extra == 7:
                     query = next(by_author)
                     report['uploader_search'] = query
                 else:
                     query = next(archive)
                 time.sleep(1)
-                yield query
+                yield query, older
 
-        for index,query in enumerate(queries()):
+        for index, (query, older) in enumerate(queries()):
             if time.monotonic() >= deadline:
                 report['errors'].append(dict(stage='budget', error='time_budget_reached'))
                 break
@@ -531,17 +542,19 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                     duration_filter = (3, 2, None)[index % 3]
                 cursor_key = ('query_page_cursors' if duration_filter is None
                     else f'duration_{duration_filter}_query_page_cursors')
-                latest = query in report.get('recent_searches', ())
+                latest = older or query in report.get('recent_searches', ())
                 if latest:
-                    cursor_key = 'recent_page_cursors'
+                    cursor_key = 'older_page_cursors' if older else 'recent_page_cursors'
                 depths = search_scan.setdefault(cursor_key, {})
-                first_page = depths.get(query, 1)
-                if type(first_page) is not int or not 1 <= first_page <= 19:
+                low, high = (21, 49) if older else (1, 19)
+                first_page = depths.get(query, low)
+                if type(first_page) is not int or not low <= first_page <= high or first_page % 2 == 0:
                     raise ValueError('Invalid bounded search-page cursor')
-                depths[query] = first_page + 2 if first_page < 19 else 1
+                depths[query] = first_page + 2 if first_page < high else low
                 from batch_delivery import write_json
                 write_json(state, search_scan)
-                report.setdefault('search_pages', {})[query] = [first_page, first_page+1]
+                label = query + ' [older]' if older else query
+                report.setdefault('search_pages', {})[label] = [first_page, first_page+1]
                 if duration_filter is not None:
                     report.setdefault('search_duration_filters', {})[query] = duration_filter
                 source = monitor.BilibiliSearchSource(dict(pages=2, start_page=first_page,
@@ -569,7 +582,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 # Count distinct, eligible leads only. Do not count them as
                 # verified, change retry clocks or spend extra request slots.
                 new_count = len(pending) - previous_size
-                report.setdefault('search_new_leads', {})[query] = new_count
+                report.setdefault('search_new_leads', {})[label] = new_count
                 if query in ARCHIVE_QUERIES and duration_filter is None:
                     queue = search_scan.setdefault('archive_followups', [])
                     if query in queue:
