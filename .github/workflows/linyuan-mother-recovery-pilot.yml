@@ -1,0 +1,92 @@
+name: 下载恢复后全片画面实测通过稿试产
+on:
+  push:
+    branches: [codex/linyuan-short-window-retry-1213]
+    paths: ['.github/workflows/linyuan-mother-recovery-pilot.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 选段、普通稿回退及实验统计回归
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests/test_linyuan_picture_ending.py tests/test_linyuan_picture_premise.py tests/test_linyuan_published_sections.py tests/test_linyuan_ordinary_retry.py tests/test_linyuan_long_preview.py tests/test_linyuan_timed_brand.py
+      - name: 只恢复历史失败且仍无发布记录的原任务
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python -u - <<'PY'
+          import json,os,subprocess,time,sys
+          sys.path.insert(0,"linyuan")
+          end=time.monotonic()+19800
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path]))
+          def capacity(slug):
+              while time.monotonic()<end:
+                  try:
+                      quota=api("rate_limit")["resources"]["core"]
+                      if quota["remaining"]<180:
+                          delay=max(90,min(3700,quota["reset"]-time.time()+20))
+                          print("Reserve quota for producers",quota["remaining"],delay,flush=True)
+                          time.sleep(delay)
+                          continue
+                      base='repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/workflows/linyuan-produce-cn.yml/runs?per_page=30&status='
+                      busy=api(base+'in_progress')['workflow_runs']
+                      if len(busy)<6:
+                          busy+=api(base+'queued')['workflow_runs']
+                          if len(busy)<6:return busy
+                      print('Busy',len(busy),slug,flush=True)
+                      time.sleep(115)
+                  except subprocess.CalledProcessError:
+                      time.sleep(115)
+              raise SystemExit("capacity deadline")
+          selected = {"ly-1122-1a056e":[45010868170,"https://www.bilibili.com/video/BV1Bh41117ZW","bd182077a996c075e1a8fbf028d8455584e86a36de24b6d4a6d7c16e53660827"],"ly-1122-58defe":[44988127125,"https://www.bilibili.com/video/BV16yMi6tEPr","66f88494c19d5e4e9cbe8d007d5eed7cbd77b3c50233357627946663714d809d"],"ly-1025-9f7084":[41005342163,"https://www.bilibili.com/video/BV1bKiNBnEau","fdc6c5bb4a4c4f56998e78513e30295a785cc06a578d91ec0b8e162df7c9a965"]}
+          for slug,(old_run,url,digest) in selected.items():
+              busy=capacity(slug)
+              if any(row["display_title"].endswith(slug) for row in busy):continue
+              ref=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/git/ref/heads/{os.environ["GITHUB_REF_NAME"]}','--jq','.object.sha'],text=True).strip()
+              if ref!=os.environ["GITHUB_SHA"]:raise SystemExit('branch changed')
+              subprocess.run(['python','linyuan/publication_history.py','--out','/tmp/history.json'],check=True)
+              state=json.load(open('/tmp/history.json'))
+              entry=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
+              if not entry.get('failed') or slug in state['published'] or entry.get('processed_part_indices') or entry.get('published_parts'):
+                  print(slug,'not eligible');continue
+              report=entry.get("production_failure_summary") or {}
+              ctx=report.get("source_context") or {}
+              if entry.get('source_check_retry_after') or entry.get('repair_bvid') or entry.get('uploading') or entry.get('publication_quarantined'):continue
+              if slug in ["ly-1122-1a056e","ly-1122-58defe"] and (entry.get('editorial_profile')!='baseline' or entry.get('output_layout')!='auto' or entry['source_url']!=url or
+                  entry.get('failure_stage')!='source-fetch' or entry.get('source_check_run_id')!=old_run or
+                  report or not entry.get('source_check_exhausted') or '所有 CDN 镜像下载失败' not in entry.get('last_error','') or
+                  entry.get('verified_mother_recovery')):
+                  print(slug,'source state changed');continue
+              if slug in ["ly-1025-9f7084"] and ((entry.get('editorial_profile') or 'baseline')!='baseline' or entry.get('output_layout')!='portrait' or entry['source_url']!=url or
+                  entry.get('failure_stage')!='editorial-or-render' or report.get('run_id')!=old_run or
+                  report.get('accepted')!=0 or ctx.get('passed')!=True or ctx.get('source_url')!=url or
+                  ctx.get('source_sha256')!=digest or not entry.get('last_error','').startswith('原文中未找到满足20秒')):
+                  print(slug,'source state changed');continue
+              if any(row.get('slug')==slug and row.get('parts') for row in json.load(open('linyuan/.automation/source_inventory.json'))['artifacts']):
+                  print(slug,'delivery already listed');continue
+              import sys
+              sys.path.insert(0,'linyuan')
+              from source_admission_guard import check
+              source=entry['source_url']
+              if check(source,slug,json.load(open('linyuan/bilibili_seeds.json'))['seeds'],state):
+                  print(slug,'known restriction');continue
+              platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
+              params = dict(slug=slug, source=source, source_platform=platform,
+                            occasion='', auto_publish='false',
+                            editorial_profile=entry.get('editorial_profile') or 'baseline',output_layout=entry['output_layout'],recovery_run_id='')
+              args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
+              for key, value in params.items():
+                  args.extend(['-f', f'{key}={value}'])
+              print(slug, flush=True)
+              subprocess.run(args, check=True)
+              time.sleep(45)
+          PY
