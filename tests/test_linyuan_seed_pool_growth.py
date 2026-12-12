@@ -778,3 +778,28 @@ def test_video_events_need_independent_verified_videos_and_one_long(tmp_path, mo
         G.search_weibo_topics(request,'',path,state,report,evidence)
         assert len(calls)==len(set(calls))==4
         assert report['topic_search'][tag]==2 and state['topic_pages'][tag]==3
+
+
+def test_verified_archive_hits_earn_one_page_and_keep_other_rotation(base, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH', '1')
+    other = str(int(MID) + 1)
+    rows = {MID: status(), other: status(other)}
+    rows[other]['text_raw'] = '林园谈养老产业和医药行业'
+    rows[other]['page_info'] = dict(object_id='1034:' + other, media_info=dict(
+        duration=137, stream_url_hd='https://cdn.example.com/b.mp4'))
+    calls = []
+
+    def request(url, headers):
+        if '/search?' not in url:
+            return json.dumps(rows[url.rsplit('=', 1)[1]])
+        params = parse_qs(urlsplit(url).query)
+        calls.append((params['q'][0], int(params['page'][0])))
+        return json.dumps({'statuses': list(rows.values()) if len(calls) == 3 else []})
+
+    results = [G.grow_weibo(base, session=lambda: (request, '')) for _ in range(3)]
+    assert [r['added_count'] for r in results] == [2, 0, 0]
+    assert len(calls) == 12
+    assert calls[6:8] == [('林园 ' + G.WEIBO_ARCHIVES[2], 1), (calls[2][0], 2)]
+    assert calls[10][0] == '林园 ' + G.WEIBO_ARCHIVES[3]
+    assert 'archive_followup_query' not in results[2]

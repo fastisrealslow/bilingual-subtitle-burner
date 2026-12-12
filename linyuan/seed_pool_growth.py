@@ -103,6 +103,8 @@ WEIBO_TOPICS = (
 WEIBO_ARCHIVES = ('#昕礽果复利增长价值亿亿金#', '#圣叹财经#', '#林园炒股秘籍#',
                   '#得中药龙头者得天下#', '#私募排排网#', '#财经知识分享官#',
                   '#专业视频创作季#', '#十分钟视频助燃计划#')
+WEIBO_EXTRA_ARCHIVES = ('#股票分析#', '#股市#', '#价值投资者#', '#投资#',
+                        '#股票#', '#复利#', '#投资组合#', '#炒股#')
 
 
 # On a dry search, borrow one ordinary query for dated interviews. The
@@ -220,10 +222,19 @@ def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
     # Share the existing two archive slots. A publisher tag already
     # selected by another lane must not advance two pages in one pass.
     ordinary = tuple(ordinary)
+    # Keep small catalogues on the short cycle through the core eight.
+    extra_tags = WEIBO_EXTRA_ARCHIVES if len(evidence) >= 500 else ()
     archive_tags = tuple(dict.fromkeys(
-        tag for tag in (*WEIBO_ARCHIVES, *publisher_video_tags(evidence), *event_video_tags(evidence))
+        tag for tag in (*WEIBO_ARCHIVES, *extra_tags, *publisher_video_tags(evidence), *event_video_tags(evidence))
         if tag not in ordinary))
     archives = rotating_batch('archive_rotation', archive_tags, path, 2, state=state)
+    # One rotating archive slot always survives. A second slot can follow
+    # a verified hit, provided that the tag still belongs to this rotation.
+    repeat_tag = state.pop('archive_followup', None)
+    if repeat_tag in archive_tags and pages.get(repeat_tag, 1) > 1:
+        first = next(archives)
+        archives = (first, repeat_tag if first != repeat_tag else next(archives))
+        report['archive_followup_query'] = repeat_tag
     for word in chain(ordinary, archives):
         if word in WEIBO_INTERVIEWS:
             report['interview_query'] = word
@@ -684,14 +695,22 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         long_ids = {r['mid'] for r in evidence if r['mid'] in accepted and r['duration_sec'] >= 1200}
         hits = {}
         long_queries = set()
+        archive_hits = {}
         for item in searched:
             word = item.get('_query_word')
             mid = str(json.loads(item['extra'])['mid'])
-            if word in WEIBO_TOPICS and mid in accepted:
+            if word in (*WEIBO_ARCHIVES, *WEIBO_EXTRA_ARCHIVES) and mid in accepted:
+                accepted.remove(mid)
+                archive_hits[word] = archive_hits.get(word, 0) + 1
+            elif word in WEIBO_TOPICS and mid in accepted:
                 accepted.remove(mid)
                 hits[word] = hits.get(word, 0) + 1
                 if mid in long_ids and re.search('访谈|专访|采访|实录|问答|演讲|回放|对话|视频大赛', word):
                     long_queries.add(word)
+        productive = [tag for tag, n in archive_hits.items()
+                      if n >= 2 and state['topic_pages'].get(tag, 1) > 1]
+        if productive:
+            state['archive_followup'] = max(productive, key=archive_hits.get)
         if long_queries or (hits and max(hits.values()) >= 2):
             best = max(hits, key=lambda word: (word in long_queries, hits[word]))
             if state['topic_pages'].get(best, 1) > 1:
