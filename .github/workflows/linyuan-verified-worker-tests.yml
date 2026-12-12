@@ -1,4 +1,4 @@
-name: 对照两段原片的字幕时间与真实画面
+name: 复核去掉主持人接话后的原片问答
 on:
   push:
     branches: [codex/linyuan-source-clocks-1213]
@@ -28,7 +28,7 @@ jobs:
           PY
       - uses: actions/checkout@v4
         with:
-          ref: cab6c7119dcc037dc460bf7bb0611af440756ada
+          ref: 6ae1c8eb1111b63b440e8f9ba74192f177d1d9bb
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -52,7 +52,7 @@ jobs:
           import ci_fetch_bilibili as f,time,cv2,hashlib,live_tracking as t
           import produce_cn as p,contextlib,io
           cv2.setNumThreads(2)
-          selected={"ly-1122-531a64":[44991116610,"https://www.bilibili.com/video/BV1ixvSBHEEg","0141c50616ba26fab36f618d80e2ede966aec74ce31d9134e60eb642d62c0cda",[[403.72,430.84]]],"ly-1113-62e1b5":[43335795304,"https://www.bilibili.com/video/BV14pEn6XEQ3","013f8fa2b053f33ce51bebf6cf9e3386518452077b3dc60402b7c9502c1b87b7",[[89.64,274.2]]]}
+          selected={"ly-1113-62e1b5":[43335795304,"https://www.bilibili.com/video/BV14pEn6XEQ3","013f8fa2b053f33ce51bebf6cf9e3386518452077b3dc60402b7c9502c1b87b7",[[89.64,195.56]]]}
           for slug,(origin,url,digest,windows) in selected.items():
               x=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
               report=x.get('production_failure_summary') or {}
@@ -82,7 +82,7 @@ jobs:
               with src.open('rb') as file:actual=f.sha256_file(file)
               print('MEDIA',slug,actual,actual==digest,flush=True)
               import subprocess,wave
-              checked={"ly-1122-531a64":["b6fbf6ef8fe6345c75738eaeecaf632ab968d03f1a92aef588029d5102e6c344","ffmpeg-source-clock-v2"],"ly-1113-62e1b5":["3209042865a26ae937e6456c9682fc6350d64a277129759dee8200b099678043","ffmpeg-source-clock-v2"]}
+              checked={"ly-1113-62e1b5":["3209042865a26ae937e6456c9682fc6350d64a277129759dee8200b099678043","ffmpeg-source-clock-v2"]}
               audio,policy=checked[slug]
               if policy!=p.audio_policy(actual):continue
               wav=work/'source.wav'
