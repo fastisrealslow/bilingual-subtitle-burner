@@ -20,7 +20,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1104-558df7":[41896148264,"119966a7022005711717b0faf8cac8b3552dea525060d18a1098a43642ca363c"]}
+          selected = {"ly-1031-1858b0":["41223806776","547badbd92a1a22160eb7a451afe297b0dd5b5e4dad660363b270e7a323d01c2"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           busy = active('in_progress') + active('queued')
@@ -28,13 +28,13 @@ jobs:
               if len(busy)>=6 or any(row["display_title"].endswith(slug) for row in busy):
                   continue
               entry = entries[slug]
-              if not entry.get('failed') or slug in state['published']:
+              if entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or not entry.get('failed') or slug in state['published']:
                   continue
               if '起止边界明确' not in entry.get('last_error', ''):
                   continue
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
-              if (report.get("run_id")!=old_run or report.get("accepted")!=0 or ctx.get("passed")!=True or
+              if (report.get("run_id")!=int(old_run) or report.get("accepted")!=0 or ctx.get("passed")!=True or
                       ctx.get("source_sha256")!=digest or entry["source_url"]!=ctx.get("source_url")):
                   continue
               source = entry['source_url']
