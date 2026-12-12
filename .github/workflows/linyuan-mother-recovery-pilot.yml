@@ -20,7 +20,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1122-0ce3db":[45066420974,"4f60b32033379099f8ddeddf287c0e38db753c5ecef6f293b18d41ac79ddac26"]}
+          selected = {"ly-1104-558df7":[41896148264,"119966a7022005711717b0faf8cac8b3552dea525060d18a1098a43642ca363c"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           busy = active('in_progress') + active('queued')
@@ -30,23 +30,10 @@ jobs:
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
-              if slug!='ly-1122-0ce3db' and '起止边界明确' not in entry.get('last_error', ''):
+              if '起止边界明确' not in entry.get('last_error', ''):
                   continue
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
-              if slug=='ly-1122-0ce3db':
-                  if entry.get('source_check_run_id')!=old_run or entry.get('failure_stage')!='quality-service' or entry.get('last_error')!='工作流步骤失败，未形成素材不合格结论：render':
-                      continue
-                  import zipfile,io
-                  ref=f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/artifacts/14771173991'
-                  artifact=json.loads(subprocess.check_output(['gh','api',ref]))
-                  if artifact.get('name')!='editorial-'+slug or artifact.get('workflow_run',{}).get('id')!=old_run or artifact.get('expired'):
-                      continue
-                  with zipfile.ZipFile(io.BytesIO(subprocess.check_output(['gh','api',ref+'/zip']))) as z:
-                      ctx=json.loads(z.read('_tmp/source_quality.json'))
-                      if ctx.get('source_sha256')!=digest or ctx['passed'] is not True:continue
-                      if entry['source_url']!='https://m.weibo.cn/detail/4957581816892868':continue
-                      ctx['source_url']=entry['source_url']
               if (report.get("run_id")!=old_run or report.get("accepted")!=0 or ctx.get("passed")!=True or
                       ctx.get("source_sha256")!=digest or entry["source_url"]!=ctx.get("source_url")):
                   continue
@@ -55,7 +42,6 @@ jobs:
               params = dict(slug=slug, source=source, source_platform=platform,
                             occasion='林园投资观点分享', auto_publish='false',
                             recovery_run_id=old_run)
-              if slug=='ly-1122-0ce3db':params['recovery_run_id']=48988056141
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])
