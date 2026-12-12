@@ -4385,8 +4385,8 @@ def _scene_cover_recovery_context(st,candidate,run):
             and native_scene_unavailable(w,h) is None)
 
 
-def _keynote_recovery_source_eligible(candidate, run):
-    """A long-only proposer cannot repair an unknown or short failed source."""
+def _keynote_recovery_source_eligible(candidate, run, *, medium=False):
+    """Bind each proposal repair to its measured source and duration band."""
     summary=candidate.get('production_failure_summary') or {}
     if (not isinstance(summary,dict) or summary.get('slug')!=candidate.get('slug') or summary.get('run_id')!=run.get('id')
             or type(summary.get('accepted')) is not int or summary['accepted']!=0
@@ -4397,7 +4397,7 @@ def _keynote_recovery_source_eligible(candidate, run):
     duration=source.get('duration_sec')
     if (source.get('passed') is not True
             or type(duration) not in (int,float) or not math.isfinite(duration)
-            or not 900<=duration<=5400
+            or not (60<=duration<900 if medium else 900<=duration<=5400)
             or not re.fullmatch(r'[a-f0-9]{64}',str(source.get('source_sha256')))
             or editorial.source_key(source.get('source_url'))!=editorial.source_key(candidate.get('source_url'))):
         return False
@@ -4511,6 +4511,21 @@ def _recover_changed_production_rule(st, candidate, run):
         if not restriction(candidate['source_url'],[]):
             cases.append(('download-netease-network-v2',(reason,),
                           ('linyuan/ci_fetch_netease.py',)))
+    if (reason=='字幕逐字时间倒退或重叠' and isinstance(summary,dict)
+            and summary.get('slug')==candidate['slug'] and summary.get('run_id')==run.get('id')
+            and type(summary.get('accepted')) is int and summary['accepted']==0
+            and type(summary.get('artifact_id')) is int and summary['artifact_id']>0):
+        source=summary.get('source_context')
+        if (isinstance(source,dict) and source.get('passed') is True
+                and re.fullmatch('[a-f0-9]{64}',str(source.get('source_sha256') or ''))
+                and editorial.source_key(source.get('source_url'))==editorial.source_key(candidate['source_url'])
+                and type(source.get('duration_sec')) in (int,float)
+                and 30<source['duration_sec']<=7200):
+            cases.insert(0,('caption-overlap-ownership-v1',(reason,),('linyuan/qwen_asr_evidence.py',)))
+    if (editorial.CONTENT_POLICY=='reference_v1' and '起止边界明确' in reason
+            and _keynote_recovery_source_eligible(candidate,run,medium=True)):
+        cases.insert(0,('medium-keynote-v1',('原文中未找到满足20秒',),
+                        ('linyuan/keynote_proposals.py',)))
     history=candidate.setdefault('automatic_rule_recoveries',{})
     matches=[x for x in cases if x[0] not in history and any(
              s in value for s in x[1] for value in ([reason]+secondary
@@ -4529,6 +4544,15 @@ def _recover_changed_production_rule(st, candidate, run):
         return False
     def affected(case,file):
         if file.get('filename') not in case[2]:return False
+        if case[0]=='caption-overlap-ownership-v1':
+            added={line[1:].strip() for line in str(file.get('patch') or '').splitlines()
+                   if line.startswith('+')}
+            return ('WORD_OWNERSHIP_VERSION = 2026121201' in added and
+                    'elif match := matching_word_seam(left, right, seam):' in added)
+        if case[0]=='medium-keynote-v1':
+            return any(line.startswith('+') and line[1:].strip()==
+                       "MEDIUM_SOURCE_MIN_SECONDS = 60"
+                       for line in str(file.get('patch') or '').splitlines())
         if case[0]=='caption-standalone-reply-v1':
             patch=str(file.get('patch') or '')
             return ('def caption_affirmation_ends(' in patch
@@ -4752,7 +4776,7 @@ def _recover_rule_backlog(st, by_slug):
               and any(t in str(e.get('last_error') or '') for t in (
                   '原文中未找到满足20秒','本轮选段没有返回通过','标题文案待重试',
                   '完整词句无法放入两行','意群分组','单屏跨越超过8秒',
-                  '超长意群局部复分失败',
+                  '超长意群局部复分失败','字幕逐字时间倒退或重叠',
                   '独立文字识别疑点审核不可用',
                   '原始ASR存在影响理解的疑点','持续黑色填充边',
                   '封面生成/人物/角标复检失败：现场原画封面存在黑色填充边',

@@ -139,3 +139,43 @@ def test_fetch_only_failure_is_cache_miss_after_fresh_source_passes(tmp_path):
     with pytest.raises(ValueError,match='哈希不一致'):restore(old,work)
     (work/'source_quality.json').write_text(json.dumps(dict(passed=False,source_sha256='b'*64)))
     with pytest.raises(ValueError,match='本次母片尚未'):restore(old,work)
+
+
+def test_delayed_demonstrative_keeps_noun_and_real_character_clock(tmp_path,monkeypatch):
+    # Run 48977845923, part 2, editorial proof entries 19-21. The cue ends
+    # on a point anchor for 些, 4.8 s before 企业. Preserve that pause.
+    def cue(text, starts, end):
+        assert len(starts)==len(text)
+        return dict(zh=text,start_sec=starts[0],end_sec=end,
+                    caption_chars=list(zip(text,starts,starts[1:]+[end])))
+    entries=[
+        cue('现在的能赚钱的、有钱的、市值大的都是，',
+            [56.64,56.96,57.12,57.6,57.76,58,58.24,58.4,58.4,58.64,58.88,
+             59.04,59.04,59.2,59.36,59.6,59.76,59.92,60.16],60.16),
+        cue('咱们去看看那些',[62.72,62.88,62.96,63.04,63.2,63.36,63.52],63.52),
+        cue('企业。',[68.32,68.4,68.48],68.48)]
+    entries[0]['caption_chars'][2]=('的',57.12,57.28)
+    monkeypatch.setattr(p,'llm',lambda *a,**k:pytest.fail('Original clocks suffice'))
+    layout=layout_for(1920,680,False)
+    groups=p.semantic_caption_entries(entries,'',layout,tmp_path/'captions.json')
+    screens=p.make_ass(groups,tmp_path/'captions.ass',1920,680,layout_override=layout)
+    for rows in (groups,screens):
+        assert p.caption_timeline(rows)[0]==p.caption_timeline(entries)[0]
+        assert any('那些企业' in row['zh'] for row in rows)
+        assert all(.8<=row['end_sec']-row['start_sec']<=8 for row in rows)
+    assert groups[-2]['zh'].endswith('去看看')
+    assert all(not p.unfinished_caption_tail(row['zh']) for row in groups)
+    assert all(len(row['lines'])==1 for row in screens)
+
+
+@pytest.mark.parametrize('verb,noun_start,noun_end',[
+    ('买入',68.32,68.48),  # A transitive verb still requires its object.
+    ('看看',63.6,68.48),  # No pause at the ASR cut.
+    ('看看',72,72.2),     # The whole noun phrase still exceeds eight seconds.
+])
+def test_delayed_object_recovery_rejects_unsafe_boundaries(verb,noun_start,noun_end):
+    entries=[dict(start_sec=56.64,end_sec=60.16,zh='现在的能赚钱的、有钱的、市值大的都是，'),
+             dict(start_sec=62.72,end_sec=63.52,zh='咱们去'+verb+'那些'),
+             dict(start_sec=noun_start,end_sec=noun_end,zh='企业')]
+    with pytest.raises(ValueError,match='没有满足词界'):
+        p.source_caption_groups(entries,layout_for(1920,680,False))

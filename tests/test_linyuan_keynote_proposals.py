@@ -122,10 +122,38 @@ def test_invalid_or_timed_out_inference_stays_unresolved_and_is_not_replayed_as_
 
 
 @pytest.mark.parametrize('change',[dict(passed=False),dict(source_sha256='wrong'),
-    dict(duration_sec=899),dict(duration_sec=5401),dict(duration_sec=float('nan'))])
-def test_only_a_fresh_checked_long_mother_can_use_proposals(tmp_path,change):
+    dict(duration_sec=59),dict(duration_sec=5401),dict(duration_sec=float('nan'))])
+def test_only_a_fresh_checked_mother_can_use_proposals(tmp_path,change):
     s=source();s.update(change)
     with pytest.raises(ValueError):K.propose(cues(),s,lambda *a:pytest.fail('Unverified source'),tmp_path/'p.json')
+
+
+@pytest.mark.parametrize('duration', [75, 814.05, 894.33, 899])
+def test_medium_source_proposal_requires_complete_sentences(tmp_path, duration):
+    report = dict(source(), duration_sec=duration)
+    result = K.propose(cues(), report, lambda *args: '{"picks":[{"start":0,"end":3}]}',
+                       tmp_path/'proposal.json')
+    assert [(p['start'], p['end']) for p in result['picks']] == [(0, 3)]
+    assert result['media_approved'] is False
+
+
+def test_short_proposals_are_reselected_only_from_measured_pairs(tmp_path):
+    original = cues()
+    original[3]['end'] = 55
+    replies = iter(['{"picks":[{"start":3,"end":3}]}', '{"picks":["0-3"]}'])
+    def call(prompt, schema, budget):
+        items = schema['properties']['picks']['items']
+        if items['type'] == 'string':
+            assert '3-3' not in items['enum']
+            assert '0-3' in items['enum']
+        return next(replies)
+    path = tmp_path/'proposal.json'
+    result = K.propose(original, source(), call, path)
+    assert len(result['calls']) == 2 and len(result['picks']) == 1
+    assert result['rejected'][0]['reason'] == 'duration_outside_source_policy'
+    result = K.propose(original, source(), lambda *a: pytest.fail('should replay'), path)
+    assert all(row['cache_reused'] for row in result['calls'])
+    assert result['media_approved'] is False
 
 
 @pytest.mark.parametrize('profile,width,height,expected',[
@@ -224,3 +252,43 @@ def test_delivery_limit_counts_real_acceptances_and_retains_failed_candidate_bac
     assert len(calls)==expected_attempts and batch['accepted']==expected_accepted
     assert batch['part_attempts'][0]['outcome']=='rejected'
     assert not list(tmp_path.rglob('final*.mp4'))
+
+
+def test_dense_keynote_reconsiders_late_picks_without_crossing_topics(tmp_path):
+    # The transcript of run 43316869397 has >1,900 measured pairs per window.
+    original = [dict(start=i*5, end=i*5+5, text='企业的经营情况要看多年的表现。')
+                for i in range(80)]
+    original[61]['text'] = '我们再来谈另一个话题。'
+    original[62]['text'] = '我说我们这个投资组合的韧性，一个人韧性很重要。'
+    original[65]['text'] = '所以我们是要有组合组合投资，就讲究这个韧性，资产的韧性。'
+    original[66]['text'] = '您对医药行业有什么看法？'
+    original[67]['text'] = '我们再来谈另一个话题。'
+    before = deepcopy(original)
+    def call(prompt, schema, budget):
+        items = schema['properties']['picks']['items']
+        if items['type'] == 'object':
+            return '{"picks":[{"start":62,"end":63}]}'
+        options = items['enum']
+        assert 0 < len(options) <= 400
+        assert '62-65' in options
+        assert '62-66' not in options and '62-67' not in options
+        assert '59-63' not in options and '0-20' not in options
+        assert all(pair.startswith('62-') or pair.endswith('-63') for pair in options)
+        return '{"picks":["62-65"]}'
+    result = K.propose(original, source(), call, tmp_path/'proposal.json')
+    assert result['selection_completed'] and len(result['calls']) == 2
+    assert [(p['start'], p['end']) for p in result['picks']] == [(62, 65)]
+    assert original == before and not result['media_approved']
+
+
+@pytest.mark.parametrize('reply', ['{"picks":[]}', '{"picks":["0-79"]}'])
+def test_dense_reselection_cannot_pad_or_imply_approval(tmp_path, reply):
+    original = [dict(start=i*5, end=i*5+5, text='企业的经营情况要看多年的表现。')
+                for i in range(80)]
+    responses = iter(['{"picks":[{"start":0,"end":79}]}', reply])
+    result = K.propose(original, source(), lambda *args: next(responses), tmp_path/'proposal.json')
+    assert len(result['calls']) == 2
+    options = result['calls'][1]['schema']['properties']['picks']['items']['enum']
+    assert '0-65' in options and '14-79' in options and '0-79' not in options
+    assert not result['picks'] and not result['media_approved']
+    assert result['selection_completed'] == (reply == '{"picks":[]}')

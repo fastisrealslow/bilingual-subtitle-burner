@@ -148,3 +148,45 @@ def test_impossible_t_scene_is_not_recovered_by_proposer_it_will_skip(case):
     candidate['production_failure_summary']['source_context']['resolution']=dict(width=854,height=480)
     assert not F._recover_changed_production_rule(state,candidate,run)
     assert candidate['failed'] and not writes
+
+
+@pytest.mark.parametrize('duration,eligible',[(59.9,False),(60,True),(814.05,True),
+                                               (900,False),(None,False),(True,False)])
+def test_medium_proposal_only_reopens_newly_eligible_sources(case,duration,eligible,monkeypatch):
+    monkeypatch.setattr(F.editorial,"CONTENT_POLICY","reference_v1")
+    state,candidate,run,changes,writes=case
+    source_evidence(candidate,run,duration)
+    changes.append(dict(filename='linyuan/keynote_proposals.py',
+        patch="+    MEDIUM_SOURCE_MIN_SECONDS = 60"))
+    assert F._recover_changed_production_rule(state,candidate,run) is eligible
+    assert len(writes)==int(eligible)
+    if eligible:
+        assert 'medium-keynote-v1' in candidate['automatic_rule_recoveries']
+        candidate['failed']=True
+        assert not F._recover_changed_production_rule(state,candidate,run)
+
+
+@pytest.mark.parametrize('mutation', ['matched','short','wrong_run','already_accepted','wrong_url',
+                                      'missing_digest','version_only','different_error','published'])
+def test_cross_chunk_ownership_retry_is_source_and_code_bound(case,mutation):
+    state,candidate,run,changes,writes=case
+    source_evidence(candidate,run,30 if mutation=='short' else 32.96)
+    candidate['last_error']='字幕逐字时间倒退或重叠'
+    summary=candidate['production_failure_summary']
+    if mutation=='wrong_run':summary['run_id']+=1
+    if mutation=='already_accepted':summary['accepted']=1
+    if mutation=='wrong_url':summary['source_context']['source_url']='https://www.bilibili.com/video/BVother'
+    if mutation=='missing_digest':summary['source_context'].pop('source_sha256')
+    if mutation=='different_error':candidate['last_error']='字幕分屏未完成'
+    if mutation=='published':state['published'][candidate['slug']]={'bvid':'BVpublished'}
+    patch='+WORD_OWNERSHIP_VERSION = 2026121201'
+    if mutation!='version_only':
+        patch+='\n+        elif match := matching_word_seam(left, right, seam):'
+    changes.append(dict(filename='linyuan/qwen_asr_evidence.py',patch=patch))
+    assert F._recover_changed_production_rule(state,candidate,run) is (mutation=='matched')
+    assert len(writes)==int(mutation=='matched')
+    if mutation=='matched':
+        assert candidate['source_check_run_id']==run['id']
+        assert 'caption-overlap-ownership-v1' in candidate['automatic_rule_recoveries']
+        candidate.update(failed=True,ts=1)
+        assert not F._recover_changed_production_rule(state,candidate,run)

@@ -13,9 +13,18 @@ from pathlib import Path
 import editorial_policy as editorial
 import source_selection as selection
 
-VERSION = 2026102301
+VERSION = 2026121202
+MEDIUM_SOURCE_MIN_SECONDS = 60
 MAX_WINDOW_CHARS = 6000
 OVERLAP_SECONDS = 330
+MAX_RETRY_PAIRS = 400
+
+
+def eligible_duration(duration):
+    """Allow a complete argument inside a medium source after rule selection fails."""
+    minimum = MEDIUM_SOURCE_MIN_SECONDS if editorial.CONTENT_POLICY == 'reference_v1' else 900
+    return (type(duration) in (int, float) and math.isfinite(duration)
+            and minimum <= duration <= 5400)
 
 
 def digest(value):
@@ -82,6 +91,15 @@ def request(rows):
     return prompt,schema
 
 
+def proposal_error(cues, first, a, b):
+    """Apply the same checks to the initial picks and each measured alternative."""
+    reason = opening_error(first)
+    if not editorial.MIN_SECONDS <= cues[b]['end'] - cues[a]['start'] <= 330:
+        return reason or 'duration_outside_source_policy'
+    return (reason or selection.boundary_error(cues, dict(start=a, end=b))
+            or editorial.transcript_integrity_error(''.join(c['text'] for c in cues[a:b+1])))
+
+
 def validate(cues,rows,data):
     if not isinstance(data,dict) or set(data)!={'picks'} or not isinstance(data['picks'],list) or len(data['picks'])>3:
         raise ValueError('Invalid keynote proposal response')
@@ -90,18 +108,13 @@ def validate(cues,rows,data):
     props=allowed[1]['properties']['picks']['items']['properties']
     accepted=[];rejected=[]
     for row in data['picks']:
-        reason=None
         if (not isinstance(row,dict) or set(row)!={'start','end'}
                 or any(type(row[k]) is not int or row[k] not in props[k]['enum'] for k in ('start','end'))
                 or row['start']>row['end']):
             raise ValueError('Proposal cuts inside a sentence or uses a forbidden opening/ending')
-        a,b=row['start'],row['end'];seconds=cues[b]['end']-cues[a]['start']
+        a,b=row['start'],row['end']
         first=next(unit['text'] for unit in rows if unit['start']==a)
-        reason=opening_error(first)
-        if not editorial.MIN_SECONDS<=seconds<=330:reason=reason or 'duration_outside_source_policy'
-        reason=reason or selection.boundary_error(cues,row)
-        text=''.join(c['text'] for c in cues[a:b+1])
-        reason=reason or editorial.transcript_integrity_error(text)
+        reason=proposal_error(cues,first,a,b)
         if reason:
             rejected.append(dict(start=a,end=b,reason=reason));continue
         accepted.append(dict(start=a,end=b,score=7,
@@ -110,14 +123,47 @@ def validate(cues,rows,data):
     return accepted,rejected
 
 
+def duration_retry(cues, rows, rejected):
+    """Let the reader reconsider complete sentences with measured legal endpoints."""
+    if not rejected or any(r['reason'] != 'duration_outside_source_policy' for r in rejected):
+        return None
+    prompt, schema = request(rows)
+    fields = schema['properties']['picks']['items']['properties']
+    starts = fields['start']['enum']
+    ends = fields['end']['enum']
+    # Dense windows can have thousands of pairs. Keep the model's proposed
+    # start OR end in that case, with the opposite endpoint still free for
+    # independent selection. Never auto-extend a short clip to the nearest cue.
+    pairs = [(a, b) for a in starts for b in ends
+             if a <= b and editorial.MIN_SECONDS <= cues[b]['end'] - cues[a]['start'] <= 330]
+    if len(pairs) > MAX_RETRY_PAIRS:
+        anchors = {r['start'] for r in rejected}
+        tails = {r['end'] for r in rejected}
+        pairs = [(a, b) for a, b in pairs if a in anchors or b in tails]
+        if len(pairs) > MAX_RETRY_PAIRS:
+            # Keep alternatives across the window, including the last pick.
+            pairs = [pairs[i * (len(pairs) - 1) // (MAX_RETRY_PAIRS - 1)]
+                     for i in range(MAX_RETRY_PAIRS)]
+    first = {row['start']: row['text'] for row in rows}
+    options = [f'{a}-{b}' for a, b in pairs if not proposal_error(cues, first[a], a, b)]
+    if not options:
+        return None
+    prompt += ('\n之前选的片段时长不合格。重新阅读，只从以下编号组合选择完整观点，'
+               '若要补回原句，只能补同一观点缺少的前提、理由或结论。'
+               '内容不足时返回空数组，禁止拼凑时长。用字符串“起点-终点”返回。\n'
+               + '、'.join(options))
+    schema['properties']['picks']['items'] = dict(type='string', enum=options)
+    return prompt, schema
+
+
 def propose(cues,source_report,call,path,*,budget_sec=1200):
     path=Path(path)
     source_sha=source_report.get('source_sha256')
     duration=source_report.get('duration_sec')
     if (source_report.get('passed') is not True or not re.fullmatch('[a-f0-9]{64}',str(source_sha))
-            or type(duration) not in (int,float) or not math.isfinite(duration) or not 900<=duration<=5400
+            or not eligible_duration(duration)
             or not cues or cues[-1]['end']>duration+1):
-        raise ValueError('Keynote proposals require the current independently checked long mother')
+        raise ValueError('Sentence proposals require a checked source and valid duration')
     identity=dict(version=VERSION,source_sha256=source_sha,transcript_sha256=digest(cues))
     previous={}
     if path.is_file():
@@ -147,6 +193,27 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
             record['response']=response
             parsed=json.loads(response) if isinstance(response,str) else response
             picks,rejected=validate(cues,rows,parsed)
+            retry = duration_retry(cues, rows, rejected) if not picks else None
+            if retry:
+                report['calls'].append(record)
+                report['rejected'].extend(dict(window=index, **r) for r in rejected)
+                prompt, schema = retry
+                key = digest([prompt, schema])
+                record = dict(index=index, prompt=prompt, schema=schema, cache_reused=key in previous)
+                remaining = deadline - time.monotonic()
+                if key not in previous and remaining < 1:
+                    raise TimeoutError('Sentence re-selection budget exhausted')
+                response = previous[key] if key in previous else call(prompt, schema, min(600, remaining))
+                record['response'] = response
+                parsed = json.loads(response) if isinstance(response, str) else response
+                allowed = schema['properties']['picks']['items']['enum']
+                if (not isinstance(parsed, dict) or set(parsed) != {'picks'}
+                        or not isinstance(parsed['picks'], list) or len(parsed['picks']) > 3
+                        or any(pair not in allowed for pair in parsed['picks'])):
+                    raise ValueError('Invalid measured sentence pair')
+                choices = [dict(start=int(a), end=int(b)) for a,b in
+                           (pair.split('-') for pair in parsed['picks'])]
+                picks, rejected = validate(cues, rows, dict(picks=choices))
             for pick in picks:
                 if not any((p['start'],p['end'])==(pick['start'],pick['end']) for p in report['picks']):
                     report['picks'].append(pick)
