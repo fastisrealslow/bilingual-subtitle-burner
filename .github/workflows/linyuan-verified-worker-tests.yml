@@ -1,0 +1,125 @@
+name: 下载恢复后独立答句及取景区间核验
+on:
+  push:
+    branches: [codex/linyuan-answer-gaps-1213]
+    paths: ['.github/workflows/linyuan-verified-worker-tests.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - name: 等待原片复验所需的接口额度
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,subprocess,time
+          deadline=time.monotonic()+3900
+          while time.monotonic()<deadline:
+              info=json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']
+              if info['remaining']>=120:break
+              delay=min(3600,max(60,info['reset']-time.time()+15))
+              print('Waiting for inventory API quota',int(delay),flush=True)
+              time.sleep(delay)
+          else:raise SystemExit('quota still unavailable')
+          PY
+      - uses: actions/checkout@v4
+        with:
+          ref: d5919942499a2586dafd0901790b66777e8a6362
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 比对原帖、文件、人物及画面
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+          pip install -q requests yt-dlp numpy pillow pyyaml 'opencv-python<5' rapidocr-onnxruntime jieba fonttools
+          cd linyuan
+          python publication_history.py --out /tmp/wb.json
+          python - <<'PY'
+          import pathlib,os,json,time,sys,contextlib,io,subprocess,hashlib
+          import ci_fetch_bilibili as f
+          import source_admission_guard as guard
+          def check(x,st,seeds,op):
+           slug=x['slug'];url=x['url'];b=x['b']
+           e=next(i for i in reversed(st['dispatched']) if i['slug']==slug)
+           if not (e.get('failed') and e['source_url']==url and slug not in st['published'] and not any(e.get(k) for k in ('repair_bvid','publication_quarantined','uploading','source_check_retry_after')) and e.get('editorial_profile')=='baseline'):return 'state'
+           prior=e.get('production_failure_summary') or {}
+           if x.get('sha'):
+            if prior.get('run_id')!=x['old'] or prior.get('accepted')!=0 or prior.get('source_context',{}).get('source_sha256')!=x['sha']:return 'old'
+           elif e.get('source_check_run_id')!=x['old'] or '镜像下载失败' not in e['last_error']:return 'old'
+           if guard.check(url,slug,seeds,st) or guard.official_page_key(url)!=('bilibili',b):return 'policy'
+           data=json.loads(op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=14).read())
+           d=data.get('data') or {}
+           if not (data['code']==0 and d.get('bvid')==b and d.get('rights',{}).get('no_reprint')==0 and not d.get('is_upower_exclusive')):return 'restriction'
+           pg=f.page_metadata(d['pages'],f.requested_page(url))
+           if pg['cid']!=x['cid'] or pg['expected_duration']!=x['duration']:return 'page'
+           s=f.playurl_for_page(op,b,pg)
+           if not s.get('audio') or min(s['width'],s['height'])<480:return 'quality'
+           target=pathlib.Path('_src')/slug/'video.mp4'
+           f.download(op,s,url,target,deadline=time.monotonic()+150)
+           info=f.validate_media(target)
+           f.validate_expected_duration(info['duration'],x['duration'])
+           sha=hashlib.sha256(target.read_bytes()).hexdigest()
+           print('TRACK',slug,round(info['duration'],3),s['width'],s['height'],sha,flush=True,file=log)
+           work=target.parent/'check'
+           work.mkdir()
+           q=p.run_source_quality_gate(target,work,'林园','')
+           print('GATE',slug,q.get('passed'),str(q.get('reason',''))[:46],flush=True,file=log)
+           if not q['passed'] or sha!=q['source_sha256']:return 'source'
+           ref=p._download_speaker_reference('林园',work)
+           samples=sample(target,ref,p._local_face_models(),p.LOCAL_FACE_COSINE_THRESHOLD,info['duration'],limit=150,seconds=60)
+           if not samples:return 'no samples'
+           ratio=sum(ok for sec,ok in samples)/len(samples)
+           print('FACE',slug,len(samples),round(ratio,3),file=log,flush=True)
+           import itertools
+           runs=[]
+           for ok,group in itertools.groupby(samples,lambda pair:pair[1]):
+            stamps=[j for j,_ in group]
+            if ok and stamps[-1]-stamps[0]>=19:runs.append([stamps[0],stamps[-1]])
+           if not runs:return 'no continuous 19s'
+           dest=pathlib.Path('answer-evidence')/slug
+           dest.mkdir(parents=True,exist_ok=True)
+           subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(target),'-vn','-ar','16000',*p.audio_asr_args(p.audio_policy(sha)),'-c:a','flac',str(dest/'audio.flac')],check=True)
+           cap=cv2.VideoCapture(str(target))
+           for idx,(ts,ok) in enumerate(samples):
+            if ok and any(a<=ts<=b for a,b in runs) and idx%3==0:
+             cap.set(cv2.CAP_PROP_POS_MSEC,ts*1000)
+             read,frame=cap.read()
+             if read:
+              scale=440/max(frame.shape[:2])
+              cv2.imwrite(str(dest/('%03d.jpg'%idx)),cv2.resize(frame,None,fx=scale,fy=scale))
+           cap.release()
+           (dest/'probe.json').write_text(json.dumps(dict(source=x,sha=sha,samples=samples,runs=runs,duration=info['duration'])))
+           return ('intervals',runs)
+          import produce_cn as p,cv2,live_tracking as t,shutil
+          from source_picture_windows import sample
+          cv2.setNumThreads(2)
+          log=sys.stdout
+          rows=[{"duration":34,"slug":"ly-1210-642c17","url":"https://www.bilibili.com/video/BV1mk4y1p7dz","pg":1,"cid":1155199480,"old":48536753437,"b":"BV1mk4y1p7dz"},{"duration":37,"slug":"ly-1127-271298","url":"https://www.bilibili.com/video/BV1Uc1szmEnV","pg":1,"cid":43960567998,"old":46068412650,"b":"BV1Uc1szmEnV"},{"duration":47,"slug":"ly-1122-1eda2a","url":"https://www.bilibili.com/video/BV1YK7H68Eti","pg":1,"cid":39443498702,"old":45031913181,"b":"BV1YK7H68Eti"},{"duration":48,"slug":"ly-1122-98afa8","url":"https://www.bilibili.com/video/BV1Y64y1V7BC","pg":1,"cid":1369823329,"old":45046594158,"b":"BV1Y64y1V7BC"},{"duration":52,"slug":"ly-1122-3a7e9f","url":"https://www.bilibili.com/video/BV1XMs26SERh","pg":1,"cid":43700846690,"old":45056283838,"b":"BV1XMs26SERh"},{"duration":52,"slug":"ly-1122-df3e70","url":"https://www.bilibili.com/video/BV1G1iTBaEUb","pg":1,"cid":35100165998,"old":45041611937,"b":"BV1G1iTBaEUb"},{"duration":53,"slug":"ly-1203-fd4692","url":"https://www.bilibili.com/video/BV1o2kzzaEeh","pg":1,"cid":44127161280,"old":47191175753,"b":"BV1o2kzzaEeh"},{"duration":58,"slug":"ly-1122-7e5f7e","url":"https://www.bilibili.com/video/BV1y3y8zpE4J","pg":1,"cid":43788665025,"old":45018478134,"b":"BV1y3y8zpE4J"},{"duration":63,"slug":"ly-1122-344cae","url":"https://www.bilibili.com/video/BV1gmJn68E5Y","pg":1,"cid":39085998211,"old":44999659165,"b":"BV1gmJn68E5Y"},{"duration":64,"slug":"ly-1122-58defe","url":"https://www.bilibili.com/video/BV16yMi6tEPr","pg":1,"cid":39752828007,"old":44988127125,"b":"BV16yMi6tEPr"},{"duration":64,"slug":"ly-1124-4eaf62","url":"https://www.bilibili.com/video/BV1ucyEzhEH3","pg":1,"cid":43841357732,"old":45390482001,"b":"BV1ucyEzhEH3"},{"duration":65,"slug":"ly-1122-1a056e","url":"https://www.bilibili.com/video/BV1Bh41117ZW","pg":1,"cid":274977860,"old":45010868170,"b":"BV1Bh41117ZW"}]
+          st=json.load(open('/tmp/wb.json'))
+          seeds=json.load(open('bilibili_seeds.json'))['seeds']
+          op=f.opener()
+          for x in rows:
+           try:
+            with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+             r=check(x,st,seeds,op)
+           except Exception as exc:r=type(exc).__name__+':'+str(getattr(exc,'code',0))
+           print('SCREEN',x['slug'],r,flush=True)
+           shutil.rmtree(pathlib.Path('_src')/x['slug'],ignore_errors=True)
+           if r in ('HTTPError:412','HTTPError:429','HTTPError:403'):break
+           time.sleep(6)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: answer-evidence
+          retention-days: 3
+          path: linyuan/answer-evidence
+          if-no-files-found: warn
