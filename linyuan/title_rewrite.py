@@ -1157,6 +1157,9 @@ def forecast_copy_error(title, cover, transcript):
 
 def unresolved_subject_error(title, cover):
     for copy in (title,cover):
+        body=re.sub(r'^[^：:]{1,12}[：:]','',copy).strip()
+        if re.match(r'^(?:又|后来|还|才|再|最近|就)?(?:发现|知道|看到|觉得|认为|看出|看好)它(?:有|能|会|是|的|还|就|在|比|不|，|。|$)',body):
+            return '标题直接引用了未点明对象的“它”，须改用独立可读的原句'
         # Exact quotations also need a self-contained object on the cover.
         # Preserve explicit apposition (例如“这些医药公司”) and first-person voice.
         vague=re.search(r'这(?:些|类|种|几个|几家)(?:公司|企业|东西|有关系|相关)',copy)
