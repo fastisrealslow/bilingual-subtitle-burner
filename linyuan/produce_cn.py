@@ -5921,11 +5921,12 @@ def render_live_card_segment(cmd, region, ass, fade, segment, audio_and_timeline
                    check=True, timeout=timeout)
 
 
-def burn_review_captions(plate, ass, target, timeout, *, fade='null'):
+def burn_review_captions(plate, ass, target, timeout, *, fade='null', preserve_frame_timing=False):
+    frame_clock = ['-fps_mode', 'passthrough', '-enc_time_base', '1:90000'] if preserve_frame_timing else []
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', str(plate),
                     '-vf', f'ass={ass},{fade}', '-map', '0:v:0', '-map', '0:a:0',
                     '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20',
-                    '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', str(target)],
+                    '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', *frame_clock, str(target)],
                    check=True, timeout=timeout)
 
 

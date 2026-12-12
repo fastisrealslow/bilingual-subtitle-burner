@@ -22,7 +22,7 @@ jobs:
           python - <<'PY'
           import json,os
           from pathlib import Path
-          rows=json.loads(Path('linyuan/.automation/stock-body-retry-20261212.json').read_text())
+          rows=json.loads(Path('linyuan/.automation/stock-body-timing-retry-20261212.json').read_text())
           include=[{k:i[k] for k in ('slug','run_id','artifact_id','position')} for i in rows]
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('batches='+json.dumps({'include':include})+'\n')
           print(len(rows),sum(len(a['parts']) for a in rows))
@@ -65,7 +65,7 @@ jobs:
           python - <<'PY'
           import json,os
           from pathlib import Path
-          q=json.loads(Path('linyuan/.automation/stock-body-retry-20261212.json').read_text())
+          q=json.loads(Path('linyuan/.automation/stock-body-timing-retry-20261212.json').read_text())
           row=next(i for i in q if i['slug']==os.environ['SLUG'])
           assert row['artifact_id']==int(os.environ['ORIGIN_ARTIFACT']) and row['run_id']==int(os.environ['ORIGIN_RUN'])
           Path('/tmp/stock-body/request.json').write_text(json.dumps(row))
@@ -124,4 +124,4 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs="48951807441,$GITHUB_RUN_ID"
+      - run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs="48951807441,48954364619,$GITHUB_RUN_ID"

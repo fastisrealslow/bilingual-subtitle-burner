@@ -309,6 +309,18 @@ def automatic_guest_pane(source, start, duration, crop, region, reference):
         'selected_pane': 'right' if side else 'left'}
 
 
+def assert_frame_timing(before, after, timeout):
+    def times(path):
+        raw = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0',
+            '-show_frames', '-show_entries', 'frame=best_effort_timestamp_time',
+            '-of', 'json', str(path)], timeout=timeout)
+        return [float(row['best_effort_timestamp_time']) for row in json.loads(raw)['frames']]
+    original, revised = times(before), times(after)
+    if (not original or len(original) != len(revised)
+            or any(abs(left - right) > .001 for left, right in zip(original, revised))):
+        raise ValueError('竖屏重排改变了原成片帧数或逐帧时间点')
+
+
 def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, paired_crop=None,
             turn_plan=None, compact_portrait=False, full_width_preview=False, auto_fixed_guest=False,
             output_window=None, release=False):
@@ -479,13 +491,16 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
             enlargement.update(panes=panes, host_turns=host_turns, guest_identity_sample_times=target_times)
         picture += f'{card_stream}[live]overlay={region["x"]}:{region["y"]}:shortest=1[v]'
     timeout = max(180, int(duration * 5))
+    frame_clock = ['-fps_mode', 'passthrough', '-enc_time_base', '1:90000'] if release else []
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *inputs,
                     '-filter_complex_threads', '2', '-filter_complex', picture,
                     '-map', '[v]', '-map', '0:a:0', '-c:a', 'copy', '-c:v', 'libx264',
-                    '-preset', 'veryfast', '-crf', '0', '-pix_fmt', 'yuv420p', str(plate)],
+                    '-preset', 'veryfast', '-crf', '0', '-pix_fmt', 'yuv420p', *frame_clock, str(plate)],
                    check=True, timeout=timeout)
-    producer.burn_review_captions(plate, subtitle, target, timeout)
-    if producer.probe(target, 'stream=nb_frames') != producer.probe(original, 'stream=nb_frames'):
+    producer.burn_review_captions(plate, subtitle, target, timeout, preserve_frame_timing=release)
+    if release:
+        assert_frame_timing(original, target, timeout)
+    elif producer.probe(target, 'stream=nb_frames') != producer.probe(original, 'stream=nb_frames'):
         raise ValueError('竖屏重排改变了原成片帧数')
     timeline = presentation.verify_caption_av_timeline(target, captions, duration)
     checks = presentation.verify_render(target, spec)
