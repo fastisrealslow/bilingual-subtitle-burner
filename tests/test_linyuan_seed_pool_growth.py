@@ -399,3 +399,10 @@ def test_weibo_exact_repost_of_bilibili_interview_is_deferred(base):
     assert report['exact_checks']==report['duplicate_video_count']==1
     assert report['added_count']==0
     assert G.grow_weibo(base,session=session({}))['exact_checks']==0
+
+
+def test_replay_link_is_not_evidence_for_the_guest_in_the_clip():
+    import seed_pool_growth as G
+    link='林园完整路演直播回放http://t.cn/abc'
+    assert not G.weibo_speaker('来看私募大佬路演，备战节后（第二期）\n'+link+'\n#林园#')
+    assert G.weibo_speaker('林园：谈谈我的投资经历\n'+link)
