@@ -566,3 +566,39 @@ def test_same_video_search_aliases_preserve_budget_and_fallback(base,monkeypatch
     follow=G.grow_weibo(base,session=lambda:(request,''))
     assert follow['added_mids']==[mids[1]] and follow['exact_checks']==1
     assert not G.grow_weibo(base,session=lambda:(request,''))['exact_checks']
+
+
+def test_shared_topics_require_multiple_authors_and_keep_search_budget(tmp_path):
+    def post(author, video, title, exact=True):
+        return dict(author=author, source_parent_id=video, title=title,
+                    metadata_provenance='weibo_public_exact_post_video_identity' if exact else 'search')
+    evidence=[post('甲','v1','#A股##债券投资##林园##医药##股票##投资理财##其他内容#'),
+              post('甲','v2','#医药#'),post('乙','v1','#股票#'),
+              post('丙','v3','#a股##债券投资##林园##投资理财##其他内容#'),
+              post('丁','v4','#医药#',False)]
+    assert G.shared_video_topics(evidence)==['#A股#','#债券投资#']
+    path=tmp_path/'scan.json'
+    state={}
+    def request(url, headers):
+        return json.dumps(dict(statuses=[status()]))
+    for expected in ('#A股#',None,None,None,'#债券投资#'):
+        report={}
+        G.search_weibo_topics(request,'',path,state,report,evidence)
+        assert report.get('shared_tag')==expected
+        assert len(report['topic_search'])==4
+        assert len(set(report['topic_search']).intersection(G.WEIBO_ARCHIVES))==2
+        state=json.loads(path.read_text())
+    state.update(topic_no_new=True)
+    report={}
+    G.search_weibo_topics(request,'',path,state,report,evidence)
+    assert 'interview_query' in report and 'shared_tag' not in report
+
+
+def test_compact_interview_date_requires_same_event_and_runtime():
+    old=G.weibo_programme(dict(title='林园最新采访318，对现在目前市场做投资看法',duration_sec=2961))
+    new=dict(title='金句频出:林园250318采访视频。',duration_sec=2960)
+    assert G.similar_programme(new,{old})
+    assert not G.similar_programme(dict(new,duration_sec=2955),{old})
+    assert not G.similar_programme(dict(new,title='金句频出:林园250318演讲视频'),{old})
+    prior=G.weibo_programme(dict(title='林园20240318采访视频，谈市场机会',duration_sec=2960))
+    assert not G.similar_programme(new,{prior})

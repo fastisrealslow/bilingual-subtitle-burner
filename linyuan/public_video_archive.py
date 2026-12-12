@@ -195,10 +195,10 @@ def possible_repost(row, history):
     def normal(title):
         # Remove topic delimiters before punctuation. Otherwise a preceding
         # exclamation mark consumes the '#' and turns tags into shared prose.
-        title = re.sub(r'https?://\S+|@[^\s@]+', '', title or '')
+        title = re.sub(r'https?://\S+|[@＠][^\s@＠]+', '', title or '')
         title = re.sub(r'#([^#\n]+)#', lambda m: m[1] if '林园' in m[1] and len(m[1]) >= 9 else '', title)
         title = re.sub(r'[\W_]+', '', title)
-        return re.sub('林园|股神|完整版|高清修复版|最新|投资大师', '', title)
+        return re.sub('林园|股神|完整版|高清修复版|最新|投资大师', '', title).casefold()
     def headline(t):
         return re.sub(r'[\W_]+', '', re.sub(r'https?://\S+|#[^#]*#', '', t or ''))
     head = headline(row['title'])

@@ -259,3 +259,11 @@ def test_failed_watch_moves_to_tail_without_losing_video(archive):
     assert report['error_stage']=='watch' and report['exact_checks']==1
     assert json.loads(path.read_text())['pending']==ids[1:]+ids[:1]
     assert report['added_count']==0
+
+
+def test_short_repost_ignores_case_and_signed_caption():
+    old=dict(title='中国股神林园：趋势是研究不了的，看k线炒股都是瞎猜',duration_sec=35)
+    new=dict(title='林园：趋势是研究不了的，看K线炒股都是瞎猜＠你不知道的乐游',duration_sec=31)
+    assert A.possible_repost(new,[old])
+    assert not A.possible_repost(dict(new,duration_sec=29),[old])
+    assert not A.possible_repost(dict(new,title='林园：趋势是研究不了的，应该怎样做投资'),[old])

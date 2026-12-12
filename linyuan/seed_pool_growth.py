@@ -89,7 +89,9 @@ WEIBO_TOPICS = (
     '追高 选股标准 关税 复合增长 媒体采访 资产价格 股市底部 组合投资 采访完整版 '
     '民间股神 十年十倍 养老产业 健康产业 食品饮料 高分红 退市 老龄化社会 #股票市场# #股市分析# #投资心得# 牛市思维 底部区域 #股市行情# #今日股市# '
     '牛市起点 加仓中国 经济复苏 震荡行情 #今日看盘# 增长空间 赚钱效应 '
-    '#A股行情# #股票投资# #中长视频流量扶持计划# 凤凰网财经 华夏时报'
+    '#A股行情# #股票投资# #中长视频流量扶持计划# 凤凰网财经 华夏时报 '
+    '风险管理 交易心态 #投资理财# #股民# 估值便宜 科技投资 不确定性 市场恐惧 人口趋势 头部企业 '
+    '港股市场 茅台酒 #投资经验# #投资大师# 白酒行业 机器人 风险控制'
 ).split()
 
 
@@ -109,7 +111,27 @@ WEIBO_INTERVIEWS = (
 ) + tuple(f'{year}年 {kind}' for kind in ('采访','演讲','访谈') for year in range(2006,2027))
 
 
-def search_weibo_topics(request, xsrf, path, state, report):
+def shared_video_topics(evidence):
+    """Only learn search terms from multiple authors with distinct video IDs."""
+    authors, parents, labels = {}, {}, {}
+    reserved = set(WEIBO_TOPICS) | set(WEIBO_ARCHIVES) | {'#林园#'}
+    reserved = {tag.casefold() for tag in reserved}
+    for row in evidence:
+        author = (row.get('author') or '').strip()
+        parent = row.get('source_parent_id')
+        if not author or not parent or row.get('metadata_provenance') != 'weibo_public_exact_post_video_identity':
+            continue
+        for tag in re.findall(r'#[a-zA-Z0-9一-龥]{2,16}#', row.get('title') or ''):
+            tag = labels.setdefault(tag.casefold(), tag)
+            if tag.casefold() in reserved or not re.search(r'林园|投资|财经|股|债|基金|茅台|医药|巴菲特|白酒|老龄化|雪球|复利|段永平|财商', tag):
+                continue
+            authors.setdefault(tag, set()).add(author)
+            parents.setdefault(tag, set()).add(parent)
+    return sorted((tag for tag in authors if len(authors[tag]) >= 2 and len(parents[tag]) >= 2),
+                  key=lambda tag: (-len(authors[tag]), -len(parents[tag]), tag))[:32]
+
+
+def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
     from urllib.parse import quote
     source = monitor.WeiboSearchSource({}, {})
     pages = state.setdefault('topic_pages', {})
@@ -123,7 +145,16 @@ def search_weibo_topics(request, xsrf, path, state, report):
         first = next(rotation)
         ordinary = (first, follow if first != follow else next(rotation))
         report['followup_query'] = follow
+    elif not recover and not state.get('shared_tag_skip') and (tags := shared_video_topics(evidence)):
+        # Keep both archive slots and the ordinary rotation. Never displace
+        # dated interviews after dry rounds or a productive follow-up.
+        tag = next(rotating_batch('shared_tag_rotation', tags, path, 1, state=state))
+        report['shared_tag'] = tag
+        state['shared_tag_skip'] = 3
+        ordinary = chain(rotating_batch('topic_rotation', WEIBO_TOPICS, path, 1, state=state), (tag,))
     else:
+        if not recover and state.get('shared_tag_skip'):
+            state['shared_tag_skip'] -= 1
         ordinary = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 1 if recover else 2, state=state)
     if recover:
         ordinary = chain(ordinary, rotating_batch('interview_rotation', WEIBO_INTERVIEWS,
@@ -290,6 +321,24 @@ def similar_programme(row, programmes):
     if not key:
         return False
     duration, title = key
+    if duration >= 1200:
+        # A full date followed by an event word can be reposted as
+        # "采访318". Only compare adjacent compact dates and matching
+        # event types, without merging different explicit years.
+        event = r'(采访|直播|演讲|访谈|专访)'
+        stamp = r'(?<![0-9])((?:20)?[012][0-9])?(0?[1-9]|1[012])(0[1-9]|[12][0-9]|3[01])(?![0-9])'
+        def event_dates(text):
+            for word in re.finditer(event, text):
+                for match in (re.match(stamp, text[word.end():]), re.search(stamp+'$', text[:word.start()])):
+                    if match:
+                        yield word[1], (match[1] or '')[-2:], int(match[2]), int(match[3])
+        for kind, year, month, day in event_dates(title):
+            for seconds, other in programmes:
+                if abs(seconds-duration) > 2:
+                    continue
+                for event_kind, yy, mm, dd in event_dates(other):
+                    if (kind,month,day)==(event_kind,mm,dd) and (year or yy) and (not year or not yy or year==yy):
+                        return True
     # A syndicated live programme can drop the year and change its
     # headline. Require an explicit event date and near-identical runtime.
     if duration >= 1200 and not re.search(r'20[0-9]{6}', title):
@@ -425,7 +474,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     if len(list(distinct_video_leads(pending))) < 48 and os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1':
         try:
             connection = (session or monitor.WeiboSearchSource({}, {})._visitor_session)()
-            searched = search_weibo_topics(*connection, path, state, report)
+            searched = search_weibo_topics(*connection, path, state, report, evidence)
             fresh.extend(searched)
         except Exception as exc:
             report['errors'].append(dict(stage='topic_search',error=type(exc).__name__))
