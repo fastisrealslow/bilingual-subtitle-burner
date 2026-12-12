@@ -1,4 +1,4 @@
-name: 实测保留原音频的定时封装
+name: 实测按解码与播放顺序保留原帧及全部音频
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212]
@@ -51,7 +51,7 @@ jobs:
                   try:
                       media=g.fetch(url,d,d/'failure.json',budget_sec=100)
                       hits.append(slug)
-                      print('RECOVERED',slug,g.validate_media(media),flush=True)
+                      print('RECOVERED',slug,g.validate_media(media),hashlib.sha256(media.read_bytes()).hexdigest(),flush=True)
                   except Exception as err:
                       print('FAILED_TAIL',slug,type(err).__name__,str(err)[:60] if str(err).startswith('短片') else '',flush=True)
           assert len(hits)==4,hits

@@ -52,6 +52,8 @@ def _paired_packet_proof(path):
         start=float(stream['start_time']);duration=float(stream['duration'])
         packets=[(float(p['pts_time']),float(p['duration_time']),p['data_hash'])
                  for p in doc['packets'] if p['stream_index']==stream['index']]
+        if kind=='video':
+            evidence['decode_pts']=[packet[0] for packet in packets]
         packets.sort()
         if (start!=0 or not 20<=duration<=125 or not packets
                 or not -.15<=packets[0][0]<=.002
@@ -96,15 +98,28 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
     proof=_paired_packet_proof(media) if short else None
     temp=media.with_name(media.stem+'.tail-normalized.mp4')
     temp.unlink(missing_ok=True)
+    video_only=media.with_name(media.stem+'.video-prefix.mp4')
     try:
-        subprocess.run([
-            'ffmpeg','-y','-loglevel','error','-i',str(media),
-            '-map','0:v:0','-map','0:a:0','-c','copy',
-            # Allow the final audio packet to exit the muxer before cutting.
-            # A reordered video stream may still fail the prefix proof below.
-            *(['-t',f'{kept+.05:.6f}'] if proof else ['-shortest']),
-            '-movflags','+faststart',str(temp),
-        ],check=True,timeout=300)
+        if proof:
+            # A B-frame can be decoded after its future reference picture.
+            # End on a complete prefix in both presentation and decode order.
+            count=None
+            latest=-1.
+            for i,pts in enumerate(proof['decode_pts']):
+                latest=max(latest,pts)
+                end,length,_=proof['video'][i]
+                if latest==end and kept<=end+length<=kept+.20:
+                    count=i+1
+                    break
+            if count is None:raise RuntimeError('短片原画无可独立封装的同步尾帧')
+            subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(media),
+                '-map','0:v:0','-c:v','copy','-frames:v',str(count),str(video_only)],
+                check=True,timeout=90)
+            args=['-i',str(video_only),'-i',str(media),'-map','0:v:0','-map','1:a:0','-c','copy']
+        else:
+            args=['-i',str(media),'-map','0:v:0','-map','0:a:0','-c','copy','-shortest']
+        subprocess.run(['ffmpeg','-y','-loglevel','error',*args,
+            '-movflags','+faststart',str(temp)],check=True,timeout=300)
         validate_media(temp)
         if proof:
             new=_paired_packet_proof(temp)
@@ -116,8 +131,11 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
         temp.replace(media)
     finally:
         temp.unlink(missing_ok=True)
+        if proof:video_only.unlink(missing_ok=True)
     result=dict(original_durations=durations,trimmed_tail_sec=trim,kept_duration_sec=kept)
-    if proof:result['preserved_audio_packets']=len(proof['audio'])
+    if proof:
+        result.update(preserved_audio_packets=len(proof['audio']),
+                      trimmed_tail_sec=round(durations['video']-video[-1][0]-video[-1][1],6))
     return result
 
 
