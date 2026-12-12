@@ -406,3 +406,32 @@ def test_replay_link_is_not_evidence_for_the_guest_in_the_clip():
     link='林园完整路演直播回放http://t.cn/abc'
     assert not G.weibo_speaker('来看私募大佬路演，备战节后（第二期）\n'+link+'\n#林园#')
     assert G.weibo_speaker('林园：谈谈我的投资经历\n'+link)
+
+
+def test_empty_topic_search_borrows_one_slot_and_resumes(base,monkeypatch):
+    from urllib.parse import urlsplit,parse_qs
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    calls=[]
+    def request(url, headers):
+        if '/search?' in url:
+            q=parse_qs(urlsplit(url).query)['q'][0]
+            calls.append(q)
+            return json.dumps({'statuses':[status()] if q=='林园 '+G.WEIBO_INTERVIEWS[0] else []})
+        assert url.endswith('id='+MID)
+        return json.dumps(status())
+    results=[G.grow_weibo(base,session=lambda:(request,'')) for _ in range(3)]
+    assert len(calls)==12 and [x['new_topic_leads'] for x in results]==[0,1,0]
+    assert [x['exact_checks'] for x in results]==[0,1,0] and results[1]['added_count']==1
+    assert calls[4:8]==['林园 '+x for x in (G.WEIBO_TOPICS[2],G.WEIBO_INTERVIEWS[0],*G.WEIBO_ARCHIVES[2:4])]
+    assert calls[8:10]==['林园 '+x for x in G.WEIBO_TOPICS[3:5]]
+    assert not G.weibo_speaker('马来西亚林园：从白领晋升到千万富翁')
+
+
+def test_match_trimmed_interview_with_one_changed_phrase():
+    known=G.weibo_programme(dict(title='林园投资董事长在接受第一财经专访时表示现在是牛市的起点',duration_sec=99))
+    row=dict(title='林园投资董事长在接受专访时表示现在是牛市的起点',duration_sec=104)
+    assert G.similar_programme(row,{known})
+    assert not G.similar_programme(dict(row,duration_sec=200),{known})
+    assert not G.similar_programme(dict(row,title='林园投资董事长在接受专访时表示品牌中药需求将持续上升'),{known})
+    dated=G.weibo_programme(dict(title='2024年5月2日林园谈如何从长期持有中赚钱',duration_sec=99))
+    assert not G.similar_programme(dict(row,title='2024年5月3日林园谈如何从长期持有中赚钱'),{dated})

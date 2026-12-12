@@ -94,14 +94,29 @@ WEIBO_ARCHIVES = ('#昕礽果复利增长价值亿亿金#', '#圣叹财经#', '#
                   '#专业视频创作季#', '#十分钟视频助燃计划#')
 
 
+# On a dry search, borrow one ordinary query for dated interviews. The
+# two deep-page archive slots and the exact-post budget stay unchanged.
+WEIBO_INTERVIEWS = (
+    '红周刊投资峰会', '走进资本市场', '解码财商', '中国经营者', '投资者教育课堂',
+    '财富非常道', '林园说投资', '北大国发院', '天玉朋友圈', '资本人物',
+    '华南农大演讲', '私募大咖说', '雪球嘉年华', '红周刊圆桌', '财商课堂',
+) + tuple(f'{year}年 {kind}' for kind in ('采访','演讲','访谈') for year in range(2006,2027))
+
+
 def search_weibo_topics(request, xsrf, path, state, report):
     from urllib.parse import quote
     source = monitor.WeiboSearchSource({}, {})
     pages = state.setdefault('topic_pages', {})
     rows = []
-    ordinary = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 2, state=state)
+    recover = state.get('topic_no_new') is True
+    ordinary = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 1 if recover else 2, state=state)
+    if recover:
+        ordinary = chain(ordinary, rotating_batch('interview_rotation', WEIBO_INTERVIEWS,
+                                                    path, 1, state=state))
     archives = rotating_batch('archive_rotation', WEIBO_ARCHIVES, path, 2, state=state)
     for word in chain(ordinary, archives):
+        if word in WEIBO_INTERVIEWS:
+            report['interview_query'] = word
         page = pages.get(word, 1)
         query = quote('林园 ' + word)
         url = f'https://weibo.com/ajax/statuses/search?q={query}&page={page}&hasvideo=1'
@@ -126,6 +141,8 @@ def weibo_speaker(text):
         r'(?:业绩查看|最新持仓名单|持仓明细|路演直播预约|直播预约|路演预约)\s*[:：]?\s*https?://', line))
     # A link to a full roadshow can advertise a different clip.
     text = re.sub(r'林园(?:完整)?路演直播回放\s*[:：]?\s*https?://\S+', '', text)
+    if '马来西亚林园' in text:
+        return False
     # A comparison or generic hashtag alone does not identify the speaker.
     cleaned = re.sub(r'林园间|林园景区|林园风光|#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
     return '林园' in cleaned and fc.title_has_target_speaker(text)
@@ -257,8 +274,16 @@ def similar_programme(row, programmes):
         shorter = min(len(other), len(title))
         if shorter >= 48 and (title.startswith(other) or other.startswith(title)):
             return True
-        if shorter >= 36 and SequenceMatcher(None, title, other, autojunk=False).ratio() >= 0.90:
-            return True
+        if shorter >= 16:
+            match = SequenceMatcher(None, title, other, autojunk=False)
+            if shorter >= 36 and match.ratio() >= 0.90:
+                return True
+            # Small edits and a changed intro/outro, with a long shared passage.
+            # Keep separate dated episodes when the descriptions name different days.
+            if match.ratio() >= .86 and match.find_longest_match().size >= 12:
+                other_days = set(re.findall(r'20[0-9]{2}(?:0[1-9]|1[012])(?:0[1-9]|[12][0-9]|3[01])', other))
+                if not dates or not other_days or dates.intersection(other_days):
+                    return True
         # Short descriptions need exact duration and a matching introduction.
         if seconds == duration and shorter >= 22 and title[:10] == other[:10]:
             matched = sum(m.size for m in SequenceMatcher(
@@ -304,6 +329,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     # Reapply the same restrictions to previously unexamined search results.
     # Save neither raw responses nor signed links in the checkpoint.
     pending = state.get('topic_pending', [])
+    searched = []
     fresh = [dict(title=r['title'], author=r['author'], extra=json.dumps(dict(
         mid=r['mid'], duration=r['duration'], has_video=True,
         video_object_id=r.get('cached_video_object_id'),
@@ -311,7 +337,8 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     if len(pending) < 48 and os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1':
         try:
             connection = (session or monitor.WeiboSearchSource({}, {})._visitor_session)()
-            fresh.extend(search_weibo_topics(*connection, path, state, report))
+            searched = search_weibo_topics(*connection, path, state, report)
+            fresh.extend(searched)
         except Exception as exc:
             report['errors'].append(dict(stage='topic_search',error=type(exc).__name__))
             state['weibo_cooldown_until'] = time.time() + 3600
@@ -334,6 +361,13 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
                   deferred_checks=len(unseen)-len(leads), exact_checks=0,
                   known_duplicate_leads=len(duplicates))
     new_ids = {str(json.loads(r['extra'])['mid']) for r in fresh}
+    if report.get('topic_search'):
+        # Pending work and historical database rows are not new discoveries.
+        found_ids = {str(json.loads(r['extra'])['mid']) for r in searched}
+        found_ids.difference_update(r['mid'] for r in pending)
+        report['new_topic_leads'] = sum(r['mid'] in found_ids for r in leads)
+        state['topic_no_new'] = not report['new_topic_leads']
+        write_json(path, state)
     if fresh:
         state['topic_pending'] = [r for r in leads if r['mid'] in new_ids][:256]
         write_json(path, state)
