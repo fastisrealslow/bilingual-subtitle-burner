@@ -175040,8 +175040,8 @@
    "publish_time": "2022-06-26T07:16:01+00:00",
    "production_failure_summary": {
     "slug": "ly-1123-a7ff86",
-    "run_id": 48971432815,
-    "artifact_id": 16615877107,
+    "run_id": 48986589560,
+    "artifact_id": 16621769807,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -175056,28 +175056,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"还有，苏荣基当时就说：白酒是形容的就是毒品，不让搞。\", \"suspect_quote\": \"苏荣基\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，疑似将“苏荣基”误写为正确人名（如“苏荣基”可能应为“苏荣基”或其他真实人物），该名称在公开语境中无对应知名人士或公司，属无法确定的实体错写。\"}, {\"sentence_id\": 6, \"quote\": \"就五粮液上市后不久就发生了这个公司。\", \"suspect_quote\": \"发生了这个公司\", \"kind\": \"uni"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
-     },
-     {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"实际上，这背后，我一个月的研研发，一个一年的研发费用肯定是超过五百万的。\", \"suspect_quote\": \"研研发\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，'研研发'不符合常规词汇逻辑，应为'研究'或类似表述。\"}, {\"sentence_id\": 5, \"quote\": \"这个是没没有办法。\", \"suspect_quote\": \"没没有办法\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，'没没有办法'语"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48971432815,
-    "artifact_id": 16615877107,
+    "run_id": 48986589560,
+    "artifact_id": 16621769807,
     "name": "production-reject-ly-1123-a7ff86",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"还有，苏荣基当时就说：白酒是形容的就是毒品，不让搞。\", \"suspect_quote\": \"苏荣基\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，疑似将“苏荣基”误写为正确人名（如“苏荣基”可能应为“苏荣基”或其他真实人物），该名称在公开语境中无对应知名人士或公司，属无法确定的实体错写。\"}, {\"sentence_id\": 6, \"quote\": \"就五粮液上市后不久就发生了这个公司。\", \"suspect_quote\": \"发生了这个公司\", \"kind\": \"unintelligible_term\", \"reason\": \"截断数值/事件描述污染，“发生了这个公司”语义不通，疑似漏听关键动词或宾语（如“发生了这个公司的丑闻”），属实际动作识别缺失。\"}, {\"sentence_id\": 13, \"quote\": \"我给我爸我妈都说：我说你们搞活，我还要靠你们给给我养活。\", \"suspect_quote\": \"我给我爸我妈都说：我说你们搞活\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/语义矛盾污染，“搞活”在此处与上下文“还要靠你们给给我养活”逻辑冲突，疑似将“别搞活”或“别管”误转为“搞活”，属含义不明否定识别错误。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -175559,8 +175555,8 @@
    "publish_time": "2026-11-24T06:15:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1123-4deae6",
-    "run_id": 48971402112,
-    "artifact_id": 16615966163,
+    "run_id": 48987674539,
+    "artifact_id": 16622418631,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -175575,20 +175571,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 117.40s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 10.80s，原始画面不足以保留完整人脸及头顶余量"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48971402112,
-    "artifact_id": 16615966163,
+    "run_id": 48987674539,
+    "artifact_id": 16622418631,
     "name": "production-reject-ly-1123-4deae6",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
