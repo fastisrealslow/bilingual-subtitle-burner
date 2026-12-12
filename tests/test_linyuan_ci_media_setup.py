@@ -157,7 +157,7 @@ def test_monitor_reuses_working_tools_and_preserves_its_source_schedule(tmp_path
     step=next(s for s in doc['jobs']['monitor']['steps'] if s.get('name')=='安装系统依赖')
     assert step['timeout-minutes']==15 and 'apt-get' not in step['run']
     assert doc['jobs']['monitor']['timeout-minutes']==60
-    assert doc['concurrency']==dict(group='monitor',**{'cancel-in-progress':False})
+    assert doc['concurrency']==dict(group='monitor',queue='max',**{'cancel-in-progress':False})
     assert (doc.get('on') or doc.get(True))['schedule']==[dict(cron='17 * * * *')]
     directory=tmp_path/'bin';directory.mkdir();marker=tmp_path/'unexpected-installer';pip=tmp_path/'pip-args'
     scripts={**{k:':' for k in ['ffmpeg','ffprobe','pdftotext']},

@@ -148,3 +148,23 @@ def test_standard_wakeup_runs_only_after_catalogue_commit_and_keeps_existing_clo
     assert 'persist_seed_catalogue.outcome' in steps[wake]['if']
     assert '--ref main' in steps[wake]['run'] and 'ALIYUN_AK' not in steps[wake].get('env',{})
     assert data['permissions']['actions']=='write' and data['concurrency']['group']=='monitor'
+
+
+def test_shared_seed_writers_queue_and_watch_distinct_push_paths():
+    import yaml
+    root=Path(__file__).resolve().parents[1]/'.github/workflows'
+    events=[]
+    for name in ('monitor','seed-growth-tick','source-gap-backfill'):
+        workflow=yaml.safe_load((root/f'linyuan-{name}.yml').read_text())
+        assert workflow['concurrency']=={'group':'monitor','cancel-in-progress':False,'queue':'max'}
+        events.append(workflow.get('on') or workflow[True])
+    monitor,tick,_=events
+    assert tick['schedule']==[dict(cron='7,37 * * * *')]
+    assert monitor['schedule']==[dict(cron='17 * * * *')]
+    full=set(monitor['push']['paths'])
+    quick=set(tick['push']['paths'])
+    assert not full.intersection(quick)
+    assert 'linyuan/public_video_archive.py' in quick
+    assert {'linyuan/seed_growth.py','linyuan/seed_campaign.py','linyuan/seed_pool_growth.py',
+            'linyuan/native_header_probe.py','linyuan/known_long_source_refresh.py',
+            'linyuan/inventory_targets.py','linyuan/materialize_verified_seeds.py'} <= full

@@ -7,13 +7,8 @@ on:
     branches: [main]
     paths:
       - .github/workflows/linyuan-seed-growth-tick.yml
-      - linyuan/materialize_verified_seeds.py
-      - linyuan/seed_growth.py
-      - linyuan/seed_campaign.py
-      - linyuan/seed_pool_growth.py
-      - linyuan/inventory_targets.py
-      - linyuan/known_long_source_refresh.py
-      - linyuan/native_header_probe.py
+      # Shared discovery code already runs the expansion step via linyuan-monitor.
+      - linyuan/public_video_archive.py
   workflow_dispatch:
 
 permissions:
@@ -24,6 +19,7 @@ permissions:
 # simultaneously; a delayed tick is preferable to losing verified identities.
 concurrency:
   group: monitor
+  queue: max
   cancel-in-progress: false
 
 jobs:
