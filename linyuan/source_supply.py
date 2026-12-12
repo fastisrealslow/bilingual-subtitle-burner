@@ -241,7 +241,8 @@ def validation_signature():
 def merge_cover_replays(found, candidates, run_ids, fetch):
     """Find all finalized replay deliveries, even beyond the global recent index."""
     allowed={'.github/workflows/linyuan-stock-cover-replay.yml',
-             '.github/workflows/linyuan-stock-cover-retry.yml'}
+             '.github/workflows/linyuan-stock-cover-retry.yml',
+             '.github/workflows/linyuan-stock-body-replay.yml'}
     for run_id in run_ids:
         endpoint=f'actions/runs/{run_id}'
         run=fetch(endpoint)
