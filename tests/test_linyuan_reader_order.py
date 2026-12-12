@@ -77,3 +77,26 @@ def test_opening_hint_preserves_context_and_never_reads_a_sibling():
     assert selection.opening_bonus(cues,dict(start=1,end=1))>0
     assert selection.opening_bonus([dict(start=0,text='开场'),dict(start=1,text='港股')],dict(start=0,end=0))==0
     assert cues==old
+
+
+def test_requested_wide_release_precedes_portrait_in_both_publishers():
+    from datetime import datetime
+    stamp = datetime.fromisoformat("2026-12-13T10:00:00+08:00").timestamp()
+    digest = '4c6f32c59c5e3fdfe43857ed03a47a90fa2d1930c9b0a1007e8ad95e727b545c'
+    wide = dict(editorial_profile='baseline', sha256=digest,
+                resolution={'width':1280, 'height':720}, render_mode='live_video_card')
+    portrait = dict(wide, sha256='2'*64, resolution={'width':720,'height':1280})
+    plan = priority.TopicPublicationPriority({}, stamp)
+    assert fc.content_fits_slot(wide, {}, stamp)
+    assert not fc.content_fits_slot(wide, {}, stamp+4*3600)
+    assert not fc.content_fits_slot(wide, {}, stamp+11*3600)
+    cached = dict(wide)
+    cached['fingerprints'] = dict(sha256=cached.pop('sha256'))
+    for part in (wide, cached):
+        assert fc.slot_layout_rank(part, stamp) < fc.slot_layout_rank(portrait, stamp)
+        assert plan.rank(part) < plan.rank(portrait)
+        for other in (stamp-86400, stamp+86400):
+            assert fc.slot_layout_rank(part, other) > fc.slot_layout_rank(portrait, other)
+            assert priority.TopicPublicationPriority({}, other).rank(part) >= 0
+    for update in (dict(sha256='a'*64),dict(editorial_profile='field-story-v1')):
+        assert fc.slot_layout_rank(dict(wide,**update), stamp) > fc.slot_layout_rank(portrait, stamp)

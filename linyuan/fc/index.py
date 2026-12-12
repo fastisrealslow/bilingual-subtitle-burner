@@ -546,8 +546,12 @@ def content_fits_slot(meta, entry=None, now=None, weekly_fallback=False):
 
 
 def slot_layout_rank(meta, now=None):
-    """Prefer the established slot layout among equally qualified profiles."""
-    local = time.gmtime((time.time() if now is None else now) + 8 * 3600)
+    """Respect a requested release before layout preferences, never slot gates."""
+    from source_priority import requested_release_first
+    stamp = time.time() if now is None else now
+    if requested_release_first(meta, stamp):
+        return -1
+    local = time.gmtime(stamp + 8 * 3600)
     return int(is_landscape(meta) != (local.tm_hour == LANDSCAPE_HOUR))
 
 
