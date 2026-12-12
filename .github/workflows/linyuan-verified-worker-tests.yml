@@ -1,4 +1,4 @@
-name: 原片片段恢复与历史调度验证
+name: 核对五条失败母片的音画尾部
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212]
@@ -14,71 +14,42 @@ jobs:
         with:
           ref: main
           persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          path: pilot-code
-          persist-credentials: false
-          sparse-checkout: |
-            window-stage
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: |
-          test "$(git hash-object linyuan/produce_cn.py)" = c166a2bb8bff91a649e529701c04122cd0e0e76d
-          cp pilot-code/window-stage/linyuan/produce_cn.py linyuan/produce_cn.py
-          test "$(git hash-object linyuan/keynote_proposals.py)" = f71a8905bc6007d5b387cb507d226b1f974cdc32
-          cp pilot-code/window-stage/linyuan/keynote_proposals.py linyuan/keynote_proposals.py
-          test "$(git hash-object linyuan/live_tracking.py)" = 5ba42804bf960c3e841d7583b06a30f7545a4698
-          cp pilot-code/window-stage/linyuan/live_tracking.py linyuan/live_tracking.py
-          test "$(git hash-object tests/test_linyuan_keynote_proposals.py)" = 1841b4948a8995425333f915dfea441eac631a13
-          cp pilot-code/window-stage/tests/test_linyuan_keynote_proposals.py tests/test_linyuan_keynote_proposals.py
-          test "$(git hash-object linyuan/fc/index.py)" = 62f247dcc594bcccabcb68f4bc92ac8bcf63e8d9
-          cp pilot-code/window-stage/linyuan/fc/index.py linyuan/fc/index.py
-          test "$(git hash-object tests/test_linyuan_structural_recovery_scope.py)" = 9bdb7077b07ac64deac1d37244b86f8e56152628
-          cp pilot-code/window-stage/tests/test_linyuan_structural_recovery_scope.py tests/test_linyuan_structural_recovery_scope.py
-          pip install -q pytest requests numpy pillow jieba 'opencv-python-headless<5' pyyaml
+          pip install -q yt-dlp
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          python -m pytest -q tests/test_linyuan_adapter_recovery.py tests/test_linyuan_backlog_transfer_budget.py tests/test_linyuan_afternoon_treatment_layout.py tests/test_linyuan_candidate_window_starvation.py tests/test_linyuan_caption_shared_end_clock.py tests/test_linyuan_experiment_replenishment.py tests/test_linyuan_experiment_retry_layout.py tests/test_linyuan_experiment_duration_probe.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_inventory_backlog_targets.py tests/test_linyuan_ordinary_mother_mix.py tests/test_linyuan_netease_ci_admission.py tests/test_linyuan_reserve_integrity.py tests/test_linyuan_netease_network_recovery.py tests/test_linyuan_preflight_recovery.py tests/test_linyuan_portrait_recovery_scope.py tests/test_linyuan_recent_context_probe.py tests/test_linyuan_scene_cover_text_recovery.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_quality_gates.py tests/test_linyuan_runner_dispatch.py tests/test_linyuan_scene_selection.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_spoken_range_recovery.py tests/test_linyuan_structural_recovery_scope.py tests/test_linyuan_source_supply.py tests/test_linyuan_treatment_only_admission.py tests/test_linyuan_story_source_feasibility.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_tracked_bar_recovery.py tests/test_linyuan_treatment_admission_evidence.py tests/test_linyuan_standalone_confirmation.py tests/test_linyuan_unknown_probe_dispatch_window.py tests/test_linyuan_verified_recovery.py tests/test_linyuan_keynote_proposals.py tests/test_linyuan_live_tracking.py tests/test_linyuan_transcript_audit.py
-      - name: Replay four retained failures against staged code in memory
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          LINYUAN_CONTENT_POLICY: reference_v1
-        run: |
+          cd linyuan
           python - <<'PY'
-          import json,sys,subprocess
-          sys.path.insert(0,'linyuan/fc')
-          import index as f
-          st=json.load(open("linyuan/.automation/fc_state.json"))
-          f.save_state=lambda _:None
-          f.log_event=lambda *args:None
-          get=f.gh
-          def readonly(method,path,*args,**kwargs):
-              assert method=='GET'
-              if path=='/contents/linyuan/keynote_proposals.py?ref=main':
-                  path=path[:-4]+'${{ github.sha }}'
-                  path=path.replace('/contents/linyuan/','/contents/window-stage/linyuan/')
-                  doc=get(method,path)
-                  assert doc['path']=='window-stage/linyuan/keynote_proposals.py'
-                  return dict(doc,path='linyuan/keynote_proposals.py')
-              return get(method,path,*args,**kwargs)
-          f.gh=readonly
-          assert f.MEDIUM_PROPOSER==subprocess.check_output(['git','hash-object','linyuan/keynote_proposals.py'],text=True).strip()
-          hits=[]
-          for slug,origin in [('ly-1107-7a922f',42391686811),('ly-1122-28d021',48975366217),('ly-1208-117805',48013141996),('ly-1206-8114f7',47588039942)]:
-              entry=next(e for e in f._latest_dispatches(st) if e['slug']==slug)
-              snapshot=dict(dispatched=[entry],published=st['published'])
-              runs=f._historical_medium_runs(snapshot,{slug:entry})
-              if not runs:
-                  print('no longer eligible',slug)
+          import tempfile,json,subprocess,hashlib
+          from pathlib import Path
+          import ci_fetch_generic as g
+          from source_admission_guard import restriction
+          st=json.load(open('.automation/fc_state.json'))
+          rows={e['slug']:e for e in st['dispatched']}
+          for slug,origin,url in [["ly-1030-74d4fc",41018500239,"https://m.weibo.cn/detail/5322300021015767"],["ly-1101-a894a7",41343981244,"https://m.weibo.cn/detail/5086794194354681"],["ly-1122-28e640",45034153811,"https://m.weibo.cn/detail/5367554753429961"],["ly-1124-a77a0d",45344740425,"https://m.weibo.cn/detail/5172994386428363"],["ly-1130-83012c",46492400919,"https://m.weibo.cn/detail/4403305490626688"]]:
+              e=rows[slug]
+              if (slug in st['published'] or not e.get('failed') or e.get('source_check_run_id')!=origin
+                      or e.get('source_url')!=url or restriction(url,[]) or e.get('failure_stage')!='source-fetch'
+                      or e.get('asset_url') not in ('',None,url)):
+                  print('SKIPPED',slug)
                   continue
-              assert len(runs)==1 and runs[0]['id']==origin
-              if not f._recover_changed_production_rule(snapshot,entry,runs[0]):
-                  print('no reviewed file delta',slug)
-                  continue
-              rule='medium-keynote-v1' if slug=='ly-1107-7a922f' else f.WINDOW_RULE
-              assert entry['automatic_rule_recoveries'][rule]['current_blob']==f.MEDIUM_PROPOSER
-              assert f.pending_rule_recovery(entry)
-              hits.append(slug)
-              print('Replay verified',slug,origin)
-          assert len(hits)>=2 and 'ly-1122-28d021' in hits,hits
+              with tempfile.TemporaryDirectory() as td:
+                  d=Path(td)
+                  try:
+                      media=g.fetch(url,d,d/'failure.json',budget_sec=100)
+                      print('RECOVERED',slug,g.validate_media(media),flush=True)
+                  except Exception as err:
+                      if '音视频尾部差异不在安全修复范围' not in str(err):
+                          print('NO_MEDIA',slug,type(err).__name__,str(err)=='微博视频访问受限，停止下载',flush=True)
+                          continue
+                      media=d/'video.mp4'
+                      if not media.is_file():continue
+                      probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,start_time,duration,width,height','-of','json',str(media)]))
+                      print('TRACKS',slug,probe['streams'],flush=True)
+                      pkt=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','packet=stream_index,pts_time,duration_time','-of','json',str(media)]))['packets']
+                      for i in (0,1):
+                          p=sorted((float(x['pts_time']),float(x['duration_time'])) for x in pkt if x['stream_index']==i)
+                          print('PACKETS',slug,i,len(p),p[0][0],sum(p[-1]),max(b-a-t for (a,t),(b,u) in zip(p,p[1:])),flush=True)
           PY
