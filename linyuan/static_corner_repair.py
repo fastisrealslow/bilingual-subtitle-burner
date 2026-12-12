@@ -37,3 +37,30 @@ def source_exclusions(tracking, logos, width, height):
         result.append((max(0, (x+a*w-2)/width), max(0, (y+b*h-2)/height),
                        min(1, (x+c*w+2)/width), min(1, (y+d*h+2)/height)))
     return result
+
+
+def upper_band_edge(frame):
+    """Locate a sharp full-width transition below a mostly dark top strip."""
+    import numpy as np
+    h, w = frame.shape[:2]
+    if h < 100 or w < 100:
+        return None
+    roi = frame[:int(.12 * h) + 3].astype('int16')
+    jump = (np.max(abs(roi[2:] - roi[:-2]), axis=2) > 44).mean(axis=1)
+    possible = np.where(jump > .90)[0]
+    if not len(possible):
+        return None
+    y = int(possible[-1]) + 1
+    if not .015 * h <= y <= .12 * h or y < 2:
+        return None
+    if (roi[:y-1].max(axis=2) < 70).mean() < .82:
+        return None
+    return y
+
+
+def persistent_upper_band(edges, height):
+    located = [y for y in edges if y is not None]
+    if (len(edges) < 6 or len(located) * 6 < 5 * len(edges)
+            or max(located) - min(located) > 2):
+        return None
+    return (0, 0, 1, (max(located) + 1) / height)
