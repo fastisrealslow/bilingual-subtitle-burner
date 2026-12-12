@@ -191,6 +191,8 @@ def weibo_speaker(text):
         r'(?:业绩查看|最新持仓名单|持仓明细|路演直播预约|直播预约|路演预约)\s*[:：]?\s*https?://', line))
     # A link to a full roadshow can advertise a different clip.
     text = re.sub(r'林园(?:完整)?路演直播回放\s*[:：]?\s*https?://\S+', '', text)
+    if re.match(r'^\s*肖星\s*[：:]', text) and not re.search(r'(对话|访谈|同台).*林园', text):
+        return False
     if '一句话说投资' in text and '但斌' in text:
         return False
     if '马来西亚林园' in text or re.search(r'股市林园[：:]\s*K线一旦|聊聊林园总?.{0,8}演讲系列', text):

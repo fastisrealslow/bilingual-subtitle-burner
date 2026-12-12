@@ -674,3 +674,8 @@ def test_investment_lessons_require_speaker_attribution():
     assert not G.weibo_speaker('从林园老师身上我学到的投资技巧 #股票知识#')
     assert G.weibo_speaker('林园：为什么牛市也会亏钱？')
     assert G.weibo_speaker('从林园身上学到了什么？林园：不做波段')
+
+
+def test_secondary_quote_does_not_identify_the_presenter():
+    assert not G.weibo_speaker('肖星：企业估值看长期利润留存\n林园：好公司什么样，财务书上写得很清楚')
+    assert G.weibo_speaker('林园：我如何看企业的估值')

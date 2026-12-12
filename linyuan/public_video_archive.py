@@ -19,7 +19,8 @@ TOPICS = ('投资 演讲', '股神 完整访谈', '直播 最新', '可转债', 
           '炒股秘籍', '腾讯财经', '凤凰财经', '牛市初期', '大学 演讲',
           '资产配置', '估值 现金流', '股东 提问', '调研 选股', '垄断 消费')
 QUERIES = tuple('林园 ' + t for t in TOPICS) + tuple(
-    f'林园 {y} {kind}' for kind in ('专访', '演讲') for y in range(2006, 2027))
+    f'林园 {y} {kind}' for kind in ('专访', '演讲') for y in range(2006, 2027)) + (
+        '林园 茅台 终身', '林园 演讲 重仓', '林园 坚持 价值投资', '林园 股东 互动')
 PLAYLISTS = ('PL1MtZBTJ2WVn4MA3flxYaHKwpLVqAqbc7',
              'PL1MtZBTJ2WVkruBL5aG3bxrZvYLyegAvA',
              'PL1MtZBTJ2WVk31toBC2fbBtDZ2yoya1Dt',
@@ -247,7 +248,7 @@ def catalogue_history(base):
 def shared_caption_terms(title):
     # Remove common speaker and market words before comparing retitled
     # uploads by the same publisher. Keep terms within word boundaries.
-    text = re.sub(r'https?://\S+|#[^#\n]+#', ' ', title or '')
+    text = re.sub(r'https?://\S+|#[^#\n]+#|#[^#\s]+', ' ', title or '')
     text = re.sub(r'林园|投资|股神|中国|股市|股票|理念|企业|就是|什么|为什么|公司|我们|市场|怎么|一个|[^一-龥]', ' ', text)
     return {a+b for a,b in zip(text,text[1:]) if ' ' not in a+b}
 
@@ -271,7 +272,12 @@ def possible_repost(row, history):
     close_titles = set()
     for other in history:
         seconds = other.get('duration_sec') or 0
-        if (publisher and other.get('single_video_author') == publisher
+        # The watch archive stores author directly, whereas a single-page
+        # Bilibili record exposes single_video_author. Never compare two
+        # unrelated providers solely on display name and duration.
+        same_uploader_hint = (other.get('source') == 'youtube_video'
+                        and other.get('author') == publisher and seconds == duration)
+        if (publisher and (other.get('single_video_author') == publisher or same_uploader_hint)
                 and abs(duration-seconds) <= 1 and len(terms) >= 2
                 and len(terms & shared_caption_terms(other.get('title'))) >= 2):
             return True

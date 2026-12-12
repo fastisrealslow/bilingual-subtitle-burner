@@ -369,3 +369,13 @@ def test_shorts_tab_is_a_lead_only_and_wraps_to_playlist(archive):
     assert r['exact_checks']==2 and r['added_count']==1
     data = json.loads(path.read_text())
     assert data['playlist_cursor']==0 and data['seeds'][-1]['id']=='12345678901'
+
+
+def test_reworded_short_same_uploader_needs_matching_duration_and_content():
+    a = dict(source='youtube_video', author='访谈发布者', duration_sec=45,
+             title='林园：股市向上的趋势正在明朗#财经 #股票')
+    b = dict(a, title='林园：现在估值在合理的区间，趋势正在向上')
+    assert A.possible_repost(b, [a])
+    assert not A.possible_repost(b, [dict(a, author='其他发布者')])
+    assert not A.possible_repost(b, [dict(a, duration_sec=46)])
+    assert not A.possible_repost(dict(b, title='林园：企业怎么选择#财经 #股票'), [a])
