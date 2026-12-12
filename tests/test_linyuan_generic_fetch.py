@@ -172,3 +172,19 @@ def test_complete_cache_follows_validation_in_production():
     assert workflow.index('name: 素材质量门禁') < workflow.index('name: 保存完整母片')
     assert 'if: steps.source_gate.outcome' in workflow
     assert 'ls _src/video.*' not in workflow
+
+
+@pytest.mark.parametrize('stderr,broken', [('moov atom not found', True),
+    ('Invalid data found when processing input', True), ('Permission denied', False), ('', False)])
+def test_weibo_corrupt_final_does_not_block_resume(monkeypatch,tmp_path,stderr,broken):
+    media=tmp_path/'video.mp4'
+    media.write_bytes(b'error page')
+    partial=tmp_path/'video.mp4.part'
+    partial.write_bytes(b'checkpoint')
+    monkeypatch.setattr(g.subprocess,'run',lambda *a,**kw:
+        subprocess.CompletedProcess([],int(bool(stderr)),stderr=stderr))
+    g.quarantine_broken_weibo_cache(tmp_path,'https://m.weibo.cn/detail/123',g.time.monotonic()+30)
+    assert media.exists() != broken
+    assert partial.read_bytes()==b'checkpoint'
+    if broken:
+        assert next(tmp_path.glob('rejected-*.bin')).read_bytes()==b'error page'

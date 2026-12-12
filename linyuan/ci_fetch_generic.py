@@ -74,6 +74,25 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0):
     return dict(original_durations=durations,trimmed_tail_sec=trim,kept_duration_sec=kept)
 
 
+def quarantine_broken_weibo_cache(directory, url, deadline):
+    """yt-dlp skips an existing final path, even a 1.95 KiB error page."""
+    if urlsplit(url).hostname != 'm.weibo.cn':
+        return
+    path = directory / 'video.mp4'
+    if not path.is_file() or path.is_symlink():
+        return
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError('缓存核验前下载预算已耗尽')
+    check = subprocess.run(['ffprobe', '-v', 'error', '-show_entries',
+        'format=duration', '-of', 'json', str(path)], capture_output=True,
+        text=True, timeout=min(30, remaining))
+    if check.returncode and ('moov atom not found' in check.stderr or
+                             'Invalid data found when processing input' in check.stderr):
+        path.rename(directory / f'rejected-{time.time_ns()}.bin')
+        print('[取源修复] 已隔离无法解析的微博缓存，按同一原始链接重新下载', flush=True)
+
+
 def fetch(url, directory, failure_report, *, budget_sec=3300):
     if not 1<=budget_sec<=3600:raise ValueError('Expected a bounded download budget')
     deadline=time.monotonic()+budget_sec
@@ -82,6 +101,7 @@ def fetch(url, directory, failure_report, *, budget_sec=3300):
     manifest = directory / 'downloaded-path.txt'
     manifest.unlink(missing_ok=True)
     try:
+        quarantine_broken_weibo_cache(directory, url, deadline)
         origin = None
         download_url, extra_args = url, []
         if urlsplit(url).hostname=='www.p5w.net':

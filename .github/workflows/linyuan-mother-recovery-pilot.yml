@@ -20,17 +20,18 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          for slug in ['ly-1208-032965', 'ly-1207-5a744d']:
+          for slug in ['ly-1105-2d5ce3', 'ly-1126-b73290']:
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
-              if '起止边界明确' not in entry.get('last_error', ''):
+              if 'moov atom not found' not in entry.get('last_error', ''):
                   continue
               source = entry['source_url']
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
                             occasion='林园投资观点分享', auto_publish='false',
-                            recovery_run_id=entry['failure_evidence']['run_id'])
+                            editorial_profile=entry.get('editorial_profile','baseline'),
+                            output_layout=entry.get('output_layout','auto'))
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])
