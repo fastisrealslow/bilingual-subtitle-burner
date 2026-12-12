@@ -1,0 +1,17 @@
+name: 自动选段视频尾界核对
+on:
+  push:
+    branches: [codex/linyuan-tail-bound-1213]
+    paths: ['.github/workflows/linyuan-verified-worker-tests.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m pip install pytest
+          python -m py_compile linyuan/produce_cn.py
+          python -m pytest -q tests/test_linyuan_video_tail.py tests/test_linyuan_audience_turns.py tests/test_linyuan_outlay_scope.py
