@@ -1,0 +1,58 @@
+name: Replay the aging interview cover
+on:
+  push:
+    branches: [codex/cover-replay-20261212]
+    paths: ['.github/workflows/cover-replay-20261212.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install -q 'opencv-python-headless<5' pillow rapidocr-onnxruntime
+      - name: Download original source using the existing account
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          mkdir -p /tmp/aging-cover/replay
+          python -u linyuan/ci_fetch_bilibili.py --url https://www.bilibili.com/video/BV16fzYBbEDh --out /tmp/aging-cover/mother.mp4 --budget-seconds 1000
+      - name: Replay only the approved excerpt and adjacent cover search
+        env:
+          PYTHONPATH: linyuan
+        run: |
+          python -u - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import produce_cn as p
+          root=Path('/tmp/aging-cover')
+          src=root/'mother.mp4'
+          out=root/'replay'
+          with src.open('rb') as stream:
+              sha=hashlib.file_digest(stream,'sha256').hexdigest()
+          report=dict(source_sha256=sha,exact_source=sha=='a77372dc4ebb7acc1b18b0c9348b8433b46b5e93e0363df1ea214272bbfe97e2')
+          print(report,flush=True)
+          reference=p._download_speaker_reference('林园',root)
+          try:
+              style,reason=p.make_new_video_cover(src,None,[(1360.12,1411.72)],'人口老龄化趋势确定','林园',out/'age-after.jpg',
+                  style='scene',reference_path=reference,source_duration=1784.77,preferred_time=509.93)
+              report.update(style=style,fallback_reason=reason)
+          except p.VisualQualityError as exc:
+              report.update(style='reference_fallback',error=str(exc))
+          (out/'age-result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(report,flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aging-cover-replay
+          path: /tmp/aging-cover/replay/
+          retention-days: 3
