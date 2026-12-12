@@ -770,3 +770,34 @@ def test_nearly_full_playlist_queue_and_sparse_author_metadata():
     assert not concentrated_queue(rows[:31], 64)
     assert not concentrated_queue([{}]*64, 64)
     assert not concentrated_queue(rows + [{}]*6, 64)
+
+
+def test_archive_spare_budget_keeps_room_for_exact_siblings(tmp_path, monkeypatch):
+    import seed_growth as G
+    import seed_campaign
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    ids = [f'BV{i:010d}' for i in range(22)]
+    seeds = [dict(bvid=i, title='林园专访', observed_author='公开作者', no_reprint=0,
+             pages=[dict(duration=1800)], direct_dispatch=True, source_role='mother_candidate',
+             metadata_provenance='bilibili_view_exact_id_author_pages') for i in ids[:20]]
+    path = tmp_path/'bilibili_seeds.json'
+    path.write_text(json.dumps(dict(seeds=seeds)))
+    monkeypatch.setattr(G,'census',lambda _:dict(total=20))
+    monkeypatch.setattr(G,'existing_roots',lambda _:{r['bvid'] for r in json.loads(path.read_text())['seeds']})
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    calls=[]
+    def fetch(url, **kwargs):
+        i=url.split('bvid=')[1]
+        calls.append(i)
+        pages=[dict(page=1,cid=11,duration=1800)]
+        episodes=[dict(bvid=k,arc=dict(title='林园专访',author=dict(name='公开作者')),pages=pages)
+                  for k in [ids[13],ids[20]]] if i==ids[12] else []
+        return json.dumps(dict(code=0,data=dict(bvid=i,title='林园：投资者如何买股票',
+            owner=dict(name='公开作者',mid=88),rights=dict(no_reprint=0),pages=pages,
+            ugc_season=dict(sections=[dict(episodes=episodes)]))))
+    monkeypatch.setattr(seed_campaign,'metadata_session',lambda:fetch)
+    report=G.run(tmp_path,target=10000,limit=15,search=False)
+    assert calls==ids[:13]+[ids[20],ids[14]]
+    assert report['added_bvids']==[ids[20]] and report['exact_checks']==15
+    assert report['anchor_checks']==14 and report['series_checks']==1

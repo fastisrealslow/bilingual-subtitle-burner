@@ -195,7 +195,7 @@ def series_anchors(seeds, roots, *, short=False):
             for author, group in grouped.items() for index, item in enumerate(group))]
 
 
-def rotating_anchors(seeds, roots, path, prefer_long, covered=None):
+def rotating_anchors(seeds, roots, path, prefer_long, covered=None, *, budget=12):
     """Borrow unused exact checks only. Advance a cursor only on consumption."""
     scan = json.loads(path.read_text()) if path.exists() else {}
     def lane(short):
@@ -204,28 +204,30 @@ def rotating_anchors(seeds, roots, path, prefer_long, covered=None):
         # Keep the original cursor order, but spend checks only on unseen ones.
         from batch_delivery import write_json
         items = series_anchors(seeds, roots, short=short)
-        sent = 0
         for item in rotating_batch(name, items, None, len(items), key=lambda r:r['bvid'], state=scan):
             if covered and item['bvid'] in covered:
                 continue
             path.parent.mkdir(parents=True, exist_ok=True)
             write_json(path, scan)
             yield item
-            sent += 1
-            if sent == 6:
-                break
+    from itertools import islice
     long, short = lane(False), lane(True)
-    # Alternating lets short collections surface when only a few slots remain.
-    # Under an active long shortage retain the original long-first allocation.
-    if prefer_long:
-        yield from long
-        yield from short
-        return
-    for _ in range(6):
-        for group in (long, short):
-            record = next(group, None)
-            if record is not None:
-                yield record
+    def probes():
+        # Keep the first six probes per lane in their original order. Then
+        # borrow unused slots, skipping siblings discovered by earlier probes.
+        if prefer_long:
+            yield from islice(long, 6)
+            yield from islice(short, 6)
+        while True:
+            found = False
+            for group in (long, short):
+                record = next(group, None)
+                if record is not None:
+                    found = True
+                    yield record
+            if not found:
+                return
+    yield from islice(probes(), max(0, min(64, budget)))
 
 
 def distinct_footage_order(rows, previous):
@@ -690,7 +692,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             if not inspect_anchors or time.monotonic() >= deadline - 15:
                 break
             if anchors is None:
-                anchors = rotating_anchors(data['seeds'], roots, state, prefer_long, covered)
+                anchors = rotating_anchors(data['seeds'], roots, state, prefer_long, covered,
+                                           budget=check_budget-len(rows))
             anchor = next(anchors,None)
             if anchor is None:
                 break
