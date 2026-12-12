@@ -42,7 +42,7 @@ def relevant(title):
     return ('林园' in title and fc.title_has_target_speaker(title) and not any(p.search(title) for p in
             (NO_MEDIA, fc.NOISE, fc.AI_NOISE, WEIBO_AUDIO))
             and not held_programme_hint(title)
-            and not re.search('偷拍|内部流出|内部演讲|偷录|游轮演讲|邮轮演讲|把好资产装进兜里|我心目中的|投资故事|解讀|第一人称|主持人吐槽|虎林园|林园区|高雄|林园间|深度研究|会议纪要|纯文字', title))
+            and not re.search('音频资料|纯音频|纯录音|为什么林园说|偷拍|内部流出|内部演讲|偷录|游轮演讲|邮轮演讲|把好资产装进兜里|我心目中的|投资故事|解讀|第一人称|主持人吐槽|虎林园|林园区|高雄|林园间|深度研究|会议纪要|纯文字', title))
 
 
 def discover(page):
@@ -56,6 +56,13 @@ def discover(page):
                 title = ''.join(t.get('text','') for t in entry.get('title',{}).get('runs',[]))
                 vid = entry.get('videoId', '')
                 if VIDEO.fullmatch(vid) and relevant(title):
+                    yield vid
+            card = item.get('lockupViewModel')
+            if isinstance(card, dict) and card.get('contentType') == 'LOCKUP_CONTENT_TYPE_VIDEO':
+                vid = card.get('contentId')
+                meta = (card.get('metadata') or {}).get('lockupMetadataViewModel') or {}
+                title = (meta.get('title') or {}).get('content')
+                if isinstance(vid, str) and VIDEO.fullmatch(vid) and isinstance(title, str) and relevant(title):
                     yield vid
             for child in item.values():
                 yield from visit(child)
@@ -106,9 +113,16 @@ def grow(base, target, fetch=public_page, seconds=45):
     deferred = state.setdefault('deferred', {})
     deferred = state['deferred'] = {k:v for k,v in deferred.items() if v > time.time()}
     try:
-        if len(pending) < 12:
+        for attempt in range(3):
+            if len(pending) >= 12 or time.monotonic() + 11 >= deadline:
+                break
+            if attempt:
+                if pending or time.monotonic() + 13 >= deadline:
+                    break
+                time.sleep(1.5)
             index = state.get('cursor',0) % len(QUERIES)
             result['query'] = QUERIES[index]
+            result.setdefault('queries', []).append(QUERIES[index])
             found = discover(fetch('https://www.youtube.com/results?search_query=' + quote(QUERIES[index])))
             pending.extend(vid for vid in found if vid not in known and vid not in deferred and vid not in pending)
             state['cursor'] = (index+1) % len(QUERIES)
@@ -160,11 +174,19 @@ def possible_repost(row, history):
         return re.sub('林园|股神|完整版|高清修复版|最新|投资大师', '', title)
     title = normal(row['title'])
     duration = row['duration_sec']
+    close_titles = set()
     for other in history:
         seconds = other.get('duration_sec') or 0
         if abs(duration-seconds) > (5 if duration >= 600 else 2):
             continue
         text = normal(other.get('title'))
+        if duration >= 1200 and abs(duration-seconds) <= 1 and text:
+            close_titles.add(text)
+            # A short, generic title gives no evidence for a distinct event.
+            if len(close_titles) >= 3 and len(title) <= 12 and not re.search(r'20[0-9]{2}', title):
+                return True
+            if len(title) >= 4 and SequenceMatcher(None,title,text,autojunk=False).find_longest_match().size >= 4:
+                return True
         if min(len(title),len(text)) < 5:
             continue
         match = SequenceMatcher(None,title,text,autojunk=False)

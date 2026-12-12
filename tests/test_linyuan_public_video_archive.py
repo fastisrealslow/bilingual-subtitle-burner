@@ -78,3 +78,37 @@ def test_matching_archive_and_video_identity():
     x=dict(row,source='xueqiu_video',id='5001834808838601649',media_id='5001834808838601649',
            url='https://xueqiu.com/vod/5001834808838601649/397131270',evidence='xueqiu_public_vod_info_v1')
     assert list(A.archive_seeds(dict(seeds=[x,dict(x,url=x['url']+'/other')])))==[x]
+
+
+def test_skip_seen_searches_and_verify_video_cards(archive):
+    def card(kind,vid):
+        return dict(lockupViewModel=dict(contentType='LOCKUP_CONTENT_TYPE_'+kind,contentId=vid,
+            metadata=dict(lockupMetadataViewModel=dict(title=dict(content='林园：投资者怎么控制风险')))))
+    calls=[]
+    def fetch(url):
+        calls.append(url)
+        if '/watch?' in url:
+            assert url.endswith(VID)
+            return page()
+        rows=[card('PLAYLIST','12345678900')]
+        if len(calls)==3:
+            rows += [card('VIDEO', VID)]*2
+        return 'var ytInitialData = '+json.dumps(dict(contents=dict(items=rows)))
+    result=A.grow(archive,10,fetch)
+    assert len(calls)==4 and len(result['queries'])==3
+    assert result['exact_checks']==result['added_count']==1
+    assert not A.relevant('林园最新演讲音频资料')
+
+
+def test_empty_search_is_bounded(archive):
+    result=A.grow(archive,10,lambda url:'var ytInitialData = {"contents":{}}')
+    assert len(result['queries'])==3 and not result['exact_checks']
+    assert json.loads((archive/'public_video_seeds.json').read_text())['cursor']==3
+
+
+def test_long_retitled_reuploads():
+    row=dict(title='讲座 林园创富要诀',duration_sec=3175)
+    assert A.possible_repost(row,[dict(title='林园采访路演全集 (今日证券-创富要诀)',duration_sec=3175)])
+    old=[dict(title=t,duration_sec=2155) for t in ('林园新书发布会','林园周日最新演讲','林园分享投资的真谛')]
+    assert A.possible_repost(dict(title='林园分享演讲，中国巴菲特',duration_sec=2154),old)
+    assert not A.possible_repost(dict(title='林园2021对谈',duration_sec=2154),old)
