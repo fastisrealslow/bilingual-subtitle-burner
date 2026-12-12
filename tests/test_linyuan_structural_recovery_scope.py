@@ -190,3 +190,57 @@ def test_cross_chunk_ownership_retry_is_source_and_code_bound(case,mutation):
         assert 'caption-overlap-ownership-v1' in candidate['automatic_rule_recoveries']
         candidate.update(failed=True,ts=1)
         assert not F._recover_changed_production_rule(state,candidate,run)
+
+
+@pytest.mark.parametrize('state_kind',['active','queued','ready','full','published','expired',
+    'old_run','different_digest','low_resolution','untrusted_asset','prior_success'])
+def test_actual_recovered_zero_batch_has_one_idle_slot_and_no_double_dispatch(case,monkeypatch,state_kind):
+    state,e,run,changes,writes=case
+    monkeypatch.setattr(F.editorial,'CONTENT_POLICY','reference_v1')
+    monkeypatch.setattr(F.time,'time',lambda:10000)
+    source_evidence(e,run,897.42)
+    summary=e['production_failure_summary']
+    ctx=summary['source_context']
+    ctx['resolution'].update(short_edge=720)
+    e.update(source='bilibili_search',output_layout='landscape',title='林园访谈')
+    changes.append(dict(filename='linyuan/keynote_proposals.py',patch='+MEDIUM_SOURCE_MIN_SECONDS = 60'))
+    assert F._recover_changed_production_rule(state,e,run)
+    state.update(rejected=[],pending_retry=[],recent_context_probe_date='1970-01-01')
+    if state_kind=='old_run':summary['run_id']=99
+    if state_kind=='different_digest':ctx['source_sha256']='unbound'
+    if state_kind=='low_resolution':ctx['resolution']['short_edge']=480
+    if state_kind=='untrusted_asset':e['asset_url']='https://example.org/other'
+    if state_kind=='prior_success':summary['accepted']=1
+    if state_kind=='published':state['published'][e['slug']]={'bvid':'BVpublished'}
+    stock=dict(inventory_fresh=state_kind!='expired',verified_portrait=20,verified_landscape=20,
+        daily_mix_usable=40,experiment_ready=dict(portrait=3,landscape=3))
+    monkeypatch.setattr(F,'load_state',lambda:state)
+    monkeypatch.setattr(F,'source_inventory',lambda *a,**kw:stock)
+    monkeypatch.setattr(F,'_collect_source_rejections',lambda *a:0)
+    monkeypatch.setattr(F,'obsolete_review_candidates',lambda *a:[])
+    monkeypatch.setattr(F.experiment,'production_deficits',lambda *a:dict(portrait=0,landscape=0))
+    def pick(items,state,limit,audit):
+        audit.update(records=0,candidate_count=0)
+        return []
+    monkeypatch.setattr(F,'pick',pick)
+    sends=[]
+    def api(method,path,body=None,**kwargs):
+        if method=='POST':
+            if path.endswith(F.WF_PRODUCE+'/dispatches'):sends.append(body['inputs'])
+            return {}
+        if 'runs?' in path:
+            busy=[]
+            if state_kind=='full':busy=[dict(display_title='中文源出片 · other')]*6
+            if ((state_kind=='active' and 'status=in_progress' in path) or
+                    (state_kind=='queued' and 'status=queued' in path)):
+                busy=[dict(display_title='中文源出片 · '+e['slug'])]
+            return dict(workflow_runs=busy)
+        if F.DATA_JSON in path:return b'[]'
+        if F.SOURCE_INVENTORY_KEY in path:return b'{}'
+        return {}
+    monkeypatch.setattr(F,'gh',api)
+    F._dispatch_admitted({'execution_backend':'github'})
+    F._dispatch_admitted({'execution_backend':'github'})
+    assert len(sends)==int(state_kind=='ready')
+    if sends:
+        assert sends[0]['recovery_run_id']=='123' and sends[0]['auto_publish']=='false'

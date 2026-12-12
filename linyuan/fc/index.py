@@ -2693,17 +2693,42 @@ def retry_supply_needed(entry, landscape_admissions, experiment_needs):
 
 def pending_rule_recovery(entry):
     """One actual code repair may run even when the ordinary shelf is full."""
-    marker=entry.get('rule_recovery_pending') or {}
-    rule=marker.get('rule')
-    if (rule!='caption-standalone-reply-v1' or entry.get('failed')
-            or entry.get('source_quality_rejected') or not entry.get('source_url')
+    if (entry.get('failed') or entry.get('source_quality_rejected') or not entry.get('source_url')
             or not entry.get('source_check_retry_after')
-            or time.time()<float(entry['source_check_retry_after'])
-            or marker.get('run_id')!=entry.get('source_check_run_id')):
+            or time.time()<float(entry['source_check_retry_after'])):
         return False
-    proof=(entry.get('automatic_rule_recoveries') or {}).get(rule) or {}
-    if (not marker.get('queued_at') or marker['queued_at']!=proof.get('ts')
-            or marker.get('run_id')!=proof.get('run_id')):return False
+    marker=entry.get('rule_recovery_pending') or {}
+    history=entry.get('automatic_rule_recoveries') or {}
+    origin=entry.get('source_check_run_id')
+    if marker:
+        rule=marker.get('rule')
+        proof=history.get(rule) or {}
+        if (rule!='caption-standalone-reply-v1' or marker.get('run_id')!=origin
+                or not marker.get('queued_at') or marker['queued_at']!=proof.get('ts')
+                or marker.get('run_id')!=proof.get('run_id')):return False
+    else:
+        # Existing one-shot repairs may have been queued before the worker
+        # learned this rule. Require the exact failed dispatch and media.
+        if (type(origin) is not int or origin<=0 or entry.get('recovery_origin_run_id')!=origin
+                or entry.get('repair_bvid') or entry.get('slug') in REVIEW_PAUSED_SLUGS
+                or entry.get('asset_url') not in (None,'',entry['source_url'])):return False
+        rule=next((r for r in ('caption-overlap-ownership-v1','medium-keynote-v1')
+                   if (history.get(r) or {}).get('run_id')==origin),None)
+        if not rule or not history[rule].get('ts'):return False
+        summary=entry.get('production_failure_summary') or {}
+        source=summary.get('source_context') if isinstance(summary,dict) else None
+        if (not isinstance(source,dict) or source.get('passed') is not True
+                or summary.get('slug')!=entry.get('slug') or summary.get('run_id')!=origin
+                or type(summary.get('accepted')) is not int or summary['accepted']!=0
+                or type(summary.get('artifact_id')) is not int or summary['artifact_id']<=0
+                or source.get('source_url')!=entry['source_url']
+                or not re.fullmatch('[a-f0-9]{64}',str(source.get('source_sha256') or ''))):
+            return False
+        if rule=='medium-keynote-v1':
+            if not _keynote_recovery_source_eligible(entry,{'id':origin},medium=True):return False
+            size=source.get('resolution') or {}
+            if not isinstance(size,dict) or type(size.get('short_edge')) is not int or size['short_edge']<720:
+                return False
     from source_admission_guard import restriction
     return not restriction(entry['source_url'],[])
 
@@ -2779,13 +2804,18 @@ def _dispatch_admitted(event=None, context=None):
     exp_needs=treatment_replenishment_deficits(inventory,st,[],time.time())
     deficits={layout:max(deficits[layout],exp_needs[layout]) for layout in deficits}
     landscape_needed=deficits['landscape']
-    repair_pending=any(pending_rule_recovery(e) for e in _latest_dispatches(st))
+    repair_slugs={e['slug'] for e in _latest_dispatches(st) if e['slug'] not in st.get('published',{})
+                  and pending_rule_recovery(e)}
+    repair_pending=bool(repair_slugs)
     recent_probe = not any(deficits.values()) and not repair_pending
     if recent_probe and st.get('recent_context_probe_date') == today:
         return {'dispatched':0,'reserve_full':1,'recent_context_probe_done':1,**inventory}
     active_runs=[run for status in ('in_progress','queued') for run in
         gh('GET',f'/actions/workflows/{WF_PRODUCE}/runs?status={status}&per_page=100',timeout=30).get('workflow_runs',[])]
     active=len(active_runs)
+    busy_slugs={str(run.get('display_title') or '').partition(' · ')[2].strip() for run in active_runs}
+    repair_slugs-=busy_slugs
+    repair_pending=bool(repair_slugs)
     exp_needs=treatment_replenishment_deficits(inventory,st,active_runs,time.time())
     initial_experiment_needs=dict(exp_needs)
     normal_deficits=replenishment_deficits(inventory)
@@ -2864,13 +2894,14 @@ def _dispatch_admitted(event=None, context=None):
     # A unavailable checker is not evidence of a bad mother. Retry its exact
     # candidate with backoff, bounded by the same six-running-source limit.
     repaired=0
-    for entry in sorted(_latest_dispatches(st),key=lambda e:(not pending_rule_recovery(e),
+    for entry in sorted(_latest_dispatches(st),key=lambda e:(e['slug'] not in repair_slugs,
                         float(e.get('source_check_retry_after') or 0))):
         if recent_probe: break
         if success>=target:break
         retry_at=entry.get('source_check_retry_after')
         if not retry_at or time.time()<float(retry_at) or entry.get('failed'):continue
-        priority_repair=pending_rule_recovery(entry) and repaired<1
+        if entry['slug'] in busy_slugs:continue
+        priority_repair=entry['slug'] in repair_slugs and repaired<1
         retry_layout=experiment_retry_layout(entry,st,exp_needs,active_runs)
         planned_entry={**entry,'output_layout':retry_layout}
         if (story_reuse and inventory.get('daily_mix_usable',0)>=MAX_PUBLISH_PER_DAY
