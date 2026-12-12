@@ -37,7 +37,11 @@ jobs:
           def check(x,st,seeds,op):
            slug=x['slug'];url=x['url'];b=x['b']
            e=next(i for i in reversed(st['dispatched']) if i['slug']==slug)
-           if not (e.get('failed') and e.get('failure_stage')=='source-fetch' and '所有 CDN 镜像下载失败' in e.get('last_error','') and e['source_url']==url and e.get('source_check_run_id')==x['old'] and not any(e.get(k) for k in ('repair_bvid','publication_quarantined','uploading','source_check_retry_after','production_failure_summary')) and e.get('editorial_profile')=='baseline' and slug not in st['published']):return 'state'
+           if not (e.get('failed') and e['source_url']==url and slug not in st['published'] and not any(e.get(k) for k in ('repair_bvid','publication_quarantined','uploading','source_check_retry_after')) and e.get('editorial_profile')=='baseline'):return 'state'
+           prior=e.get('production_failure_summary') or {}
+           if x.get('sha'):
+            if prior.get('run_id')!=x['old'] or prior.get('accepted')!=0 or prior.get('source_context',{}).get('source_sha256')!=x['sha']:return 'old'
+           elif e.get('source_check_run_id')!=x['old'] or '镜像下载失败' not in e['last_error']:return 'old'
            if guard.check(url,slug,seeds,st) or guard.official_page_key(url)!=('bilibili',b):return 'policy'
            data=json.loads(op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=14).read())
            d=data.get('data') or {}
@@ -47,11 +51,26 @@ jobs:
            s=f.playurl_for_page(op,b,pg)
            if not s.get('audio') or min(s['width'],s['height'])<480:return 'quality'
            target=pathlib.Path('_src')/slug/'video.mp4'
-           f.download(op,s,url,target,deadline=time.monotonic()+110)
+           import re,urllib.error
+           codes=[]
+           original=op.open
+           def observe(req,*args,**kwargs):
+            try:
+             response=original(req,*args,**kwargs)
+             codes.append(response.status)
+             return response
+            except urllib.error.HTTPError as err:
+             codes.append(err.code)
+             raise
+           op.open=observe
+           try:f.download(op,s,url,target,deadline=time.monotonic()+110)
+           except Exception as err:
+            return [type(err).__name__,len(s['video']),len(s['audio']),sorted(set(codes)),len(codes),'cdn' if '镜像下载失败' in str(err) else 'other']
+           finally:op.open=original
            info=f.validate_media(target)
            f.validate_expected_duration(info['duration'],x['duration'])
            sha=hashlib.sha256(target.read_bytes()).hexdigest()
-           return [round(info['duration'],2),s['width'],s['height'],sha]
+           return [round(info['duration'],2),s['width'],s['height'],sha,sha==x.get('sha')]
           def run(rows,st,seeds):
            op=f.opener()
            for x in rows:
@@ -63,7 +82,7 @@ jobs:
             if r in ('HTTPError:412','HTTPError:429','HTTPError:403'):break
             time.sleep(4)
           
-          rows=json.loads('[{"slug":"ly-1122-c85734","url":"https://www.bilibili.com/video/BV1eysy67ERe","b":"BV1eysy67ERe","pg":1,"old":45025784350,"blocked":false,"duration":46,"nr":0,"cid":43695082883},{"slug":"ly-1122-19feea","url":"https://www.bilibili.com/video/BV16EFKzeEhA","b":"BV16EFKzeEhA","pg":1,"old":45032874739,"blocked":false,"duration":38,"nr":0,"cid":35769548973},{"slug":"ly-1122-4e1298","url":"https://www.bilibili.com/video/BV1uzWr6cESs","b":"BV1uzWr6cESs","pg":1,"old":45052969480,"blocked":false,"duration":40,"nr":0,"cid":43584979496},{"slug":"ly-1122-81f1fe","url":"https://www.bilibili.com/video/BV1YMs26DErw","b":"BV1YMs26DErw","pg":1,"old":45053760517,"blocked":false,"duration":48,"nr":0,"cid":43700848396},{"slug":"ly-1125-16aa67","url":"https://www.bilibili.com/video/BV1UcyEz8E1h","b":"BV1UcyEz8E1h","pg":1,"old":45562375597,"blocked":false,"duration":43,"nr":0,"cid":43841359117},{"slug":"ly-1126-dd9bac","url":"https://www.bilibili.com/video/BV1vAySz8Efb","b":"BV1vAySz8Efb","pg":1,"old":45836923319,"blocked":false,"duration":40,"nr":0,"cid":43936386311},{"slug":"ly-1204-62e302","url":"https://www.bilibili.com/video/BV1BH1szPEQK","b":"BV1BH1szPEQK","pg":1,"old":47417322526,"blocked":false,"duration":45,"nr":0,"cid":43960831344},{"slug":"ly-1205-9829f1","url":"https://www.bilibili.com/video/BV1Z1Cwz8EgF","b":"BV1Z1Cwz8EgF","pg":1,"old":47565816276,"blocked":false,"duration":41,"nr":0,"cid":44199904155}]')
+          rows=json.loads('[{"slug":"ly-1122-c85734","url":"https://www.bilibili.com/video/BV1eysy67ERe","b":"BV1eysy67ERe","pg":1,"old":45025784350,"blocked":false,"duration":46,"nr":0,"cid":43695082883},{"slug":"ly-1113-8821c1","b":"BV1mmAfzKE38","url":"https://www.bilibili.com/video/BV1mmAfzKE38","pg":1,"cid":36426024406,"duration":355,"old":43386180142,"sha":"89f15ce677e3fbc21c1dcda31a29a6b6973cca02c437e0ddc0294256a8eadf23"},{"slug":"ly-1113-8f840d","b":"BV11UD4YQEA2","url":"https://www.bilibili.com/video/BV11UD4YQEA2","pg":1,"cid":26621117303,"duration":115,"old":43460355507,"sha":"589dc4a891d4a464051705cf341c8b5e7948bc1675d4b8a53d08935b9195e4ec"},{"slug":"ly-1112-13ade1","b":"BV11h3F63EfC","url":"https://www.bilibili.com/video/BV11h3F63EfC","pg":1,"cid":40345274546,"duration":33,"old":43285334611,"sha":"ff52fbdcc8fdb4ace14acb840549163c4171d758e1e0515876aacfd7cb89b352"},{"slug":"ly-1112-97282a","b":"BV1H54y147Vq","url":"https://www.bilibili.com/video/BV1H54y147Vq","pg":1,"cid":277615498,"duration":61,"old":43273417422,"sha":"f0c94dd31093162f131dcd13fff23b850d14daa6f08177def110cb901ef7b9d0"}]')
           run(rows,json.load(open('_publication_state.json')),json.load(open('bilibili_seeds.json'))['seeds'])
           PY
       - name: 正式人物和素材质检，不发布
