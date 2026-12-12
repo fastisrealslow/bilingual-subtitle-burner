@@ -20,11 +20,11 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          for slug in ['ly-1207-293229', 'ly-1206-608297', 'ly-1208-032965', 'ly-1207-34a8f5']:
+          for slug in ['ly-1122-9282c5', 'ly-1122-524fe6']:
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
-              if '起止边界明确' not in entry.get('last_error', ''):
+              if '字幕逐字时间倒退或重叠' not in entry.get('last_error', ''):
                   continue
               source = entry['source_url']
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
