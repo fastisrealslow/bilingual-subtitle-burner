@@ -13,7 +13,7 @@ from pathlib import Path
 import editorial_policy as editorial
 import source_selection as selection
 
-VERSION = 2026121303
+VERSION = 2026121304
 MEDIUM_SOURCE_MIN_SECONDS = 60
 MAX_WINDOW_CHARS = 6000
 OVERLAP_SECONDS = 330
@@ -76,11 +76,20 @@ def interview_units(cues):
         q=prev['end']
         if q<=prev['start'] or answer['start']!=q+1 or prev.get('joined_question'):continue
         question=cues[q]['text']
-        if not re.fullmatch(r'您[^。？！?!]{5,25}(?:吗|呢|么)[？?]',question):continue
-        if not re.match(r'^(?:多一点|少一点|多一些|少一些|是的|对的)[啊呀，,。]',answer['text']):continue
-        if not (re.search(r'[嗯啊]$',cues[q-1]['text'])
-                and .6<=cues[q]['start']-cues[q-1]['end']<=3
-                and 0<=cues[q+1]['start']-cues[q]['end']<=1.5):continue
+        # A pause can leave a new, explicit topic attached to the last
+        # comma of an unrelated answer. Keep that topic with its explanation.
+        change=(re.fullmatch(r'至于(?:你|您)(?:说|提到)(?:的)?[一-鿿A-Za-z0-9]{2,12}(?:是吧|对吧)[？?]',question)
+                and not re.search(r'(?:说|提到)(?:的)?(?:这|那|它|他|她|此|其)',question)
+                and re.search(r'[，,]$',cues[q-1]['text'])
+                and 1<=cues[q]['start']-cues[q-1]['end']<=3
+                and 0<=cues[q+1]['start']-cues[q]['end']<=1.5
+                and len(answer['text'])>=8 and not selection.unresolved_question_tail(answer['text']))
+        if not change:
+            if not re.fullmatch(r'您[^。？！?!]{5,25}(?:吗|呢|么)[？?]',question):continue
+            if not re.match(r'^(?:多一点|少一点|多一些|少一些|是的|对的)[啊呀，,。]',answer['text']):continue
+            if not (re.search(r'[嗯啊]$',cues[q-1]['text'])
+                    and .6<=cues[q]['start']-cues[q-1]['end']<=3
+                    and 0<=cues[q+1]['start']-cues[q]['end']<=1.5):continue
         # Keep every original cue. The newly exposed unfinished prefix must
         # never become a suggested end point for the preceding answer.
         units[i]=dict(prev,end=q-1,text=prev['text'][:-len(question)],no_end=True)
