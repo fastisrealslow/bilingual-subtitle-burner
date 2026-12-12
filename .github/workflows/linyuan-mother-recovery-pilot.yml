@@ -20,7 +20,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          for slug in ["ly-1113-591f90","ly-1114-f5a408"]:
+          for slug in ["ly-1112-36e55c"]:
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
