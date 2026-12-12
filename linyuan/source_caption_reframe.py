@@ -33,3 +33,19 @@ def proposed_bands(rows):
         band=(0,lo,1,hi)
         if band not in result:result.append(band)
     return result
+
+
+def clipped_caption(rows, tracking, height):
+    """Catch source captions cropped to unreadable fragments at the lower edge."""
+    if not tracking or not tracking.get('passed') or not height:
+        return False
+    for _, top, _, bottom in proposed_bands(rows):
+        for key in ('first_crop', 'last_crop'):
+            crop = tracking.get(key)
+            if not crop or len(crop) != 4:
+                continue
+            _, y, _, h = crop
+            # Ignore the 0.006 safety margin on each original caption.
+            if y < top * height and (top + .006) * height + 1 < y + h < (bottom - .006) * height:
+                return True
+    return False

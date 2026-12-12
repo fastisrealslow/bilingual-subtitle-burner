@@ -6392,12 +6392,15 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     participant_reference=participant_reference,
                     reference_samples=source_reference_samples(work,source_report),
                     output_size=(region['width'], region['height']))
+            from source_caption_reframe import clipped_caption
             tracking=render_window(tracked,source_marks)
             # The prepared moving window is the exact one composed below.
             # Check its subtitles, logos, QR, borders and face geometry now,
             # before title/caption inference. Final checks still run again.
             try:
                 verify_live_region_after_render(tracked,live_region=tracked_region)
+                if clipped_caption(source_text,tracking,H):
+                    raise VisualQualityError('真人动态区仍有原素材字幕或免责声明条：下边缘截断连续变化的来源字幕')
             except VisualQualityError as exc:
                 captions=str(exc).startswith(('真人动态区检出跨帧变化的原素材字幕','真人动态区仍有原素材字幕或免责声明条'))
                 if getattr(exc,'upper_band',None):
@@ -6463,6 +6466,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     verify_live_region_after_render(combined,live_region=tracked_region)
                     repair=combined
                 tracked=repair
+                if clipped_caption(source_text,tracking,H):
+                    raise VisualQualityError('修复后真人动态区仍有截断的来源字幕')
             verify_prepared_live_motion(tracked,work/f'tracked-motion{suffix}{n}.json')
             if portrait_in_picture:
                 from portrait_replay import validate_enlargement
