@@ -4946,7 +4946,7 @@ def detect_corner_logos_in_images(frame_paths, stable_ratio=0.5, max_area=0.02):
         raise VisualQualityError(f'封面OCR角标复检失败：{e}') from e
 
 
-def source_edge_text_exclusions(evidence):
+def source_edge_text_exclusions(evidence, *, shot_crop=False):
     """Long source captions/disclaimers span the middle, outside corner rules."""
     result=[]
     # OCR splits a wide header into adjacent words. Measure the whole line
@@ -5011,6 +5011,14 @@ def source_edge_text_exclusions(evidence):
             rect=(0,max(0,top),1,1)
             if rect not in result:result.append(rect)
             continue
+        # An explicit source credit wholly on the right is not a full-width
+        # title. Exclude through the right edge including split logos. This
+        # is only for proposing a shot crop, never for verifying the render.
+        if (shot_crop and x0>=.54 and y0>.005 and y1<=.18 and x1-x0>=.15
+                and float(row.get('confidence') or 0)>=.75 and text.startswith('视频来源')):
+            rect=(x0-.02,0,1,min(1,y1+.025))
+            if rect not in result:result.append(rect)
+            continue
         if float(row.get('confidence') or 0)<.75 or len(text)<8 or x1-x0<.35:
             continue
         if y0>=.80:
@@ -5055,7 +5063,7 @@ def selected_frame_logos(frame, directory, index, shot_local=False):
         raise VisualQualityError('选段来源角标抽帧失败')
     logos=detect_corner_logos_in_images([path],max_area=.04)
     evidence=json.loads((directory/'corner_ocr.json').read_text())['evidence']
-    marks=logos+source_edge_text_exclusions(evidence)
+    marks=logos+source_edge_text_exclusions(evidence,shot_crop=True)
     if shot_local:
         # A central backdrop follows the camera, unlike a global corner
         # overlay. The tracker replaces these boxes on each detected cut.
