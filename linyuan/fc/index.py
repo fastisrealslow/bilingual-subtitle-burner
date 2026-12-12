@@ -284,6 +284,8 @@ TITLE_ASR_BLACKLIST = ("手财", "一定折")
 # 用户已明确要求：下列两批在新版真实样片验收前不得继续投稿。
 # 这是发布端的精确熔断，不改历史回执，也不影响其他正常素材。
 REVIEW_PAUSED_SLUGS = {
+    "ly-1031-a3d074",  # Run 49015193003: subtitle conflicts with the original at 4.16s.
+    "ly-1107-8fda18",  # Run 49014642124: drifting account text on both final videos.
     "ly-0912-5dc339-stable-crop-portrait",  # Actual 807 sheets retain source text at the live-window bottom.
     "ly-0911-171705",  # Confirmed blue-background portrait crop; remaining parts quarantined.
     "ly-0907-aba5c6",  # Actual ASS has truncated clauses and corrupt names/numbers in both live parts.
