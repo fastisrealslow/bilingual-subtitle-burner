@@ -58,12 +58,19 @@ jobs:
           bash linyuan/ci_install_media_tools.sh
           pip install -q pillow numpy requests fonttools jieba 'opencv-python-headless<5' yt-dlp rapidocr-onnxruntime
       - name: 复核批次、发布历史与原始交付
+        id: admission
         run: |
           mkdir -p /tmp/stock-cover/source /tmp/stock-cover/delivery
           gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ORIGIN_ARTIFACT}" | python -c 'import json,os,sys; d=json.load(sys.stdin); assert d["name"]=="deliver-"+os.environ["SLUG"] and d["workflow_run"]["id"]==int(os.environ["ORIGIN_RUN"]) and not d["expired"]'
           python linyuan/stock_cover_queue.py --request /tmp/stock-cover/request.json
           export RUN_SOURCE=$(python -c 'import json;print(json.load(open("/tmp/stock-cover/request.json"))["source_url"])')
           RUN_SLUG="$SLUG" python linyuan/source_admission_guard.py
+          RUN_SOURCE="$RUN_SOURCE" python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.admission.outputs.key }}-${{ matrix.run_id }}-1
+          restore-keys: source-download-v1-${{ steps.admission.outputs.key }}-
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -78,10 +85,21 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           work=/tmp/stock-cover
           source_url=$(python -c 'import json;print(json.load(open("/tmp/stock-cover/request.json"))["source_url"])')
-          python linyuan/mother_media_cache.py --source "$source_url" --target "$work/source"
           if [[ "$source_url" == https://www.bilibili.com/video/BV* ]]; then
-            python linyuan/ci_fetch_bilibili.py --url "$source_url" --out "$work/source/video.mp4" --budget-seconds 600
-            echo "STOCK_MOTHER=$work/source/video.mp4" >> "$GITHUB_ENV"
+            mkdir -p linyuan/_src
+            if ! python linyuan/stock_cover_queue.py --match-source "$work/request.json" linyuan/_src/video.mp4; then
+              python linyuan/mother_media_cache.py --source "$source_url" --target linyuan/_src
+            fi
+            if python linyuan/stock_cover_queue.py --match-source "$work/request.json" linyuan/_src/video.mp4; then
+              python linyuan/ci_fetch_bilibili.py --validate-only linyuan/_src/video.mp4
+            elif ! python linyuan/ci_fetch_bilibili.py --url "$source_url" --out linyuan/_src/video.mp4 --budget-seconds 600 --failure-report "$work/fetch.json"; then
+              test -s "$work/fetch.json"
+              echo '原片暂不可用，未生成新交付，下次轮换时复检。' >> "$GITHUB_STEP_SUMMARY"
+              echo '{"outcome":"deferred","reason":"source_unavailable"}' > "$work/source-failure.json"
+              echo '::warning::Original media unavailable, keeping pending delivery unchanged'
+              exit 0
+            fi
+            echo "STOCK_MOTHER=$GITHUB_WORKSPACE/linyuan/_src/video.mp4" >> "$GITHUB_ENV"
           elif [[ "$source_url" == https://m.weibo.cn/detail/* ]]; then
             python linyuan/ci_fetch_generic.py --url "$source_url" --directory "$work/source" --failure-report "$work/source-failure.json" --github-output "$work/source-output"
             sed -n 's/^path=/STOCK_MOTHER=/p' "$work/source-output" >> "$GITHUB_ENV"
@@ -90,8 +108,15 @@ jobs:
           fi
       - name: 复检同一母片区间、人物与安全区，验收视频和字幕
         id: verify
+        if: env.STOCK_MOTHER != ''
         run: |
           work=/tmp/stock-cover
+          if ! python linyuan/stock_cover_queue.py --match-source "$work/request.json" "$STOCK_MOTHER"; then
+            echo '母片指纹不同，原交付不变。' >> "$GITHUB_STEP_SUMMARY"
+            echo '{"outcome":"deferred","reason":"source_mismatch"}' > "$work/source-failure.json"
+            echo '::warning::Original source checksum did not match'
+            exit 0
+          fi
           python linyuan/publication_history.py --out "$work/state.json"
           python linyuan/replay_stock_cover.py --directory "$work/delivery" --source "$STOCK_MOTHER" --request "$work/request.json" --state "$work/state.json"
           if [[ -d "$work/delivery/_publish_ready" ]]; then

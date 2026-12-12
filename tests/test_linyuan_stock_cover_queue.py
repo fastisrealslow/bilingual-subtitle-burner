@@ -107,3 +107,27 @@ def test_schedule_and_independent_acceptance():
     body=path.read_text()
     assert 'linyuan-source-inventory.yml' in body and '--confirm' in body
     assert 'publish_handler' not in body and 'biliup' not in body
+
+
+def test_cached_source_must_match_every_requested_part(tmp_path):
+    f=tmp_path/'src.mp4'
+    request={'parts':[{'source_sha256':hashlib.sha256(b'original').hexdigest()}]}
+    assert not q.matches(request,f)
+    f.write_bytes(b'original')
+    assert q.matches(request,f)
+    link=tmp_path/'other.mp4'
+    link.symlink_to(f)
+    assert not q.matches(request,link)
+    request['parts'].append({'source_sha256':'b'*64})
+    assert not q.matches(request,f)
+
+
+def test_source_failure_is_reported_without_approving_or_uploading():
+    import subprocess
+    text=(ROOT/'.github/workflows/linyuan-stock-cover-replay.yml').read_text()
+    assert 'source-download-v1-' in text and 'source_unavailable' in text
+    steps=yaml.load(text,Loader=yaml.BaseLoader)['jobs']['replay']['steps']
+    assert next(s for s in steps if s.get('id')=='verify')['if']=="env.STOCK_MOTHER != ''"
+    for step in steps:
+        if 'run' in step:
+            subprocess.run(['bash','-n'],input=step['run'],text=True,check=True)

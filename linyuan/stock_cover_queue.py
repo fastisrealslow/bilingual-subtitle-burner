@@ -1,5 +1,6 @@
 """Rotate only pending legacy covers. Never relax the publisher's proof checks."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -65,11 +66,23 @@ def rotate(jobs, now):
     return [{k:r[k] for k in ('slug','run_id','artifact_id')} for r in jobs[position:position+2]]
 
 
+def matches(request, source):
+    expected = {p.get('source_sha256') for p in request['parts']}
+    if len(expected)!=1 or not source.is_file() or source.is_symlink():
+        return False
+    with source.open('rb') as stream:
+        return hashlib.file_digest(stream,'sha256').hexdigest() in expected
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--request',type=Path)
     parser.add_argument('--confirm',type=Path)
+    parser.add_argument('--match-source',nargs=2,type=Path)
     args=parser.parse_args()
+    if args.match_source:
+        manifest, source=args.match_source
+        raise SystemExit(0 if matches(json.loads(manifest.read_text()),source) else 1)
     now=time.time()
     load=lambda name:json.loads((ROOT/name).read_text())
     state=load('.automation/fc_state.json')
