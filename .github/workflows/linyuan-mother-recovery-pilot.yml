@@ -21,17 +21,17 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1101-4ea6fa":[41277107331,"3428eaac19a7d35833f95ec5db2936430bf2aeee0c124a7dfdadd78e18a27cee"]}
+          selected = {"ly-1212-edc445":[48975400248,"d6a2e6bc0344b418725fad82935784bc83c80ea60c0d42dd0c60942a38a7b443","字幕分屏未完成"],"ly-1104-a3a4a9":[41886792251,"feab24b44de4b42b00df29bbed13a09f44ad4a2d69e84f936a9204c742a1e67b","起止边界明确"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           import time
           end=time.monotonic()+2500
-          for slug,(old_run,digest) in selected.items():
+          for slug,(old_run,digest,issue) in selected.items():
               while True:
                   if time.monotonic()>=end:raise SystemExit("No production capacity")
                   busy=active('in_progress') + active('queued')
                   if len(busy)<6:
-                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48996823956','--jq','.status'],text=True).strip()
+                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48997481078','--jq','.status'],text=True).strip()
                       if prior=='completed':break
                   print('At capacity, waiting for',slug,flush=True)
                   time.sleep(40)
@@ -45,7 +45,7 @@ jobs:
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
               if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or
-                  '来源角标无法避开且保留完整人脸' not in entry.get('last_error','') or report.get('run_id')!=old_run or
+                  issue not in entry.get('last_error','') or report.get('run_id')!=old_run or
                   report.get('accepted')!=0 or ctx.get('passed')!=True or
                   ctx.get('source_sha256')!=digest or entry['source_url']!=ctx.get('source_url')):continue
               source = entry['source_url']

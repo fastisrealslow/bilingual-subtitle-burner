@@ -611,7 +611,25 @@ def dividend_negation_error(title,cover,source):
     return None
 
 
+def detached_claim_error(title,cover,source,evidence=None):
+    """Reject dangling negations and exclusivity detached from the cited answer."""
+    for phrase in (title,cover):
+        body=re.sub(r'^[^：:]{1,12}[：:]','',str(phrase or '')).strip()
+        if re.match(r'^(?:嗯|啊)?(?:不对的|这是不对的|是错的)[，,。；;！!]\s*\S',body):
+            return '不能把上一句的否定移到另一判断前面，标题须写明否定的对象或只写后面的完整观点'
+        if '唯一' not in body or re.search('不是唯一|并非唯一|不唯一|未必唯一',body):
+            continue
+        if evidence is not None and '唯一' not in compact(''.join(evidence)):
+            return '所选证据没有唯一判断，不能将其他句子的排他限定加到标题或封面'
+        if (re.search(r'唯一.{0,12}快乐',compact(body))
+                and re.search(r'唯一.{0,15}快乐.{1,34}也能.{0,8}快乐',compact(source))):
+            return '原话紧接着列举其他也能带来快乐的事物，不能摘成唯一的绝对判断'
+    return None
+
+
 def relation_error(title, cover, source):
+    issue=detached_claim_error(title,cover,source)
+    if issue:return issue
     issue=dividend_negation_error(title,cover,source)
     if issue:return issue
     # The real 165 CPU review approved the opposite of "没有龙头" even
@@ -1536,6 +1554,8 @@ def _candidate_error(item, transcript, speaker, existing_titles, check_layout=Tr
                  '粘性强','粘性更强','黏性强','黏性更强','超预期','不值',
                  '最容易','更容易')
     stated=compact(''.join(evidence))
+    detached=detached_claim_error(title,cover,transcript,evidence)
+    if detached:return detached
     relation_issue=relation_error(title,cover,transcript)
     if relation_issue:return relation_issue
     if any(term in compact(title+cover) and term not in stated for term in risk_claims):
@@ -2035,6 +2055,8 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
             else:
                 draft_source=dict(enumerate(units))
                 source_heading='下面是按原顺序编号的完整字幕，未删改：\n'
+            if '唯一' in transcript or '不对的' in transcript:
+                source_heading+='遇到口语自我修正，先看后文。不得将上句话的“不对的”放在新判断之前。后文给出其他例子时不要摘成“唯一”。只提出证据句能独立支持的完整观点。\n'
             draft_prompt=draft_prompt.replace('__TITLE_SOURCE__',source_heading+json.dumps(draft_source,ensure_ascii=False))
             candidates=(bound_story_literal_candidates(editorial_focus,units,subjects,guest_ids,
                 speaker,literal_attempted) if structured_model and not answer_focus else [])
@@ -2268,6 +2290,8 @@ def error(title, proof, transcript=None, speaker='林园'):
     evidence = proof.get('evidence')
     if not isinstance(evidence, list) or not evidence or any(not isinstance(q, str) for q in evidence):
         return '标题缺少完整原文证据'
+    detached=detached_claim_error(title,proof['cover'],transcript or ''.join(evidence),evidence)
+    if detached:return detached
     dividend_issue=dividend_negation_error(title,proof['cover'],transcript or ''.join(evidence))
     if dividend_issue:return dividend_issue
     directive_issue=unsupported_trade_directive_error(title,proof['cover'],transcript or ''.join(evidence))
