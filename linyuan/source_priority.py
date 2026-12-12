@@ -158,6 +158,9 @@ class TopicPublicationPriority:
     """Use published BV receipts to balance a small trial without reserving slots."""
 
     def __init__(self, state, now):
+        # One approved ordinary release. This only changes the order of
+        # eligible parts, never slot eligibility, quotas or upload checks.
+        self.aging_priority = beijing_date(now).isoformat() == '2026-12-13'
         self.trials = dict.fromkeys(TOPIC_TRIALS, 0)
         self.trial_published_today = False
         seen = set()
@@ -194,6 +197,10 @@ class TopicPublicationPriority:
         return dict(policy=TOPIC_TEST_POLICY, topic=topic, trial=trial)
 
     def rank(self, part):
+        if (self.aging_priority and part.get('editorial_profile') == 'baseline'
+                and (part.get('sha256') or (part.get('fingerprints') or {}).get('sha256'))
+                == '4c6f32c59c5e3fdfe43857ed03a47a90fa2d1930c9b0a1007e8ad95e727b545c'):
+            return -1
         mark = self.receipt(part)
         if not mark:
             return 4
