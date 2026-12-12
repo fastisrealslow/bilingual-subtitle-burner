@@ -284,6 +284,8 @@ TITLE_ASR_BLACKLIST = ("手财", "一定折")
 # 用户已明确要求：下列两批在新版真实样片验收前不得继续投稿。
 # 这是发布端的精确熔断，不改历史回执，也不影响其他正常素材。
 REVIEW_PAUSED_SLUGS = {
+    "ly-1101-97d659",  # Run 49022695847: the title changes purchase duration into holding time.
+    "ly-1031-13b1da",  # Run 49021489505: unresolved caption at source 278.04s.
     "ly-1103-e5209c",  # Run 49016171606: disputed spoken term at source 161s.
     "ly-1031-a3d074",  # Run 49015193003: subtitle conflicts with the original at 4.16s.
     "ly-1114-0b3b2c",  # Run 49016405479: title mixes quotes and final speech is cut off.

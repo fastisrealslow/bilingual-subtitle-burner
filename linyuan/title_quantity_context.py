@@ -54,6 +54,17 @@ def population_contexts(source):
 
 def quantity_claim_error(text,source):
     """Do not reinterpret realized returns or turn a doubtful share into fact."""
+    # Match the duration to the verb: accumulating a position does not
+    # establish how long it was subsequently held.
+    def periods(line,verb):
+        pattern=rf'(?:{verb})[一-鿿]{{0,6}}?({NUMBER})(个?月|年|天)'
+        return {(number(m[1]),m[2].lstrip('个')) for m in re.finditer(pattern,line)}
+    holding='持有|持股|拿着'
+    claimed=periods(text,holding)
+    if claimed:
+        purchases=periods(source,'买入(?:花了|用了|耗时|用时)|建仓(?:花了|用了|耗时|用时)|一直买了|分批买了')
+        if (claimed & purchases)-periods(source,holding):
+            return '原话给出的是买入或建仓用时，不能写成已持有这么久。请保留具体动作或删去时长'
     # Small recurring outlays and zero additional capital are distinct claims.
     if (re.search(r'(?:(?:无需|不用)(?:再|追加|继续|额外)*投入|零(?:追加)?投入)(?!(?:太|很|更|那么|这么|大|多|高|大量))',text)
             and re.search(r'投入不需要(?:那么|太|很)大|不需要(?:再)?(?:那么|太|很)大(?:的)?投入',source)
