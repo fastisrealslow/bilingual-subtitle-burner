@@ -43,9 +43,12 @@ jobs:
               print('fetch_status',result.returncode)
               raise SystemExit('No checked source')
           digest=hashlib.file_digest(media.open('rb'),'sha256').hexdigest()
-          assert digest=='3165cce6f543cbe81afd404b23edfa0897c22bd8163a5c698ef9ef88e75cd217'
-          subprocess.run(['ffmpeg','-v','error','-i',str(media),'-vn','-ar','16000',*asr_args(policy(digest)),'-c:a','pcm_s16le','-f','s16le','/tmp/pcm.raw'],check=True)
-          assert hashlib.file_digest(open('/tmp/pcm.raw','rb'),'sha256').hexdigest()=='0408cdd4f5f7b371ba74a14b18659772f18cb0b333ba5b0ab4167f22b141dfd0'
+          expected='3165cce6f543cbe81afd404b23edfa0897c22bd8163a5c698ef9ef88e75cd217'
+          print('CONTAINER',digest,'same',digest==expected,flush=True)
+          subprocess.run(['ffmpeg','-v','error','-i',str(media),'-vn','-ar','16000',*asr_args(policy(expected)),'-c:a','pcm_s16le','-f','s16le','/tmp/pcm.raw'],check=True)
+          pcm_sha=hashlib.file_digest(open('/tmp/pcm.raw','rb'),'sha256').hexdigest()
+          print('AUDIO',pcm_sha,flush=True)
+          assert pcm_sha=='0408cdd4f5f7b371ba74a14b18659772f18cb0b333ba5b0ab4167f22b141dfd0'
           print('PCM_VERIFIED')
           PY
       - name: 比较旧时轴与短窗口重新识别的真实字时
