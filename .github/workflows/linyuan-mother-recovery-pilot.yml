@@ -14,14 +14,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: 仅复跑同一母片且确认错误标题仍未发布
+      - name: 只恢复历史失败且仍无发布记录的原任务
         run: |
           python linyuan/publication_history.py --out /tmp/history.json
           python - <<'PY'
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1207-46ead1":[48966854973,"f86ada8f15f4a53fc77d0babffca4a8a27c0b7290634ca66b7b29aab57642b3e"]}
+          selected = {"ly-1124-9488ed":[45465314653,"84d6e8e9875fc3b1f185b44bbf7b008ec6b9259e0a24025bd4b9830682b5d059"],"ly-1110-b3b201":[42775222642,"633a42054c29edba900a92d1b3ccca020db584cf6bf50cd45b9e6f0a27110e37"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           import time
@@ -31,32 +31,28 @@ jobs:
                   if time.monotonic()>=end:raise SystemExit("No production capacity")
                   busy=active('in_progress') + active('queued')
                   if len(busy)<6:
-                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48994826496','--jq','.status'],text=True).strip()
+                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48997356925','--jq','.status'],text=True).strip()
                       if prior=='completed':break
                   print('At capacity, waiting for',slug,flush=True)
-                  time.sleep(90)
+                  time.sleep(40)
               if any(row["display_title"].endswith(slug) for row in busy):continue
               ref=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/git/ref/heads/{os.environ["GITHUB_REF_NAME"]}','--jq','.object.sha'],text=True).strip()
               if ref!=os.environ["GITHUB_SHA"]:raise SystemExit('branch changed')
               subprocess.run(['python','linyuan/publication_history.py','--out','/tmp/history.json'],check=True)
               state=json.load(open('/tmp/history.json'))
               entry=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
-              if entry.get('failed') or entry.get('uploading') or slug in state['published']:continue
-              repo=os.environ['GITHUB_REPOSITORY']
-              files=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/artifacts?name=deliver-{slug}&per_page=10']))['artifacts']
-              latest=max((f for f in files if not f['expired']),key=lambda f:(f['created_at'],f['id']))
-              if latest['id']!=16625152589 or latest['workflow_run']['id']!=48992633938:continue
+              if not entry.get('failed') or slug in state['published']:continue
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
               if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or
-                  '起止边界明确' not in entry.get('last_error','') or report.get('run_id')!=old_run or
+                  '来源角标无法避开且保留完整人脸' not in entry.get('last_error','') or report.get('run_id')!=old_run or
                   report.get('accepted')!=0 or ctx.get('passed')!=True or
                   ctx.get('source_sha256')!=digest or entry['source_url']!=ctx.get('source_url')):continue
               source = entry['source_url']
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
                             occasion='林园投资观点分享', auto_publish='false',
-                            editorial_profile=entry['editorial_profile'],output_layout=entry['output_layout'],recovery_run_id='48992633938')
+                            editorial_profile=entry['editorial_profile'],output_layout=entry['output_layout'],recovery_run_id=str(old_run))
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])
