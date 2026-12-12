@@ -383,3 +383,19 @@ def test_weibo_promo_link_does_not_establish_guest_identity():
     assert not G.weibo_speaker('私募基金经理，热门TOP10揭晓！\n林园最新路演直播预约http://t.cn/abc')
     assert not G.weibo_speaker('大佬访谈合集！\n但斌、林园等旗下私募基金业绩查看http://t.cn/abc')
     assert G.weibo_speaker('林园：谈谈我的投资经历\n基金经理最新业绩查看 http://t.cn/abc')
+
+
+def test_weibo_held_ship_speech_and_public_interview():
+    assert G.held_programme_hint('2025.8.31股神林园亚洲邮轮内部演讲完整版')
+    assert G.held_programme_hint('林园游轮演讲交流')
+    assert not G.held_programme_hint('林园：你怎么看待邮轮公司的估值？')
+
+
+def test_weibo_exact_repost_of_bilibili_interview_is_deferred(base):
+    lead(base)
+    (base/'bilibili_seeds.json').write_text(json.dumps(dict(seeds=[
+        dict(bvid='BV1NpBFYkEKx',title='林园完整访谈：我的投资经历',pages=[dict(duration=1801)])])))
+    report=G.grow_weibo(base,session=session({MID:status()}))
+    assert report['exact_checks']==report['duplicate_video_count']==1
+    assert report['added_count']==0
+    assert G.grow_weibo(base,session=session({}))['exact_checks']==0

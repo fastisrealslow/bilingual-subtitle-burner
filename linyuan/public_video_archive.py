@@ -20,6 +20,11 @@ TOPICS = ('投资 演讲', '股神 完整访谈', '直播 最新', '可转债', 
           '资产配置', '估值 现金流', '股东 提问', '调研 选股', '垄断 消费')
 QUERIES = tuple('林园 ' + t for t in TOPICS) + tuple(
     f'林园 {y} {kind}' for kind in ('专访', '演讲') for y in range(2006, 2027))
+PLAYLISTS = ('PL1MtZBTJ2WVn4MA3flxYaHKwpLVqAqbc7',
+             'PL1MtZBTJ2WVkruBL5aG3bxrZvYLyegAvA',
+             'PL1MtZBTJ2WVk31toBC2fbBtDZ2yoya1Dt',
+             'PL1MtZBTJ2WVlJtgyP70H_xV2NnT1e9-Ls',
+             'PLA7M1_E_V2GMw3dbxrFlVzY2Y4jUNxcRa')
 VIDEO = re.compile(r'[A-Za-z0-9_-]{11}')
 
 
@@ -42,7 +47,7 @@ def relevant(title):
     return ('林园' in title and fc.title_has_target_speaker(title) and not any(p.search(title) for p in
             (NO_MEDIA, fc.NOISE, fc.AI_NOISE, WEIBO_AUDIO))
             and not held_programme_hint(title)
-            and not re.search('音频资料|纯音频|纯录音|为什么林园说|偷拍|内部流出|内部演讲|偷录|游轮演讲|邮轮演讲|把好资产装进兜里|我心目中的|投资故事|解讀|第一人称|主持人吐槽|虎林园|林园区|高雄|林园间|深度研究|会议纪要|纯文字', title))
+            and not re.search('音频资料|纯音频|纯录音|为什么林园说|偷拍|内部流出|内部演讲|偷录|游轮演讲|邮轮演讲|把好资产[装放]进兜里|完整发家史|我心目中的|投资故事|解讀|第一人称|主持人吐槽|虎林园|林园区|高雄|林园间|深度研究|会议纪要|纯文字', title))
 
 
 def discover(page):
@@ -51,7 +56,7 @@ def discover(page):
             for child in item:
                 yield from visit(child)
         elif isinstance(item, dict):
-            entry = item.get('videoRenderer')
+            entry = item.get('videoRenderer') or item.get('playlistVideoRenderer')
             if isinstance(entry, dict):
                 title = ''.join(t.get('text','') for t in entry.get('title',{}).get('runs',[]))
                 vid = entry.get('videoId', '')
@@ -120,12 +125,20 @@ def grow(base, target, fetch=public_page, seconds=45):
                 if pending or time.monotonic() + 13 >= deadline:
                     break
                 time.sleep(1.5)
-            index = state.get('cursor',0) % len(QUERIES)
-            result['query'] = QUERIES[index]
-            result.setdefault('queries', []).append(QUERIES[index])
-            found = discover(fetch('https://www.youtube.com/results?search_query=' + quote(QUERIES[index])))
+            # Only borrow the last empty search slot for a public playlist.
+            # The playlist itself is never a seed. Each watch page must pass.
+            if attempt == 2 and state.get('seeds'):
+                index = state.get('playlist_cursor',0) % len(PLAYLISTS)
+                result['playlist'] = PLAYLISTS[index]
+                found = discover(fetch('https://www.youtube.com/playlist?list=' + PLAYLISTS[index]))
+                state['playlist_cursor'] = (index+1) % len(PLAYLISTS)
+            else:
+                index = state.get('cursor',0) % len(QUERIES)
+                result['query'] = QUERIES[index]
+                result.setdefault('queries', []).append(QUERIES[index])
+                found = discover(fetch('https://www.youtube.com/results?search_query=' + quote(QUERIES[index])))
+                state['cursor'] = (index+1) % len(QUERIES)
             pending.extend(vid for vid in found if vid not in known and vid not in deferred and vid not in pending)
-            state['cursor'] = (index+1) % len(QUERIES)
         for _ in range(min(8,len(pending),remaining)):
             if time.monotonic() + 11 >= deadline:
                 break

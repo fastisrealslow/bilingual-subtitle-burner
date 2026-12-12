@@ -145,3 +145,25 @@ def test_sina_quota_or_outage_does_not_pause_youtube(archive):
     assert A.grow_sina(archive,10,blocked)['error']=='HTTPError'
     assert A.grow_sina(archive,10,blocked)['paused_until']
     assert 'cooldown_until' not in json.loads((archive/'public_video_seeds.json').read_text())
+
+
+def test_playlist_uses_only_third_empty_slot_and_requires_watch(archive):
+    original=A.watch(VID,page())
+    path=archive/'public_video_seeds.json'
+    path.write_text(json.dumps(dict(seeds=[original])))
+    other='12345678900'
+    calls=[]
+    def fetch(url):
+        calls.append(url)
+        if '/watch?' in url:
+            assert url.endswith(other)
+            return page(vid=other,lengthSeconds='400')
+        items=[]
+        if 'playlist?list=' in url:
+            items=[dict(playlistVideoRenderer=dict(videoId=vid,
+                    title=dict(runs=[dict(text='林园：投资者怎么控制风险')]))) for vid in (other,VID,other)]
+        return 'var ytInitialData = '+json.dumps(dict(contents=dict(items=items)))
+    report=A.grow(archive,2,fetch)
+    assert len(calls)==4 and report['playlist']==A.PLAYLISTS[0]
+    assert len(report['queries'])==2 and report['exact_checks']==report['added_count']==1
+    assert json.loads(path.read_text())['playlist_cursor']==1

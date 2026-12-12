@@ -60,7 +60,7 @@ class SeedMetadataRejected(ValueError):
 
 def held_programme_hint(text):
     """Keep unresolved roadshows and known no-reprint interviews closed."""
-    if re.search(r'(?:市场|投资)周期.{0,6}人生哲学', text):
+    if re.search(r'内部演讲|内部交流录音|偷录|(?:邮轮|游轮).{0,10}(?:演讲|内部)|(?:市场|投资)周期.{0,6}人生哲学', text):
         return True
     if re.search(r'20\d{2}[-./年]', text) and not re.search(r'2026[-./年]', text):
         return False
@@ -282,7 +282,14 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         return report
     data = json.loads((base / 'weibo_seeds.json').read_text())
     evidence = data.setdefault('verified_sources', [])
-    programmes = {weibo_programme(row) for row in evidence} - {None}
+    from public_video_archive import catalogue_history, possible_repost
+    from seed_manager import archive_seeds
+    history = [r for r in catalogue_history(base) if not r.get('mid')]
+    configs = json.loads((base/'monitor_v2_config.json').read_text())
+    for config in configs:
+        if config['type'] == 'publisher_catalog':
+            history.extend(archive_seeds(config, base))
+    programmes = {weibo_programme(row) for row in evidence + history} - {None}
     parent_ids = {row['source_parent_id'] for row in evidence if row.get('source_parent_id')}
     ids = {u.rstrip('/').rsplit('/', 1)[-1] for u in data['urls']}
     seen_media = {r['video_identity_sha256'] for r in evidence if r.get('video_identity_sha256')}
@@ -354,7 +361,8 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         try:
             row = verify_weibo(lead, request, xsrf)
             if (row['mid'] in ids or row['source_parent_id'] in parent_ids
-                    or row['video_identity_sha256'] in seen_media or similar_programme(row, programmes)):
+                    or row['video_identity_sha256'] in seen_media or similar_programme(row, programmes)
+                    or possible_repost(row, history)):
                 report.setdefault('duplicate_video_count', 0)
                 report['duplicate_video_count'] += 1
                 attempts[lead['mid']] = dict(signature=lead_signature(lead),
