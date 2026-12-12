@@ -109,6 +109,16 @@ def distinct_picture_backups(ranked):
     return ranked[:2]
 
 
+def quoted_speaker_conflicts(cues):
+    """Omit ambiguous self-address, never rewrite the words or speaker."""
+    excluded=[]
+    for row in selection.sentence_units(cues):
+        quote=re.search(r'(?:人说|对我说|跟我说)[：:][“「]?([一-鿿]{2,3})[，,]你这个人',row['text'])
+        if quote and quote[1] != '林园':
+            excluded.append((row['start'],row['end']))
+    return excluded
+
+
 def remaining_windows(cues, excluded):
     """Only intact source sentences outside excluded time ranges."""
     if not excluded:
@@ -266,6 +276,12 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
                 media_approved=False,selection_completed=False)
     from batch_delivery import write_json
     deadline=time.monotonic()+budget_sec
+    alternate_topic=bool(excluded and not picture_retry)
+    if alternate_topic:
+        conflicts=quoted_speaker_conflicts(cues)
+        if conflicts:
+            report['unverified_speaker_ranges']=conflicts
+            excluded=(*excluded,*conflicts)
     groups=remaining_windows(cues,excluded)
     if picture_retry:
         # Re-read only the two longest uninterrupted windows. Never ask the
@@ -275,7 +291,12 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
         short=duration<MEDIUM_SOURCE_MIN_SECONDS
         query=measured_request(cues,rows) if short else request(rows)
         if query is None:continue
-        prompt,schema=query;key=digest([prompt,schema])
+        prompt,schema=query
+        if alternate_topic:
+            prompt=('以下为避开已发内容之后的原片。每段只讲一件新事情，优先一件具体往事和与它直接相关的理由。'
+                    '不得用整段访谈代替单个故事。主持人转问另一件事或回顾上个话题时，在提问前结束。'
+                    '若有不同内容请分别提名；没有独立段落就返回空数组。\n'+prompt)
+        key=digest([prompt,schema])
         record=dict(index=index,prompt=prompt,schema=schema,cache_reused=key in previous)
         try:
             if key in previous:response=previous[key]

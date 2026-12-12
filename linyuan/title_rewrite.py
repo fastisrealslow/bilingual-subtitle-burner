@@ -1065,6 +1065,17 @@ def market_order_scope_error(title, cover, transcript):
     return None
 
 
+def quoted_refusal_error(title, cover, transcript):
+    """A verbatim invitation is not the answer immediately rejecting it."""
+    for copy in (title,cover):
+        quote=re.sub(r'^[^：:]{1,12}[：:]','',copy).strip('“”「」 ，,。！!？?')
+        if not re.search(r'(?:让|劝|叫|建议)我(?:们)?(?:去|来)?(?:买|卖|买入|卖出|投|投资|加仓|减仓|参与)$',quote):
+            continue
+        if re.search(re.escape(quote)+r'[，,。！!？?\s]+(?:我|我们)(?:听都不听|想都不想|看都不看|不干|不去|不买|不卖|不会|不可能|绝不|拒绝)',transcript):
+            return '截取了被嘉宾拒绝的提议，必须保留本人紧接着说出的否定回答'
+    return None
+
+
 def forecast_copy_error(title, cover, transcript):
     """Preserve duration units and uncertainty in the observed point forecast.
 
@@ -1072,6 +1083,8 @@ def forecast_copy_error(title, cover, transcript):
     missing index level/date nor claims to solve general semantic entailment.
     """
     from title_market_impression import impression_error
+    refusal=quoted_refusal_error(title,cover,transcript)
+    if refusal:return refusal
     market_issue=market_order_scope_error(title,cover,transcript)
     if market_issue:return market_issue
     cause_issue=personal_cause_qualifier_error(title,cover,transcript)

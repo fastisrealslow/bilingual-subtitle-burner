@@ -396,3 +396,13 @@ def test_short_mother_requires_measured_original_endpoints(tmp_path):
     assert not K.eligible_duration(19.99)
     short=K.propose(original[:1],report,lambda *a:pytest.fail('too short'),tmp_path/'empty.json')
     assert not short['calls'] and not short['picks']
+
+
+def test_quoted_speaker_conflict_only_omits_complete_ambiguous_sentence():
+    original=cues()
+    original[2]['text']='我周围的人说：李岩，你这个人做投资不会失败。'
+    assert K.quoted_speaker_conflicts(original)==[(2,2)]
+    original[2]['text']='我周围的人说：林园，你这个人做投资不会失败。'
+    assert not K.quoted_speaker_conflicts(original)
+    original[2]['text']='我说：李岩，你这个人很有意思。'
+    assert not K.quoted_speaker_conflicts(original)
