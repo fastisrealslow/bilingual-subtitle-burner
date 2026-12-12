@@ -169,7 +169,23 @@ def reader_subject(title):
                                            if re.search(pattern, title or '')), None)
 
 
-def reader_order(part, recent):
+def reader_features(part):
+    title = str(part.get('title') or '').split('：',1)[-1]
+    topic = reader_subject(title)
+    keys = {'topic/'+(topic or 'other')}
+    if title:
+        keys.add('detail/'+('specific' if topic else 'general'))
+        keys.add('voice/'+('personal' if re.search(r'我|咱们|当年|当时|不敢',title) else 'other'))
+    seconds = part.get('duration_sec')
+    if isinstance(seconds,(int,float)) and seconds>0:
+        keys.add('length/'+('short' if seconds<=60 else 'medium' if seconds<=120 else 'long'))
+    style = part.get('cover_style') or (part.get('cover_proof') or {}).get('style')
+    if style in ('scene','editorial','dark','light','photo'):
+        keys.add('cover/'+style)
+    return keys
+
+
+def reader_order(part, recent, adjustment=0):
     """Prefer specific decisions and distinct, verified images within a topic tier."""
     title = str(part.get('title') or '').split('：', 1)[-1]
     topic = reader_subject(title)
@@ -180,7 +196,7 @@ def reader_order(part, recent):
                     and part.get('cover_person_image_source') == 'verified_source_frame'
                     and style in {'scene', 'editorial', 'photo'})
     duration = part.get('duration_sec')
-    score = 3 * bool(topic) + 7 * source_frame
+    score = 3 * bool(topic) + 7 * source_frame + adjustment
     if topic and re.search(r'我(?:们)?(?:只|不|也|还|当时|以前|就)|为什么|为何|怎么|不买|不卖|宁可|却|但|还是', title):
         score += 2
     if topic and isinstance(duration,(int,float)) and 60 < duration <= 120:
@@ -188,7 +204,7 @@ def reader_order(part, recent):
     if topic and isinstance(duration,(int,float)) and duration > 120 and re.search(r'垄断|护城河|满仓|我当年|我当时',title):
         score += 1
     if re.search(r'抓住机遇|改变命运|核心逻辑|投资理念|基本的判断|深度解读|必出大问题|不会错|稳赚|必创新高|满嘴胡说|只有.{1,12}能赚钱|保障盈利|爆发期',title):
-        score -= 3
+        score -= 3 + max(0, adjustment)
     if len(title)>26 or re.search(r'[一二三四五六七八九十百千万亿]%',title):
         score -= 1
     if source and any(v.get('source_sha256') == source for v in recent):
@@ -214,7 +230,14 @@ def requested_release_first(part, now):
 class TopicPublicationPriority:
     """Use published BV receipts to balance a small trial without reserving slots."""
 
-    def __init__(self, state, now):
+    def __init__(self, state, now, feedback=None):
+        data = feedback if isinstance(feedback,dict) else {}
+        stamp = data.get('generated_at')
+        self.weights = {}
+        if (data.get('version') == 1 and type(stamp) is int and 0 <= now-stamp < 86400
+                and isinstance(data.get('weights'),dict)):
+            self.weights = {k:v for k,v in data['weights'].items()
+                            if type(v) is int and -2<=v<=2}
         # One approved ordinary release. This only changes the order of
         # eligible parts, never slot eligibility, quotas or upload checks.
         self.now = now
@@ -246,7 +269,10 @@ class TopicPublicationPriority:
         topic = editorial_topic(title)
         if topic in self.trials:
             return 8 if self.trials[topic] < TOPIC_TRIAL_LIMIT else 0
-        return 8 if topic else (4 if reader_subject(title) else 0)
+        label = reader_subject(title)
+        signal = (self.weights.get('topic/'+(label or 'other'),0)
+                  + self.weights.get('detail/'+('specific' if label else 'general'),0))
+        return (8 if topic else 4 if label else 0) + max(-2,min(2,signal))
 
     def receipt(self, part):
         if (part.get('editorial_profile', 'baseline') != 'baseline'
@@ -268,4 +294,5 @@ class TopicPublicationPriority:
         if mark and mark['trial']:
             return self.trials[mark['topic']]
         tier = 3 if mark and mark['topic'] not in self.trials else 4
-        return tier + reader_order(part, self.recent)
+        adjustment = sum(self.weights.get(key,0) for key in reader_features(part))
+        return tier + reader_order(part, self.recent, max(-2,min(2,adjustment)))

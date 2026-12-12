@@ -1712,7 +1712,7 @@ def pick(items, st, n, audit=None):
         return -12 if a in HEAVY_PACKAGING else 0
 
     from source_priority import TopicPublicationPriority, family as source_family, observed_priorities
-    topic_priority = TopicPublicationPriority(st, now)
+    topic_priority = TopicPublicationPriority(st, now, st.get("_reader_feedback"))
     source_history = observed_priorities(st, now)
     for candidate in cands:
         evidence = source_history.get(source_family(candidate))
@@ -2426,7 +2426,7 @@ def inventory_catchup_request(st, payload, now=None):
     if not stock['inventory_fresh']:
         return None
     from source_priority import TopicPublicationPriority
-    topic_priority = TopicPublicationPriority(st, now)
+    topic_priority = TopicPublicationPriority(st, now, payload.get("reader_feedback"))
     latest = {e['slug']: e for e in _latest_dispatches(st)}
     for slot in due_publication_slots(st, now):
         if treatment_wait_until(stock,experiment.production_assignment(now,slot),now):continue
@@ -2651,7 +2651,8 @@ def source_inventory(st, payload=None):
     for i in range(len(slot_choices)):
         assign(i,set())
     publishable=max(0,min(len(assigned),MAX_PUBLISH_PER_DAY-int(daily.get('count') or 0)))
-    return dict(verified_live=live,verified_audio_card=audio,verified_landscape=landscape,
+    return dict(**({'reader_feedback':payload['reader_feedback']} if valid and payload.get('reader_feedback') else {}),
+                verified_live=live,verified_audio_card=audio,verified_landscape=landscape,
                 verified_portrait=portrait,verified_weekly_full=weekly,
                 portrait_target=TARGET_PORTRAIT_RESERVE,
                 landscape_target=TARGET_LANDSCAPE_RESERVE,publishable_now=publishable,
@@ -2799,7 +2800,8 @@ def _dispatch_admitted(event=None, context=None):
     j = json.loads(items_raw.decode())
     items = j if isinstance(j, list) else j.get("items", [])
     admission = {}
-    cands = pick_for_shortfall(items, st, MAX_ATTEMPTS, admission,
+    selection_state = dict(st, _reader_feedback=inventory.get('reader_feedback'))
+    cands = pick_for_shortfall(items, selection_state, MAX_ATTEMPTS, admission,
                               treatment_needed=any(exp_needs.values()),
                               ordinary_needed=inventory_targets.active() and any(normal_deficits.values()))
     if repair_pending and not any(effective_deficits.values()):
@@ -3360,7 +3362,7 @@ def inventory_part_index(entry, artifact_id, records, daily, now=None, weekly_fa
     as stock counts and catch-up BEFORE downloading a known inspected file.
     """
     from source_priority import TopicPublicationPriority
-    topic_priority = (TopicPublicationPriority(publication_state, time.time())
+    topic_priority = (TopicPublicationPriority(publication_state, time.time(), publication_state.get("_reader_feedback"))
                       if now is not None and publication_state is not None else None)
     for record in records:
         if record.get('slug')!=entry['slug'] or record.get('artifact_id')!=artifact_id:
@@ -5411,7 +5413,8 @@ def publish_handler(event=None, context=None):
 
     publication_plan=experiment.production_assignment(now,makeup_slot) if not batch_slug or makeup_slot else None
     from source_priority import TopicPublicationPriority
-    topic_priority = TopicPublicationPriority(st, now) if publication_plan else None
+    feedback = (publication_stock or {}).get('reader_feedback')
+    topic_priority = TopicPublicationPriority(st, now, feedback) if publication_plan else None
     if publication_plan:
         def pending_rank(entry):
             usable=[p for r in reserve_records if r.get('slug')==entry['slug']
@@ -5446,7 +5449,7 @@ def publish_handler(event=None, context=None):
             selected_part_index=inventory_part_index(candidate,art_ids.get(s),reserve_records,budget,
                 now=publication_slot_time(makeup_slot) if makeup_slot else (None if batch_slug else now),
                 weekly_fallback=bool(makeup_slot and event.get('weekly_full_fallback')),
-                publication_state=st if not batch_slug or makeup_slot else None)
+                publication_state=dict(st, _reader_feedback=feedback) if not batch_slug or makeup_slot else None)
             if selected_part_index is None:
                 reasons=[p.get('reason') for r in reserve_records if r.get('slug')==s
                          for p in r.get('parts',[]) if p.get('reason')]

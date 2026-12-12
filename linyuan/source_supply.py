@@ -360,7 +360,9 @@ def main():
     # Only records whose exact artifact is still present can refresh inventory.
     payload=json.loads((Path(__file__).parent/'dashboard/data.json').read_text())
     items=payload if isinstance(payload,list) else payload.get('items',[])
-    result=dict(version=VERSION,validation_sha256=validation_sha,quality_gate_version=fc.QUALITY_GATE_VERSION,
+    import reader_feedback
+    result=dict(reader_feedback=reader_feedback.current(state, time.time()),
+        version=VERSION,validation_sha256=validation_sha,quality_gate_version=fc.QUALITY_GATE_VERSION,
         editorial_policy_version=fc.editorial.VERSION,updated_at=int(time.time()),
         materials=audit_materials(items),inventory=inventory_counts(records,state),
         source_admission=fc.source_admission_audit(items,state),
