@@ -5117,6 +5117,26 @@ def source_edge_text_exclusions(evidence, *, shot_crop=False):
             current=min(adjacent,key=lambda r:r['rect'][1])
             band=(0,0,1,min(1,float(current['rect'][3])+.015))
             if band not in result:result.append(band)
+    # Portrait reposts can have a three-line title immediately above an
+    # inset interview. A clipped last line is not readable by final OCR.
+    # Require three separate aligned wide lines in the same source frame.
+    if shot_crop:
+        headers=[r for r in wide if r.get('frame') is not None
+                 and r['rect'][2]-r['rect'][0]>=.65 and .17<=r['rect'][1]<r['rect'][3]<=.40
+                 and .016<=r['rect'][3]-r['rect'][1]<=.055 and r['confidence']>=.9]
+        for top in headers:
+            if top['rect'][1]>.26:continue
+            line=top
+            for _ in range(2):
+                a,b,c,d=line['rect']
+                below=[r for r in headers if r['frame']==top['frame']
+                       and 0<=r['rect'][1]-d<=.035
+                       and abs(r['rect'][0]-a)<=.065 and abs(r['rect'][2]-c)<=.065]
+                if not below:break
+                line=min(below,key=lambda r:r['rect'][1])
+            else:
+                band=(0,0,1,line['rect'][3]+.003125)
+                if band not in result:result.append(band)
     return result
 
 
@@ -7027,6 +7047,12 @@ def main():
         (out/'batch_report.json').write_text(json.dumps(failure,ensure_ascii=False,indent=2)+'\n')
         print(json.dumps(failure['rejected'][0],ensure_ascii=False),file=sys.stderr)
         return 2
+    # Keep cached ASR immutable. Only apply a correction confirmed on this source.
+    from source_subtitle_repair import verify_source
+    cues,subtitle_changes=verify_source(src,cues,_ocr)
+    (work/'source_subtitle_repairs.json').write_text(json.dumps(
+        dict(source_sha256=source_report.get('source_sha256'),changes=subtitle_changes),
+        ensure_ascii=False,indent=2))
     # 元数据描述实际成片画布；音频卡统一为 16:9，不能沿用原素材方向。
     vertical = output_h > output_w
 
