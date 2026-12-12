@@ -1,0 +1,107 @@
+"""Rotate only pending legacy covers. Never relax the publisher's proof checks."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+
+ROOT=Path(__file__).resolve().parent
+sys.path.insert(0,str(ROOT/'fc'))
+import index as fc
+from source_admission_guard import check
+
+
+def eligible(state, stock, seeds, now):
+    if (stock.get('quality_gate_version') != fc.QUALITY_GATE_VERSION
+            or stock.get('editorial_policy_version') != fc.editorial.VERSION
+            or not 0 <= now - stock.get('updated_at',0) < 3*3600):
+        return []
+    # Share the exact production receipt, source interval and fingerprint
+    # deduplication pass. Stale copies must not displace a newer delivery.
+    ready = set()
+    if not fc.source_inventory(state,stock,ready_parts=ready)['inventory_fresh']:
+        return []
+    latest = {e['slug']:e for e in fc._latest_dispatches(state)}
+    jobs = []
+    for record in stock.get('artifacts',[]):
+        slug = record.get('slug')
+        entry = latest.get(slug)
+        if (not entry or entry.get('failed') or entry.get('uploading')
+                or entry.get('publication_quarantined') or slug in fc.REVIEW_PAUSED_SLUGS
+                or not re.fullmatch(r'ly-[a-zA-Z0-9-]+',slug)
+                or not fc.inventory_record_current(record,now)
+                or not fc._has_unpublished_part(entry,state)
+                or any(type(record.get(k)) is not int or record[k]<=0 for k in ('run_id','artifact_id'))):
+            continue
+        url = entry.get('source_url','')
+        if (url != record.get('source_url') or not re.fullmatch(
+                r'https://(?:www\.bilibili\.com/video/BV[a-zA-Z0-9]{10}/?(?:\?p=\d+)?|m\.weibo\.cn/detail/\d+)',url)):
+            continue
+        targets = []
+        for part in record.get('parts',[]):
+            if ((record['artifact_id'],part.get('index'),part.get('sha256')) not in ready
+                    or fc.automatic_cover_policy_current(part,now)
+                    or not part.get('segments')
+                    or not all(re.fullmatch('[0-9a-f]{64}',part.get(k) or '')
+                               for k in ('source_sha256','sha256'))
+                    or part['sha256'] != (part.get('fingerprints') or {}).get('sha256')
+                    ):
+                continue
+            targets.append({k:part[k] for k in ('index','sha256','segments','source_sha256')})
+        if (targets and len({p['source_sha256'] for p in targets})==1
+                and not check(url,slug,seeds,state)):
+            jobs.append(dict(slug=slug,run_id=record['run_id'],artifact_id=record['artifact_id'],
+                             source_url=url,parts=targets))
+    return sorted(jobs,key=lambda job:job['artifact_id'])
+
+
+def rotate(jobs, now):
+    # Twice daily, split a stable queue into pairs. Space out retries even
+    # when just one failed legacy source is left. No permanent first page.
+    cycle = max(14,(len(jobs)+1)//2)
+    position = ((int(now)+8*3600)//43200 % cycle)*2
+    return [{k:r[k] for k in ('slug','run_id','artifact_id')} for r in jobs[position:position+2]]
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--request',type=Path)
+    parser.add_argument('--confirm',type=Path)
+    args=parser.parse_args()
+    now=time.time()
+    load=lambda name:json.loads((ROOT/name).read_text())
+    state=load('.automation/fc_state.json')
+    if args.confirm:
+        import subprocess
+        from publication_history import fetch
+        state=fetch(os.environ['GITHUB_REPOSITORY'])
+        stock=json.loads(subprocess.check_output(['gh','api','-H','Accept: application/vnd.github.raw+json',
+            'repos/'+os.environ['GITHUB_REPOSITORY']+'/contents/linyuan/.automation/source_inventory.json?ref=main'],
+            timeout=60))
+    else:
+        stock=load('.automation/source_inventory.json')
+    jobs=eligible(state,stock,load('bilibili_seeds.json')['seeds'],now)
+    if args.confirm:
+        if json.loads(args.confirm.read_text()) not in jobs:
+            raise SystemExit('Inventory or publication history changed, discarding replay')
+        return
+    if args.request:
+        row=next((r for r in jobs if r['slug']==os.environ['SLUG']
+                  and r['run_id']==int(os.environ['ORIGIN_RUN'])
+                  and r['artifact_id']==int(os.environ['ORIGIN_ARTIFACT'])),None)
+        if not row:
+            raise SystemExit('No longer eligible, original batch left untouched')
+        args.request.write_text(json.dumps(row))
+        print(row['source_url'])
+    else:
+        selected=rotate(jobs,now)
+        print('Pending parts:',sum(len(r['parts']) for r in jobs),'batches:',len(jobs),'this run:',len(selected))
+        with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+            print('matrix='+json.dumps(dict(include=selected)),file=f)
+            print('count='+str(len(selected)),file=f)
+
+
+if __name__=='__main__':
+    main()

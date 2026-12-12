@@ -2569,7 +2569,7 @@ def inventory_part_order(part):
         return -1
 
 
-def source_inventory(st, payload=None):
+def source_inventory(st, payload=None, *, ready_parts=None):
     """Count actual inspected MP4s separately from running workflow jobs."""
     if payload is None:
         try:
@@ -2624,6 +2624,8 @@ def source_inventory(st, payload=None):
                 if part.get('render_mode')=='audio_card':audio+=1
                 else:
                     live+=1
+                    if ready_parts is not None:
+                        ready_parts.add((record['artifact_id'],part['index'],digest))
                     if part.get('content_type')=='full_interview':weekly+=1
                     elif is_landscape(part):landscape+=1
                     else:portrait+=1

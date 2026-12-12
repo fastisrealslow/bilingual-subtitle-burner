@@ -1,0 +1,133 @@
+name: 林园未发库存封面滚动复检
+on:
+  schedule:
+    - cron: '26 5,17 * * *'
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/linyuan-stock-cover-replay.yml
+      - linyuan/stock_cover_queue.py
+      - linyuan/replay_stock_cover.py
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: linyuan-stock-cover-replay
+  cancel-in-progress: false
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      matrix: ${{ steps.queue.outputs.matrix }}
+      count: ${{ steps.queue.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q pytest pyyaml numpy pillow requests 'opencv-python-headless<5' -r linyuan/fc/runtime-requirements.txt
+      - run: python -m pytest -q tests/test_linyuan_stock_cover_queue.py tests/test_linyuan_reader_feedback.py
+      - id: queue
+        name: 按真实库存排除重复、已发和已复检视频，每轮最多两个批次
+        run: python linyuan/stock_cover_queue.py
+  replay:
+    needs: select
+    if: needs.select.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SLUG: ${{ matrix.slug }}
+      ORIGIN_RUN: ${{ matrix.run_id }}
+      ORIGIN_ARTIFACT: ${{ matrix.artifact_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 准备实际媒体质检
+        run: |
+          bash linyuan/ci_install_media_tools.sh
+          pip install -q pillow numpy requests fonttools jieba 'opencv-python-headless<5' yt-dlp rapidocr-onnxruntime
+      - name: 复核批次、发布历史与原始交付
+        run: |
+          mkdir -p /tmp/stock-cover/source /tmp/stock-cover/delivery
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ORIGIN_ARTIFACT}" | python -c 'import json,os,sys; d=json.load(sys.stdin); assert d["name"]=="deliver-"+os.environ["SLUG"] and d["workflow_run"]["id"]==int(os.environ["ORIGIN_RUN"]) and not d["expired"]'
+          python linyuan/stock_cover_queue.py --request /tmp/stock-cover/request.json
+          export RUN_SOURCE=$(python -c 'import json;print(json.load(open("/tmp/stock-cover/request.json"))["source_url"])')
+          RUN_SLUG="$SLUG" python linyuan/source_admission_guard.py
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run_id }}
+          artifact-ids: ${{ matrix.artifact_id }}
+          path: /tmp/stock-cover/delivery
+          merge-multiple: true
+      - name: 优先恢复原片缓存，无法核对时保留原交付
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          work=/tmp/stock-cover
+          source_url=$(python -c 'import json;print(json.load(open("/tmp/stock-cover/request.json"))["source_url"])')
+          python linyuan/mother_media_cache.py --source "$source_url" --target "$work/source"
+          if [[ "$source_url" == https://www.bilibili.com/video/BV* ]]; then
+            python linyuan/ci_fetch_bilibili.py --url "$source_url" --out "$work/source/video.mp4" --budget-seconds 600
+            echo "STOCK_MOTHER=$work/source/video.mp4" >> "$GITHUB_ENV"
+          elif [[ "$source_url" == https://m.weibo.cn/detail/* ]]; then
+            python linyuan/ci_fetch_generic.py --url "$source_url" --directory "$work/source" --failure-report "$work/source-failure.json" --github-output "$work/source-output"
+            sed -n 's/^path=/STOCK_MOTHER=/p' "$work/source-output" >> "$GITHUB_ENV"
+          else
+            exit 1
+          fi
+      - name: 复检同一母片区间、人物与安全区，验收视频和字幕
+        id: verify
+        run: |
+          work=/tmp/stock-cover
+          python linyuan/publication_history.py --out "$work/state.json"
+          python linyuan/replay_stock_cover.py --directory "$work/delivery" --source "$STOCK_MOTHER" --request "$work/request.json" --state "$work/state.json"
+          if [[ -d "$work/delivery/_publish_ready" ]]; then
+            python linyuan/stock_cover_queue.py --confirm "$work/request.json"
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.verify.outputs.ready == 'true'
+        with:
+          name: deliver-${{ matrix.slug }}
+          path: /tmp/stock-cover/delivery/_publish_ready/
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stock-cover-replay-${{ matrix.slug }}
+          path: |
+            /tmp/stock-cover/delivery/stock-cover-replay.json
+            /tmp/stock-cover/delivery/compact-report.json
+            /tmp/stock-cover/source-failure.json
+          retention-days: 14
+          if-no-files-found: ignore
+  refresh:
+    if: always() && needs.select.result == 'success' && needs.select.outputs.count != '0'
+    needs: [select, replay]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 仅有新交付时提交独立库存验收
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name | startswith("deliver-"))] | length')
+          if [[ "$count" -gt 0 ]]; then
+            gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs="$GITHUB_RUN_ID"
+          fi

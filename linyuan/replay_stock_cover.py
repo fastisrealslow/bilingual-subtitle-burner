@@ -1,0 +1,116 @@
+"""Re-run the current source-cover policy against an immutable accepted delivery."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+
+from compact_delivery import compact
+
+POLICY = 2026121201
+
+
+def replay(directory, source, request, state, *, producer=None, pack=compact):
+    if producer is None:
+        import produce_cn as producer
+    directory, source = Path(directory), Path(source)
+    slug = request['slug']
+    if not re.fullmatch(r'ly-[a-zA-Z0-9-]+',slug):
+        raise ValueError('Invalid delivery slug')
+    requested = {part['sha256']:part for part in request['parts']}
+    published = {p.get('bvid') and (p.get('fingerprints') or {}).get('sha256')
+                 for receipt in state.get('published',{}).values()
+                 for p in receipt.get('parts',[])}
+    metadata = directory/'meta.json'
+    if metadata.is_symlink():
+        raise ValueError('Unsafe delivery metadata')
+    data = json.loads(metadata.read_text())
+    rows = data if isinstance(data,list) else [data]
+    with source.open('rb') as f:
+        source_sha = hashlib.file_digest(f,'sha256').hexdigest()
+    if (not requested or len(requested) != len(request['parts'])
+            or any(p['source_sha256']!=source_sha for p in requested.values())):
+        raise ValueError('Missing or mismatched original source, keep previous inventory unchanged')
+    duration = float(producer.probe(source,'format=duration'))
+    results=[]
+    with tempfile.TemporaryDirectory(prefix='cover-replay-',dir=directory) as tmp:
+        work=Path(tmp)
+        reference=producer._download_speaker_reference('林园',work)
+        for index,row in enumerate(rows):
+            sha=(row.get('fingerprints') or {}).get('sha256')
+            target=requested.get(sha)
+            if row.get('slug')!=slug:
+                raise ValueError('Wrong delivery identity')
+            if not target or sha in published:
+                continue
+            if (target['index'] != index or row.get('speaker')!='林园'
+                    or (row.get('cover_proof') or {}).get('automatic_cover_policy')==POLICY):
+                raise ValueError('Unmatched, non-target or already upgraded part')
+            segments=[(v['start'],v['end']) for v in row.get('segments',[])]
+            if (target['segments']!=row.get('segments') or not segments
+                    or row.get('source_sha256')!=source_sha or target['source_sha256']!=source_sha):
+                raise ValueError('母片字节或选段无法与原始交付凭证核对')
+            name=row.get('cover')
+            if not isinstance(name,str) or Path(name).name!=name:
+                raise ValueError('Invalid cover filename')
+            old_proof=row.get('cover_proof') or {}
+            old_cover=directory/name
+            if old_cover.is_symlink() or hashlib.sha256(old_cover.read_bytes()).hexdigest()!=old_proof.get('sha256'):
+                raise ValueError('原交付封面指纹不一致')
+            out=work/name
+            result=dict(video_sha256=sha, old_style=old_proof.get('style'))
+            try:
+                style,reason=producer.make_new_video_cover(source,None,segments,row['cover_title'],
+                    row['speaker'],out,reference_path=reference,
+                    clean_filter=(row.get('native_context_proof') or {}).get('video_filter',''),
+                    preferred_time=(row.get('visual_identity') or {}).get('best_cover_time'),
+                    source_duration=duration,allow_editorial_fallback=False)
+            except producer.VisualQualityError as exc:
+                if re.search(r'超时|timeout|不可用|未安装|下载失败|缺少依赖|Traceback',str(exc),re.I):
+                    raise
+                proof=dict(old_proof)
+                result.update(outcome='retained_verified_fallback',reason=str(exc))
+            else:
+                if style!='scene':
+                    raise ValueError('Unexpected cover style from source-only replay')
+                proof=json.loads(Path(str(out)+'.proof.json').read_text())
+                if proof.get('no_added_text') is not True or proof.get('face_fully_visible') is not True:
+                    raise ValueError('Source cover lacks complete no-text face proof')
+                for asset in (out,work/proof['feed_preview'],work/proof['thumbnail']):
+                    if asset.parent!=work or asset.is_symlink() or not asset.is_file():
+                        raise ValueError('Invalid replay cover asset')
+                    shutil.copyfile(asset,directory/asset.name)
+                row['cover_person_image_source']='verified_source_frame'
+                row['cover_person_image_verified']=True
+                row['cover_fallback_reason']=reason
+                result.update(outcome='verified_scene',new_cover_sha256=proof['sha256'])
+            proof['stock_cover_replay']=dict(policy=POLICY,outcome=result['outcome'],
+                original_artifact_id=request['artifact_id'],original_run_id=request['run_id'],
+                source_sha256=source_sha,video_sha256=sha,original_cover_sha256=old_proof['sha256'])
+            row['cover_proof']=proof
+            results.append(result)
+    if {r['video_sha256'] for r in results} != set(requested) - published:
+        raise ValueError('Delivery no longer contains the requested original parts')
+    if results:
+        metadata.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+        pack(directory,slug)
+    report=dict(slug=slug,policy=POLICY,replayed=results)
+    (directory/'stock-cover-replay.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+    return report
+
+
+def main():
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--directory',required=True)
+    ap.add_argument('--source',required=True)
+    ap.add_argument('--request',required=True)
+    ap.add_argument('--state',required=True)
+    a=ap.parse_args()
+    read=lambda p:json.loads(Path(p).read_text())
+    print(json.dumps(replay(a.directory,a.source,read(a.request),read(a.state)),ensure_ascii=False))
+
+
+if __name__=='__main__':
+    main()
