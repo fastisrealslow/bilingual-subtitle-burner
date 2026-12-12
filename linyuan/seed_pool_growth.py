@@ -1,6 +1,8 @@
 """Grow the verified source catalogue across independent providers, not clip stock."""
 import argparse
+from itertools import chain
 from datetime import datetime, timezone
+import os
 import hashlib
 import json
 from pathlib import Path
@@ -67,7 +69,40 @@ def video_path_hash(url):
     return hashlib.sha256(path.encode()).hexdigest() if path and path != '/' else None
 
 
-def weibo_leads(base):
+# Search first-party metadata only. Don't store search responses or media URLs.
+WEIBO_TOPICS = (
+    '牛市初期 复利 股东回报 现金流 分红 片仔癀 云南白药 招商银行 '
+    '医药股 嘴巴 泡沫 消费股 估值 港股 可转债 口腔 牙科 白酒 垄断 老龄化 '
+    '熊市 满仓 风险 资产配置 实地调研 股东大会 现场问答 圆桌 '
+    '投资策略 私募峰会 直播回放 对话 专访 演讲 高清修复 投资经历 '
+    '深发展 茅台 股息率 市盈率 高血压 糖尿病 中药 成瘾 长期持有 '
+    '选股 现金分红 财务报表 组合 低估 牛市后期 炒股故事 第一桶金 亏损 '
+    '价值投资 市值 赚钱 竞争格局 定价权 好公司 巴菲特 仓位'
+).split()
+
+
+def search_weibo_topics(request, xsrf, path, state, report):
+    from urllib.parse import quote
+    source = monitor.WeiboSearchSource({}, {})
+    pages = state.setdefault('topic_pages', {})
+    rows = []
+    for word in rotating_batch('topic_rotation', WEIBO_TOPICS, path, 4, state=state):
+        page = pages.get(word, 1)
+        query = quote('林园 ' + word)
+        url = f'https://weibo.com/ajax/statuses/search?q={query}&page={page}&hasvideo=1'
+        headers = {'Accept':'application/json', 'X-XSRF-TOKEN':xsrf,
+                   'X-Requested-With':'XMLHttpRequest','Referer':'https://s.weibo.com/weibo?q='+query}
+        result = json.loads(request(url, headers))
+        batch = result.get('statuses')
+        if not isinstance(batch, list):
+            raise ValueError('Search metadata unavailable')
+        rows.extend(source._items(batch))
+        pages[word] = page + 1 if batch and page < 20 else 1
+        report.setdefault('topic_search', {})[word] = page
+    return rows
+
+
+def weibo_leads(base, fresh=()):
     """Cached search rows are discovery only; forwarding mentions are not identity."""
     from fc import index as fc
     data = json.loads((base / 'weibo_seeds.json').read_text())
@@ -76,9 +111,16 @@ def weibo_leads(base):
     leads = {}
     with sqlite3.connect((base / 'monitor_v2.db').resolve().as_uri() + '?mode=ro', uri=True) as conn:
         conn.row_factory = sqlite3.Row
-        for row in conn.execute("SELECT * FROM items WHERE source IN ('weibo_search','weibo_video')"):
+        cached = conn.execute("SELECT title,author,extra FROM items WHERE source IN ('weibo_search','weibo_video')")
+        # Never bypass a hold on an existing row via a new search result.
+        known = set()
+        for row in chain(cached, fresh):
             extra = json.loads(row['extra'] or '{}')
             mid = str(extra.get('mid') or '')
+            if isinstance(row, sqlite3.Row):
+                known.add(mid)
+            elif mid in known:
+                continue
             title = row['title'] or ''
             # Don't turn a reference in a repost chain into a new source of
             # the guest's footage. The fresh exact lookup still checks again.
@@ -94,7 +136,7 @@ def weibo_leads(base):
                     or row['author'] in {'', '园园滚雪球', '园来滚雪球'}):
                 continue
             leads[mid] = dict(mid=mid, title=title, duration=duration, author=row['author'],
-                cached_video_identity_sha256=video_path_hash(extra.get('video_url')),
+                cached_video_identity_sha256=video_path_hash(extra.get('video_url')) or extra.get('path_hash'),
                 cached_video_object_id=extra.get('video_object_id'))
     # Long interviews first, then shorter complete material; never claim these
     # metadata durations describe decoded/approved video.
@@ -139,6 +181,14 @@ def verify_weibo(lead, request, xsrf):
         editorial_approved=False, rights_status='not_determined')
 
 
+def weibo_programme(row):
+    """Flag matching long descriptions and durations even across re-uploads."""
+    title = re.sub(r'https?://\S+|#[^#]+#|[\W_]+', '', row.get('title') or '')
+    duration = row.get('duration_sec')
+    if duration and len(title) >= 20:
+        return duration, title
+
+
 def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     from batch_delivery import write_json
     base = Path(base)
@@ -155,6 +205,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         return report
     data = json.loads((base / 'weibo_seeds.json').read_text())
     evidence = data.setdefault('verified_sources', [])
+    programmes = {weibo_programme(row) for row in evidence} - {None}
     parent_ids = {row['source_parent_id'] for row in evidence if row.get('source_parent_id')}
     ids = {u.rstrip('/').rsplit('/', 1)[-1] for u in data['urls']}
     seen_media = {r['video_identity_sha256'] for r in evidence if r.get('video_identity_sha256')}
@@ -163,7 +214,25 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             extra = json.loads(encoded or '{}')
             if str(extra.get('mid')) in ids and extra.get('video_url'):
                 seen_media.add(video_path_hash(extra['video_url']))
-    discovered = weibo_leads(base)
+    connection = None
+    # Reapply the same restrictions to previously unexamined search results.
+    # Save neither raw responses nor signed links in the checkpoint.
+    pending = state.get('topic_pending', [])
+    fresh = [dict(title=r['title'], author=r['author'], extra=json.dumps(dict(
+        mid=r['mid'], duration=r['duration'], has_video=True,
+        video_object_id=r.get('cached_video_object_id'),
+        path_hash=r.get('cached_video_identity_sha256')))) for r in pending]
+    if len(pending) < 48 and os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1':
+        try:
+            connection = (session or monitor.WeiboSearchSource({}, {})._visitor_session)()
+            fresh.extend(search_weibo_topics(*connection, path, state, report))
+        except Exception as exc:
+            report['errors'].append(dict(stage='topic_search',error=type(exc).__name__))
+            state['weibo_cooldown_until'] = time.time() + 3600
+            write_json(path, state)
+            return report
+        write_json(path, state)
+    discovered = weibo_leads(base, fresh)
     # These hints may only exclude a video already in the catalogue. Every
     # unseen identity still needs a fresh exact lookup before it can be added.
     duplicates=[lead for lead in discovered if (
@@ -178,17 +247,27 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     report.update(discovery_leads=len(discovered), eligible_checks=len(leads),
                   deferred_checks=len(unseen)-len(leads), exact_checks=0,
                   known_duplicate_leads=len(duplicates))
+    new_ids = {str(json.loads(r['extra'])['mid']) for r in fresh}
+    if fresh:
+        state['topic_pending'] = [r for r in leads if r['mid'] in new_ids][:256]
+        write_json(path, state)
     if not leads:
         return report
     try:
-        request, xsrf = (session or monitor.WeiboSearchSource({}, {})._visitor_session)()
+        request, xsrf = connection or (session or monitor.WeiboSearchSource({}, {})._visitor_session)()
     except Exception as exc:
         state['weibo_cooldown_until'] = now + 3600
         write_json(path, state)
         report['errors'].append(dict(stage='public_session', error=type(exc).__name__))
         return report
     deadline = time.monotonic() + 90
-    for lead in weibo_priority_batch(leads,path,limit,state):
+    # Give newly found videos first access to up to 12 of the 16 checks.
+    priority = [r for r in leads if r['mid'] in new_ids][:min(12, max(1, limit))]
+    reserved = {r['mid'] for r in priority}
+    remaining = [r for r in leads if r['mid'] not in reserved]
+    slots = min(WEIBO_LIMIT, max(1, limit)) - len(priority)
+    tail = weibo_priority_batch(remaining,path,slots,state) if slots else ()
+    for lead in chain(priority, tail):
         if report['exact_checks']:
             time.sleep(1)
         if time.monotonic() >= deadline or census(base)['total'] >= target:
@@ -198,7 +277,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         try:
             row = verify_weibo(lead, request, xsrf)
             if (row['mid'] in ids or row['source_parent_id'] in parent_ids
-                    or row['video_identity_sha256'] in seen_media):
+                    or row['video_identity_sha256'] in seen_media or weibo_programme(row) in programmes):
                 report.setdefault('duplicate_video_count', 0)
                 report['duplicate_video_count'] += 1
                 attempts[lead['mid']] = dict(signature=lead_signature(lead),
@@ -207,6 +286,8 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
                 continue
             data['urls'].append(row['url'])
             evidence.append(row)
+            if weibo_programme(row):
+                programmes.add(weibo_programme(row))
             ids.add(row['mid']); parent_ids.add(row['source_parent_id'])
             seen_media.add(row['video_identity_sha256'])
             data['updated_at'] = datetime.now(timezone.utc).date().isoformat()
@@ -228,6 +309,11 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             attempts[lead['mid']] = dict(signature=lead_signature(lead),
                 next_check_at=time.time()+WEIBO_RECHECK_SECONDS, outcome='metadata_not_verified')
             write_json(path, state)
+    if fresh:
+        state['topic_pending'] = [r for r in state['topic_pending']
+                                  if r['mid'] not in ids and attempts.get(r['mid'], {}).get('next_check_at', 0) <= now]
+        report['topic_pending'] = len(state['topic_pending'])
+        write_json(path, state)
     report['after'] = census(base)['total']
     return report
 

@@ -225,3 +225,66 @@ def test_missing_cached_identity_does_not_match_an_unknown_saved_hash(base):
     lead(base)
     report=G.grow_weibo(base,session=session({MID:status()}))
     assert report['known_duplicate_leads']==0 and report['exact_checks']==report['added_count']==1
+
+
+def test_topic_search_rotates_checks_exact_and_respects_cached_hold(base,monkeypatch):
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    held = str(int(MID)+1)
+    lead(base, held, direct_dispatch=False)
+    calls = []
+    def request(url, headers):
+        calls.append(url)
+        if '/search?' in url:
+            return json.dumps({'statuses':[status(held),status()]})
+        assert url.endswith('id='+MID)
+        return json.dumps(status())
+    first = G.grow_weibo(base, session=lambda:(request,'PRIVATE'), limit=1)
+    assert first['added_mids']==[MID] and len(calls)==5
+    second = G.grow_weibo(base, session=lambda:(request,'PRIVATE'))
+    assert not set(first['topic_search']).intersection(second['topic_search'])
+    assert second['exact_checks']==0 and len(calls)==9
+    raw=(base/'.automation/seed_pool_growth_scan.json').read_text()
+    assert 'SECRET' not in raw and 'PRIVATE' not in raw
+
+
+def test_topic_restriction_stops_before_exact(base,monkeypatch):
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    lead(base)
+    calls=[]
+    def request(url, headers):
+        calls.append(url)
+        raise HTTPError(url,429,'limited',None,None)
+    assert G.grow_weibo(base,session=lambda:(request,''))['added_count']==0
+    assert G.grow_weibo(base,session=lambda:(request,''))['paused_until']
+    assert len(calls)==1
+
+
+def test_same_long_description_and_duration_across_different_video_ids(base):
+    second=str(int(MID)+1)
+    rows={}
+    for mid in [MID,second]:
+        lead(base,mid)
+        rows[mid]=status(mid)
+        rows[mid]['text_raw']='林园谈自己的投资经历普通人怎样通过复利增长实现长期目标 http://t.cn/'+mid
+        rows[mid]['page_info']['object_id']='1034:'+mid
+        rows[mid]['page_info']['media_info']['stream_url_hd']='https://cdn.example.com/'+mid+'.mp4'
+    result=G.grow_weibo(base,session=session(rows))
+    assert result['added_count']==result['duplicate_video_count']==1
+
+
+def test_pending_topic_survives_until_its_exact_lookup(base,monkeypatch):
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    second=str(int(MID)+1)
+    rows={MID:status(),second:status(second)}
+    rows[second]['page_info']['object_id']='1034:'+second
+    rows[second]['page_info']['media_info']['stream_url_hd']='https://cdn.example.com/new.mp4?Expires=SECRET'
+    def request(url, headers):
+        if '/search?' in url:
+            return json.dumps({'statuses':list(rows.values())})
+        return json.dumps(rows[url.split('=')[-1]])
+    result=G.grow_weibo(base,session=lambda:(request,''),limit=1)
+    assert result['topic_pending']==1 and result['exact_checks']==1
+    assert 'SECRET' not in (base/'.automation/seed_pool_growth_scan.json').read_text()
+    monkeypatch.delenv('LINYUAN_SEED_ARCHIVE_SEARCH')
+    result=G.grow_weibo(base,session=session(rows),limit=1)
+    assert result['topic_pending']==0 and result['added_count']==1
