@@ -278,3 +278,68 @@ def test_long_verbatim_caption_with_different_publisher_bumpers():
     assert not A.possible_repost(dict(prior,duration_sec=34),[new])
     short=dict(title='林园谈股票投资的风险',duration_sec=23)
     assert not A.possible_repost(short,[dict(short,duration_sec=29)])
+
+
+@pytest.mark.parametrize('resolved', [False,True])
+def test_same_pending_long_title_waits_once_then_rechecks_watch(archive,monkeypatch,resolved):
+    clock=[2000000000]
+    monkeypatch.setattr(A.time,'time',lambda:clock[0])
+    title='林园：过去20年产品不降价的公司才是真正的好公司'
+    queue=archive/'.automation/seed_growth_leads.json'
+    queue.parent.mkdir()
+    queue.write_text(json.dumps(dict(version=1,leads=[dict(bvid='BV1t4iLB2EkA',
+        catalog_title=title,catalog_author='访谈',catalog_duration=4820)])))
+    path=archive/'public_video_seeds.json'
+    path.write_text(json.dumps(dict(seeds=[],pending=[VID])))
+    calls=[]
+    def fetch(url):
+        if '/watch?' in url:
+            calls.append(url)
+            return page(title=title,lengthSeconds='4820')
+        return 'var ytInitialData = {"contents":{}}'
+    r=A.grow(archive,10,fetch)
+    assert r['pending_title_matches']==1 and r['added_count']==0
+    assert A.census(archive)['total']==0
+    assert not A.grow(archive,10,fetch)['exact_checks']
+    if resolved:
+        config=archive/'monitor_v2_config.json'
+        config.write_text(json.dumps(json.loads(config.read_text()) + [
+            dict(type='bilibili_series',seeds_file='bilibili_seeds.json')]))
+        (archive/'bilibili_seeds.json').write_text(json.dumps(dict(seeds=[
+            dict(bvid='BV1t4iLB2EkA',title=title,pages=[dict(duration=4820)])])))
+    clock[0]+=86401
+    r=A.grow(archive,10,fetch)
+    assert len(calls)==2 and r['added_count']==int(not resolved)
+    assert not json.loads(path.read_text())['awaiting_bilibili']
+    assert A.census(archive)['total']==1
+
+
+def test_short_playlist_exact_check_stays_within_existing_budget(archive):
+    path=archive/'public_video_seeds.json'
+    path.write_text(json.dumps(dict(seeds=[A.watch(VID,page())],playlist_cursor=len(A.PLAYLISTS)-1)))
+    def fetch(url):
+        if '/watch?' in url:
+            return page(vid=url.split('=')[-1],title='林园：谈价值投资',lengthSeconds='10')
+        items=[]
+        if 'playlist?list=' in url:
+            assert url.endswith('PL1MtZBTJ2WVl7WRqphkDQtZNIvWAjkS9r')
+            items=[dict(playlistVideoRenderer=dict(videoId=str(10000000000+i),
+                title=dict(runs=[dict(text='林园：谈价值投资')]))) for i in range(11)]
+        return 'var ytInitialData = '+json.dumps(dict(contents=dict(items=items)))
+    r=A.grow(archive,100,fetch)
+    assert r['added_count']==0 and r['exact_checks']==8 and r['pending_count']==3
+
+
+def test_retitled_youtube_clip_needs_runtime_publisher_and_shared_terms(archive):
+    row=dict(source='youtube_video',title='股神林园：投资组合中要有成长股，胆大最重要',duration_sec=61,author='访谈中心')
+    old=dict(title='林园说投资组合 一个成长一个派息 市场趋势向上的话需要胆大',
+             observed_author='访谈中心',pages=[dict(duration=62)])
+    path=archive/'bilibili_seeds.json'
+    path.write_text(json.dumps(dict(seeds=[old])))
+    history=A.catalogue_history(archive)
+    assert A.possible_repost(row,history)
+    assert not A.possible_repost(dict(row,author='其他作者'),history)
+    assert not A.possible_repost(dict(row,duration_sec=59),history)
+    assert not A.possible_repost(dict(row,title='股神林园：投资股票需要耐心和时间'),history)
+    path.write_text(json.dumps(dict(seeds=[dict(old,pages=[dict(duration=62),dict(duration=400)])])))
+    assert not A.possible_repost(row,A.catalogue_history(archive))

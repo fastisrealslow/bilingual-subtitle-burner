@@ -29,6 +29,8 @@ def test_live_metadata_must_match_id_author_and_real_page_duration():
 
 @pytest.mark.parametrize('updates', [dict(bvid='BV1wrong0000'), dict(title='动物园林园新闻'),
     dict(owner=dict(name='园园滚雪球')), dict(owner=dict(name='')),
+    dict(title='河东太阳城皓林园精装两居室'), dict(title='股神林园重磅路演直播来袭！'),
+    dict(title='林园最新路演十大观点总结！'),
     dict(title='阁林园小摄'), dict(title='张家界云中林园有多神奇'), dict(title='为什么偏偏在烈士林园'),
     dict(title='四天王天，七宝林园的疗癒视觉享受'), dict(title='女守林园不为金钱守护空山20年'),
     dict(title='林园贷款供他出国留学'), dict(title='百万爱情宝贝：马天宇追上林园'),

@@ -24,7 +24,8 @@ PLAYLISTS = ('PL1MtZBTJ2WVn4MA3flxYaHKwpLVqAqbc7',
              'PL1MtZBTJ2WVkruBL5aG3bxrZvYLyegAvA',
              'PL1MtZBTJ2WVk31toBC2fbBtDZ2yoya1Dt',
              'PL1MtZBTJ2WVlJtgyP70H_xV2NnT1e9-Ls',
-             'PLA7M1_E_V2GMw3dbxrFlVzY2Y4jUNxcRa')
+             'PLA7M1_E_V2GMw3dbxrFlVzY2Y4jUNxcRa',
+             'PL1MtZBTJ2WVl7WRqphkDQtZNIvWAjkS9r')
 VIDEO = re.compile(r'[A-Za-z0-9_-]{11}')
 
 
@@ -98,6 +99,22 @@ def watch(vid, html):
                 direct_dispatch=False)
 
 
+def pending_long_titles(base):
+    """Bilibili leads may postpone a matching watch once, never count as evidence."""
+    from seed_growth import pending_leads, discovery_exclusion
+    rows = pending_leads(Path(base)/'.automation/seed_growth_leads.json')
+    titles = set()
+    for lead in rows.values():
+        duration = lead.get('catalog_duration')
+        if (type(duration) not in (float, int) or not 1200 <= duration <= 5400
+                or lead.get('verification_retry_after', 0) > time.time() or discovery_exclusion(lead)):
+            continue
+        title = re.sub(r'[\W_]+', '', lead.get('catalog_title') or '').casefold()
+        if len(title) >= 16:
+            titles.add((title, duration))
+    return titles
+
+
 def grow(base, target, fetch=public_page, seconds=45):
     from seed_pool_growth import weibo_programme, similar_programme
     path = Path(base) / 'public_video_seeds.json'
@@ -115,6 +132,15 @@ def grow(base, target, fetch=public_page, seconds=45):
     old = catalogue_history(base)
     seen = {weibo_programme(r) for r in old + state['seeds']} - {None}
     pending = state.setdefault('pending', [])
+    titles = pending_long_titles(base)
+    # Give an exact-title, exact-runtime Bilibili candidate one day to
+    # resolve. Then independently recheck the watch even if the lead stalled.
+    waiting = state.setdefault('awaiting_bilibili', {})
+    for vid, until in list(waiting.items()):
+        if vid in known:
+            waiting.pop(vid)
+        elif until <= time.time() and vid not in pending:
+            pending.append(vid)
     deferred = state.setdefault('deferred', {})
     deferred = state['deferred'] = {k:v for k,v in deferred.items() if v > time.time()}
     # Advance past an unavailable result page on the next scheduled
@@ -142,7 +168,7 @@ def grow(base, target, fetch=public_page, seconds=45):
                 result.setdefault('queries', []).append(QUERIES[index])
                 state['cursor'] = (index+1) % len(QUERIES)
                 found = discover(fetch('https://www.youtube.com/results?search_query=' + quote(QUERIES[index])))
-            pending.extend(vid for vid in found if vid not in known and vid not in deferred and vid not in pending)
+            pending.extend(vid for vid in found if vid not in known and vid not in deferred and vid not in pending and vid not in waiting)
         for _ in range(min(8,len(pending),remaining)):
             if time.monotonic() + 11 >= deadline:
                 break
@@ -159,6 +185,12 @@ def grow(base, target, fetch=public_page, seconds=45):
                 pending.append(pending.pop(0))
                 raise
             pending.pop(0)
+            already_waited = waiting.pop(vid, None) is not None
+            if row and not already_waited and (re.sub(r'[\W_]+', '', row['title']).casefold(),
+                                                row['duration_sec']) in titles:
+                waiting[vid] = int(time.time()) + 86400
+                result['pending_title_matches'] = result.get('pending_title_matches', 0) + 1
+                continue
             if (not row or similar_programme(row,seen) or possible_repost(row, old + state['seeds'])
                     or not list(archive_seeds(dict(seeds=[row])))):
                 deferred[vid] = int(time.time())+7*86400
@@ -186,8 +218,18 @@ def catalogue_history(base):
     if path.exists():
         for item in json.loads(path.read_text())['seeds']:
             for part in item.get('pages') or [{}]:
-                rows.append(dict(title=item.get('title'), duration_sec=part.get('duration')))
+                rows.append(dict(title=item.get('title'), duration_sec=part.get('duration'),
+                                 single_video_author=item.get('observed_author')
+                                 if len(item.get('pages') or []) == 1 else None))
     return rows
+
+
+def shared_caption_terms(title):
+    # Remove common speaker and market words before comparing retitled
+    # uploads by the same publisher. Keep terms within word boundaries.
+    text = re.sub(r'https?://\S+|#[^#\n]+#', ' ', title or '')
+    text = re.sub(r'林园|投资|股神|中国|股市|股票|理念|企业|就是|什么|为什么|公司|我们|市场|怎么|一个|[^一-龥]', ' ', text)
+    return {a+b for a,b in zip(text,text[1:]) if ' ' not in a+b}
 
 
 def possible_repost(row, history):
@@ -204,9 +246,15 @@ def possible_repost(row, history):
     head = headline(row['title'])
     title = normal(row['title'])
     duration = row['duration_sec']
+    publisher = row.get('author') if row.get('source') == 'youtube_video' else None
+    terms = shared_caption_terms(row['title']) if publisher else set()
     close_titles = set()
     for other in history:
         seconds = other.get('duration_sec') or 0
+        if (publisher and other.get('single_video_author') == publisher
+                and abs(duration-seconds) <= 1 and len(terms) >= 2
+                and len(terms & shared_caption_terms(other.get('title'))) >= 2):
+            return True
         if not seconds and duration >= 600 and len(head) >= 16:
             # Public player captions can cut off in the middle of a word.
             # Only defer a substantial verbatim title, never a short topic.
