@@ -32,6 +32,7 @@ jobs:
           test "$(git hash-object linyuan/ci_fetch_bilibili.py)" = ee3be0f3ee9a576689d132e88b56e85606383ded
           cp _patch/linyuan/ci_fetch_bilibili.py linyuan/
           cp _patch/tests/test_linyuan_fetch_budget.py tests/
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           pip install -q pytest
           python -m pytest -q tests/test_linyuan_fetch_budget.py
       - name: 只读核对历史调度
