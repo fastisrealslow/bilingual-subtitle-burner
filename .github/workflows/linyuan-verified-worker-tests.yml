@@ -26,15 +26,14 @@ jobs:
           sparse-checkout: |
             linyuan/produce_cn.py
             linyuan/static_corner_repair.py
-            linyuan/reviewed_source_context.py
-            tests/test_linyuan_historical_live_tag.py
+            tests/test_linyuan_visual_before_copy.py
           sparse-checkout-cone-mode: false
-      - name: 核对历史年份和浅色横条取景回归
+      - name: 验证双侧来源标识的自动回查及拒绝路径
         run: |
-          test "$(git hash-object linyuan/produce_cn.py)" = bc0aeb94cddc710833fbac0e674fcfccc7abea59
-          cp _trial/linyuan/*.py linyuan/
-          cp _trial/tests/test_linyuan_historical_live_tag.py tests/
           test "$(git hash-object linyuan/produce_cn.py)" = 1bd9b106e75dbf41f5e7c9e64b727e8bbc065246
+          cp _trial/linyuan/*.py linyuan/
+          cp _trial/tests/test_linyuan_visual_before_copy.py tests/
+          test "$(git hash-object linyuan/produce_cn.py)" = 050140667705d01b5e41e3b9b8564adbe91037f1
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
           pip install -q pytest requests numpy pillow pyyaml 'opencv-python-headless<5' jieba

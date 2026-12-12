@@ -6359,7 +6359,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     from source_caption_reframe import proposed_bands
                     extra=proposed_bands(source_text)
                     ocr=dict(coordinates='source',evidence=source_text)
-                elif (os.environ.get('LINYUAN_STATIC_CORNER_REPAIR', '0') == '1'
+                elif (os.environ.get('LINYUAN_STATIC_CORNER_REPAIR', '1') == '1'
                         and str(exc).startswith('真人动态区仍有稳定来源角标：')):
                     from static_corner_repair import source_exclusions
                     ocr_path=tracked.parent/'_tmp'/('live-region-'+tracked.stem)/'corner_ocr.json'
@@ -6369,8 +6369,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     raise
                 if not extra:
                     raise
-                # Keep the failed render and all its evidence; only one new
-                # crop is attempted. The same complete gates run again.
+                # Keep every failed render. Never approve from sampled OCR alone.
                 repair=tracked.with_name(tracked.stem+('-caption-repair.mp4' if captions else '-corner-repair.mp4'))
                 repair_kind='caption' if captions else 'corner'
                 (work/f'{repair_kind}-repair{suffix}{n}.json').write_text(json.dumps(dict(
@@ -6379,7 +6378,31 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     reason=str(exc),source_exclusions=extra,original_tracking=tracking,
                     original_ocr=ocr,final_quality_approved=False),ensure_ascii=False,indent=2))
                 tracking=render_window(repair,list(source_marks)+extra)
-                verify_live_region_after_render(repair,live_region=tracked_region)
+                try:
+                    verify_live_region_after_render(repair,live_region=tracked_region)
+                except VisualQualityError as second:
+                    if (captions or os.environ.get('LINYUAN_STATIC_CORNER_REPAIR','1')!='1'
+                            or not str(second).startswith('真人动态区仍有稳定来源角标：')):
+                        raise
+                    # A move away from one logo can uncover a different corner.
+                    # Map the second finding through its own stationary crop.
+                    from static_corner_repair import additional_exclusions
+                    path=repair.parent/'_tmp'/('live-region-'+repair.stem)/'corner_ocr.json'
+                    if not path.is_file():raise
+                    evidence=json.loads(path.read_text())
+                    boxes=list(evidence.get('logos') or [])
+                    if getattr(second,'upper_band',None):boxes.append(second.upper_band)
+                    more=additional_exclusions(tracking,boxes,extra,W,H)
+                    if not more:raise
+                    combined=repair.with_name(repair.stem+'-combined.mp4')
+                    (work/f'combined-repair{suffix}{marker}{n}.json').write_text(json.dumps(dict(
+                        source_sha256=source_report.get('source_sha256'),source_start=s0,
+                        duration=seg_dur,original=str(repair),repaired=str(combined),
+                        source_exclusions=extra+more,original_tracking=tracking,
+                        original_ocr=evidence,final_quality_approved=False),ensure_ascii=False,indent=2))
+                    tracking=render_window(combined,list(source_marks)+extra+more)
+                    verify_live_region_after_render(combined,live_region=tracked_region)
+                    repair=combined
                 tracked=repair
             verify_prepared_live_motion(tracked,work/f'tracked-motion{suffix}{n}.json')
             if portrait_in_picture:
