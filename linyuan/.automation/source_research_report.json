@@ -1,5 +1,5 @@
 {
-  "run_id": "48979765465",
+  "run_id": "48982027495",
   "processed": 3,
   "inspected": 4,
   "historical_media_verified": 268,
@@ -7,13 +7,21 @@
   "pending": 349,
   "audio_matches": [],
   "reference_refresh": {
-    "status": "searched",
+    "status": "retry_next_run",
+    "error": "RuntimeError",
     "new_bvids": [],
     "collections": {
       "account_feed_complete": false,
-      "collection_listing_complete": true,
+      "collection_listing_complete": false,
       "discovery": "public_collections_plus_existing_reference_catalog",
-      "errors": []
+      "errors": [
+        {
+          "stage": "collection_page",
+          "season_id": 6334328,
+          "page": 1,
+          "error": "ValueError"
+        }
+      ]
     }
   },
   "jobs": {
@@ -7000,12 +7008,12 @@
       "family": "unresolved",
       "priority": 1,
       "status": "retry_wait",
-      "attempts": 41,
+      "attempts": 42,
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1796407557.858276,
-      "next_retry_at": 1796493957.858276,
+      "last_attempt_at": 1797083916.919304,
+      "next_retry_at": 1797170316.919304,
       "download_partial_bytes": 0
     },
     "39600df0740a4322bb0c": {
@@ -7323,12 +7331,12 @@
       "family": "unresolved",
       "priority": 1,
       "status": "retry_wait",
-      "attempts": 40,
+      "attempts": 41,
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1796515946.5771239,
-      "next_retry_at": 1796602346.5771239,
+      "last_attempt_at": 1797083957.2212253,
+      "next_retry_at": 1797170357.2212253,
       "download_partial_bytes": 0
     },
     "ea43e145737884baa248": {
@@ -10643,12 +10651,12 @@
       "family": "unresolved",
       "priority": 1,
       "status": "retry_wait",
-      "attempts": 1,
+      "attempts": 2,
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1796515938.2229795,
-      "next_retry_at": 1796537538.2229795,
+      "last_attempt_at": 1797083934.1861212,
+      "next_retry_at": 1797127134.1861212,
       "download_partial_bytes": 0
     },
     "919f2318e8aecc64f1ea": {
@@ -10825,28 +10833,34 @@
       "new_ids": []
     },
     "fudan_2026_05|林园 复旦 2026 5月23 完整版": {
-      "status": "searched",
-      "checked_at": 1796895915.9709637,
-      "next_retry_at": 1796939115.9709637,
-      "found": 4,
-      "new_ids": []
-    },
-    "gelong_conversation|格隆对话林园 完整版": {
-      "status": "searched",
-      "checked_at": 1796895915.9709637,
-      "next_retry_at": 1796939115.9709637,
-      "found": 4,
-      "new_ids": []
-    },
-    "gelong_conversation|格隆博士会客厅 林园": {
       "status": "retry_wait",
-      "checked_at": 1796599759.6500423,
-      "next_retry_at": 1796981754.289846,
+      "checked_at": 1796895915.9709637,
+      "next_retry_at": 1797105492.709935,
       "found": 4,
       "new_ids": [],
       "attempts": 1,
       "last_error": "RuntimeError",
-      "last_attempt_at": 1796960154.289846
+      "last_attempt_at": 1797083892.709935
+    },
+    "gelong_conversation|格隆对话林园 完整版": {
+      "status": "retry_wait",
+      "checked_at": 1796895915.9709637,
+      "next_retry_at": 1797105492.709935,
+      "found": 4,
+      "new_ids": [],
+      "attempts": 1,
+      "last_error": "RuntimeError",
+      "last_attempt_at": 1797083892.709935
+    },
+    "gelong_conversation|格隆博士会客厅 林园": {
+      "status": "retry_wait",
+      "checked_at": 1796599759.6500423,
+      "next_retry_at": 1797127092.709935,
+      "found": 4,
+      "new_ids": [],
+      "attempts": 2,
+      "last_error": "RuntimeError",
+      "last_attempt_at": 1797083892.709935
     },
     "hnw_course|林园 高净值研究院 2026 完整版": {
       "status": "retry_wait",
