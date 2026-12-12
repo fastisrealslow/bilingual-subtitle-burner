@@ -87,12 +87,21 @@ WEIBO_TOPICS = (
 ).split()
 
 
+# Alternate two publisher/topic archives with two ordinary queries. Keep a
+# separate cursor so a deep page is reached without waiting 20 rounds.
+WEIBO_ARCHIVES = ('#昕礽果复利增长价值亿亿金#', '#圣叹财经#', '#林园炒股秘籍#',
+                  '#得中药龙头者得天下#', '#私募排排网#', '#财经知识分享官#',
+                  '#专业视频创作季#', '#十分钟视频助燃计划#')
+
+
 def search_weibo_topics(request, xsrf, path, state, report):
     from urllib.parse import quote
     source = monitor.WeiboSearchSource({}, {})
     pages = state.setdefault('topic_pages', {})
     rows = []
-    for word in rotating_batch('topic_rotation', WEIBO_TOPICS, path, 4, state=state):
+    ordinary = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 2, state=state)
+    archives = rotating_batch('archive_rotation', WEIBO_ARCHIVES, path, 2, state=state)
+    for word in chain(ordinary, archives):
         page = pages.get(word, 1)
         query = quote('林园 ' + word)
         url = f'https://weibo.com/ajax/statuses/search?q={query}&page={page}&hasvideo=1'
@@ -102,7 +111,9 @@ def search_weibo_topics(request, xsrf, path, state, report):
         batch = result.get('statuses')
         if not isinstance(batch, list):
             raise ValueError('Search metadata unavailable')
-        rows.extend(source._items(batch))
+        items = list(source._items(batch))
+        rows.extend(items)
+        report.setdefault('topic_counts', {})[word] = dict(results=len(batch), videos=len(items))
         pages[word] = page + 1 if batch and page < 20 else 1
         report.setdefault('topic_search', {})[word] = page
     return rows

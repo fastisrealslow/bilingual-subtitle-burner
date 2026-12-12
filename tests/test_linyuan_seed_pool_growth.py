@@ -357,3 +357,22 @@ def test_garden_and_same_talk_repair():
     assert G.similar_programme(dict(title='【高清修复版】林园：投资的核心是能赚钱！',duration_sec=2121),known)
     known={G.weibo_programme(dict(title='林园5月23日复旦大学演讲：价值投资的过去、现在和未来',duration_sec=2062))}
     assert G.similar_programme(dict(title='林园最新演讲 5月23日 上海复旦大学演讲，品牌中药',duration_sec=2062),known)
+
+
+def test_archive_topics_reach_deep_pages_within_four_searches(tmp_path):
+    from urllib.parse import urlsplit, parse_qs
+    calls=[]
+    def request(url,headers):
+        params=parse_qs(urlsplit(url).query)
+        calls.append((params['q'][0],int(params['page'][0])))
+        return json.dumps({'statuses':[status()]})
+    state={}
+    path=tmp_path/'scan.json'
+    for n in range(5):
+        report={}
+        G.search_weibo_topics(request,'',path,state,report)
+        assert len(report['topic_counts'])==4 and len(calls)==4*(n+1)
+        assert sum(k in G.WEIBO_ARCHIVES for k in report['topic_search'])==2
+    assert calls[2]==('林园 '+G.WEIBO_ARCHIVES[0],1)
+    assert calls[18]==(calls[2][0],2)
+    assert calls[16]==('林园 '+G.WEIBO_TOPICS[8],1)
