@@ -24,22 +24,31 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: |
-            linyuan/fc/index.py
-            tests/test_linyuan_recovery_outputs.py
+            linyuan/keynote_proposals.py
+            tests/test_linyuan_picture_premise.py
           sparse-checkout-cone-mode: false
-      - name: 回归确认旧稿暂扣与重做不冲突
+      - name: 实测选段前提和结尾
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          test "$(git hash-object linyuan/fc/index.py)" = 8c358290cbf91c2e44c7841bf5497597511b3f26
-          cp _trial/linyuan/fc/index.py linyuan/fc/
-          cp _trial/tests/test_linyuan_recovery_outputs.py tests/
+          test "$(git hash-object linyuan/keynote_proposals.py)" = b91a32464042f9058884cc377d137878dd0eb6c7
+          cp _trial/linyuan/keynote_proposals.py linyuan/
+          cp _trial/tests/test_linyuan_picture_premise.py tests/
           pip install -q pytest requests numpy pillow pyyaml -r linyuan/fc/runtime-requirements.txt
-          python -m pytest -q tests/test_linyuan_recovery_outputs.py tests/test_linyuan_reserve_integrity.py tests/test_linyuan_inventory_index_recovery.py tests/test_linyuan_production_status.py tests/test_linyuan_source_admission.py
-          PYTHONPATH=linyuan/fc:linyuan python - <<'PY'
-          import index as fc,json
-          a=json.load(open('linyuan/.automation/source_inventory.json'))
-          for r in a['artifacts']:
-              for p in r['parts']:
-                  if fc.reviewed_output_error(p):
-                      print('HOLD17',r['slug'],r['artifact_id'],p['sha256'])
-                      assert fc.inventory_publication_error(p,{}, {})
+          python -m pytest -q tests/test_linyuan_picture_premise.py tests/test_linyuan_keynote*.py $(find tests -name "test_linyuan_source_picture*.py")
+          cd linyuan
+          python publication_history.py --out /tmp/current.json
+          python - <<'PY'
+          from source_supply import *
+          s=json.load(open('/tmp/current.json'))
+          a=json.load(open(INVENTORY))
+          for slug in ['ly-1104-de4dbd','ly-1031-1f4d0c','ly-1104-a3a4a9','ly-1129-eb4f64','ly-1110-b3b201','ly-1125-1a7383','ly-1207-484622','ly-1031-1858b0','ly-1122-19feea','ly-1122-81f1fe']:
+              x=next(t for t in reversed(s['dispatched']) if t['slug']==slug)
+              print('STAT17',slug,'published',slug in s['published'],'flags',[(k,x.get(k)) for k in ['failed','repair_bvid','uploading','publication_quarantined','source_check_retry_after','recovery_origin_run_id','ts','source_check_run_id','processed_part_indices','published_parts'] if x.get(k)],'keys',[k for k in x if 'hold' in k or 'blocked' in k or 'skip' in k or 'review' in k])
+              for r in a['artifacts']:
+                  if r['slug']==slug:
+                      for p in r['parts']:
+                          print('ART17',slug,r['artifact_id'],r['run_id'],p['index'],p['status'],p['sha256'],fc.inventory_publication_error(p,x,s))
+          print('INV17',a['updated_at'])
           PY

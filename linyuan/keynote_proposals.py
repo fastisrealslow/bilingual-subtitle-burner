@@ -13,7 +13,7 @@ from pathlib import Path
 import editorial_policy as editorial
 import source_selection as selection
 
-VERSION = 2026121203
+VERSION = 2026121301
 MEDIUM_SOURCE_MIN_SECONDS = 60
 MAX_WINDOW_CHARS = 6000
 OVERLAP_SECONDS = 330
@@ -45,7 +45,19 @@ def opening_error(text):
     if re.match(r'^(?:这|那)(?:就|也|也就)?是(?:我|我们)(?:个人)?的?'
                 r'(?:看法|观点|想法|判断|意思|结论)(?:[，,。]|$)',plain):
         return 'opening_only_refers_to_a_previous_view'
+    # A camera-safe interval can start halfway through the explanation.
+    if re.match(r'^(?:这(?:也|才)?是(?:产生|形成|导致|造成|带来|决定|影响|实现|取得)|'
+                r'还有一[个条点](?:就是|是)|和[^，。！？]{1,12}有关[，。])',plain):
+        return 'missing_opening_premise'
     return None
+
+
+def pending_subject(cues,a,b):
+    # ASR sometimes puts a full stop between a topical noun and its predicate.
+    if b+1>=len(cues):return False
+    tail=''.join(c['text'] for c in cues[max(a,b-3):b+1])
+    return bool(re.search(r'[，,](?:这种|这样的|这类|这些)(?:公司|企业|行业|股票|产品)[。！？!?]$',tail)
+                and re.match(r'^(?:应该|可能|将会|会|就会|可以|才能|往往|一般|都是|还是)',cues[b+1]['text']))
 
 
 def windows(cues):
@@ -226,6 +238,7 @@ def proposal_error(cues, first, a, b):
     reason = opening_error(first)
     if not editorial.MIN_SECONDS <= cues[b]['end'] - cues[a]['start'] <= 330:
         return reason or 'duration_outside_source_policy'
+    if not reason and pending_subject(cues,a,b):return "missing_subject_predicate"
     return (reason or selection.boundary_error(cues, dict(start=a, end=b))
             or editorial.transcript_integrity_error(''.join(c['text'] for c in cues[a:b+1])))
 
@@ -255,7 +268,8 @@ def validate(cues,rows,data):
 
 def duration_retry(cues, rows, rejected):
     """Let the reader reconsider complete sentences with measured legal endpoints."""
-    if not rejected or any(r['reason'] != 'duration_outside_source_policy' for r in rejected):
+    if not rejected or any(r['reason'] not in ('duration_outside_source_policy',
+            'missing_opening_premise','missing_subject_predicate') for r in rejected):
         return None
     return measured_request(cues,rows,rejected)
 
@@ -287,7 +301,7 @@ def measured_request(cues,rows,rejected=()):
         return None
     if not rejected:
         prompt=prompt.replace('原始长篇讲话','原始短片')
-    prompt += (('\n之前选的片段时长不合格。重新阅读，' if rejected else '\n原片不足一分钟，')
+    prompt += (('\n之前选的片段时长或上下文不完整。重新阅读，' if rejected else '\n原片不足一分钟，')
                + '只从以下编号组合选择完整观点，'
                '若要补回原句，只能补同一观点缺少的前提、理由或结论。'
                '内容不足时返回空数组，禁止拼凑时长。用字符串“起点-终点”返回。\n'
