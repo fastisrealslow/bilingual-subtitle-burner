@@ -1,4 +1,4 @@
-name: 核对历史截断长片原始音视频与人物
+name: 核对已验证母片在当前调度与库存快照的状态
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -10,10 +10,6 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 36
-    env:
-      RUN_SOURCE: 'https://www.bilibili.com/video/BV1S9pE6tEuv'
-      RUN_SLUG: ly-1011-ad0558
-      RUN_SPEAKER: 林园
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,51 +18,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 检查当前原分集和原任务
+      - name: 只读核对历史失败重入和库存计数
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd linyuan
-          python source_admission_guard.py
-          python publication_history.py --out _publication_state.json
+          python publication_history.py --out /tmp/current.json
           python - <<'PY'
-          import os,json
-          s=json.load(open('_publication_state.json'))
-          slug=os.environ['RUN_SLUG']
-          x=next(e for e in reversed(s['dispatched']) if e['slug']==slug)
-          assert x.get('failed') and slug not in s['published'] and x['source_url']==os.environ['RUN_SOURCE']
-          assert x['source_check_run_id']==38166088687 and '媒体时长' in x['last_error']
+          import json
+          a=json.load(open('.automation/source_inventory.json'))
+          s=json.load(open('/tmp/current.json'))
+          print('INV_KEYS',list(a))
+          for slug in ['ly-1122-28d021','ly-1122-0ce3db','ly-1114-5a8957','ly-1104-584208','ly-1031-1858b0','ly-1104-558df7','ly-1122-4d90a1','ly-1127-60bcd8','ly-1122-9282c5','ly-1122-524fe6','ly-1123-b528b9']:
+              es=[e for e in s['dispatched'] if e['slug']==slug]
+              x=es[-1]
+              row=next(r for r in a['source_outcomes']['mothers'] if slug in r['slugs'])
+              print('STATE13',slug,len(es),x.get('failed'),x.get('source_check_run_id'),(x.get('verified_mother_recovery') or {}).get('run_id'),x.get('last_error','')[:40],slug in s['published'],row['verified_available'],row['historical_receipts'],x.get('failure_stage'))
+              if slug in ('ly-1122-28d021','ly-1122-0ce3db'):
+                  print('KEYS13',slug,list(x))
           PY
-      - name: 只取已核对的完整 DASH 音视频并校验实际时长
-        env:
-          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-        run: |
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          cd linyuan
-          python -u - <<'PY'
-          import os,time,json,pathlib,contextlib,io
-          import ci_fetch_bilibili as f
-          source=os.environ['RUN_SOURCE']
-          b=source.split('/')[-1];op=f.opener()
-          data=json.loads(op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=20).read())['data']
-          assert data['bvid']==b and data['rights']['no_reprint']==0 and not data.get('is_upower_exclusive')
-          page=f.page_metadata(data['pages'],1)
-          assert page['expected_duration']==3423
-          s=f.playurl_for_page(op,b,page)
-          assert s.get('audio') and min(s['width'],s['height'])>=480
-          target=pathlib.Path('_src/video.mp4')
-          try:
-              with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
-                  f.download(op,s,source,target,deadline=time.monotonic()+900)
-          except Exception as exc:
-              print('SOURCE12_FAIL',type(exc).__name__,str(exc)[:110] if isinstance(exc,f.SourceMediaMismatch) else '')
-              raise SystemExit(1)
-          print('SOURCE12',f.validate_media(target)['duration'],s['width'],s['height'],json.load(open('_src/video.mp4.source.json'))['sha256'])
-          PY
-      - name: 执行普通来源质检，不发布
-        env:
-          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
-        run: |
-          pip install -q yt-dlp pillow jieba 'opencv-python<5' rapidocr-onnxruntime
-          cd linyuan
-          python -u produce_cn.py --source _src/video.mp4 --slug "$RUN_SLUG" --speaker "$RUN_SPEAKER" --source-check-only --source-report "deliver/$RUN_SLUG/_tmp/source_quality.json"
