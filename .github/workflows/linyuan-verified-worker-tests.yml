@@ -1,21 +1,74 @@
-name: 核对正式版本及生产中的母片
+name: 连续人像窗口与完整原文边界回归
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212]
     paths: ['.github/workflows/linyuan-verified-worker-tests.yml']
 permissions:
   contents: read
-  actions: read
 jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - name: Verify base and current producer jobs
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: pilot-code
+          persist-credentials: false
+          sparse-checkout: |
+            picture-review
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          echo CHECKED_BASE "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})"
+          test "$(git hash-object linyuan/produce_cn.py)" = a8ecba8e2f2fa2cd0f7448b82a976e80ddc94096
+          cp pilot-code/picture-review/linyuan/produce_cn.py linyuan/produce_cn.py
+          test "$(git hash-object linyuan/keynote_proposals.py)" = 1e68e9efc8017b296cc433b59a3af2e147be1b83
+          cp pilot-code/picture-review/linyuan/keynote_proposals.py linyuan/keynote_proposals.py
+          test "$(git hash-object linyuan/live_tracking.py)" = 5ba42804bf960c3e841d7583b06a30f7545a4698
+          cp pilot-code/picture-review/linyuan/live_tracking.py linyuan/live_tracking.py
+          test "$(git hash-object tests/test_linyuan_keynote_proposals.py)" = d8179afaf23b725ef1c85b3b6204a5ceb525a83b
+          cp pilot-code/picture-review/tests/test_linyuan_keynote_proposals.py tests/test_linyuan_keynote_proposals.py
+          test "$(git hash-object linyuan/fc/index.py)" = ae1b12435d1ef493160a4f640dbdadb2bc52399a
+          cp pilot-code/picture-review/linyuan/fc/index.py linyuan/fc/index.py
+          test "$(git hash-object tests/test_linyuan_structural_recovery_scope.py)" = d37de16b1841f3b3c25b490949bb2a452624cdb1
+          cp pilot-code/picture-review/tests/test_linyuan_structural_recovery_scope.py tests/test_linyuan_structural_recovery_scope.py
+          test ! -e linyuan/source_picture_windows.py
+          cp pilot-code/picture-review/linyuan/source_picture_windows.py linyuan/source_picture_windows.py
+          pip install -q pytest requests numpy pillow jieba 'opencv-python-headless<5' pyyaml
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -m pytest -q tests/test_linyuan_adapter_recovery.py tests/test_linyuan_backlog_transfer_budget.py tests/test_linyuan_afternoon_treatment_layout.py tests/test_linyuan_candidate_window_starvation.py tests/test_linyuan_caption_shared_end_clock.py tests/test_linyuan_experiment_replenishment.py tests/test_linyuan_experiment_retry_layout.py tests/test_linyuan_experiment_duration_probe.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_inventory_backlog_targets.py tests/test_linyuan_ordinary_mother_mix.py tests/test_linyuan_netease_ci_admission.py tests/test_linyuan_reserve_integrity.py tests/test_linyuan_netease_network_recovery.py tests/test_linyuan_preflight_recovery.py tests/test_linyuan_portrait_recovery_scope.py tests/test_linyuan_recent_context_probe.py tests/test_linyuan_scene_cover_text_recovery.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_quality_gates.py tests/test_linyuan_runner_dispatch.py tests/test_linyuan_scene_selection.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_spoken_range_recovery.py tests/test_linyuan_structural_recovery_scope.py tests/test_linyuan_source_supply.py tests/test_linyuan_treatment_only_admission.py tests/test_linyuan_story_source_feasibility.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_tracked_bar_recovery.py tests/test_linyuan_treatment_admission_evidence.py tests/test_linyuan_standalone_confirmation.py tests/test_linyuan_unknown_probe_dispatch_window.py tests/test_linyuan_verified_recovery.py tests/test_linyuan_keynote_proposals.py tests/test_linyuan_live_tracking.py tests/test_linyuan_transcript_audit.py tests/test_linyuan_scene_selection.py
+      - name: Replay the actual 11 pending rows, including aliases and low-resolution deferrals
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git fetch --quiet --no-tags --depth=1 origin 38a914ddc9ac97d06d2858d983fae34a62885f69
+          git show FETCH_HEAD:linyuan/.automation/fc_state.json > /tmp/base.json
+          python - <<'PY'
+          import json,sys
+          sys.path.insert(0,'linyuan/fc')
+          import index as f
+          f.editorial.CONTENT_POLICY='reference_v1'
+          st=json.load(open('/tmp/base.json'))
+          by_slug={e['slug']:e for e in f._latest_dispatches(st)}
+          old=[e for e in by_slug.values() if e.get('source_check_retry_after') and not e.get('failed') and 'medium-keynote-v1' in (e.get('automatic_rule_recoveries') or {})]
+          ready=[e for e in old if f.pending_rule_recovery(e)]
+          distinct={e['production_failure_summary']['source_context']['source_sha256'] for e in ready}
+          assert (len(old),len(ready),len(distinct))==(11,6,5)
+          reads=[]
+          def read(method,path):
+              assert method=='GET' and path.startswith('/actions/runs/')
+              reads.append(path)
+              return {}
+          f.gh=read
+          assert not f._historical_medium_runs(st,by_slug)
+          print('VERIFIED_PENDING',len(old),len(ready),len(distinct),len(reads))
+          assert len(reads)==1
+          PY
+          test "$(git hash-object linyuan/keynote_proposals.py)" = b91a32464042f9058884cc377d137878dd0eb6c7
           gh api repos/"$GITHUB_REPOSITORY"/commits/main --jq '"AUDITED_BASE " + .sha + " " + .commit.tree.sha'
-          for state in in_progress queued; do
-            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/linyuan-produce-cn.yml/runs?status=$state&per_page=50" --jq '.workflow_runs[] | "PRODUCER " + (.id|tostring) + " " + .display_title'
-          done
+          echo CANDIDATE_BASE "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})"

@@ -1,0 +1,98 @@
+"""Find continuous interview answers worth another read. No frame is approved here."""
+import math
+import time
+
+
+def sample(src,reference,models,threshold,duration,*,limit=540,seconds=70):
+    import cv2
+    started=time.monotonic()
+    detector=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.80,
+                                       nms_threshold=.3,top_k=5000)
+    recognizer=cv2.FaceRecognizerSF.create(str(models[1]),'')
+    def detect(frame):
+        h,w=frame.shape[:2]
+        scale=min(1,800/max(w,h))
+        small=cv2.resize(frame,(round(w*scale),round(h*scale))) if scale<1 else frame
+        detector.setInputSize((small.shape[1],small.shape[0]))
+        _,found=detector.detect(small)
+        if found is None:return []
+        faces=found.copy()
+        faces[:,:14]/=scale
+        return faces
+    ref=cv2.imread(str(reference))
+    if ref is None:raise ValueError('参考照不可读')
+    face=max(detect(ref),key=lambda f:f[2]*f[3])
+    identity=recognizer.feature(recognizer.alignCrop(ref,face))
+    cap=cv2.VideoCapture(str(src))
+    try:
+        fps=cap.get(cv2.CAP_PROP_FPS)
+        if not 1<=fps<=120:raise ValueError('无法确认原始帧率')
+        step=max(1.25,duration/limit)
+        rows=[]
+        n=-1
+        for i in range(limit):
+            when=(i+.5)*step
+            if when>=duration or time.monotonic()-started>=seconds:break
+            target=round(when*fps)
+            if n<target-4*fps:
+                if not cap.set(cv2.CAP_PROP_POS_FRAMES,target):break
+                n=target-1
+            while n<target:
+                if not cap.grab():return rows
+                n+=1
+            ok,frame=cap.retrieve()
+            if not ok:break
+            matched=False
+            for f in detect(frame):
+                if min(f[2],f[3])<96:continue
+                feature=recognizer.feature(recognizer.alignCrop(frame,f))
+                if float(recognizer.match(identity,feature,cv2.FaceRecognizerSF_FR_COSINE))>=threshold:
+                    matched=True
+                    break
+            rows.append((round(n/fps,3),matched))
+        return rows
+    finally:
+        cap.release()
+
+
+def stable_groups(cues,groups,samples,minimum,query):
+    """Suggest intact original sentences; never use a preview as a cut point."""
+    if len(samples)<3 or any(type(t) not in (int,float) or not math.isfinite(t)
+                              or t<0 or type(ok) is not bool for t,ok in samples):
+        return []
+    steps=[b-a for (a,_),(b,_) in zip(samples,samples[1:])]
+    if min(steps)<=0 or max(steps)>1.55:return []
+    runs=[]
+    start=None
+    for i,(_,ok) in enumerate(samples):
+        if ok and start is None:start=i
+        if start is not None and (not ok or i==len(samples)-1):
+            end=i if ok else i-1
+            lo=samples[start][0];hi=samples[end][0]
+            if hi-lo>=minimum:runs.append((lo,hi))
+            start=None
+    options=[]
+    for lo,hi in runs:
+        for group in groups:
+            rows=[r for r in group if lo<=cues[r['start']]['start'] and cues[r['end']]['end']<=hi]
+            if not rows or len(rows)==len(group):continue
+            length=cues[rows[-1]['end']]['end']-cues[rows[0]['start']]['start']
+            if length>=minimum and query(cues,rows):
+                options.append((length,rows))
+    chosen=[]
+    for _,rows in sorted(options,key=lambda x:-x[0]):
+        if any(rows[0]['start']<=g[-1]['end'] and g[0]['start']<=rows[-1]['end'] for g in chosen):
+            continue
+        chosen.append(rows)
+        if len(chosen)>=2:break
+    return chosen
+
+
+def try_sample(src,reference,models,threshold,duration):
+    # Only the ordering of optional retries benefits from this probe.
+    # A partial or unavailable preview never becomes a negative verdict.
+    if not 60<=duration<=810:return []
+    try:
+        return sample(src,reference,models,threshold,duration)
+    except Exception:
+        return []
