@@ -1,4 +1,4 @@
-name: 按同一音频及画面证据检验两种无损封装
+name: 按可调度的独立原片计算恢复余量
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212]
@@ -19,40 +19,42 @@ jobs:
           path: pilot-code
           persist-credentials: false
           sparse-checkout: |
-            tail-stage
+            slot-check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: |
-          pip install -q yt-dlp pytest
+          echo CHECKED_BASE "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})"
+          test "$(git hash-object linyuan/fc/index.py)" = 6e5f1b23f4a4b5bed7a2a16015eee8095b55cc66
+          cp pilot-code/slot-check/linyuan/fc/index.py linyuan/fc/index.py
+          test "$(git hash-object tests/test_linyuan_structural_recovery_scope.py)" = d3030d2c5192b5132924cd65013b3fe379e7d9d4
+          cp pilot-code/slot-check/tests/test_linyuan_structural_recovery_scope.py tests/test_linyuan_structural_recovery_scope.py
+          pip install -q pytest requests numpy pillow jieba 'opencv-python-headless<5' pyyaml
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          test "$(git hash-object linyuan/ci_fetch_generic.py)" = 9f48ab5156e485c38505e0e737428cbfe6d5f06d
-          cp pilot-code/tail-stage/linyuan/ci_fetch_generic.py linyuan/
-          cp pilot-code/tail-stage/tests/test_linyuan_generic_fetch.py tests/
-          python -m pytest -q tests/test_linyuan_generic_fetch.py
-          cd linyuan
+          python -m pytest -q tests/test_linyuan_adapter_recovery.py tests/test_linyuan_backlog_transfer_budget.py tests/test_linyuan_afternoon_treatment_layout.py tests/test_linyuan_candidate_window_starvation.py tests/test_linyuan_caption_shared_end_clock.py tests/test_linyuan_experiment_replenishment.py tests/test_linyuan_experiment_retry_layout.py tests/test_linyuan_experiment_duration_probe.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_inventory_backlog_targets.py tests/test_linyuan_ordinary_mother_mix.py tests/test_linyuan_netease_ci_admission.py tests/test_linyuan_reserve_integrity.py tests/test_linyuan_netease_network_recovery.py tests/test_linyuan_preflight_recovery.py tests/test_linyuan_portrait_recovery_scope.py tests/test_linyuan_recent_context_probe.py tests/test_linyuan_scene_cover_text_recovery.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_quality_gates.py tests/test_linyuan_runner_dispatch.py tests/test_linyuan_scene_selection.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_spoken_range_recovery.py tests/test_linyuan_structural_recovery_scope.py tests/test_linyuan_source_supply.py tests/test_linyuan_treatment_only_admission.py tests/test_linyuan_story_source_feasibility.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_tracked_bar_recovery.py tests/test_linyuan_treatment_admission_evidence.py tests/test_linyuan_standalone_confirmation.py tests/test_linyuan_unknown_probe_dispatch_window.py tests/test_linyuan_verified_recovery.py tests/test_linyuan_keynote_proposals.py tests/test_linyuan_live_tracking.py tests/test_linyuan_transcript_audit.py
+      - name: Replay the actual 11 pending rows, including aliases and low-resolution deferrals
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin 38a914ddc9ac97d06d2858d983fae34a62885f69
+          git show FETCH_HEAD:linyuan/.automation/fc_state.json > /tmp/base.json
           python - <<'PY'
-          import tempfile,json,subprocess,hashlib
-          from pathlib import Path
-          import ci_fetch_generic as g
-          from source_admission_guard import restriction
-          st=json.load(open('.automation/fc_state.json'))
-          rows={e['slug']:e for e in st['dispatched']}
-          hits=[]
-          for slug,origin,url in [["ly-1030-74d4fc",41018500239,"https://m.weibo.cn/detail/5322300021015767"],["ly-1101-a894a7",41343981244,"https://m.weibo.cn/detail/5086794194354681"],["ly-1122-28e640",45034153811,"https://m.weibo.cn/detail/5367554753429961"],["ly-1124-a77a0d",45344740425,"https://m.weibo.cn/detail/5172994386428363"]]:
-              e=rows[slug]
-              if (slug in st['published'] or not e.get('failed') or e.get('source_check_run_id')!=origin
-                      or e.get('source_url')!=url or restriction(url,[]) or e.get('failure_stage')!='source-fetch'
-                      or e.get('asset_url') not in ('',None,url)):
-                  print('SKIPPED',slug)
-                  continue
-              with tempfile.TemporaryDirectory() as td:
-                  d=Path(td)
-                  try:
-                      media=g.fetch(url,d,d/'failure.json',budget_sec=100)
-                      hits.append(slug)
-                      print('RECOVERED',slug,g.validate_media(media),hashlib.sha256(media.read_bytes()).hexdigest(),flush=True)
-                  except Exception as err:
-                      print('FAILED_TAIL',slug,type(err).__name__,str(err)[:60] if str(err).startswith('短片') else '',flush=True)
-          assert len(hits)==4,hits
+          import json,sys
+          sys.path.insert(0,'linyuan/fc')
+          import index as f
+          f.editorial.CONTENT_POLICY='reference_v1'
+          st=json.load(open('/tmp/base.json'))
+          by_slug={e['slug']:e for e in f._latest_dispatches(st)}
+          old=[e for e in by_slug.values() if e.get('source_check_retry_after') and not e.get('failed') and 'medium-keynote-v1' in (e.get('automatic_rule_recoveries') or {})]
+          ready=[e for e in old if f.pending_rule_recovery(e)]
+          distinct={e['production_failure_summary']['source_context']['source_sha256'] for e in ready}
+          assert (len(old),len(ready),len(distinct))==(11,6,5)
+          reads=[]
+          def read(method,path):
+              assert method=='GET' and path.startswith('/actions/runs/')
+              reads.append(path)
+              return {}
+          f.gh=read
+          assert not f._historical_medium_runs(st,by_slug)
+          print('VERIFIED_PENDING',len(old),len(ready),len(distinct),len(reads))
+          assert len(reads)==1
           PY
+          echo CANDIDATE_BASE "$(git rev-parse HEAD)" "$(git rev-parse HEAD^{tree})"
