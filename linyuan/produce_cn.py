@@ -4284,7 +4284,10 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         pixels=[cv2.imread(str(frame)) for frame in frames]
         if any(frame is None for frame in pixels):
             raise VisualQualityError('现场封面黑边预检抽帧读取失败')
-        border_marks,border_proof=border_exclusions(pixels)
+        try:
+            border_marks,border_proof=border_exclusions(pixels)
+        except ValueError as exc:
+            raise VisualQualityError(f'现场封面黑边预检未通过：{exc}') from exc
         marks+=border_marks
         cleaned=[];errors=[]
         for frame_index,original in enumerate(frames):

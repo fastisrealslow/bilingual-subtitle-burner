@@ -167,3 +167,24 @@ def test_story_cover_tries_all_source_intervals_without_adding_a_title(monkeypat
         P.make_new_video_cover('mother.mp4',None,[(20,45),(80,100)],'标题','林园',
             tmp_path/'cover.jpg',allow_editorial_fallback=False)
     assert checked==[(20,45,'scene'),(80,100,'scene')]
+
+
+def test_unsafe_black_border_is_a_cover_rejection_rather_than_a_job_error(monkeypatch,tmp_path):
+    from cover_scene_geometry import border_exclusions
+    import cover_scene_geometry
+    def frame(cmd,**options):
+        Image.new('RGB',(1280,720),'#8899aa').save(cmd[-1])
+
+    def ocr(frames):
+        (frames[0].parent/'corner_ocr.json').write_text('{"evidence":[]}')
+        return []
+
+    def reject(_):
+        raise ValueError('持续黑区超过安全裁边范围')
+
+    monkeypatch.setattr(P.subprocess,'run',frame)
+    monkeypatch.setattr(P,'detect_corner_logos_in_images',ocr)
+    monkeypatch.setattr(cover_scene_geometry,border_exclusions.__name__,reject)
+    with pytest.raises(P.VisualQualityError,match='持续黑区超过安全裁边范围'):
+        P.make_cover('mother.mp4',0,10,'标题','林园',tmp_path/'cover.jpg',
+                     style='scene',clean_scene_crop=True)
