@@ -1,0 +1,84 @@
+name: 失败母片恢复实跑
+on:
+  push:
+    branches: [codex/linyuan-short-recheck-1213]
+    paths: ['.github/workflows/linyuan-mother-recovery-pilot.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 只恢复历史失败且仍无发布记录的原任务
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python linyuan/publication_history.py --out /tmp/history.json
+          python - <<'PY'
+          import json, os, subprocess
+          state = json.load(open('/tmp/history.json'))
+          entries = {e['slug']: e for e in state['dispatched']}
+          selected = {"ly-1122-19feea":[45032874739,"https://www.bilibili.com/video/BV16EFKzeEhA","8a63dfb15606d7a48d345e8b747cb99144c0e9fe1b36edf4ac97741a4dd3c0c4"],"ly-1122-81f1fe":[45053760517,"https://www.bilibili.com/video/BV1YMs26DErw","8986861e55b9739307b3a92a2daf1c4d99b594c3459ff5270c856329137ce4c6"]}
+          def active(status):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
+          import time
+          end=time.monotonic()+9100
+          for slug,(old_run,url,digest) in selected.items():
+              while True:
+                  if time.monotonic()>=end:raise SystemExit("No production capacity")
+                  busy=active('in_progress') + active('queued')
+                  if len(busy)<6:
+                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/49004659842','--jq','.status'],text=True).strip()
+                      if prior=='completed' or len(busy)<5:break
+                  print('At capacity, waiting for',slug,flush=True)
+                  time.sleep(45)
+              if any(row["display_title"].endswith(slug) for row in busy):continue
+              ref=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/git/ref/heads/{os.environ["GITHUB_REF_NAME"]}','--jq','.object.sha'],text=True).strip()
+              if ref!=os.environ["GITHUB_SHA"]:raise SystemExit('branch changed')
+              subprocess.run(['python','linyuan/publication_history.py','--out','/tmp/history.json'],check=True)
+              state=json.load(open('/tmp/history.json'))
+              entry=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
+              if not entry.get('failed') or slug in state['published']:print(slug,'no longer failed or already published');continue
+              report=entry.get("production_failure_summary") or {}
+              ctx=report.get("source_context") or {}
+              if entry.get('source_check_retry_after') or entry.get('repair_bvid') or entry.get('uploading') or entry.get('publication_quarantined'):print(slug,'pending or held');continue
+              if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_run_id')!=old_run or
+                  entry['source_url']!=url or entry.get('failure_stage')!='source-fetch' or report or
+                  '所有 CDN 镜像下载失败' not in entry.get('last_error','')):print(slug,'failure provenance changed');continue
+              source = entry['source_url']
+              import sys
+              sys.path.insert(0,'linyuan')
+              from source_admission_guard import live_bilibili_restriction,check
+              seeds=json.load(open('linyuan/bilibili_seeds.json'))['seeds']
+              reason,obs=live_bilibili_restriction(source)
+              print(slug,'anonymous metadata',obs.get('status'),obs.get('no_reprint'),flush=True)
+              if reason:continue
+              if check(source,slug,seeds,state):
+                  print(slug,'known restriction',flush=True);continue
+              import ci_fetch_bilibili as f
+              b=source.split('/')[-1]
+              try:
+                  op=f.opener()
+                  with op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=15) as response:
+                      data=json.load(response)
+                  d=data.get('data') or {}
+                  if data.get('code')!=0 or d.get('bvid')!=b or (d.get('rights') or {}).get('no_reprint')!=0 or d.get('is_upower_exclusive'):
+                      print(slug,'source unavailable or restricted',flush=True);continue
+              except Exception as err:
+                  print(slug,'no current metadata',type(err).__name__,flush=True);continue
+              platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
+              params = dict(slug=slug, source=source, source_platform=platform,
+                            occasion='林园投资观点分享', auto_publish='false',
+                            editorial_profile=entry.get('editorial_profile') or 'baseline',output_layout=entry['output_layout'],recovery_run_id='')
+              args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
+              for key, value in params.items():
+                  args.extend(['-f', f'{key}={value}'])
+              print(slug, flush=True)
+              subprocess.run(args, check=True)
+              time.sleep(45)
+          PY
