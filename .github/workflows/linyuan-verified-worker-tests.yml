@@ -1,4 +1,4 @@
-name: 现场故事两部不同期访谈原始媒体与来源质检
+name: 历史镜像失败样本只读核对
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -38,7 +38,7 @@ jobs:
           def check(x,st,seeds,op):
            slug=x['slug'];url=x['url'];b=x['b']
            e=next(i for i in reversed(st['dispatched']) if i['slug']==slug)
-           if not (e.get('failed') and e['source_url']==url and slug not in st['published'] and not any(e.get(k) for k in ('repair_bvid','publication_quarantined','uploading','source_check_retry_after')) and e.get('editorial_profile')=='field-story-v1' and e.get('output_layout')=='landscape'):return 'state'
+           if not (e.get('failed') and e['source_url']==url and slug not in st['published'] and not any(e.get(k) for k in ('repair_bvid','publication_quarantined','uploading','source_check_retry_after')) and e.get('editorial_profile')=='baseline'):return 'state'
            prior=e.get('production_failure_summary') or {}
            if x.get('sha'):
             if prior.get('run_id')!=x['old'] or prior.get('accepted')!=0 or prior.get('source_context',{}).get('source_sha256')!=x['sha']:return 'old'
@@ -64,9 +64,9 @@ jobs:
              codes.append(err.code)
              raise
            op.open=observe
-           try:f.download(op,s,url,target,deadline=time.monotonic()+700)
+           try:f.download(op,s,url,target,deadline=time.monotonic()+330)
            except Exception as err:
-            return [type(err).__name__,len(s['video']),len(s['audio']),sorted(set(codes)),len(codes),sum(f.stat().st_size for f in target.parent.glob('*.m4s*') if not f.name.endswith('json')),'cdn' if '镜像下载失败' in str(err) else 'other']
+            return [type(err).__name__,len(s['video']),len(s['audio']),sorted(set(codes)),len(codes),'cdn' if '镜像下载失败' in str(err) else 'other']
            finally:op.open=original
            info=f.validate_media(target)
            f.validate_expected_duration(info['duration'],x['duration'])
@@ -83,7 +83,7 @@ jobs:
             if r in ('HTTPError:412','HTTPError:429','HTTPError:403'):break
             time.sleep(4)
           
-          rows=json.loads('[{"slug":"ly-1118-712ec3","url":"https://www.bilibili.com/video/BV1Y5411y7QN","b":"BV1Y5411y7QN","pg":1,"old":44428732683,"blocked":false,"duration":1342,"nr":0,"cid":1418070379},{"slug":"ly-1127-f793a1","url":"https://www.bilibili.com/video/BV1E84y1Q7KN","b":"BV1E84y1Q7KN","pg":1,"old":46061401425,"blocked":false,"duration":1762,"nr":0,"cid":1321388244}]')
+          rows=json.loads('[{"slug":"ly-1209-5ca846","url":"https://www.bilibili.com/video/BV1vh4y1q7E9","b":"BV1vh4y1q7E9","pg":1,"old":48413493775,"blocked":false,"duration":637,"nr":0,"cid":1303476136},{"slug":"ly-1211-9e545a","url":"https://www.bilibili.com/video/BV1mLwszKEFV","b":"BV1mLwszKEFV","pg":1,"old":48725185679,"blocked":false,"duration":31,"nr":0,"cid":36684303792}]')
           run(rows,json.load(open('_publication_state.json')),json.load(open('bilibili_seeds.json'))['seeds'])
           PY
       - name: 正式人物和素材质检，不发布
