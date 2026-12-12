@@ -21,7 +21,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1104-de4dbd":[41881564243,"8550d9402606fa1d4c2ff3e84b10dee0002aa3d4e4cf56ce4878ff3ad8ab180c"]}
+          selected = {"ly-1101-4ea6fa":[41277107331,"3428eaac19a7d35833f95ec5db2936430bf2aeee0c124a7dfdadd78e18a27cee"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           import time
@@ -31,7 +31,7 @@ jobs:
                   if time.monotonic()>=end:raise SystemExit("No production capacity")
                   busy=active('in_progress') + active('queued')
                   if len(busy)<6:
-                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48995760812','--jq','.status'],text=True).strip()
+                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48996823956','--jq','.status'],text=True).strip()
                       if prior=='completed':break
                   print('At capacity, waiting for',slug,flush=True)
                   time.sleep(40)
@@ -45,7 +45,7 @@ jobs:
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
               if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or
-                  '起止边界明确' not in entry.get('last_error','') or report.get('run_id')!=old_run or
+                  '来源角标无法避开且保留完整人脸' not in entry.get('last_error','') or report.get('run_id')!=old_run or
                   report.get('accepted')!=0 or ctx.get('passed')!=True or
                   ctx.get('source_sha256')!=digest or entry['source_url']!=ctx.get('source_url')):continue
               source = entry['source_url']
