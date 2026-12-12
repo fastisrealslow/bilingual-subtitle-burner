@@ -4301,14 +4301,26 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 for rect in source_frame_edge_text_exclusions(evidence,frame_index):
                     if rect not in local:local.append(rect)
                 found,points=cv2.QRCodeDetector().detect(frame)
-                if found and points is not None and qr_is_plausible(points,w,h) and qr_candidate_has_finders(frame,points):
+                has_qr=bool(found and points is not None and qr_is_plausible(points,w,h)
+                            and qr_candidate_has_finders(frame,points))
+                if has_qr:
                     pts=points.reshape(-1,2)
                     local.append((max(0,float(pts[:,0].min())/w-.01),max(0,float(pts[:,1].min())/h-.01),
                         min(1,float(pts[:,0].max())/w+.01),min(1,float(pts[:,1].max())/h+.01)))
                 target=original.with_name(original.stem+'.scene.png')
+                has_source_text=any(row.get('frame')==frame_index
+                    and float(row['confidence'])>=.5 and re.sub(r'\W+','',row['text']) for row in evidence)
                 maximum_width=None
                 for proposal_attempt in range(3):
-                    x,y,cw,ch=scene_cover_crop(face,w,h,local,maximum_width=maximum_width)
+                    try:
+                        x,y,cw,ch=scene_cover_crop(face,w,h,local,maximum_width=maximum_width)
+                    except ValueError:
+                        # Another shot's overlay must not discard an already
+                        # clean original 16:9 frame. All scene checks still run.
+                        if (proposal_attempt or has_source_text or has_qr or w*9!=h*16
+                                or w<960 or h<540 or border_marks):
+                            raise
+                        x,y,cw,ch=0,0,w,h
                     image.crop((x,y,x+cw,y+ch)).save(target)
                     # Re-detection may move the face box by a few pixels. A
                     # proposal exactly at the 10% limit can then fail. Try a
