@@ -99,7 +99,10 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
     try:
         subprocess.run([
             'ffmpeg','-y','-loglevel','error','-i',str(media),
-            '-map','0:v:0','-map','0:a:0','-c','copy','-shortest',
+            '-map','0:v:0','-map','0:a:0','-c','copy',
+            # Allow the final audio packet to exit the muxer before cutting.
+            # A reordered video stream may still fail the prefix proof below.
+            *(['-t',f'{kept+.05:.6f}'] if proof else ['-shortest']),
             '-movflags','+faststart',str(temp),
         ],check=True,timeout=300)
         validate_media(temp)
@@ -108,7 +111,8 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
             video=new['video']
             if (proof['audio']!=new['audio'] or video!=proof['video'][:len(video)]
                     or not kept-.01<=video[-1][0]+video[-1][1]<=kept+.20):
-                raise RuntimeError('短片裁切后音包、时间轴或原画不一致')
+                raise RuntimeError(f"短片复核：音频={proof['audio']==new['audio']} 画面={video==proof['video'][:len(video)]} "
+                                   f"尾差={video[-1][0]+video[-1][1]-kept:.6f}")
         temp.replace(media)
     finally:
         temp.unlink(missing_ok=True)
