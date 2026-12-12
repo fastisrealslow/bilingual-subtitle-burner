@@ -1,4 +1,4 @@
-name: 原始失败证据及正式调度回归
+name: 库存提速实测和逐条复验一致性
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212]
@@ -19,43 +19,56 @@ jobs:
           path: pilot-code
           persist-credentials: false
           sparse-checkout: |
-            trial-worker
+            stock-check
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: |
-          test "$(git hash-object linyuan/fc/index.py)" = 594cd334c89b494e073fc4be2b1810e67c550578
-          cp pilot-code/trial-worker/index.py linyuan/fc/index.py
-          cp pilot-code/trial-worker/test_linyuan_structural_recovery_scope.py tests/
+          test "$(git hash-object linyuan/source_supply.py)" = 8a9157b4240a0061f6cb6c2ed3e1e3e7f9437ccf
+          cp linyuan/source_supply.py /tmp/previous.py
+          cp pilot-code/stock-check/source_supply.py linyuan/
+          cp pilot-code/stock-check/test_linyuan_inventory_prefetch.py tests/
           pip install -q pytest requests numpy pillow jieba 'opencv-python-headless<5' pyyaml
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          python -m pytest -q tests/test_linyuan_adapter_recovery.py tests/test_linyuan_backlog_transfer_budget.py tests/test_linyuan_afternoon_treatment_layout.py tests/test_linyuan_candidate_window_starvation.py tests/test_linyuan_caption_shared_end_clock.py tests/test_linyuan_experiment_replenishment.py tests/test_linyuan_experiment_retry_layout.py tests/test_linyuan_experiment_duration_probe.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_inventory_backlog_targets.py tests/test_linyuan_ordinary_mother_mix.py tests/test_linyuan_netease_ci_admission.py tests/test_linyuan_reserve_integrity.py tests/test_linyuan_netease_network_recovery.py tests/test_linyuan_preflight_recovery.py tests/test_linyuan_portrait_recovery_scope.py tests/test_linyuan_recent_context_probe.py tests/test_linyuan_scene_cover_text_recovery.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_quality_gates.py tests/test_linyuan_runner_dispatch.py tests/test_linyuan_scene_selection.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_spoken_range_recovery.py tests/test_linyuan_structural_recovery_scope.py tests/test_linyuan_source_supply.py tests/test_linyuan_treatment_only_admission.py tests/test_linyuan_story_source_feasibility.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_tracked_bar_recovery.py tests/test_linyuan_treatment_admission_evidence.py tests/test_linyuan_standalone_confirmation.py tests/test_linyuan_unknown_probe_dispatch_window.py tests/test_linyuan_verified_recovery.py
-
-      - name: Read-only replay of the retained November medium-source failure
+          pip install -q -r linyuan/fc/runtime-requirements.txt
+          bash linyuan/ci_install_media_tools.sh
+          python -m pytest -q tests/test_linyuan_inventory_prefetch.py tests/test_linyuan_source_supply.py tests/test_linyuan_inventory_index_recovery.py tests/test_linyuan_inventory_api_retry.py tests/test_linyuan_reserve_integrity.py
+      - name: 比较两版真实文件验收及耗时
         env:
+          GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
-          LINYUAN_CONTENT_POLICY: reference_v1
         run: |
-          python - <<'PY'
-          import json,sys
-          sys.path.insert(0,'linyuan/fc')
-          import index as f
-          st=json.load(open("linyuan/.automation/fc_state.json"))
-          slug='ly-1107-7a922f'
-          entry=next(e for e in f._latest_dispatches(st) if e['slug']==slug)
-          snapshot=dict(dispatched=[entry],published=st['published'])
-          f.save_state=lambda _:None
-          f.log_event=lambda *args:None
-          get=f.gh
-          def readonly(method,path,*args,**kwargs):
-              assert method=='GET'
-              return get(method,path,*args,**kwargs)
-          f.gh=readonly
-          assert f.editorial.CONTENT_POLICY=='reference_v1'
-          runs=f._historical_medium_runs(snapshot,{slug:entry})
-          assert len(runs)==1 and runs[0]['id']==42391686811
-          assert f._recover_changed_production_rule(snapshot,entry,runs[0])
-          p=entry['automatic_rule_recoveries']['medium-keynote-v1']
-          assert p['previous_blob']==f.LONG_ONLY_PROPOSER and p['current_blob']==f.MEDIUM_PROPOSER
-          print('Replay verified',slug,p['run_id'],f.pending_rule_recovery(entry))
+          PYTHONPATH=linyuan python - <<'PY'
+          import json,time,tempfile,sys,shutil,importlib
+          from pathlib import Path
+          import source_supply as current
+          shutil.copyfile('/tmp/previous.py','linyuan/old_supply.py')
+          import old_supply
+          sample={'ly-1207-293229':16621315052,'ly-1122-524fe6':16621476212,
+                  'ly-1122-4d90a1':16619366591,'ly-1122-9282c5':16618463591}
+          state=current.fc.load_state()
+          found={s:current.api('actions/artifacts/'+str(i)) for s,i in sample.items()}
+          assert all(a['name']=='deliver-'+s and not a['expired'] and a['id']==sample[s] for s,a in found.items())
+          current.fc.load_state=lambda:state
+          current.production_status.collect_runs=lambda *a:{}
+          def measure(module):
+              with tempfile.TemporaryDirectory() as tmp:
+                  module.INVENTORY=Path(tmp)/'inv.json'
+                  module.production_status.STATUS_PATH=Path(tmp)/'status.json'
+                  def subset(candidates,*args):
+                      print('Eligible', sorted(sample.keys() & candidates.keys()))
+                      assert sample.keys() <= candidates.keys()
+                      return found
+                  module.find_deliveries=subset
+                  t=time.monotonic()
+                  module.main()
+                  duration=time.monotonic()-t
+                  rows=json.loads(module.INVENTORY.read_text())['artifacts']
+                  for row in rows:row.pop('checked_at',None)
+                  print('Delivery check',module.__name__,round(duration,2),[(r['slug'],[p['status'] for p in r['parts']]) for r in rows])
+                  assert len(rows)==len(found)
+                  return rows
+          before=measure(old_supply)
+          after=measure(current)
+          assert before==after
+          print('All records identical')
           PY
