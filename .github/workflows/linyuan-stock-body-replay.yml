@@ -1,0 +1,108 @@
+name: 待发库存正片排版更新
+on:
+  push:
+    branches: [codex/linyuan-stock-body-20261212]
+    paths: ['.github/workflows/linyuan-stock-body-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: linyuan-stock-body-replay
+  cancel-in-progress: false
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      batches: ${{ steps.plan.outputs.batches }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          rows=json.loads(Path('linyuan/.automation/stock-body-replay-20261212.json').read_text())
+          include=[{k:i[k] for k in ('slug','run_id','artifact_id','position')} for i in rows]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('batches='+json.dumps({'include':include})+'\n')
+          print(len(rows),sum(len(a['parts']) for a in rows))
+          PY
+  replay:
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.select.outputs.batches) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SLUG: ${{ matrix.slug }}
+      ORIGIN_RUN: ${{ matrix.run_id }}
+      ORIGIN_ARTIFACT: ${{ matrix.artifact_id }}
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 核验生产渲染工具
+        run: |
+          bash linyuan/ci_install_media_tools.sh
+          pip install -q -r linyuan/fc/runtime-requirements.txt
+          pip install -q 'opencv-python-headless<5' pillow rapidocr-onnxruntime fonttools requests
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+      - name: 核对原交付身份及实时发布回执
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ORIGIN_ARTIFACT}" | python -c 'import json,os,sys; d=json.load(sys.stdin); assert d["name"]=="deliver-"+os.environ["SLUG"] and d["workflow_run"]["id"]==int(os.environ["ORIGIN_RUN"]) and not d["expired"]'
+          mkdir -p /tmp/stock-body
+          python linyuan/publication_history.py --out /tmp/stock-body/receipts.json
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          q=json.loads(Path('linyuan/.automation/stock-body-replay-20261212.json').read_text())
+          row=next(i for i in q if i['slug']==os.environ['SLUG'])
+          assert row['artifact_id']==int(os.environ['ORIGIN_ARTIFACT']) and row['run_id']==int(os.environ['ORIGIN_RUN'])
+          Path('/tmp/stock-body/request.json').write_text(json.dumps(row))
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.run_id }}
+          artifact-ids: ${{ matrix.artifact_id }}
+          path: /tmp/stock-body/delivery
+          merge-multiple: true
+      - name: 重排画内字幕并复验全片
+        id: render
+        run: |
+          python -u linyuan/replay_stock_body.py --directory /tmp/stock-body/delivery --request /tmp/stock-body/request.json --receipts /tmp/stock-body/receipts.json
+          if test -d /tmp/stock-body/delivery/_publish_ready; then echo 'updated=true' >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v4
+        if: steps.render.outputs.updated == 'true'
+        with:
+          name: deliver-${{ matrix.slug }}
+          path: /tmp/stock-body/delivery/_publish_ready/
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stock-body-replay-${{ matrix.slug }}
+          path: /tmp/stock-body/delivery/stock-body-report.json
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: 让首批验收交付替代旧稿
+        if: steps.render.outputs.updated == 'true' && matrix.position < 4
+        run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
+  refresh:
+    needs: [select,replay]
+    if: always() && needs.select.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main

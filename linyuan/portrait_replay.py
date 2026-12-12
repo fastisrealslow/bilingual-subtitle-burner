@@ -311,13 +311,18 @@ def automatic_guest_pane(source, start, duration, crop, region, reference):
 
 def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, paired_crop=None,
             turn_plan=None, compact_portrait=False, full_width_preview=False, auto_fixed_guest=False,
-            output_window=None):
+            output_window=None, release=False):
     import landscape
     import produce_cn as producer
     from caption_readability import display_payload_text, replay_edit_proof
     from editorial_policy import subtitle_files_text, text_digest
 
-    if os.environ.get('LINYUAN_LAYOUT_REVIEW') != '1':
+    if release and (os.environ.get('LINYUAN_LAYOUT_RELEASE')!='1'
+                    or os.environ.get('LINYUAN_LAYOUT_REVIEW')=='1'
+                    or any((enlarged_crop,paired_source,paired_crop,turn_plan,compact_portrait,
+                            full_width_preview,auto_fixed_guest,output_window))):
+        raise ValueError('待发竖版只可沿用已核验画窗和生产版画内字幕')
+    if not release and os.environ.get('LINYUAN_LAYOUT_REVIEW') != '1':
         raise ValueError('竖版字幕重排只用于离线审阅')
     old_layout = meta['layout_proof']
     original = directory / meta['final']
@@ -500,7 +505,7 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
             fingerprints[key] = meta['fingerprints'][key]
     preview, sheet = producer.make_review_assets(target, directory, '-portrait', duration)
     target.replace(original)
-    return {**meta, **checks, 'layout_review_only': True, 'layout_proof': spec,
+    return {**meta, **checks, **({} if release else {'layout_review_only': True}), 'layout_proof': spec,
             'resolution': {**spec['canvas'], 'short_edge': spec['canvas']['width']},
             'fingerprints': fingerprints, 'subtitle_files': [subtitle.name], 'video_title_proof': title_proof,
             'subtitle_timing_verified': True, 'subtitle_timing_proof': timeline,
