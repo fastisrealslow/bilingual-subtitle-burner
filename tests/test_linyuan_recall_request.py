@@ -4,7 +4,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'linyuan'))
 import source_selection as s
 
 
-def test_keep_index_and_stop_before_host_changes_subject():
+def test_keep_index_and_stop_before_host_changes_subject(monkeypatch):
     c=[dict(start=i*5,end=i*5+4,text=t) for i,t in enumerate([
         '那我们发现其实上证指数的这个近20年的低位就是998点。',
         '我们统计了指数上涨的情况。',
@@ -19,8 +19,13 @@ def test_keep_index_and_stop_before_host_changes_subject():
     assert s.host_premise_start(s.sentence_units(c),c,2)==0
     assert s.boundary_error(c,{'start':2,'end':6})
     diagnostics={}
+    monkeypatch.setattr(s.editorial,'CONTENT_POLICY','reference_v1')
+    monkeypatch.setattr(s.editorial,'MIN_SECONDS',s.editorial.DURATION_POLICIES['reference_v1'])
     picks=s.select(c,whole_source=True,limit=None,diagnostics=diagnostics)
     assert any(p['start']==0 and p['end']==6 for p in picks), (picks,diagnostics,s.editorial.MIN_SECONDS)
+    monkeypatch.setattr(s.editorial,'CONTENT_POLICY','legacy120')
+    monkeypatch.setattr(s.editorial,'MIN_SECONDS',s.editorial.DURATION_POLICIES['legacy120'])
+    assert not s.select(c,whole_source=True,limit=None)
 
 
 def test_no_reported_speech_or_unrelated_index_premise():
