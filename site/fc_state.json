@@ -176889,8 +176889,8 @@
    "publish_time": "2021-01-06T02:24:15+00:00",
    "production_failure_summary": {
     "slug": "ly-1113-54c999",
-    "run_id": 43409654774,
-    "artifact_id": 14029736005,
+    "run_id": 49040553714,
+    "artifact_id": 16645142664,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176905,20 +176905,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段开头包含口语化确认和重复（如‘我布是几个行业？’、‘嗯嗯’），中间有主持人打断提问（第 9-12 句）及嘉宾对主持人的回应，导致核心观点表达被切断。结尾处‘我觉得我这方法是有效的’虽为结论，但缺乏具体解释支撑，且前文因主持人介入已中断逻辑流，无法构成独立完整的表达单元。；原文问题：[[\"你这个呢，你你现。\", \"句子‘你这个呢，你你现。’存在明显口吃和未说完的语句（‘现’后无下文），影响理解，需音频复核确认原意。\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 43409654774,
-    "artifact_id": 14029736005,
+    "run_id": 49040553714,
+    "artifact_id": 16645142664,
     "name": "production-reject-ly-1113-54c999",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：片段开头包含口语化确认和重复（如‘我布是几个行业？’、‘嗯嗯’），中间有主持人打断提问（第 9-12 句）及嘉宾对主持人的回应，导致核心观点表达被切断。结尾处‘我觉得我这方法是有效的’虽为结论，但缺乏具体解释支撑，且前文因主持人介入已中断逻辑流，无法构成独立完整的表达单元。；原文问题：[[\"你这个呢，你你现。\", \"句子‘你这个呢，你你现。’存在明显口吃和未说完的语句（‘现’后无下文），影响理解，需音频复核确认原意。\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
