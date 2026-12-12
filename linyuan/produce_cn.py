@@ -7063,6 +7063,9 @@ def main():
     if (curated is None and args.split_highlights and not args.target_parts
             and not args.only_selected_parts and os.environ.get('SOURCE_EDITORIAL_FIRST')=='true'):
         from source_selection import select
+        if not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID'):
+            from video_tail import selection_input
+            cues=selection_input(src,cues,source_report,work,editorial.MIN_SECONDS)
         diagnostics={}
         source_picks=select(cues,whole_source=True,limit=None,diagnostics=diagnostics)
         from keynote_proposals import eligible_duration
