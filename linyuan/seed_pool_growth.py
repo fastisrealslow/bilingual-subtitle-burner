@@ -62,7 +62,7 @@ def held_programme_hint(text):
     """Keep unresolved roadshows and known no-reprint interviews closed."""
     if re.search(r'(?:请勿|严禁|禁止|不要|不可|不得|谢绝|切勿|勿擅自)(?:擅自|随意|对外|二次)?(?:转发|转载|搬运|外传|传播|翻录|录屏|剪辑)|仅供内部', text):
         return True
-    if re.search(r'合格投资者的?专场私享会|内部演讲|内部交流录音|偷录|(?:邮轮|游轮).{0,10}(?:演讲|内部)|(?:市场|投资)周期.{0,6}人生哲学', text):
+    if re.search(r'合格投资者的?专场私享会|内部演讲|内部访谈|内部交流录音|偷录|(?:邮轮|游轮).{0,10}(?:演讲|内部)|(?:市场|投资)周期.{0,6}人生哲学', text):
         return True
     if re.search(r'20\d{2}[-./年]', text) and not re.search(r'2026[-./年]', text):
         return False
@@ -91,7 +91,8 @@ WEIBO_TOPICS = (
     '牛市起点 加仓中国 经济复苏 震荡行情 #今日看盘# 增长空间 赚钱效应 '
     '#A股行情# #股票投资# #中长视频流量扶持计划# 凤凰网财经 华夏时报 '
     '风险管理 交易心态 #投资理财# #股民# 估值便宜 科技投资 不确定性 市场恐惧 人口趋势 头部企业 '
-    '港股市场 茅台酒 #投资经验# #投资大师# 白酒行业 机器人 风险控制'
+    '港股市场 茅台酒 #投资经验# #投资大师# 白酒行业 机器人 风险控制 '
+    '深度访谈 股市访谈 经典访谈 独家访谈 访谈节目 网络访谈 现场采访 #A股市场#'
 ).split()
 
 
@@ -199,6 +200,8 @@ def weibo_speaker(text):
     # attribution. Keep headlines that open with a quoted news hashtag.
     body = re.sub(r'#[^#\n]+#|https?://\S+', '', cleaned).strip()
     if len(body) >= 16 and '林园' not in body and not re.match(r'^[【\s]*#[^#]*林园', cleaned):
+        return False
+    if re.search(r'林园[：:]这(?:两|几|三)家拿稳了|让林园说股票名称|多视频精彩剪辑版本|林园总公开路演频繁.{0,12}归纳起来', body):
         return False
     if re.search('哪怕他是.{0,20}林园.{0,20}谁也不要信', body):
         return False
@@ -453,7 +456,11 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
                     if config['type'] == 'p5w_video' and original['duration_sec'] >= 1200:
                         tianyu_lengths.append(original['duration_sec'])
     unknown_duration_titles = missing_duration_headlines(base)
-    programmes = {weibo_programme(row) for row in evidence + history} - {None}
+    # Include previously accepted posts and this batch in caption matching.
+    # A generic caption like "林园完整访谈：我的投资经历" can label
+    # distinct video IDs. Only match substantive Weibo descriptions.
+    programmes = {weibo_programme(row) for row in history + evidence} - {None}
+    history.extend(row for row in evidence if weibo_programme(row))
     parent_ids = {row['source_parent_id'] for row in evidence if row.get('source_parent_id')}
     ids = {u.rstrip('/').rsplit('/', 1)[-1] for u in data['urls']}
     seen_media = {r['video_identity_sha256'] for r in evidence if r.get('video_identity_sha256')}
@@ -507,7 +514,8 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         # Pending work and historical database rows are not new discoveries.
         found_ids = {str(json.loads(r['extra'])['mid']) for r in searched}
         found_ids.difference_update(r['mid'] for r in pending)
-        report['new_topic_leads'] = sum(r['mid'] in found_ids for r in leads)
+        found_ids.intersection_update(r['mid'] for r in leads)
+        report['new_topic_leads'] = len(found_ids)
         state['topic_no_new'] = not report['new_topic_leads']
         write_json(path, state)
     if fresh:
@@ -532,6 +540,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     remaining = [r for r in leads if r['mid'] not in reserved]
     slots = min(WEIBO_LIMIT, max(1, limit)) - len(priority)
     tail = weibo_priority_batch(remaining,path,slots,state) if slots else ()
+    duplicate_mids_checked = set()
     for lead in chain(priority, tail):
         if report['exact_checks']:
             time.sleep(1)
@@ -547,6 +556,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
                     or (re.search('天玉|全景网', row['title']) and any(
                         abs(row['duration_sec'] - seconds) <= 1 for seconds in tianyu_lengths))
                     or possible_repost(row, history)):
+                duplicate_mids_checked.add(lead['mid'])
                 report.setdefault('duplicate_video_count', 0)
                 report['duplicate_video_count'] += 1
                 attempts[lead['mid']] = dict(signature=lead_signature(lead),
@@ -556,6 +566,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             data['urls'].append(row['url'])
             evidence.append(row)
             if weibo_programme(row):
+                history.append(row)
                 programmes.add(weibo_programme(row))
             ids.add(row['mid']); parent_ids.add(row['source_parent_id'])
             seen_media.add(row['video_identity_sha256'])
@@ -578,18 +589,32 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             attempts[lead['mid']] = dict(signature=lead_signature(lead),
                 next_check_at=time.time()+WEIBO_RECHECK_SECONDS, outcome='metadata_not_verified')
             write_json(path, state)
-    if searched and report['added_count'] >= 2:
+    if report.get('new_topic_leads'):
+        # Unchecked leads, missing metadata and rate limits are inconclusive.
+        # Only change the next query when every fresh identity was a repeat.
+        repeats = len(duplicate_mids_checked & found_ids)
+        report['topic_duplicates'] = repeats
+        if repeats == len(found_ids):
+            state['topic_no_new'] = True
+            report['topic_all_duplicates'] = True
+    if searched and report['added_count']:
         # Credit each accepted video once, even when two searches found it.
         accepted = set(report['added_mids'])
+        # A full-length discovery earns a follow-up even when there was
+        # only one hit. Use the verified duration, never the search hint.
+        long_ids = {r['mid'] for r in evidence if r['mid'] in accepted and r['duration_sec'] >= 1200}
         hits = {}
+        long_queries = set()
         for item in searched:
             word = item.get('_query_word')
             mid = str(json.loads(item['extra'])['mid'])
             if word in WEIBO_TOPICS and mid in accepted:
                 accepted.remove(mid)
                 hits[word] = hits.get(word, 0) + 1
-        if hits and max(hits.values()) >= 2:
-            best = max(hits, key=hits.get)
+                if mid in long_ids and re.search('访谈|专访|采访|实录|问答|演讲|回放|对话', word):
+                    long_queries.add(word)
+        if long_queries or (hits and max(hits.values()) >= 2):
+            best = max(hits, key=lambda word: (word in long_queries, hits[word]))
             if state['topic_pages'].get(best, 1) > 1:
                 state['topic_followup'] = best
     if fresh:

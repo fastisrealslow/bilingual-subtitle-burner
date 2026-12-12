@@ -602,3 +602,68 @@ def test_compact_interview_date_requires_same_event_and_runtime():
     assert not G.similar_programme(dict(new,title='金句频出:林园250318演讲视频'),{old})
     prior=G.weibo_programme(dict(title='林园20240318采访视频，谈市场机会',duration_sec=2960))
     assert not G.similar_programme(new,{prior})
+
+
+@pytest.mark.parametrize('incomplete', [False, True])
+def test_only_exhausted_duplicate_topic_redirects_search(base, monkeypatch, incomplete):
+    first=status()
+    first['text_raw']='林园：趋势是研究不了的，看K线炒股都是瞎猜，普通人要耐心等待'
+    first['page_info']['media_info']['duration']=131
+    lead(base,title=first['text_raw'])
+    with sqlite3.connect(base/'monitor_v2.db') as c:
+        c.execute('UPDATE items SET extra=?',(json.dumps(dict(mid=MID,duration=131,has_video=True)),))
+    initial=G.grow_weibo(base,session=session({MID:first}))
+    assert initial['added_count']==1, str(initial)
+    second=str(int(MID)+1)
+    copy=status(second)
+    copy['text_raw']='中国股神林园：趋势是研究不了的，看k线炒股都是瞎猜'
+    copy['page_info']=dict(object_id='1034:'+second,media_info=dict(
+        duration=135,stream_url_hd='https://cdn.example.com/copy.mp4'))
+    rows=[copy]
+    if incomplete:
+        third=str(int(MID)+2)
+        other=status(third)
+        other['page_info']=dict(object_id='1034:'+third,media_info=dict(
+            duration=125,stream_url_hd='https://cdn.example.com/unseen.mp4'))
+        rows.append(other)
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    def request(url,headers):
+        if '/search?' in url:
+            return json.dumps({'statuses':rows})
+        assert url.endswith('id='+second)
+        return json.dumps(copy)
+    result=G.grow_weibo(base,limit=1,session=lambda:(request,''))
+    assert result['exact_checks']==result['topic_duplicates']==1
+    assert result['added_count']==0
+    state=json.loads((base/'.automation/seed_pool_growth_scan.json').read_text())
+    assert state['topic_no_new'] is (not incomplete)
+    assert len(state['topic_pending'])==int(incomplete)
+    report={}
+    G.search_weibo_topics(request,'',None,state,report)
+    assert ('interview_query' in report) is (not incomplete)
+
+
+@pytest.mark.parametrize('exact_seconds', [1199,1200])
+def test_one_long_interview_follows_exact_duration(base,monkeypatch,exact_seconds):
+    monkeypatch.setattr(G,'WEIBO_TOPICS',['深度访谈','股东回报'])
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    row=status()
+    row['page_info']['media_info']['duration']=exact_seconds
+    def request(url,headers):
+        if '/search?' in url:
+            return json.dumps({'statuses':[status()]})
+        return json.dumps(row)
+    report=G.grow_weibo(base,session=lambda:(request,''))
+    assert report['added_count']==1
+    state=json.loads((base/'.automation/seed_pool_growth_scan.json').read_text())
+    assert state.get('topic_followup')==(G.WEIBO_TOPICS[0] if exact_seconds>=1200 else None)
+
+
+def test_commentary_and_stock_promotions_do_not_identify_interviews():
+    assert not G.weibo_speaker('固态电池正式投产，林园：这两家拿稳了，比宁德强20倍')
+    assert not G.weibo_speaker('有股民还要直接让林园说股票名称，怎么可能')
+    assert not G.weibo_speaker('林园总公开路演频繁，其所讲观点，归纳起来主要有2点')
+    assert G.weibo_speaker('经典回顾 | 林园投资7月6日网络访谈')
+
+    assert not G.weibo_speaker('【多视频精彩剪辑版本】股神林园分享赚钱秘籍')
+    assert G.held_programme_hint('【股神林园】2022年09月内部访谈')
