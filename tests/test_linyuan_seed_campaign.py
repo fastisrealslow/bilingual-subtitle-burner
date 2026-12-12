@@ -63,6 +63,7 @@ def test_live_no_reprint_flag_remains_research_only_not_production_authorization
 
 
 @pytest.mark.parametrize('title', ['林园群讲风水', '红枫林园新视频', '林园长堵国道',
+    '【大型纪录片·林园传奇】麦克阿瑟：如果我没有在大A心灰意冷',
     '林园·四角亭之完整版', '林园·林间步道之完整版', '林园·篮球场之完整版',
     '林园·南侧步道①之完整版', '林园好友谈林园', 'AI解读林园投资', '解说林园2007访谈'])
 def test_other_people_fiction_or_narration_not_used_to_pad_seed_count(title):

@@ -679,3 +679,45 @@ def test_investment_lessons_require_speaker_attribution():
 def test_secondary_quote_does_not_identify_the_presenter():
     assert not G.weibo_speaker('肖星：企业估值看长期利润留存\n林园：好公司什么样，财务书上写得很清楚')
     assert G.weibo_speaker('林园：我如何看企业的估值')
+
+
+def test_audio_interview_does_not_spend_a_video_check(base):
+    lead(base, title='20180503-06林园采访录音：老师可以教方法')
+    assert not G.weibo_leads(base)
+    assert not G.WEIBO_AUDIO.search('林园接受电视采访：如何选股')
+
+
+def test_dry_search_alternates_interviews_and_verified_long_tags(tmp_path):
+    evidence = [dict(author=author, source_parent_id='weibo:1034:'+mid,
+                     title='林园访谈 #长期投资理念#', duration_sec=duration,
+                     metadata_provenance='weibo_public_exact_post_video_identity')
+                for author,mid,duration in [('甲',MID,900),('乙',str(int(MID)+1),1100)]]
+    path = tmp_path/'state.json'
+    state = dict(topic_no_new=True)
+    def request(url, headers):
+        return json.dumps(dict(statuses=[]))
+    for i in range(4):
+        if i==3:
+            evidence[0]['duration_sec']=899
+        report={}
+        G.search_weibo_topics(request,'',path,state,report,evidence)
+        assert len(report['topic_search'])==4
+        assert len(set(G.WEIBO_ARCHIVES).intersection(report['topic_search']))==2
+        if i==1:
+            assert report['long_video_tag']=='#长期投资理念#'
+            assert 'interview_query' not in report
+        else:
+            assert 'interview_query' in report
+        state = json.loads(path.read_text())
+
+
+@pytest.mark.parametrize('cached', [True, False])
+def test_research_video_cannot_return_under_new_mid(base, cached):
+    other=str(int(MID)-1)
+    item=dict(mid=other,source_parent_id='weibo:1034:5355011066565501')
+    (base/'weibo_seeds.json').write_text(json.dumps(dict(urls=[],research_only_mids=[other],
+        research_only_videos=[item])))
+    lead(base, **({'video_object_id':'1034:5355011066565501'} if cached else {}))
+    report=G.grow_weibo(base, session=session({MID: status()}))
+    assert report['exact_checks']==int(not cached)
+    assert report['added_count']==G.census(base)['total']==0

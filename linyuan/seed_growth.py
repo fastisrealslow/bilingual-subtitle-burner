@@ -123,6 +123,15 @@ def discovery_exclusion(lead):
     return None
 
 
+def concentrated_queue(ready, budget):
+    # A few other publishers must not hide a dominant playlist. Unknown
+    # uploader names are not evidence that two videos share a publisher.
+    if budget < 8 or len(ready) * 2 < budget:
+        return False
+    counts = Counter(r['catalog_author'] for r in ready if r.get('catalog_author'))
+    return max(counts.values(), default=0) * 3 >= len(ready) * 2
+
+
 def restricted_history(seeds):
     """Scheduling hint only. Every result still needs its own rights check."""
     counts = Counter()
@@ -535,10 +544,10 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                          and float(row.get('verification_retry_after') or 0) <= time.time()]
                 older = False
                 budget = min(remaining, limit)
-                if (budget >= 8 and len(ready) >= budget and extra < 2 and authors
-                        and len({r.get('catalog_author') for r in ready}) == 1):
-                    # A single large playlist can fill every check. Borrow at
-                    # most two archive slots to find other interview sources.
+                if (extra < 2 and authors and (extra == 0 or len(ready) >= budget)
+                        and concentrated_queue(ready, budget)):
+                    # Borrow at most two existing slots for interviews. A
+                    # partially filled queue retains its recent search slot.
                     query = next(interviews)
                     report.setdefault('diversity_searches', []).append(query)
                 elif len(ready) >= budget:

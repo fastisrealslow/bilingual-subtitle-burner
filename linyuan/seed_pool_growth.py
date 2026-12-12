@@ -24,7 +24,7 @@ PRIORITY_BASELINE = 5096
 PRIORITY_ADDITIONS = 2000
 WEIBO_LIMIT = 16
 WEIBO_RECHECK_SECONDS = 86400
-WEIBO_AUDIO = re.compile(r'内部录音|演讲录音|现场录音|访谈录音|录音整理')
+WEIBO_AUDIO = re.compile(r'内部录音|演讲录音|现场录音|访谈录音|采访录音|录音整理')
 
 
 def lead_signature(lead):
@@ -93,7 +93,7 @@ WEIBO_TOPICS = (
     '风险管理 交易心态 #投资理财# #股民# 估值便宜 科技投资 不确定性 市场恐惧 人口趋势 头部企业 '
     '港股市场 茅台酒 #投资经验# #投资大师# 白酒行业 机器人 风险控制 '
     '深度访谈 股市访谈 经典访谈 独家访谈 访谈节目 网络访谈 现场采访 #A股市场# '
-    '亏钱 买点 不卖股票 不做波段 股价波动 #股票知识# #投资技巧#'
+    '亏钱 买点 不卖股票 不做波段 股价波动 #股票知识# #投资技巧# 投资实践 大佬访谈 #股知道涨停#'
 ).split()
 
 
@@ -159,8 +159,23 @@ def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
             state['shared_tag_skip'] -= 1
         ordinary = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 1 if recover else 2, state=state)
     if recover:
-        ordinary = chain(ordinary, rotating_batch('interview_rotation', WEIBO_INTERVIEWS,
-                                                    path, 1, state=state))
+        # Alternate a dated interview with a tag observed on distinct long
+        # videos from multiple publishers. Only borrow the dry search slot.
+        use_tag = state.get('dry_long_tag_next') is True
+        state['dry_long_tag_next'] = not use_tag
+        tags = shared_video_topics([
+            row for row in evidence
+            if type(row.get('duration_sec')) in (int, float)
+            and 900 <= row['duration_sec'] <= 5400
+            and not WEIBO_AUDIO.search(row.get('title') or '')
+        ]) if use_tag else []
+        if tags:
+            tag = next(rotating_batch('long_tag_rotation', tags, path, 1, state=state))
+            report['long_video_tag'] = tag
+            ordinary = chain(ordinary, (tag,))
+        else:
+            ordinary = chain(ordinary, rotating_batch('interview_rotation', WEIBO_INTERVIEWS,
+                                                      path, 1, state=state))
     archives = rotating_batch('archive_rotation', WEIBO_ARCHIVES, path, 2, state=state)
     for word in chain(ordinary, archives):
         if word in WEIBO_INTERVIEWS:
@@ -470,6 +485,15 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     parent_ids = {row['source_parent_id'] for row in evidence if row.get('source_parent_id')}
     ids = {u.rstrip('/').rsplit('/', 1)[-1] for u in data['urls']}
     seen_media = {r['video_identity_sha256'] for r in evidence if r.get('video_identity_sha256')}
+    # Another post may point at a research-only video. Apply the same hold
+    # before and after fetching exact metadata, without counting it as stock.
+    research = set(data.get('research_only_mids', []))
+    for item in data.get('research_only_videos', []):
+        if item.get('mid') in research:
+            if item.get('source_parent_id'):
+                parent_ids.add(item['source_parent_id'])
+            if item.get('video_identity_sha256'):
+                seen_media.add(item['video_identity_sha256'])
     with sqlite3.connect((base / 'monitor_v2.db').resolve().as_uri() + '?mode=ro', uri=True) as conn:
         for (encoded,) in conn.execute("SELECT extra FROM items WHERE source IN ('weibo_search','weibo_video')"):
             extra = json.loads(encoded or '{}')

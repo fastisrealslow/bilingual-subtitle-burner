@@ -740,12 +740,13 @@ def test_same_runtime_priority_retains_hints_and_spreads_authors(tmp_path):
     assert not G.distinct_footage_order([dict(row,catalog_duration=60) for row in rows],set())[1]
 
 
-def test_one_uploader_full_queue_borrows_only_two_archive_slots(tmp_path,monkeypatch):
+@pytest.mark.parametrize('dominant', [10, 7])
+def test_dominant_uploader_full_queue_borrows_only_two_archive_slots(tmp_path,monkeypatch,dominant):
     import seed_growth as G
     monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
     monkeypatch.setattr(G,'census',lambda _:dict(total=100))
     monkeypatch.setattr(G,'existing_roots',lambda _:set())
-    leads=[dict(bvid=f'BV{i:010d}',catalog_title='林园访谈',catalog_author='相同作者',
+    leads=[dict(bvid=f'BV{i:010d}',catalog_title='林园访谈',catalog_author='相同作者' if i<dominant else '其他作者',
                 catalog_duration=2000,discovery='historical_catalog_revalidated') for i in range(10)]
     monkeypatch.setattr(G,'catalog_leads',lambda _:leads)
     monkeypatch.setattr(G.time,'sleep',lambda _:None)
@@ -759,4 +760,13 @@ def test_one_uploader_full_queue_borrows_only_two_archive_slots(tmp_path,monkeyp
     monkeypatch.setattr(monitor.BilibiliSearchSource,'_fetch_via_api',search)
     r=G.run(tmp_path,limit=8,verify=lambda lead:evidence(lead['bvid']))
     assert len(calls)==5 and calls[-2:]==r['diversity_searches']
-    assert r['exact_checks']==8 and r['same_runtime_hints']==9
+    assert r['exact_checks']==8 and r['same_runtime_hints']==10-len({r['catalog_author'] for r in leads})
+
+
+def test_nearly_full_playlist_queue_and_sparse_author_metadata():
+    from seed_growth import concentrated_queue
+    rows = [dict(catalog_author='主发布者')]*37 + [dict(catalog_author=str(i)) for i in range(14)]
+    assert concentrated_queue(rows, 64)
+    assert not concentrated_queue(rows[:31], 64)
+    assert not concentrated_queue([{}]*64, 64)
+    assert not concentrated_queue(rows + [{}]*6, 64)
