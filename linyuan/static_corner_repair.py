@@ -39,8 +39,8 @@ def source_exclusions(tracking, logos, width, height):
     return result
 
 
-def upper_band_edge(frame):
-    """Locate a sharp full-width transition below a mostly dark top strip."""
+def upper_band_edge(frame, *, light=False):
+    """Locate a sharp full-width transition below a dark or explicitly requested light top strip."""
     import numpy as np
     h, w = frame.shape[:2]
     if h < 100 or w < 100:
@@ -53,7 +53,9 @@ def upper_band_edge(frame):
     y = int(possible[-1]) + 1
     if not .015 * h <= y <= .12 * h or y < 2:
         return None
-    if (roi[:y-1].max(axis=2) < 70).mean() < .82:
+    strip = roi[:y-1]
+    mask = (strip.min(axis=2) > 180) if light else (strip.max(axis=2) < 70)
+    if mask.mean() < .82:
         return None
     return y
 
@@ -64,3 +66,18 @@ def persistent_upper_band(edges, height):
             or max(located) - min(located) > 2):
         return None
     return (0, 0, 1, (max(located) + 1) / height)
+
+
+def light_strip_after_logo_failure(paths):
+    # Only help reframe an already rejected window. A light wall alone is
+    # never grounds to reject an otherwise good shot.
+    import cv2
+    edges = []
+    shape = None
+    for path in paths:
+        frame = cv2.imread(str(path))
+        if frame is None or (shape and frame.shape != shape):
+            return None
+        shape = frame.shape
+        edges.append(upper_band_edge(frame, light=True))
+    return persistent_upper_band(edges, shape[0]) if shape else None

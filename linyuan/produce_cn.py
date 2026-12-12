@@ -3414,7 +3414,13 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
     if edge_text:
         raise VisualQualityError('真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印')
     if logos:
-        raise VisualQualityError(f"真人动态区仍有稳定来源角标：{logos}")
+        from static_corner_repair import light_strip_after_logo_failure
+        exc=VisualQualityError(f"真人动态区仍有稳定来源角标：{logos}")
+        strip=light_strip_after_logo_failure(frame_paths)
+        if strip:
+            exc.upper_band=strip
+            exc.band_samples=tuple(frame_paths)
+        raise exc
     # Rotating uploader watermarks can move between corners and evade a stable
     # position cluster. Reuse the multi-frame visual review on the cropped final
     # live region. Our own title/disclaimer/brand are all outside this rectangle.
@@ -5657,7 +5663,7 @@ def extract_audio_card_portrait(reference_image, out_path):
 
 def make_audio_card(out_path, speaker, topic, width=None, height=None,
                     portrait_path=None, require_portrait=False, cover_style=None, live_video=False,
-                    live_theme=None, live_region=None):
+                    live_theme=None, live_region=None, source_sha256=None):
     """生成不携带第三方字幕/角标的品牌音频卡。
 
     只在原画无法安全清理时使用。背景、文案和品牌均由本流水线生成；原素材
@@ -5710,7 +5716,8 @@ def make_audio_card(out_path, speaker, topic, width=None, height=None,
     if vertical:
         # v3 固定坐标：标签 96~142，主标题 165~325，人物 360~830，
         # 字幕留白 874~1040，来源说明 1080~1160。
-        tag = _audio_card_topic_tag(display_topic, speaker)
+        from reviewed_source_context import historical_tag
+        tag = (historical_tag(source_sha256, speaker) if live_video else None) or _audio_card_topic_tag(display_topic, speaker)
         tag_bbox = draw.textbbox((0, 0), tag, font=small_font)
         tag_w = tag_bbox[2] - tag_bbox[0] + int(28 * unit)
         compact_header = live_region is not None and live_region['y'] < 325
@@ -6423,6 +6430,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         audio_card = make_audio_card(
             work / f"audio_card{suffix}.png", speaker, cw["cover_title"],
             portrait_path=audio_card_portrait, require_portrait=True, live_video=use_live_video,
+            source_sha256=source_report.get('source_sha256'),
             live_region=live_region if live_region != LIVE_REGION else None)
     from presentation import layout_for, VERSION as PRESENTATION_VERSION
     layout = layout_for(crop_w, crop_h, strategy == "audio_card")
