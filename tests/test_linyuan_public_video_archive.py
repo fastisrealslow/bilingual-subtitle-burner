@@ -379,3 +379,17 @@ def test_reworded_short_same_uploader_needs_matching_duration_and_content():
     assert not A.possible_repost(b, [dict(a, author='其他发布者')])
     assert not A.possible_repost(b, [dict(a, duration_sec=46)])
     assert not A.possible_repost(dict(b, title='林园：企业怎么选择#财经 #股票'), [a])
+
+
+def test_sina_dry_page_borrows_one_search_and_resumes(archive, monkeypatch):
+    from urllib.parse import parse_qs, urlsplit
+    monkeypatch.setattr(A, 'SINA_TOPICS', ('价值投资',))
+    calls = []
+    def search(url):
+        params = parse_qs(urlsplit(url).query)
+        calls.append((params['q'][0], int(params['page'][0])))
+        return json.dumps(dict(code=0, data=dict(list=[dict(title='无关')] * 20)))
+    for _ in range(4):
+        report = A.grow_sina(archive, 10, search)
+        assert not report['added_count'] and not report['exact_checks'] and 'error' not in report
+    assert calls == [('林园', 1), ('林园 价值投资', 1), ('林园', 2), ('林园 价值投资', 2)]

@@ -361,6 +361,9 @@ def sina_watch(url, author, fetch, *, expected_title=None):
                 evidence='sina_public_player_video_id_title_duration_v1')
 
 
+SINA_TOPICS = ('价值投资', '茅台', '股东大会', '大健康', '访谈', '演讲', '可转债', '牛市')
+
+
 def grow_sina(base, target, fetch=public_page, seconds=40):
     path = Path(base)/'public_video_seeds.json'
     report = dict(added_count=0, exact_checks=0, production_dispatch=False)
@@ -383,9 +386,17 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
     skip = {r['url'] for r in sources} | set(seen) | {r[0] for r in pending}
     try:
         if len(pending)<6:
-            page = scan.get('page',1)
-            report['page'] = page
-            response=json.loads(fetch('https://search.sina.com.cn/api/videos?q='+quote('林园')+
+            # Borrow a single search after a dry page. Keep separate cursors
+            # so a targeted search never skips a page of the general archive.
+            topic = None
+            if not pending and scan.pop('topic_next', False):
+                index = scan.get('topic_index', 0) % len(SINA_TOPICS)
+                topic = SINA_TOPICS[index]
+                scan['topic_index'] = (index+1) % len(SINA_TOPICS)
+            query = '林园 ' + topic if topic else '林园'
+            page = scan.get('topic_pages', {}).get(topic, 1) if topic else scan.get('page', 1)
+            report.update(page=page, query=query)
+            response=json.loads(fetch('https://search.sina.com.cn/api/videos?q='+quote(query)+
                                       '&page='+str(page)+'&size=20'))
             results=(response.get('data') or {}).get('list')
             if response.get('code')!=0 or not isinstance(results,list):
@@ -400,7 +411,10 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
                 if url not in skip and SINA_URL.fullmatch(url) and author and sina_candidate(title):
                     pending.append([url,author,title[:10]] if finance else [url,author])
                     skip.add(url)
-            scan['page']=page+1 if results and page<15 else 1
+            if topic:
+                scan.setdefault('topic_pages', {})[topic] = page+1 if len(results)>=20 and page<15 else 1
+            else:
+                scan['page']=page+1 if results and page<15 else 1
         for _ in range(min(6,len(pending),remaining)):
             if time.monotonic()+20>=deadline:
                 break
@@ -418,6 +432,8 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
             history.append(row)
             report['added_count']+=1
             write_json(path,state)
+        if not pending and not report['added_count'] and report.get('query') == '林园':
+            scan['topic_next'] = True
     except Exception as exc:
         scan['cooldown_until']=int(time.time())+3600
         report['error']=type(exc).__name__
