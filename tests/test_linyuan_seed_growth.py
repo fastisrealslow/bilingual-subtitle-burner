@@ -633,3 +633,23 @@ def test_web_lead_requires_exact_pages_and_retains_retry(tmp_path, monkeypatch):
         discovery='historical_catalog_revalidated',catalog_title='林园专访',catalog_author='真实作者')])
     assert G.run(tmp_path,target=10000,search=False)['exact_checks']==0
     assert G.pending_leads(path)[ids[1]]['catalog_duration']==910 and len(calls)==2
+
+
+@pytest.mark.parametrize('title',[
+    '林园大弟子余军：长期持有', '【林园大弟子】余军：好公司',
+    '“林园”大弟子余军：熊市', '林园弟子：长期投资',
+    '《护林员之路：国家公园模拟器》维修大型林园', '林园完成度，典藏家具',
+    '海淀观林园电梯房', '侏罗纪公园：逃离挑战模式10重振林园',
+    '大连又拿地了 美林园'])
+def test_namesakes_and_disciple_only_speech_excluded_at_both_gates(title):
+    from seed_growth import discovery_exclusion
+    assert discovery_exclusion(dict(catalog_title=title))
+    item=evidence()
+    item['title']=title
+    assert not admit_verified(dict(seeds=[]),[item],set(),1)
+
+
+def test_speaker_title_preserves_roadshows_and_discussion_of_games():
+    from seed_growth import discovery_exclusion
+    for title in ('11.21林园路演：关于2026年机会展望', '来围观林园总的答案', '林园：我没买腾讯游戏'):
+        assert not discovery_exclusion(dict(catalog_title=title))
