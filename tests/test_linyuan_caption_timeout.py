@@ -176,6 +176,6 @@ def test_delayed_demonstrative_keeps_noun_and_real_character_clock(tmp_path,monk
 def test_delayed_object_recovery_rejects_unsafe_boundaries(verb,noun_start,noun_end):
     entries=[dict(start_sec=56.64,end_sec=60.16,zh='现在的能赚钱的、有钱的、市值大的都是，'),
              dict(start_sec=62.72,end_sec=63.52,zh='咱们去'+verb+'那些'),
-             dict(start_sec=noun_start,end_sec=noun_end,zh='企业。')]
+             dict(start_sec=noun_start,end_sec=noun_end,zh='企业')]
     with pytest.raises(ValueError,match='没有满足词界'):
         p.source_caption_groups(entries,layout_for(1920,680,False))

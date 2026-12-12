@@ -13,7 +13,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: 只恢复历史失败且仍无发布记录的原任务
+      - name: 只恢复历史失败且仍无发布记录的原任务（修正反例时间轴）
         run: |
           python linyuan/publication_history.py --out /tmp/history.json
           python - <<'PY'
