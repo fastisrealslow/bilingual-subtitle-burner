@@ -230,3 +230,23 @@ def test_cue_cache_migration_keeps_alignment_and_bound_editing_caches(tmp_path,m
     assert P.transcribe(src,work)==cues
     assert P.transcribe(src,work)==cues
     assert len(calls)==1 and (work/'highlights_block_1.json').exists()
+
+
+@pytest.mark.parametrize('mode',['opposite','silent','ordinary','missing'])
+def test_sparse_asr_diagnosis_never_approves_or_guesses_channel(monkeypatch,mode):
+    import audio_signal_probe
+    def probe(src):
+        if mode=='missing':raise OSError('decoder')
+        r=dict(stereo_correlation=-.999 if mode!='ordinary' else .9,
+               mono_to_loudest_channel_ratio=.01,channel_rms=[0,0] if mode=='silent' else [.2,.2])
+        return dict(channels=2,samples=[r]*3)
+    monkeypatch.setattr(audio_signal_probe,'probe',probe)
+    monkeypatch.setenv('SOURCE_ORIGIN_URL','https://example.org/mother')
+    with pytest.raises(P.SparseRecognition) as e:
+        P._asr_quality_gate([dict(start=0,end=7.7,text='我们这一组，来，')],31.16)
+    report=P.sparse_recognition_report('source','input.mp4',dict(
+        passed=True,source_sha256='e'*64,duration_sec=31.16),str(e.value))
+    assert report['retryable'] and report['accepted']==0 and not report['selection_completed']
+    assert report['source_context']['source_sha256']=='e'*64
+    assert not report['audio_diagnostic']['final_quality_approved']
+    assert ('左右声道抵消' in report['rejected'][0]['reason'])==(mode=='opposite')

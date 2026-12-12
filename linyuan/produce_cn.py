@@ -1155,6 +1155,34 @@ def _transcribe_sensevoice(src, work, api_key=None):
     return cues
 
 
+class SparseRecognition(RuntimeError):
+    """An audio/ASR failure, not evidence of an uneditable source."""
+
+
+def sparse_recognition_report(slug,src,source_report,reason):
+    context={k:source_report.get(k) for k in ('passed','source_sha256','duration_sec','resolution')}
+    context['source_url']=os.environ.get('SOURCE_ORIGIN_URL','')
+    diagnostic=dict(final_quality_approved=False)
+    try:
+        from audio_signal_probe import probe
+        signal=probe(src)
+        samples=signal['samples']
+        # Do not choose a channel here. A measured cancellation merits a
+        # separate source-bound ASR trial and the normal delivery checks.
+        opposite=(signal['channels']==2 and len(samples)==3 and all(
+            r.get('stereo_correlation') is not None and r['stereo_correlation']<-.95
+            and r['mono_to_loudest_channel_ratio']<.15 and min(r['channel_rms'])>.001
+            for r in samples))
+        diagnostic.update(signal=signal,possible_stereo_cancellation=opposite)
+        if opposite:reason+='；三处采样均疑似左右声道抵消，需单声道复核'
+    except Exception as exc:
+        diagnostic['unavailable']=type(exc).__name__
+    return dict(slug=slug,accepted=0,accepted_finals=[],retryable=True,
+        failure_stage='asr-density',source_context=context,selection_completed=False,
+        rejected=[dict(stage='asr-density',error_type='SparseRecognition',
+                       retryable=True,reason=reason)],audio_diagnostic=diagnostic)
+
+
 def _asr_quality_gate(cues, audio_sec):
     """ASR 质量闸门：识别密度过低 → 放弃出片。
 
@@ -1170,14 +1198,14 @@ def _asr_quality_gate(cues, audio_sec):
           f"整段密度 {density:.2f} 字/秒（阈值 {ASR_MIN_DENSITY}）；"
           f"{chars} 字 / {len(cues)} 条 / 音频 {audio_sec:.0f}s")
     if not cues:
-        raise RuntimeError("ASR 质量不合格：没有识别出任何字幕，放弃出片")
+        raise SparseRecognition("ASR 质量不合格：没有识别出任何字幕，放弃出片")
     # #887 contained just three characters in 1421 seconds. Tiny aligned
     # intervals inflated the inner rate to 37.5 chars/s, bypassing the AND
     # condition below and incorrectly ending as a terminal selection failure.
     if audio_sec>=60 and (density<.15 or inner/audio_sec<.01):
-        raise RuntimeError("ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段")
+        raise SparseRecognition("ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段")
     if rate < ASR_MIN_SPEECH_RATE and density < ASR_MIN_DENSITY:
-        raise RuntimeError(
+        raise SparseRecognition(
             f"ASR 质量不合格：条内语速 {rate:.2f}（阈值 {ASR_MIN_SPEECH_RATE}）"
             f"且整段密度 {density:.2f}（阈值 {ASR_MIN_DENSITY}）双双偏低。"
             f"音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片")
@@ -6842,7 +6870,13 @@ def main():
     from source_profile_feasibility import profile_for_source
     requested_editorial_profile=profile_for_source(source_report,work)
 
-    cues = transcribe(src, work, api_key)
+    try:
+        cues = transcribe(src, work, api_key)
+    except SparseRecognition as exc:
+        failure=sparse_recognition_report(args.slug,src,source_report,str(exc))
+        (out/'batch_report.json').write_text(json.dumps(failure,ensure_ascii=False,indent=2)+'\n')
+        print(json.dumps(failure['rejected'][0],ensure_ascii=False),file=sys.stderr)
+        return 2
     # 元数据描述实际成片画布；音频卡统一为 16:9，不能沿用原素材方向。
     vertical = output_h > output_w
 
