@@ -20,7 +20,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1122-524fe6":[45022028119,"edbc8bc6187761352045c00b9ec4d5064da6048c1801382c56a18d343c75c88d"]}
+          selected = {"ly-1206-20ef7e":[48966880075,"96c87a57b62ee6f1de392500a711732366e51c651f20028aa8b2f720226ed169"],"ly-1112-7d4c19":[43289488582,"e77309209b251987926b3d11e008bea63fd2ea5458462e296467a60187ac3527"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           busy = active('in_progress') + active('queued')
@@ -30,10 +30,7 @@ jobs:
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
-              if slug=='ly-1122-524fe6':
-                  if (entry.get('verified_mother_recovery') or {}).get('run_id')!=48978085142 or '标题把新用途' not in entry.get('last_error',''):
-                      continue
-              elif '整段取景预检' not in entry.get('last_error', ''):
+              if '起止边界明确' not in entry.get('last_error', ''):
                   continue
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
@@ -44,7 +41,7 @@ jobs:
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
                             occasion='林园投资观点分享', auto_publish='false',
-                            recovery_run_id=48981715767 if slug=='ly-1122-524fe6' else old_run)
+                            recovery_run_id=old_run)
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])

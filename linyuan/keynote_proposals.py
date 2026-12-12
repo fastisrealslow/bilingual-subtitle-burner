@@ -22,7 +22,7 @@ MAX_RETRY_PAIRS = 400
 
 def eligible_duration(duration):
     """Allow a complete argument inside a medium source after rule selection fails."""
-    minimum = MEDIUM_SOURCE_MIN_SECONDS if editorial.CONTENT_POLICY == 'reference_v1' else 900
+    minimum = max(20,editorial.MIN_SECONDS) if editorial.CONTENT_POLICY == 'reference_v1' else 900
     return (type(duration) in (int, float) and math.isfinite(duration)
             and minimum <= duration <= 5400)
 
@@ -97,6 +97,16 @@ def failed_picture_ranges(cues, picks, rejections):
             return ()
         excluded.append((a,b))
     return tuple(excluded)
+
+
+def distinct_picture_backups(ranked):
+    """Try the strongest preview and a separate answer before nearby variants."""
+    if len(ranked)<2:return list(ranked)
+    first=ranked[0]
+    for other in ranked[1:]:
+        if other['end']<first['start'] or other['start']>first['end']:
+            return [first,other]
+    return ranked[:2]
 
 
 def remaining_windows(cues, excluded):
@@ -181,7 +191,13 @@ def duration_retry(cues, rows, rejected):
     """Let the reader reconsider complete sentences with measured legal endpoints."""
     if not rejected or any(r['reason'] != 'duration_outside_source_policy' for r in rejected):
         return None
-    prompt, schema = request(rows)
+    return measured_request(cues,rows,rejected)
+
+
+def measured_request(cues,rows,rejected=()):
+    query=request(rows)
+    if query is None:return None
+    prompt,schema=query
     fields = schema['properties']['picks']['items']['properties']
     starts = fields['start']['enum']
     ends = fields['end']['enum']
@@ -190,7 +206,7 @@ def duration_retry(cues, rows, rejected):
     # independent selection. Never auto-extend a short clip to the nearest cue.
     pairs = [(a, b) for a in starts for b in ends
              if a <= b and editorial.MIN_SECONDS <= cues[b]['end'] - cues[a]['start'] <= 330]
-    if len(pairs) > MAX_RETRY_PAIRS:
+    if len(pairs) > MAX_RETRY_PAIRS and rejected:
         anchors = {r['start'] for r in rejected}
         tails = {r['end'] for r in rejected}
         pairs = [(a, b) for a, b in pairs if a in anchors or b in tails]
@@ -198,16 +214,31 @@ def duration_retry(cues, rows, rejected):
             # Keep alternatives across the window, including the last pick.
             pairs = [pairs[i * (len(pairs) - 1) // (MAX_RETRY_PAIRS - 1)]
                      for i in range(MAX_RETRY_PAIRS)]
+    if len(pairs)>MAX_RETRY_PAIRS:return None
     first = {row['start']: row['text'] for row in rows}
     options = [f'{a}-{b}' for a, b in pairs if not proposal_error(cues, first[a], a, b)]
     if not options:
         return None
-    prompt += ('\n之前选的片段时长不合格。重新阅读，只从以下编号组合选择完整观点，'
+    if not rejected:
+        prompt=prompt.replace('原始长篇讲话','原始短片')
+    prompt += (('\n之前选的片段时长不合格。重新阅读，' if rejected else '\n原片不足一分钟，')
+               + '只从以下编号组合选择完整观点，'
                '若要补回原句，只能补同一观点缺少的前提、理由或结论。'
                '内容不足时返回空数组，禁止拼凑时长。用字符串“起点-终点”返回。\n'
                + '、'.join(options))
     schema['properties']['picks']['items'] = dict(type='string', enum=options)
     return prompt, schema
+
+
+def validate_measured(cues,rows,schema,parsed):
+    allowed = schema['properties']['picks']['items']['enum']
+    if (not isinstance(parsed, dict) or set(parsed) != {'picks'}
+            or not isinstance(parsed['picks'], list) or len(parsed['picks']) > 3
+            or any(pair not in allowed for pair in parsed['picks'])):
+        raise ValueError('Invalid measured sentence pair')
+    choices = [dict(start=int(a), end=int(b)) for a,b in
+               (pair.split('-') for pair in parsed['picks'])]
+    return validate(cues, rows, dict(picks=choices))
 
 
 def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_retry=False):
@@ -241,7 +272,8 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
         # reader to link separate sides of an unusable section.
         groups=sorted(groups,key=lambda g:cues[g[0]['start']]['start']-cues[g[-1]['end']]['end'])[:2]
     for index,rows in enumerate(groups):
-        query=request(rows)
+        short=duration<MEDIUM_SOURCE_MIN_SECONDS
+        query=measured_request(cues,rows) if short else request(rows)
         if query is None:continue
         prompt,schema=query;key=digest([prompt,schema])
         record=dict(index=index,prompt=prompt,schema=schema,cache_reused=key in previous)
@@ -253,8 +285,9 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
                 response=call(prompt,schema,min(600,remaining))
             record['response']=response
             parsed=json.loads(response) if isinstance(response,str) else response
-            picks,rejected=validate(cues,rows,parsed)
-            retry = duration_retry(cues, rows, rejected) if not picks else None
+            picks,rejected=(validate_measured(cues,rows,schema,parsed) if short
+                            else validate(cues,rows,parsed))
+            retry = duration_retry(cues, rows, rejected) if not short and not picks else None
             if retry:
                 report['calls'].append(record)
                 report['rejected'].extend(dict(window=index, **r) for r in rejected)
@@ -267,14 +300,7 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
                 response = previous[key] if key in previous else call(prompt, schema, min(600, remaining))
                 record['response'] = response
                 parsed = json.loads(response) if isinstance(response, str) else response
-                allowed = schema['properties']['picks']['items']['enum']
-                if (not isinstance(parsed, dict) or set(parsed) != {'picks'}
-                        or not isinstance(parsed['picks'], list) or len(parsed['picks']) > 3
-                        or any(pair not in allowed for pair in parsed['picks'])):
-                    raise ValueError('Invalid measured sentence pair')
-                choices = [dict(start=int(a), end=int(b)) for a,b in
-                           (pair.split('-') for pair in parsed['picks'])]
-                picks, rejected = validate(cues, rows, dict(picks=choices))
+                picks,rejected=validate_measured(cues,rows,schema,parsed)
             for pick in picks:
                 if not any((p['start'],p['end'])==(pick['start'],pick['end']) for p in report['picks']):
                     report['picks'].append(pick)

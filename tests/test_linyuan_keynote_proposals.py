@@ -369,3 +369,30 @@ def test_picture_backup_never_skips_normal_render_or_retries_itself(tmp_path,mon
     assert len(calls)==3 and len(batch['rejected'])==3 and batch['accepted']==0
     assert all(cues()[2]['text'] not in part for part in calls[1:])
     assert not list(tmp_path.rglob('final*.mp4'))
+
+
+def test_1208_picture_backups_try_other_side_of_obstruction_first():
+    ranked=[dict(start=a,end=b) for a,b in [(1,22),(19,25),(29,42)]]
+    assert K.distinct_picture_backups(ranked)==[ranked[0],ranked[2]]
+    assert K.distinct_picture_backups(ranked[::-1])==[ranked[2],ranked[1]]
+    assert K.distinct_picture_backups(ranked[:2])==ranked[:2]
+    assert K.distinct_picture_backups([])==[]
+    assert K.distinct_picture_backups(ranked[:1])==ranked[:1]
+
+
+def test_short_mother_requires_measured_original_endpoints(tmp_path):
+    original=cues()[:3]
+    def call(prompt,schema,budget):
+        items=schema['properties']['picks']['items']
+        assert items['type']=='string' and '0-2' in items['enum']
+        assert '0-0' not in items['enum'] and '1-2' not in items['enum']
+        return '{"picks":["0-2"]}'
+    report=dict(source(),duration_sec=40.8)
+    result=K.propose(original,report,call,tmp_path/'short.json')
+    assert [(p['start'],p['end']) for p in result['picks']]==[(0,2)]
+    assert len(result['calls'])==1 and not result['media_approved']
+    invalid=K.propose(original,report,lambda *a:'{"picks":["1-2"]}',tmp_path/'bad.json')
+    assert invalid['unresolved'] and not invalid['picks']
+    assert not K.eligible_duration(19.99)
+    short=K.propose(original[:1],report,lambda *a:pytest.fail('too short'),tmp_path/'empty.json')
+    assert not short['calls'] and not short['picks']

@@ -7221,7 +7221,23 @@ def main():
                     # Only one additional delivery, and never recurse through
                     # these backups. Each runs the ordinary part checks above.
                     output_limit=1
-                    for backup in retry['picks'][:2]:
+                    from keynote_proposals import distinct_picture_backups
+                    from visual_selection import rank as rank_backups
+                    backups=retry['picks']
+                    preview=work/'visual-selection-backup'
+                    if len(backups)>2:
+                        backups=rank_backups(src,cues,backups,preview,
+                            _download_speaker_reference(args.speaker,work),_local_face_models(),
+                            _ocr(),verified_ocr_text_boxes,LOCAL_FACE_COSINE_THRESHOLD,
+                            sample_budget=24,seconds_budget=45)
+                    attempts=distinct_picture_backups(backups)
+                    audit=dict(ranges=[[p['start'],p['end']] for p in attempts],
+                               final_quality_approved=False)
+                    if (preview/'visual-selection.json').is_file() and len(backups)>2:
+                        audit['preview']=json.loads((preview/'visual-selection.json').read_text())
+                    (work/'selection_diagnostics_backup.json').write_text(
+                        json.dumps(audit,ensure_ascii=False,indent=2))
+                    for backup in attempts:
                         lo,hi=backup['start'],backup['end']
                         work_items.append((lo,hi,[{**backup,'start':0,'end':hi-lo}]))
                     checkpoint()
