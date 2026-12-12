@@ -117,6 +117,28 @@ def validate(cues,rows,data):
     return accepted,rejected
 
 
+def duration_retry(cues, rows, rejected):
+    """Let the reader reconsider complete sentences with measured legal endpoints."""
+    if not rejected or any(r['reason'] != 'duration_outside_source_policy' for r in rejected):
+        return None
+    prompt, schema = request(rows)
+    fields = schema['properties']['picks']['items']['properties']
+    starts = fields['start']['enum']
+    ends = fields['end']['enum']
+    options = []
+    for a in starts:
+        for b in ends:
+            if a <= b and editorial.MIN_SECONDS <= cues[b]['end'] - cues[a]['start'] <= 330:
+                options.append(f'{a}-{b}')
+    if not options or len(options) > 400:
+        return None
+    prompt += ('\n之前选的片段时长不合格。重新阅读，只从以下编号组合选择完整观点，'
+               '内容不足时返回空数组，禁止拼凑时长。用字符串“起点-终点”返回。\n'
+               + '、'.join(options))
+    schema['properties']['picks']['items'] = dict(type='string', enum=options)
+    return prompt, schema
+
+
 def propose(cues,source_report,call,path,*,budget_sec=1200):
     path=Path(path)
     source_sha=source_report.get('source_sha256')
@@ -154,6 +176,27 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
             record['response']=response
             parsed=json.loads(response) if isinstance(response,str) else response
             picks,rejected=validate(cues,rows,parsed)
+            retry = duration_retry(cues, rows, rejected) if not picks else None
+            if retry:
+                report['calls'].append(record)
+                report['rejected'].extend(dict(window=index, **r) for r in rejected)
+                prompt, schema = retry
+                key = digest([prompt, schema])
+                record = dict(index=index, prompt=prompt, schema=schema, cache_reused=key in previous)
+                remaining = deadline - time.monotonic()
+                if key not in previous and remaining < 1:
+                    raise TimeoutError('Sentence re-selection budget exhausted')
+                response = previous[key] if key in previous else call(prompt, schema, min(600, remaining))
+                record['response'] = response
+                parsed = json.loads(response) if isinstance(response, str) else response
+                allowed = schema['properties']['picks']['items']['enum']
+                if (not isinstance(parsed, dict) or set(parsed) != {'picks'}
+                        or not isinstance(parsed['picks'], list) or len(parsed['picks']) > 3
+                        or any(pair not in allowed for pair in parsed['picks'])):
+                    raise ValueError('Invalid measured sentence pair')
+                choices = [dict(start=int(a), end=int(b)) for a,b in
+                           (pair.split('-') for pair in parsed['picks'])]
+                picks, rejected = validate(cues, rows, dict(picks=choices))
             for pick in picks:
                 if not any((p['start'],p['end'])==(pick['start'],pick['end']) for p in report['picks']):
                     report['picks'].append(pick)

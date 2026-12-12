@@ -137,6 +137,25 @@ def test_medium_source_proposal_requires_complete_sentences(tmp_path, duration):
     assert result['media_approved'] is False
 
 
+def test_short_proposals_are_reselected_only_from_measured_pairs(tmp_path):
+    original = cues()
+    original[3]['end'] = 55
+    replies = iter(['{"picks":[{"start":3,"end":3}]}', '{"picks":["0-3"]}'])
+    def call(prompt, schema, budget):
+        items = schema['properties']['picks']['items']
+        if items['type'] == 'string':
+            assert '3-3' not in items['enum']
+            assert '0-3' in items['enum']
+        return next(replies)
+    path = tmp_path/'proposal.json'
+    result = K.propose(original, source(), call, path)
+    assert len(result['calls']) == 2 and len(result['picks']) == 1
+    assert result['rejected'][0]['reason'] == 'duration_outside_source_policy'
+    result = K.propose(original, source(), lambda *a: pytest.fail('should replay'), path)
+    assert all(row['cache_reused'] for row in result['calls'])
+    assert result['media_approved'] is False
+
+
 @pytest.mark.parametrize('profile,width,height,expected',[
     ('baseline',1920,1080,True),('field-story-v1',1920,1080,True),
     ('field-story-v1',852,480,True)])
