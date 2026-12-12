@@ -69,13 +69,25 @@ def stable_groups(cues,groups,samples,minimum,query):
         if start is not None and (not ok or i==len(samples)-1):
             end=i if ok else i-1
             lo=samples[start][0];hi=samples[end][0]
-            if hi-lo>=minimum:runs.append((lo,hi))
+            if hi-lo>=minimum:
+                # A sample is not a sentence boundary. At most half a sample
+                # interval may restore the first sentence of an existing run.
+                # Do not infer a missing first sample or extend across a miss.
+                margin=min(.75,(lo-samples[start-1][0])/2) if start else 0
+                runs.append((lo,hi,margin))
             start=None
     options=[]
-    for lo,hi in runs:
+    for lo,hi,margin in runs:
         for group in groups:
             rows=[r for r in group if lo<=cues[r['start']]['start'] and cues[r['end']]['end']<=hi]
             if not rows or len(rows)==len(group):continue
+            first=group.index(rows[0])
+            if first and margin:
+                preceding=group[first-1]
+                a,b=cues[preceding['start']]['start'],cues[preceding['end']]['end']
+                if (lo-margin<=a<lo<=b<=hi and preceding['end']+1==rows[0]['start']
+                        and query(cues,[preceding,*rows])):
+                    rows=[preceding,*rows]
             length=cues[rows[-1]['end']]['end']-cues[rows[0]['start']]['start']
             if length>=minimum and query(cues,rows):
                 options.append((length,rows))
