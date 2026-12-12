@@ -47,8 +47,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          bash linyuan/ci_install_media_tools.sh
           pip install -q pillow numpy requests fonttools jieba 'opencv-python-headless<5' yt-dlp rapidocr-onnxruntime
       - name: 核对原始交付凭证和当前发布历史
         id: target
