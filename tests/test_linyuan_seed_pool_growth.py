@@ -805,8 +805,8 @@ def test_verified_archive_hits_earn_one_page_and_keep_other_rotation(base, monke
     assert 'archive_followup_query' not in results[2]
 
 
-def test_large_archive_continues_investment_topic_once_in_four_slots(base):
-    tag = '#投资思维#'
+@pytest.mark.parametrize('tag', ['#投资思维#', '#价值投资理念#', '#投资策略#', '#股神林园#'])
+def test_large_archive_continues_investment_topic_once_in_four_slots(base, tag):
     state = dict(archive_followup=tag, topic_pages={tag: 8})
     calls = []
     report = {}
