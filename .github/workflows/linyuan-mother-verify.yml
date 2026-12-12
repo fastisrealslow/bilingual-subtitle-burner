@@ -244,7 +244,7 @@ jobs:
                       fc.download_reviewed_zip(aid,path,attempts=2)
                       return zipfile.ZipFile(path)
                   with artifact(49015430575,16634321665,'field33-diagnostics') as old, artifact(
-                          run_id,16636146096,'mother-media-09b7fa8cd9f12d') as new:
+                          run_id,16636146096,'mother-media-09b7fa8cd9f12d79026f70e3fa80bc56cb39bfe282284bf9e40f2f97532f57e4') as new:
                       require(json.loads(old.read(slug+'/source.json'))==dict(slug=slug,source=url,origin=origin,
                           cid=1412826251,duration=1340.83,sha=digest),'unbound probe')
                       media=new.read('video.mp4')
@@ -322,7 +322,7 @@ jobs:
                       if attempt==3:raise
                       time.sleep(3)
           
-          register("ly-1103-d471ac", 41643186342, 49022992265, "6e6e4ade535b4fdab91e652e8338dd710a17ada5", "https://m.weibo.cn/detail/4461047731763836", "88a8897afea9af7fcf2533f2f977e33fff56898a91bfcac437551b8b78a19b69")
+          register("ly-1117-2f2659", 44151351319, 49018919683, "360255f78d5383be009dace8fc7de4574ff0c46d", "https://www.bilibili.com/video/BV1bC4y1r7yV", "dee97a94e08e55ed443ef01c2bf46bedbda6ab7ea5cb0a21573e57489f0497a3")
           PY
       - name: 重新核对正式库存
         run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
