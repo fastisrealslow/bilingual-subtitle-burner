@@ -1,4 +1,4 @@
-"""Offline portrait layout replay from an accepted moving video card."""
+"""Verified portrait layout replay from an accepted moving video card."""
 
 import json
 import os
@@ -75,6 +75,33 @@ def footer_background(original, footer, captions, duration):
     return sample_row
 
 
+def fixed_window(boxes, live, output):
+    """One crop for the full clip. Preserve all height, never chase a moving speaker."""
+    import math
+    from statistics import median
+    height = live['height']
+    width = 2 * round(height * output['width'] / output['height'] / 2)
+    if not boxes or width > live['width']:
+        raise ValueError('没有足够的单人画面')
+    # complete_face requires at least eight pixels of clearance on each side.
+    low = max(0, 2 * math.ceil(max(x+w+8-width for x,_,w,_ in boxes)/2))
+    high = min(live['width']-width, 2 * math.floor(min(x-8 for x,_,_,_ in boxes)/2))
+    if low > high:
+        raise ValueError('全片无固定取景能保留完整人脸')
+    center = median(x+w/2 for x,_,w,_ in boxes)
+    return (int(max(low, min(high, 2*round((center-width/2)/2)))), 0, width, height)
+
+
+def crop_scales(crop, live, output):
+    x, y, width, height = crop
+    scale_x, scale_y = output['width'] / max(1, width), output['height'] / max(1, height)
+    if (any(n % 2 or n < 0 for n in crop)
+            or x + width > live['width'] or y + height > live['height']
+            or max(scale_x, scale_y) > 2 or abs(scale_x - scale_y) > .015):
+        raise ValueError('放大须在原真人区内等比取景，归档画面二次放大不超过两倍')
+    return scale_x, scale_y
+
+
 def validate_enlargement(original, live, crop, output, *, caption_top=None):
     """Accept only a bounded uniform scale with headroom in the saved scene."""
     import cv2
@@ -82,12 +109,9 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None):
     from live_tracking import complete_face
     from produce_cn import _local_face_models
 
-    x, y, width, height = crop
-    scale_x, scale_y = output['width'] / max(1, width), output['height'] / max(1, height)
-    if (any(n % 2 or n < 0 for n in crop)
-            or x + width > live['width'] or y + height > live['height']
-            or max(scale_x, scale_y) > 2 or abs(scale_x - scale_y) > .015):
-        raise ValueError('放大须在原真人区内等比取景，归档画面二次放大不超过两倍')
+    if crop is not None:
+        scale_x, scale_y = crop_scales(crop, live, output)
+    sampled = []
     cap = cv2.VideoCapture(str(original))
     detector = cv2.FaceDetectorYN.create(str(_local_face_models()[0]), '',
         (live['width'], live['height']), score_threshold=.75, nms_threshold=.3)
@@ -107,15 +131,27 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None):
             _, found = detector.detect(image)
             # Use the existing production minimum for a same-screen face.
             faces = [] if found is None else [f for f in found if min(f[2:4]) >= 96]
-            if not faces or any(not complete_face((fx - x, fy - y, w, h), width, height)
-                                for fx, fy, w, h in (f[:4] for f in faces)):
-                raise ValueError(f'放大真人区在第 {i + 1} 个抽检帧缺少完整人脸及头顶余量')
-            if caption_top is not None and any(
-                    output['y'] + (f[1] - y + f[3]) * scale_y >= caption_top for f in faces):
-                raise ValueError(f'画内字幕在第 {i + 1} 个抽检帧可能遮住人物面部')
+            if crop is None and len(faces) != 1:
+                raise ValueError(f'第 {i + 1} 帧无法确认单一完整人物，保留原版')
+            sampled.append([tuple(map(float, f[:4])) for f in faces])
     finally:
         cap.release()
-    return dict(sampled_frames=samples, archive_scale=round(max(scale_x, scale_y), 3))
+    automatic = crop is None
+    if automatic:
+        crop = fixed_window([faces[0] for faces in sampled], live, output)
+        scale_x, scale_y = crop_scales(crop, live, output)
+    x, y, width, height = crop
+    for i, faces in enumerate(sampled):
+        if not faces or any(not complete_face((fx - x, fy - y, w, h), width, height)
+                            for fx, fy, w, h in (f[:4] for f in faces)):
+            raise ValueError(f'放大真人区在第 {i + 1} 个抽检帧缺少完整人脸及头顶余量')
+        if caption_top is not None and any(
+                output['y'] + (f[1] - y + f[3]) * scale_y >= caption_top for f in faces):
+            raise ValueError(f'画内字幕在第 {i + 1} 个抽检帧可能遮住人物面部')
+    proof = dict(sampled_frames=samples, archive_scale=round(max(scale_x, scale_y), 3))
+    if automatic:
+        proof.update(crop_in_original_window=list(crop), framing_mode='fixed_guest')
+    return proof
 
 
 def aligned_paired_source(original, meta, source_dir, crop, work):
@@ -311,13 +347,21 @@ def automatic_guest_pane(source, start, duration, crop, region, reference):
 
 def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, paired_crop=None,
             turn_plan=None, compact_portrait=False, full_width_preview=False, auto_fixed_guest=False,
-            output_window=None):
+            output_window=None, stock_release=False):
     import landscape
     import produce_cn as producer
     from caption_readability import display_payload_text, replay_edit_proof
     from editorial_policy import subtitle_files_text, text_digest
 
-    if os.environ.get('LINYUAN_LAYOUT_REVIEW') != '1':
+    if stock_release:
+        if (os.environ.get('LINYUAN_LAYOUT_RELEASE') != '1'
+                or os.environ.get('LINYUAN_LAYOUT_REVIEW') == '1'
+                or any(v is not None for v in (enlarged_crop, paired_source, paired_crop, turn_plan, output_window))
+                or compact_portrait or full_width_preview or auto_fixed_guest
+                or meta.get('layout_review_only') or meta.get('portrait_reframe')
+                or meta.get('corner_review', {}).get('passed') is not True):
+            raise ValueError('库存升级仅接受已核验的原始真人画窗和自动取景')
+    elif os.environ.get('LINYUAN_LAYOUT_REVIEW') != '1':
         raise ValueError('竖版字幕重排只用于离线审阅')
     old_layout = meta['layout_proof']
     original = directory / meta['final']
@@ -358,7 +402,7 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
             raise ValueError('双人洁净画窗不符合等比例竖屏布局')
         region = {**presentation.PORTRAIT_LARGE_LIVE_REGION, 'height': height}
     else:
-        region = live if enlarged_crop is None else presentation.PORTRAIT_LARGE_LIVE_REGION
+        region = live if enlarged_crop is None and not stock_release else presentation.PORTRAIT_LARGE_LIVE_REGION
     if compact_portrait:
         region = dict(x=52, y=184, width=472, height=704)
     elif full_width_preview:
@@ -413,7 +457,7 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
     inputs = ['-i', str(original)]
     enlargement = None
     title_proof = meta.get('video_title_proof')
-    if enlarged_crop is None and paired_source is None:
+    if enlarged_crop is None and paired_source is None and not stock_release:
         # Restore only the generated flat footer, following the original fades.
         sample_row = footer_background(original, footer, captions, duration)
         picture = (f'[0:v]split[full][sample];[sample]crop=iw:2:0:{sample_row},'
@@ -423,6 +467,8 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
         if paired_source is None:
             enlargement = validate_enlargement(original, live, enlarged_crop, region,
                                                 caption_top=spec['subtitle_region']['y'])
+            if stock_release:
+                enlarged_crop = enlargement['crop_in_original_window']
             x, y, width, height = enlarged_crop
             crop = f'crop={width}:{height}:{live["x"] + x}:{live["y"] + y}'
             enlargement['crop_in_original_window'] = list(enlarged_crop)
@@ -500,7 +546,7 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
             fingerprints[key] = meta['fingerprints'][key]
     preview, sheet = producer.make_review_assets(target, directory, '-portrait', duration)
     target.replace(original)
-    return {**meta, **checks, 'layout_review_only': True, 'layout_proof': spec,
+    return {**meta, **checks, **({} if stock_release else {'layout_review_only': True}), 'layout_proof': spec,
             'resolution': {**spec['canvas'], 'short_edge': spec['canvas']['width']},
             'fingerprints': fingerprints, 'subtitle_files': [subtitle.name], 'video_title_proof': title_proof,
             'subtitle_timing_verified': True, 'subtitle_timing_proof': timeline,

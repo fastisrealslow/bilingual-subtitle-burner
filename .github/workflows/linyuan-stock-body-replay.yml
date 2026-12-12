@@ -1,0 +1,101 @@
+name: 林园未发竖屏放大与画内字幕复检
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/linyuan-stock-body-replay.yml
+      - linyuan/replay_stock_body.py
+      - linyuan/portrait_replay.py
+  schedule:
+    - cron: '12 20 * * 6'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: linyuan-stock-body-replay
+  cancel-in-progress: false
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      matrix: ${{ steps.queue.outputs.matrix }}
+      count: ${{ steps.queue.outputs.count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q pytest pyyaml numpy pillow requests fonttools 'opencv-python-headless<5' -r linyuan/fc/runtime-requirements.txt
+      - run: python -m pytest -q tests/test_linyuan_stock_body.py tests/test_linyuan_live_card_theme.py
+      - id: queue
+        name: 按当前库存和已发回执选取全部待升级竖屏
+        run: python linyuan/replay_stock_body.py select
+  replay:
+    if: needs.select.outputs.count != '0'
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      SLUG: ${{ matrix.slug }}
+      ORIGIN_RUN: ${{ matrix.run_id }}
+      ORIGIN_ARTIFACT: ${{ matrix.artifact_id }}
+      OPENBLAS_NUM_THREADS: '2'
+      OMP_NUM_THREADS: '2'
+      LINYUAN_LAYOUT_RELEASE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 核验生产渲染工具
+        run: |
+          bash linyuan/ci_install_media_tools.sh
+          pip install -q -r linyuan/fc/runtime-requirements.txt
+          pip install -q 'opencv-python-headless<5' 'opencv-python<5' pillow rapidocr-onnxruntime fonttools requests
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+      - name: 恢复原始交付、固定取景、复检并回读最新库存与回执
+        id: render
+        run: python -u linyuan/replay_stock_body.py render
+      - uses: actions/upload-artifact@v4
+        if: steps.render.outputs.ready == 'true'
+        with:
+          name: deliver-${{ matrix.slug }}
+          path: /tmp/stock-body/_publish_ready/
+          retention-days: 90
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stock-body-replay-${{ matrix.slug }}
+          path: |
+            /tmp/stock-body/stock-body-report.json
+            /tmp/stock-body/compact-report.json
+          retention-days: 14
+          if-no-files-found: ignore
+  refresh:
+    needs: [select,replay]
+    if: always() && needs.select.result == 'success' && needs.select.outputs.count != '0'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: 将通过整包验证的新交付送入独立库存验收
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name | startswith("deliver-"))] | length')
+          if [[ "$count" -gt 0 ]]; then
+            gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs="$GITHUB_RUN_ID"
+          fi
