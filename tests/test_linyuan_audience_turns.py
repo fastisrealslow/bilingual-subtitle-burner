@@ -41,3 +41,20 @@ def test_next_premise_belongs_to_the_next_question():
     assert '片尾' in s.boundary_error(c,dict(start=0,end=5))
     assert not s.boundary_error(c,dict(start=0,end=4))
     assert '提问前提' in s.boundary_error(c,dict(start=6,end=7))
+
+
+def test_open_floor_requires_real_invitation_and_a_new_speaker():
+    cues=[dict(text=t,start=i*4,end=i*4+3) for i,t in enumerate([
+        '此前我持有美股。','我不再买入','哎，好的，谢谢林总。',
+        '大家看下还有没有其他问题，','我想呃请教刚才林总讲到那个',
+        '养老产业，能不能具体一点？','我说的是有独特疗效的药品。'])]
+    units=s.sentence_units(cues)
+    assert list(s.open_floor_turns(cues))==[(2,4)]
+    assert units[1]['text']=='我不再买入'
+    assert units[4]['start']==4 and units[4]['end']==5
+    assert s.audience_handoffs(units,cues)==[(2,4)]
+    assert s.boundary_error(cues,dict(start=0,end=6))
+    for n,t in [(2,'还有一个原因。'),(3,'我想追问同一个问题。'),(4,'没有其他问题。')]:
+        other=[dict(c) for c in cues]
+        other[n]['text']=t
+        assert not list(s.open_floor_turns(other))

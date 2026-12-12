@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 48
+VERSION = 49
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -305,11 +305,24 @@ def declared_investment_sections(units,cues):
     return cuts
 
 
+def open_floor_turns(cues):
+    """Only split on real cue edges with both a floor invitation and a new question."""
+    for i in range(1,len(cues)-1):
+        if not re.fullmatch(r'(?:大家|现场|在座的各位)(?:看一?下|看看)?还有没有(?:其他|别的|新的)?问题[，,。？? ]*',cues[i]['text'].strip()):
+            continue
+        if not re.fullmatch(r'[哎啊嗯好的是，, ]*(?:谢谢|感谢)林(?:总|老师)[。！!，, ]*',cues[i-1]['text'].strip()):
+            continue
+        if (cues[i+1]['start']-cues[i]['start']<=15 and
+                re.match(r'^[嗯啊呃，, ]*(?:我想[嗯啊呃，, ]*)?(?:请教|请问|问一下)',cues[i+1]['text'])):
+            yield i-1,i+1
+
+
 def sentence_units(cues):
+    starts={t for pair in open_floor_turns(cues) for t in pair}
     units=[]; start=0; text=''
     for i,c in enumerate(cues):
         text+=c['text']
-        if STOP.search(text):
+        if STOP.search(text) or i+1 in starts:
             units.append(dict(start=start,end=i,text=text))
             start=i+1; text=''
     return units
@@ -352,7 +365,9 @@ def refers_to_previous_answer(text):
 
 def audience_handoffs(units,cues):
     """Locate a host calling on a raised hand followed by a new greeting."""
-    result=[]
+    by_start={u['start']:i for i,u in enumerate(units)}
+    result=[(by_start[a],by_start[b]) for a,b in open_floor_turns(cues)
+            if a in by_start and b in by_start]
     for i,u in enumerate(units):
         if not re.search(r'手举(?:的|得)?(?:很|最|比.{1,4})?高|举手的(?:这|那)?位|请.{0,6}举手的',u['text']):
             continue

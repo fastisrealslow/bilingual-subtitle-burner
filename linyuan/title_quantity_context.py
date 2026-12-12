@@ -54,6 +54,14 @@ def population_contexts(source):
 
 def quantity_claim_error(text,source):
     """Do not reinterpret realized returns or turn a doubtful share into fact."""
+    # Small recurring outlays and zero additional capital are distinct claims.
+    if (re.search(r'(?:(?:无需|不用)(?:再|追加|继续|额外)*投入|零(?:追加)?投入)(?!(?:太|很|更|那么|这么|大|多|高|大量))',text)
+            and re.search(r'投入不需要(?:那么|太|很)大|不需要(?:再)?(?:那么|太|很)大(?:的)?投入',source)
+            and not re.search(r'完全不需要(?:再)?投入|不用再投入一分钱|零追加投入',source)):
+        return '原话说不需要很大的投入，仍可能需要追加资金。请保留投入规模限定，例如“不需要很大投入”'
+    if (re.search(r'高股息率?不是最好(?:的)?投资',text)
+            and re.search(r'(?:并)?不是说高股息率?就是最好(?:的)?投资',source)):
+        return '原话否认高股息必然等于最佳投资，请写“不一定”或“不代表”，不要断言它不是最佳投资'
     def multiples(s,lead):
         return {number(m[1]) for m in re.finditer(
             rf'(?:{lead})(?:都|已经|是|有|了|赚|挣|收益|达到|能|的|最少|至少|超过|大概|约){{0,8}}({NUMBER})倍',s)}
