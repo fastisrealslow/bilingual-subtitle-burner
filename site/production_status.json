@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797083052,
+  "updated_at": 1797083106,
   "inventory_updated_at": 1797083045,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 6346,
+      "shortfall": 3654
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 143,
-    "active_or_recovering_sources": 8,
+    "active_or_recovering_sources": 7,
     "waiting_candidates": 37,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -608,7 +608,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797083050,
+    "updated_at": 1797083105,
     "records": 22666,
     "video_records": 20010,
     "initial_candidates": 267,
@@ -942,7 +942,7 @@
   },
   "counts": {
     "complete": 241,
-    "failed": 3058,
+    "failed": 3059,
     "paused": 5,
     "interrupted": 11,
     "excluded": 131,
@@ -950,8 +950,8 @@
     "ready": 41,
     "validation_failed": 2,
     "retry_queued": 2,
-    "running": 6,
-    "unknown": 2
+    "unknown": 2,
+    "running": 5
   },
   "tasks": [
     {
@@ -36598,8 +36598,8 @@
     },
     {
       "slug": "ly-1031-5c61fd",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"二零一一年初冬的下午，在北京一家证券营业部的大户室里，林源没有想象中的那样冷傲，而是很随和。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：目标嘉宾为“林园”，识别为“林源”。\"}, {\"sentence_id\": 11, \"quote\": \"凭借着年轻人的无畏和对金钱的敏锐直觉，再加上股票在当时还是稀缺资源，林元在股市里的财富不断增值，创造了一个个的神话。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：目标嘉宾为“林园”，识别为“林元”。\"}, {\"sentence_id\": 13, \"quote\": \"一九九零年至一九九二年，年，大量收购深井星、琼林源等原市股，股票上市后市值仅千万元。\", \"suspect_quote\": \"深井星、琼林源\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：疑似应为“深发展”或特定股票简称，识别为不存在的“深井星”及人名化“琼林源”。\"}, {\"sentence_id\": 54, \"quote\": \"然而，股神的光环终归无法长久，原因就在于申国投和林园创立的信托产品。\", \"suspect_quote\": \"申国投\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：结合上下文应为机构名（如“申银万国”或特定信托公司），识别为不存在的“申国投”。\"}, {\"sentence_id\": 67, \"quote\": \"二零一一年九月二十日，申国投林源信托产品净值为一百六十八点六二，创出历史新高。\", \"suspect_quote\": \"申国投林源\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：机构名与人名粘连，应为“申银万国·林园”或类似结构，识别为“申国投林源”。\"}]",
       "signature": {
         "ts": 1793475867,
         "failed": true,
@@ -36612,7 +36612,7 @@
       "run_id": 48978240572,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48978240572",
       "run_started_at": "2026-12-12T13:11:18Z",
-      "run_updated_at": "2026-12-12T13:11:22Z"
+      "run_updated_at": "2026-12-12T13:42:23Z"
     },
     {
       "slug": "ly-1031-a1b596",
@@ -103620,10 +103620,10 @@
     },
     "ly-1031-5c61fd": {
       "id": 48978240572,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-12T13:11:18Z",
-      "updated_at": "2026-12-12T13:11:22Z",
+      "updated_at": "2026-12-12T13:42:23Z",
       "run_started_at": "2026-12-12T13:11:18Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48978240572",
       "run_number": 5822,
