@@ -653,3 +653,40 @@ def test_speaker_title_preserves_roadshows_and_discussion_of_games():
     from seed_growth import discovery_exclusion
     for title in ('11.21林园路演：关于2026年机会展望', '来围观林园总的答案', '林园：我没买腾讯游戏'):
         assert not discovery_exclusion(dict(catalog_title=title))
+
+
+def test_short_only_history_finds_other_interview_authors_within_budget(tmp_path,monkeypatch):
+    import seed_growth as G
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    monkeypatch.setattr(G,'census',lambda _:dict(total=900))
+    monkeypatch.setattr(G,'existing_roots',lambda _:set())
+    monkeypatch.setattr(G,'long_replenishment_budget',lambda _:0)
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[
+        dict(bvid=f'BV{i:010d}',catalog_duration=90,catalog_author='短片作者') for i in range(12)])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    history=[dict(bvid=f'BV{i+100:010d}',observed_author=name,no_reprint=int(name=='禁止转载'),
+             pages=[dict(duration=90 if name=='短片作者' else 1800)],
+             direct_dispatch=name!='禁止转载',metadata_provenance='bilibili_view_exact_id_author_pages')
+             for i,name in enumerate(['访谈甲']*6+['访谈乙']*5+['禁止转载']*20+['短片作者']*64)]
+    path=tmp_path/'bilibili_seeds.json'
+    path.write_text(json.dumps(dict(seeds=history)))
+    calls=[]
+    def search(self,q):
+        calls.append((q,self.config['duration_filter']))
+        if q=='林园 访谈甲':
+            return [dict(bvid='BV1NpBFYkEKx',title='林园完整访谈',duration=1840,up='访谈甲')]
+        return []
+    monkeypatch.setattr(monitor.BilibiliSearchSource,'_fetch_via_api',search)
+    checked=[]
+    def check(r):
+        checked.append(r['bvid'])
+        return dict(evidence(r['bvid']), no_reprint=1)
+    r=G.run(tmp_path,limit=4,verify=check)
+    assert r['search_query_policy']=='recover_long_interviews' and calls[0]==('林园 访谈甲',3)
+    assert [d for _,d in calls]==[3,2,None,3,2,None]
+    assert checked[0]=='BV1NpBFYkEKx' and r['exact_checks']==4 and r['roles']=={'catalog_only':4}
+    assert G.run(tmp_path,limit=4,verify=check)['long_uploader_search']=='林园 访谈乙'
+    path.write_text(json.dumps(dict(seeds=history+[history[0]])))
+    assert G.run(tmp_path,limit=4,verify=check)['search_query_policy']=='three_general'
+    assert G.discovery_exclusion(dict(catalog_title='北京海淀两居 #观林园 #观景园'))
+    assert not G.discovery_exclusion(dict(catalog_title='围观林园最新演讲'))

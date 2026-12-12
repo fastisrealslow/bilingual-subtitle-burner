@@ -153,6 +153,13 @@ def uploader_queries(seeds):
     return ['林园 ' + name for name,count in authors.most_common() if count >= 5]
 
 
+def long_uploader_queries(seeds):
+    """Use past interview metadata for discovery, never for admission."""
+    history = [s for s in seeds if any(1200 <= (p.get('duration') or 0) <= 5400
+                                        for p in s.get('pages', []))]
+    return uploader_queries(history)
+
+
 def series_anchors(seeds, roots, *, short=False):
     """Round-robin across uploaders within a single duration lane."""
     from collections import defaultdict
@@ -454,11 +461,32 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             else:
                 pending[row['bvid']] = {**row, **prior}
     data = json.loads((base / 'bilibili_seeds.json').read_text())
+    recent = data['seeds'][-64:]
+    # A short-only backlog can fill every ordinary search budget even when
+    # none of the latest long videos passed the initial speaker/rights checks.
+    recover_long = (search and not prefer_long and not replenishing
+                    and os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1'
+                    and len(recent) == 64 and not any(
+                        r.get('direct_dispatch') is True and r.get('no_reprint') == 0
+                        and any(1200 <= (p.get('duration') or 0) <= 5400 for p in r.get('pages', []))
+                        for r in recent))
+    if recover_long:
+        prefer_long = True
+        report.update(long_discovery_priority=True, search_query_policy='recover_long_interviews')
     discovery_excluded=Counter()
     if search:
         search_scan = json.loads(state.read_text()) if state.exists() else {}
         def queries():
-            yield from discovery_queries(state, prefer_long, state=search_scan)
+            if recover_long and (publishers := long_uploader_queries(data['seeds'])):
+                # Replace one generic query, retain one long and one broad search.
+                query = next(rotating_batch('long_uploaders', publishers, state, 1, state=search_scan))
+                report['long_uploader_search'] = query
+                yield query
+                yield from rotating_batch('long_queries', LONG_QUERIES, state, 1, state=search_scan)
+                breadth = [q for q in QUERIES if q not in LONG_QUERIES]
+                yield from rotating_batch('breadth_queries', breadth or QUERIES, state, 1, state=search_scan)
+            else:
+                yield from discovery_queries(state, prefer_long, state=search_scan)
             if os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1' or replenishing:
                 return
             archive = archive_batch(state, search_scan, 9)
