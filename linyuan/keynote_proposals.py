@@ -180,6 +180,7 @@ def disjoint_retry_ranges(cues,picks,rejections):
     if not picks or len(picks)!=len(rejections):return ()
     removed=[]
     visual=False
+    contradictory=False
     for i,(pick,failure) in enumerate(zip(picks,rejections),1):
         if (failure.get('part')!=i or failure.get('stage')!='part-quality'
                 or failure.get('retryable') is not False):return ()
@@ -196,13 +197,16 @@ def disjoint_retry_ranges(cues,picks,rejections):
         elif reason.startswith(('整段取景预检：源 ','动态取景连续')):
             if not failed_picture_ranges(cues,[pick],[dict(failure,part=1)]):return ()
             visual=True
+        elif reason=='供需原话存在相反的数量关系，须更换独立选段':
+            if editorial.transcript_integrity_error(''.join(r['text'] for r in cues[a:b+1]))!=reason:return ()
+            contradictory=True
         elif reason.startswith('原始ASR存在影响理解的疑点，禁止猜改后发布：'):
             if not failed_audit_ranges(cues,[pick],[dict(failure,part=1)]):return ()
         elif not (reason.startswith('与已发布内容文字指纹重复：转写片段重合') or
                 re.match(r'完整观点验收未通过：(complete_argument|standalone_opening|reasoning_present|natural_ending)；',reason)):
             return ()
         removed.append((a,b))
-    if not visual:return ()
+    if not (visual or contradictory):return ()
     return tuple(sorted(set(removed+list(quoted_speaker_conflicts(cues)))))
 
 

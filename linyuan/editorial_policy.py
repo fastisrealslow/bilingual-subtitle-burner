@@ -351,6 +351,12 @@ def transcript_integrity_error(text):
                 if fragment in compact), None)
     if hit:
         return f'实际字幕含已确认的CPU ASR污染片段「{hit}」，须听辨或更换选段'
+    # A repeated subject is simultaneously larger than and a fraction
+    # of the same denominator. Do not choose which clause the speaker meant.
+    if re.search(r'(?<![不没非])(?P<a>需求量?|供给量?|供应量?)(?:远远|远)?大于'
+                 r'(?P<b>需求量?|供给量?|供应量?)[，,、。]?(?:甚至|而且|也就是说)'
+                 r'(?P=a)(?:是|只是|仅是|正是|只有){1,2}(?P=b)的(?:一个|个)?零头',compact):
+        return '供需原话存在相反的数量关系，须更换独立选段'
     return None
 
 
