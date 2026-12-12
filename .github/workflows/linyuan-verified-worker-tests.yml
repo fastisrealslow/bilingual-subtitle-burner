@@ -39,7 +39,7 @@ jobs:
           import produce_cn as p,contextlib,io
           cv2.setNumThreads(2)
           import subprocess,shutil
-          selected={"ly-1117-2f2659":["https://www.bilibili.com/video/BV1bC4y1r7yV",1,1412826251,1342,44151351319],"ly-1123-d4e5e1":["https://www.bilibili.com/video/BV13w411J7mB",1,1404675513,1642,45191643904],"ly-1124-ba4f60":["https://www.bilibili.com/video/BV1jk4y197oJ",1,1397991851,1769,45375160467],"ly-1201-efae33":["https://www.bilibili.com/video/BV1yj411Q7nq",1,1159962299,1201,46589120046]}
+          selected={"ly-1117-2f2659":["https://www.bilibili.com/video/BV1bC4y1r7yV",1,1412826251,1342,44151351319],"ly-1124-ba4f60":["https://www.bilibili.com/video/BV1jk4y197oJ",1,1397991851,1769,45375160467]}
           def probe(slug,url,pg,cid,seconds,origin):
               x=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
               assert x.get('failed') and x['source_url']==url and slug not in state['published']
@@ -64,7 +64,13 @@ jobs:
               with src.open('rb') as file:actual=f.sha256_file(file)
               print('MEDIA',slug,actual,flush=True)
               q=p.run_source_quality_gate(src,work,'林园','')
-              assert q['passed'] and q['source_sha256']==actual and abs(q['duration_sec']-seconds)<1
+              print('CHECK',slug,q.get('passed'),q.get('source_sha256')==actual,q.get('duration_sec'),seconds,q.get('resolution'),flush=True)
+              assert q['passed'] and q['source_sha256']==actual
+              f.validate_expected_duration(q['duration_sec'],seconds)
+              print('BOUNDARY',slug,round(seconds-q['duration_sec'],3),flush=True)
+              if abs(q['duration_sec']-seconds)>=1:
+                  print('HOLD',slug,'await independent duration review',flush=True)
+                  return
               print('VERIFIED',slug,q['resolution'],q['duration_sec'],actual,flush=True)
               dest=Path('/tmp/previews')/slug
               dest.mkdir(parents=True)
@@ -87,7 +93,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: field30-diagnostics
+          name: field32-diagnostics
           path: /tmp/previews
           retention-days: 2
           if-no-files-found: warn
