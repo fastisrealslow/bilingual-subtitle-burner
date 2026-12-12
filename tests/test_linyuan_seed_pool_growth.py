@@ -740,3 +740,9 @@ def test_publisher_tag_requires_three_verified_distinct_videos_and_no_extra_page
 def test_school_name_is_not_a_financial_speaker():
     assert not G.weibo_speaker('街道在林园小学开展禁毒知识讲座')
     assert G.weibo_speaker('林园：我怎样看待上市公司的长期投资价值')
+
+
+def test_weibo_borrowed_quote_needs_speaker_evidence():
+    assert not G.weibo_speaker('借林园总的一句话送给这些还在坚守的散户们。')
+    assert not G.weibo_speaker('借用林园老师的一句话谈投资。')
+    assert G.weibo_speaker('借林园的一句话开场。林园：坚持长期投资')

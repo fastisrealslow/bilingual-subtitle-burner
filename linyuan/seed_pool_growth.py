@@ -246,7 +246,7 @@ def weibo_speaker(text):
         return False
     if re.search(r'林园[：:]这(?:两|几|三)家拿稳了|让林园说股票名称|多视频精彩剪辑版本|林园总公开路演频繁.{0,12}归纳起来', body):
         return False
-    if (re.search(r'从林园(?:老师|先生|总)?身上(?:我|我们)?(?:悟到|学到|总结出)', body)
+    if (re.search(r'借用?林园(?:老师|先生|总)?的一句话|从林园(?:老师|先生|总)?身上(?:我|我们)?(?:悟到|学到|总结出)', body)
             and not re.search(r'林园(?:老师|先生|总)?(?:说|表示)?\s*[：:]', body)):
         return False
     if re.search('哪怕他是.{0,20}林园.{0,20}谁也不要信', body):
