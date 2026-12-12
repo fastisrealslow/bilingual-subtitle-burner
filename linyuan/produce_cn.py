@@ -7242,14 +7242,17 @@ def main():
                     and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
                     and requested_editorial_profile!=TREATMENT and args.require_live_video
                     and eligible_duration(source_report.get('duration_sec'))):
-                from keynote_proposals import failed_picture_ranges,propose
-                removed=failed_picture_ranges(cues,source_picks,rejected)
+                from keynote_proposals import failed_picture_ranges,failed_audit_ranges,propose
+                audit_ranges=failed_audit_ranges(cues,source_picks,rejected)
+                removed=audit_ranges or failed_picture_ranges(cues,source_picks,rejected)
                 if removed:
                     def read_again(prompt,schema,budget):
                         return llm([dict(role='user',content=prompt)],api_key,temperature=0,
                             max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
-                    retry=propose(cues,source_report,read_again,work/'selection_diagnostics_picture.json',
-                                  budget_sec=360,excluded=removed,picture_retry=True)
+                    kind='audit' if audit_ranges else 'picture'
+                    retry=propose(cues,source_report,read_again,work/f'selection_diagnostics_{kind}.json',
+                                  budget_sec=360,excluded=removed,picture_retry=not audit_ranges,
+                                  audit_retry=bool(audit_ranges))
                     if retry['unresolved']:
                         keynote_review.setdefault('unresolved',[]).extend(retry['unresolved'])
                     # Only one additional delivery, and never recurse through

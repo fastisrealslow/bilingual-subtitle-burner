@@ -99,6 +99,39 @@ def failed_picture_ranges(cues, picks, rejections):
     return tuple(excluded)
 
 
+def failed_audit_ranges(cues,picks,rejections):
+    """Isolate exact source quotes, never correct an ASR issue or join its sides."""
+    prefix='原始ASR存在影响理解的疑点，禁止猜改后发布：'
+    if not picks or len(picks)!=len(rejections):return ()
+    removed=[]
+    for i,(pick,rejection) in enumerate(zip(picks,rejections),1):
+        reason=rejection.get('reason','')
+        if (rejection.get('part')!=i or rejection.get('stage')!='part-quality'
+                or rejection.get('retryable') is not False or not reason.startswith(prefix)):
+            return ()
+        try:issues=json.loads(reason[len(prefix):])
+        except ValueError:return ()
+        if not isinstance(issues,list) or not issues:return ()
+        a,b=pick['start'],pick['end']
+        text=''.join(c['text'] for c in cues[a:b+1])
+        for issue in issues:
+            if not isinstance(issue,dict):return ()
+            quote=issue.get('quote')
+            suspect=issue.get('suspect_quote')
+            if (not isinstance(quote,str) or not isinstance(suspect,str) or not suspect.strip()
+                    or suspect not in quote or text.count(quote)!=1):
+                return ()
+            start=text.index(quote);end=start+len(quote)
+            offset=0;affected=[]
+            for j in range(a,b+1):
+                stop=offset+len(cues[j]['text'])
+                if stop>start and offset<end:affected.append(j)
+                offset=stop
+            if not affected:return ()
+            removed.append((affected[0],affected[-1]))
+    return tuple(sorted(set(removed)))
+
+
 def distinct_picture_backups(ranked):
     """Try the strongest preview and a separate answer before nearby variants."""
     if len(ranked)<2:return list(ranked)
@@ -251,7 +284,7 @@ def validate_measured(cues,rows,schema,parsed):
     return validate(cues, rows, dict(picks=choices))
 
 
-def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_retry=False):
+def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_retry=False,audit_retry=False):
     path=Path(path)
     source_sha=source_report.get('source_sha256')
     duration=source_report.get('duration_sec')
@@ -261,7 +294,7 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
         raise ValueError('Sentence proposals require a checked source and valid duration')
     identity=dict(version=VERSION,source_sha256=source_sha,transcript_sha256=digest(cues))
     if excluded:
-        identity['picture_exclusions' if picture_retry else 'published_ranges']=[list(pair) for pair in excluded]
+        identity['audit_exclusions' if audit_retry else 'picture_exclusions' if picture_retry else 'published_ranges']=[list(pair) for pair in excluded]
     previous={}
     if path.is_file():
         try:
@@ -283,7 +316,7 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
             report['unverified_speaker_ranges']=conflicts
             excluded=(*excluded,*conflicts)
     groups=remaining_windows(cues,excluded)
-    if picture_retry:
+    if picture_retry or audit_retry:
         # Re-read only the two longest uninterrupted windows. Never ask the
         # reader to link separate sides of an unusable section.
         groups=sorted(groups,key=lambda g:cues[g[0]['start']]['start']-cues[g[-1]['end']]['end'])[:2]
@@ -292,7 +325,10 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
         query=measured_request(cues,rows) if short else request(rows)
         if query is None:continue
         prompt,schema=query
-        if alternate_topic:
+        if audit_retry:
+            prompt=('已将存在转写疑点的整句话隔离。只能选择另一段独立完整的论述，不能借用缺失原话，'
+                    '不得截掉前提、否定、数字或后续答案。内容不独立时返回空数组。\n'+prompt)
+        elif alternate_topic:
             prompt=('以下为避开已发内容之后的原片。每段只讲一件新事情，优先一件具体往事和与它直接相关的理由。'
                     '不得用整段访谈代替单个故事。主持人转问另一件事或回顾上个话题时，在提问前结束。'
                     '若有不同内容请分别提名；没有独立段落就返回空数组。\n'+prompt)

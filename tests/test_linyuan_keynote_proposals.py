@@ -406,3 +406,27 @@ def test_quoted_speaker_conflict_only_omits_complete_ambiguous_sentence():
     assert not K.quoted_speaker_conflicts(original)
     original[2]['text']='我说：李岩，你这个人很有意思。'
     assert not K.quoted_speaker_conflicts(original)
+
+
+def test_audit_fallback_excludes_whole_utterance_and_keeps_subsequent_checks(tmp_path):
+    original=cues()
+    def failure(quote,suspect):
+        issue=dict(quote=quote,suspect_quote=suspect)
+        return dict(part=1,stage='part-quality',retryable=False,
+            reason='原始ASR存在影响理解的疑点，禁止猜改后发布：'+json.dumps([issue],ensure_ascii=False))
+    f=failure(original[2]['text'],'产品')
+    picks=[dict(start=0,end=3)]
+    excluded=K.failed_audit_ranges(original,picks,[f])
+    assert excluded==((2,2),)
+    def query(prompt,schema,budget):
+        assert original[2]['text'] not in prompt and '转写疑点' in prompt
+        return '{"picks":[]}'
+    report=K.propose(original,source(),query,tmp_path/'proposal.json',excluded=excluded,audit_retry=True)
+    assert len(report['calls'])==2 and report['identity']['audit_exclusions']==[[2,2]]
+    assert not report['media_approved'] and not report['picks']
+    assert K.failed_audit_ranges(original,picks,[failure(original[0]['text']+original[1]['text'],'买过')])==((0,1),)
+    for bad in [dict(f,retryable=True),dict(f,part=2),dict(f,reason='转写服务超时'),
+                failure('完全不存在','不存在'),failure(original[2]['text'],'错误对象')]:
+        assert not K.failed_audit_ranges(original,picks,[bad])
+    original[1]['text']=original[2]['text']
+    assert not K.failed_audit_ranges(original,picks,[f])
