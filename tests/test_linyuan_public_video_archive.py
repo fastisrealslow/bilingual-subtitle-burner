@@ -449,3 +449,9 @@ def test_channel_topics_rotate_independently_without_extra_searches(archive):
         assert result['channel_query'] == query and result['added_count'] == 0
         state = json.loads(path.read_text())
     assert state['channel_topic_cursors'] == dict(zip(A.SEARCH_CHANNELS, [2, 1]))
+
+
+def test_sina_impersonation_reports_are_not_interviews():
+    assert not A.sina_candidate('A股大涨，“徐翔”归来？“王亚伟、林园、但斌”直播？真相竟是……')
+    assert not A.sina_candidate('有人冒充林园开设投资直播间')
+    assert A.sina_candidate('林园直播回应投资者：牛市初期怎样判断估值')

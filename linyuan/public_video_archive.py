@@ -347,6 +347,7 @@ SINA_URL = re.compile(r'https://(?:k[.]sina[.]com[.]cn/article_[0-9]+_m[0-9a-z]+
 
 def sina_candidate(title):
     return relevant(title) and not re.search(
+        '冒充林园|假冒林园|假林园|林园.{0,16}直播.{0,8}真相|林园.{0,18}仿冒账号|'
         '华林园|玉林园|弟子|语录|合集|内部|音频|录音|谁更像|投資解讀|极速版|AI配音', title)
 
 
@@ -381,7 +382,8 @@ def sina_watch(url, author, fetch, *, expected_title=None):
                 evidence='sina_public_player_video_id_title_duration_v1')
 
 
-SINA_TOPICS = ('价值投资', '茅台', '股东大会', '大健康', '访谈', '演讲', '可转债', '牛市')
+SINA_TOPICS = ('价值投资', '茅台', '股东大会', '大健康', '访谈', '演讲', '可转债', '牛市',
+               '投资者', '牛市初期', '市场', '老龄化', '医药', '估值', '私募', '分红')
 
 
 def grow_sina(base, target, fetch=public_page, seconds=40):
