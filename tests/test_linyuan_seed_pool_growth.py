@@ -721,3 +721,22 @@ def test_research_video_cannot_return_under_new_mid(base, cached):
     report=G.grow_weibo(base, session=session({MID: status()}))
     assert report['exact_checks']==int(not cached)
     assert report['added_count']==G.census(base)['total']==0
+
+
+def test_publisher_tag_requires_three_verified_distinct_videos_and_no_extra_pages(tmp_path):
+    posts = [dict(author='旺财学堂', title='#旺财学堂# 林园投资访谈',
+                  source_parent_id='weibo:1034:'+str(int(MID)+i), duration_sec=180,
+                  metadata_provenance='weibo_public_exact_post_video_identity') for i in range(3)]
+    assert G.publisher_video_tags(posts)==('#旺财学堂#',)
+    for bad in (dict(duration_sec=179),dict(author='其他作者'),dict(metadata_provenance='search'),
+                dict(source_parent_id=posts[0]['source_parent_id'])):
+        assert not G.publisher_video_tags(posts[:2]+[dict(posts[2],**bad)])
+    state=dict(archive_rotation=dict(cursor=len(G.WEIBO_ARCHIVES)))
+    report={}
+    G.search_weibo_topics(lambda *_:'{"statuses":[]}', '', tmp_path/'state.json', state, report, posts)
+    assert len(report['topic_search'])==4 and report['topic_search']['#旺财学堂#']==1
+
+
+def test_school_name_is_not_a_financial_speaker():
+    assert not G.weibo_speaker('街道在林园小学开展禁毒知识讲座')
+    assert G.weibo_speaker('林园：我怎样看待上市公司的长期投资价值')

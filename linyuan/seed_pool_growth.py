@@ -113,6 +113,26 @@ WEIBO_INTERVIEWS = (
 ) + tuple(f'{year}年 {kind}' for kind in ('采访','演讲','访谈') for year in range(2006,2027))
 
 
+def publisher_video_tags(evidence):
+    """Find exact publisher hashtags repeated on distinct verified videos."""
+    known = {tag.casefold() for tag in (*WEIBO_TOPICS, *WEIBO_ARCHIVES, '#林园#')}
+    parents = {}
+    for row in evidence:
+        name = (row.get('author') or '').strip()
+        duration = row.get('duration_sec')
+        parent = row.get('source_parent_id') or ''
+        if (not re.fullmatch(r'[A-Za-z0-9一-龥]{3,16}', name)
+                or row.get('metadata_provenance') != 'weibo_public_exact_post_video_identity'
+                or not re.fullmatch(r'weibo:1034:[0-9]{10,25}', parent)
+                or type(duration) not in (int, float) or not 180 <= duration <= 5400):
+            continue
+        tag = '#' + name + '#'
+        if tag.casefold() not in known and tag in (row.get('title') or ''):
+            parents.setdefault(tag, set()).add(parent)
+    return tuple(sorted((tag for tag, ids in parents.items() if len(ids) >= 3),
+                        key=lambda tag: (-len(parents[tag]), tag))[:8])
+
+
 def shared_video_topics(evidence):
     """Only learn search terms from multiple authors with distinct video IDs."""
     authors, parents, labels = {}, {}, {}
@@ -176,7 +196,12 @@ def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
         else:
             ordinary = chain(ordinary, rotating_batch('interview_rotation', WEIBO_INTERVIEWS,
                                                       path, 1, state=state))
-    archives = rotating_batch('archive_rotation', WEIBO_ARCHIVES, path, 2, state=state)
+    # Share the existing two archive slots. A publisher tag already
+    # selected by another lane must not advance two pages in one pass.
+    ordinary = tuple(ordinary)
+    archive_tags = tuple(WEIBO_ARCHIVES) + tuple(
+        tag for tag in publisher_video_tags(evidence) if tag not in ordinary)
+    archives = rotating_batch('archive_rotation', archive_tags, path, 2, state=state)
     for word in chain(ordinary, archives):
         if word in WEIBO_INTERVIEWS:
             report['interview_query'] = word
@@ -213,7 +238,7 @@ def weibo_speaker(text):
     if '马来西亚林园' in text or re.search(r'股市林园[：:]\s*K线一旦|聊聊林园总?.{0,8}演讲系列', text):
         return False
     # A comparison or generic hashtag alone does not identify the speaker.
-    cleaned = re.sub(r'林园间|林园景区|林园风光|#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
+    cleaned = re.sub(r'林园间|林园景区|林园风光|林园小学|林园中学|#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
     # A trending tag appended to unrelated market commentary is not
     # attribution. Keep headlines that open with a quoted news hashtag.
     body = re.sub(r'#[^#\n]+#|https?://\S+', '', cleaned).strip()
