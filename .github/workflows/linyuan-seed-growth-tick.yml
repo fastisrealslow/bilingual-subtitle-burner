@@ -55,6 +55,7 @@ jobs:
         continue-on-error: true
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          LINYUAN_SEED_ARCHIVE_SEARCH: '1'
         run: python -u seed_pool_growth.py --target 10000 --limit 48
       - name: 将新核验长母片立即写入候选目录（不增加网络请求或生产并发）
         id: seed_catalogue

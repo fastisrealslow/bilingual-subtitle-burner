@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -34,6 +35,20 @@ QUERIES = ('林园 完整访谈', '林园 演讲', '林园 第一财经', '林�
 LONG_QUERIES=('林园 2026 完整访谈','林园 2025 完整访谈')+QUERIES[:18]+('林园 投资者交流 完整','林园 圆桌会议 完整',
     '林园 投资讲座 全程','林园 申万宏源 全集',
     '林园 大咖访谈 投资故事','林园投研 线下交流 记录')
+
+
+ARCHIVE_QUERIES = tuple('林园 ' + topic for topic in (
+    '港股', '可转债投资', '市场估值', '牙科', '人口老龄化', '白酒投资',
+    '大牛市', '满仓', '股息率', '现金分红', '市盈率', '低估值',
+    '嘴巴', '三大病', '糖尿病', '高血压', '心脑血管', '中药',
+    '投资逻辑', '医药股', '消费股', '股市行情', '选股', '投资机会',
+    '股神', '八千元', '深圳', '深发展', '招股说明书', '调研',
+    '贵州茅台', '五粮液', '伊利', '东阿阿胶', '云南白药', '招商银行',
+    '投资人交流会', '私募峰会', '投资策略会', '直播回放', '路演', '现场问答',
+    '投资者提问', '现场交流', '采访', '对话', '股东会', '演讲实录',
+    '投资心得', '投资风险', '长期持有', '价值投资', '资产配置', '复利',
+    '2015', '2016', '2017', '2018', '2020', '2021', '2022', '2023',
+))
 
 
 def discovery_queries(path, prefer_long=False, state=None):
@@ -272,7 +287,21 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     discovery_excluded=Counter()
     if search:
         search_scan = json.loads(state.read_text()) if state.exists() else {}
-        for index,query in enumerate(discovery_queries(state,prefer_long,state=search_scan)):
+        def queries():
+            yield from discovery_queries(state, prefer_long, state=search_scan)
+            if os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1' or replenishing:
+                return
+            archive = rotating_batch('archive_queries', ARCHIVE_QUERIES, state, 9, state=search_scan)
+            for _ in range(min(9, len(ARCHIVE_QUERIES))):
+                ready = sum(not discovery_exclusion(row)
+                            and float(row.get('verification_retry_after') or 0) <= time.time()
+                            for row in pending.values())
+                if ready >= min(remaining, limit) or time.monotonic() >= deadline - 110:
+                    break
+                time.sleep(1)
+                yield next(archive)
+
+        for index,query in enumerate(queries()):
             if time.monotonic() >= deadline:
                 report['errors'].append(dict(stage='budget', error='time_budget_reached'))
                 break

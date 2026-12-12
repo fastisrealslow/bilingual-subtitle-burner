@@ -183,6 +183,27 @@ def test_failed_lookup_is_deferred_without_hiding_it_or_resetting_cursors(tmp_pa
     assert len(calls)==2 and json.loads((tmp_path/'bilibili_seeds.json').read_text())['seeds']==[]
 
 
+def test_archive_search_stops_at_ready_budget_and_resumes_at_next_topic(tmp_path, monkeypatch):
+    import seed_growth as G
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH', '1')
+    monkeypatch.setattr(G, 'census', lambda _: dict(total=0))
+    monkeypatch.setattr(G, 'existing_roots', lambda _: set())
+    monkeypatch.setattr(G, 'catalog_leads', lambda _: [])
+    monkeypatch.setattr(G.time, 'sleep', lambda _: None)
+    (tmp_path/'bilibili_seeds.json').write_text('{"seeds":[]}')
+    calls = []
+    def search(self, query):
+        if query not in G.ARCHIVE_QUERIES:
+            return []
+        calls.append(query)
+        return [dict(bvid='BV1NpBFYkEKx', title='林园完整访谈', duration=1800, up='实际作者')]
+    monkeypatch.setattr(monitor.BilibiliSearchSource, '_fetch_via_api', search)
+    for _ in range(2):
+        report = G.run(tmp_path, limit=1, verify=lambda row: evidence(row['bvid']))
+        assert report['exact_checks'] == 1
+    assert calls == list(G.ARCHIVE_QUERIES[:2])
+
+
 def test_search_depth_rotates_without_more_requests_or_resetting_other_progress(tmp_path,monkeypatch):
     import seed_growth as G
     monkeypatch.setattr(G,'census',lambda _:dict(total=0))
