@@ -595,3 +595,41 @@ def test_series_coverage_skips_siblings_only_as_anchors(tmp_path, monkeypatch):
     monkeypatch.setattr(G.time,'time',lambda:later)
     G.run(tmp_path,target=10000,limit=1,search=False)
     assert len(calls)==1
+
+
+def test_web_lead_requires_exact_pages_and_retains_retry(tmp_path, monkeypatch):
+    import seed_growth as G
+    import seed_campaign
+    for name,key in [('douyin','urls'),('weibo','urls'),('haokan','vids'),('netease','vcodes'),('yicai','ids')]:
+        (tmp_path/(name+'_seeds.json')).write_text(json.dumps({key:[]}))
+    (tmp_path/'up_videos.json').write_text('[]')
+    (tmp_path/'bilibili_seeds.json').write_text('{"seeds":[]}')
+    (tmp_path/'monitor_v2_config.json').write_text(json.dumps([
+        dict(type='bilibili_collection',seeds_file='bilibili_seeds.json')]))
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    path=tmp_path/'.automation/seed_growth_leads.json'
+    ids=['BV1LQVc6eEFu','BV1NpBFYkEKx','BV1Nfji64E9e','BV1RNrhByEEB']
+    rows={i:dict(bvid=i,discovery='indexed_public_video',catalog_title='林园访谈',
+                 catalog_duration=None) for i in ids}
+    rows[ids[2]]['catalog_title']='林园纯音频'
+    rows[ids[3]]['discovery']='normal_public_search'
+    G.save_pending_leads(path,rows)
+    assert set(G.pending_leads(path))==set(ids[:2]) and G.census(tmp_path)['total']==0
+    calls=[]
+    def fetch(url,**kwargs):
+        vid=url.split('bvid=')[1]
+        calls.append(vid)
+        pages=[dict(page=1,cid=11,duration=840)] if vid==ids[0] else []
+        return json.dumps(dict(code=0,data=dict(bvid=vid,title='林园：投资不加杠杆',
+            owner=dict(name='真实作者',mid=77),rights=dict(no_reprint=1),pages=pages)))
+    monkeypatch.setattr(seed_campaign,'metadata_session',lambda:fetch)
+    report=G.run(tmp_path,target=10000,limit=2,search=False)
+    assert report['indexed_checks']==2 and report['after']['total']==1
+    entry=json.loads((tmp_path/'bilibili_seeds.json').read_text())['seeds'][0]
+    assert entry['pages'][0]['duration']==840 and not entry['direct_dispatch']
+    assert G.pending_leads(path)[ids[1]]['verification_retry_after']>G.time.time()
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[dict(bvid=ids[1],catalog_duration=910,
+        discovery='historical_catalog_revalidated',catalog_title='林园专访',catalog_author='真实作者')])
+    assert G.run(tmp_path,target=10000,search=False)['exact_checks']==0
+    assert G.pending_leads(path)[ids[1]]['catalog_duration']==910 and len(calls)==2

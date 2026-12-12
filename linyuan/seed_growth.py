@@ -340,7 +340,11 @@ def pending_leads(path):
         raise ValueError('Invalid pending seed discovery queue')
     return {r['bvid']: r for r in data['leads'] if isinstance(r, dict)
             and BVID.fullmatch(str(r.get('bvid', '')))
-            and eligible_duration(monitor.duration_seconds(r.get('catalog_duration')))}
+            and (eligible_duration(monitor.duration_seconds(r.get('catalog_duration')))
+                 or (r.get('discovery') == 'indexed_public_video'
+                     and r.get('catalog_duration') is None
+                     and isinstance(r.get('catalog_title'), str)
+                     and '林园' in r['catalog_title'] and not discovery_exclusion(r)))}
 
 
 def save_pending_leads(path, leads):
@@ -442,7 +446,13 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         if row['bvid'] not in roots:
             # A cached catalogue row has no newer observation timestamp: it
             # must not clear a pending denial or reset exact-lookup budgets.
-            pending[row['bvid']] = {**row, **pending.get(row['bvid'], {})}
+            prior = pending.get(row['bvid'], {})
+            if prior.get('discovery') == 'indexed_public_video':
+                # Upgrade the search snippet with actual catalogue metadata.
+                # The earlier retry deadline still applies.
+                pending[row['bvid']] = {**prior, **row}
+            else:
+                pending[row['bvid']] = {**row, **prior}
     data = json.loads((base / 'bilibili_seeds.json').read_text())
     discovery_excluded=Counter()
     if search:
@@ -567,7 +577,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                          if float(r.get('verification_retry_after') or 0) <= time.time()
                          and discovery_exclusion(r) is None
                          and (not replenishing or 1200<=float(r.get('catalog_duration') or 0)<=5400)),
-                        key=lambda r: (-r['catalog_duration'], r['bvid']))
+                        key=lambda r: (-(r.get('catalog_duration') or 0), r['bvid']))
     report['verification_ready_lead_count']=len(candidates)
     report['verification_deferred_lead_count']=sum(discovery_exclusion(lead) is None for lead in pending.values())-len(candidates)
     rows = []
@@ -628,6 +638,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     for bvid, lead in series_leads.items():
         if bvid not in roots and bvid not in pending and not discovery_exclusion(lead):
             pending[bvid] = lead
+    report['indexed_checks'] = sum(row.get('discovery') == 'indexed_public_video' for row in rows)
     report['series_checks'] = sum(row.get('discovery') == 'uploader_series' for row in rows)
     if replenishing:
         # Reuse the same identity/no-reprint/programme-hold checks, then keep
