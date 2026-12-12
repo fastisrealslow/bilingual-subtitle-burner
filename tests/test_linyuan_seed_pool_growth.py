@@ -376,3 +376,10 @@ def test_archive_topics_reach_deep_pages_within_four_searches(tmp_path):
     assert calls[2]==('林园 '+G.WEIBO_ARCHIVES[0],1)
     assert calls[18]==(calls[2][0],2)
     assert calls[16]==('林园 '+G.WEIBO_TOPICS[8],1)
+
+
+def test_weibo_promo_link_does_not_establish_guest_identity():
+    assert not G.weibo_speaker('中国百亿私募最多的五大城市！\n王文、但斌、林园等最新业绩查看http://t.cn/abc')
+    assert not G.weibo_speaker('私募基金经理，热门TOP10揭晓！\n林园最新路演直播预约http://t.cn/abc')
+    assert not G.weibo_speaker('大佬访谈合集！\n但斌、林园等旗下私募基金业绩查看http://t.cn/abc')
+    assert G.weibo_speaker('林园：谈谈我的投资经历\n基金经理最新业绩查看 http://t.cn/abc')

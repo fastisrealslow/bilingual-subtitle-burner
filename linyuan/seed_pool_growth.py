@@ -121,6 +121,9 @@ def search_weibo_topics(request, xsrf, path, state, report):
 
 def weibo_speaker(text):
     from fc import index as fc
+    # A promotional footer can name guests unrelated to the actual video.
+    text = '\n'.join(line for line in text.splitlines() if not re.search(
+        r'(?:业绩查看|最新持仓名单|持仓明细|路演直播预约|直播预约|路演预约)\s*[:：]?\s*https?://', line))
     # A comparison or generic hashtag alone does not identify the speaker.
     cleaned = re.sub(r'林园间|林园景区|林园风光|#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
     return '林园' in cleaned and fc.title_has_target_speaker(text)
