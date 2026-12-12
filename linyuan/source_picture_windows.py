@@ -74,10 +74,11 @@ def stable_groups(cues,groups,samples,minimum,query):
                 # interval may restore the first sentence of an existing run.
                 # Do not infer a missing first sample or extend across a miss.
                 margin=min(.75,(lo-samples[start-1][0])/2) if start else 0
-                runs.append((lo,hi,margin))
+                next_miss=samples[i][0] if not ok else None
+                runs.append((lo,hi,margin,next_miss))
             start=None
     options=[]
-    for lo,hi,margin in runs:
+    for lo,hi,margin,next_miss in runs:
         for group in groups:
             rows=[r for r in group if lo<=cues[r['start']]['start'] and cues[r['end']]['end']<=hi]
             if not rows or len(rows)==len(group):continue
@@ -91,6 +92,18 @@ def stable_groups(cues,groups,samples,minimum,query):
             length=cues[rows[-1]['end']]['end']-cues[rows[0]['start']]['start']
             if length>=minimum and query(cues,rows):
                 options.append((length,rows))
+                continue
+            # Recover one intact final sentence straddling the last hit,
+            # strictly before an observed miss. This only asks the reader;
+            # never trim at sample times or skip frame-by-frame validation.
+            last=group.index(rows[-1])
+            if next_miss is None or last+1>=len(group):continue
+            final=group[last+1]
+            a,b=cues[final['start']]['start'],cues[final['end']]['end']
+            if not (final['start']==rows[-1]['end']+1 and a<=hi<b<next_miss and b-hi<=1.25):continue
+            length=b-cues[rows[0]['start']]['start']
+            if length>=minimum and query(cues,[*rows,final]):
+                options.append((length,[*rows,final]))
     chosen=[]
     for _,rows in sorted(options,key=lambda x:-x[0]):
         if any(rows[0]['start']<=g[-1]['end'] and g[0]['start']<=rows[-1]['end'] for g in chosen):
