@@ -3,7 +3,7 @@ import math
 import time
 
 
-def sample(src,reference,models,threshold,duration,*,limit=540,seconds=70):
+def sample(src,reference,models,threshold,duration,*,limit=540,seconds=70,offset=0):
     import cv2
     started=time.monotonic()
     detector=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.80,
@@ -33,9 +33,10 @@ def sample(src,reference,models,threshold,duration,*,limit=540,seconds=70):
         for i in range(limit):
             when=(i+.5)*step
             if when>=duration or time.monotonic()-started>=seconds:break
-            target=round(when*fps)
+            target=round((offset+when)*fps)
             if n<target-4*fps:
                 if not cap.set(cv2.CAP_PROP_POS_FRAMES,target):break
+                if offset and abs(cap.get(cv2.CAP_PROP_POS_FRAMES)-target)>.5:break
                 n=target-1
             while n<target:
                 if not cap.grab():return rows
@@ -74,10 +75,11 @@ def stable_groups(cues,groups,samples,minimum,query):
                 # interval may restore the first sentence of an existing run.
                 # Do not infer a missing first sample or extend across a miss.
                 margin=min(.75,(lo-samples[start-1][0])/2) if start else 0
-                runs.append((lo,hi,margin))
+                next_miss=samples[i][0] if not ok else None
+                runs.append((lo,hi,margin,next_miss))
             start=None
-    options=[]
-    for lo,hi,margin in runs:
+    options=[]; extra=[]
+    for lo,hi,margin,next_miss in runs:
         for group in groups:
             rows=[r for r in group if lo<=cues[r['start']]['start'] and cues[r['end']]['end']<=hi]
             if not rows or len(rows)==len(group):continue
@@ -91,8 +93,21 @@ def stable_groups(cues,groups,samples,minimum,query):
             length=cues[rows[-1]['end']]['end']-cues[rows[0]['start']]['start']
             if length>=minimum and query(cues,rows):
                 options.append((length,rows))
+                continue
+            # Recover one intact final sentence straddling the last hit,
+            # strictly before an observed miss. This only asks the reader;
+            # never trim at sample times or skip frame-by-frame validation.
+            last=group.index(rows[-1])
+            if next_miss is None or last+1>=len(group):continue
+            final=group[last+1]
+            a,b=cues[final['start']]['start'],cues[final['end']]['end']
+            if not (final['start']==rows[-1]['end']+1 and a<=hi<b<next_miss and b-hi<=1.25):continue
+            length=b-cues[rows[0]['start']]['start']
+            if length>=minimum and query(cues,[*rows,final]):
+                extra.append((length,[*rows,final]))
     chosen=[]
-    for _,rows in sorted(options,key=lambda x:-x[0]):
+    # Keep both existing slots if already filled; extra windows are backfills.
+    for _,rows in sorted(options,key=lambda x:-x[0])+sorted(extra,key=lambda x:-x[0]):
         if any(rows[0]['start']<=g[-1]['end'] and g[0]['start']<=rows[-1]['end'] for g in chosen):
             continue
         chosen.append(rows)
@@ -100,11 +115,46 @@ def stable_groups(cues,groups,samples,minimum,query):
     return chosen
 
 
-def try_sample(src,reference,models,threshold,duration):
+def preview_interval(cues, groups, duration):
+    """Keep one contiguous scan and prefer complete, non-rejected answers."""
+    if not 810 < duration <= 5400:
+        return None
+    intervals = []
+    for rows in groups:
+        if not rows:
+            continue
+        a = cues[rows[0]['start']]['start']
+        b = cues[rows[-1]['end']]['end']
+        if 0 <= a < b <= duration and b - a >= 20:
+            intervals.append((a, b))
+    if not intervals:
+        return None
+    # The overlapping reader windows must not cast multiple votes.
+    merged = []
+    for a,b in sorted(intervals):
+        if merged and a <= merged[-1][1]:
+            merged[-1] = (merged[-1][0],max(merged[-1][1],b))
+        else:
+            merged.append((a,b))
+    starts = {0.,duration-810}
+    for a,b in merged:
+        starts.update(max(0.,min(duration-810,t)) for t in (a-2,b-808,a,b-810))
+    def score(t):
+        return (sum(max(0,min(t+810,b)-max(a,t)) for a,b in merged),
+                sum(t+1 <= a and b <= t+809 for a,b in intervals),-t)
+    return max(starts,key=score),810
+
+
+def try_sample(src,reference,models,threshold,duration,*,cues=(),groups=()):
     # Only the ordering of optional retries benefits from this probe.
     # A partial or unavailable preview never becomes a negative verdict.
-    if not 60<=duration<=810:return []
+    if not 60<=duration<=5400:return []
     try:
+        if duration>810:
+            interval=preview_interval(cues,groups,duration)
+            if not interval:return []
+            offset,length=interval
+            return sample(src,reference,models,threshold,length,offset=offset)
         return sample(src,reference,models,threshold,duration)
     except Exception:
         return []

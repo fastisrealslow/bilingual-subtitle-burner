@@ -7453,17 +7453,22 @@ def main():
                 from keynote_proposals import failed_picture_ranges,failed_audit_ranges,propose
                 audit_ranges=failed_audit_ranges(cues,source_picks,rejected)
                 removed=audit_ranges or failed_picture_ranges(cues,source_picks,rejected)
+                if not removed:
+                    from keynote_proposals import disjoint_retry_ranges
+                    removed=disjoint_retry_ranges(cues,source_picks,rejected)
                 if removed:
                     def read_again(prompt,schema,budget):
                         return llm([dict(role='user',content=prompt)],api_key,temperature=0,
                             max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
                     kind='audit' if audit_ranges else 'picture'
                     picture_samples=[]
-                    if not audit_ranges and 60<=source_report['duration_sec']<=810:
+                    if not audit_ranges and 60<=source_report['duration_sec']<=5400:
                         from source_picture_windows import try_sample
+                        from keynote_proposals import remaining_windows
                         try:
                             picture_samples=try_sample(src,_download_speaker_reference(args.speaker,work),
-                                _local_face_models(),LOCAL_FACE_COSINE_THRESHOLD,source_report['duration_sec'])
+                                _local_face_models(),LOCAL_FACE_COSINE_THRESHOLD,source_report['duration_sec'],
+                                cues=cues,groups=remaining_windows(cues,removed) if source_report['duration_sec']>810 else ())
                         except (ValueError,RuntimeError,OSError,VisualQualityError):
                             picture_samples=[]
                     retry=propose(cues,source_report,read_again,work/f'selection_diagnostics_{kind}.json',
