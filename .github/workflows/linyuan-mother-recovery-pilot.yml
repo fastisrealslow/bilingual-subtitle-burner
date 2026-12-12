@@ -21,7 +21,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1101-cf6196":[41337714147,"https://m.weibo.cn/detail/5091968866584227","03a8211b3ea3bf3436a67e616463a63573c480244e4d0d02af6c1636e8d418c4"],"ly-1107-9d2414":[42391184179,"https://m.weibo.cn/detail/5261213442512287","c43be0d394cec8eddb95ca276605def2c2bca3571f8c39d693a5767a5260cfed"],"ly-1122-526004":[45019550082,"https://m.weibo.cn/detail/5216165372627243","70e7f2948a657d33e6e391610f0be02ae2fd33b5c92332ecfbd011c67f18a200"]}
+          selected = {"ly-1101-cf6196":[41337714147,"https://m.weibo.cn/detail/5091968866584227","03a8211b3ea3bf3436a67e616463a63573c480244e4d0d02af6c1636e8d418c4"],"ly-1122-526004":[45019550082,"https://m.weibo.cn/detail/5216165372627243","70e7f2948a657d33e6e391610f0be02ae2fd33b5c92332ecfbd011c67f18a200"],"ly-1030-f1cbd2":[41035930931,"https://m.weibo.cn/detail/5251077587868138","62dcb7093cc5013dc5d8a43cf52e1990db01cc455939fee789114b6700d08429"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           import time
@@ -46,10 +46,10 @@ jobs:
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
               if entry.get('source_check_retry_after') or entry.get('repair_bvid') or entry.get('uploading') or entry.get('publication_quarantined'):continue
-              if ((entry.get('editorial_profile') or 'baseline')!='baseline' or entry.get('output_layout')!={"ly-1101-cf6196":"portrait","ly-1107-9d2414":"portrait","ly-1122-526004":"auto"}[slug] or entry['source_url']!=url or
-                  entry.get('failure_stage')!='editorial-or-render' or report.get('run_id')!=old_run or
+              if ((entry.get('editorial_profile') or 'baseline')!='baseline' or entry.get('output_layout')!={"ly-1101-cf6196":"portrait","ly-1030-f1cbd2":"portrait","ly-1122-526004":"auto"}[slug] or entry['source_url']!=url or
+                  entry.get('failure_stage')!=('quality-service' if slug=='ly-1030-f1cbd2' else 'editorial-or-render') or report.get('run_id')!=old_run or
                   report.get('accepted')!=0 or ctx.get('passed')!=True or ctx.get('source_url')!=url or
-                  ctx.get('source_sha256')!=digest or not entry.get('last_error','').startswith(('源视频比选段短','字幕逐字时间倒退或重叠','封面生成/人物/角标复检失败：持续黑区'))):
+                  ctx.get('source_sha256')!=digest or not entry.get('last_error','').startswith(('源视频比选段短','字幕分屏未完成','封面生成/人物/角标复检失败：持续黑区'))):
                   print(slug,'source state changed');continue
               if any(row.get('slug')==slug and row.get('parts') for row in json.load(open('linyuan/.automation/source_inventory.json'))['artifacts']):
                   print(slug,'delivery already listed');continue
@@ -61,7 +61,7 @@ jobs:
                   print(slug,'known restriction');continue
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
-                            occasion={'ly-1107-9d2414':'原帖标注2026年1月26日林园演讲','ly-1122-526004':'原帖标注2020年9月10日林园分享'}.get(slug,'林园历史访谈，具体录制日期未核实'), auto_publish='false',
+                            occasion={'ly-1030-f1cbd2':'原帖标注251231第一财经直播','ly-1122-526004':'原帖标注2020年9月10日林园分享'}.get(slug,'林园历史访谈，具体录制日期未核实'), auto_publish='false',
                             editorial_profile=entry.get('editorial_profile') or 'baseline',output_layout=entry['output_layout'],recovery_run_id='')
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
