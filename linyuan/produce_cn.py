@@ -5096,7 +5096,7 @@ def verify_review_tiled_source_marks(src, start, end, proof_path):
         raise VisualQualityError('原片存在多处斜铺半透明「天玉朋友圈」水印，禁止作为新版对照片')
 
 
-def selected_segment_exclusions(src,start,duration,directory,initial=()):
+def selected_segment_exclusions(src,start,duration,directory,initial=(),source_text=None):
     """Know recurring source text bands before locking the first shot's scale."""
     import cv2
     marks=[tuple(r) for r in initial]
@@ -5109,6 +5109,11 @@ def selected_segment_exclusions(src,start,duration,directory,initial=()):
             if not ok:raise VisualQualityError('来源文字预检抽帧不足')
             for rect in selected_frame_logos(frame,directory,index):
                 if tuple(rect) not in marks:marks.append(tuple(rect))
+            if source_text is not None:
+                # Each single-frame OCR report numbers its frame zero.
+                # Keep actual source indices so repeated frames cannot vote twice.
+                evidence=json.loads((Path(directory)/'corner_ocr.json').read_text())['evidence']
+                source_text.extend(dict(row,frame=index) for row in evidence)
     finally:
         cap.release()
     return marks
@@ -6286,8 +6291,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             # Track identity in the selected interval before composing the card.
             from live_tracking import render_tracked,source_reference_samples
             tracked=work/f'tracked{suffix}{marker}{n}.mp4'
+            source_text=[]
             source_marks=selected_segment_exclusions(src,s0,seg_dur,
-                work/f'source-corners{suffix}{n}',source_report.get('detected_corner_logos') or ())
+                work/f'source-corners{suffix}{n}',source_report.get('detected_corner_logos') or (),source_text)
             def render_window(path, marks):
                 return render_tracked(src,s0,seg_dur,path,
                     _download_speaker_reference(speaker,work),_local_face_models(),
@@ -6306,19 +6312,26 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             try:
                 verify_live_region_after_render(tracked,live_region=tracked_region)
             except VisualQualityError as exc:
-                if (os.environ.get('LINYUAN_STATIC_CORNER_REPAIR', '0') != '1'
-                        or not str(exc).startswith('真人动态区仍有稳定来源角标：')):
+                captions=str(exc).startswith(('真人动态区检出跨帧变化的原素材字幕','真人动态区仍有原素材字幕或免责声明条'))
+                if captions:
+                    from source_caption_reframe import proposed_bands
+                    extra=proposed_bands(source_text)
+                    ocr=dict(coordinates='source',evidence=source_text)
+                elif (os.environ.get('LINYUAN_STATIC_CORNER_REPAIR', '0') == '1'
+                        and str(exc).startswith('真人动态区仍有稳定来源角标：')):
+                    from static_corner_repair import source_exclusions
+                    ocr_path=tracked.parent/'_tmp'/('live-region-'+tracked.stem)/'corner_ocr.json'
+                    ocr=json.loads(ocr_path.read_text())
+                    extra=source_exclusions(tracking,ocr.get('logos',[]),W,H)
+                else:
                     raise
-                from static_corner_repair import source_exclusions
-                ocr_path=tracked.parent/'_tmp'/('live-region-'+tracked.stem)/'corner_ocr.json'
-                ocr=json.loads(ocr_path.read_text())
-                extra=source_exclusions(tracking,ocr.get('logos',[]),W,H)
                 if not extra:
                     raise
                 # Keep the failed render and all its evidence; only one new
                 # crop is attempted. The same complete gates run again.
-                repair=tracked.with_name(tracked.stem+'-corner-repair.mp4')
-                (work/f'corner-repair{suffix}{n}.json').write_text(json.dumps(dict(
+                repair=tracked.with_name(tracked.stem+('-caption-repair.mp4' if captions else '-corner-repair.mp4'))
+                repair_kind='caption' if captions else 'corner'
+                (work/f'{repair_kind}-repair{suffix}{n}.json').write_text(json.dumps(dict(
                     source_sha256=source_report.get('source_sha256'),source_start=s0,
                     duration=seg_dur,original=str(tracked),repaired=str(repair),
                     reason=str(exc),source_exclusions=extra,original_tracking=tracking,

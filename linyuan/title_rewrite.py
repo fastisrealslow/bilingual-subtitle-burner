@@ -600,7 +600,20 @@ def copy_fragment(text):
     return dangling_tail(text)
 
 
+def dividend_negation_error(title,cover,source):
+    body=compact(source)
+    if ('分红' not in body or not re.search(r'全部给我分|都要去分掉|全部分掉|都分红了',body)
+            or re.search(r'不分钱|不分现金|不发现金',body)):
+        return None
+    for phrase in (title,cover):
+        if re.search(r'分红(?:但|却|而|就是)?不(?:分钱|分现金|发现金)',compact(phrase or '')):
+            return '原话要求分掉利润，不能把不融资改写为分红不分钱'
+    return None
+
+
 def relation_error(title, cover, source):
+    issue=dividend_negation_error(title,cover,source)
+    if issue:return issue
     # The real 165 CPU review approved the opposite of "没有龙头" even
     # with correctly attributed guest evidence. Preserve this explicit phase
     # distinction; an already chosen leader is not an emerging future leader.
@@ -2255,6 +2268,8 @@ def error(title, proof, transcript=None, speaker='林园'):
     evidence = proof.get('evidence')
     if not isinstance(evidence, list) or not evidence or any(not isinstance(q, str) for q in evidence):
         return '标题缺少完整原文证据'
+    dividend_issue=dividend_negation_error(title,proof['cover'],transcript or ''.join(evidence))
+    if dividend_issue:return dividend_issue
     directive_issue=unsupported_trade_directive_error(title,proof['cover'],transcript or ''.join(evidence))
     if directive_issue:return directive_issue
     range_issue = quantity_range_error(title, proof['cover'], transcript or title + ''.join(evidence))
