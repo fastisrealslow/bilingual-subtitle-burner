@@ -1352,6 +1352,17 @@ def population_scope_error(title,cover,transcript):
 
 def research_scope_error(title, cover, transcript):
     source=compact(transcript)
+    # Do not transfer a claim about a new indication to the original one.
+    contrast = re.search(r'(?:本来|原来|最初)(?:是|比较|用来|用于)*治(?:疗)?([\u4e00-\u9fff]{1,7}?病)(?:的)?'
+                         r'.{0,20}?(?:又发现|后来|还可以).{0,12}?(?:别的病|其他病|其它病|另一种病)'
+                         r'.{0,16}?(?:有效|效果)',source)
+    if contrast:
+        for copy in (title,cover):
+            text=compact(copy)
+            if re.search(re.escape(contrast[1])+r'(?:的|有|很|非常|特别|疗效|治疗){0,3}(?:效果|有效|疗效|特效)',text):
+                return '原话评价的是另一种用途，不得把疗效归到原来的适应症'
+            if re.search(r'老药新用.{0,5}(?:不用|无需|不需要|不必|免去)研发',text):
+                return '保留原话里的个例范围，不能把老药新用概括为无需研发'
     # Oct10 real 9B control: “我跑的/我去的都还不错” was reviewed
     # as “上市企业整体不错，经营压力不大，大家信心很足”.
     # Keep this observed company-visit qualifier in each independent surface.

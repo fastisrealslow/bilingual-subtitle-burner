@@ -1,0 +1,12 @@
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'linyuan'))
+import title_rewrite as T
+
+SOURCE='有些就是老药新用，啊，本来是比较治疗肝病的，又发现它有治疗别的病，它也是有效的，嗯，而且效果非常好。'
+
+def test_claim_cannot_be_moved_back_to_old_indication():
+    assert T.research_scope_error('林园：治肝病效果极好','老药有了新用途',SOURCE)
+    assert T.research_scope_error('林园：有些老药有了新用途','老药新用不用研发',SOURCE)
+    assert not T.research_scope_error('林园：有些老药也能有新用途','老药有了新用途',SOURCE)
+    assert not T.research_scope_error('林园：治肝病效果极好','药物原用途','原来治疗肝病效果极好。')
