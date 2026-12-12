@@ -1,7 +1,7 @@
 name: 首次成片校验及库存登记
 on:
   push:
-    branches: [codex/linyuan-mother-recovery-1212]
+    branches: [codex/linyuan-mother-recovery-1212-verify]
     paths: ['.github/workflows/linyuan-mother-verify.yml']
 permissions:
   contents: write
@@ -146,7 +146,7 @@ jobs:
                       if attempt==3:raise
                       time.sleep(3)
           
-          register("ly-1122-0ce3db", 45066420974, 48990525282, "422476d28073ea567af642ba4fd213ecb0b9183c", "https://m.weibo.cn/detail/4957581816892868", "4f60b32033379099f8ddeddf287c0e38db753c5ecef6f293b18d41ac79ddac26")
+          register("ly-1104-558df7", 41896148264, 48991380962, "e050bf5fc71ce4ac311d57791bd215cbbb58d19b", "https://m.weibo.cn/detail/4969045021427575", "119966a7022005711717b0faf8cac8b3552dea525060d18a1098a43642ca363c")
           PY
       - name: 重新核对正式库存
         run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
