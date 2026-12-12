@@ -174525,7 +174525,35 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-12T11:23:41+08:00"
+   "publish_time": "2026-12-12T11:23:41+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1212-edc445",
+    "run_id": 48959274086,
+    "artifact_id": 16611392174,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d6a2e6bc0344b418725fad82935784bc83c80ea60c0d42dd0c60942a38a7b443",
+     "duration_sec": 111.06,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5375262124676004"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：每屏末词编号必须有效且严格递增，最后一项必须等于总词数（首项不必为1）。请重新按原文输出全部字幕。"
+     }
+    ]
+   },
+   "source_check_report_id": 16611392174,
+   "source_check_run_id": 48959274086,
+   "last_error": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：每屏末词编号必须有效且严格递增，最后一项必须等于总词数（首项不必为1）。请重新按原文输出全部字幕。",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797072119
   },
   {
    "key": "bilibili_search:BV15KJP6WERN",
@@ -174950,8 +174978,8 @@
    "publish_time": "2026-11-22T05:49:37+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-3f061f",
-    "run_id": 45018514169,
-    "artifact_id": 14752468483,
+    "run_id": 48961257577,
+    "artifact_id": 16611223012,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -174971,15 +174999,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 45018514169,
-    "artifact_id": 14752468483,
+    "run_id": 48961257577,
+    "artifact_id": 16611223012,
     "name": "production-reject-ly-1122-3f061f",
     "retained": true
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -175017,8 +175045,8 @@
    "publish_time": "2026-11-15T16:29:53+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-6f4e8a",
-    "run_id": 45010091358,
-    "artifact_id": 14748859311,
+    "run_id": 48961272679,
+    "artifact_id": 16611676397,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -175038,15 +175066,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 45010091358,
-    "artifact_id": 14748859311,
+    "run_id": 48961272679,
+    "artifact_id": 16611676397,
     "name": "production-reject-ly-1122-6f4e8a",
     "retained": true
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -175084,8 +175112,8 @@
    "publish_time": "2023-12-13T15:11:01+08:00",
    "production_failure_summary": {
     "slug": "ly-1211-f90526",
-    "run_id": 48876564786,
-    "artifact_id": 16571126246,
+    "run_id": 48961288473,
+    "artifact_id": 16611627137,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -175105,15 +175133,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48876564786,
-    "artifact_id": 16571126246,
+    "run_id": 48961288473,
+    "artifact_id": 16611627137,
     "name": "production-reject-ly-1211-f90526",
     "retained": true
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -175151,8 +175179,8 @@
    "publish_time": "2026-12-11T20:40:01+08:00",
    "production_failure_summary": {
     "slug": "ly-1211-e7b6cd",
-    "run_id": 48843940453,
-    "artifact_id": 16555306507,
+    "run_id": 48961303086,
+    "artifact_id": 16611945424,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -175172,15 +175200,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48843940453,
-    "artifact_id": 16555306507,
+    "run_id": 48961303086,
+    "artifact_id": 16611945424,
     "name": "production-reject-ly-1211-e7b6cd",
     "retained": true
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
