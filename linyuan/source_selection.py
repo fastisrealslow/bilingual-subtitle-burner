@@ -374,6 +374,103 @@ def boundary_error(cues,pick):
     return None
 
 
+# Conservative head trim for new automatic Q&As. No search for a topic
+# keyword: the entire discarded prefix must be free of content.
+_HESITATION = re.compile(r'(?:嗯|啊|呃|哦|哎|唉|好的){1,8}')
+
+
+def _empty_prefix(text):
+    plain=re.sub(r'[，,。：: ]','',text)
+    return _HESITATION.fullmatch(plain)
+
+
+def _lead_time(left, right):
+    # Keep 80–160 ms of the observed pause before the retained speech.
+    return round(right-min(0.16,(right-left)/2),6)
+
+
+def _question_head(row, following):
+    """Return (cue offset, retained cue) or decline the edit."""
+    text=row['text']
+    if len(text)>64 or not text or text[0] not in '嗯啊呃哦哎唉好':
+        return None
+    # Whole cues and word-aligned prefixes share the same punctuation rule.
+    # Never interpolate a cut within a word or a zero-duration ASR token.
+    if text[-1] in '，,。：:' and _empty_prefix(text):
+        if following['start']-row['end']>=0.16-1e-6:
+            return 1,dict(following,start=_lead_time(row['end'],following['start']))
+        return None
+    words=row.get('caption_chars')
+    if not isinstance(words,(tuple,list)) or len(words)!=len(text):
+        return None
+    last=row['start']
+    try:
+        for expected,(ch,start,end) in zip(text,words):
+            if ch!=expected or not last<=start<=end<=row['end']:
+                return None
+            last=end
+    except (ValueError,TypeError):
+        return None
+    for i in range(len(text)-1,0,-1):
+        if text[i-1] not in '，,：:' or not _empty_prefix(text[:i]):
+            continue
+        _,start,end=words[i]
+        if start-words[i-1][2]<0.16-1e-6 or end<=start:
+            continue
+        return 0,dict(row,start=_lead_time(words[i-1][2],start),
+                      text=text[i:],caption_chars=words[i:])
+    return None
+
+
+def prepare_question_openings(cues, picks, diagnostics, is_quiet):
+    """Keep raw ASR immutable. Apply one edit before visual and story review."""
+    if editorial.CONTENT_POLICY!='reference_v1':
+        return cues,picks
+    edited=list(cues)
+    result=list(picks)
+    for n,pick in enumerate(picks):
+        if pick.get('selection_method')!='source_question_answer_v2':
+            continue
+        a,b=pick['start'],pick['end']
+        if a>=b:
+            continue
+        proposal=_question_head(cues[a],cues[a+1])
+        if proposal is None:
+            continue
+        offset,head=proposal
+        start=a+offset
+        if any(q['start']<=start and q['end']>=a for i,q in enumerate(picks) if i!=n):
+            continue
+        elapsed=head['start']-cues[a]['start']
+        if not 0.4<=round(elapsed,6)<=6 or cues[b]['end']-head['start']<editorial.MIN_SECONDS:
+            continue
+        if not re.match(r'[\u4e00-\u9fffA-Za-z0-9]',head['text']):
+            continue
+        candidate=dict(pick,start=start)
+        trial=list(cues)
+        trial[start]=head
+        text=''.join(c['text'] for c in trial[start:b+1])
+        question=re.match(r'^[^。！？!?]+[？?]',text)
+        if (not question or len(question.group())<7
+                or not re.search(r'您|请问|请教|如何|怎么看|怎样|哪些|什么|为何|是否|会不会|能不能|有没有',
+                                 question.group()[:36])
+                or re.match(r'^(?:嗯|啊|哎|哦|呃|所以|但是|这一点|这个问题|这方面)',text)
+                or editorial.transcript_integrity_error(text)
+                or boundary_error(trial,candidate)):
+            continue
+        if not is_quiet(head['start']):
+            diagnostics.setdefault('opening_audio_fallback',[]).append(a)
+            continue
+        edited[start]=head
+        result[n]=candidate
+        diagnostics.setdefault('opening_changes',[]).append(dict(
+            original=[a,b],selected=[start,b],old_time=cues[a]['start'],new_time=head['start'],
+            removed=cues[a]['text'] if start>a else cues[a]['text'][:-len(head['text'])]))
+    if 'opening_changes' in diagnostics:
+        diagnostics['picks']=result
+    return edited,result
+
+
 def opening_bonus(cues, pick):
     """Rank intact answers. No cuts, generated cold open or attribution inference."""
     first = pick['start']

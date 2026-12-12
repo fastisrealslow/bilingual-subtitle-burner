@@ -6777,6 +6777,30 @@ def published_transcript_error(cues,picks,state):
     return None
 
 
+def quiet_question_cut(src, source_sha, at):
+    """Require a real pause at the proposed cut, including on ASR cache hits."""
+    from array import array
+    try:
+        pcm=subprocess.run([
+            'ffmpeg','-nostdin','-v','error','-ss',f'{at-0.08:.6f}','-i',str(src),
+            '-vn','-t','0.80','-ar','16000',*audio_asr_args(audio_policy(source_sha)),
+            '-f','s16le','-'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            check=True,timeout=8).stdout
+    except (subprocess.SubprocessError,OSError,ValueError):
+        return False
+    if len(pcm)!=25600:
+        return False
+    samples=array('h',pcm)
+    if sys.byteorder!='little':
+        samples.byteswap()
+    # 20 ms windows. The 80 ms centred on the cut must be quiet both
+    # absolutely and relative to the sound that follows. Reject flat silence.
+    power=[sum(v*v for v in samples[i:i+320])/320 for i in range(0,len(samples),320)]
+    pause=max(power[2:6])
+    speech=max(power[6:])
+    return speech>200**2 and pause<650**2 and pause*32<speech
+
+
 def all_published_ranges(cues, picks, history):
     """Only seek another section when every original selection is a text duplicate."""
     if not picks or not history or not history.get('published'):
@@ -6974,6 +6998,12 @@ def main():
                     work/'visual-question-cards',source_report.get('source_sha256'),
                     min_seconds=editorial.MIN_SECONDS)
             diagnostics['visual_question_card_candidates']=len(source_picks)
+        if (source_picks and automatic_only() and not args.include_full
+                and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')):
+            from source_selection import prepare_question_openings
+            cues,source_picks=prepare_question_openings(
+                cues,source_picks,diagnostics,
+                lambda at:quiet_question_cut(src,source_report.get('source_sha256'),at))
         if source_picks and args.require_live_video and not args.dry_run:
             from visual_selection import rank
             source_picks=rank(src,cues,source_picks,work/'visual-selection',
