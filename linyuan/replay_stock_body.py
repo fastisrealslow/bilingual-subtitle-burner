@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 
 from artifact_range import delivery_files
@@ -96,7 +97,7 @@ def replay(directory, request, receipts):
                     shutil.copyfile(media/name,directory/name)
                 rows[i]=revised
                 report.append({**outcome,'status':'updated','output_video_sha256':new})
-        except (ValueError,RuntimeError,OSError) as exc:
+        except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
             report.append({**outcome,'status':'retained','reason':str(exc)})
     (directory/'stock-body-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     changed=any(r['status']=='updated' for r in report)

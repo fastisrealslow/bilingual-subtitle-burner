@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   select:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       batches: ${{ steps.plan.outputs.batches }}
     steps:
@@ -22,21 +22,22 @@ jobs:
           python - <<'PY'
           import json,os
           from pathlib import Path
-          rows=json.loads(Path('linyuan/.automation/stock-body-replay-20261212.json').read_text())
+          rows=json.loads(Path('linyuan/.automation/stock-body-retry-20261212.json').read_text())
           include=[{k:i[k] for k in ('slug','run_id','artifact_id','position')} for i in rows]
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('batches='+json.dumps({'include':include})+'\n')
           print(len(rows),sum(len(a['parts']) for a in rows))
           PY
   replay:
     needs: select
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 10
       matrix: ${{ fromJSON(needs.select.outputs.batches) }}
     env:
       GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
       SLUG: ${{ matrix.slug }}
       ORIGIN_RUN: ${{ matrix.run_id }}
       ORIGIN_ARTIFACT: ${{ matrix.artifact_id }}
@@ -64,18 +65,39 @@ jobs:
           python - <<'PY'
           import json,os
           from pathlib import Path
-          q=json.loads(Path('linyuan/.automation/stock-body-replay-20261212.json').read_text())
+          q=json.loads(Path('linyuan/.automation/stock-body-retry-20261212.json').read_text())
           row=next(i for i in q if i['slug']==os.environ['SLUG'])
           assert row['artifact_id']==int(os.environ['ORIGIN_ARTIFACT']) and row['run_id']==int(os.environ['ORIGIN_RUN'])
           Path('/tmp/stock-body/request.json').write_text(json.dumps(row))
           PY
-      - uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: ${{ matrix.run_id }}
-          artifact-ids: ${{ matrix.artifact_id }}
-          path: /tmp/stock-body/delivery
-          merge-multiple: true
+      - name: 从不可变归档下载并校验实际文件
+        run: |
+          python - <<'PY'
+          import json,os,shutil,sys,zipfile
+          from pathlib import Path
+          sys.path.insert(0,'linyuan')
+          from artifact_range import delivery_files
+          from fc.index import download_reviewed_zip
+          work=Path('/tmp/stock-body')
+          target=work/'delivery'
+          target.mkdir()
+          archive=work/'original.zip'
+          download_reviewed_zip(int(os.environ['ORIGIN_ARTIFACT']),archive,attempts=4)
+          with zipfile.ZipFile(archive) as z:
+              names=z.namelist()
+              if len(names)!=len(set(names)) or z.getinfo('meta.json').file_size>4*1024**2:
+                  raise ValueError('Invalid original ZIP members')
+              raw=z.read('meta.json')
+              data=json.loads(raw)
+              rows=data if isinstance(data,list) else [data]
+              if not 1<=len(rows)<=40:
+                  raise ValueError('Invalid original ZIP part count')
+              parts={n for row in rows for n in delivery_files(row)}
+              for name in parts:
+                  with z.open(name) as source,(target/name).open('wb') as dest:
+                      shutil.copyfileobj(source,dest,1024**2)
+              (target/'meta.json').write_bytes(raw)
+          PY
       - name: 重排画内字幕并复验全片
         id: render
         run: |
@@ -95,14 +117,11 @@ jobs:
           path: /tmp/stock-body/delivery/stock-body-report.json
           retention-days: 14
           if-no-files-found: ignore
-      - name: 让首批验收交付替代旧稿
-        if: steps.render.outputs.updated == 'true' && matrix.position < 4
-        run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
   refresh:
     needs: [select,replay]
     if: always() && needs.select.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
+      - run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs="48951807441,$GITHUB_RUN_ID"
