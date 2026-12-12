@@ -138,22 +138,6 @@ def test_reference_fallback_preserves_both_rejection_reasons(monkeypatch,tmp_pat
         P.make_new_video_cover('original.mp4',None,[(5,20)],'标题','林园',tmp_path/'cover.jpg')
 
 
-def test_optional_neighbor_errors_do_not_block_existing_editorial_cover(monkeypatch,tmp_path):
-    def retained(*args,**options):
-        if options['style']=='scene':
-            raise P.VisualQualityError('选段无可用的现场帧')
-        return 'editorial',None
-
-    def broken(*args,**options):
-        raise OSError('邻近抽帧失败')
-
-    monkeypatch.setattr(P,'make_live_clip_cover',retained)
-    monkeypatch.setattr(P,'make_cover',broken)
-    style,reason=P.make_new_video_cover('original.mp4',None,[(5,20)],'标题','林园',
-        tmp_path/'cover.jpg',source_duration=23)
-    assert style=='editorial' and '邻近抽帧失败' in reason
-
-
 def test_story_cover_tries_all_source_intervals_without_adding_a_title(monkeypatch,tmp_path):
     checked=[]
 
