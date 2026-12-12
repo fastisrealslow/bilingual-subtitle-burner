@@ -3,6 +3,7 @@ import copy
 import json
 import os
 from pathlib import Path
+from datetime import datetime, timezone
 import re
 import shutil
 import subprocess
@@ -256,15 +257,55 @@ def replay(directory, job):
     return False
 
 
+def recent_attempts(now, fetch_runs=api):
+    """Cool down individual unchanged failures. Results for other parts never suppress a batch."""
+    path = 'linyuan-stock-body-replay.yml'
+    runs = fetch_runs(f'actions/workflows/{path}/runs?branch=main&status=success&per_page=20')
+    seen = set()
+    for run in runs['workflow_runs']:
+        if (run.get('head_branch')!='main' or run.get('conclusion')!='success'
+                or run.get('path')!='.github/workflows/'+path):
+            continue
+        finished = datetime.fromisoformat(run['updated_at'].replace('Z','+00:00'))
+        if not 0 <= (now-finished).total_seconds() < 7*86400:
+            continue
+        run_id = int(run['id'])
+        artifacts = fetch_runs(f'actions/runs/{run_id}/artifacts?per_page=100')['artifacts']
+        if not any(a['name'].startswith('stock-body-replay-') and not a.get('expired') for a in artifacts):
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(['gh','run','download',str(run_id),'--repo',fc.REPO,
+                           '--pattern','stock-body-replay-*','--dir',tmp],check=True,timeout=150)
+            for report in Path(tmp).rglob('stock-body-report.json'):
+                if report.is_symlink() or report.stat().st_size>512*1024:
+                    continue
+                for item in json.loads(report.read_bytes()):
+                    if item.get('status')=='retained':
+                        seen.add(item['video_sha256'])
+    return seen
+
+
+def fresh_parts(jobs, seen):
+    result = []
+    for job in jobs:
+        parts = [p for p in job['parts'] if p['sha256'] not in seen]
+        if parts:
+            result.append(dict(job,parts=parts))
+    return result
+
+
 def main():
     if sys.argv[1]=='select':
         jobs = read_jobs()
+        if jobs and os.getenv('GITHUB_EVENT_NAME')!='workflow_dispatch':
+            jobs = fresh_parts(jobs,recent_attempts(datetime.now(timezone.utc)))
         # A new delivery can be awaiting independent inventory inspection.
         # Never re-run its previous version in that interval.
         jobs = [j for j in jobs if is_latest(j)]
         # Split only if the queue grows beyond a single Actions matrix.
         offset = (int(time.time()//86400) % ((len(jobs)+199)//200 or 1))*200
-        batch = [{k:b[k] for k in ('slug','run_id','artifact_id')} for b in jobs[offset:offset+200]]
+        batch = [dict(slug=b['slug'],run_id=b['run_id'],artifact_id=b['artifact_id'],
+                      indices=','.join(str(p['index']) for p in b['parts'])) for b in jobs[offset:offset+200]]
         print('待复检片段',sum(len(b['parts']) for b in jobs),'批次',len(jobs))
         with open(os.environ['GITHUB_OUTPUT'],'a') as out:
             print('matrix='+json.dumps(dict(include=batch)),file=out)
@@ -277,7 +318,11 @@ def main():
     check_latest(job)
     folder = Path('/tmp/stock-body')
     download(job['slug'],job['run_id'],job['artifact_id'],folder)
-    if replay(folder, job):
+    indices = {int(i) for i in os.environ['PENDING_INDICES'].split(',')}
+    parts = [p for p in job['parts'] if p['index'] in indices]
+    if not parts or len(parts)!=len(indices):
+        raise ValueError('待重排片段已变化')
+    if replay(folder, dict(job,parts=parts)):
         if job not in read_jobs(live=True):
             raise ValueError('库存或发布状态变化，放弃本轮替换')
         check_latest(job)

@@ -122,3 +122,28 @@ def test_original_timeline_drift_rejected_before_tracking(tmp_path,monkeypatch):
     monkeypatch.setattr(portrait,'audio_alignment',lambda *args:([.09,.09,.09],[]))
     with pytest.raises(ValueError,match='时间偏移'):
         portrait.track_original(mother,None,meta,tmp_path,body.LARGE,888)
+
+
+def test_recheck_only_new_siblings_and_retry_after_seven_days(tmp_path,monkeypatch):
+    from datetime import datetime, timezone
+    now=datetime(2026,12,12,13,tzinfo=timezone.utc)
+    def fetch(path):
+        if 'workflows' in path:
+            return dict(workflow_runs=[dict(id=7,head_branch='main',conclusion='success',
+                        path='.github/workflows/linyuan-stock-body-replay.yml',updated_at=stamp)])
+        return dict(artifacts=[dict(name='stock-body-replay-ly-test',expired=False)])
+    def download(cmd,**kwargs):
+        assert cmd[3]=='7'
+        report=Path(cmd[-1])/'stock-body-report.json'
+        report.write_text(json.dumps([dict(status='retained',video_sha256='first'),
+                                     dict(status='updated',video_sha256='other')]))
+    monkeypatch.setattr(body.subprocess,'run',download)
+    stamp='2026-12-12T10:00:00Z'
+    seen=body.recent_attempts(now,fetch)
+    jobs=[dict(slug='ly-test',parts=[dict(sha256='first'),dict(sha256='second')])]
+    assert seen=={'first'}
+    assert body.fresh_parts(jobs,seen)==[dict(slug='ly-test',parts=[dict(sha256='second')])]
+    assert len(jobs[0]['parts'])==2
+    assert not body.fresh_parts(jobs,seen|{'second'})
+    stamp='2026-12-05T13:00:00Z'
+    assert not body.recent_attempts(now,fetch)

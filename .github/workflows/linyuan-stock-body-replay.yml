@@ -7,7 +7,7 @@ on:
       - linyuan/replay_stock_body.py
       - linyuan/portrait_replay.py
   schedule:
-    - cron: '12 20 * * 6'
+    - cron: '12 20 * * *'
   workflow_dispatch:
 permissions:
   actions: read
@@ -48,6 +48,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       SLUG: ${{ matrix.slug }}
       ORIGIN_RUN: ${{ matrix.run_id }}
+      PENDING_INDICES: ${{ matrix.indices }}
       ORIGIN_ARTIFACT: ${{ matrix.artifact_id }}
       OPENBLAS_NUM_THREADS: '2'
       OMP_NUM_THREADS: '2'
