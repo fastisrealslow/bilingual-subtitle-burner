@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 45
+VERSION = 48
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -111,6 +111,7 @@ KEYNOTE_SECTION = re.compile(
 SUMMARY_SECTION = re.compile(r'^(?:简单|我(?:们)?(?:再|来)?|那我(?:们)?(?:再|来)?)?'
     r'总结(?:一)?下(?:这)?几个关键词[：:]')
 OUTRO = re.compile(
+    r'(?:互动答疑|精彩分享).{0,25}(?:感谢|谢谢).{0,18}请(?:您)?入座|'
     r'(?:本期|今天的|这次的|本次)(?:节目|对谈|访谈|对话).{0,12}(?:结束|到这里|告一段落)'
     r'|今天.{0,8}就到这里|由于时间.{0,12}(?:不再|结束)'
     r'|今天交流了非常多.{0,12}收获'
@@ -339,6 +340,29 @@ def floor_handover_ranges(cues):
     return spans
 
 
+def refers_to_previous_answer(text):
+    """A pointer or a bare list continuation cannot introduce its own subject."""
+    plain=re.sub(r'^(?:[啊嗯呃哦][，,、 ]*)+','',text)
+    return bool(re.match(
+        r'^(?:这|那)(?:就)?是(?:产生|形成|导致|造成|带来|决定|影响).{1,22}的(?:一种|一个|主要|关键|根本)?(?:基因|因素|条件|原因|基础|前提|结果)'
+        r'|^还有一(?:个|点|条)就是(?:我们说的)?[，, ]*(?:就是)?[。！!]$'
+        r'|^(?:和|跟|与).{1,14}(?:有关|有关系)[，,。]',plain))
+
+
+def audience_handoffs(units,cues):
+    """Locate a host calling on a raised hand followed by a new greeting."""
+    result=[]
+    for i,u in enumerate(units):
+        if not re.search(r'手举(?:的|得)?(?:很|最|比.{1,4})?高|举手的(?:这|那)?位|请.{0,6}举手的',u['text']):
+            continue
+        for t in range(i+1,min(i+4,len(units))):
+            if cues[units[t]['start']]['start']-cues[u['start']]['start']>15:break
+            if re.match(r'^[啊嗯好，, ]*[一-鿿]{0,3}(?:老师|总)(?:您|你)?好[，,。！!]',units[t]['text']):
+                result.append((i,t))
+                break
+    return result
+
+
 def boundary_error(cues,pick):
     """Apply observable boundaries to model/cache candidates too.
 
@@ -350,8 +374,13 @@ def boundary_error(cues,pick):
     attribution_error=selection_error(cues,pick)
     if attribution_error:return attribution_error
     full_units=sentence_units(cues)
+    for host,guest in audience_handoffs(full_units,cues):
+        if pick['start']<full_units[guest]['start'] and pick['end']>=full_units[host]['start']:
+            return '选段带入换人提问的主持人点名，须在交接前结束或从新提问完整起句开始'
     for q,u in enumerate(full_units):
         if u['start']!=pick['start']:continue
+        if q and refers_to_previous_answer(u['text']):
+            return '选段起句只有承接语或指代上文的判断，须从交代对象的完整原句开始'
         if (question_unit(u['text']) or BACKREF_QUESTION.search(u['text'])) and host_premise_start(full_units,cues,q) is not None:
             return '选段省略了主持人明确的提问前提；须从原始背景句开始，不以指代问题开场'
         break
@@ -374,6 +403,103 @@ def boundary_error(cues,pick):
     return None
 
 
+# Conservative head trim for new automatic Q&As. No search for a topic
+# keyword: the entire discarded prefix must be free of content.
+_HESITATION = re.compile(r'(?:嗯|啊|呃|哦|哎|唉|好的){1,8}')
+
+
+def _empty_prefix(text):
+    plain=re.sub(r'[，,。：: ]','',text)
+    return _HESITATION.fullmatch(plain)
+
+
+def _lead_time(left, right):
+    # Keep 80–160 ms of the observed pause before the retained speech.
+    return round(right-min(0.16,(right-left)/2),6)
+
+
+def _question_head(row, following):
+    """Return (cue offset, retained cue) or decline the edit."""
+    text=row['text']
+    if len(text)>64 or not text or text[0] not in '嗯啊呃哦哎唉好':
+        return None
+    # Whole cues and word-aligned prefixes share the same punctuation rule.
+    # Never interpolate a cut within a word or a zero-duration ASR token.
+    if text[-1] in '，,。：:' and _empty_prefix(text):
+        if following['start']-row['end']>=0.16-1e-6:
+            return 1,dict(following,start=_lead_time(row['end'],following['start']))
+        return None
+    words=row.get('caption_chars')
+    if not isinstance(words,(tuple,list)) or len(words)!=len(text):
+        return None
+    last=row['start']
+    try:
+        for expected,(ch,start,end) in zip(text,words):
+            if ch!=expected or not last<=start<=end<=row['end']:
+                return None
+            last=end
+    except (ValueError,TypeError):
+        return None
+    for i in range(len(text)-1,0,-1):
+        if text[i-1] not in '，,：:' or not _empty_prefix(text[:i]):
+            continue
+        _,start,end=words[i]
+        if start-words[i-1][2]<0.16-1e-6 or end<=start:
+            continue
+        return 0,dict(row,start=_lead_time(words[i-1][2],start),
+                      text=text[i:],caption_chars=words[i:])
+    return None
+
+
+def prepare_question_openings(cues, picks, diagnostics, is_quiet):
+    """Keep raw ASR immutable. Apply one edit before visual and story review."""
+    if editorial.CONTENT_POLICY!='reference_v1':
+        return cues,picks
+    edited=list(cues)
+    result=list(picks)
+    for n,pick in enumerate(picks):
+        if pick.get('selection_method')!='source_question_answer_v2':
+            continue
+        a,b=pick['start'],pick['end']
+        if a>=b:
+            continue
+        proposal=_question_head(cues[a],cues[a+1])
+        if proposal is None:
+            continue
+        offset,head=proposal
+        start=a+offset
+        if any(q['start']<=start and q['end']>=a for i,q in enumerate(picks) if i!=n):
+            continue
+        elapsed=head['start']-cues[a]['start']
+        if not 0.4<=round(elapsed,6)<=6 or cues[b]['end']-head['start']<editorial.MIN_SECONDS:
+            continue
+        if not re.match(r'[\u4e00-\u9fffA-Za-z0-9]',head['text']):
+            continue
+        candidate=dict(pick,start=start)
+        trial=list(cues)
+        trial[start]=head
+        text=''.join(c['text'] for c in trial[start:b+1])
+        question=re.match(r'^[^。！？!?]+[？?]',text)
+        if (not question or len(question.group())<7
+                or not re.search(r'您|请问|请教|如何|怎么看|怎样|哪些|什么|为何|是否|会不会|能不能|有没有',
+                                 question.group()[:36])
+                or re.match(r'^(?:嗯|啊|哎|哦|呃|所以|但是|这一点|这个问题|这方面)',text)
+                or editorial.transcript_integrity_error(text)
+                or boundary_error(trial,candidate)):
+            continue
+        if not is_quiet(head['start']):
+            diagnostics.setdefault('opening_audio_fallback',[]).append(a)
+            continue
+        edited[start]=head
+        result[n]=candidate
+        diagnostics.setdefault('opening_changes',[]).append(dict(
+            original=[a,b],selected=[start,b],old_time=cues[a]['start'],new_time=head['start'],
+            removed=cues[a]['text'] if start>a else cues[a]['text'][:-len(head['text'])]))
+    if 'opening_changes' in diagnostics:
+        diagnostics['picks']=result
+    return edited,result
+
+
 def opening_bonus(cues, pick):
     """Rank intact answers. No cuts, generated cold open or attribution inference."""
     first = pick['start']
@@ -390,6 +516,24 @@ def opening_bonus(cues, pick):
     if re.search(r'大家好|最后一个问题|聊一聊|跟大家分享|今天的主题|直播之前|主办方|这个板块|您对这个怎么看',text):
         return -2
     return 0
+
+
+def broken_timing_inside_sentence(unit,cues):
+    """A missing ASR window or a split demonstrative cannot be re-timed."""
+    for i in range(unit['start'],unit['end']):
+        left,right=cues[i],cues[i+1]
+        if right['start']-left['end']>=20:
+            return True
+        if right['start']-left['end']<3:continue
+        before=left.get('caption_chars') or []
+        after=right.get('caption_chars') or []
+        if not before or not after:continue
+        a,b=before[-1],after[0]
+        if (len(a)==len(b)==3 and a[0] in ('这','那') and b[0]=='个'
+                and left['text'].endswith(a[0]) and right['text'].startswith(b[0])
+                and b[1]-a[1]>=6 and a[2]-a[1]>=2):
+            return True
+    return False
 
 
 def select(cues, limit=2, whole_source=False, diagnostics=None):
@@ -430,7 +574,18 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
                and not any(question_unit(units[j]['text']) for j in range(t,q))]
         if named:starts[k]=min(starts[k],max(named))
     investment_sections=declared_investment_sections(units,cues) if editorial.CONTENT_POLICY=='reference_v1' else []
-    transitions=sorted(set(investment_sections+[i for i,u in enumerate(units) if TRANSITION.search(u['text']) or SUMMARY_SECTION.search(u['text'])]))
+    handovers=audience_handoffs(units,cues)
+    for host,guest in handovers:
+        # Keep the new speaker's original premise with their nearby question.
+        # Never borrow from the previous answer to meet minimum duration.
+        for k,q in enumerate(question_starts):
+            if q<guest:continue
+            if (guest<=starts[k] and q-guest<=3
+                    and cues[units[q]['start']]['start']-cues[units[guest]['start']]['start']<=60
+                    and (not k or question_starts[k-1]<guest)):
+                starts[k]=guest
+            break
+    transitions=sorted(set(investment_sections+[host for host,_ in handovers]+[i for i,u in enumerate(units) if TRANSITION.search(u['text']) or SUMMARY_SECTION.search(u['text'])]))
     options=[]
     if diagnostics is not None:
         diagnostics.update(selector_version=VERSION,cue_count=len(cues),sentence_count=len(units),
@@ -447,6 +602,19 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
             turn_ends.append(None);continue
         j=min([j]+[t-1 for t in transitions if i<t<=j])
         j=min([j]+[t-1 for t in range(i+1,j+1) if HOST_BRIDGE.search(units[t]['text'])])
+        # Only propose the continuous, complete answer before the damaged
+        # sentence. Do not move timestamps or splice the two sides together.
+        if editorial.CONTENT_POLICY=='reference_v1':
+            for t in range(i+2,j+1):
+                if not broken_timing_inside_sentence(units[t],cues):continue
+                stop=units[t-1]
+                retained=cues[units[i]['start']:stop['end']+1]
+                if (not any(c['end']<=c['start'] and len(re.sub(r'\W','',c['text']))>1 for c in retained)
+                        and not unresolved_question_tail(stop['text'])
+                        and STOP.search(stop['text'])
+                        and cues[stop['end']]['end']-cues[units[i]['start']]['start']>=editorial.MIN_SECONDS):
+                    j=t-1
+                break
         while j>i and (HOST_BRIDGE.search(units[j]['text'])
                 or re.search(r'谢谢|感谢|祝愿|再见',units[j]['text'])
                 or INCOMPLETE_TAIL.search(units[j]['text'])):j-=1

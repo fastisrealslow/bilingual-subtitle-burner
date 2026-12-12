@@ -1,4 +1,4 @@
-name: 识别重裁后残留的原片标题
+name: 验证观众交接与闭幕边界
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -24,17 +24,13 @@ jobs:
           ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout: |
-            linyuan/produce_cn.py
-            linyuan/embedded_heading.py
-            tests/test_linyuan_embedded_heading.py
+            linyuan/source_selection.py
+            tests/test_linyuan_audience_turns.py
           sparse-checkout-cone-mode: false
-      - name: 核验重复出现的原片标题和裁切余量
+      - name: 问答选段及完整观点回归
         run: |
-          test "$(git hash-object linyuan/produce_cn.py)" = bf996eac3823ecee819b4f6aef8047d2451c99c1
-          cp _trial/linyuan/*.py linyuan/
-          cp _trial/tests/test_linyuan_embedded_heading.py tests/
-          test "$(git hash-object linyuan/produce_cn.py)" = f99b5992d246b3603fb39013c23e1041091092cc
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+          test "$(git hash-object linyuan/source_selection.py)" = c812faff0a4e7e348e9e1c277d51c35dafbfa8a6
+          cp _trial/linyuan/source_selection.py linyuan/
+          cp _trial/tests/test_linyuan_audience_turns.py tests/
           pip install -q pytest requests numpy pillow pyyaml 'opencv-python-headless<5' jieba
-          python -m pytest -q tests/test_linyuan_visual_before_copy.py tests/test_linyuan_interview_identity.py tests/test_linyuan_historical_live_tag.py tests/test_linyuan_embedded_heading.py tests/test_linyuan_live_tracking.py $(find tests -name 'test_linyuan_*corner*.py' -o -name 'test_linyuan_*upper_band*.py' -o -name 'test_linyuan_*source_context*.py')
+          python -m pytest -q tests/test_linyuan_audience_turns.py $(find tests -name 'test_linyuan_*source_selection*.py' -o -name 'test_linyuan_*question*.py' -o -name 'test_linyuan_*keynote*.py')

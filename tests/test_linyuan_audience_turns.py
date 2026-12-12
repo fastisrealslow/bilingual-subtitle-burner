@@ -1,0 +1,33 @@
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'linyuan'))
+import source_selection as s
+
+
+def rows():
+    return [dict(text=t,start=i*5,end=i*5+4) for i,t in enumerate([
+        '那如果我们不用药是不是更好？','那可不，那是想象不可能。','需要帅小伙儿。',
+        '好，我们为葛总争取一下，葛总手举的最高了啊。','我一直在举啊，没轮到。',
+        '林元老师好，啊，我是二零二零年的时候买的。',
+        '我做海参产业二十年了。','想请问您如何看待最近的消费市场？',
+        '我的看法是关键要看消费需求。','老年人的需求是持续的。',
+        '这个需求还会继续增长。','我的判断就是这样的。',
+        '分享同时呢，也如此有趣和生动的互动答疑。谢谢您，谢谢，请入座。感谢。',
+        '尊敬的各位导师、各位同学。'])]
+
+
+def test_two_speakers():
+    c=rows()
+    assert s.audience_handoffs(s.sentence_units(c),c)==[(3,5)]
+    assert '换人提问' in s.boundary_error(c,dict(start=0,end=6))
+    assert s.OUTRO.search(c[12]['text'])
+    assert not s.OUTRO.search('许多公司的股东大会没有互动答疑。')
+
+
+def test_no_handover_for_unrelated_greeting():
+    c=rows()
+    c[5]['start']+=12
+    assert not s.audience_handoffs(s.sentence_units(c),c)
+    c=rows()
+    c[3]['text']='公司管理人员素质很高。'
+    assert not s.audience_handoffs(s.sentence_units(c),c)
