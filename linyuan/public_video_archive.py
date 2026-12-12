@@ -31,6 +31,7 @@ PLAYLISTS = ('PL1MtZBTJ2WVn4MA3flxYaHKwpLVqAqbc7',
 SHORTS_CHANNELS = ('UCeXrUpb0cc0xbV7L67zTvPQ', 'UCNjsyr_a-sPEBXykmMshDcA')
 # Search each publisher's public archive as well as its newest shorts.
 SEARCH_CHANNELS = SHORTS_CHANNELS
+CHANNEL_TOPICS = ('', '2025', '投资', '医药', '牛市', '估值', '老龄化', '满仓', '片仔癀', '茅台')
 VIDEO = re.compile(r'[A-Za-z0-9_-]{11}')
 
 
@@ -188,7 +189,14 @@ def grow(base, target, fetch=public_page, seconds=45):
                     stage = 'channel_search'
                     channel = SEARCH_CHANNELS[index - len(PLAYLISTS) - len(SHORTS_CHANNELS)]
                     result['channel_search'] = channel
-                    url = 'https://www.youtube.com/channel/' + channel + '/search?query=' + quote('林园')
+                    # Rotate within each publisher so that the same first page
+                    # doesn't exhaust all future discovery attempts.
+                    cursors = state.setdefault('channel_topic_cursors', {})
+                    slot = cursors.get(channel, 0) % len(CHANNEL_TOPICS)
+                    cursors[channel] = (slot + 1) % len(CHANNEL_TOPICS)
+                    query = ('林园 ' + CHANNEL_TOPICS[slot]).strip()
+                    result['channel_query'] = query
+                    url = 'https://www.youtube.com/channel/' + channel + '/search?query=' + quote(query)
                 found = discover(fetch(url))
             else:
                 index = state.get('cursor',0) % len(QUERIES)

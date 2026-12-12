@@ -428,3 +428,24 @@ def test_channel_archive_uses_empty_slot_checks_watch_id_and_wraps(archive):
     state = json.loads(path.read_text())
     assert state['playlist_cursor'] == 0 and bad in state['deferred']
     assert state['seeds'][-1]['id'] == good and not state['seeds'][-1]['direct_dispatch']
+
+
+def test_channel_topics_rotate_independently_without_extra_searches(archive):
+    path = archive / 'public_video_seeds.json'
+    offset = len(A.PLAYLISTS) + len(A.SHORTS_CHANNELS)
+    state = dict(seeds=[A.watch(VID, page())], playlist_cursor=offset)
+    calls = []
+
+    def empty(url):
+        calls.append(url)
+        return 'var ytInitialData = ' + json.dumps(dict(contents={}))
+
+    for idx, query in [(0, '林园'), (1, '林园'), (0, '林园 2025')]:
+        state['playlist_cursor'] = offset + idx
+        path.write_text(json.dumps(state))
+        calls.clear()
+        result = A.grow(archive, 10, empty)
+        assert len(calls) == 3 and calls[-1].endswith('/search?query=' + A.quote(query))
+        assert result['channel_query'] == query and result['added_count'] == 0
+        state = json.loads(path.read_text())
+    assert state['channel_topic_cursors'] == dict(zip(A.SEARCH_CHANNELS, [2, 1]))
