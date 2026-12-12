@@ -494,3 +494,30 @@ def test_archive_followups_do_not_displace_all_new_topics(tmp_path):
     assert planned[2::3]==list(G.ARCHIVE_QUERIES[20:23])
     assert [q for q in planned if q in G.ARCHIVE_QUERIES[:6]]==list(G.ARCHIVE_QUERIES[:6])
     assert len(set(planned))==9
+
+
+def test_short_collection_fallback_is_independent_and_bounded(tmp_path):
+    import seed_growth as G
+    seeds=[dict(bvid=f'BV{i:010d}',title='林园专访',observed_author=f'作者{i:02d}',no_reprint=0,
+                pages=[dict(duration=1800 if i%2==0 else 95)],direct_dispatch=True,
+                source_role='mother_candidate',metadata_provenance='bilibili_view_exact_id_author_pages')
+           for i in range(24)]
+    roots={row['bvid'] for row in seeds}
+    path=tmp_path/'scan.json'
+    path.write_text('{"series_anchor":{"cursor":2},"parents":{"cursor":5}}')
+    anchors=G.rotating_anchors(seeds,roots,path,False)
+    assert next(anchors)['bvid']==seeds[4]['bvid']
+    assert 'series_anchor_short' not in json.loads(path.read_text())
+    assert next(anchors)['bvid']==seeds[1]['bvid']
+    rest=list(anchors)
+    assert len(rest)==10
+    scan=json.loads(path.read_text())
+    assert scan['series_anchor']['cursor']==8 and scan['series_anchor_short']['cursor']==6
+    assert scan['parents']['cursor']==5
+    priority=list(G.rotating_anchors(seeds,roots,path,True))
+    assert [r['catalog_duration'] for r in priority]==[1800]*6+[95]*6
+    for i,change in enumerate([dict(no_reprint=1),dict(reuse_hold_reason='held'),
+                               dict(direct_dispatch=False),dict(pages=[dict(duration=19)])]):
+        seeds[2*i+1].update(change)
+    filtered=G.series_anchors(seeds,roots,short=True)
+    assert len(filtered)==8 and all(r['catalog_duration']==95 for r in filtered)

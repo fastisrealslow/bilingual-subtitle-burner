@@ -137,8 +137,8 @@ def restricted_history(seeds):
     return {name for name, total in counts.items() if total >= 20 and denied[name] >= .9 * total}
 
 
-def series_anchors(seeds, roots):
-    """Round-robin across uploaders before trying another long item by one author."""
+def series_anchors(seeds, roots, *, short=False):
+    """Round-robin across uploaders within a single duration lane."""
     from collections import defaultdict
     grouped = defaultdict(list)
     for row in seeds:
@@ -151,7 +151,9 @@ def series_anchors(seeds, roots):
                 or row.get('owner_mid') in {1700344493,275211725}):
             continue
         duration = max((p.get('duration') or 0 for p in row.get('pages', [])), default=0)
-        if type(duration) not in (int,float) or not 1200 <= duration <= 5400:
+        if type(duration) not in (int,float) or not 20 <= duration <= 5400:
+            continue
+        if short != (duration < 1200):
             continue
         anchor = dict(bvid=bvid, catalog_author=row['observed_author'], catalog_title=row.get('title'),
                       catalog_duration=duration, discovery='series_anchor')
@@ -159,6 +161,27 @@ def series_anchors(seeds, roots):
             grouped[row['observed_author']].append(anchor)
     return [row for _,_,row in sorted((index, author, item)
             for author, group in grouped.items() for index, item in enumerate(group))]
+
+
+def rotating_anchors(seeds, roots, path, prefer_long):
+    """Borrow unused exact checks only. Advance a cursor only on consumption."""
+    scan = json.loads(path.read_text()) if path.exists() else {}
+    def lane(short):
+        name = 'series_anchor_short' if short else 'series_anchor'
+        yield from rotating_batch(name, series_anchors(seeds, roots, short=short),
+                                  path, 6, key=lambda r:r['bvid'], state=scan)
+    long, short = lane(False), lane(True)
+    # Alternating lets short collections surface when only a few slots remain.
+    # Under an active long shortage retain the original long-first allocation.
+    if prefer_long:
+        yield from long
+        yield from short
+        return
+    for _ in range(6):
+        for group in (long, short):
+            record = next(group, None)
+            if record is not None:
+                yield record
 
 
 def verification_batch(candidates,path,limit,prefer_long=False,restricted=()):
@@ -512,8 +535,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             if not inspect_anchors or time.monotonic() >= deadline - 15:
                 break
             if anchors is None:
-                anchors = rotating_batch('series_anchor',series_anchors(data['seeds'],roots),
-                                         state,6,key=lambda r:r['bvid'])
+                anchors = rotating_anchors(data['seeds'], roots, state, prefer_long)
             anchor = next(anchors,None)
             if anchor is None:
                 break
@@ -536,6 +558,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             # Only the separately verified episodes may enter the pool. The
             # known record is never refreshed or dispatched by this lookup.
             report['anchor_checks'] = report.get('anchor_checks', 0) + 1
+            if candidate['catalog_duration'] < 1200:
+                report['short_anchor_checks'] = report.get('short_anchor_checks', 0) + 1
             time.sleep(.5)
             continue
         if result.get('status') == 'not_verified':
