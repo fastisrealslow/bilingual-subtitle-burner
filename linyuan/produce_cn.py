@@ -7122,6 +7122,7 @@ def main():
         verified_stock_ranges=editorial.verified_stock_ranges(
             json.loads(inventory_path.read_text()),source_report.get('source_sha256'),
             args.slug,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
+    initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
         # Story candidates keep priority. Only a mother with ZERO accepted
@@ -7202,6 +7203,28 @@ def main():
             quarantine_part(out, suffix)
             rejected.append(failure)
             checkpoint()
+            if (ci+1==initial_work_count and source_picks and not metas and not selection_failures
+                    and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+                    and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
+                    and requested_editorial_profile!=TREATMENT and args.require_live_video
+                    and eligible_duration(source_report.get('duration_sec'))):
+                from keynote_proposals import failed_picture_ranges,propose
+                removed=failed_picture_ranges(cues,source_picks,rejected)
+                if removed:
+                    def read_again(prompt,schema,budget):
+                        return llm([dict(role='user',content=prompt)],api_key,temperature=0,
+                            max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
+                    retry=propose(cues,source_report,read_again,work/'selection_diagnostics_picture.json',
+                                  budget_sec=360,excluded=removed,picture_retry=True)
+                    if retry['unresolved']:
+                        keynote_review.setdefault('unresolved',[]).extend(retry['unresolved'])
+                    # Only one additional delivery, and never recurse through
+                    # these backups. Each runs the ordinary part checks above.
+                    output_limit=1
+                    for backup in retry['picks'][:2]:
+                        lo,hi=backup['start'],backup['end']
+                        work_items.append((lo,hi,[{**backup,'start':0,'end':hi-lo}]))
+                    checkpoint()
             continue
         if m is not None:
             m["part"] = ci + 1

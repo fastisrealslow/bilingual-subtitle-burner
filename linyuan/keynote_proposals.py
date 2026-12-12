@@ -68,8 +68,39 @@ def windows(cues):
     return result
 
 
+def failed_picture_ranges(cues, picks, rejections):
+    """Use only this attempt's measured obstructions or fully rejected clips."""
+    if not picks or len(picks)!=len(rejections):
+        return ()
+    excluded=[]
+    for n,(pick,failure) in enumerate(zip(picks,rejections),1):
+        if (failure.get('part')!=n or failure.get('stage')!='part-quality'
+                or failure.get('retryable') is not False):
+            return ()
+        reason=failure.get('reason','')
+        a,b=pick['start'],pick['end']
+        exact=re.fullmatch(r'整段取景预检：源 (\d+(?:\.\d+)?)s，.+',reason)
+        if exact:
+            t=float(exact[1])
+            if not cues[a]['start']<=t<=cues[b]['end']:
+                return ()
+            # Drop the entire affected source sentence, even if a cue spans
+            # the obstruction. A cut is never made at an arbitrary video frame.
+            affected=[i for i in range(a,b+1)
+                      if cues[i]['start']<=t+1 and cues[i]['end']>=t-1]
+            if affected:
+                excluded.append((affected[0],affected[-1]))
+                continue
+        elif not reason.startswith(('动态取景剩余帧即使全部匹配也达不到80%',
+                                    '动态取景连续','原画无法通过真人画面清理门禁',
+                                    '来源角标无法避开且保留完整人脸')):
+            return ()
+        excluded.append((a,b))
+    return tuple(excluded)
+
+
 def remaining_windows(cues, excluded):
-    """Only intact source sentences outside all already published ranges."""
+    """Only intact source sentences outside excluded time ranges."""
     if not excluded:
         return windows(cues)
     result = []
@@ -179,7 +210,7 @@ def duration_retry(cues, rows, rejected):
     return prompt, schema
 
 
-def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=()):
+def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_retry=False):
     path=Path(path)
     source_sha=source_report.get('source_sha256')
     duration=source_report.get('duration_sec')
@@ -188,7 +219,8 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=()):
             or not cues or cues[-1]['end']>duration+1):
         raise ValueError('Sentence proposals require a checked source and valid duration')
     identity=dict(version=VERSION,source_sha256=source_sha,transcript_sha256=digest(cues))
-    if excluded:identity["published_ranges"]=[list(pair) for pair in excluded]
+    if excluded:
+        identity['picture_exclusions' if picture_retry else 'published_ranges']=[list(pair) for pair in excluded]
     previous={}
     if path.is_file():
         try:
@@ -203,7 +235,12 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=()):
                 media_approved=False,selection_completed=False)
     from batch_delivery import write_json
     deadline=time.monotonic()+budget_sec
-    for index,rows in enumerate(remaining_windows(cues,excluded)):
+    groups=remaining_windows(cues,excluded)
+    if picture_retry:
+        # Re-read only the two longest uninterrupted windows. Never ask the
+        # reader to link separate sides of an unusable section.
+        groups=sorted(groups,key=lambda g:cues[g[0]['start']]['start']-cues[g[-1]['end']]['end'])[:2]
+    for index,rows in enumerate(groups):
         query=request(rows)
         if query is None:continue
         prompt,schema=query;key=digest([prompt,schema])

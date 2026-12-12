@@ -317,3 +317,55 @@ def test_unpublished_pick_never_replaced_by_another_topic(monkeypatch):
     assert P.all_published_ranges(cues(),picks,history)==()
     assert P.all_published_ranges(cues(),picks[:1],history)==((0,1),)
     assert P.all_published_ranges(cues(),picks[:1],{})==()
+
+
+@pytest.mark.parametrize('reason,expected',[
+    ('整段取景预检：源 28.50s，原始画面不足以保留完整人脸及头顶余量',((2,2),)),
+    ('整段取景预检：源 129.50s，越界',()),
+    ('来源角标无法避开且保留完整人脸，须换取景或素材',((0,3),)),
+    ('人物不一致或无法确认',()),('原始ASR存在影响理解的疑点',()),('标题审核失败',())])
+def test_picture_failures_only_exclude_confirmed_ranges(reason,expected):
+    r=dict(stage='part-quality',reason=reason,part=1,retryable=False)
+    picks=[dict(start=0,end=3)]
+    assert K.failed_picture_ranges(cues(),picks,[r])==expected
+    assert not K.failed_picture_ranges(cues(),picks,[dict(r,retryable=True)])
+    assert not K.failed_picture_ranges(cues(),picks,[dict(r,part=2)])
+
+
+def test_picture_backup_never_skips_normal_render_or_retries_itself(tmp_path,monkeypatch):
+    import produce_cn as P
+    import source_selection as S
+    import visual_selection as V
+    monkeypatch.setenv('LINYUAN_AUTOMATIC_ONLY','true')
+    monkeypatch.setenv('SOURCE_EDITORIAL_FIRST','true')
+    monkeypatch.setenv('LINYUAN_EDITORIAL_PROFILE','baseline')
+    for name in ('PUBLICATION_STATE_PATH','REPAIR_BVID'):
+        monkeypatch.delenv(name,raising=False)
+    monkeypatch.setattr(P,'BASE',tmp_path)
+    monkeypatch.setattr(P,'TEXT_BACKEND','local')
+    monkeypatch.setattr(P,'load_key',lambda:None)
+    report={**source(),'visual_identity':{},'resolution':dict(width=1920,height=1080)}
+    monkeypatch.setattr(P,'run_source_quality_gate',lambda *a:report)
+    monkeypatch.setattr(P,'transcribe',lambda *a:cues())
+    monkeypatch.setattr(S,'select',lambda *a,**k:[dict(start=0,end=3,score=8)])
+    for name in ('_download_speaker_reference','_local_face_models','_ocr'):
+        monkeypatch.setattr(P,name,lambda *a:None)
+    monkeypatch.setattr(V,'rank',lambda source,cues,picks,*a:picks)
+    def ask(*args,**kw):
+        allowed=kw['response_schema']['properties']['picks']['items']['properties']
+        if 0 in allowed['start']['enum']:return '{"picks":[{"start":0,"end":1}]}'
+        return '{"picks":[{"start":3,"end":3}]}'
+    monkeypatch.setattr(P,'llm',ask)
+    calls=[]
+    def fail(*args,**kw):
+        calls.append([c['text'] for c in args[3]])
+        raise P.VisualQualityError('整段取景预检：源 28.50s，原始画面不足以保留完整人脸及头顶余量')
+    monkeypatch.setattr(P,'produce_part_with_budget',fail)
+    video=tmp_path/'source.mp4';video.write_bytes(b'CLI fixture')
+    monkeypatch.setattr(P.sys,'argv',['produce_cn','--source',str(video),'--slug','retry',
+        '--split-highlights','--require-live-video'])
+    assert P.main()==2
+    batch=json.loads((tmp_path/'deliver/retry/batch_report.json').read_text())
+    assert len(calls)==3 and len(batch['rejected'])==3 and batch['accepted']==0
+    assert all(cues()[2]['text'] not in part for part in calls[1:])
+    assert not list(tmp_path.rglob('final*.mp4'))

@@ -20,7 +20,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1206-8114f7":[47588039942,"29bfb72deba7d3cd41696e597ce6469e4c0dd230313e98686e559b61d1fb116d"]}
+          selected = {"ly-1208-117805":[48013141996,"9f2d5d5a5cdf4fb24610e378548e467982232f61060ec05cfee98c89012785b4"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           busy = active('in_progress') + active('queued')
@@ -30,7 +30,7 @@ jobs:
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
-              if '与已发布内容文字指纹重复' not in entry.get('last_error', ''):
+              if '整段取景预检' not in entry.get('last_error', ''):
                   continue
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
