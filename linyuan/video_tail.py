@@ -52,3 +52,46 @@ def selection_input(src,cues,report,work,minimum):
     proof.update(source_sha256=report['source_sha256'],original_count=len(cues))
     evidence.write_text(json.dumps(proof,indent=2))
     return cues[:proof['keep']]
+
+
+def platform_card(rows):
+    """Require independent high-confidence lines from a known end card."""
+    import re
+    words={re.sub(r'\s+','',text) for _,text,score in (rows or []) if float(score)>=.93}
+    return ('抖音' in words and (
+        ('来抖音发现更多有趣创作者' in words and any(re.match('抖音号[:：].+',w) for w in words))
+        or {'大家都在','搜索','抖音搜索页扫一扫'}<=words))
+
+
+def before_platform_card(src,cues,report,work,minimum,ocr):
+    """A separate terminal jingle is never an answer or a sentence boundary."""
+    import re
+    evidence=work/'selection_platform_tail.json'
+    evidence.unlink(missing_ok=True)
+    if len(cues)<2 or not report.get('passed') or not report.get('source_sha256'):return cues
+    prev,last=cues[-2:]
+    if not re.fullmatch(r'抖音[。！!]?\s*',last['text'].strip()):return cues
+    if not (.3<=last['end']-last['start']<=2.5 and
+            .4<=last['start']-prev['end']<=6 and
+            -.05<=float(report.get('duration_sec') or 0)-last['end']<=3):return cues
+    at=(last['start']+last['end'])/2
+    try:
+        import cv2
+        cap=cv2.VideoCapture(str(src))
+        try:
+            if not cap.set(cv2.CAP_PROP_POS_MSEC,at*1000):return cues
+            ok,frame=cap.read()
+            if not ok or abs(cap.get(cv2.CAP_PROP_POS_MSEC)/1000-at)>.15:return cues
+        finally:
+            cap.release()
+        h,w=frame.shape[:2]
+        if h<=w:return cues
+        rows,_=ocr()(cv2.resize(frame,(round(w*960/h),960)),use_det=True,use_rec=True,use_cls=True)
+        if not platform_card(rows):return cues
+    except Exception:
+        return cues
+    evidence.write_text(json.dumps(dict(source_sha256=report['source_sha256'],frame_sec=at,
+        keep=len(cues)-1,below_minimum=prev['end']-cues[0]['start']<minimum,candidate_end=prev['end'],reason='confirmed_platform_end_card')))
+    # Do not add punctuation to incomplete speech or let the jingle supply
+    # the minimum duration. The normal sentence and duration gates still apply.
+    return cues[:-1]
