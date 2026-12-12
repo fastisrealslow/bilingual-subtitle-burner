@@ -435,3 +435,13 @@ def test_match_trimmed_interview_with_one_changed_phrase():
     assert not G.similar_programme(dict(row,title='林园投资董事长在接受专访时表示品牌中药需求将持续上升'),{known})
     dated=G.weibo_programme(dict(title='2024年5月2日林园谈如何从长期持有中赚钱',duration_sec=99))
     assert not G.similar_programme(dict(row,title='2024年5月3日林园谈如何从长期持有中赚钱'),{dated})
+
+
+def test_dated_shorter_cut_needs_substantial_headline_overlap():
+    known = G.weibo_programme(dict(title='2025.4.24林园：手握天量现金，巴菲特会选择买入什么？',duration_sec=5377))
+    shorter = dict(title='2025年04月24日股神林园谈股神：手握天量现金 巴菲特会选择买入什么？',duration_sec=3760)
+    assert G.similar_programme(shorter,{known})
+    for title in ('2025年04月25日林园：手握天量现金，巴菲特会选择买入什么？',
+                  '2025年04月24日林园：手握天量现金，巴菲特会选择买入什么？下集',
+                  '20250424林园谈股票：如何保持仓位与现金的平衡'):
+        assert not G.similar_programme(dict(shorter,title=title),{known})

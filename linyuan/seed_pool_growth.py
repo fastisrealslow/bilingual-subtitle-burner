@@ -83,7 +83,8 @@ WEIBO_TOPICS = (
     '价值投资 市值 赚钱 竞争格局 定价权 好公司 巴菲特 仓位 '
     '圣叹财经 昕礽果复利增长价值亿亿金 得中药龙头者得天下 炒股秘籍 '
     '红周刊 第一财经 深圳证券 大学演讲 喝酒 八千元 速效救心丸 心脑血管 '
-    '股东交流会 现场提问 直播完整版 股民问答'
+    '股东交流会 现场提问 直播完整版 股民问答 '
+    '追高 选股标准 关税 复合增长 媒体采访 资产价格 股市底部 组合投资 采访完整版'
 ).split()
 
 
@@ -259,9 +260,17 @@ def similar_programme(row, programmes):
     dates = set(re.findall(r'20[0-9]{2}(?:0[1-9]|1[012])(?:0[1-9]|[12][0-9]|3[01])', title))
     for seconds, other in programmes:
         # Date-matched long interviews can lose an intro or closing credits.
-        if (min(seconds, duration) >= 1200 and abs(seconds-duration) <= 15
-                and any(day in other for day in dates)):
-            return True
+        if min(seconds, duration) >= 1200 and any(day in other for day in dates):
+            if abs(seconds-duration) <= 15:
+                return True
+            # An edited interview can be much shorter than the full broadcast.
+            # Require a shared headline beyond the date, never just a guest name.
+            if not re.search(r'上集|下集|上半场|下半场|上篇|下篇|第[一二三四五六七八九十0-9]+[集期部]', title+other):
+                clean = lambda t: re.sub(r'20[0-9]{6}|股神|林园|完整[版场]|最新|高清修复', '', t)
+                a, b = clean(title), clean(other)
+                overlap = SequenceMatcher(None, a, b, autojunk=False).find_longest_match().size
+                if overlap >= 12 and overlap >= .7 * min(len(a),len(b)):
+                    return True
         if seconds == duration and seconds >= 1200:
             # Shorter re-upload descriptions can omit the host and date.
             if min(len(title), len(other)) >= 9 and (title in other or other in title):
