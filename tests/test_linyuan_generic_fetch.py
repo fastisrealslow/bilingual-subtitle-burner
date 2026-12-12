@@ -188,3 +188,94 @@ def test_weibo_corrupt_final_does_not_block_resume(monkeypatch,tmp_path,stderr,b
     assert partial.read_bytes()==b'checkpoint'
     if broken:
         assert next(tmp_path.glob('rejected-*.bin')).read_bytes()==b'error page'
+
+
+WEIBO = 'https://m.weibo.cn/detail/4403639977869270'
+WEIBO_RECEIPT = 'Weibo 4403639977869270 '
+WEIBO_ERROR_PAGE = ('\r\n<!DOCTYPE html><title>淘宝网 - 淘！我喜欢</title>'
+                    '<script src="https://g.alicdn.com/?token=secret"></script>').encode().ljust(1996)
+
+
+def weibo_result(monkeypatch, tmp_path, payload, receipt):
+    def download(command, **kwargs):
+        assert kwargs['stdout'] is subprocess.PIPE
+        assert command[command.index('--print') + 1] == g.weibo_media.RECEIPT
+        assert command[-1].startswith(WEIBO)
+        media = tmp_path/'video.mp4'
+        media.write_bytes(payload)
+        (tmp_path/'downloaded-path.txt').write_text(str(media)+'\n')
+        return subprocess.CompletedProcess(command, 0, receipt+'\n', '')
+    monkeypatch.setattr(g, 'run_download', download)
+
+
+def test_weibo_dead_embedded_video_is_rejected_on_first_download(monkeypatch, tmp_path):
+    report = tmp_path/'report.json'
+    (tmp_path/'video.mp4').write_bytes(WEIBO_ERROR_PAGE)
+    (tmp_path/'video.mp4.part').write_bytes(b'checkpoint')
+    weibo_result(monkeypatch, tmp_path, WEIBO_ERROR_PAGE, WEIBO_RECEIPT + g.weibo_media.LEGACY_YOUKU)
+    monkeypatch.setattr(g, 'validate_media', lambda _: pytest.fail('HTML reached ffprobe'))
+    with pytest.raises(RuntimeError, match='优酷旧接口'):
+        g.fetch(WEIBO+'?token=secret#private', tmp_path, report)
+    data = json.loads(report.read_text())
+    assert data['source_url'] == WEIBO and not data['retryable'] and not data['passed']
+    assert not (tmp_path/'downloaded-path.txt').exists()
+    assert not (tmp_path/'video.mp4').exists()
+    assert (tmp_path/'video.mp4.part').read_bytes() == b'checkpoint'
+    assert all(b'secret' not in path.read_bytes() for path in tmp_path.iterdir())
+
+
+def test_weibo_other_html_is_not_misclassified_as_a_permanent_denial(monkeypatch, tmp_path):
+    report = tmp_path/'report.json'
+    weibo_result(monkeypatch, tmp_path, b'\xef\xbb\xbf<HTML>temporary', WEIBO_RECEIPT+'https://f.video.weibocdn.com/')
+    with pytest.raises(RuntimeError, match='HTML'):
+        g.fetch(WEIBO, tmp_path, report)
+    assert json.loads(report.read_text())['retryable']
+    assert not (tmp_path/'video.mp4').exists()
+
+
+@pytest.mark.parametrize('receipt', ['', 'Generic 4403639977869270 NA', 'Weibo 4403639977869271 NA',
+                                     WEIBO_RECEIPT+'NA\n'+WEIBO_RECEIPT+'NA'])
+def test_weibo_requires_exact_unique_status_identity(monkeypatch, tmp_path, receipt):
+    weibo_result(monkeypatch, tmp_path, b'wrong media', receipt)
+    with pytest.raises(RuntimeError, match='原帖身份'):
+        g.fetch(WEIBO, tmp_path, tmp_path/'report.json')
+    assert not (tmp_path/'video.mp4').exists()
+
+
+@pytest.mark.parametrize('message,retryable', [('Youku server reported error -6004', False),
+    ('HTTP Error 403: Forbidden', False), ('HTTP Error 502: Bad Gateway', True)])
+def test_weibo_downloader_failure_never_exposes_credentials(monkeypatch, tmp_path, message, retryable):
+    calls = []
+    def fail(command, **kwargs):
+        calls.append(command)
+        raise subprocess.CalledProcessError(1, command, stderr=message+'?token=secret')
+    monkeypatch.setattr(g, 'run_download', fail)
+    report = tmp_path/'report.json'
+    with pytest.raises(RuntimeError) as exc:
+        g.fetch(WEIBO+'?token=secret', tmp_path, report)
+    assert len(calls) == 1 and json.loads(report.read_text())['retryable'] is retryable
+    assert 'secret' not in str(exc.value) + report.read_text()
+
+
+def test_weibo_real_extractor_receipt_keeps_signature_private_and_runs_media_gate(monkeypatch, tmp_path):
+    with YoutubeDL({'quiet': True, 'no_warnings': True}) as ydl:
+        receipt = ydl.evaluate_outtmpl(g.weibo_media.RECEIPT.split(':', 1)[1], {
+            'extractor_key': 'Weibo', 'id': '4403639977869270',
+            'url': g.weibo_media.LEGACY_YOUKU+'data=secret',
+        })
+    assert receipt == WEIBO_RECEIPT + g.weibo_media.LEGACY_YOUKU
+    weibo_result(monkeypatch, tmp_path, b'\0\0\0 ftypisom', receipt)
+    checked = []
+    monkeypatch.setattr(g, 'validate_media', lambda path: checked.append(path))
+    assert g.fetch(WEIBO, tmp_path, tmp_path/'report.json') == tmp_path/'video.mp4'
+    assert checked == [tmp_path/'video.mp4']
+
+
+def test_weibo_explicit_denial_in_cache_never_starts_another_request(monkeypatch, tmp_path):
+    report = tmp_path/'report.json'
+    (tmp_path/'video.mp4').write_bytes('<html>已限制播放，token=secret</html>'.encode())
+    monkeypatch.setattr(g, 'run_download', lambda *a, **kw: pytest.fail('access already denied'))
+    with pytest.raises(RuntimeError, match='访问受限'):
+        g.fetch(WEIBO, tmp_path, report)
+    assert not json.loads(report.read_text())['retryable']
+    assert not (tmp_path/'video.mp4').exists() and 'secret' not in report.read_text()

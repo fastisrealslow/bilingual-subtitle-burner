@@ -11,6 +11,7 @@ import time
 from urllib.parse import urlsplit
 
 from ci_fetch_bilibili import validate_media
+import weibo_media
 
 # Some extractors expose scrubber images as playable formats (#706).
 # Keep the existing resolution preference, excluding image formats in every branch.
@@ -19,9 +20,9 @@ FORMAT = ('(bv*[width<=?1920][height<=1920]+ba/b[width<=?1920][height<=1920]/b)'
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.gif', '.mhtml'}
 
 
-def run_download(command, *, timeout, check=True, stderr=subprocess.PIPE, text=True):
+def run_download(command, *, timeout, check=True, stdout=None, stderr=subprocess.PIPE, text=True):
     """Stop the whole downloader/merger group before the workflow timeout."""
-    process=subprocess.Popen(command,start_new_session=True,stderr=stderr,text=text)
+    process=subprocess.Popen(command,start_new_session=True,stdout=stdout,stderr=stderr,text=text)
     try:
         output,error=process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
@@ -81,6 +82,14 @@ def quarantine_broken_weibo_cache(directory, url, deadline):
     path = directory / 'video.mp4'
     if not path.is_file() or path.is_symlink():
         return
+    html = weibo_media.html_prefix(path)
+    if html:
+        # The failure cache is uploaded by CI. Don't retain error-page content.
+        path.unlink()
+        if weibo_media.access_denied(html.decode('utf-8', 'ignore')):
+            raise weibo_media.WeiboRejected('微博视频访问受限，停止下载')
+        print('[取源修复] 已清除误存为微博视频的 HTML 页面', flush=True)
+        return
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise TimeoutError('缓存核验前下载预算已耗尽')
@@ -100,10 +109,20 @@ def fetch(url, directory, failure_report, *, budget_sec=3300):
     directory.mkdir(parents=True, exist_ok=True)
     manifest = directory / 'downloaded-path.txt'
     manifest.unlink(missing_ok=True)
+    weibo = False
     try:
+        parsed = urlsplit(url)
+        weibo = parsed.hostname == 'm.weibo.cn'
+        status = re.fullmatch(r'/(?:status|detail)/([0-9]{10,25})/?', parsed.path) if weibo else None
         quarantine_broken_weibo_cache(directory, url, deadline)
         origin = None
         download_url, extra_args = url, []
+        retries = ['--retries', '10', '--fragment-retries', '10']
+        if status:
+            # Retain normal transient transfer retries. A final HTML response
+            # is checked below and never submitted again as a playable file.
+            retries += ['--extractor-retries', '0']
+            extra_args = ['--ignore-config', '--print', weibo_media.RECEIPT]
         if urlsplit(url).hostname=='www.p5w.net':
             from p5w_source import resolve
             origin=resolve(url)
@@ -125,20 +144,32 @@ def fetch(url, directory, failure_report, *, budget_sec=3300):
             extra_args = ['--referer', url]
         remaining=deadline-time.monotonic()
         if remaining<=0:raise TimeoutError('取源元数据已耗尽下载预算，未启动媒体下载')
-        run_download([
+        result = run_download([
             sys.executable, '-m', 'yt_dlp', '--no-playlist', '--continue',
-            '--socket-timeout', '120', '--retries', '10', '--fragment-retries', '10',
+            '--socket-timeout', '120', *retries,
             '--concurrent-fragments', '4', '-f', FORMAT, '--merge-output-format', 'mp4',
             '--format-sort', 'res:1080',
             '--print-to-file', 'after_move:filepath', str(manifest),
             '-o', str(directory / 'video.%(ext)s'), *extra_args, download_url,
-        ], check=True, stderr=subprocess.PIPE, text=True,timeout=remaining)
+        ], check=True, stdout=subprocess.PIPE if status else None,
+           stderr=subprocess.PIPE, text=True, timeout=remaining)
         paths = manifest.read_text().splitlines()
         if len(paths) != 1:
             raise ValueError('下载器没有返回唯一的实际媒体路径')
         media = Path(paths[0]).resolve()
         if media.parent != directory or media.suffix.lower() in IMAGE_EXTENSIONS:
             raise ValueError('下载结果不是本次目录中的音视频文件，拒绝预览图')
+        if status:
+            html = weibo_media.html_prefix(media)
+            try:
+                weibo_media.check_download(status[1], result.stdout or '', html)
+            except RuntimeError:
+                manifest.unlink(missing_ok=True)
+                if html:
+                    media.unlink()
+                else:
+                    media.rename(directory / f'rejected-{time.time_ns()}.bin')
+                raise
         try:
             valid = validate_media(media)
         except RuntimeError as exc:
@@ -170,9 +201,19 @@ def fetch(url, directory, failure_report, *, budget_sec=3300):
                                      exc.stderr or '') is not None)
         reason = ('下载器不支持此素材地址，需更换来源或接通专用下载器'
                   if unsupported else f'取源未完成：{type(exc).__name__}: {exc}')
-        report.write_text(json.dumps(dict(passed=False, retryable=not unsupported,
-            failure_stage='source-fetch', source_url=url,
+        retryable = not (unsupported or isinstance(exc, weibo_media.WeiboRejected))
+        if weibo and isinstance(exc, subprocess.CalledProcessError) and not unsupported:
+            if weibo_media.access_denied(exc.stderr or ''):
+                reason = '微博视频访问受限，停止下载'
+                retryable = False
+            else:
+                reason = '微博下载器未能取得媒体'
+        public_url = 'https://m.weibo.cn' + parsed.path if weibo else url
+        report.write_text(json.dumps(dict(passed=False, retryable=retryable,
+            failure_stage='source-fetch', source_url=public_url,
             reason=reason), ensure_ascii=False, indent=2))
+        if weibo and isinstance(exc, subprocess.CalledProcessError):
+            raise RuntimeError(reason) from None
         raise
 
 
