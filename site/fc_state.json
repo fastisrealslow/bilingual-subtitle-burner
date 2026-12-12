@@ -177003,8 +177003,8 @@
    "publish_time": "2026-12-08T20:58:28+08:00",
    "production_failure_summary": {
     "slug": "ly-1208-90de6a",
-    "run_id": 48963323751,
-    "artifact_id": 16611919590,
+    "run_id": 49035650130,
+    "artifact_id": 16642923348,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177019,20 +177019,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48963323751,
-    "artifact_id": 16611919590,
+    "run_id": 49035650130,
+    "artifact_id": 16642923348,
     "name": "production-reject-ly-1208-90de6a",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
