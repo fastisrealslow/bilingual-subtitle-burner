@@ -35,6 +35,10 @@ def digest(value):
 def opening_allowed(text):
     # Classification only; never strip or rewrite a source cue.
     plain=re.sub(r'^(?:[啊嗯呃哦][，,、\s]*|对[，,、\s]+)+','',text)
+    # A discourse marker before a complete self-directed research question
+    # does not require a missing antecedent. Keep the actual source words.
+    if re.fullmatch(r'那么[，, ]*我们(?:应该|到底应该|应当|需要)(?:研究|关注|分析)什么(?:行业|企业|公司|方向)?[呢啊]?[？?]',plain):
+        return True
     return bool(len(re.sub(r'\W','',plain))>=8 and not re.match(
         r'^(?:因为|所以|但是|因此|不过|而且|然后|实际上|除此|其中|'
         r'它|他|她|他们|这个|这些|这种|这就是|那个|那些|那是|那就|那么)',plain))

@@ -29,3 +29,12 @@ def test_partial_or_weak_anchors_keep_the_full_exclusion():
 
 def test_short_original_stays_excluded():
     assert occupied([dict(start=0,end=55)],(0,0),{},None,None)==(0,0)
+
+
+def test_question_has_an_explicit_subject_and_verb():
+    from keynote_proposals import opening_allowed
+    assert opening_allowed('那么我们应该研究什么？')
+    assert opening_allowed('那么，我们应该研究什么行业呢？')
+    assert not opening_allowed('那么我们应该研究这个吗？')
+    assert not opening_allowed('那么我们应该研究什么，刚才他说过。')
+    assert not opening_allowed('那么我们刚才说的那几个怎么办？')
