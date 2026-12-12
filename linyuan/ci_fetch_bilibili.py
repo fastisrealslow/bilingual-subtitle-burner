@@ -118,6 +118,8 @@ def via_view(op, bvid, page=1, include_metadata=False):
     data = v['data']
     if data.get('pages'):
         metadata = page_metadata(data['pages'], page)
+        if data.get('is_upower_exclusive') is True and data.get('is_upower_play') is False:
+            metadata['exclusive_preview']=True
         return metadata if include_metadata else metadata['cid']
     if page != 1:
         raise ValueError(f'No page {page} metadata')
@@ -166,20 +168,20 @@ def select_streams(info):
         video = max(avc or top, key=lambda x: int(x.get("bandwidth") or 0))
         audios = dash.get("audio") or []
         audio = max(audios, key=lambda x: int(x.get("bandwidth") or 0)) if audios else None
-        selected = {"video": _urls(video), "audio": _urls(audio),
+        return {"video": _urls(video), "audio": _urls(audio),
                 "height": int(video.get('height') or 0),
                 "width": int(video.get('width') or 0),
                 "quality": data.get("quality")}
-        alternates = [v for v in top if v is not video and _urls(v)
-                      and _urls(v) != selected['video']
-                      and (v.get('width'), v.get('height')) == (video.get('width'), video.get('height'))]
-        if alternates and audio:
-            selected['alternate_video'] = _urls(max(alternates, key=lambda v: int(v.get('bandwidth') or 0)))
-        return selected
     durl = data.get("durl") or []
     if durl:
-        return {"video": _urls(durl[0]), "audio": [],
-                "height": 0, "quality": data.get("quality")}
+        selected={"video": _urls(durl[0]), "audio": [],
+                  "height": 0, "quality": data.get("quality")}
+        # timelength describes the page even for a preview. Only a single
+        # positive segment length describes the media we would actually get.
+        length=durl[0].get('length')
+        if len(durl)==1 and type(length) is int and length>0:
+            selected['single_media_seconds']=length/1000
+        return selected
     raise RuntimeError("无可用 DASH/durl 流")
 
 
@@ -215,13 +217,26 @@ def playurl_for_page(op, bvid, page_metadata_or_cid):
     be mistaken for the requested collection episode.
     """
     if isinstance(page_metadata_or_cid, dict):
-        return playurl(op, bvid, page_metadata_or_cid['cid'],
-                       page_metadata_or_cid.get('expected_duration'))
+        expected=page_metadata_or_cid.get('expected_duration')
+        streams=playurl(op,bvid,page_metadata_or_cid['cid'],expected)
+        actual=streams.get('single_media_seconds')
+        if (page_metadata_or_cid.get('exclusive_preview') and expected and actual
+                and actual<expected):
+            try:
+                validate_expected_duration(actual,expected)
+            except SourceMediaMismatch as exc:
+                raise ExclusivePreviewOnly(
+                    f'当前账号仅有专属内容预览：{actual:.2f}s，原分集 {expected:.2f}s，不能用作完整母片') from exc
+        return streams
     return playurl(op, bvid, page_metadata_or_cid)
 
 
 class FetchBudgetExceeded(TimeoutError):
     pass
+
+
+class ExclusivePreviewOnly(ValueError):
+    """The account currently has a short preview of this exact episode."""
 
 
 class SourceResolutionUnavailable(ValueError):
@@ -265,7 +280,7 @@ def rank_mirrors(op, urls, referer, *, offset=0, expected_total=None, deadline=N
                 status=getattr(response,'status',None) or response.getcode()
                 match=re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',response.headers.get('Content-Range') or '')
                 if (status!=206 or not match or int(match[1])!=offset
-                        or int(match[2])!=offset+probe_bytes-1
+                        or int(match[2])!=min(offset+probe_bytes,int(match[3]))-1
                         or int(match[3])<=int(match[2])
                         or expected_total and int(match[3])!=expected_total):
                     return index,0,0,{}
@@ -423,8 +438,13 @@ def download_one(op, urls, referer, out, attempts=3, deadline=None, stop_http_st
                 # requests to 8 MiB on the SAME representation and keep the
                 # fastest mirror after every complete range.
                 requested_end=None
-                if (saved.get('total') or 0)>8*(1<<20):
-                    requested_end=min(existing+8*(1<<20),saved['total'])-1
+                # A successful bounded probe does not imply support for
+                # whole-file GET. Reuse its verified extent on short tracks
+                # too, including audio shorter than the probe itself.
+                total=saved.get('total') or 0
+                if total>8*(1<<20) or (existing<total and probe_metadata.get('total')==total):
+                    block=(8 if total>8*(1<<20) else 2)*(1<<20)
+                    requested_end=min(existing+block,total)-1
                     headers["Range"]=f"bytes={existing}-{requested_end}"
                 elif existing:
                     headers["Range"] = f"bytes={existing}-"
@@ -524,7 +544,7 @@ def download_one(op, urls, referer, out, attempts=3, deadline=None, stop_http_st
             stalled_rounds+=1
             if stalled_rounds<attempts:
                 time.sleep(min(2**(stalled_rounds-1),remaining_seconds(deadline)))
-    raise RuntimeError(f"所有 CDN 镜像下载失败：{last}") from last
+    raise RuntimeError(f"所有 CDN 镜像下载失败：{last}")
 
 
 def validate_media(path, max_track_drift=2.0, max_tail_gap=5.0):
@@ -665,21 +685,7 @@ def download(op, streams, referer, out, deadline=None):
     audio = out.with_suffix(".audio.m4s")
     completed = False
     try:
-        try:
-            download_one(op, streams["video"], referer, video,deadline=deadline)
-        except RuntimeError as exc:
-            cause = exc.__cause__
-            alternate = streams.get('alternate_video')
-            if (not alternate or not isinstance(cause, urllib.error.HTTPError)
-                    or not 500 <= cause.code < 600
-                    or video.with_suffix(video.suffix+'.part').exists()):
-                raise
-            # Same page and dimensions, different codec. Never splice representations
-            # or reset the caller's deadline. The manifest binds the actual paths.
-            print('[取源] 视频轨服务异常，校验同页同分辨率的备用编码', flush=True)
-            fallback = dict(streams, video=alternate)
-            del fallback['alternate_video']
-            return download(op, fallback, referer, out, deadline=deadline)
+        download_one(op, streams["video"], referer, video,deadline=deadline)
         download_one(op, streams["audio"], referer, audio,deadline=deadline)
         subprocess.run([
             "ffmpeg", "-y", "-loglevel", "error", "-i", str(video),
@@ -777,7 +783,7 @@ def main():
             failures.append(dict(strategy=name,stage='download' if downloading else 'resolve',reason=str(e)))
             if downloading:last_download_error=e
             break
-        except SourceResolutionUnavailable as e:
+        except (SourceResolutionUnavailable,ExclusivePreviewOnly) as e:
             last=e
             break
         except Exception as e:
@@ -787,10 +793,10 @@ def main():
             print(f"  ✗ {e}", file=sys.stderr)
     if args.failure_report:
         args.failure_report.parent.mkdir(parents=True,exist_ok=True)
-        low_resolution = isinstance(last, SourceResolutionUnavailable)
-        primary=last if low_resolution else last_download_error or last
-        args.failure_report.write_text(json.dumps(dict(passed=False,retryable=not low_resolution,
-            failure_stage='source-quality' if low_resolution else 'source-fetch',
+        unavailable = isinstance(last,(SourceResolutionUnavailable,ExclusivePreviewOnly))
+        primary=last if unavailable else last_download_error or last
+        args.failure_report.write_text(json.dumps(dict(passed=False,retryable=not unavailable,
+            failure_stage='source-quality' if unavailable else 'source-fetch',
             reason=f'取源未完成：{type(primary).__name__}: {primary}',strategy_failures=failures,
             source_url=args.url,budget_seconds=args.budget_seconds),ensure_ascii=False,indent=2))
     sys.exit(f"所有策略失败，最后错误：{last}")

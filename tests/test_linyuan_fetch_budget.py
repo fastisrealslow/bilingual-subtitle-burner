@@ -449,3 +449,32 @@ def test_successful_backup_stays_primary_after_a_complete_range(monkeypatch,tmp_
     # The first switch must still prove every byte of the retained prefix.
     assert (urls[1],f'bytes=0-{offset-1}') in requests
     assert json.loads(out.with_suffix('.m4s.download.json').read_text())['etag']=='backup'
+
+
+@pytest.mark.parametrize('size',[181199,2097152,5801792,6813577,8388608])
+def test_short_dash_tracks_use_confirmed_ranges(tmp_path,size):
+    payload=(bytes(range(256))*(1+size//256))[:size]
+    requests=[]
+    class Opener:
+        def open(self,request,timeout):
+            start,end=map(int,request.headers['Range'].split('=')[1].split('-'))
+            assert end-start+1<=2*(1<<20)
+            end=min(end,size-1)
+            requests.append((start,end))
+            return Response(payload[start:end+1],206,{
+                'Content-Range':f'bytes {start}-{end}/{size}','ETag':'same'})
+    out=tmp_path/'small.m4s'
+    b.download_one(Opener(),['https://one.test/track','https://two.test/track'],'source',out)
+    assert out.read_bytes()==payload
+    assert requests[-1][1]==size-1
+    assert json.loads(out.with_suffix('.m4s.download.json').read_text())['sha256']==hashlib.sha256(payload).hexdigest()
+
+
+@pytest.mark.parametrize('last,total',[(90000,300000),(200000,200000),(200000,0)])
+def test_short_probe_must_end_at_eof(last,total):
+    class Opener:
+        def open(self,request,timeout):
+            return Response(b'a'*(last+1),206,{'Content-Range':f'bytes 0-{last}/{total}'})
+    info={}
+    b.rank_mirrors(Opener(),['https://one.test/track','https://two.test/track'],'source',metadata=info)
+    assert not info
