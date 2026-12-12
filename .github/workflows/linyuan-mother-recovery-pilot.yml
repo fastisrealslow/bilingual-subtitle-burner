@@ -1,0 +1,87 @@
+name: 访谈逐句复听后重验对齐、封面与交付
+on:
+  push:
+    branches: [codex/linyuan-interview-audio-1213]
+    paths: ['.github/workflows/linyuan-mother-recovery-pilot.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 选段、普通稿回退及实验统计回归
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests/test_linyuan_interview_phrase.py tests/test_linyuan_preview_geometry.py tests/test_linyuan_picture_ending.py tests/test_linyuan_picture_premise.py tests/test_linyuan_published_sections.py tests/test_linyuan_ordinary_retry.py tests/test_linyuan_long_preview.py tests/test_linyuan_timed_brand.py
+      - name: 只恢复历史失败且仍无发布记录的原任务
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python -u - <<'PY'
+          import json,os,subprocess,time,sys
+          sys.path.insert(0,"linyuan")
+          end=time.monotonic()+19800
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path]))
+          def capacity(slug):
+              while time.monotonic()<end:
+                  try:
+                      quota=api("rate_limit")["resources"]["core"]
+                      if quota["remaining"]<180:
+                          delay=max(90,min(3700,quota["reset"]-time.time()+20))
+                          print("Reserve quota for producers",quota["remaining"],delay,flush=True)
+                          time.sleep(delay)
+                          continue
+                      base='repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/workflows/linyuan-produce-cn.yml/runs?per_page=30&status='
+                      busy=api(base+'in_progress')['workflow_runs']
+                      if len(busy)<6:
+                          busy+=api(base+'queued')['workflow_runs']
+                          if len(busy)<6:return busy
+                      print('Busy',len(busy),slug,flush=True)
+                      time.sleep(115)
+                  except subprocess.CalledProcessError:
+                      time.sleep(115)
+              raise SystemExit("capacity deadline")
+          selected = {"ly-1029-1af404":[40951367752,"https://m.weibo.cn/detail/5301314699395699","1e71077ebd396d55671ba2a1071eb67d2f09471fa441660b71cd2747c2198133"]}
+          for slug,(old_run,url,digest) in selected.items():
+              busy=capacity(slug)
+              if any(row["display_title"].endswith(slug) for row in busy):continue
+              ref=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/git/ref/heads/{os.environ["GITHUB_REF_NAME"]}','--jq','.object.sha'],text=True).strip()
+              if ref!=os.environ["GITHUB_SHA"]:raise SystemExit('branch changed')
+              subprocess.run(['python','linyuan/publication_history.py','--out','/tmp/history.json'],check=True)
+              state=json.load(open('/tmp/history.json'))
+              entry=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
+              if not entry.get('failed') or slug in state['published'] or entry.get('processed_part_indices') or entry.get('published_parts'):
+                  print(slug,'not eligible');continue
+              report=entry.get("production_failure_summary") or {}
+              ctx=report.get("source_context") or {}
+              if entry.get('source_check_retry_after') or entry.get('repair_bvid') or entry.get('uploading') or entry.get('publication_quarantined'):continue
+              if ((entry.get('editorial_profile') or 'baseline')!='field-story-v1' or entry.get('output_layout')!='portrait' or entry['source_url']!=url or
+                  entry.get('failure_stage')!='editorial-or-render' or report.get('run_id')!=old_run or
+                  report.get('accepted')!=0 or ctx.get('passed')!=True or ctx.get('source_url')!=url or
+                  ctx.get('source_sha256')!=digest or not entry.get('last_error','').startswith('原始ASR存在影响理解的疑点')):
+                  print(slug,'source state changed');continue
+              if any(row.get('slug')==slug and row.get('parts') for row in json.load(open('linyuan/.automation/source_inventory.json'))['artifacts']):
+                  print(slug,'delivery already listed');continue
+              import sys
+              sys.path.insert(0,'linyuan')
+              from source_admission_guard import check
+              source=entry['source_url']
+              if check(source,slug,json.load(open('linyuan/bilibili_seeds.json'))['seeds'],state):
+                  print(slug,'known restriction');continue
+              platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
+              params = dict(slug=slug, source=source, source_platform=platform,
+                            occasion='原帖标注2020年5月13日，林园谈投资如何穿越牛熊', auto_publish='false',
+                            editorial_profile=entry.get('editorial_profile') or 'baseline',output_layout=entry['output_layout'],recovery_run_id='')
+              args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
+              for key, value in params.items():
+                  args.extend(['-f', f'{key}={value}'])
+              print(slug, flush=True)
+              subprocess.run(args, check=True)
+              time.sleep(45)
+          PY
