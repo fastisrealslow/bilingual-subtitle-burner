@@ -1,4 +1,4 @@
-name: 复核去掉主持人接话后的原片问答
+name: 并行复查六条现场故事原片
 on:
   push:
     branches: [codex/linyuan-source-clocks-1213]
@@ -8,6 +8,10 @@ permissions:
   actions: read
 jobs:
   test:
+    strategy:
+      fail-fast: false
+      matrix:
+        batch: [0, 1]
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
@@ -52,7 +56,8 @@ jobs:
           import ci_fetch_bilibili as f,time,cv2,hashlib,live_tracking as t
           import produce_cn as p,contextlib,io
           cv2.setNumThreads(2)
-          selected={"ly-1113-62e1b5":[43335795304,"https://www.bilibili.com/video/BV14pEn6XEQ3","013f8fa2b053f33ce51bebf6cf9e3386518452077b3dc60402b7c9502c1b87b7",[[89.64,195.56]]]}
+          selected={"ly-1107-3302d2":[43936337590,"https://www.bilibili.com/video/BV1krSoBsEQk","5dcccfa0dc61804d320677c8e7f4d521cefbffcba04db23ebb5b3d96001affe4",[[261.08,282.68],[454.12,480.68],[482.12,605.96],[606.04,679.24],[992.44,1038.68]]],"ly-1116-2e0e81":[43780303998,"https://www.bilibili.com/video/BV1cCqYBXEBB","de78ab2f83e4bf44bb8bb38170b2f279dfc369ba91c29ad39f7b0dd376820419",[[221.08,241.8],[367.56,394.12],[395.48,528.44],[528.84,592.68],[592.68,778.68],[845.16,896.12]]],"ly-1128-36e1eb":[46166822511,"https://www.bilibili.com/video/BV1VqQWY4EhB","6ddccaf33ad74bb6ca215cc03a68ec40fa4b7483d8b3a625f2b1016a2fe1401b",[[1398.44,1569],[2561.32,2658.92],[2680.28,2765.64]]],"ly-1130-210432":[46412483577,"https://www.bilibili.com/video/BV1kBcUeNE8F","3165cce6f543cbe81afd404b23edfa0897c22bd8163a5c698ef9ef88e75cd217",[[65.01,90.36],[305.32,450.2],[576.68,838.92]]],"ly-1123-948b69":[45139153148,"https://www.bilibili.com/video/BV13NGn6CEPc","83bf6360bf62233786bc0c32c17e5c2aa477f9be26645dbcce84f27e83e22e57",[[563.8,833.24],[1555.56,1813.16]]],"ly-1203-daaf4b":[47191218624,"https://www.bilibili.com/video/BV1MC1tY7EBG","a5f5146dc9a44dc0e9d4f4c1bfca645cacbf96943024e0da393fb05da1588b6e",[[1760.2,1824.92],[1852.04,1924.68],[2651.72,2740.92],[3168.76,3271.56]]]}
+          selected=dict(list(selected.items())[${{ matrix.batch }}::2])
           for slug,(origin,url,digest,windows) in selected.items():
               x=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
               report=x.get('production_failure_summary') or {}
@@ -62,8 +67,11 @@ jobs:
                   or report.get('run_id')!=origin or report.get('accepted')!=0 or not ctx.get('passed')
                   or ctx.get('source_sha256')!=digest or check(url,slug,seeds,state)):continue
               op=f.opener()
-              b=url.split('/')[-1]
+              b=url.split('/')[-1].split('?')[0]
               work=Path('/tmp')/slug
+              import shutil
+              if 'previous' in locals():shutil.rmtree(previous,ignore_errors=True)
+              previous=work
               work.mkdir()
               src=work/'video.mp4'
               try:
@@ -82,7 +90,7 @@ jobs:
               with src.open('rb') as file:actual=f.sha256_file(file)
               print('MEDIA',slug,actual,actual==digest,flush=True)
               import subprocess,wave
-              checked={"ly-1113-62e1b5":["3209042865a26ae937e6456c9682fc6350d64a277129759dee8200b099678043","ffmpeg-source-clock-v2"]}
+              checked={"ly-1107-3302d2":["1d1189c195590fa0c761b0e60ff7f1d05763790b79c9150ebd3bd8cf2dff1952","ffmpeg-source-clock-v2"],"ly-1116-2e0e81":["da0a54261a89feb5ca6d51cee3277156ec9bc00c61f84cf0f33b932bc168d1de","ffmpeg-source-clock-v2"],"ly-1128-36e1eb":["cb36cddd9fc2d87ed2c93a382a117049336513ac44e69ef55b15940df7fd5a83","ffmpeg-source-clock-v2"],"ly-1130-210432":["0408cdd4f5f7b371ba74a14b18659772f18cb0b333ba5b0ab4167f22b141dfd0","ffmpeg-source-clock-v2"],"ly-1123-948b69":["787e6e7be86d8c962fe6d4710b480fe37e407b5ec8b82fec717ed16eed43ef31","ffmpeg-source-clock-v2"],"ly-1203-daaf4b":["74a70641669350e59d5ea68429ec1aa4685da68c0bd298c41d889989a8e45456","ffmpeg-source-clock-v2"]}
               audio,policy=checked[slug]
               if policy!=p.audio_policy(actual):continue
               wav=work/'source.wav'
@@ -93,11 +101,23 @@ jobs:
               if pcm!=audio:continue
               tracks=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,start_time,duration','-of','json',str(src)]))['streams']
               print('TIMING',slug,tracks,flush=True)
-              q=p.run_source_quality_gate(src,work,'林园','')
+              try:q=p.run_source_quality_gate(src,work,'林园','')
+              except Exception as ex:print('SOURCE',slug,type(ex).__name__);continue
               if not q['passed']:print('REJECT',slug,str(q.get('reason'))[:80]);continue
-              for num,(start,end) in enumerate(windows[:2]):
+              from source_picture_windows import sample
+              ref=p._download_speaker_reference('林园',work)
+              samples=sample(src,ref,p._local_face_models(),p.LOCAL_FACE_COSINE_THRESHOLD,q['duration_sec'],limit=2300,seconds=230)
+              ranks=[]
+              for a,z in windows:
+                  hits=[ok for sec,ok in samples if a<=sec<=z]
+                  if hits and samples[-1][0]+3>=z:ranks.append((sum(hits)/len(hits),a,z))
+              print('RANK',slug,ranks,flush=True)
+              for num,(ratio,start,end) in enumerate(sorted(ranks,reverse=True)):
+                  if ratio<.8:break
                   w=work/str(num);w.mkdir()
                   try:
+                      p.make_new_video_cover(src,None,[(start,end)],'','林园',w/'cover.jpg',clean_filter='',preferred_time=None,reference_path=ref,style='scene',allow_editorial_fallback=False,source_duration=q['duration_sec'])
+                      print('COVER',slug,start,end,flush=True)
                       marks=p.selected_segment_exclusions(src,start,end-start,w/'marks',[])
                       out=w/'diagnostic.mp4'
                       proof=t.render_tracked(src,start,end-start,out,p._download_speaker_reference('林园',work),p._local_face_models(),p.LOCAL_FACE_COSINE_THRESHOLD,exclusions=marks,reference_samples=t.source_reference_samples(work,q),overlay_probe=lambda f,i:p.selected_frame_logos(f,w/'marks',i,shot_local=True))
@@ -105,5 +125,5 @@ jobs:
                       p.verify_prepared_live_motion(out,w/'motion.json')
                       print('PASS',slug,start,end,proof['matched_ratio'],proof['decoded_frames'],flush=True)
                       break
-                  except (ValueError,p.VisualQualityError) as ex:print('REJECT',slug,start,end,str(ex)[:100],flush=True)
+                  except Exception as ex:print('REJECT',slug,start,end,str(ex)[:100],flush=True)
           PY
