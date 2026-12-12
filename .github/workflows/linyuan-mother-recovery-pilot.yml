@@ -20,17 +20,17 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          for slug in ['ly-1122-9282c5', 'ly-1122-524fe6']:
+          for slug in ['ly-1210-9202db', 'ly-1122-4d90a1', 'ly-1031-5c61fd', 'ly-1209-5ca846', 'ly-1211-9e545a']:
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
-              if '字幕逐字时间倒退或重叠' not in entry.get('last_error', ''):
+              if not any(token in entry.get('last_error', '') for token in ('原始ASR存在影响理解','HTTP Error 567')):
                   continue
               source = entry['source_url']
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
                             occasion='林园投资观点分享', auto_publish='false',
-                            recovery_run_id=entry['failure_evidence']['run_id'])
+                            recovery_run_id='')
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])

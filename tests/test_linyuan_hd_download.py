@@ -67,6 +67,38 @@ def test_bilibili_selects_highest_compatible_stream_up_to_1080p():
     assert selected["height"] == 1080
     assert selected["video"] == ["avc", "avc-backup"]
     assert selected["audio"] == ["audio-high"]
+    assert selected["alternate_video"] == ["av1"]
+
+
+def test_dash_retry_preserves_page_resolution_deadline_and_actual_manifest(tmp_path, monkeypatch):
+    import json
+    import urllib.error
+    import pytest
+
+    out = tmp_path/'video.mp4'
+    calls = []
+    def fetch(op, urls, referer, dest, deadline):
+        calls.append((urls[0], referer, deadline))
+        if urls == ['avc']:
+            raise RuntimeError('track unavailable') from urllib.error.HTTPError(
+                'avc', status, 'unavailable', {}, None)
+        dest.write_bytes(b'track')
+
+    monkeypatch.setattr(BILI, 'download_one', fetch)
+    monkeypatch.setattr(BILI.subprocess, 'run', lambda *a, **kw: out.write_bytes(b'mux'))
+    monkeypatch.setattr(BILI, 'validate_media', lambda path: dict(duration=85))
+    streams = dict(video=['avc'], alternate_video=['av1'], audio=['aac'],
+                   width=1280, height=720, expected_duration=85)
+    status = 403
+    with pytest.raises(RuntimeError):
+        BILI.download(None, streams, 'page', out, deadline=123)
+    assert calls == [('avc', 'page', 123)]
+    calls.clear()
+    status = 503
+    BILI.download(None, streams, 'page', out, deadline=123)
+    assert calls == [(track, 'page', 123) for track in ('avc', 'av1', 'aac')]
+    manifest = json.loads((tmp_path/'video.mp4.source.json').read_text())
+    assert manifest['identity']['video_paths'] == ['av1']
 
 
 def test_bilibili_falls_back_to_single_file_stream():

@@ -166,10 +166,16 @@ def select_streams(info):
         video = max(avc or top, key=lambda x: int(x.get("bandwidth") or 0))
         audios = dash.get("audio") or []
         audio = max(audios, key=lambda x: int(x.get("bandwidth") or 0)) if audios else None
-        return {"video": _urls(video), "audio": _urls(audio),
+        selected = {"video": _urls(video), "audio": _urls(audio),
                 "height": int(video.get('height') or 0),
                 "width": int(video.get('width') or 0),
                 "quality": data.get("quality")}
+        alternates = [v for v in top if v is not video and _urls(v)
+                      and _urls(v) != selected['video']
+                      and (v.get('width'), v.get('height')) == (video.get('width'), video.get('height'))]
+        if alternates and audio:
+            selected['alternate_video'] = _urls(max(alternates, key=lambda v: int(v.get('bandwidth') or 0)))
+        return selected
     durl = data.get("durl") or []
     if durl:
         return {"video": _urls(durl[0]), "audio": [],
@@ -518,7 +524,7 @@ def download_one(op, urls, referer, out, attempts=3, deadline=None, stop_http_st
             stalled_rounds+=1
             if stalled_rounds<attempts:
                 time.sleep(min(2**(stalled_rounds-1),remaining_seconds(deadline)))
-    raise RuntimeError(f"所有 CDN 镜像下载失败：{last}")
+    raise RuntimeError(f"所有 CDN 镜像下载失败：{last}") from last
 
 
 def validate_media(path, max_track_drift=2.0, max_tail_gap=5.0):
@@ -659,7 +665,21 @@ def download(op, streams, referer, out, deadline=None):
     audio = out.with_suffix(".audio.m4s")
     completed = False
     try:
-        download_one(op, streams["video"], referer, video,deadline=deadline)
+        try:
+            download_one(op, streams["video"], referer, video,deadline=deadline)
+        except RuntimeError as exc:
+            cause = exc.__cause__
+            alternate = streams.get('alternate_video')
+            if (not alternate or not isinstance(cause, urllib.error.HTTPError)
+                    or not 500 <= cause.code < 600
+                    or video.with_suffix(video.suffix+'.part').exists()):
+                raise
+            # Same page and dimensions, different codec. Never splice representations
+            # or reset the caller's deadline. The manifest binds the actual paths.
+            print('[取源] 视频轨服务异常，校验同页同分辨率的备用编码', flush=True)
+            fallback = dict(streams, video=alternate)
+            del fallback['alternate_video']
+            return download(op, fallback, referer, out, deadline=deadline)
         download_one(op, streams["audio"], referer, audio,deadline=deadline)
         subprocess.run([
             "ffmpeg", "-y", "-loglevel", "error", "-i", str(video),
