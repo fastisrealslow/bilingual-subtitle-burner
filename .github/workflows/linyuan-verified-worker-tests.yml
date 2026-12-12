@@ -1,4 +1,4 @@
-name: 复核新文件完整声轨、画面与旧转写对齐
+name: 识别重裁后残留的原片标题
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -18,75 +18,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 比对原帖、文件、人物及画面
-        env:
-          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+        with:
+          path: _trial
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            linyuan/produce_cn.py
+            linyuan/embedded_heading.py
+            tests/test_linyuan_embedded_heading.py
+          sparse-checkout-cone-mode: false
+      - name: 核验重复出现的原片标题和裁切余量
         run: |
+          test "$(git hash-object linyuan/produce_cn.py)" = bf996eac3823ecee819b4f6aef8047d2451c99c1
+          cp _trial/linyuan/*.py linyuan/
+          cp _trial/tests/test_linyuan_embedded_heading.py tests/
+          test "$(git hash-object linyuan/produce_cn.py)" = f99b5992d246b3603fb39013c23e1041091092cc
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
-          pip install -q requests yt-dlp numpy pillow pyyaml 'opencv-python<5' rapidocr-onnxruntime jieba fonttools
-          cd linyuan
-          python publication_history.py --out /tmp/wb.json
-          python - <<'PY'
-          from pathlib import Path
-          import json,ci_fetch_generic,produce_cn
-          from source_admission_guard import check
-          state=json.load(open('/tmp/wb.json'))
-          seeds=json.load(open('bilibili_seeds.json'))['seeds']
-          import ci_fetch_bilibili as f,time,cv2,hashlib,live_tracking as t
-          import produce_cn as p,contextlib,io
-          cv2.setNumThreads(2)
-          selected={"ly-1114-0b3b2c":[43583158996,"https://www.bilibili.com/video/BV1pFFCzGEgK","7915f38d7411d6600755a6946a272a311f045227db21fe874c34ec4faccd9bd5",[[117.48,160.44],[75.96,117.48],[89,129.16]]],"ly-1113-8821c1":[43386180142,"https://www.bilibili.com/video/BV1mmAfzKE38","89f15ce677e3fbc21c1dcda31a29a6b6973cca02c437e0ddc0294256a8eadf23",[[256.68,299.56],[240.28,282.92],[163.4,205.88]]],"ly-1113-8f840d":[43460355507,"https://www.bilibili.com/video/BV11UD4YQEA2","589dc4a891d4a464051705cf341c8b5e7948bc1675d4b8a53d08935b9195e4ec",[[0.08,43.72],[11.76,51.8],[52.12,98.2]]],"ly-1113-54c999":[43409654774,"https://www.bilibili.com/video/BV1Z5411J7TB","70e853ba1142e6625019290cff667b118c2ae706edac76ae40fe445362e5bdc5",[[0.24,43],[68.28,111.64],[51.56,100.68]]]}
-          for slug,(origin,url,digest,windows) in selected.items():
-              x=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
-              report=x.get('production_failure_summary') or {}
-              ctx=report.get('source_context') or {}
-              if (not x.get('failed') or x['source_url']!=url or slug in state['published'] or x.get('source_check_retry_after')
-                  or x.get('repair_bvid') or x.get('uploading') or x.get('publication_quarantined')
-                  or report.get('run_id')!=origin or report.get('accepted')!=0 or not ctx.get('passed')
-                  or ctx.get('source_sha256')!=digest or check(url,slug,seeds,state)):continue
-              op=f.opener()
-              b=url.split('/')[-1]
-              work=Path('/tmp')/slug
-              work.mkdir()
-              src=work/'video.mp4'
-              try:
-                  with op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=20) as resp:data=json.load(resp)
-                  v=data.get('data') or {}
-                  if data.get('code')!=0 or v.get('bvid')!=b or v['rights'].get('no_reprint')!=0 or v.get('is_upower_exclusive'):
-                      print(slug,'restricted or unavailable');continue
-                  meta=f.page_metadata(v['pages'],f.requested_page(url))
-                  if abs(meta['expected_duration']-ctx['duration_sec'])>2:continue
-                  streams=f.playurl_for_page(op,b,meta)
-                  if min(streams.get('width',0),streams.get('height',0))<480:continue
-                  with contextlib.redirect_stdout(io.StringIO()):
-                      f.download(op,streams,url,src,deadline=time.monotonic()+165)
-              except Exception as ex:
-                  print(slug,'download unavailable',type(ex).__name__,flush=True);continue
-              with src.open('rb') as file:actual=f.sha256_file(file)
-              print('MEDIA',slug,actual,actual==digest,flush=True)
-              import subprocess,wave
-              previous={"ly-1114-0b3b2c":"0dfe5811716ff438e2ce319dbd55aa7a015c23c50a1ea6a5a9530ce76559a4c2","ly-1113-8821c1":"de2497661d4a061a2f620ba650773cf118357bc623d228e6df5ea8de99f9abc5","ly-1113-8f840d":"f6aa290fdb375b54935d2332eab9e7231c233e5f66c83fca359106c7faebf214","ly-1113-54c999":"fec627f4f987a64c798875e95f4ba637da51b4c646b06f4686ee4e7772d7a271"}
-              checked={"ly-1114-0b3b2c": ["10adc0f250d0bf42a2b7a7610cd7d19d11b0cf2386db9656cf4b30d70557b708", "ffmpeg-source-clock-v2"], "ly-1112-4f4f22": ["56b903c8f866a05108c3c1f8b55b427b237c1d2cacc3e68868366f75a3165cde", "ffmpeg-source-clock-v2"], "ly-1113-8821c1": ["04272702236b4607e0910617e6ac7619087e34352ff6498fc01f89b218bdd785", "ffmpeg-source-clock-v2"], "ly-1113-8f840d": ["867646e39f2492812388605158a8d5f7e89a393d45e80e4ffcc341376db4dca7", "ffmpeg-source-clock-v2"], "ly-1113-54c999": ["acd76396ed4bf75fb704a55ead1dedc576b214ca2ffa5da612b7405c9a5c0b03", "ffmpeg-source-clock-v2"]}
-              audio,policy=checked[slug]
-              if actual!=previous[slug] or policy!=p.audio_policy(actual):continue
-              wav=work/'source.wav'
-              subprocess.run(['ffmpeg','-y','-v','error','-i',str(src),'-vn','-ar','16000',*p.audio_asr_args(policy),'-c:a','pcm_s16le',str(wav)],check=True)
-              with wave.open(str(wav)) as stream:
-                  pcm=hashlib.sha256(stream.readframes(stream.getnframes())).hexdigest()
-              print('PCM',slug,pcm,pcm==audio,flush=True)
-              if pcm!=audio:continue
-              q=p.run_source_quality_gate(src,work,'林园','')
-              if not q['passed']:print('REJECT',slug,str(q.get('reason'))[:80]);continue
-              for num,(start,end) in enumerate(windows[:2]):
-                  w=work/str(num);w.mkdir()
-                  try:
-                      marks=p.selected_segment_exclusions(src,start,end-start,w/'marks',[])
-                      out=w/'diagnostic.mp4'
-                      proof=t.render_tracked(src,start,end-start,out,p._download_speaker_reference('林园',work),p._local_face_models(),p.LOCAL_FACE_COSINE_THRESHOLD,exclusions=marks,reference_samples=t.source_reference_samples(work,q),overlay_probe=lambda f,i:p.selected_frame_logos(f,w/'marks',i,shot_local=True))
-                      p.verify_live_region_after_render(out,live_region=dict(x=0,y=0,width=632,height=470))
-                      print('PASS',slug,start,end,proof['matched_ratio'],proof['decoded_frames'],flush=True)
-                      break
-                  except (ValueError,p.VisualQualityError) as ex:print('REJECT',slug,start,end,str(ex)[:100],flush=True)
-          PY
+          pip install -q pytest requests numpy pillow pyyaml 'opencv-python-headless<5' jieba
+          python -m pytest -q tests/test_linyuan_visual_before_copy.py tests/test_linyuan_interview_identity.py tests/test_linyuan_historical_live_tag.py tests/test_linyuan_embedded_heading.py tests/test_linyuan_live_tracking.py $(find tests -name 'test_linyuan_*corner*.py' -o -name 'test_linyuan_*upper_band*.py' -o -name 'test_linyuan_*source_context*.py')
