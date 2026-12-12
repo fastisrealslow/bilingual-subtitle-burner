@@ -42,3 +42,21 @@ def profile_for_source(source_report,work):
     os.environ['LINYUAN_EDITORIAL_PROFILE']=BASELINE
     print('[实验选题] 原片无法提供原像素横向现场封面；按常规片继续验收，不消耗故事分类预算，不计作实验片',flush=True)
     return requested
+
+
+def ordinary_retry_ready(requested,initial,active,review,picks,backup_start):
+    """Respect the actual writer route without reassigning the experiment."""
+    from publishing_experiment import TREATMENT,BASELINE
+    if active!=BASELINE or backup_start is not None or any(p.get('story_selection') for p in picks):
+        return False
+    if requested==BASELINE:
+        return True
+    if requested!=TREATMENT or review.get('selected') or review.get('unresolved') or review.get('retryable'):
+        return False
+    # profile_for_source already proved that a native scene cover is impossible.
+    if initial==BASELINE:
+        return True
+    # No usable story after a completed review. Never retry on missing results.
+    return (initial==TREATMENT and review.get('requested_profile')==TREATMENT
+            and review.get('selection_completed') is True and review.get('selected')==[]
+            and review.get('retryable') is False)

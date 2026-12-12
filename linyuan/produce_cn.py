@@ -7047,7 +7047,7 @@ def main():
     # Route impossible native scene covers before choosing source candidates.
     # Otherwise a requested T skips keynote extraction, then becomes C too late
     # and loses that same control extraction path despite reusable raw ASR.
-    from source_profile_feasibility import profile_for_source
+    from source_profile_feasibility import profile_for_source, ordinary_retry_ready
     requested_editorial_profile=profile_for_source(source_report,work)
 
     try:
@@ -7172,6 +7172,7 @@ def main():
         (work/'selection_diagnostics.json').write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2))
         (work/'source_question_answers.json').write_text(json.dumps(source_picks,ensure_ascii=False,indent=2))
     from publishing_experiment import profile, TREATMENT, MIN_MOTHER_SECONDS, choose_stories
+    initial_profile=profile()
     story_review={}
     baseline_backup_start=None
     if profile()==TREATMENT and source_picks:
@@ -7453,7 +7454,9 @@ def main():
             if (ci+1==initial_work_count and source_picks and not metas and not selection_failures
                     and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                     and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
-                    and requested_editorial_profile!=TREATMENT and args.require_live_video
+                    and args.require_live_video
+                    and ordinary_retry_ready(requested_editorial_profile,initial_profile,profile(),
+                                             story_review,source_picks,baseline_backup_start)
                     and eligible_duration(source_report.get('duration_sec'))):
                 from keynote_proposals import failed_picture_ranges,failed_audit_ranges,propose
                 audit_ranges=failed_audit_ranges(cues,source_picks,rejected)
