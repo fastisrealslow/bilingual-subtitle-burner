@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 50
+VERSION = 51
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -235,6 +235,20 @@ def unresolved_question_tail(text):
             and STOP.search(after)):
         return False
     return len(plain)<8 or not STOP.search(after)
+
+
+DANGLING_RESTART = re.compile(r'(?:还是要|还得要|我们要|我们需要)[，,]?就是[。！!]*\s*$')
+
+
+def closed_assertion_before_restart(units, j):
+    """A declarative answer, followed by an abandoned restart and a new host question."""
+    if editorial.CONTENT_POLICY!='reference_v1' or j+2>=len(units):return False
+    answer,fragment,host=(u['text'] for u in units[j:j+3])
+    if (not DANGLING_RESTART.search(fragment) or question_unit(fragment)
+            or re.search(r"但是|不过|然而|除非|如果|前提|风险|不能|不要|并非|相反",fragment)
+            or not question_unit(host) or question_unit(answer)):return False
+    return bool(re.search(r'(?:那就是|这就是|所以说|我认为)[^？?。！!]{4,36}[，,](?:对吧|是吧)[？?]$',answer)
+                and not re.search(r'为什么|怎么|是否|哪个|多少|有没有|是不是|能不能|[？?]',answer[:-3]))
 
 
 def closed_guest_tag_before_next_question(units, index):
@@ -628,6 +642,7 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
             diagnostics['candidates'].append(dict(kind=kind,start=cues[a]['start'],
                 end=cues[b]['end'],duration=round(cues[b]['end']-cues[a]['start'],3),reason=reason))
     turn_ends=[]
+    recovered_stops=set()
     for k,i in enumerate(starts):
         j=(starts[k+1]-1 if k+1<len(starts) else len(units)-1 if natural_end else None)
         if j is None:
@@ -650,6 +665,10 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
         while j>i and (HOST_BRIDGE.search(units[j]['text'])
                 or re.search(r'谢谢|感谢|祝愿|再见',units[j]['text'])
                 or INCOMPLETE_TAIL.search(units[j]['text'])):j-=1
+        if (j>i+1 and closed_assertion_before_restart(units,j-1)
+                and cues[units[j]['start']]['start']-cues[units[j-1]['end']]['end']>=.35):
+            j-=1
+            recovered_stops.add(j)
         turn_ends.append(j)
     spans=[(i,turn_ends[k]) for k,i in enumerate(starts)]
     for k,i in enumerate(starts):
@@ -678,7 +697,7 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
     for i,j in spans:
         if j is None:continue
         if (j<=i or question_unit(units[j]['text']) or (unresolved_question_tail(units[j]['text'])
-                and not closed_guest_tag_before_next_question(units,j))):continue
+                and not closed_guest_tag_before_next_question(units,j) and j not in recovered_stops)):continue
         a,b=units[i]['start'],units[j]['end']
         duration=cues[b]['end']-cues[a]['start']
         if not editorial.MIN_SECONDS<=duration<=330:
