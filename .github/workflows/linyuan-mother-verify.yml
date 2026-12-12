@@ -47,10 +47,34 @@ jobs:
                   raise ValueError(message)
           
           
+          def archived_source(entry, origin):
+              # Earlier runtime reports have no embedded source context. Bind the
+              # producer's original source gate to its unexpired editorial archive.
+              slug=entry['slug']
+              require(entry.get('source_check_run_id')==origin and entry.get('failure_stage')=='quality-service',
+                      'missing same-run runtime failure')
+              prefix=f'actions/runs/{origin}'
+              run=api(prefix)
+              require(run['display_title']=='中文源出片 · '+slug and run['conclusion']=='failure'
+                      and run['path'].split('@')[0]=='.github/workflows/linyuan-produce-cn.yml',
+                      'wrong original producer')
+              archive,=[a for a in api(prefix+'/artifacts')['artifacts']
+                        if a['name']=='editorial-'+slug and not a['expired'] and a['workflow_run']['id']==origin]
+              with tempfile.TemporaryDirectory() as tmp:
+                  target=Path(tmp)/'original.zip'
+                  fc.download_reviewed_zip(archive['id'],target,attempts=2,max_bytes=2000000)
+                  with zipfile.ZipFile(target) as z:
+                      batch=json.loads(z.read('batch_report.json'))
+                      gate=json.loads(z.read('_tmp/source_quality.json'))
+              require(batch['slug']==slug and batch['accepted']==0 and gate['passed'] is True,
+                      'original quality report mismatch')
+              return dict(gate,source_url=entry['source_url'])
+          
+          
           def eligible(state, slug, origin):
               entry, = [e for e in fc._latest_dispatches(state) if e['slug']==slug]
               report = entry.get('production_failure_summary') or {}
-              source = report.get('source_context') or {}
+              source = report.get('source_context') or archived_source(entry, origin)
               require(entry.get('failed') and slug not in state['published']
                       and slug not in fc.REVIEW_PAUSED_SLUGS and not entry.get('repair_bvid')
                       and not fc.processed_part_indices(entry)
@@ -95,13 +119,14 @@ jobs:
               return delivery['id'],parts
           
           
-          def register(slug, origin, run_id, sha):
-              _, digest=eligible(read_state()[1],slug,origin)
+          def register(slug, origin, run_id, sha, source_url, expected_digest):
+              original, digest=eligible(read_state()[1],slug,origin)
+              require(original['source_url']==source_url and digest==expected_digest,'pilot origin mismatch')
               artifact, parts=validate(slug,run_id,sha,digest)
               for attempt in range(4):
                   doc,state=read_state()
                   entry,current=eligible(state,slug,origin)
-                  require(current==digest,'source changed')
+                  require(current==digest and entry["source_url"]==source_url,'source changed')
                   for part in parts:
                       error=fc.inventory_publication_error(part,entry,state)
                       require(not error,error)
@@ -121,7 +146,7 @@ jobs:
                       if attempt==3:raise
                       time.sleep(3)
           
-          register("ly-1122-9282c5", 45021279765, 48978083406, "b1fab536edb31d99c2c20aea9f7ef43d1c8e31fb")
+          register("ly-1207-293229", 48966143553, 48980855634, "602c1c5e1972450ef227502417eadf90305e3498", "https://www.bilibili.com/video/BV1wokSziEQm", "29179e0f968b5dd4b141c1317e28f718838162e51d5a5a56209399d7885d9fb3")
           PY
       - name: 重新核对正式库存
         run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
