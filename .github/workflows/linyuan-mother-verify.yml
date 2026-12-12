@@ -1,10 +1,10 @@
-name: 首次成片校验及库存登记
+name: 复核已在重试队列中的替代成片
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
     paths: ['.github/workflows/linyuan-mother-verify.yml']
 permissions:
-  contents: write
+  contents: read
   actions: write
 jobs:
   verify:
@@ -26,7 +26,7 @@ jobs:
           pip install -q requests numpy 'opencv-python-headless<5' pytest pyyaml
           pip install -q -r linyuan/fc/runtime-requirements.txt
           bash linyuan/ci_install_media_tools.sh
-      - name: 核对实际视频与失败记录后登记
+      - name: 核对实际视频和原任务，保留正常库存调度
         run: |
           PYTHONPATH=linyuan python - <<'PY'
           """Run with main's validators. Only restore verified, previously failed entries."""
@@ -75,24 +75,69 @@ jobs:
           # Source-fetch failures predate the editorial archive. Only a separate
           # successful page-bound quality probe may provide that missing digest.
           FETCH_PROOFS = {
+              ('ly-1031-c40e15',41245557211): (
+                  'https://m.weibo.cn/detail/5182997644969857',49008633596,
+                  '1ce7d5c751e41ff06e03c3755b4e8e52984a0cc6',
+                  '8bbf5ee663d25d294acd1bba6e048eaa080093e83a792e3d1a1040d151c65434',
+                  'CalledProcessError','baseline'),
+              ('ly-1118-712ec3',44428732683): (
+                  'https://www.bilibili.com/video/BV1Y5411y7QN',49004063822,
+                  '456f61ec0bf9c0ca02811d583a54fae0c638fcae',
+                  'e0a4a85ef04d9b447b8c0a09f10edbf3f18f4adef92fe64963635770cacc40e9',
+                  '所有 CDN 镜像下载失败','field-story-v1'),
+              ('ly-1122-19feea',45032874739): (
+                  'https://www.bilibili.com/video/BV16EFKzeEhA',49003476359,
+                  'c6f7d065c2bc10c58a72e54b71263b585d38faab',
+                  '8a63dfb15606d7a48d345e8b747cb99144c0e9fe1b36edf4ac97741a4dd3c0c4',
+                  '所有 CDN 镜像下载失败','baseline'),
+              ('ly-1122-81f1fe',45053760517): (
+                  'https://www.bilibili.com/video/BV1YMs26DErw',49003476359,
+                  'c6f7d065c2bc10c58a72e54b71263b585d38faab',
+                  '8986861e55b9739307b3a92a2daf1c4d99b594c3459ff5270c856329137ce4c6',
+                  '所有 CDN 镜像下载失败','baseline'),
               ('ly-1011-ad0558',38166088687): (
                   'https://www.bilibili.com/video/BV1S9pE6tEuv',48998999312,
                   '0b29a47cce8184ac4b3f03344444240222a21c14',
-                  '0c8ffd00881f7343b88ac3ee8723e67a79087ff38c50bdca5330bf93cb185c2b')
+                  '0c8ffd00881f7343b88ac3ee8723e67a79087ff38c50bdca5330bf93cb185c2b',
+                  'SourceMediaMismatch',None)
           }
           
           
           def checked_fetch(entry, origin):
-              url,probe,revision,digest=FETCH_PROOFS[(entry['slug'],origin)]
+              url,probe,revision,digest,reason,profile=FETCH_PROOFS[(entry['slug'],origin)]
               require(entry.get('source_url')==url and entry.get('source_check_run_id')==origin
-                      and 'SourceMediaMismatch' in entry.get('last_error','')
-                      and not entry.get('production_failure_summary') and not entry.get('editorial_profile')
+                      and reason in entry.get('last_error','')
+                      and not entry.get('production_failure_summary') and entry.get('editorial_profile')==profile
                       and not entry.get('source_check_retry_after') and not entry.get('verified_mother_recovery'),
                       'changed download failure')
               run=api('actions/runs/'+str(probe))
               require(run['id']==probe and run['head_sha']==revision and run['conclusion']=='success'
                       and run['path'].split('@')[0]=='.github/workflows/linyuan-verified-worker-tests.yml'
                       and run['status']=='completed','source probe failed or changed')
+              return digest
+          
+          
+          QUALITY_PROOFS = {
+              ('ly-1030-e3ebca',41055988817): (
+                  'https://m.weibo.cn/detail/5199507400693292','field-story-v1','landscape','人物不一致',
+                  '5b54be47dd7a5c8580ac41655aabc502d43831df341649e7a442e79c1e4ab85b'),
+              ('ly-1205-e71f15',47555635767): (
+                  'https://m.weibo.cn/detail/5372858890458644','baseline','auto','原始素材短边 166',
+                  '6080b5d9a232325656f96114d4df5f62748278b85c44fa5c3fd1c7c49c49b98a')
+          }
+          
+          
+          def checked_quality(entry,origin):
+              source,profile,layout,reason,digest=QUALITY_PROOFS[(entry['slug'],origin)]
+              require((entry.get('failure_evidence') or {}).get('run_id')==origin
+                      and entry['source_url']==source and entry.get('editorial_profile')==profile
+                      and entry.get('output_layout')==layout and entry.get('last_error','').startswith(reason)
+                      and not entry.get('production_failure_summary') and not entry.get('source_check_retry_after')
+                      and not entry.get('verified_mother_recovery'),'source quality rejection changed')
+              run=api('actions/runs/49010099612')
+              require(run['id']==49010099612 and run['head_sha']=='b1feeabea401fbd138e6e151759d7bbed1316381'
+                      and run['path'].split('@')[0]=='.github/workflows/linyuan-verified-worker-tests.yml'
+                      and run['status']=='completed' and run['conclusion']=='success','unverified source probe')
               return digest
           
           
@@ -105,6 +150,8 @@ jobs:
                       and entry.get('production_rules_version')==fc.PRODUCTION_RULES_VERSION
                       and not entry.get('publication_quarantined') and not entry.get('uploading'),
                       'ineligible dispatch')
+              if entry.get('failure_stage')=='source-quality':
+                  return entry,checked_quality(entry,origin)
               if entry.get('failure_stage')=='source-fetch':
                   return entry,checked_fetch(entry,origin)
               source = report.get('source_context') or archived_source(entry, origin)
@@ -168,44 +215,23 @@ jobs:
               return start
           
           
-          def register(slug, origin, run_id, sha, source_url, expected_digest):
-              original, digest=eligible(read_state()[1],slug,origin)
-              require(original['source_url']==source_url and digest==expected_digest,'pilot origin mismatch')
-              previous=api('actions/runs/'+str(origin))
-              producer=api('actions/runs/'+str(run_id))
-              recovery_dispatch(original,previous,producer,origin,run_id)
-              artifact, parts=validate(slug,run_id,sha,digest)
-              for attempt in range(4):
-                  doc,state=read_state()
-                  entry,current=eligible(state,slug,origin)
-                  require(current==digest and entry["source_url"]==source_url,'source changed')
-                  for part in parts:
-                      error=fc.inventory_publication_error(part,entry,state)
-                      require(not error,error)
-                  start=recovery_dispatch(entry,previous,producer,origin,run_id)
-                  prior=entry.get('verified_mother_recovery')
-                  if prior:require(prior['artifact_id']==artifact,'different artifact')
-                  entry['verified_mother_recovery']=dict(origin=origin,run_id=run_id,
-                      original_dispatch_ts=entry.get('ts'),producer_created_at=producer['created_at'],
-                      prior_verification=prior,
-                      artifact_id=artifact,ts=int(time.time()),prior_error=entry.get('last_error'),
-                      prior_stage=entry.get('failure_stage'))
-                  if entry.get('failure_stage')=='source-fetch':
-                      entry['verified_mother_recovery']['probe_run_id']=FETCH_PROOFS[(slug,origin)][1]
-                  for key in ['last_error','failure_stage','source_check_retry_after','source_check_run_id']:
-                      entry.pop(key,None)
-                  entry.update(ts=start,failed=False,source_quality_rejected=False,source_check_exhausted=False)
-                  body=dict(message='Track verified first delivery '+slug,sha=doc['sha'],branch='main',
-                      content=base64.b64encode(json.dumps(state,ensure_ascii=False,separators=(',',':')).encode()).decode())
-                  try:
-                      gh('api','--method','PUT',f'repos/{REPO}/contents/{PATH}','--input','-',body=body)
-                      print(slug,artifact,len(parts))
-                      return
-                  except subprocess.CalledProcessError:
-                      if attempt==3:raise
-                      time.sleep(3)
           
-          register("ly-1124-9488ed", 45465314653, 48998350981, "0fc928e5d5ee3a3645a683ae9115774998461198", "https://m.weibo.cn/detail/5011433202387960", "84d6e8e9875fc3b1f185b44bbf7b008ec6b9259e0a24025bd4b9830682b5d059")
+          def register(slug,origin,run_id,sha,source_url,expected_digest):
+              state=read_state()[1]
+              entry,=[e for e in fc._latest_dispatches(state) if e['slug']==slug]
+              require(not entry.get('failed') and slug not in state['published']
+                      and not entry.get('publication_quarantined') and not entry.get('uploading')
+                      and not entry.get('repair_bvid') and not fc.processed_part_indices(entry)
+                      and entry['source_url']==source_url,'not a pending ordinary retry')
+              old=entry.get('production_failure_summary') or {}
+              require(old.get('run_id')==origin and old['source_context']['source_sha256']==expected_digest,'source evidence changed')
+              artifact,parts=validate(slug,run_id,sha,expected_digest)
+              for part in parts:
+                  error=fc.inventory_publication_error(part,entry,state)
+                  require(not error,error)
+              print(slug,'verified ordinary retry',artifact,len(parts))
+          
+          register("ly-1104-de4dbd", 41881564243, 49009190776, "d6eeadf46ac72a33f0a767b4831117e9afcea34d", "https://m.weibo.cn/detail/4589592592779757", "8550d9402606fa1d4c2ff3e84b10dee0002aa3d4e4cf56ce4878ff3ad8ab180c")
           PY
       - name: 重新核对正式库存
         run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
