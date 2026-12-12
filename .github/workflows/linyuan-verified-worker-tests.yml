@@ -1,4 +1,4 @@
-name: 历史镜像失败样本只读核对
+name: 对照有效库存记录和实际交付索引
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -18,87 +18,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 只读核对历史调度
+      - name: 核验实际 producer 索引与精确母片身份
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          pip install -q -r linyuan/fc/runtime-requirements.txt requests numpy pillow pyyaml
           cd linyuan
-          python publication_history.py --out _publication_state.json
-      - name: 原分集下载及音视频核对
-        env:
-          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-        run: |
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          cd linyuan
-          python -u - <<'PY'
-          import pathlib,os,json,time,sys,contextlib,io,subprocess,hashlib
-          import ci_fetch_bilibili as f
-          import source_admission_guard as guard
-          def check(x,st,seeds,op):
-           slug=x['slug'];url=x['url'];b=x['b']
-           e=next(i for i in reversed(st['dispatched']) if i['slug']==slug)
-           if not (e.get('failed') and e['source_url']==url and slug not in st['published'] and not any(e.get(k) for k in ('repair_bvid','publication_quarantined','uploading','source_check_retry_after')) and e.get('editorial_profile')=='baseline'):return 'state'
-           prior=e.get('production_failure_summary') or {}
-           if x.get('sha'):
-            if prior.get('run_id')!=x['old'] or prior.get('accepted')!=0 or prior.get('source_context',{}).get('source_sha256')!=x['sha']:return 'old'
-           elif e.get('source_check_run_id')!=x['old'] or '镜像下载失败' not in e['last_error']:return 'old'
-           if guard.check(url,slug,seeds,st) or guard.official_page_key(url)!=('bilibili',b):return 'policy'
-           data=json.loads(op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=14).read())
-           d=data.get('data') or {}
-           if not (data['code']==0 and d.get('bvid')==b and d.get('rights',{}).get('no_reprint')==0 and not d.get('is_upower_exclusive')):return 'restriction'
-           pg=f.page_metadata(d['pages'],f.requested_page(url))
-           if pg['cid']!=x['cid'] or pg['expected_duration']!=x['duration']:return 'page'
-           s=f.playurl_for_page(op,b,pg)
-           if not s.get('audio') or min(s['width'],s['height'])<480:return 'quality'
-           target=pathlib.Path('_src')/slug/'video.mp4'
-           import re,urllib.error
-           codes=[]
-           original=op.open
-           def observe(req,*args,**kwargs):
-            try:
-             response=original(req,*args,**kwargs)
-             codes.append(('v' if req.full_url in s['video'] else 'a',response.status,req.get_header('Range','whole'),response.headers.get('Content-Range','')[:42]))
-             return response
-            except urllib.error.HTTPError as err:
-             codes.append(('v' if req.full_url in s['video'] else 'a',err.code,req.get_header('Range','whole'),''))
-             raise
-           op.open=observe
-           try:f.download(op,s,url,target,deadline=time.monotonic()+110)
-           except Exception as err:
-            return ';'.join(str(t)+':'+str(status)+':'+str(q)+':'+str(r) for t,status,q,r in sorted(set(codes)))+';files='+','.join(str(f.stat().st_size) for f in target.parent.glob('*.m4s'))
-           finally:op.open=original
-           info=f.validate_media(target)
-           f.validate_expected_duration(info['duration'],x['duration'])
-           sha=hashlib.sha256(target.read_bytes()).hexdigest()
-           return [round(info['duration'],2),s['width'],s['height'],sha,sha==x.get('sha')]
-          def run(rows,st,seeds):
-           op=f.opener()
-           for x in rows:
-            try:
-             with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
-              r=check(x,st,seeds,op)
-            except Exception as exc:r=type(exc).__name__+':'+str(getattr(exc,'code',0))
-            print('CDN16',x['slug'],r,flush=True)
-            if r in ('HTTPError:412','HTTPError:429','HTTPError:403'):break
-            time.sleep(4)
-          
-          rows=json.loads('[{"slug":"ly-1122-19feea","url":"https://www.bilibili.com/video/BV16EFKzeEhA","b":"BV16EFKzeEhA","pg":1,"old":45032874739,"blocked":false,"duration":38,"nr":0,"cid":35769548973},{"slug":"ly-1122-81f1fe","url":"https://www.bilibili.com/video/BV1YMs26DErw","b":"BV1YMs26DErw","pg":1,"old":45053760517,"blocked":false,"duration":48,"nr":0,"cid":43700848396}]')
-          run(rows,json.load(open('_publication_state.json')),json.load(open('bilibili_seeds.json'))['seeds'])
-          PY
-      - name: 正式人物和素材质检，不发布
-        env:
-          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
-        run: |
-          pip install -q yt-dlp pillow jieba 'opencv-python<5' rapidocr-onnxruntime
-          cd linyuan
-          python -u - <<'PY'
-          import pathlib,json,subprocess,sys,hashlib
-          for file in pathlib.Path('_src').glob('ly-*/video.mp4'):
-           slug=file.parent.name
-           report=pathlib.Path('deliver')/slug/'_tmp/source_quality.json'
-           rc=subprocess.run([sys.executable,'produce_cn.py','--source',str(file),'--slug',slug,'--speaker','林园','--source-check-only','--source-report',str(report)],stdout=subprocess.DEVNULL)
-           if not report.exists():print('MISSING15',slug);continue
-           d=json.loads(report.read_text())
-           assert d.get('passed') is not True or (rc.returncode==0 and d['source_sha256']==hashlib.sha256(file.read_bytes()).hexdigest())
-           print('GATE15',slug,d.get('passed'),d.get('source_sha256'),str(d.get('reason',''))[:46],flush=True)
+          python publication_history.py --out /tmp/current.json
+          python - <<'PY'
+          from source_supply import *
+          s=json.load(open('/tmp/current.json'))
+          for slug in ('ly-1207-484622','ly-1104-de4dbd','ly-1125-1a7383','ly-1110-b3b201','ly-1011-ad0558'):
+              x=next(t for t in reversed(s['dispatched']) if t['slug']==slug)
+              r=x.get('production_failure_summary') or {}
+              c=r.get('source_context') or {}
+              print('WHY16',slug,'published',slug in s['published'],'paused',slug in fc.REVIEW_PAUSED_SLUGS,'flags',','.join(k for k in ['failed','repair_bvid','uploading','publication_quarantined','source_check_retry_after','verified_mother_recovery'] if x.get(k)),'profile',x.get('editorial_profile'),'run',r.get('run_id'),'accepted',r.get('accepted'),'passed',c.get('passed'),'sha',c.get('source_sha256'),'same',x['source_url']==c.get('source_url'),'last',str(x.get('last_error',''))[:62])
+          a=json.load(open(INVENTORY))
+          snapshot=json.load(open(production_status.STATUS_PATH))
+          runs=production_status.collect_runs(s,api,snapshot)
+          all_rows={x['slug']:x for x in fc._latest_dispatches(s) if x.get('verified_mother_recovery')}
+          candidates={slug:x for slug,x in all_rows.items() if not x.get('failed') and x.get('production_rules_version')==fc.PRODUCTION_RULES_VERSION and slug not in fc.REVIEW_PAUSED_SLUGS and production_status.remaining(x,s)}
+          found=find_deliveries(candidates,api,runs,a.get('artifacts',[]))
+          for slug,x in all_rows.items():
+              r=x['verified_mother_recovery']
+              got=found.get(slug) or {}
+              print('FOUND13',slug,x.get('failed'),slug in candidates,(runs.get(slug) or {}).get('id'),r['run_id'],r['artifact_id'],got.get('id'),x.get('ts'),flush=True)
           PY
