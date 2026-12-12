@@ -307,3 +307,13 @@ def test_near_identical_trimmed_uploads_and_restricted_programme():
     assert G.held_programme_hint('对话林园：从市场周期到人生哲学！')
     assert G.held_programme_hint('林园接受天玉专访：从投资周期到人生哲学')
     assert not G.held_programme_hint('林园谈市场周期与估值')
+
+
+def test_other_speakers_roadshow_with_only_target_hashtag(base):
+    text='余军完整路演直播回放 #股票# #林园#'
+    lead(base,title=text)
+    assert not G.weibo_leads(base)
+    row=status()
+    row['text_raw']=text
+    with pytest.raises(G.SeedMetadataRejected):
+        G.verify_weibo(dict(mid=MID),session({MID:row})()[0],'')

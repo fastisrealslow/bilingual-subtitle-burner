@@ -131,7 +131,7 @@ def weibo_leads(base, fresh=()):
             duration = monitor.duration_seconds(extra.get('duration'))
             if (not re.fullmatch(r'\d{10,25}', mid) or mid in existing | research
                     or not extra.get('has_video') or not eligible_duration(duration)
-                    or not fc.title_has_target_speaker(own_text)
+                    or not ('林园' in own_text.replace('#林园#', '') and fc.title_has_target_speaker(own_text))
                     or fc.NOISE.search(title) or fc.AI_NOISE.search(title) or NO_MEDIA.search(title)
                     or WEIBO_AUDIO.search(title) or held_programme_hint(title)
                     or extra.get('source_role') in {'reference', 'catalog_only'}
@@ -165,7 +165,7 @@ def verify_weibo(lead, request, xsrf):
     duration = monitor.duration_seconds(media.get('duration'))
     media_id = str(page.get('object_id') or media.get('object_id') or '')
     checks = dict(known_author=bool(author and author not in {'园园滚雪球','园来滚雪球'}),
-        speaker_title=fc.title_has_target_speaker(own_text),
+        speaker_title=('林园' in own_text.replace('#林园#', '') and fc.title_has_target_speaker(own_text)),
         relevant_live_title=not bool(fc.NOISE.search(text) or fc.AI_NOISE.search(text) or NO_MEDIA.search(text) or WEIBO_AUDIO.search(text)),
         programme_not_held=not held_programme_hint(text),eligible_duration=eligible_duration(duration),
         public_video_present=bool(best_mp4(media)),stable_video_identity=bool(re.fullmatch(r'\d{4}:\d{10,25}',media_id)))
@@ -186,7 +186,7 @@ def verify_weibo(lead, request, xsrf):
 
 def weibo_programme(row):
     """Flag matching long descriptions and durations even across re-uploads."""
-    title = re.sub(r'https?://\S+|#[^#]+#', '', row.get('title') or '')
+    title = re.sub(r'https?://\S+|#[^#\s]+#', '', row.get('title') or '')
     title = re.sub(r'[\W_]+', '', title)
     duration = row.get('duration_sec')
     if duration and len(title) >= 13:
