@@ -171,6 +171,16 @@ def shot_crop(framing,face,width,height,n,exclusions=()):
     return framing.update(proposed,face,width,height,n,exclusions=exclusions)
 
 
+def checked_shot_crop(framing,face,width,height,n,exclusions,first_frame,fps):
+    """Feed the measured source frame back to the same preflight planner."""
+    try:
+        return shot_crop(framing,face,width,height,n,exclusions)
+    except ValueError as exc:
+        if str(exc)!='来源角标无法避开且保留完整人脸，须换取景或素材':
+            raise
+        raise ValueError(f'整段取景预检：源 {(first_frame+n)/fps:.2f}s，逐帧取景：{exc}') from exc
+
+
 def geometry_obstruction(face, width, height, exclusions=()):
     """A necessary condition for every crop, independent of zoom or pan.
 
@@ -491,7 +501,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     score,face,primary=max(candidates,key=lambda row:row[0])
                     matched+=1;missing=0;blank_streak=0
                     last_target_time=(first_frame+n)/fps
-                    box=shot_crop(framing,face,width,height,n,source_exclusions)
+                    box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
                     previous=box
                     role='guest';context_frames+=1
                     if primary>=threshold+.03:target_times.append((n+.5)/fps)
@@ -509,7 +519,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         # aggregate 80% and final independent 5/6 gates still apply.
                         face=(max(other_candidates,key=lambda x:x[0])[1] if context_crop is not None
                               else max(detected,key=lambda f:float(f[2]*f[3])))
-                        box=shot_crop(framing,face,width,height,n,source_exclusions);previous=box
+                        box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps);previous=box
                         other_faces+=1;blank_streak=0
                         role='participant';context_frames+=1
                     else:
