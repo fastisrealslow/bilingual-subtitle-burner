@@ -20,6 +20,7 @@ def context_for(source_sha256):
 # Verified against the original post titles, not recording dates. A repost
 # timestamp is never a basis for attributing a market quote to that year.
 POST_LABELS = {
+    '5e7eb39ab2a7cf82d3ae30a464134ba074856a6f10e52b4d842357c615cb816f': ('2024', 'https://www.bilibili.com/video/BV13w411J7mB'),
     '1ac91815217231367391258d787fb949968bfd120b138930e6b2b0d19931a350':
         ('2021', 'https://m.weibo.cn/detail/5209315329967960'),
     'aaffa443769d492d4cdf5fca529629aec125d0aa4ae5f122e423a6b333a8ccca':
