@@ -20,7 +20,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1123-9f0cdb":[45261713364,"0ef6bd07fa4d19b240479ef737265dffd1c8305982183dfb8f89ec29c080f736"],"ly-1122-524fe6":[45022028119,"edbc8bc6187761352045c00b9ec4d5064da6048c1801382c56a18d343c75c88d"]}
+          selected = {"ly-1122-524fe6":[45022028119,"edbc8bc6187761352045c00b9ec4d5064da6048c1801382c56a18d343c75c88d"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           busy = active('in_progress') + active('queued')
