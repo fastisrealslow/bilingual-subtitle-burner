@@ -118,6 +118,8 @@ def via_view(op, bvid, page=1, include_metadata=False):
     data = v['data']
     if data.get('pages'):
         metadata = page_metadata(data['pages'], page)
+        if data.get('is_upower_exclusive') is True and data.get('is_upower_play') is False:
+            metadata['exclusive_preview']=True
         return metadata if include_metadata else metadata['cid']
     if page != 1:
         raise ValueError(f'No page {page} metadata')
@@ -172,8 +174,14 @@ def select_streams(info):
                 "quality": data.get("quality")}
     durl = data.get("durl") or []
     if durl:
-        return {"video": _urls(durl[0]), "audio": [],
-                "height": 0, "quality": data.get("quality")}
+        selected={"video": _urls(durl[0]), "audio": [],
+                  "height": 0, "quality": data.get("quality")}
+        # timelength describes the page even for a preview. Only a single
+        # positive segment length describes the media we would actually get.
+        length=durl[0].get('length')
+        if len(durl)==1 and type(length) is int and length>0:
+            selected['single_media_seconds']=length/1000
+        return selected
     raise RuntimeError("无可用 DASH/durl 流")
 
 
@@ -209,13 +217,26 @@ def playurl_for_page(op, bvid, page_metadata_or_cid):
     be mistaken for the requested collection episode.
     """
     if isinstance(page_metadata_or_cid, dict):
-        return playurl(op, bvid, page_metadata_or_cid['cid'],
-                       page_metadata_or_cid.get('expected_duration'))
+        expected=page_metadata_or_cid.get('expected_duration')
+        streams=playurl(op,bvid,page_metadata_or_cid['cid'],expected)
+        actual=streams.get('single_media_seconds')
+        if (page_metadata_or_cid.get('exclusive_preview') and expected and actual
+                and actual<expected):
+            try:
+                validate_expected_duration(actual,expected)
+            except SourceMediaMismatch as exc:
+                raise ExclusivePreviewOnly(
+                    f'当前账号仅有专属内容预览：{actual:.2f}s，原分集 {expected:.2f}s，不能用作完整母片') from exc
+        return streams
     return playurl(op, bvid, page_metadata_or_cid)
 
 
 class FetchBudgetExceeded(TimeoutError):
     pass
+
+
+class ExclusivePreviewOnly(ValueError):
+    """The account currently has a short preview of this exact episode."""
 
 
 class SourceResolutionUnavailable(ValueError):
@@ -757,7 +778,7 @@ def main():
             failures.append(dict(strategy=name,stage='download' if downloading else 'resolve',reason=str(e)))
             if downloading:last_download_error=e
             break
-        except SourceResolutionUnavailable as e:
+        except (SourceResolutionUnavailable,ExclusivePreviewOnly) as e:
             last=e
             break
         except Exception as e:
@@ -767,10 +788,10 @@ def main():
             print(f"  ✗ {e}", file=sys.stderr)
     if args.failure_report:
         args.failure_report.parent.mkdir(parents=True,exist_ok=True)
-        low_resolution = isinstance(last, SourceResolutionUnavailable)
-        primary=last if low_resolution else last_download_error or last
-        args.failure_report.write_text(json.dumps(dict(passed=False,retryable=not low_resolution,
-            failure_stage='source-quality' if low_resolution else 'source-fetch',
+        unavailable = isinstance(last,(SourceResolutionUnavailable,ExclusivePreviewOnly))
+        primary=last if unavailable else last_download_error or last
+        args.failure_report.write_text(json.dumps(dict(passed=False,retryable=not unavailable,
+            failure_stage='source-quality' if unavailable else 'source-fetch',
             reason=f'取源未完成：{type(primary).__name__}: {primary}',strategy_failures=failures,
             source_url=args.url,budget_seconds=args.budget_seconds),ensure_ascii=False,indent=2))
     sys.exit(f"所有策略失败，最后错误：{last}")
