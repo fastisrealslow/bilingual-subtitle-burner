@@ -1,4 +1,4 @@
-name: 回归访谈连续出镜与逐帧复核
+name: 复核稀疏采样误拒访谈与原帖清晰度恢复
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -18,23 +18,35 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - uses: actions/checkout@v4
-        with:
-          path: _trial
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          sparse-checkout: |
-            linyuan/produce_cn.py
-            linyuan/interview_identity.py
-            tests/test_linyuan_interview_identity.py
-          sparse-checkout-cone-mode: false
-      - name: 只在独立抽帧全通过时恢复访谈
+      - name: 比对原帖、文件、人物及画面
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git hash-object linyuan/produce_cn.py)" = 050140667705d01b5e41e3b9b8564adbe91037f1
-          cp _trial/linyuan/*.py linyuan/
-          cp _trial/tests/test_linyuan_interview_identity.py tests/
-          test "$(git hash-object linyuan/produce_cn.py)" = 8e7be447c0f9a72bffd1be8e3bbf7bce23b648c2
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
-          pip install -q pytest requests numpy pillow pyyaml 'opencv-python-headless<5' jieba
-          python -m pytest -q tests/test_linyuan_visual_before_copy.py tests/test_linyuan_historical_live_tag.py tests/test_linyuan_interview_identity.py tests/test_linyuan_live_tracking.py $(find tests -name 'test_linyuan_*corner*.py' -o -name 'test_linyuan_*upper_band*.py' -o -name 'test_linyuan_*source_context*.py')
+          pip install -q requests yt-dlp numpy pillow pyyaml 'opencv-python<5' rapidocr-onnxruntime jieba fonttools
+          cd linyuan
+          test "$(git hash-object produce_cn.py)" = 8e7be447c0f9a72bffd1be8e3bbf7bce23b648c2
+          python publication_history.py --out /tmp/wb.json
+          python - <<'PY'
+          from pathlib import Path
+          import json,ci_fetch_generic,produce_cn
+          from source_admission_guard import check
+          state=json.load(open('/tmp/wb.json'))
+          seeds=json.load(open('bilibili_seeds.json'))['seeds']
+          for slug,mid,origin,digest in [
+              ('ly-1205-e71f15','5372858890458644',47555635767,'6080b5d9a232325656f96114d4df5f62748278b85c44fa5c3fd1c7c49c49b98a'),
+              ('ly-1030-e3ebca','5199507400693292',41055988817,'5b54be47dd7a5c8580ac41655aabc502d43831df341649e7a442e79c1e4ab85b')]:
+              url='https://m.weibo.cn/detail/'+mid
+              x=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
+              assert x['failed'] and x['source_url']==url and x['failure_evidence']['run_id']==origin
+              assert x['failure_stage']=='source-quality' and slug not in state['published']
+              assert not check(url,slug,seeds,state)
+              d=Path('/tmp')/slug
+              src=ci_fetch_generic.fetch(url,d,d/'failure.json',budget_sec=300)
+              report=produce_cn.run_source_quality_gate(src,d,'林园','')
+              print('WB22',slug,report.get('passed'),report.get('source_sha256'),report.get('duration_sec'),report.get('reason'))
+              assert report['passed'] and report['source_sha256']==digest
+              if origin==41055988817:
+                  assert report['visual_identity']['sustained_appearance']
+          PY
