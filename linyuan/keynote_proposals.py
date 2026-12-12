@@ -13,7 +13,7 @@ from pathlib import Path
 import editorial_policy as editorial
 import source_selection as selection
 
-VERSION = 2026121302
+VERSION = 2026121303
 MEDIUM_SOURCE_MIN_SECONDS = 60
 MAX_WINDOW_CHARS = 6000
 OVERLAP_SECONDS = 330
@@ -68,8 +68,28 @@ def pending_subject(cues,a,b):
                 and re.match(r'^(?:应该|可能|将会|会|就会|可以|才能|往往|一般|都是|还是)',cues[b+1]['text']))
 
 
-def windows(cues):
+def interview_units(cues):
+    """Keep a stand-alone interviewer question with its dependent reply."""
     units=selection.sentence_units(cues)
+    for i in range(len(units)-1):
+        prev,answer=units[i:i+2]
+        q=prev['end']
+        if q<=prev['start'] or answer['start']!=q+1 or prev.get('joined_question'):continue
+        question=cues[q]['text']
+        if not re.fullmatch(r'您[^。？！?!]{5,25}(?:吗|呢|么)[？?]',question):continue
+        if not re.match(r'^(?:多一点|少一点|多一些|少一些|是的|对的)[啊呀，,。]',answer['text']):continue
+        if not (re.search(r'[嗯啊]$',cues[q-1]['text'])
+                and .6<=cues[q]['start']-cues[q-1]['end']<=3
+                and 0<=cues[q+1]['start']-cues[q]['end']<=1.5):continue
+        # Keep every original cue. The newly exposed unfinished prefix must
+        # never become a suggested end point for the preceding answer.
+        units[i]=dict(prev,end=q-1,text=prev['text'][:-len(question)],no_end=True)
+        units[i+1]=dict(answer,start=q,text=question+answer['text'],joined_question=True)
+    return units
+
+
+def windows(cues):
+    units=interview_units(cues)
     rows=[dict(unit,description=f"{unit['start']}-{unit['end']}|"
         f"{cues[unit['start']]['start']:.2f}-{cues[unit['end']]['end']:.2f}|{unit['text']}")
         for unit in units]
@@ -257,7 +277,7 @@ def request(rows):
     if sum(len(row['description'])+1 for row in rows)>MAX_WINDOW_CHARS:
         return None  # Never truncate or split an oversized source sentence.
     starts=[row['start'] for row in rows if opening_allowed(row['text'])]
-    ends=[row['end'] for row in rows if not selection.unresolved_question_tail(row['text'])]
+    ends=[row['end'] for row in rows if not row.get('no_end') and not selection.unresolved_question_tail(row['text'])]
     if not starts or not ends:return None
     item=dict(type='object',additionalProperties=False,required=['start','end'],properties={
         'start':dict(type='integer',enum=starts),'end':dict(type='integer',enum=ends)})
