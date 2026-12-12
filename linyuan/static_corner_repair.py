@@ -81,3 +81,14 @@ def light_strip_after_logo_failure(paths):
         shape = frame.shape
         edges.append(upper_band_edge(frame, light=True))
     return persistent_upper_band(edges, shape[0]) if shape else None
+
+
+def additional_exclusions(tracking, logos, previous, width, height):
+    """Allow one extra static retry only for marks newly revealed by recropping."""
+    if not previous or not logos:
+        return []
+    mapped = source_exclusions(tracking, logos, width, height)
+    for a,b,c,d in mapped:
+        if any(max(a,x) < min(c,u) and max(b,y) < min(d,v) for x,y,u,v in previous):
+            return []
+    return mapped

@@ -10,7 +10,7 @@ import transcript_audit
 
 
 @pytest.mark.parametrize('failure', ['no_crop', 'source_overlay', 'face_or_crop', 'final_window', 'static_window',
-                                   'repaired_corner', 'unclean_repair', 'moving_corner', 'caption_ok', 'caption_dirty', 'caption_static', None])
+                                   'repaired_corner', 'unclean_repair', 'moving_corner', 'combined', 'still_dirty', 'same_corner', 'caption_ok', 'caption_dirty', 'caption_static', None])
 @pytest.mark.parametrize('automatic',[False,True])
 def test_actual_window_is_checked_before_any_title_request(monkeypatch, tmp_path, failure, automatic):
     monkeypatch.setenv('LINYUAN_STATIC_CORNER_REPAIR','1')
@@ -47,9 +47,11 @@ def test_actual_window_is_checked_before_any_title_request(monkeypatch, tmp_path
         calls.append('actual moving window')
         if failure == 'face_or_crop':
             raise p.VisualQualityError('来源角标无法避开且保留完整人脸')
-        if failure in ('repaired_corner', 'unclean_repair', 'moving_corner'):
+        if failure in ('repaired_corner', 'unclean_repair', 'moving_corner','combined','still_dirty','same_corner'):
             if 'corner-repair' in output.name:
                 assert kwargs['exclusions']  # The second crop must actually avoid the finding.
+            if 'combined' in output.name:
+                assert len(kwargs['exclusions'])==2
             return dict(engine='yunet_sface_per_frame_cpu',passed=True,frames=3,
                 decoded_frames=3,encoded_frames=3,first_crop=[200,200,400,300],last_crop=[200,200,400,300],
                 framing=dict(held_frames=2,pan_frames=int(failure=='moving_corner'),cut_frames=[],
@@ -65,40 +67,49 @@ def test_actual_window_is_checked_before_any_title_request(monkeypatch, tmp_path
 
     monkeypatch.setattr(live_tracking, 'render_tracked', track)
     def verify_window(path,**kwargs):
-        assert path.name in ('tracked1.mp4','tracked1-corner-repair.mp4','tracked1-caption-repair.mp4')
+        assert path.name in ('tracked1.mp4','tracked1-corner-repair.mp4','tracked1-corner-repair-combined.mp4','tracked1-caption-repair.mp4')
         assert kwargs['live_region']==dict(x=0,y=0,width=632,height=470)
         calls.append('prepared window checked')
         if str(failure).startswith('caption_') and (path.name=='tracked1.mp4' or failure!='caption_ok'):
             raise p.VisualQualityError('真人动态区检出跨帧变化的原素材字幕')
         if failure=='final_window':raise p.VisualQualityError('原字幕仍然残留')
-        if failure in ('repaired_corner','unclean_repair','moving_corner'):
+        if failure in ('repaired_corner','unclean_repair','moving_corner','combined','still_dirty','same_corner'):
             if path.name=='tracked1.mp4':
                 import json
                 evidence=path.parent/'_tmp'/'live-region-tracked1';evidence.mkdir(parents=True)
                 (evidence/'corner_ocr.json').write_text(json.dumps({'logos':[[.02,.02,.12,.12]]}))
                 raise p.VisualQualityError('真人动态区仍有稳定来源角标：fixture')
+            if failure in ('combined','still_dirty','same_corner'):
+                if 'combined' not in path.name:
+                    import json
+                    evidence=path.parent/'_tmp'/('live-region-'+path.stem)
+                    evidence.mkdir(parents=True)
+                    box=[.02,.02,.12,.12] if failure=='same_corner' else [.82,.02,.92,.12]
+                    (evidence/'corner_ocr.json').write_text(json.dumps({'logos':[box]}))
+                    raise p.VisualQualityError('真人动态区仍有稳定来源角标：second')
+                if failure=='still_dirty':raise p.VisualQualityError('真人动态区仍有稳定来源角标：third')
             if failure=='unclean_repair':raise p.VisualQualityError('原字幕仍然残留')
         return {}
     monkeypatch.setattr(p,'verify_live_region_after_render',verify_window)
     def motion(path,proof_path):
-        assert path.name==('tracked1-caption-repair.mp4' if failure=='caption_ok' else 'tracked1-corner-repair.mp4' if failure=='repaired_corner' else 'tracked1.mp4')
+        assert path.name==('tracked1-corner-repair-combined.mp4' if failure=='combined' else 'tracked1-caption-repair.mp4' if failure=='caption_ok' else 'tracked1-corner-repair.mp4' if failure=='repaired_corner' else 'tracked1.mp4')
         calls.append('prepared motion checked')
         if failure=='static_window':raise p.VisualQualityError('疑似照片/背景板')
         return {}
     monkeypatch.setattr(p,'verify_prepared_live_motion',motion)
     monkeypatch.setattr(p, 'copywrite', copy)
-    expected = CopyReached if failure in (None,'repaired_corner','caption_ok') else p.VisualQualityError
+    expected = CopyReached if failure in (None,'repaired_corner','caption_ok','combined') else p.VisualQualityError
     with pytest.raises(expected):
         p._produce_one(tmp_path / 'source.mp4', tmp_path, tmp_path,
             [dict(start=120, end=300, text='完整来源原话')], '林园', '', '', False, 720, 1280, '',
             source_report={'clean_strategy': 'audio_card'},
             preselected_picks=[dict(start=0, end=0)], require_live_video=True)
-    if failure and failure not in ('repaired_corner','caption_ok'):
+    if failure and failure not in ('repaired_corner','caption_ok','combined'):
         assert 'CPU title request' not in calls
         assert 'independent ASR audit' not in calls
     else:
         prefix=['actual moving window', 'prepared window checked']
-        assert calls == prefix*(2 if failure in ('repaired_corner','caption_ok') else 1)+['prepared motion checked']+(
+        assert calls == prefix*(3 if failure=='combined' else 2 if failure in ('repaired_corner','caption_ok') else 1)+['prepared motion checked']+(
             ['independent ASR audit'] if automatic else [])+['CPU title request']
 
 
