@@ -68,6 +68,13 @@ def test_experiment_group_precedes_cover_preference(selection):
     assert selection([baseline,story])['batch_slug']=='story'
 
 
+def test_verified_no_text_full_face_scene_wins_within_same_group(selection):
+    editorial=part(live=True)
+    scene={**editorial,'cover_style':'scene',
+           'cover_proof':{'no_added_text':True,'face_fully_visible':True}}
+    assert selection([record('editorial',[editorial]),record('scene',[scene],20)])['batch_slug']=='scene'
+
+
 def test_blocked_or_wrong_layout_frame_cannot_outrank_valid_static_fallback(selection):
     bad=part(live=True,blocked=True)
     wrong=part(1,live=True);wrong['resolution']=dict(width=720,height=1280)

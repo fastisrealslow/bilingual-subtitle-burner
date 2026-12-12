@@ -2346,11 +2346,14 @@ def catchup_deficit(st, now=None):
 
 
 def cover_source_rank(meta):
-    """Prefer an already verified real frame within the same experiment group."""
-    style=meta.get('cover_style') or (meta.get('cover_proof') or {}).get('style')
-    return int(not (meta.get('cover_person_image_source')=='verified_source_frame'
-        and meta.get('cover_person_image_verified') is True
-        and style in {'scene','editorial','photo'}))
+    """Prefer a verified no-text scene, then other verified source frames."""
+    proof=meta.get('cover_proof') or {}
+    style=meta.get('cover_style') or proof.get('style')
+    verified=(meta.get('cover_person_image_source')=='verified_source_frame'
+              and meta.get('cover_person_image_verified') is True)
+    if verified and style=='scene' and proof.get('no_added_text') is True and proof.get('face_fully_visible') is True:
+        return -1
+    return int(not (verified and style in {'scene','editorial','photo'}))
 
 
 def required_treatment_slot(plan):

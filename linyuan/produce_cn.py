@@ -4170,6 +4170,7 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
             except VisualQualityError as exc:
                 errors.append(str(exc))
     if source_duration:
+        import signal
         ordered=sorted(distinct_intervals)
         neighbors=[]
         for index,(lo,hi) in enumerate(ordered):
@@ -4178,6 +4179,12 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                       ordered[index+1][0] if index+1<len(ordered) else source_duration)
             neighbors.extend((a,b,(lo,hi)) for a,b in ((before,lo),(hi,after)) if b-a>=1)
         for lo,hi,retained in neighbors[:4]:
+            # The extra search must leave time for the established cover path.
+            if hasattr(signal,'getitimer'):
+                remaining,_=signal.getitimer(signal.ITIMER_REAL)
+                if 0<remaining<90:
+                    errors.append('邻近镜头：保留剩余时间给常规封面')
+                    break
             try:
                 make_cover(src,lo,hi,title,speaker,out_path,style='scene',
                            reference_path=reference_path,clean_scene_crop=True,
@@ -4185,8 +4192,9 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 print(f'[封面] 使用原片邻近镜头 {lo:.2f}–{hi:.2f} 秒，原选段 {retained[0]:.2f}–{retained[1]:.2f} 秒',
                       flush=True)
                 return 'scene',None
-            except VisualQualityError as exc:
-                errors.append(f'邻近镜头：{exc}')
+            except Exception as exc:
+                # Optional recovery must not disable the existing fallback.
+                errors.append(f'邻近镜头：{type(exc).__name__}: {exc}')
     fallback_reason='；'.join(dict.fromkeys(errors))
     if not allow_editorial_fallback:
         raise VisualQualityError(fallback_reason)
@@ -4242,14 +4250,13 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
             frame_filter=video_filter.replace('between(t,',f'between(t+{t-seg_start:.6f},')
             cmd += ["-vf", frame_filter]
         cmd += ["-frames:v", "1", str(fp)]
-        subprocess.run(cmd,
-                       check=True, capture_output=True)
+        subprocess.run(cmd,check=True,capture_output=True,timeout=12)
         return fp if fp.exists() else None
     frame_times={}
     for idx, t in enumerate(sample_times):
         try:
             fp = extract_frame(t, idx)
-        except subprocess.CalledProcessError:
+        except subprocess.SubprocessError:
             if not (clean_scene_crop and style=='scene'):
                 raise
             continue
@@ -4365,7 +4372,7 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         for idx,t in enumerate(extra_times):
             try:
                 fp=extract_frame(t,'wide-'+str(idx))
-            except subprocess.CalledProcessError:
+            except subprocess.SubprocessError:
                 continue  # An optional sample cannot invalidate the original.
             if fp is None:continue
             if detect_corner_logos_in_images([fp]):
@@ -6470,9 +6477,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     automatic=not story_treatment and requested_cover=='auto',
                     source_duration=source_report.get('duration_sec'))
                 cover_person_image_source = "verified_source_frame"
-            except VisualQualityError as exc:
+            except Exception as exc:
                 if story_treatment or os.environ.get('COVER_STYLE','auto') in {'photo','scene','editorial'}:raise
-                cover_fallback_reason=str(exc)
+                cover_fallback_reason=f'{type(exc).__name__}: {exc}'
                 selected_cover_style=select_cover_style(False,cw['title'])
                 if audio_card_portrait is None:
                     audio_card_portrait=extract_audio_card_portrait(
@@ -6481,7 +6488,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                                 portrait_path=audio_card_portrait,require_portrait=True,
                                 cover_style=selected_cover_style)
                 cover_person_image_source='authority_reference'
-                print('[封面] 现场帧不可用，已改用核验人物卡：'+str(exc))
+                print('[封面] 现场帧不可用，已改用核验人物卡：'+cover_fallback_reason,flush=True)
     except Exception as e:
         raise VisualQualityError(f"封面生成/人物/角标复检失败：{e}") from e
     subtitle_files = []
