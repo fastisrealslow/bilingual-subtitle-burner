@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      max-parallel: 8
+      max-parallel: 4
       matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     env:
       GH_TOKEN: ${{ github.token }}
@@ -100,7 +100,7 @@ jobs:
           echo '原始生产缓存没有匹配母片，继续尝试独立原始检查点'
           python linyuan/mother_media_cache.py --source "$source_url" --target /tmp/stock-cover/source
           if [[ "$source_url" == https://www.bilibili.com/video/BV* ]]; then
-            python -u linyuan/ci_fetch_bilibili.py --url "$source_url" --out /tmp/stock-cover/source/video.mp4 --budget-seconds 2400
+            python -u linyuan/ci_fetch_bilibili.py --url "$source_url" --out /tmp/stock-cover/source/video.mp4 --budget-seconds 1800 --failure-report /tmp/stock-cover/source-failure.json
             echo "STOCK_MOTHER=/tmp/stock-cover/source/video.mp4" >> "$GITHUB_ENV"
           elif [[ "$source_url" == https://m.weibo.cn/detail/* ]]; then
             python -u linyuan/ci_fetch_generic.py --url "$source_url" --directory /tmp/stock-cover/source --failure-report /tmp/stock-cover/source-failure.json --github-output /tmp/stock-cover/source-output

@@ -4284,7 +4284,10 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         pixels=[cv2.imread(str(frame)) for frame in frames]
         if any(frame is None for frame in pixels):
             raise VisualQualityError('现场封面黑边预检抽帧读取失败')
-        border_marks,border_proof=border_exclusions(pixels)
+        try:
+            border_marks,border_proof=border_exclusions(pixels)
+        except ValueError as exc:
+            raise VisualQualityError(f'现场封面黑边预检未通过：{exc}') from exc
         marks+=border_marks
         cleaned=[];errors=[]
         for frame_index,original in enumerate(frames):
@@ -7019,6 +7022,8 @@ def main():
             if profile()==TREATMENT and any(m.get('editorial_profile')==TREATMENT for m in metas) else None)
         rows = [{"slug": args.slug, "source": str(src), "speaker": args.speaker,
                  "occasion": args.occasion, **m,
+                 **({'cover_proof': {**m['cover_proof'], 'automatic_cover_policy': 2026121201}}
+                    if m.get('cover_proof') and os.environ.get('COVER_STYLE','auto')=='auto' else {}),
                  **({'long_story_family':story_family} if story_family else {}),
                  **({'source_context': source_context} if source_context else {}),
                  "quality_gate_version": QUALITY_GATE_VERSION,
