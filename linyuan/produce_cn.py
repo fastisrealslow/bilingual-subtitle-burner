@@ -3442,7 +3442,8 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
         sampled_frames=got,tracks=changing_text),ensure_ascii=False,indent=2))
     if changing_text:
         raise VisualQualityError('真人动态区检出跨帧变化的原素材字幕；中部字幕也须清理，不能叠加两套字幕')
-    edge_text=source_edge_text_exclusions(text_evidence)
+    from embedded_heading import frequent_boxes
+    edge_text=source_edge_text_exclusions(text_evidence) or frequent_boxes(text_evidence,clipped=True)
     if edge_text:
         raise VisualQualityError('真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印')
     if logos:
@@ -6397,6 +6398,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     ocr_path=tracked.parent/'_tmp'/('live-region-'+tracked.stem)/'corner_ocr.json'
                     ocr=json.loads(ocr_path.read_text())
                     extra=source_exclusions(tracking,ocr.get('logos',[]),W,H)
+                    if extra and H>W:
+                        from embedded_heading import frequent_boxes
+                        headings=frequent_boxes(source_text)
+                        if headings:
+                            ocr['source_headings']=headings
+                            extra=extra+headings
                 else:
                     raise
                 if not extra:
