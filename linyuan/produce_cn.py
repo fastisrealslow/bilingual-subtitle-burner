@@ -2379,7 +2379,7 @@ def token_breaks_to_char_offsets(selected, tokens, complete_tail=False):
     return [tokens[n-1]['end'] for n in selected]
 
 
-def source_caption_groups(entries, layout):
+def source_caption_groups(entries, layout, *, delayed_objects=()):
     """Plan readable screens using words, grammar, source pauses and timestamps.
 
     Screen boundaries are layout decisions, not edits to the spoken argument.
@@ -2429,7 +2429,7 @@ def source_caption_groups(entries, layout):
                     '应该','必须','需要','想','觉得','认为','知道','相信','就像','比如说',
                     '和','或','为','在','更','就','也','地','得'}
             dependent_pair=(tail_tag in {'p','c','q','u','uj','ul','d'} and tail not in {'了','着','过','的'}
-                    or tail_tag.startswith('v')
+                    or tail_tag.startswith('v') and b not in delayed_objects
                     or tail_tag.startswith('r') and next_tag.startswith(('v','d'))
                     or tail_tag.startswith(('a','s','f','b','n')) and next_tag.startswith('n'))
             if b<len(source) and b not in affirmation_ends and (hard_tail or b not in punctuation_bounds and dependent_pair):
@@ -2454,6 +2454,22 @@ def source_caption_groups(entries, layout):
         # Preserve a complete slow phrase rather than create a flashing tail.
         if not layout.get('_phrase_limit'):
             return source_caption_groups(entries,{**layout,'_phrase_limit':8})
+        # An ASR cue may end on a demonstrative, with its noun several seconds
+        # later. A reduplicated verb can stand alone (去看看 / 那些企业). Only
+        # consider this word edge after both ordinary timing passes have failed.
+        if not delayed_objects:
+            candidates=set()
+            for edge,(verb,tag) in ends.items():
+                determiner=pos.get(edge,('',''))[0]
+                noun=edge+len(determiner)
+                if (tag.startswith('v') and len(verb)==2 and verb[0]==verb[1]
+                        and determiner in {'这些','那些','这个','那个'}
+                        and noun in entry_bounds and noun not in punctuation_bounds
+                        and pos.get(noun,('',''))[1].startswith('n')
+                        and chars[noun][1]-chars[noun-1][2]>.8):
+                    candidates.add(edge)
+            if candidates:
+                return source_caption_groups(entries,layout,delayed_objects=candidates)
         raise ValueError('没有满足词界、意群和显示时长的本地分屏路径')
     result=[];offset=0
     for part in best[len(source)][1]:
