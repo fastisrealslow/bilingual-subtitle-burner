@@ -186,7 +186,8 @@ def find_deliveries(candidates, api, runs, previous=()):
             response=api(endpoint)
             rows=list(response.get('artifacts',[]))
             total=response.get('total_count',len(rows))
-            for page in range(2,5):
+            # Large stock replay runs retain report and delivery artifacts.
+            for page in range(2,21):
                 if len(rows)>=total:break
                 response=api(endpoint+f'?per_page=30&page={page}')
                 batch=response.get('artifacts',[])

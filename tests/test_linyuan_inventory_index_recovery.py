@@ -79,6 +79,18 @@ def test_incomplete_run_listing_is_not_proof_of_removal():
         S.find_deliveries({'mother':{}},api,{},[dict(slug='mother',artifact_id=7,run_id=17)])
 
 
+def test_large_stock_replay_preserves_verified_delivery_beyond_page_four():
+    def api(path):
+        if path.startswith('actions/artifacts?'):
+            raise TimeoutError('index unavailable')
+        page=int(path.rsplit('page=',1)[1]) if '&page=' in path else 1
+        rows = ([artifact()] if page == 6 else
+                [dict(id=page*30+i,name='stock-replay-report') for i in range(30)])
+        return dict(total_count=151,artifacts=rows)
+    previous=[dict(slug='mother',artifact_id=7,run_id=17)]
+    assert S.find_deliveries({'mother':{}},api,{},previous)=={'mother':artifact()}
+
+
 def test_targeted_cover_replay_finds_later_pages_without_replacing_newer_delivery():
     older=artifact()
     newest={**older,'id':9,'created_at':'2026-12-12T03:00:00Z','workflow_run':{'id':22}}
