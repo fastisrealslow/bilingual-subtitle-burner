@@ -558,3 +558,40 @@ def test_recent_search_and_uploader_history_share_existing_pages(tmp_path,monkey
         recent=[q for q in calls if q.get('order')==['pubdate']]
         assert [q['page'][0] for q in recent]==[str(1+2*n),str(2+2*n)]*2
         assert {q['keyword'][0] for q in recent}=={'林园','股神 林园'}
+
+
+def test_series_coverage_skips_siblings_only_as_anchors(tmp_path, monkeypatch):
+    import seed_growth as G
+    import seed_campaign
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    ids = [f'BV{i:010d}' for i in range(4)]
+    seeds = [dict(bvid=i, title='林园专访', observed_author='公开作者', no_reprint=0,
+             pages=[dict(duration=1800)], direct_dispatch=True, source_role='mother_candidate',
+             metadata_provenance='bilibili_view_exact_id_author_pages') for i in ids[:3]]
+    path = tmp_path/'bilibili_seeds.json'
+    path.write_text(json.dumps(dict(seeds=seeds)))
+    monkeypatch.setattr(G,'census',lambda _:dict(total=3))
+    monkeypatch.setattr(G,'existing_roots',lambda _:{r['bvid'] for r in json.loads(path.read_text())['seeds']})
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    calls=[]
+    def fetch(url, **kwargs):
+        i=url.split('bvid=')[1]
+        calls.append(i)
+        pages=[dict(page=1,cid=11,duration=1800)]
+        episodes=[dict(bvid=k,arc=dict(title='林园专访',author=dict(name='公开作者')),pages=pages)
+                  for k in [ids[1],ids[3]]] if i==ids[0] else []
+        return json.dumps(dict(code=0,data=dict(bvid=i,title='林园：投资者如何买股票',
+            owner=dict(name='公开作者',mid=88),rights=dict(no_reprint=0),pages=pages,
+            ugc_season=dict(sections=[dict(episodes=episodes)]))))
+    monkeypatch.setattr(seed_campaign,'metadata_session',lambda:fetch)
+    report=G.run(tmp_path,target=10000,limit=4,search=False)
+    assert calls==[ids[0],ids[3],ids[2]]
+    assert report['added_bvids']==[ids[3]] and report['covered_anchor_count']==4
+    calls.clear()
+    G.run(tmp_path,target=10000,limit=4,search=False)
+    assert not calls
+    later=G.time.time()+86401
+    monkeypatch.setattr(G.time,'time',lambda:later)
+    G.run(tmp_path,target=10000,limit=1,search=False)
+    assert len(calls)==1

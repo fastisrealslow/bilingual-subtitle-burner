@@ -179,13 +179,25 @@ def series_anchors(seeds, roots, *, short=False):
             for author, group in grouped.items() for index, item in enumerate(group))]
 
 
-def rotating_anchors(seeds, roots, path, prefer_long):
+def rotating_anchors(seeds, roots, path, prefer_long, covered=None):
     """Borrow unused exact checks only. Advance a cursor only on consumption."""
     scan = json.loads(path.read_text()) if path.exists() else {}
     def lane(short):
         name = 'series_anchor_short' if short else 'series_anchor'
-        yield from rotating_batch(name, series_anchors(seeds, roots, short=short),
-                                  path, 6, key=lambda r:r['bvid'], state=scan)
+        # A playlist returned during this very batch can cover other anchors.
+        # Keep the original cursor order, but spend checks only on unseen ones.
+        from batch_delivery import write_json
+        items = series_anchors(seeds, roots, short=short)
+        sent = 0
+        for item in rotating_batch(name, items, None, len(items), key=lambda r:r['bvid'], state=scan):
+            if covered and item['bvid'] in covered:
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            write_json(path, scan)
+            yield item
+            sent += 1
+            if sent == 6:
+                break
     long, short = lane(False), lane(True)
     # Alternating lets short collections surface when only a few slots remain.
     # Under an active long shortage retain the original long-first allocation.
@@ -407,9 +419,23 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     series_leads = {}
     inspect_anchors = (verify is None and not replenishing
                        and os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') == '1')
+    # A sibling is still an unverified lead. Suppress only redundant playlist
+    # probes of already catalogued videos, never an episode's exact lookup.
+    now = int(time.time())
+    covered = {k:v for k,v in scan.get('series_covered_until', {}).items()
+               if v > now and k in roots}
     if verify is None:
-        verify = lambda candidate: verify_seed(candidate, fetch=request,
-            series_leads=None if replenishing else series_leads)
+        def verify(candidate):
+            siblings = {}
+            result = verify_seed(candidate, fetch=request,
+                series_leads=None if replenishing else siblings)
+            for key, lead in siblings.items():
+                series_leads.setdefault(key, lead)
+            if inspect_anchors and result.get('status') == 'verified_metadata':
+                covered[candidate['bvid']] = now + 86400
+                for key in siblings:
+                    covered[key] = now + 86400
+            return result
     pending_path = base / '.automation/seed_growth_leads.json'
     pending = {key: row for key, row in pending_leads(pending_path).items() if key not in roots}
     for row in catalog_leads(base / 'monitor_v2.db'):
@@ -565,7 +591,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             if not inspect_anchors or time.monotonic() >= deadline - 15:
                 break
             if anchors is None:
-                anchors = rotating_anchors(data['seeds'], roots, state, prefer_long)
+                anchors = rotating_anchors(data['seeds'], roots, state, prefer_long, covered)
             anchor = next(anchors,None)
             if anchor is None:
                 break
@@ -628,6 +654,11 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         from datetime import datetime, timezone
         data['updated_at'] = datetime.now(timezone.utc).strftime('%Y-%m-%d')
         write_json(base / 'bilibili_seeds.json', data)
+    if inspect_anchors and covered:
+        latest = json.loads(state.read_text()) if state.exists() else {}
+        latest['series_covered_until'] = {k:v for k,v in covered.items() if k in roots}
+        report['covered_anchor_count'] = len(latest['series_covered_until'])
+        write_json(state, latest)
     # Commit seeds first: an interruption must not remove a verified lead
     # before its actual catalogue record has been saved. Root dedup repairs a
     # repeated queue entry safely on the next run.
