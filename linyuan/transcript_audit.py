@@ -58,6 +58,15 @@ def review(text, speaker, model, call, path):
     path = Path(path)
     identity = dict(version=VERSION, transcript_sha256=text_digest(text), speaker=speaker, model=model,
                     spoken_range_policy_version=SPOKEN_RANGE_POLICY_VERSION)
+    # Actual speech about investment targets was transcribed as throwing.
+    # Preserve the original quote and request recognition, never replace it.
+    suspect=re.search(r'(?:重点|长期|集中|主要)投掷(?:这|那|医药|股票|企业|公司|行业|基金|银行)',text)
+    if suspect and re.search(r'投资|金融股|买医药|持股|分红|股票|股市',text):
+        proof={**identity,'verdict':'needs_audio','passed':False,'audio_verified':False,
+               'method':'financial_term_conflict','issues':[dict(kind='unintelligible_term',
+               quote=suspect.group(),reason='金融语境中出现投掷，须回查原声，不自动改字')]}
+        path.write_text(json.dumps(proof,ensure_ascii=False,indent=2))
+        return proof
     if path.exists():
         try:
             saved = json.loads(path.read_text())

@@ -224,3 +224,15 @@ def test_real_corrupt_term_keeps_initial_protocol_without_retry(tmp_path):
 ])
 def test_true_contamination_reason_is_not_mistaken_for_a_no_error_statement(reason):
     assert not A.NO_CONTAMINATION.search(reason)
+
+
+def test_financial_homophone_requires_audio_before_reusing_cached_clear(tmp_path):
+    text='买医药，特别是三大病。我们就重点投掷这三大病的预防。'
+    path=tmp_path/'audit.json'
+    path.write_text(json.dumps(dict(version=A.VERSION,transcript_sha256=A.text_digest(text),
+        speaker='林园',model='test',spoken_range_policy_version=A.SPOKEN_RANGE_POLICY_VERSION,
+        verdict='clear',issues=[])))
+    out=A.review(text,'林园','test',lambda *args:pytest.fail('do not guess'),path)
+    assert not out['passed'] and not out['audio_verified']
+    assert out['issues'][0]['quote']=='重点投掷这'
+    assert '投资' not in path.read_text()
