@@ -1363,6 +1363,12 @@ def research_scope_error(title, cover, transcript):
                 return '原话评价的是另一种用途，不得把疗效归到原来的适应症'
             if re.search(r'老药新用.{0,5}(?:不用|无需|不需要|不必|免去)研发',text):
                 return '保留原话里的个例范围，不能把老药新用概括为无需研发'
+            if ('老药新用' in source and re.search(r'有些|有的|比如|举例',source)
+                    and re.search(r'老药|旧药|新用途|新用法',text)):
+                if re.search(r'疗效|效果|有效|治愈|无需研发|不用研发|不需要研发',text):
+                    return '个案用途不能作为疗效或研发承诺，须回到发现新用途的原话'
+                if not re.search(r'有些|有的|部分|有时|可能|举例|个别|一种|这款|这类',text):
+                    return '仅举例说明部分老药可能有新用途，标题与封面都须保留个例限定'
     # Oct10 real 9B control: “我跑的/我去的都还不错” was reviewed
     # as “上市企业整体不错，经营压力不大，大家信心很足”.
     # Keep this observed company-visit qualifier in each independent surface.
@@ -1969,6 +1975,8 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
                 if research_scope(''.join(draft_source.values())):
                     source_heading+='原话限定的是自己研究、调研的公司。若写业绩或股价，标题和封面各自保留研究公司范围，不能说成整个行业。短字幕里的范围也是事实，不能因字数短省掉。\n'
                 guest_text=''.join(draft_source.values())
+                if '老药新用' in compact(guest_text) and re.search(r'有些|有的|比如|举例',guest_text):
+                    source_heading+='这段以部分老药为例。标题和封面分别保留“有些”或“部分”，围绕使用中发现新用途的过程，不宣称疗效、不说无需研发、不推荐治疗方法。\n'
                 if rare_sale_scope_error('其他都不卖','',guest_text):
                     source_heading+='原文对卖出的回顾含有基本、很少等频率范围，不能改成除某项外其他都不卖。标题与封面各自保留同一判断的原有限定，也可以只写原文明确的具体选择，不得扩大到全部持仓。\n'
                 if lifetime_holding_hedge_error('终身持有','',guest_text):

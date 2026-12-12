@@ -8,5 +8,11 @@ SOURCE='有些就是老药新用，啊，本来是比较治疗肝病的，又发
 def test_claim_cannot_be_moved_back_to_old_indication():
     assert T.research_scope_error('林园：治肝病效果极好','老药有了新用途',SOURCE)
     assert T.research_scope_error('林园：有些老药有了新用途','老药新用不用研发',SOURCE)
-    assert not T.research_scope_error('林园：有些老药也能有新用途','老药有了新用途',SOURCE)
+    assert T.research_scope_error('林园：有些老药也能有新用途','老药有了新用途',SOURCE)
     assert not T.research_scope_error('林园：治肝病效果极好','药物原用途','原来治疗肝病效果极好。')
+
+
+def test_indication_example_cannot_become_universal_effectiveness():
+    assert T.research_scope_error('林园：老药新用，效果非常好且过程简单','老药新用效果非常好',SOURCE)
+    assert T.research_scope_error('林园：有些老药有新用途','老药有新用途',SOURCE)
+    assert not T.research_scope_error('林园：有些老药在使用中发现新用途','有些老药有新用途',SOURCE)

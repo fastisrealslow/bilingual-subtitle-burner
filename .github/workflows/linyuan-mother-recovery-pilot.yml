@@ -13,24 +13,24 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: 只恢复历史失败且仍无发布记录的原任务（修正反例时间轴）
+      - name: 只恢复历史失败且仍无发布记录的原任务
         run: |
           python linyuan/publication_history.py --out /tmp/history.json
           python - <<'PY'
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          for slug in ['ly-1207-293229']:
+          for slug in ['ly-1122-524fe6']:
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
-              if '起止边界明确' not in entry.get('last_error', ''):
+              if entry.get('verified_mother_recovery',{}).get('run_id') != 48978085142:
                   continue
               source = entry['source_url']
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
                             occasion='林园投资观点分享', auto_publish='false',
-                            recovery_run_id='48977845923')
+                            recovery_run_id='48980146735')
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])
