@@ -266,3 +266,48 @@ def test_actual_recovered_zero_batch_has_one_idle_slot_and_no_double_dispatch(ca
     assert len(sends)==int(state_kind=='ready')
     if sends:
         assert sends[0]['recovery_run_id']=='123' and sends[0]['auto_publish']=='false'
+
+
+@pytest.mark.parametrize('problem',['none','artifact','wrong_run','wrong_branch','different_slug',
+    'successful','already_used','updated_proposer','unknown_proposer','missing_proof','size','spent'])
+def test_recovery_outside_first_thousand_requires_actual_old_and_deployed_files(case,monkeypatch,problem):
+    state,e,run,changes,writes=case
+    monkeypatch.setattr(F.editorial,'CONTENT_POLICY','reference_v1')
+    e.update(production_rules_version=F.PRODUCTION_RULES_VERSION,
+             failure_evidence=dict(run_id=123,retained=True,artifact_id=456,name='production-reject-source'))
+    run.update(head_sha='a'*40,head_branch='main',display_title='中文源出片 · source',
+               path='.github/workflows/'+F.WF_PRODUCE,status='completed')
+    source_evidence(e,run,106.86)
+    ctx=e['production_failure_summary']['source_context']
+    ctx['resolution']['short_edge']=1080
+    if problem=='size':ctx['resolution']['short_edge']=480
+    if problem=='artifact':e['failure_evidence']['artifact_id']=455
+    if problem=='missing_proof':e.pop('failure_evidence')
+    if problem=='wrong_run':run['id']=125
+    if problem=='wrong_branch':run['head_branch']='experiment'
+    if problem=='different_slug':run['display_title']='中文源出片 · unrelated'
+    if problem=='successful':run['conclusion']='success'
+    if problem=='already_used':state['published']['other']=dict(parts=[dict(source_sha256='a'*64)])
+    if problem=='spent':e['automatic_rule_recoveries']={'medium-keynote-v1':dict(run_id=123)}
+    def get(method,path,*a,**kw):
+        assert method=='GET'
+        if path.startswith('/actions/workflows/'):return dict(workflow_runs=[])
+        if path=='/actions/runs/123':return run
+        if path.startswith('/contents/linyuan/keynote_proposals.py?ref='):
+            sha=F.MEDIUM_PROPOSER if path.endswith('=main') else F.LONG_ONLY_PROPOSER
+            if problem=='updated_proposer' and path.endswith('=main'):sha='b'*40
+            if problem=='unknown_proposer' and not path.endswith('=main'):sha='c'*40
+            return dict(type='file',path='linyuan/keynote_proposals.py',sha=sha)
+        if path.startswith('/compare/'):
+            assert problem in ('unknown_proposer','updated_proposer')
+            raise F.urllib.error.HTTPError(path,422,'comparison too large',None,None)
+        raise AssertionError(path)
+    monkeypatch.setattr(F,'gh',get)
+    monkeypatch.setattr(F,'_verified_recovery_runs',lambda *a:[])
+    assert F._recover_rule_backlog(state,{'source':e})==int(problem=='none')
+    assert e['failed']==(problem!='none')
+    if problem=='none':
+        proof=e['automatic_rule_recoveries']['medium-keynote-v1']
+        assert proof['previous_blob']==F.LONG_ONLY_PROPOSER and proof['current_blob']==F.MEDIUM_PROPOSER
+        assert e['source_check_run_id']==123 and e['source_check_attempts']==2
+        assert not F._historical_medium_runs(state,{'source':e})
