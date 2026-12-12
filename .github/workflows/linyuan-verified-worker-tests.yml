@@ -1,4 +1,4 @@
-name: 核对三行嵌入标题与双帧字幕纠错
+name: 复核换题前的残句及字幕终点
 on:
   push:
     branches: [codex/linyuan-recall-turn-1213]
@@ -15,4 +15,4 @@ jobs:
           python -m pip install pytest
           test "$(git hash-object linyuan/produce_cn.py)" = "9509137122b09cae5be76b897e119679ef568827"
           python -m py_compile linyuan/produce_cn.py
-          python -m pytest -q --showlocals tests/test_linyuan_inset_subtitle.py tests/test_linyuan_recall_request.py tests/test_linyuan_platform_card.py tests/test_linyuan_video_tail.py tests/test_linyuan_audience_turns.py tests/test_linyuan_outlay_scope.py tests/test_linyuan_published_sections.py
+          python -m pytest -q --showlocals tests/test_linyuan_abandoned_answer.py tests/test_linyuan_inset_subtitle.py tests/test_linyuan_recall_request.py tests/test_linyuan_platform_card.py tests/test_linyuan_video_tail.py tests/test_linyuan_audience_turns.py tests/test_linyuan_outlay_scope.py tests/test_linyuan_published_sections.py
