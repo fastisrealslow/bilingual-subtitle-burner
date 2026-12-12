@@ -127,12 +127,21 @@ jobs:
                   doc,state=read_state()
                   entry,current=eligible(state,slug,origin)
                   require(current==digest and entry["source_url"]==source_url,'source changed')
-                  for part in parts:
+                  require(slug=='ly-1031-1858b0' and run_id==48992982136 and artifact==16625880278 and
+                          [p['fingerprints']['sha256'] for p in parts]==[
+                              'b902f8af2669fbbedeae3004dd9887237002902f1ec0515d8d25d70b9a148095',
+                              '9c8b0db2dbc3baa6bf2b7f85ed46c85b102c4dc1373f9ce76adbdcdc1bdb757d'],
+                          'part identity changed')
+                  fc.mark_part_processed(entry,1)
+                  require(fc.processed_part_indices(entry)=={1} and not entry.get('published_parts'),
+                          'unexpected publication progress')
+                  for part in parts[:1]:
                       error=fc.inventory_publication_error(part,entry,state)
                       require(not error,error)
                   entry['verified_mother_recovery']=dict(origin=origin,run_id=run_id,
                       artifact_id=artifact,ts=int(time.time()),prior_error=entry.get('last_error'),
-                      prior_stage=entry.get('failure_stage'))
+                      prior_stage=entry.get('failure_stage'),
+                      withheld=[dict(index=1,sha256=parts[1]['fingerprints']['sha256'],reason='原片第88.92秒止于反问后的片段，后续回答未纳入，暂不投放')])
                   for key in ['last_error','failure_stage','source_check_retry_after','source_check_run_id']:
                       entry.pop(key,None)
                   entry.update(failed=False,source_quality_rejected=False,source_check_exhausted=False)
@@ -140,13 +149,13 @@ jobs:
                       content=base64.b64encode(json.dumps(state,ensure_ascii=False,separators=(',',':')).encode()).decode())
                   try:
                       gh('api','--method','PUT',f'repos/{REPO}/contents/{PATH}','--input','-',body=body)
-                      print(slug,artifact,len(parts))
+                      print(slug,artifact,"1 eligible, 1 editorial hold")
                       return
                   except subprocess.CalledProcessError:
                       if attempt==3:raise
                       time.sleep(3)
           
-          register("ly-1104-558df7", 41896148264, 48991380962, "e050bf5fc71ce4ac311d57791bd215cbbb58d19b", "https://m.weibo.cn/detail/4969045021427575", "119966a7022005711717b0faf8cac8b3552dea525060d18a1098a43642ca363c")
+          register("ly-1031-1858b0", 41223806776, 48992982136, "ab365e439d2052617aaaad85335d1b5e3d82f845", "https://m.weibo.cn/detail/4444406721139521", "547badbd92a1a22160eb7a451afe297b0dd5b5e4dad660363b270e7a323d01c2")
           PY
       - name: 重新核对正式库存
         run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
