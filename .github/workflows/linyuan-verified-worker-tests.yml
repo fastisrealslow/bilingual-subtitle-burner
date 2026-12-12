@@ -9,10 +9,11 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
+    timeout-minutes: 36
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -20,19 +21,32 @@ jobs:
       - name: 校验原始音轨并取出两处异常的完整时段
         env:
           GH_TOKEN: ${{ github.token }}
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: |
-          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15377823731/zip > /tmp/media.zip
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          cd linyuan
           python - <<'PY'
-          import zipfile,hashlib,wave,io
+          import hashlib,subprocess,sys,os
           from pathlib import Path
-          with zipfile.ZipFile('/tmp/media.zip') as archive:
-              print('PCM_FILES',[(Path(n).name,archive.getinfo(n).file_size) for n in archive.namelist() if n.endswith('.wav')][:8])
-              name,=[n for n in archive.namelist() if n.endswith('audio_16k.wav')]
-              with wave.open(io.BytesIO(archive.read(name))) as f:
-                  assert f.getframerate()==16000 and f.getnchannels()==1 and f.getsampwidth()==2
-                  pcm=f.readframes(f.getnframes())
-              assert hashlib.sha256(pcm).hexdigest()=='0408cdd4f5f7b371ba74a14b18659772f18cb0b333ba5b0ab4167f22b141dfd0'
-              Path('/tmp/pcm.raw').write_bytes(pcm)
+          from source_admission_guard import restriction
+          from mother_media_cache import restore,verified
+          from audio_preprocessing import policy,asr_args
+          source='https://www.bilibili.com/video/BV1kBcUeNE8F'
+          assert not restriction(source,[])
+          directory=Path('_src')
+          directory.mkdir(exist_ok=True)
+          restore(source,directory,os.environ['GITHUB_REPOSITORY'])
+          media=directory/'video.mp4'
+          command=[sys.executable,'ci_fetch_bilibili.py','--url',source,'--out',str(media),'--budget-seconds','600','--failure-report','/tmp/source-quality.json']
+          result=subprocess.run(command,capture_output=True)
+          if result.returncode:
+              print('fetch_status',result.returncode)
+              raise SystemExit('No checked source')
+          digest=hashlib.file_digest(media.open('rb'),'sha256').hexdigest()
+          assert digest=='3165cce6f543cbe81afd404b23edfa0897c22bd8163a5c698ef9ef88e75cd217'
+          subprocess.run(['ffmpeg','-v','error','-i',str(media),'-vn','-ar','16000',*asr_args(policy(digest)),'-c:a','pcm_s16le','-f','s16le','/tmp/pcm.raw'],check=True)
+          assert hashlib.file_digest(open('/tmp/pcm.raw','rb'),'sha256').hexdigest()=='0408cdd4f5f7b371ba74a14b18659772f18cb0b333ba5b0ab4167f22b141dfd0'
+          print('PCM_VERIFIED')
           PY
       - name: 比较旧时轴与短窗口重新识别的真实字时
         run: |
