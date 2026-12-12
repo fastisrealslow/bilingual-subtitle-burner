@@ -70,8 +70,8 @@ jobs:
           model=Qwen3ASRModel.from_pretrained(a,dtype=torch.float32,device_map='cpu',max_inference_batch_size=1,max_new_tokens=512)
           clips=[]
           for start in (630,1650):
-              for c in range(start,start+30,10):
-                  audio=pcm[(c-2)*16000:(c+12)*16000]
+              for c in range(start,start+30,5):
+                  audio=pcm[(c-1)*16000:(c+6)*16000]
                   t=model.transcribe(audio=(audio,16000),language='Chinese')[0].text
                   clips.append((c,audio,t))
           del model
@@ -80,6 +80,6 @@ jobs:
           for c,audio,t in clips:
               words=align.align(audio=(audio,16000),text=t,language='Chinese')[0]
               rows=[dict(text=w.text,start=float(w.start_time),end=float(w.end_time)) for w in words]
-              owned=[r for r in rows if 2<=r['start']<12]
-              print('CLOCK_TEST',c,len(rows),len(owned),len(invalid_word_timings(rows,0,14)),max(collections.Counter(r['start'] for r in rows if r['start']==r['end']).values(),default=0),''.join(r['text'] for r in owned))
+              owned=[r for r in rows if 1<=r['start']<6]
+              print('CLOCK_FIVE',c,len(rows),len(owned),len(invalid_word_timings(rows,0,7)),max(collections.Counter(r['start'] for r in rows if r['start']==r['end']).values(),default=0),''.join(r['text'] for r in owned))
           PY
