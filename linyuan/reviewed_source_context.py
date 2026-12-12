@@ -19,6 +19,8 @@ def context_for(source_sha256):
 
 # Verified against the original post titles, not recording dates. A repost
 # timestamp is never a basis for attributing a market quote to that year.
+POST_DATES = {'abaeef62f7a1ab7433f4dabc3b7ff337261deef93bb6573570acd13f49ed749c': ('2023年6月', 'https://m.weibo.cn/detail/4912204984357741')}
+
 POST_LABELS = {
     '1ac91815217231367391258d787fb949968bfd120b138930e6b2b0d19931a350':
         ('2021', 'https://m.weibo.cn/detail/5209315329967960'),
@@ -30,6 +32,8 @@ POST_LABELS = {
 
 
 def historical_tag(source_sha256, speaker):
+    if speaker == '林园' and source_sha256 in POST_DATES:
+        return f'{speaker}｜原帖发布于{POST_DATES[source_sha256][0]}'
     record = POST_LABELS.get(source_sha256)
     if speaker == '林园' and record:
         return f'{speaker}｜原帖标注{record[0]}年'
