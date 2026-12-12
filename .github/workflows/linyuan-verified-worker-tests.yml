@@ -11,7 +11,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
-      - name: 等待库存核验所需的接口额度
+      - name: 等待原片复验所需的接口额度
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python - <<'PY'
           import json,subprocess,time
