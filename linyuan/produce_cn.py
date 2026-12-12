@@ -3278,6 +3278,8 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
     ocr_paths = []
     black_edge_hits = 0
     black_edge_frames = []
+    from static_corner_repair import upper_band_edge, persistent_upper_band
+    upper_edges = []
     qr_hits = 0
     partial_qr_hits = 0
     full_face_frames = 0
@@ -3304,6 +3306,7 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
             if region.shape[:2] != (h, w):
                 raise VisualQualityError("真人动态区尺寸不完整")
             got += 1
+            upper_edges.append(upper_band_edge(region))
             fp = tmp / f"frame-{i}.jpg"
             if not cv2.imwrite(str(fp), region):
                 raise VisualQualityError("真人动态区抽帧失败")
@@ -3365,6 +3368,12 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
         raise VisualQualityError("真人动态区检出持续黑边/错误取景")
     if qr_hits or partial_qr_hits >= 2:
         raise VisualQualityError("真人动态区检出来源二维码（含裁切残留定位图案）")
+    upper_band = persistent_upper_band(upper_edges,h)
+    if upper_band:
+        exc=VisualQualityError('真人动态区上沿有持续横条，须重新取景复检')
+        exc.upper_band=upper_band
+        exc.band_samples=tuple(frame_paths)
+        raise exc
     from live_tracking import complete_face
     detector_path,_=_local_face_models()
     detector=cv2.FaceDetectorYN.create(str(detector_path),'',(632,470),
@@ -6331,7 +6340,15 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 verify_live_region_after_render(tracked,live_region=tracked_region)
             except VisualQualityError as exc:
                 captions=str(exc).startswith(('真人动态区检出跨帧变化的原素材字幕','真人动态区仍有原素材字幕或免责声明条'))
-                if captions:
+                if getattr(exc,'upper_band',None):
+                    from static_corner_repair import source_exclusions
+                    # Read only the frames just sampled for this exact window.
+                    sampled=exc.band_samples
+                    if not all(f.is_file() for f in sampled):raise
+                    logos=detect_corner_logos_in_images(sampled,max_area=.04)
+                    ocr=dict(coordinates='window',upper_band=exc.upper_band,logos=logos)
+                    extra=source_exclusions(tracking,[exc.upper_band,*logos],W,H)
+                elif captions:
                     from source_caption_reframe import proposed_bands
                     extra=proposed_bands(source_text)
                     ocr=dict(coordinates='source',evidence=source_text)
