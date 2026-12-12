@@ -14,14 +14,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-      - name: 只恢复历史失败且仍无发布记录的原任务
+      - name: 仅复跑同一母片且确认错误标题仍未发布
         run: |
           python linyuan/publication_history.py --out /tmp/history.json
           python - <<'PY'
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1104-de4dbd":[41881564243,"8550d9402606fa1d4c2ff3e84b10dee0002aa3d4e4cf56ce4878ff3ad8ab180c"],"ly-1104-a3a4a9":[41886792251,"feab24b44de4b42b00df29bbed13a09f44ad4a2d69e84f936a9204c742a1e67b"],"ly-1104-584208":[41888896609,"95ef1f7e6424a640866a49bcf8147fdb5df56e763f65a22ff378657ae58670db"]}
+          selected = {"ly-1207-46ead1":[48966854973,"f86ada8f15f4a53fc77d0babffca4a8a27c0b7290634ca66b7b29aab57642b3e"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           import time
@@ -31,7 +31,7 @@ jobs:
                   if time.monotonic()>=end:raise SystemExit("No production capacity")
                   busy=active('in_progress') + active('queued')
                   if len(busy)<6:
-                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48993160247','--jq','.status'],text=True).strip()
+                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48994826496','--jq','.status'],text=True).strip()
                       if prior=='completed':break
                   print('At capacity, waiting for',slug,flush=True)
                   time.sleep(90)
@@ -41,7 +41,11 @@ jobs:
               subprocess.run(['python','linyuan/publication_history.py','--out','/tmp/history.json'],check=True)
               state=json.load(open('/tmp/history.json'))
               entry=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
-              if not entry.get('failed') or slug in state['published']:continue
+              if entry.get('failed') or entry.get('uploading') or slug in state['published']:continue
+              repo=os.environ['GITHUB_REPOSITORY']
+              files=json.loads(subprocess.check_output(['gh','api',f'repos/{repo}/actions/artifacts?name=deliver-{slug}&per_page=10']))['artifacts']
+              latest=max((f for f in files if not f['expired']),key=lambda f:(f['created_at'],f['id']))
+              if latest['id']!=16625152589 or latest['workflow_run']['id']!=48992633938:continue
               report=entry.get("production_failure_summary") or {}
               ctx=report.get("source_context") or {}
               if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or
@@ -52,7 +56,7 @@ jobs:
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
                             occasion='林园投资观点分享', auto_publish='false',
-                            editorial_profile=entry['editorial_profile'],output_layout=entry['output_layout'],recovery_run_id=str(old_run))
+                            editorial_profile=entry['editorial_profile'],output_layout=entry['output_layout'],recovery_run_id='48992633938')
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])

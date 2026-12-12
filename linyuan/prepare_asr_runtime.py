@@ -114,6 +114,30 @@ def cached_evidence(report_path,choice):
     return directory.resolve()
 
 
+def isolate_previous_model(report_path,choice):
+    """Retain old, same-mother evidence outside the implicit production lookup."""
+    from qwen_asr_evidence import load_reports
+    work=Path(report_path).parent
+    folder=work/'qwen_cpu'
+    if (choice.get('backend')!='qwen3' or not folder.is_dir() or folder.is_symlink()
+            or os.environ.get('QWEN3_EVIDENCE_DIR')):
+        return False
+    reports=load_reports(folder)
+    if not reports or any(r.get('source_video_sha256')!=choice['source_sha256']
+                          for r in reports):
+        return False
+    model=recognition_model(choice)
+    revisions=choice.get('model_revisions') or {}
+    if not any(r.get('model_id')!=model or r.get('model_revision')!=revisions.get('asr')
+               or (r.get('alignment') or {}).get('model_revision')!=revisions.get('aligner')
+               for r in reports):
+        return False
+    archive=Path(tempfile.mkdtemp(prefix='previous-model-',dir=work))
+    folder.rename(archive/'qwen_cpu')
+    print('已隔离同一母片的旧版离线模型证据，按当前版本重新识别或核对原始缓存')
+    return True
+
+
 def immutable_run_evidence(choice):
     """An expired download is a cache miss, not a failed fresh recognition.
 
@@ -164,6 +188,7 @@ def main():
     args=p.parse_args()
     choice=configuration(args.source_report)
     if args.mode=='cache':
+        isolate_previous_model(args.source_report,choice)
         directory=cached_evidence(args.source_report,choice) if choice['backend']=='qwen3' else None
         if directory is None and choice['backend']=='qwen3' and os.environ.get('GH_TOKEN') and os.environ.get('GITHUB_REPOSITORY'):
             from recover_mother_asr import restore
