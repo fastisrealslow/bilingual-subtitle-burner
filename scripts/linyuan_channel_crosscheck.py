@@ -11,7 +11,7 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'linyuan'))
 from audio_signal_probe import probe
 
-EXPECTED = '753efbca9d8f40551bf32b7b02a74c9185be33ab411499e91571b4547f530da0'
+EXPECTED = '4ba52d05c2f5aaa7aca084d3e0ea111dd3a55748972dbe8193a0f59f0282fd67'
 REVISION = '5eb144179a02acc5e5ba31e748d22b0cf3e303b0'
 
 
@@ -21,7 +21,7 @@ def main():
     ap.add_argument('--out',type=Path,default=Path('channel-crosscheck'))
     args=ap.parse_args();args.out.mkdir(parents=True,exist_ok=True)
     with args.source.open('rb') as f: digest=hashlib.file_digest(f,'sha256').hexdigest()
-    if digest!=EXPECTED:raise ValueError('Source differs from failed library311; never substitute bytes')
+    if digest!=EXPECTED:raise ValueError('Source differs from failed library-eb4f64; never substitute bytes')
     report=dict(source_sha256=digest,run_id=os.environ.get('GITHUB_RUN_ID'),
         commit=os.environ.get('GITHUB_SHA'),signal=probe(args.source),rows=[],
         model='Qwen/Qwen3-ASR-0.6B',revision=REVISION,
@@ -39,7 +39,7 @@ def main():
     offline_only()
     model=Qwen3ASRModel.from_pretrained(weights,dtype=torch.float32,
         device_map='cpu',max_inference_batch_size=1,max_new_tokens=384)
-    for start in (240,1198,2156):
+    for start in (142,710,1278):
         for channel in ('mono','left'):
             audio=args.out/f'{start}-{channel}.wav'
             filtering=['-af','pan=mono|c0=c0'] if channel=='left' else []

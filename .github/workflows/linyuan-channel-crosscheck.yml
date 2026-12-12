@@ -1,7 +1,7 @@
-name: 素材311原声与单声道相消核对（仅诊断）
+name: 素材-eb4f64原声与单声道相消核对（仅诊断）
 on:
   push:
-    branches: [codex/linyuan-reliability-packaging]
+    branches: [codex/linyuan-mother-recovery-1212]
     paths: [.github/workflows/linyuan-channel-crosscheck.yml]
   workflow_dispatch:
 permissions:
@@ -25,12 +25,12 @@ jobs:
       - name: 取得原失败素材，逐字节核对母片
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-        run: python linyuan/ci_fetch_bilibili.py --url https://www.bilibili.com/video/BV1gv411y75r --out source.mp4
+        run: python linyuan/ci_fetch_bilibili.py --url https://www.bilibili.com/video/BV17w411b7nM --out source.mp4
       - name: 同模型对照三个固定18秒窗口，不回写字幕
         run: python -u scripts/linyuan_channel_crosscheck.py --source source.mp4
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: library311-channel-crosscheck
+          name: library-eb4f64-channel-crosscheck
           path: channel-crosscheck/
           retention-days: 30
