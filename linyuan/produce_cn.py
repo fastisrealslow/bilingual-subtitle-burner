@@ -932,7 +932,9 @@ def _transcribe_qwen_cpu(src,work):
     (work/'asr_tokens.json').write_text(json.dumps(dict(tokens=tokens,timestamps=times,
         duration=duration,backend='qwen3',alignment='Qwen3-ForcedAligner-0.6B',
         word_ownership=dict(version=WORD_OWNERSHIP_VERSION,
-            method='shared_pause_between_agreeing_overlap_contexts',changes=ownership_changes)),ensure_ascii=False))
+            method='verified_overlap_context' if any(c.get('method') for c in ownership_changes)
+                   else 'shared_pause_between_agreeing_overlap_contexts',
+            changes=ownership_changes)),ensure_ascii=False))
     timed=punctuated_words(reports,words)
     corrected,changes=(timed,[]) if automatic_only() else apply_reviewed_corrections(timed,video_sha)
     (work/'asr_reviewed_corrections.json').write_text(json.dumps(changes,ensure_ascii=False,indent=2))

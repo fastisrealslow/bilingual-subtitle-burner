@@ -4,11 +4,45 @@ import math
 from pathlib import Path
 import re
 
-WORD_OWNERSHIP_VERSION = 2026103001
+WORD_OWNERSHIP_VERSION = 2026121201
+
+
+def matching_word_seam(left, right, seam):
+    """Keep a split word on one aligner clock when both decodes agree."""
+    lw, rw = left['words'], right['words']
+    i = sum(w['start'] < seam for w in lw)
+    j = sum(w['start'] < seam for w in rw)
+    if min(i, j, len(lw)-i, len(rw)-j) < 3:
+        return None
+    a, b = lw[i-3:i+3], rw[j-3:j+3]
+    start = max(left.get('offset', seam), right.get('offset', seam))
+    end = min(c.get('offset', 0) + c.get('duration', 0) for c in (left, right))
+    for x, y in zip(a, b):
+        if x['text'] != y['text'] or not content(x['text']):
+            return None
+        if abs(x['start'] - y['start']) > .100000001:
+            return None
+        if any(not start <= w['start'] <= w['end'] <= end for w in (x, y)):
+            return None
+    if any(x['end'] > y['start'] + .001 for words in (a, b)
+           for x, y in zip(words, words[1:])):
+        return None
+    # Reassign up to two identical tokens, keeping their original starts and
+    # ends from the same chunk. A cut must select the same token index in both.
+    for pos in (2, 4, 1, 5):
+        cut = min(a[pos]['start'], b[pos]['start'])
+        if any(abs(a[n]['end'] - b[n]['end']) > .100000001
+               for n in range(min(pos, 3), max(pos, 3))):
+            continue
+        if (max(a[pos-1]['start'], b[pos-1]['start']) < cut
+                and a[pos-1]['end'] <= b[pos]['start']
+                and abs(cut-seam) <= 1 and left['core_start'] < cut < right['core_end']):
+            return cut, [w['text'] for w in a]
+    return None
 
 
 def ownership_ranges(chunks):
-    """Move a conflicting core seam only to a shared, aligned spoken pause.
+    """Resolve conflicting clocks with a shared pause or identical word context.
 
     Every selected word and timestamp still comes verbatim from one original
     hypothesis. Neither interpolation nor a text-model correction is involved.
@@ -47,6 +81,11 @@ def ownership_ranges(chunks):
             _,cut,context=min(candidates)
             boundaries[number]=cut
             changes.append(dict(core_boundary=seam,selected_boundary=cut,shared_context=context))
+        elif match := matching_word_seam(left, right, seam):
+            cut, context = match
+            boundaries[number] = cut
+            changes.append(dict(core_boundary=seam, selected_boundary=cut,
+                                shared_context=context, method='identical_word_context'))
     return list(zip(boundaries,boundaries[1:])),changes
 
 

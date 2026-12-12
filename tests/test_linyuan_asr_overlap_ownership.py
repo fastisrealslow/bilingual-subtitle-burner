@@ -57,6 +57,26 @@ def test_clean_seam_remains_byte_identical_even_with_shared_pause_available():
     assert Q.ownership_ranges(chunks)==([(1050,1080),(1080,1110)],[])
 
 
+def test_split_word_uses_one_observed_clock_without_rewriting():
+    # Actual failed 30s seam in ly-1122-524fe6.
+    def window(start, times):
+        words = [dict(text=c, start=a, end=b)
+                 for c, a, b in zip('那么这些就是', times, times[1:])]
+        return dict(core_start=start, core_end=start+30, offset=max(0,start-3),
+                    duration=33, words=words)
+    chunks = [window(0, [29.6,29.76,29.92,30.08,30.24,30.32,30.32]),
+              window(30, [29.56,29.72,29.96,30.04,30.2,30.28,30.36])]
+    original = deepcopy(chunks)
+    ranges, changes = Q.ownership_ranges(chunks)
+    assert changes[0]['selected_boundary'] == 29.92
+    words = owned(chunks, ranges)
+    assert ''.join(w['text'] for w in words) == '那么这些就是'
+    assert all(a['end'] <= b['start'] for a,b in zip(words, words[1:]))
+    assert chunks == original
+    chunks[1]['words'][2]['text'] = '不'
+    assert Q.ownership_ranges(chunks)[1] == []
+
+
 def test_source_model_or_audio_coverage_failures_are_still_rejected():
     r=actual();chunks=r['chunks'];prefix=dict(core_start=0,core_end=1050,text='',words=[])
     report=dict(r,chunks=[prefix,*chunks],device='cpu',networking_during_inference=False)
