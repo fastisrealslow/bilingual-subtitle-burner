@@ -52,11 +52,35 @@ def population_contexts(source):
     return result
 
 
+def quantity_claim_error(text,source):
+    """Do not reinterpret realized returns or turn a doubtful share into fact."""
+    def multiples(s,lead):
+        return {number(m[1]) for m in re.finditer(
+            rf'(?:{lead})(?:都|已经|是|有|了|赚|挣|收益|达到|能|的|最少|至少|超过|大概|约){{0,8}}({NUMBER})倍',s)}
+    forecasts='预期|预计|预判|目标|有望|将会|预测'
+    predicted=multiples(text,forecasts)
+    if predicted:
+        realized=multiples(source,'回头一看|回过头看|事后看|后来赚|后来挣')
+        if predicted & (realized-multiples(source,forecasts)):
+            return '原话回顾已发生的收益，不能说成当时预期或目标；可只写当时买了什么以及理由'
+    for m in re.finditer(rf'({NUMBER})分之({NUMBER})(?:的)?人口',text):
+        fraction=(number(m[1]),number(m[2]))
+        for q in re.finditer(rf'({NUMBER})分之({NUMBER})(?:的)?人口',source):
+            if (number(q[1]),number(q[2]))!=fraction:continue
+            if re.match(r'(?:可能|也许)(?:嗯|啊|呃){0,3}(?:不对|有误|不准确)',source[q.end():]):
+                return '原文紧接着质疑人口占比，不用该数字作标题或封面依据，回到已明确的行业和需求判断'
+            if re.search(r'(?:大概|接近|大约|约)$',source[:q.start()]) and not re.search(
+                    r'(?:大概|接近|大约|约)$',text[:m.start()]):
+                return '人口占比应保留原文约数，或改写为未引用比例的行业观点'
+
+
 def error(title, cover, source):
     contexts = population_contexts(source)
     normalized = clean(source)
     for copy in (title, cover):
         text = clean(copy)
+        issue=quantity_claim_error(text,normalized)
+        if issue:return issue
         counts = {number(m[1]) for m in re.finditer(rf'({NUMBER})亿', text)}
         for count in counts:
             rows = {row for row in contexts if row[0] == count}
