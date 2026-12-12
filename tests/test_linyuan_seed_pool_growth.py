@@ -515,3 +515,54 @@ def test_reposted_long_live_programme_with_month_day_only():
 def test_quote_compilation_is_not_guest_evidence():
     assert not G.weibo_speaker('一句话说投资：林园：投资就是投垄断。但斌：投资就是做时间的朋友。')
     assert G.weibo_speaker('林园：投资就是投垄断。')
+
+
+def test_trimmed_undated_full_interview_needs_matching_headline():
+    old=G.weibo_programme(dict(title='20241008股神林园：突然大跳水，牛市还存在吗？',duration_sec=3383))
+    new=dict(title='林园专访：突然大跳水，牛市还存在吗？#金价波动#',duration_sec=3327)
+    assert G.similar_programme(new,{old})
+    assert not G.similar_programme(dict(new,duration_sec=1800),{old})
+    assert not G.similar_programme(dict(new,title='20251008'+new['title']),{old})
+    assert not G.similar_programme(dict(new,title=new['title']+'下集'),{old})
+
+
+@pytest.mark.parametrize('verified,offset,expected',[(True,0,0),(False,0,1),(True,100,1)])
+def test_weibo_checks_verified_publisher_programme_lengths(base,verified,offset,expected):
+    seed=dict(title='林园：当下A股还要积极布局吗？',duration_sec=2481.84,
+        media_id='a'*32+'.m3u8',url='https://www.p5w.net/v/ip/typyq/202411/t20241120_6224761.htm',
+        metadata_verified=verified,evidence='p5w_page_videoUrl_finite_public_hls_v1')
+    (base/'monitor_v2_config.json').write_text(json.dumps([dict(type='p5w_video',seeds=[seed])]))
+    title='林园谈投资之道（2024年10月15日，孙天玉-全景网首席节目官）'
+    lead(base,title=title)
+    row=status()
+    row['text_raw']=title
+    row['page_info']['media_info']['duration']=2481+offset
+    result=G.grow_weibo(base,session=session({MID:row}))
+    assert result['added_count']==expected
+    assert result.get('duplicate_video_count',0)==1-expected
+
+
+def test_same_video_search_aliases_preserve_budget_and_fallback(base,monkeypatch):
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    mids=[str(int(MID)+i) for i in range(17)]
+    rows={mid:status(mid) for mid in mids}
+    other=rows[mids[-1]]
+    other['text_raw']='林园谈养老产业和医药行业'
+    other['page_info']=dict(object_id='1034:'+mids[-1],media_info=dict(
+        duration=180,stream_url_hd='https://cdn.example.com/second.mp4?Expires=SECRET'))
+    calls=[]
+    def request(url,headers):
+        if '/search?' in url:
+            return json.dumps({'statuses':list(rows.values())})
+        mid=url.split('=')[-1]
+        calls.append(mid)
+        if mid==MID:
+            return '{}'
+        return json.dumps(rows[mid])
+    result=G.grow_weibo(base,session=lambda:(request,''))
+    assert calls==[MID,mids[-1]] and result['alternate_video_posts']==15
+    assert result['topic_pending']==15 and result['added_mids']==[mids[-1]]
+    monkeypatch.delenv('LINYUAN_SEED_ARCHIVE_SEARCH')
+    follow=G.grow_weibo(base,session=lambda:(request,''))
+    assert follow['added_mids']==[mids[1]] and follow['exact_checks']==1
+    assert not G.grow_weibo(base,session=lambda:(request,''))['exact_checks']

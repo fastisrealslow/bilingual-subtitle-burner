@@ -88,7 +88,8 @@ WEIBO_TOPICS = (
     '股东交流会 现场提问 直播完整版 股民问答 '
     '追高 选股标准 关税 复合增长 媒体采访 资产价格 股市底部 组合投资 采访完整版 '
     '民间股神 十年十倍 养老产业 健康产业 食品饮料 高分红 退市 老龄化社会 #股票市场# #股市分析# #投资心得# 牛市思维 底部区域 #股市行情# #今日股市# '
-    '牛市起点 加仓中国 经济复苏 震荡行情 #今日看盘# 增长空间 赚钱效应'
+    '牛市起点 加仓中国 经济复苏 震荡行情 #今日看盘# 增长空间 赚钱效应 '
+    '#A股行情# #股票投资# #中长视频流量扶持计划# 凤凰网财经 华夏时报'
 ).split()
 
 
@@ -307,6 +308,13 @@ def similar_programme(row, programmes):
     from difflib import SequenceMatcher
     dates = set(re.findall(r'20[0-9]{2}(?:0[1-9]|1[012])(?:0[1-9]|[12][0-9]|3[01])', title))
     for seconds, other in programmes:
+        # Some hour-long reposts omit the original date and trim the
+        # opening. Require a distinctive complete headline after prefixes.
+        if min(duration, seconds) >= 1800 and 5 < abs(duration-seconds) <= 60 and not dates:
+            strip_prefix = r'^(?:(?:20[0-9]{6})|股神|林园|专访|最新|采访|访谈|完整版)+'
+            headline = re.sub(strip_prefix, '', title)
+            if len(headline) >= 11 and headline == re.sub(strip_prefix, '', other):
+                return True
         # Date-matched long interviews can lose an intro or closing credits.
         if min(seconds, duration) >= 1200 and any(day in other for day in dates):
             if abs(seconds-duration) <= 15:
@@ -353,6 +361,18 @@ def similar_programme(row, programmes):
     return False
 
 
+def distinct_video_leads(rows):
+    """Schedule one post per video hint without discarding fallback posts."""
+    seen = set()
+    for row in rows:
+        key = str(row.get('cached_video_object_id') or '')
+        if re.fullmatch(r'1034:[0-9]{10,25}', key):
+            if key in seen:
+                continue
+            seen.add(key)
+        yield row
+
+
 def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     from batch_delivery import write_json
     base = Path(base)
@@ -370,12 +390,19 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     data = json.loads((base / 'weibo_seeds.json').read_text())
     evidence = data.setdefault('verified_sources', [])
     from public_video_archive import catalogue_history, possible_repost
-    from seed_manager import archive_seeds
+    from seed_manager import archive_seeds, publisher_counts
+    tianyu_lengths = []
     history = [r for r in catalogue_history(base) if not r.get('mid')]
     configs = json.loads((base/'monitor_v2_config.json').read_text())
     for config in configs:
         if config['type'] == 'publisher_catalog':
             history.extend(archive_seeds(config, base))
+        elif config['type'] in ('p5w_video', 'tencent_live'):
+            for original in config.get('seeds', []):
+                if publisher_counts([dict(type=config['type'], seeds=[original])]):
+                    history.append(original)
+                    if config['type'] == 'p5w_video' and original['duration_sec'] >= 1200:
+                        tianyu_lengths.append(original['duration_sec'])
     unknown_duration_titles = missing_duration_headlines(base)
     programmes = {weibo_programme(row) for row in evidence + history} - {None}
     parent_ids = {row['source_parent_id'] for row in evidence if row.get('source_parent_id')}
@@ -395,7 +422,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         mid=r['mid'], duration=r['duration'], has_video=True,
         video_object_id=r.get('cached_video_object_id'),
         path_hash=r.get('cached_video_identity_sha256')))) for r in pending]
-    if len(pending) < 48 and os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1':
+    if len(list(distinct_video_leads(pending))) < 48 and os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1':
         try:
             connection = (session or monitor.WeiboSearchSource({}, {})._visitor_session)()
             searched = search_weibo_topics(*connection, path, state, report)
@@ -422,6 +449,11 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
                   deferred_checks=len(unseen)-len(leads), exact_checks=0,
                   known_duplicate_leads=len(duplicates))
     new_ids = {str(json.loads(r['extra'])['mid']) for r in fresh}
+    # Keep unverified aliases for a subsequent round if an exact post
+    # has disappeared. Only the fresh lookup can grant seed status.
+    all_leads = leads
+    leads = list(distinct_video_leads(all_leads))
+    report['alternate_video_posts'] = len(all_leads)-len(leads)
     if report.get('topic_search'):
         # Pending work and historical database rows are not new discoveries.
         found_ids = {str(json.loads(r['extra'])['mid']) for r in searched}
@@ -430,7 +462,10 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         state['topic_no_new'] = not report['new_topic_leads']
         write_json(path, state)
     if fresh:
-        state['topic_pending'] = [r for r in leads if r['mid'] in new_ids][:256]
+        first = [r for r in leads if r['mid'] in new_ids]
+        scheduled = {r['mid'] for r in first}
+        alternatives = [r for r in all_leads if r['mid'] in new_ids and r['mid'] not in scheduled]
+        state['topic_pending'] = (first + alternatives)[:256]
         write_json(path, state)
     if not leads:
         return report
@@ -460,6 +495,8 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             if (row['mid'] in ids or row['source_parent_id'] in parent_ids
                     or row['video_identity_sha256'] in seen_media or similar_programme(row, programmes)
                     or (row['duration_sec'] >= 900 and distinct_headline(row['title']) in unknown_duration_titles)
+                    or (re.search('天玉|全景网', row['title']) and any(
+                        abs(row['duration_sec'] - seconds) <= 1 for seconds in tianyu_lengths))
                     or possible_repost(row, history)):
                 report.setdefault('duplicate_video_count', 0)
                 report['duplicate_video_count'] += 1
