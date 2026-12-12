@@ -230,13 +230,65 @@ jobs:
               return start
           
           
+          def paired_probe(slug,origin,run_id,sha,url,digest):
+              import hashlib,cv2,numpy as np
+              require((slug,origin,run_id,sha,url,digest)==('ly-1117-2f2659',44151351319,49018919683,
+                  '360255f78d5383be009dace8fc7de4574ff0c46d','https://www.bilibili.com/video/BV1bC4y1r7yV',
+                  'dee97a94e08e55ed443ef01c2bf46bedbda6ab7ea5cb0a21573e57489f0497a3'),'unknown pair')
+              actual='1389ac27ac8b58b46f108394c25435da405fa2e333f4b14be9a2d20e808d87d5'
+              with tempfile.TemporaryDirectory() as tmp:
+                  def artifact(run,aid,name):
+                      a,=[a for a in api(f'actions/runs/{run}/artifacts')['artifacts'] if a['id']==aid
+                          and a['name']==name and a['workflow_run']['id']==run and fc.inventory_record_current(a)]
+                      path=Path(tmp)/str(aid)
+                      fc.download_reviewed_zip(aid,path,attempts=2)
+                      return zipfile.ZipFile(path)
+                  with artifact(49015430575,16634321665,'field33-diagnostics') as old, artifact(
+                          run_id,16636146096,'mother-media-09b7fa8cd9f12d') as new:
+                      require(json.loads(old.read(slug+'/source.json'))==dict(slug=slug,source=url,origin=origin,
+                          cid=1412826251,duration=1340.83,sha=digest),'unbound probe')
+                      media=new.read('video.mp4')
+                      meta=json.loads(new.read('video.mp4.source.json'))
+                      require(hashlib.sha256(media).hexdigest()==actual==meta['sha256'] and len(media)==meta['size']
+                          and meta['identity']==dict(source=url,height=1080,quality=80,
+                          video_paths=['/upgcxcode/51/62/1412826251/1412826251-1-100103.m4s'],
+                          audio_paths=['/upgcxcode/51/62/1412826251/1412826251-1-30280.m4s']),'track identity mismatch')
+                      src=Path(tmp)/'video.mp4';src.write_bytes(media)
+                      flac=Path(tmp)/'original.flac';flac.write_bytes(old.read(slug+'/audio.flac'))
+                      def pcm(path,*args):
+                          return subprocess.check_output(['ffmpeg','-v','error','-xerror','-i',str(path),'-vn',*args,'-f','s16le','-'])
+                      ref=pcm(flac)
+                      require(hashlib.sha256(ref).hexdigest()=='71e30c833ce78768aa162d33b31fb527d253e278b03e9818f0390d31cb16b1de','wrong audio')
+                      rebuilt=Path(tmp)/'rebuilt.flac'
+                      subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(src),'-vn','-ar','16000','-af','aresample=16000:async=1000:first_pts=0','-ac','1','-c:a','flac',str(rebuilt)],check=True)
+                      test=pcm(rebuilt)
+                      require(len(ref)==len(test),'audio length')
+                      diff=np.abs(np.frombuffer(ref,'<i2').astype(np.int32)-np.frombuffer(test,'<i2'))
+                      require(diff.max()<=1 and diff.mean()<0.0001,'different audio')
+                      cap=cv2.VideoCapture(str(src))
+                      errors=[]
+                      for i in range(12):
+                          cap.set(cv2.CAP_PROP_POS_MSEC,(i+.5)*1342*1000/12)
+                          ok,frame=cap.read()
+                          require(ok and frame.shape[:2]==(1080,1920),'invalid picture')
+                          a=cv2.imdecode(np.frombuffer(old.read(f'{slug}/{i:02d}.jpg'),np.uint8),1)
+                          b=cv2.imdecode(cv2.imencode('.jpg',cv2.resize(frame,(480,270)))[1],1)
+                          errors.append(float(cv2.absdiff(a,b).mean()))
+                      cap.release()
+                      require(max(errors)<1.1,'different picture')
+                      return dict(probe_sha256=digest,producer_sha256=actual,pcm_samples=len(diff),
+                          differing_samples=int(np.count_nonzero(diff)),max_delta=int(diff.max()),
+                          frame_errors=errors,artifacts=[16634321665,16636146096],cid=1412826251)
+          
+          
           def register(slug, origin, run_id, sha, source_url, expected_digest):
               original, digest=eligible(read_state()[1],slug,origin)
               require(original['source_url']==source_url and digest==expected_digest,'pilot origin mismatch')
               previous=api('actions/runs/'+str(origin))
               producer=api('actions/runs/'+str(run_id))
               recovery_dispatch(original,previous,producer,origin,run_id)
-              artifact, parts=validate(slug,run_id,sha,digest)
+              pair=paired_probe(slug,origin,run_id,sha,source_url,digest) if run_id==49018919683 else None
+              artifact, parts=validate(slug,run_id,sha,pair["producer_sha256"] if pair else digest)
               for attempt in range(4):
                   doc,state=read_state()
                   entry,current=eligible(state,slug,origin)
@@ -252,6 +304,7 @@ jobs:
                       prior_verification=prior,
                       artifact_id=artifact,ts=int(time.time()),prior_error=entry.get('last_error'),
                       prior_stage=entry.get('failure_stage'))
+                  if pair:entry['verified_mother_recovery']['paired_probe']=pair
                   if entry.get('failure_stage')=='source-fetch':
                       entry['verified_mother_recovery']['probe_run_id']=FETCH_PROOFS[(slug,origin)][1]
                   if entry.get('failure_stage')=='source-quality':
@@ -269,7 +322,7 @@ jobs:
                       if attempt==3:raise
                       time.sleep(3)
           
-          register("ly-1101-52b2ba", 41269225707, 49022346881, "421b6301e669126cf12f9fc434848a78e8c0af2b", "https://m.weibo.cn/detail/4815455854006910", "d6772e1224ef53450edd07b0dd2029322bcef020241001b3af1b9f6973b658b5")
+          register("ly-1103-d471ac", 41643186342, 49022992265, "6e6e4ade535b4fdab91e652e8338dd710a17ada5", "https://m.weibo.cn/detail/4461047731763836", "88a8897afea9af7fcf2533f2f977e33fff56898a91bfcac437551b8b78a19b69")
           PY
       - name: 重新核对正式库存
         run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
