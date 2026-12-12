@@ -1,0 +1,72 @@
+name: 失败母片恢复实跑
+on:
+  push:
+    branches: [codex/linyuan-date-crop-1213]
+    paths: ['.github/workflows/linyuan-mother-recovery-pilot.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 260
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 只恢复历史失败且仍无发布记录的原任务
+        run: |
+          python linyuan/publication_history.py --out /tmp/history.json
+          python - <<'PY'
+          import json, os, subprocess
+          state = json.load(open('/tmp/history.json'))
+          entries = {e['slug']: e for e in state['dispatched']}
+          selected = {"ly-1101-2f5d75":[41288915561,"https://m.weibo.cn/detail/5209315329967960","1ac91815217231367391258d787fb949968bfd120b138930e6b2b0d19931a350"],"ly-1101-b27021":[41270837104,"https://m.weibo.cn/detail/5208285961784770","f4e8640cc395283a3325a6e9247a274d8c8a70fa8de1a436704b91dc411c5d6b"],"ly-1031-1f4d0c":[41252161562,"https://m.weibo.cn/detail/5095658342849623","aaffa443769d492d4cdf5fca529629aec125d0aa4ae5f122e423a6b333a8ccca"],"ly-1101-5d5790":[41270518889,"https://m.weibo.cn/detail/4912204984357741","abaeef62f7a1ab7433f4dabc3b7ff337261deef93bb6573570acd13f49ed749c"],"ly-1101-87ba98":[41273684039,"https://m.weibo.cn/detail/5207923571821968","0bddebc4e404f0dc8a2292c7c8c8f93acdb9c894acb420a1e9322d86db81cc0b"],"ly-1101-52b2ba":[41269225707,"https://m.weibo.cn/detail/4815455854006910","d6772e1224ef53450edd07b0dd2029322bcef020241001b3af1b9f6973b658b5"]}
+          def active(status):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
+          import time
+          end=time.monotonic()+15000
+          for slug,(old_run,url,digest) in selected.items():
+              while True:
+                  if time.monotonic()>=end:raise SystemExit("No production capacity")
+                  busy=active('in_progress') + active('queued')
+                  if len(busy)<6:
+                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/49007262464','--jq','.status'],text=True).strip()
+                      if prior=='completed':break
+                  print('At capacity, waiting for',slug,flush=True)
+                  time.sleep(45)
+              if any(row["display_title"].endswith(slug) for row in busy):continue
+              ref=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/git/ref/heads/{os.environ["GITHUB_REF_NAME"]}','--jq','.object.sha'],text=True).strip()
+              if ref!=os.environ["GITHUB_SHA"]:raise SystemExit('branch changed')
+              subprocess.run(['python','linyuan/publication_history.py','--out','/tmp/history.json'],check=True)
+              state=json.load(open('/tmp/history.json'))
+              entry=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
+              if not entry.get('failed') or slug in state['published'] or entry.get('processed_part_indices') or entry.get('published_parts'):
+                  print(slug,'not eligible');continue
+              report=entry.get("production_failure_summary") or {}
+              ctx=report.get("source_context") or {}
+              if entry.get('source_check_retry_after') or entry.get('repair_bvid') or entry.get('uploading') or entry.get('publication_quarantined'):continue
+              if ((entry.get('editorial_profile') or 'baseline')!='baseline' or entry.get('output_layout')!='portrait' or entry['source_url']!=url or
+                  entry.get('failure_stage')!='editorial-or-render' or report.get('run_id')!=old_run or
+                  report.get('accepted')!=0 or ctx.get('passed')!=True or ctx.get('source_url')!=url or
+                  ctx.get('source_sha256')!=digest or not entry.get('last_error','').startswith(('原文中未找到满足20秒且起止边界明确','来源角标无法避开且保留完整人脸'))):
+                  print(slug,'source state changed');continue
+              if any(row.get('slug')==slug and row.get('parts') for row in json.load(open('linyuan/.automation/source_inventory.json'))['artifacts']):
+                  print(slug,'delivery already listed');continue
+              import sys
+              sys.path.insert(0,'linyuan')
+              from source_admission_guard import check
+              source=entry['source_url']
+              if check(source,slug,json.load(open('linyuan/bilibili_seeds.json'))['seeds'],state):
+                  print(slug,'known restriction');continue
+              platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
+              params = dict(slug=slug, source=source, source_platform=platform,
+                            occasion='林园投资观点分享', auto_publish='false',
+                            editorial_profile=entry.get('editorial_profile') or 'baseline',output_layout=entry['output_layout'],recovery_run_id={'ly-1101-2f5d75':'49001541825','ly-1031-1f4d0c':'49001114787'}.get(slug,''))
+              args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
+              for key, value in params.items():
+                  args.extend(['-f', f'{key}={value}'])
+              print(slug, flush=True)
+              subprocess.run(args, check=True)
+              time.sleep(45)
+          PY
