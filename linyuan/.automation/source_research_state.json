@@ -10520,11 +10520,36 @@
       "role": "mother",
       "family": "dadao_2026_06",
       "priority": 5,
-      "status": "pending",
+      "status": "inspected",
       "attempts": 0,
       "family_status": "search_clue_not_verified",
-      "fingerprint_cache_available": false,
-      "cache_recovery_needed": false
+      "fingerprint_cache_available": true,
+      "cache_recovery_needed": false,
+      "last_attempt_at": 1797095987.0868263,
+      "next_retry_at": 0,
+      "last_error": null,
+      "evidence": {
+        "sha256": "acf828f882e1ff92b54bf16dd8fcb084b477a923ff3b09d1f9a639fdfa08d90d",
+        "duration_sec": 3272.933,
+        "frames": [
+          {
+            "file": "frame-0.jpg",
+            "seconds": 5
+          },
+          {
+            "file": "frame-1.jpg",
+            "seconds": 15
+          },
+          {
+            "file": "frame-2.jpg",
+            "seconds": 1636.47
+          }
+        ],
+        "audio_fingerprint_count": 26414,
+        "media_integrity": "passed",
+        "production_quality": "not_evaluated"
+      },
+      "evidence_run_id": "49000628731"
     },
     "29a3c90a73bef05cd230": {
       "url": "https://www.bilibili.com/video/BV1VjFCzhEkh",
@@ -10567,11 +10592,36 @@
       "role": "mother",
       "family": "gelong_conversation",
       "priority": 5,
-      "status": "pending",
+      "status": "inspected",
       "attempts": 0,
       "family_status": "search_clue_not_verified",
-      "fingerprint_cache_available": false,
-      "cache_recovery_needed": false
+      "fingerprint_cache_available": true,
+      "cache_recovery_needed": false,
+      "last_attempt_at": 1797095906.5026212,
+      "next_retry_at": 0,
+      "last_error": null,
+      "evidence": {
+        "sha256": "c9af797e8331ce4478ce41256024486e065e4b17e68cce5621ed3072d9c623dd",
+        "duration_sec": 3462.7,
+        "frames": [
+          {
+            "file": "frame-0.jpg",
+            "seconds": 5
+          },
+          {
+            "file": "frame-1.jpg",
+            "seconds": 15
+          },
+          {
+            "file": "frame-2.jpg",
+            "seconds": 1731.35
+          }
+        ],
+        "audio_fingerprint_count": 27946,
+        "media_integrity": "passed",
+        "production_quality": "not_evaluated"
+      },
+      "evidence_run_id": "49000628731"
     },
     "e2d2ce3a6c30157c5419": {
       "url": "https://www.bilibili.com/video/BV189yszEE2u",
@@ -10823,11 +10873,15 @@
       "role": "mother",
       "family": "gelong_conversation",
       "priority": 5,
-      "status": "pending",
-      "attempts": 0,
+      "status": "retry_wait",
+      "attempts": 1,
       "family_status": "search_clue_not_verified",
       "fingerprint_cache_available": false,
-      "cache_recovery_needed": false
+      "cache_recovery_needed": false,
+      "last_error": "TimeoutExpired",
+      "last_attempt_at": 1797096287.1051934,
+      "next_retry_at": 1797117887.1051934,
+      "download_partial_bytes": 0
     },
     "3958d913d1f14eea39ac": {
       "url": "https://www.bilibili.com/video/BV1RC4y1C7Hy",
@@ -11136,7 +11190,8 @@
     }
   },
   "reference_refresh": {
-    "status": "searched",
+    "status": "retry_next_run",
+    "error": "RuntimeError",
     "new_bvids": [],
     "collections": {
       "account_feed_complete": false,
@@ -11145,8 +11200,8 @@
       "errors": []
     }
   },
-  "search_cursor": 13,
-  "updated_at": 1797094785,
-  "last_run_id": "48998688020",
+  "search_cursor": 1,
+  "updated_at": 1797096287,
+  "last_run_id": "49000628731",
   "audio_match_candidates": []
 }
