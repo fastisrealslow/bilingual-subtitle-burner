@@ -280,7 +280,7 @@ def rank_mirrors(op, urls, referer, *, offset=0, expected_total=None, deadline=N
                 status=getattr(response,'status',None) or response.getcode()
                 match=re.fullmatch(r'bytes (\d+)-(\d+)/(\d+)',response.headers.get('Content-Range') or '')
                 if (status!=206 or not match or int(match[1])!=offset
-                        or int(match[2])!=offset+probe_bytes-1
+                        or int(match[2])!=min(offset+probe_bytes,int(match[3]))-1
                         or int(match[3])<=int(match[2])
                         or expected_total and int(match[3])!=expected_total):
                     return index,0,0,{}
@@ -438,8 +438,13 @@ def download_one(op, urls, referer, out, attempts=3, deadline=None, stop_http_st
                 # requests to 8 MiB on the SAME representation and keep the
                 # fastest mirror after every complete range.
                 requested_end=None
-                if (saved.get('total') or 0)>8*(1<<20):
-                    requested_end=min(existing+8*(1<<20),saved['total'])-1
+                # A successful bounded probe does not imply support for
+                # whole-file GET. Reuse its verified extent on short tracks
+                # too, including audio shorter than the probe itself.
+                total=saved.get('total') or 0
+                if total>8*(1<<20) or (existing<total and probe_metadata.get('total')==total):
+                    block=(8 if total>8*(1<<20) else 2)*(1<<20)
+                    requested_end=min(existing+block,total)-1
                     headers["Range"]=f"bytes={existing}-{requested_end}"
                 elif existing:
                     headers["Range"] = f"bytes={existing}-"
