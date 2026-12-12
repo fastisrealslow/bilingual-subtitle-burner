@@ -235,7 +235,16 @@ def disjoint_retry_ranges(cues,picks,rejections):
                 re.match(r'完整观点验收未通过：(complete_argument|standalone_opening|reasoning_present|natural_ending)；',reason)):
             return ()
         removed.append((a,b))
-    if not (visual or contradictory):return ()
+    if not (visual or contradictory):
+        # A completed editorial rejection is local to that answer. Only
+        # re-read whole, separate answers when every rejected part has a
+        # complete audit and none reports a disputed word or missing proof.
+        if not all(re.fullmatch(
+                r'完整观点验收未通过：(complete_argument|standalone_opening|reasoning_present|natural_ending)'
+                r'；完整性理由：[^；\n]+；原文问题：\[\]',r['reason']) for r in rejections):
+            return ()
+        blocked=tuple(sorted(set(removed+list(quoted_speaker_conflicts(cues)))))
+        return blocked if any(request(group) for group in remaining_windows(cues,blocked)) else ()
     return tuple(sorted(set(removed+list(quoted_speaker_conflicts(cues)))))
 
 
@@ -280,6 +289,22 @@ def remaining_windows(cues, excluded):
                     seen.add((start,end))
                 group = []
     return result
+
+
+def retry_windows(cues,groups):
+    """Keep the longest first read. Spend the second on the most new material."""
+    if len(groups)<=1:return list(groups)
+    def bounds(g):
+        return cues[g[0]['start']]['start'],cues[g[-1]['end']]['end']
+    def duration(g):
+        a,b=bounds(g)
+        return b-a
+    ranked=sorted(groups,key=duration,reverse=True)
+    left,right=bounds(ranked[0])
+    def novel(g):
+        a,b=bounds(g)
+        return b-a-max(0,min(right,b)-max(left,a))
+    return [ranked[0],max(ranked[1:],key=novel)]
 
 
 def request(rows):
@@ -434,9 +459,8 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
         report['picture_preview']=dict(sample_count=len(picture_samples),
             suggested=[[g[0]['start'],g[-1]['end']] for g in suggested],final_quality_approved=False)
     if picture_retry or audit_retry:
-        # Re-read only the two longest uninterrupted windows. Never ask the
-        # reader to link separate sides of an unusable section.
-        groups=sorted(groups,key=lambda g:cues[g[0]['start']]['start']-cues[g[-1]['end']]['end'])[:2]
+        # Never ask the reader to join separate sides of a rejected answer.
+        groups=retry_windows(cues,groups)
     for index,rows in enumerate(suggested+groups):
         preview=index<len(suggested)
         short=preview or duration<MEDIUM_SOURCE_MIN_SECONDS
