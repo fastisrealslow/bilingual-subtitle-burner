@@ -30,6 +30,7 @@ jobs:
         run: |
           PYTHONPATH=linyuan python - <<'PY'
           """Run with main's validators. Only restore verified, previously failed entries."""
+          from datetime import datetime
           import base64
           import json
           import re
@@ -119,9 +120,32 @@ jobs:
               return delivery['id'],parts
           
           
+          def recovery_dispatch(entry, previous, producer, origin, run_id):
+              """The rejection scanner compares the report creation time to entry.ts."""
+              def timestamp(value):
+                  return int(datetime.fromisoformat(value.replace('Z','+00:00')).timestamp())
+              start=timestamp(producer['created_at'])
+              require(previous['id']==origin and previous['status']=='completed'
+                      and previous['display_title']==producer['display_title']=='中文源出片 · '+entry['slug']
+                      and previous['path'].split('@')[0]==producer['path'].split('@')[0]=='.github/workflows/linyuan-produce-cn.yml'
+                      and producer['id']==run_id and producer['status']=='completed'
+                      and timestamp(previous['updated_at'])<start
+                      and int(entry.get('ts') or 0)<=start and int(entry.get('last_retry') or 0)<=start,
+                      'older, overlapping or unrelated recovery run')
+              current=entry.get('verified_mother_recovery') or {}
+              if current:
+                  require(current.get('run_id')==run_id and current.get('artifact_id')
+                          and (entry.get('failure_evidence') or {}).get('run_id')==origin,
+                          'different checked delivery or rejection')
+              return start
+          
+          
           def register(slug, origin, run_id, sha, source_url, expected_digest):
               original, digest=eligible(read_state()[1],slug,origin)
               require(original['source_url']==source_url and digest==expected_digest,'pilot origin mismatch')
+              previous=api('actions/runs/'+str(origin))
+              producer=api('actions/runs/'+str(run_id))
+              recovery_dispatch(original,previous,producer,origin,run_id)
               artifact, parts=validate(slug,run_id,sha,digest)
               for attempt in range(4):
                   doc,state=read_state()
@@ -130,12 +154,17 @@ jobs:
                   for part in parts:
                       error=fc.inventory_publication_error(part,entry,state)
                       require(not error,error)
+                  start=recovery_dispatch(entry,previous,producer,origin,run_id)
+                  prior=entry.get('verified_mother_recovery')
+                  if prior:require(prior['artifact_id']==artifact,'different artifact')
                   entry['verified_mother_recovery']=dict(origin=origin,run_id=run_id,
+                      original_dispatch_ts=entry.get('ts'),producer_created_at=producer['created_at'],
+                      prior_verification=prior,
                       artifact_id=artifact,ts=int(time.time()),prior_error=entry.get('last_error'),
                       prior_stage=entry.get('failure_stage'))
                   for key in ['last_error','failure_stage','source_check_retry_after','source_check_run_id']:
                       entry.pop(key,None)
-                  entry.update(failed=False,source_quality_rejected=False,source_check_exhausted=False)
+                  entry.update(ts=start,failed=False,source_quality_rejected=False,source_check_exhausted=False)
                   body=dict(message='Track verified first delivery '+slug,sha=doc['sha'],branch='main',
                       content=base64.b64encode(json.dumps(state,ensure_ascii=False,separators=(',',':')).encode()).decode())
                   try:
@@ -146,7 +175,8 @@ jobs:
                       if attempt==3:raise
                       time.sleep(3)
           
-          register("ly-1104-584208", 41888896609, 48994555424, "7a115eecd11dda20641792b39ee71d27e1f72d94", "https://m.weibo.cn/detail/4589901279924999", "95ef1f7e6424a640866a49bcf8147fdb5df56e763f65a22ff378657ae58670db")
+          register("ly-1122-28d021", 48988722478, 48989948582, "b1db023dea0fe3d163ecdd8ae6f6487ce45d4015", "https://m.weibo.cn/detail/5367136480657469", "5c06dde02bcea29ac317402330eeeddf4b5f37c480f9583950c38a660ff17454")
+          register("ly-1122-0ce3db", 48988056141, 48990525282, "422476d28073ea567af642ba4fd213ecb0b9183c", "https://m.weibo.cn/detail/4957581816892868", "4f60b32033379099f8ddeddf287c0e38db753c5ecef6f293b18d41ac79ddac26")
           PY
       - name: 重新核对正式库存
         run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
