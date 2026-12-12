@@ -176735,8 +176735,8 @@
    "publish_time": "2026-12-06T21:32:43+08:00",
    "production_failure_summary": {
     "slug": "ly-1206-20ef7e",
-    "run_id": 48966880075,
-    "artifact_id": 16612794588,
+    "run_id": 49012442540,
+    "artifact_id": 16633697216,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176751,20 +176751,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配490/632，总帧数706；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配490/679，总帧数944；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48966880075,
-    "artifact_id": 16612794588,
+    "run_id": 49012442540,
+    "artifact_id": 16633697216,
     "name": "production-reject-ly-1206-20ef7e",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配490/632，总帧数706；身份匹配但人脸短边不足96px的帧数0",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
