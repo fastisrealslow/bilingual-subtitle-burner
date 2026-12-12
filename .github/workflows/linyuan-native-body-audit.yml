@@ -1,0 +1,24 @@
+name: 待发原生画面字幕核对
+on:
+  push:
+    branches: [codex/linyuan-stock-body-20261212]
+    paths: ['.github/workflows/linyuan-native-body-audit.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m pip install -q requests
+          python linyuan/audit_native_stock_body.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-stock-body-audit
+          path: /tmp/native-stock-body-audit.json
+          if-no-files-found: error
