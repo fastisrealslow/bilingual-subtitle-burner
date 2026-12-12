@@ -20,6 +20,7 @@ jobs:
           python-version: '3.11'
       - name: 比对原帖、文件、人物及画面
         env:
+          GH_TOKEN: ${{ github.token }}
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
 
         run: |
