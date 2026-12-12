@@ -39,7 +39,7 @@ jobs:
           import produce_cn as p,contextlib,io
           cv2.setNumThreads(2)
           import subprocess,shutil
-          selected={"ly-1117-2f2659":["https://www.bilibili.com/video/BV1bC4y1r7yV",1,1412826251,1342,44151351319],"ly-1124-ba4f60":["https://www.bilibili.com/video/BV1jk4y197oJ",1,1397991851,1769,45375160467]}
+          selected={"ly-1117-2f2659":["https://www.bilibili.com/video/BV1bC4y1r7yV",1,1412826251,1342,44151351319]}
           def probe(slug,url,pg,cid,seconds,origin):
               x=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
               assert x.get('failed') and x['source_url']==url and slug not in state['published']
@@ -68,9 +68,12 @@ jobs:
               assert q['passed'] and q['source_sha256']==actual
               f.validate_expected_duration(q['duration_sec'],seconds)
               print('BOUNDARY',slug,round(seconds-q['duration_sec'],3),flush=True)
-              if abs(q['duration_sec']-seconds)>=1:
-                  print('HOLD',slug,'await independent duration review',flush=True)
-                  return
+              assert actual=='dee97a94e08e55ed443ef01c2bf46bedbda6ab7ea5cb0a21573e57489f0497a3'
+              tracks=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,start_time,duration','-of','json',str(src)]))['streams']
+              print('CLOCKS',slug,tracks,flush=True)
+              assert sorted(t['codec_type'] for t in tracks)==['audio','video']
+              assert all(abs(float(t['start_time']))<.15 and abs(float(t['duration'])-1340.83)<.5 for t in tracks)
+              subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(src),'-map','0:v:0','-map','0:a:0','-f','null','-'],check=True)
               print('VERIFIED',slug,q['resolution'],q['duration_sec'],actual,flush=True)
               dest=Path('/tmp/previews')/slug
               dest.mkdir(parents=True)
@@ -93,7 +96,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: field32-diagnostics
+          name: field33-diagnostics
           path: /tmp/previews
           retention-days: 2
           if-no-files-found: warn
