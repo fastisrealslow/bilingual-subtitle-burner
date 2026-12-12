@@ -345,7 +345,7 @@ def test_retitled_youtube_clip_needs_runtime_publisher_and_shared_terms(archive)
     assert not A.possible_repost(row,A.catalogue_history(archive))
 
 
-def test_shorts_tab_is_a_lead_only_and_wraps_to_playlist(archive):
+def test_shorts_tab_is_a_lead_only_and_advances_to_channel_search(archive):
     path = archive/'public_video_seeds.json'
     path.write_text(json.dumps(dict(seeds=[A.watch(VID, page())],
                                    playlist_cursor=len(A.PLAYLISTS)+len(A.SHORTS_CHANNELS)-1)))
@@ -368,7 +368,7 @@ def test_shorts_tab_is_a_lead_only_and_wraps_to_playlist(archive):
     assert len(calls)==5 and calls[2].endswith('/'+A.SHORTS_CHANNELS[-1]+'/shorts')
     assert r['exact_checks']==2 and r['added_count']==1
     data = json.loads(path.read_text())
-    assert data['playlist_cursor']==0 and data['seeds'][-1]['id']=='12345678901'
+    assert data['playlist_cursor']==len(A.PLAYLISTS)+len(A.SHORTS_CHANNELS) and data['seeds'][-1]['id']=='12345678901'
 
 
 def test_reworded_short_same_uploader_needs_matching_duration_and_content():
@@ -402,3 +402,29 @@ def test_reworded_closing_phrase_requires_similar_full_caption():
     assert not A.possible_repost(dict(new, duration_sec=71), [older])
     assert not A.possible_repost(dict(new, title='林园：估值变化如何判断？不是靠运气，是靠这个方法'), [older])
     assert not A.possible_repost(dict(new, title=new['title']+'上集'), [dict(older, title=older['title']+'下集')])
+
+
+def test_channel_archive_uses_empty_slot_checks_watch_id_and_wraps(archive):
+    path = archive/'public_video_seeds.json'
+    last = len(A.PLAYLISTS) + len(A.SHORTS_CHANNELS) + len(A.SEARCH_CHANNELS) - 1
+    path.write_text(json.dumps(dict(seeds=[A.watch(VID, page())], playlist_cursor=last)))
+    calls = []
+    good, bad = '12345678901', '12345678902'
+
+    def fetch(url):
+        calls.append(url)
+        if '/watch?' in url:
+            return page(vid=good, lengthSeconds='311')
+        items = []
+        if '/channel/' in url:
+            items = [dict(videoRenderer=dict(videoId=v, title=dict(runs=[dict(text='林园谈估值') ])))
+                     for v in (VID, bad, good, good)]
+        return 'var ytInitialData = ' + json.dumps(dict(contents=dict(items=items)))
+
+    result = A.grow(archive, 10, fetch)
+    assert len(calls) == 5 and len(result['queries']) == 2
+    assert calls[2].endswith('/' + A.SEARCH_CHANNELS[-1] + '/search?query=' + A.quote('林园'))
+    assert result['exact_checks'] == 2 and result['added_count'] == 1
+    state = json.loads(path.read_text())
+    assert state['playlist_cursor'] == 0 and bad in state['deferred']
+    assert state['seeds'][-1]['id'] == good and not state['seeds'][-1]['direct_dispatch']

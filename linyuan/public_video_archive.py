@@ -29,6 +29,8 @@ PLAYLISTS = ('PL1MtZBTJ2WVn4MA3flxYaHKwpLVqAqbc7',
              'PL1MtZBTJ2WVl7WRqphkDQtZNIvWAjkS9r')
 # Public Shorts tabs of publishers already represented in the catalogue.
 SHORTS_CHANNELS = ('UCeXrUpb0cc0xbV7L67zTvPQ', 'UCNjsyr_a-sPEBXykmMshDcA')
+# Search each publisher's public archive as well as its newest shorts.
+SEARCH_CHANNELS = SHORTS_CHANNELS
 VIDEO = re.compile(r'[A-Za-z0-9_-]{11}')
 
 
@@ -171,17 +173,22 @@ def grow(base, target, fetch=public_page, seconds=45):
                 time.sleep(1.5)
             # Borrow only the last empty search slot. All leads require a watch check.
             if attempt == 2 and state.get('seeds'):
-                size = len(PLAYLISTS) + len(SHORTS_CHANNELS)
+                size = len(PLAYLISTS) + len(SHORTS_CHANNELS) + len(SEARCH_CHANNELS)
                 index = state.get('playlist_cursor', 0) % size
                 state['playlist_cursor'] = (index + 1) % size
                 if index < len(PLAYLISTS):
                     stage = 'playlist'
                     result['playlist'] = PLAYLISTS[index]
                     url = 'https://www.youtube.com/playlist?list=' + PLAYLISTS[index]
-                else:
+                elif index < len(PLAYLISTS) + len(SHORTS_CHANNELS):
                     stage = 'shorts'
                     result['channel'] = SHORTS_CHANNELS[index - len(PLAYLISTS)]
                     url = 'https://www.youtube.com/channel/' + result['channel'] + '/shorts'
+                else:
+                    stage = 'channel_search'
+                    channel = SEARCH_CHANNELS[index - len(PLAYLISTS) - len(SHORTS_CHANNELS)]
+                    result['channel_search'] = channel
+                    url = 'https://www.youtube.com/channel/' + channel + '/search?query=' + quote('林园')
                 found = discover(fetch(url))
             else:
                 index = state.get('cursor',0) % len(QUERIES)
