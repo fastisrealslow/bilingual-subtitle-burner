@@ -236,3 +236,21 @@ def test_financial_homophone_requires_audio_before_reusing_cached_clear(tmp_path
     assert not out['passed'] and not out['audio_verified']
     assert out['issues'][0]['quote']=='重点投掷这'
     assert '投资' not in path.read_text()
+
+
+def test_disputed_return_verb_needs_audio_and_preserves_exact_source_range(tmp_path):
+    phrase='十倍，给你震了'
+    text='我就去买了那些美国的金融股、保险银行。你回头一看，都是最少'+phrase+'。'
+    result=A.review(text,'林园','test',lambda *a:pytest.fail('no free-form correction'),tmp_path/'audit.json')
+    assert not result['passed'] and not result['audio_verified']
+    issue,=result['issues']
+    assert issue['quote']==issue['suspect_quote']==phrase
+    assert '挣' not in json.dumps(result,ensure_ascii=False)
+
+
+@pytest.mark.parametrize('text',['这是十倍，给你震了。','股票涨了十倍，给你挣了。','投资回报率十倍，给你震撼了。'])
+def test_other_context_still_requires_normal_review(tmp_path,text):
+    class OriginalReview(Exception):pass
+    def read(*args):raise OriginalReview
+    with pytest.raises(OriginalReview):
+        A.review(text,'林园','test',read,tmp_path/'audit.json')

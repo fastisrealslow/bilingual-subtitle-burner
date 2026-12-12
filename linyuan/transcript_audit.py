@@ -61,10 +61,16 @@ def review(text, speaker, model, call, path):
     # Actual speech about investment targets was transcribed as throwing.
     # Preserve the original quote and request recognition, never replace it.
     suspect=re.search(r'(?:重点|长期|集中|主要)投掷(?:这|那|医药|股票|企业|公司|行业|基金|银行)',text)
+    reason='金融语境中出现投掷，须回查原声，不自动改字'
+    if not suspect:
+        # A multiple followed by "震了" disagreed across two decodes of the
+        # same channel. Require source evidence; don't guess the money verb.
+        suspect=re.search(r'[零〇一二两三四五六七八九十百千万0-9]+倍[，,。 ]{0,3}给[你我他]震了(?=[，,。！？!?]|$)',text)
+        reason='收益倍数后的动词与语境冲突，须回查原声，不自动改字'
     if suspect and re.search(r'投资|金融股|买医药|持股|分红|股票|股市',text):
         proof={**identity,'verdict':'needs_audio','passed':False,'audio_verified':False,
                'method':'financial_term_conflict','issues':[dict(kind='unintelligible_term',
-               quote=suspect.group(),reason='金融语境中出现投掷，须回查原声，不自动改字')]}
+               quote=suspect.group(),suspect_quote=suspect.group(),reason=reason)]}
         path.write_text(json.dumps(proof,ensure_ascii=False,indent=2))
         return proof
     if path.exists():
