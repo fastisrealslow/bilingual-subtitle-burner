@@ -176521,8 +176521,8 @@
    "publish_time": "2026-12-06T09:42:04+08:00",
    "production_failure_summary": {
     "slug": "ly-1206-6fa325",
-    "run_id": 48968261783,
-    "artifact_id": 16613912574,
+    "run_id": 49003820301,
+    "artifact_id": 16630157859,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176537,28 +176537,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.0, 0.8893617021276595, 0.13449367088607594, 0.997872340425532)]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48968261783,
-    "artifact_id": 16613912574,
+    "run_id": 49003820301,
+    "artifact_id": 16630157859,
     "name": "production-reject-ly-1206-6fa325",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
