@@ -1,0 +1,16 @@
+name: Dispatch exact stock-cover audit
+on:
+  push:
+    branches: [codex/stock-cover-inventory-audit-20261212]
+    paths: ['.github/workflows/dispatch-stock-cover-audit.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs=48918590190,48923757724
