@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1797045373,
-  "inventory_updated_at": 1797045234,
+  "updated_at": 1797047097,
+  "inventory_updated_at": 1797047091,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 114,
-      "shortfall": 786,
+      "verified": 142,
+      "shortfall": 758,
       "by_layout": {
-        "portrait": 23,
-        "landscape": 91
+        "portrait": 22,
+        "landscape": 120
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 5785,
-      "shortfall": 4215
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,8 +38,8 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 114,
-    "active_or_recovering_sources": 10,
+    "verified_daily_stock": 142,
+    "active_or_recovering_sources": 1,
     "waiting_candidates": 2,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 114,
+      "verified_stock_snapshot": 142,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -69,8 +69,8 @@
         "landscape": 1
       },
       "verified_by_layout": {
-        "portrait": 23,
-        "landscape": 91
+        "portrait": 22,
+        "landscape": 120
       },
       "full_schedule_days": 7,
       "required_week_shortfall": 0,
@@ -608,7 +608,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797045371,
+    "updated_at": 1797047096,
     "records": 22507,
     "video_records": 19855,
     "initial_candidates": 218,
@@ -649,14 +649,14 @@
     ]
   },
   "inventory": {
-    "verified_live": 114,
+    "verified_live": 142,
     "verified_audio_card": 0,
-    "verified_landscape": 91,
-    "verified_portrait": 23,
+    "verified_landscape": 120,
+    "verified_portrait": 22,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 114,
+    "daily_mix_usable": 142,
     "target_reserve": 12,
     "publishable_now": 0
   },
@@ -664,13 +664,12 @@
     "complete": 240,
     "failed": 3063,
     "paused": 5,
-    "interrupted": 42,
+    "interrupted": 10,
     "excluded": 131,
-    "experiment_fallback": 158,
-    "ready": 31,
+    "experiment_fallback": 191,
+    "ready": 39,
     "validation_failed": 2,
     "retry_queued": 1,
-    "awaiting_validation": 9,
     "unknown": 2
   },
   "tasks": [
@@ -49030,8 +49029,8 @@
     },
     {
       "slug": "ly-story-6899f9118d",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1794167061,
         "failed": null,
@@ -49102,8 +49101,8 @@
     },
     {
       "slug": "ly-1108-dd9fdc",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1794169421,
         "failed": null,
@@ -49804,8 +49803,8 @@
     },
     {
       "slug": "ly-1108-c04f76",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1794179521,
         "failed": null,
@@ -50974,8 +50973,8 @@
     },
     {
       "slug": "ly-1110-919b9f",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1794305940,
         "failed": null,
@@ -51676,8 +51675,8 @@
     },
     {
       "slug": "ly-1110-dce490",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "2 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1794353503,
         "failed": null,
@@ -54412,8 +54411,8 @@
     },
     {
       "slug": "ly-story-a98871fc34",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1794563798,
         "failed": null,
@@ -55204,8 +55203,8 @@
     },
     {
       "slug": "ly-1114-83f34c",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1794659710,
         "failed": null,
@@ -55546,8 +55545,8 @@
     },
     {
       "slug": "ly-1115-538ba2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1794735144,
         "failed": null,
@@ -55564,8 +55563,8 @@
     },
     {
       "slug": "ly-story-771f0eb10e",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1794735155,
         "failed": null,
@@ -55600,8 +55599,8 @@
     },
     {
       "slug": "ly-1115-0a7d6e",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1794743816,
         "failed": null,
@@ -56592,8 +56591,8 @@
     },
     {
       "slug": "ly-1119-3e1a72",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795095439,
         "failed": null,
@@ -56646,8 +56645,8 @@
     },
     {
       "slug": "ly-1119-e576cd",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795103609,
         "failed": null,
@@ -56736,8 +56735,8 @@
     },
     {
       "slug": "ly-1119-c7f4db",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795107060,
         "failed": null,
@@ -56862,8 +56861,8 @@
     },
     {
       "slug": "ly-1120-805ed6",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795180267,
         "failed": null,
@@ -57060,8 +57059,8 @@
     },
     {
       "slug": "ly-1120-b8ff63",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795198729,
         "failed": null,
@@ -57276,8 +57275,8 @@
     },
     {
       "slug": "ly-1121-082c2c",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795303736,
         "failed": null,
@@ -57762,8 +57761,8 @@
     },
     {
       "slug": "ly-1122-6ec604",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1795327529,
         "failed": null,
@@ -58212,8 +58211,8 @@
     },
     {
       "slug": "ly-1122-ad28de",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795336949,
         "failed": null,
@@ -61110,8 +61109,8 @@
     },
     {
       "slug": "ly-1123-dc1e22",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795403324,
         "failed": null,
@@ -61596,8 +61595,8 @@
     },
     {
       "slug": "ly-1123-e7b9b5",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795445574,
         "failed": null,
@@ -61632,8 +61631,8 @@
     },
     {
       "slug": "ly-1123-88bdcc",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795446237,
         "failed": null,
@@ -61848,8 +61847,8 @@
     },
     {
       "slug": "ly-1124-2852ce",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795481951,
         "failed": null,
@@ -61902,8 +61901,8 @@
     },
     {
       "slug": "ly-1124-849161",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795496971,
         "failed": null,
@@ -62172,8 +62171,8 @@
     },
     {
       "slug": "ly-1124-ab87e5",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795516998,
         "failed": null,
@@ -62388,8 +62387,8 @@
     },
     {
       "slug": "ly-1124-296215",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "2 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1795543844,
         "failed": null,
@@ -62406,8 +62405,8 @@
     },
     {
       "slug": "ly-1124-64511d",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795546717,
         "failed": null,
@@ -62550,8 +62549,8 @@
     },
     {
       "slug": "ly-1124-1bb87c",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795561973,
         "failed": null,
@@ -62586,8 +62585,8 @@
     },
     {
       "slug": "ly-1125-72d31a",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795575802,
         "failed": null,
@@ -62730,8 +62729,8 @@
     },
     {
       "slug": "ly-1125-026e1b",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795581905,
         "failed": null,
@@ -62982,8 +62981,8 @@
     },
     {
       "slug": "ly-1125-9f6628",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795646896,
         "failed": null,
@@ -63018,8 +63017,8 @@
     },
     {
       "slug": "ly-1126-e616c2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1795654583,
         "failed": null,
@@ -64370,8 +64369,8 @@
     },
     {
       "slug": "ly-1128-c056cb",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1795905522,
         "failed": null,
@@ -64550,8 +64549,8 @@
     },
     {
       "slug": "ly-1130-f6aafb",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1796007758,
         "failed": null,
@@ -64624,8 +64623,8 @@
     },
     {
       "slug": "ly-1130-4439e8",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796037886,
         "failed": null,
@@ -64678,8 +64677,8 @@
     },
     {
       "slug": "ly-1130-b22ad4",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796056829,
         "failed": null,
@@ -64768,8 +64767,8 @@
     },
     {
       "slug": "ly-1130-a5616b",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796082550,
         "failed": null,
@@ -64930,8 +64929,8 @@
     },
     {
       "slug": "ly-1201-15f242",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796142498,
         "failed": null,
@@ -64966,8 +64965,8 @@
     },
     {
       "slug": "ly-1201-31e922",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1796142529,
         "failed": null,
@@ -65002,8 +65001,8 @@
     },
     {
       "slug": "ly-1201-6997c0",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796143420,
         "failed": null,
@@ -65146,8 +65145,8 @@
     },
     {
       "slug": "ly-1202-e2ee26",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796179872,
         "failed": null,
@@ -66190,8 +66189,8 @@
     },
     {
       "slug": "ly-1206-0b8877",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1796600466,
         "failed": null,
