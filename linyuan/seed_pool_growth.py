@@ -59,7 +59,9 @@ class SeedMetadataRejected(ValueError):
 
 
 def held_programme_hint(text):
-    """A new route must not release the unresolved 15 October roadshow."""
+    """Keep unresolved roadshows and known no-reprint interviews closed."""
+    if re.search(r'(?:市场|投资)周期.{0,6}人生哲学', text):
+        return True
     if re.search(r'20\d{2}[-./年]', text) and not re.search(r'2026[-./年]', text):
         return False
     return bool(re.search(r'(?:2026[-./年])?10[-./月]15(?:日)?(?!\d)', text))
@@ -184,10 +186,20 @@ def verify_weibo(lead, request, xsrf):
 
 def weibo_programme(row):
     """Flag matching long descriptions and durations even across re-uploads."""
-    title = re.sub(r'https?://\S+|#[^#]+#|[\W_]+', '', row.get('title') or '')
+    title = re.sub(r'https?://\S+|#[^#]+#', '', row.get('title') or '')
+    title = re.sub(r'[\W_]+', '', title)
     duration = row.get('duration_sec')
-    if duration and len(title) >= 20:
+    if duration and len(title) >= 13:
         return duration, title
+
+
+def similar_programme(row, programmes):
+    key = weibo_programme(row)
+    if not key:
+        return False
+    duration, title = key
+    # The same upload may lose a short logo or end card on repost.
+    return any((duration + delta, title) in programmes for delta in range(-5, 6))
 
 
 def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
@@ -278,7 +290,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         try:
             row = verify_weibo(lead, request, xsrf)
             if (row['mid'] in ids or row['source_parent_id'] in parent_ids
-                    or row['video_identity_sha256'] in seen_media or weibo_programme(row) in programmes):
+                    or row['video_identity_sha256'] in seen_media or similar_programme(row, programmes)):
                 report.setdefault('duplicate_video_count', 0)
                 report['duplicate_video_count'] += 1
                 attempts[lead['mid']] = dict(signature=lead_signature(lead),

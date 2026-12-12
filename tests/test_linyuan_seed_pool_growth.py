@@ -297,3 +297,13 @@ def test_internal_recording_is_not_a_video_seed_even_in_mp4(base):
     result=G.grow_weibo(base,session=session({MID:row}))
     assert result['added_count']==0
     assert 'relevant_live_title' in result['errors'][0]['checks']
+
+
+def test_near_identical_trimmed_uploads_and_restricted_programme():
+    original = dict(title='林园总采访精华版20260715 http://t.cn/abc',duration_sec=1313)
+    known={G.weibo_programme(original)}
+    assert G.similar_programme(dict(title='林园总采访精华版20260715http://t.cn/xyz #林园#',duration_sec=1308),known)
+    assert not G.similar_programme(dict(original,duration_sec=700),known)
+    assert G.held_programme_hint('对话林园：从市场周期到人生哲学！')
+    assert G.held_programme_hint('林园接受天玉专访：从投资周期到人生哲学')
+    assert not G.held_programme_hint('林园谈市场周期与估值')
