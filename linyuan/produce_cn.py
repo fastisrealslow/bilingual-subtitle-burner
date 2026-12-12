@@ -364,7 +364,7 @@ def _download_speaker_reference(speaker, work):
 
 
 def _sample_visual_frames(src, work, count=VISUAL_SAMPLE_COUNT,
-                          prefix="identity"):
+                          prefix="identity", *, span=None):
     """均匀抽取整片多帧；片头片尾不取，避免节目包装和转场。"""
     try:
         duration = float(probe(src, "format=duration") or 0)
@@ -376,6 +376,8 @@ def _sample_visual_frames(src, work, count=VISUAL_SAMPLE_COUNT,
     times = []
     for i in range(count):
         t = duration * (i + 1) / (count + 1)
+        if span:
+            t = span[0] + (span[1] - span[0]) * i / (count - 1)
         fp = work / f"{prefix}_{i + 1}.jpg"
         r = subprocess.run(
             ["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{t:.2f}",
@@ -582,6 +584,30 @@ def verify_source_identity(src, work, speaker, api_key):
             scan_verdict, len(scan_frames), window_size=3)
         if verified_window:
             frames, times, verdict = scan_frames, scan_times, scan_verdict
+    confirmed_span = None
+    if (not verified_window and speaker == '林园' and len(scan_frames) == 18
+            and len(set(scan_verdict.get('same_person_frames', []))) >= 2):
+        from interview_identity import sustained_span, confirmed
+        from source_picture_windows import sample
+        try:
+            duration = float(probe(src, 'format=duration'))
+            if 60 <= duration <= 5400:
+                rows = sample(src, reference, _local_face_models(),
+                              LOCAL_FACE_COSINE_THRESHOLD, duration,
+                              limit=min(2400, max(1000, int(duration/2))), seconds=110)
+                span = sustained_span(rows)
+                if span:
+                    extra, stamps = _sample_visual_frames(
+                        src, work, 6, 'identity_sustained', span=span)
+                    check = _local_identity_verdict(reference, extra, speaker)
+                    if confirmed(check, stamps, identity_verdict_passes):
+                        frames, times, verdict = extra, stamps, check
+                        verified_window = list(range(1, 7))
+                        confirmed_span = dict(
+                            start=span[0], end=span[1], verification_times=stamps,
+                            initial=initial_verdict, scan=scan_verdict)
+        except (OSError, ValueError, RuntimeError, VisualQualityError) as exc:
+            print(f'[人物] 加密复核未完成：{type(exc).__name__}')
     if not verified_window:
         raise VisualQualityError(
             f"人物不一致或无法确认：{speaker}；"
@@ -607,6 +633,8 @@ def verify_source_identity(src, work, speaker, api_key):
         "watermark_texts": verdict.get("watermark_texts", []),
         "best_cover_time": round(times[best - 1], 2),
     }
+    if confirmed_span:
+        report["sustained_appearance"] = confirmed_span
     (work / "source_identity.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[人物] ✓ 多帧确认是{speaker}本人：{len(same)}/{len(frames)}，"
