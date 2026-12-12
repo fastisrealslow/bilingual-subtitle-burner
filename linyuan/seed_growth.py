@@ -109,6 +109,30 @@ def restricted_history(seeds):
     return {name for name, total in counts.items() if total >= 20 and denied[name] >= .9 * total}
 
 
+def series_anchors(seeds, roots):
+    """Round-robin across uploaders before trying another long item by one author."""
+    from collections import defaultdict
+    grouped = defaultdict(list)
+    for row in seeds:
+        bvid = row.get('bvid')
+        if (not bvid or bvid not in roots or not BVID.fullmatch(bvid)
+                or row.get('direct_dispatch') is not True or row.get('no_reprint') != 0
+                or row.get('reuse_hold_reason') or not row.get('observed_author')
+                or row.get('source_role') != 'mother_candidate'
+                or row.get('metadata_provenance') != 'bilibili_view_exact_id_author_pages'
+                or row.get('owner_mid') in {1700344493,275211725}):
+            continue
+        duration = max((p.get('duration') or 0 for p in row.get('pages', [])), default=0)
+        if type(duration) not in (int,float) or not 1200 <= duration <= 5400:
+            continue
+        anchor = dict(bvid=bvid, catalog_author=row['observed_author'], catalog_title=row.get('title'),
+                      catalog_duration=duration, discovery='series_anchor')
+        if not discovery_exclusion(anchor):
+            grouped[row['observed_author']].append(anchor)
+    return [row for _,_,row in sorted((index, author, item)
+            for author, group in grouped.items() for index, item in enumerate(group))]
+
+
 def verification_batch(candidates,path,limit,prefer_long=False,restricted=()):
     """Reserve existing verification slots for long needs, retaining short news."""
     if not prefer_long:
@@ -311,6 +335,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     from seed_campaign import metadata_session
     request = metadata_session()
     series_leads = {}
+    inspect_anchors = (verify is None and not replenishing
+                       and os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') == '1')
     if verify is None:
         verify = lambda candidate: verify_seed(candidate, fetch=request,
             series_leads=None if replenishing else series_leads)
@@ -434,12 +460,24 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         yield from verification_batch(candidates, state, check_budget, prefer_long, restricted)
         # Newly discovered episodes must pass their own exact lookup. Never
         # refresh cooldowns, reuse the parent's author or count a chapter.
-        while series_leads and len(rows) < check_budget:
-            _, lead = series_leads.popitem()
-            if lead['bvid'] in roots or lead['bvid'] in pending or discovery_exclusion(lead):
+        anchors = None
+        while len(rows) < check_budget:
+            if series_leads:
+                _, lead = series_leads.popitem()
+                if lead['bvid'] in roots or lead['bvid'] in pending or discovery_exclusion(lead):
+                    continue
+                pending[lead['bvid']] = lead
+                yield lead
                 continue
-            pending[lead['bvid']] = lead
-            yield lead
+            if not inspect_anchors or time.monotonic() >= deadline - 15:
+                break
+            if anchors is None:
+                anchors = rotating_batch('series_anchor',series_anchors(data['seeds'],roots),
+                                         state,6,key=lambda r:r['bvid'])
+            anchor = next(anchors,None)
+            if anchor is None:
+                break
+            yield anchor
 
     for candidate in with_series():
         if time.monotonic() >= deadline:
@@ -454,6 +492,12 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             # Persist across immediate monitor refreshes, not just this process.
             report['verification_paused'] = pause_provider(state,result)
             break
+        if candidate.get('discovery') == 'series_anchor':
+            # Only the separately verified episodes may enter the pool. The
+            # known record is never refreshed or dispatched by this lookup.
+            report['anchor_checks'] = report.get('anchor_checks', 0) + 1
+            time.sleep(.5)
+            continue
         if result.get('status') == 'not_verified':
             # A failed exact lookup is not a seed. Retain it for a later
             # metadata refresh without querying the same dead lead each batch.

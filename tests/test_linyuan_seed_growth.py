@@ -422,3 +422,38 @@ def test_author_history_balances_only_within_duration_and_lends_spare_checks(tmp
     second=select(leads[:11])
     assert len(second)==8 and sum(r['catalog_author']=='B' for r in second)==1
     assert len(select(leads[:10]))==8
+
+
+@pytest.mark.parametrize('blocked',[False,True])
+def test_spare_checks_rotate_old_series_without_counting_anchor(tmp_path,monkeypatch,blocked):
+    import seed_growth as G
+    import seed_campaign
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    parent, other='BV1NpBFYkEKx','BV1LQVc6eEFu'
+    original=dict(bvid=parent,title='林园专访',observed_author='公开作者',no_reprint=0,
+                  pages=[dict(duration=1800)],direct_dispatch=True,source_role='mother_candidate',
+                  metadata_provenance='bilibili_view_exact_id_author_pages')
+    (tmp_path/'bilibili_seeds.json').write_text(json.dumps(dict(seeds=[original])))
+    monkeypatch.setattr(G,'census',lambda _:dict(total=1))
+    monkeypatch.setattr(G,'existing_roots',lambda _:{parent})
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    calls=[]
+    def fetch(url,**kwargs):
+        vid=url.split('bvid=')[1]
+        calls.append(vid)
+        if blocked:return json.dumps(dict(code=-412))
+        pages=[dict(page=1,cid=20,duration=1800)]
+        episodes=[dict(bvid=other,arc=dict(title='林园专访',author=dict(name='原作者')),pages=pages)]
+        return json.dumps(dict(code=0,data=dict(bvid=vid,title='林园：投资者如何买股票',
+            owner=dict(name='实际上传者',mid=88),rights=dict(no_reprint=1),pages=pages,
+            ugc_season=dict(sections=[dict(episodes=episodes)]))))
+    monkeypatch.setattr(seed_campaign,'metadata_session',lambda:fetch)
+    report=G.run(tmp_path,target=10000,limit=2,search=False)
+    seeds=json.loads((tmp_path/'bilibili_seeds.json').read_text())['seeds']
+    assert seeds[0]==original
+    if blocked:
+        assert report['verification_paused'] and calls==[parent] and len(seeds)==1
+    else:
+        assert calls==[parent,other] and report['exact_checks']==2 and report['anchor_checks']==1
+        assert report['added_bvids']==[other] and not seeds[1]['direct_dispatch']
