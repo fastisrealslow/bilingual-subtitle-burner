@@ -20,25 +20,28 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1030-74d4fc":[41018500239,"https://m.weibo.cn/detail/5322300021015767"],"ly-1101-a894a7":[41343981244,"https://m.weibo.cn/detail/5086794194354681"]}
+          selected = {"ly-1122-28d021":[48975366217,"5c06dde02bcea29ac317402330eeeddf4b5f37c480f9583950c38a660ff17454"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           busy = active('in_progress') + active('queued')
-          for slug,(old_run,url) in selected.items():
+          for slug,(old_run,digest) in selected.items():
               if len(busy)>=6 or any(row["display_title"].endswith(slug) for row in busy):
                   continue
               entry = entries[slug]
               if not entry.get('failed') or slug in state['published']:
                   continue
-              if (entry.get('source_check_run_id')!=old_run or entry.get('source_url')!=url
-                      or entry.get('asset_url') not in (None,'',url) or entry.get('failure_stage')!='source-fetch'
-                      or entry.get('editorial_profile')!='baseline' or entry.get('repair_bvid')
-                      or '音视频尾部差异不在安全修复范围' not in entry.get('last_error','')):
+              if '起止边界明确' not in entry.get('last_error', ''):
+                  continue
+              report=entry.get("production_failure_summary") or {}
+              ctx=report.get("source_context") or {}
+              if (report.get("run_id")!=old_run or report.get("accepted")!=0 or ctx.get("passed")!=True or
+                      ctx.get("source_sha256")!=digest or entry["source_url"]!=ctx.get("source_url")):
                   continue
               source = entry['source_url']
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
-                            occasion='林园投资观点分享', auto_publish='false')
+                            occasion='林园投资观点分享', auto_publish='false',
+                            recovery_run_id=48988722478)
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])

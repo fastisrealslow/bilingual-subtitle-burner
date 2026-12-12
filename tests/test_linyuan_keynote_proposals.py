@@ -452,3 +452,15 @@ def test_measured_tracking_gap_rejects_affected_cues_without_losing_interview():
     assert result([19,21.04])==((1,2),)
     for bad in [None,[],[19,22],[-1,1.04],[74,76.04],[20,'22.04'],[30,float('nan')]]:
         assert result(bad)==((0,4),)
+
+
+def test_interviewer_cutaway_reopens_only_unaffected_sentences():
+    r=dict(part=1,stage='part-quality',retryable=False,source_gap=(24,32),
+           reason='动态取景剩余帧即使全部匹配也达不到80%：已匹配644/962，总帧数1585；身份匹配但人脸短边不足96px的帧数0')
+    def excluded(**kw):
+        return K.failed_picture_ranges(cues(),[dict(start=0,end=4)],[dict(r,**kw)])
+    assert excluded()==((2,2),)
+    assert excluded(source_gap=(12,16))==((0,4),)
+    assert excluded(source_gap=None)==((0,4),)
+    assert excluded(reason=r['reason'].replace('644','810'))==((0,4),)
+    assert excluded(source_gap=(58,77))==((0,4),)

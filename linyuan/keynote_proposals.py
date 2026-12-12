@@ -13,7 +13,7 @@ from pathlib import Path
 import editorial_policy as editorial
 import source_selection as selection
 
-VERSION = 2026121202
+VERSION = 2026121203
 MEDIUM_SOURCE_MIN_SECONDS = 60
 MAX_WINDOW_CHARS = 6000
 OVERLAP_SECONDS = 330
@@ -88,11 +88,15 @@ def failed_picture_ranges(cues, picks, rejections):
         has_picture=True
         missing=re.fullmatch(r'动态取景连续(\d+\.\d{2})秒缺少人脸',reason)
         gap=failure.get('source_gap')
-        if (missing and isinstance(gap,(list,tuple)) and len(gap)==2
+        switch=re.fullmatch(r'动态取景剩余帧即使全部匹配也达不到80%：已匹配(\d+)/(\d+)，总帧数(\d+)；身份匹配但人脸短边不足96px的帧数\d+',reason)
+        if ((missing or switch) and isinstance(gap,(list,tuple)) and len(gap)==2
                 and all(type(t) in (float,int) and math.isfinite(t) for t in gap)):
             lo,hi=gap
-            if (cues[a]['start']<=lo<hi<=cues[b]['end'] and 2<hi-lo<=3
-                    and abs(hi-lo-float(missing[1]))<=.0051):
+            validated=missing and 2<hi-lo<=3 and abs(hi-lo-float(missing[1]))<=.0051
+            if switch and hi-lo>2 and lo-cues[a]['start']>=20:
+                matched,decoded,total=map(int,switch.groups())
+                validated=(0<matched<decoded<=total and matched+total-decoded<math.ceil(total*.8))
+            if validated and cues[a]['start']<=lo<hi<=cues[b]['end']:
                 affected=[i for i in range(a,b+1)
                           if cues[i]['start']<=hi+1 and cues[i]['end']>=lo-1]
                 if affected:
