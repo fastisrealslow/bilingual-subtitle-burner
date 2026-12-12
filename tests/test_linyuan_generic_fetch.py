@@ -279,3 +279,42 @@ def test_weibo_explicit_denial_in_cache_never_starts_another_request(monkeypatch
         g.fetch(WEIBO, tmp_path, report)
     assert not json.loads(report.read_text())['retryable']
     assert not (tmp_path/'video.mp4').exists() and 'secret' not in report.read_text()
+
+
+@pytest.mark.parametrize('video,audio,verified,accept',[
+    (28.4,25,True,True),(28.4,25,False,False),(25,28.4,True,False),
+    (21.4,18,True,False),(29,25,True,False)])
+def test_short_weibo_remux_preserves_all_audio_and_original_frames(tmp_path,video,audio,verified,accept):
+    media=tmp_path/'video.mp4'
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-f','lavfi','-i',
+        f'color=size=96x64:rate=30:duration={video}','-f','lavfi','-i',
+        f'sine=frequency=440:sample_rate=44100:duration={audio}',
+        '-c:v','libx264','-c:a','aac',str(media)],check=True)
+    before=media.read_bytes()
+    if not accept:
+        with pytest.raises(RuntimeError):
+            g.normalize_small_unpaired_tail(media,verified_weibo=verified)
+        assert media.read_bytes()==before
+        return
+    first=g._paired_packet_proof(media)
+    result=g.normalize_small_unpaired_tail(media,verified_weibo=True)
+    assert result['preserved_audio_packets']==len(first['audio'])
+    assert g._paired_packet_proof(media)['audio']==first['audio']
+    assert 25<=b.validate_media(media)['duration']<=25.2
+
+
+@pytest.mark.parametrize('issue',['gap','missing','extra_track','bad_start','duplicate'])
+def test_short_packet_proof_rejects_internal_breaks(monkeypatch,tmp_path,issue):
+    streams=[dict(index=i,codec_type=k,start_time='0',duration='25')
+             for i,k in enumerate(('video','audio'))]
+    packets=[dict(stream_index=i,pts_time=j/10,duration_time=.1,data_hash='SHA256:'+'a'*64)
+             for i in (0,1) for j in range(250)]
+    if issue=='gap':packets.pop(322)
+    if issue=='missing':packets.pop()
+    if issue=='extra_track':streams.append(dict(streams[-1]))
+    if issue=='bad_start':streams[0]['start_time']='.5'
+    if issue=='duplicate':packets.append(dict(packets[42]))
+    result=subprocess.CompletedProcess([],0,json.dumps(dict(streams=streams,packets=packets)))
+    monkeypatch.setattr(g.subprocess,'run',lambda *a,**kw:result)
+    with pytest.raises(RuntimeError,match='短片'):
+        g._paired_packet_proof(tmp_path/'video.mp4')
