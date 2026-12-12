@@ -97265,17 +97265,24 @@
      }
     ]
    },
-   "failed": true,
+   "failed": false,
    "failure_evidence": {
     "run_id": 41888896609,
     "artifact_id": 13353875380,
     "name": "production-reject-ly-1104-584208",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render",
-   "automatic_rule_recoveries": {}
+   "source_quality_rejected": false,
+   "automatic_rule_recoveries": {},
+   "verified_mother_recovery": {
+    "origin": 41888896609,
+    "run_id": 48994555424,
+    "artifact_id": 16626319660,
+    "ts": 1797093966,
+    "prior_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+    "prior_stage": "editorial-or-render"
+   },
+   "source_check_exhausted": false
   },
   {
    "key": "weibo_search:4588874036678093",
@@ -154405,7 +154412,7 @@
    "output_layout": "auto",
    "editorial_profile": "baseline",
    "slug": "ly-1122-0ce3db",
-   "ts": 1795379175,
+   "ts": 1797088665,
    "source_url": "https://m.weibo.cn/detail/4957581816892868",
    "asset_url": "https://m.weibo.cn/detail/4957581816892868",
    "title": "2023-10-16【对话林园】第一个100万很难赚靠投资改变命运需要15年@乐游养生 @你不知道的乐游 http://",
@@ -154451,26 +154458,34 @@
    },
    "source_check_report_id": 14771323506,
    "source_check_attempts": 2,
-   "failed": true,
+   "failed": false,
    "source_check_exhausted": false,
    "automatic_rule_recoveries": {},
    "verified_mother_recovery": {
-    "origin": 45066420974,
+    "origin": 48988056141,
     "run_id": 48990525282,
+    "original_dispatch_ts": 1795379175,
+    "producer_created_at": "2026-12-12T15:17:45Z",
+    "prior_verification": {
+     "origin": 45066420974,
+     "run_id": 48990525282,
+     "artifact_id": 16623444595,
+     "ts": 1797090133,
+     "prior_error": "工作流步骤失败，未形成素材不合格结论：render",
+     "prior_stage": "quality-service"
+    },
     "artifact_id": 16623444595,
-    "ts": 1797090133,
-    "prior_error": "工作流步骤失败，未形成素材不合格结论：render",
-    "prior_stage": "quality-service"
+    "ts": 1797094292,
+    "prior_error": "动态取景连续2.04秒缺少人脸",
+    "prior_stage": "editorial-or-render"
    },
-   "source_quality_rejected": true,
+   "source_quality_rejected": false,
    "failure_evidence": {
     "run_id": 48988056141,
     "artifact_id": 16623460905,
     "name": "production-reject-ly-1122-0ce3db",
     "retained": true
-   },
-   "last_error": "动态取景连续2.04秒缺少人脸",
-   "failure_stage": "editorial-or-render"
+   }
   },
   {
    "key": "bilibili_search:BV1DP4y1a7jP",
@@ -158023,7 +158038,7 @@
    "output_layout": "auto",
    "editorial_profile": "baseline",
    "slug": "ly-1124-9488ed",
-   "ts": 1795546738,
+   "ts": 1797093260,
    "source_url": "https://m.weibo.cn/detail/5011433202387960",
    "asset_url": "https://m.weibo.cn/detail/5011433202387960",
    "title": "林园:2024年投资机会展望！",
@@ -158059,17 +158074,27 @@
      }
     ]
    },
-   "failed": true,
+   "failed": false,
    "failure_evidence": {
     "run_id": 45465314653,
     "artifact_id": 14955627480,
     "name": "production-reject-ly-1124-9488ed",
     "retained": true
    },
-   "last_error": "来源角标无法避开且保留完整人脸，须换取景或素材",
-   "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render",
-   "automatic_rule_recoveries": {}
+   "source_quality_rejected": false,
+   "automatic_rule_recoveries": {},
+   "verified_mother_recovery": {
+    "origin": 45465314653,
+    "run_id": 48998350981,
+    "original_dispatch_ts": 1795546738,
+    "producer_created_at": "2026-12-12T16:34:20Z",
+    "prior_verification": null,
+    "artifact_id": 16628346527,
+    "ts": 1797095154,
+    "prior_error": "来源角标无法避开且保留完整人脸，须换取景或素材",
+    "prior_stage": "editorial-or-render"
+   },
+   "source_check_exhausted": false
   },
   {
    "key": "weibo_search:5251111427513345",
@@ -172695,73 +172720,6 @@
    "source_check_attempts": 1
   },
   {
-   "key": "weibo_search:5366465918140786",
-   "video_id": "https://f.video.weibocdn.com/o0/C7oP8oD7lx08Cs89iHCg010412007f9E0E010.mp4",
-   "required_presentation_version": 2,
-   "production_rules_version": 2026090604,
-   "weekly_full_week": "",
-   "output_layout": "auto",
-   "editorial_profile": "baseline",
-   "slug": "ly-1122-708b43",
-   "ts": 1797069117,
-   "source_url": "https://m.weibo.cn/detail/5366465918140786",
-   "asset_url": "https://m.weibo.cn/detail/5366465918140786",
-   "title": "林园：投资的核心是垄断，有竞争就会有风险，我比别人早看到15年以上#段永平和林园# http://t.cn/AXTAqK",
-   "delay_hours": 0,
-   "source": "weibo_search",
-   "author": "价值投资和科技股投资",
-   "speech_date_context": {
-    "date": null,
-    "verified": false,
-    "basis": "unknown"
-   },
-   "publish_time": "2026-11-18T04:50:42+08:00",
-   "production_failure_summary": {
-    "slug": "ly-1122-708b43",
-    "run_id": 48960001032,
-    "artifact_id": 16610727820,
-    "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "420baec37e483f9190712408adb785c02a3c3eba911cce741e91d66c581f687e",
-     "duration_sec": 27.68,
-     "resolution": {
-      "width": 1080,
-      "height": 1920,
-      "short_edge": 1080
-     },
-     "source_url": "https://m.weibo.cn/detail/5366465918140786"
-    },
-    "failures": [
-     {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
-     }
-    ]
-   },
-   "failed": true,
-   "failure_evidence": {
-    "run_id": 48960001032,
-    "artifact_id": 16610727820,
-    "name": "production-reject-ly-1122-708b43",
-    "retained": true
-   },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render",
-   "automatic_rule_recoveries": {
-    "automatic-source-context-v10": {
-     "run_id": 45018529356,
-     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-     "ts": 1797068982
-    }
-   },
-   "source_check_exhausted": false,
-   "recovery_origin_run_id": 45018529356,
-   "source_check_run_id": 45018529356,
-   "source_check_attempts": 1
-  },
-  {
    "key": "bilibili_search:BV1wokSziEQm",
    "video_id": "BV1wokSziEQm",
    "required_presentation_version": 2,
@@ -173051,7 +173009,7 @@
    "output_layout": "auto",
    "editorial_profile": "baseline",
    "slug": "ly-1122-28d021",
-   "ts": 1797079237,
+   "ts": 1797088330,
    "source_url": "https://m.weibo.cn/detail/5367136480657469",
    "asset_url": "https://m.weibo.cn/detail/5367136480657469",
    "title": "#昕礽果复利增长价值亿亿金# 品牌中药龙头为何被林园长期看好？天玉专访中，林园总指出中药聚焦老龄化红利，拥有独家保密品种",
@@ -173091,14 +173049,14 @@
      }
     ]
    },
-   "failed": true,
+   "failed": false,
    "failure_evidence": {
     "run_id": 48988722478,
     "artifact_id": 16622829418,
     "name": "production-reject-ly-1122-28d021",
     "retained": true
    },
-   "source_quality_rejected": true,
+   "source_quality_rejected": false,
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 45044221824,
@@ -173110,15 +173068,23 @@
    "recovery_origin_run_id": 45044221824,
    "source_check_attempts": 1,
    "verified_mother_recovery": {
-    "origin": 48975366217,
+    "origin": 48988722478,
     "run_id": 48989948582,
+    "original_dispatch_ts": 1797079237,
+    "producer_created_at": "2026-12-12T15:12:10Z",
+    "prior_verification": {
+     "origin": 48975366217,
+     "run_id": 48989948582,
+     "artifact_id": 16623974147,
+     "ts": 1797089935,
+     "prior_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+     "prior_stage": "editorial-or-render"
+    },
     "artifact_id": 16623974147,
-    "ts": 1797089935,
-    "prior_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+    "ts": 1797094280,
+    "prior_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配644/962，总帧数1585；身份匹配但人脸短边不足96px的帧数0",
     "prior_stage": "editorial-or-render"
-   },
-   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配644/962，总帧数1585；身份匹配但人脸短边不足96px的帧数0",
-   "failure_stage": "editorial-or-render"
+   }
   },
   {
    "key": "weibo_search:5375262124676004",
@@ -173129,7 +173095,7 @@
    "output_layout": "auto",
    "editorial_profile": "baseline",
    "slug": "ly-1212-edc445",
-   "ts": 1797079258,
+   "ts": 1797093840,
    "source_url": "https://m.weibo.cn/detail/5375262124676004",
    "asset_url": "https://m.weibo.cn/detail/5375262124676004",
    "title": "为什么白酒行业不会消亡？林园表示，未来世界物质极大丰富，人们最终追求的是健康长寿与精神快乐。白酒承载千年文化，具备独特的",
@@ -173166,13 +173132,22 @@
     ]
    },
    "source_check_report_id": 16617841351,
-   "source_check_run_id": 48975400248,
-   "last_error": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：每屏末词编号必须有效且严格递增，最后一项必须等于总词数（首项不必为1）。请重新按原文输出全部字幕。",
-   "failure_stage": "quality-service",
    "source_check_attempts": 2,
-   "failed": true,
-   "source_check_exhausted": true,
-   "automatic_rule_recoveries": {}
+   "failed": false,
+   "source_check_exhausted": false,
+   "automatic_rule_recoveries": {},
+   "verified_mother_recovery": {
+    "origin": 48975400248,
+    "run_id": 48999342422,
+    "original_dispatch_ts": 1797079258,
+    "producer_created_at": "2026-12-12T16:44:00Z",
+    "prior_verification": null,
+    "artifact_id": 16628227134,
+    "ts": 1797095019,
+    "prior_error": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：每屏末词编号必须有效且严格递增，最后一项必须等于总词数（首项不必为1）。请重新按原文输出全部字幕。",
+    "prior_stage": "quality-service"
+   },
+   "source_quality_rejected": false
   },
   {
    "key": "netease_video:VEBIH8NLT",
@@ -176798,6 +176773,79 @@
    "source_check_run_id": 48961257577,
    "source_check_attempts": 1,
    "source_check_retry_after": 1797093928
+  },
+  {
+   "key": "weibo_search:5366465918140786",
+   "video_id": "https://f.video.weibocdn.com/o0/C7oP8oD7lx08Cs89iHCg010412007f9E0E010.mp4",
+   "required_presentation_version": 2,
+   "production_rules_version": 2026090604,
+   "weekly_full_week": "",
+   "output_layout": "auto",
+   "editorial_profile": "baseline",
+   "slug": "ly-1122-708b43",
+   "ts": 1797095874,
+   "source_url": "https://m.weibo.cn/detail/5366465918140786",
+   "asset_url": "https://m.weibo.cn/detail/5366465918140786",
+   "title": "林园：投资的核心是垄断，有竞争就会有风险，我比别人早看到15年以上#段永平和林园# http://t.cn/AXTAqK",
+   "delay_hours": 0,
+   "source": "weibo_search",
+   "author": "价值投资和科技股投资",
+   "speech_date_context": {
+    "date": null,
+    "verified": false,
+    "basis": "unknown"
+   },
+   "publish_time": "2026-11-18T04:50:42+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1122-708b43",
+    "run_id": 48960001032,
+    "artifact_id": 16610727820,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "420baec37e483f9190712408adb785c02a3c3eba911cce741e91d66c581f687e",
+     "duration_sec": 27.68,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5366465918140786"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": false,
+   "failure_evidence": {
+    "run_id": 48960001032,
+    "artifact_id": 16610727820,
+    "name": "production-reject-ly-1122-708b43",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": false,
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {
+    "automatic-source-context-v10": {
+     "run_id": 45018529356,
+     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+     "ts": 1797068982
+    },
+    "medium-source-opening-v41": {
+     "run_id": 48960001032,
+     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+     "ts": 1797095874
+    }
+   },
+   "source_check_exhausted": false,
+   "recovery_origin_run_id": 48960001032,
+   "source_check_run_id": 48960001032,
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797095873
   }
  ],
  "makeup_receipts": {
