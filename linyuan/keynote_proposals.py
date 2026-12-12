@@ -13,7 +13,7 @@ from pathlib import Path
 import editorial_policy as editorial
 import source_selection as selection
 
-VERSION = 2026121301
+VERSION = 2026121302
 MEDIUM_SOURCE_MIN_SECONDS = 60
 MAX_WINDOW_CHARS = 6000
 OVERLAP_SECONDS = 330
@@ -35,6 +35,10 @@ def digest(value):
 def opening_allowed(text):
     # Classification only; never strip or rewrite a source cue.
     plain=re.sub(r'^(?:[啊嗯呃哦][，,、\s]*|对[，,、\s]+)+','',text)
+    # A complete market observation can introduce a contrast. Do not remove
+    # any words, and keep generic "那么这个..." continuations ineligible.
+    if re.fullmatch(r'那么[，, ]*表面上(?:大家|我们)?看(?:着|起来)?[^。？！?]{0,16}(?:龙头股?|股市|指数|股票|市场)(?:就|又|都|在)?(?:涨|跌|上涨|下跌)了[。！!]',plain):
+        return True
     # A discourse marker before a complete self-directed research question
     # does not require a missing antecedent. Keep the actual source words.
     if re.fullmatch(r'那么[，, ]*我们(?:应该|到底应该|应当|需要)(?:研究|关注|分析)什么(?:行业|企业|公司|方向)?[呢啊]?[？?]',plain):
