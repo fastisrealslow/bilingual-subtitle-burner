@@ -1,0 +1,25 @@
+name: 核对新版正片进入待发库存
+on:
+  push:
+    branches: [codex/linyuan-stock-body-20261212]
+    paths: ['.github/workflows/dispatch-stock-body-inventory.yml']
+permissions:
+  contents: read
+  actions: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPLAY_RUN: '48951807441'
+    steps:
+      - name: 等待正片回跑结束
+        run: gh run watch "$REPLAY_RUN" --repo "$GITHUB_REPOSITORY" --interval 25
+      - name: 复验全部新成片并刷新正式库存
+        run: |
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$REPLAY_RUN/artifacts?per_page=100" --paginate --jq '.artifacts[].name' | awk '/^deliver-/{n++} END{print n+0}')
+          if [[ "$count" -gt 0 ]]; then
+            echo "待库存独立校验的新版交付批次：$count"
+            gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs="$REPLAY_RUN"
+          fi
