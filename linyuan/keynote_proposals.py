@@ -72,13 +72,32 @@ def failed_picture_ranges(cues, picks, rejections):
     """Use only this attempt's measured obstructions or fully rejected clips."""
     if not picks or len(picks)!=len(rejections):
         return ()
-    excluded=[]
+    excluded=[];has_picture=False
     for n,(pick,failure) in enumerate(zip(picks,rejections),1):
         if (failure.get('part')!=n or failure.get('stage')!='part-quality'
                 or failure.get('retryable') is not False):
             return ()
         reason=failure.get('reason','')
         a,b=pick['start'],pick['end']
+        if reason.startswith('与已发布内容文字指纹重复：转写片段重合'):
+            # A complete duplicate can coexist with separate failed pictures.
+            # Never use this path for all-duplicate batches: those already
+            # received one disjoint proposal attempt before part processing.
+            excluded.append((a,b))
+            continue
+        has_picture=True
+        missing=re.fullmatch(r'动态取景连续(\d+\.\d{2})秒缺少人脸',reason)
+        gap=failure.get('source_gap')
+        if (missing and isinstance(gap,(list,tuple)) and len(gap)==2
+                and all(type(t) in (float,int) and math.isfinite(t) for t in gap)):
+            lo,hi=gap
+            if (cues[a]['start']<=lo<hi<=cues[b]['end'] and 2<hi-lo<=3
+                    and abs(hi-lo-float(missing[1]))<=.0051):
+                affected=[i for i in range(a,b+1)
+                          if cues[i]['start']<=hi+1 and cues[i]['end']>=lo-1]
+                if affected:
+                    excluded.append((affected[0],affected[-1]))
+                    continue
         exact=re.fullmatch(r'整段取景预检：源 (\d+(?:\.\d+)?)s，.+',reason)
         if exact:
             t=float(exact[1])
@@ -96,7 +115,7 @@ def failed_picture_ranges(cues, picks, rejections):
                                     '来源角标无法避开且保留完整人脸')):
             return ()
         excluded.append((a,b))
-    return tuple(excluded)
+    return tuple(excluded) if has_picture else ()
 
 
 def failed_audit_ranges(cues,picks,rejections):

@@ -430,3 +430,25 @@ def test_audit_fallback_excludes_whole_utterance_and_keeps_subsequent_checks(tmp
         assert not K.failed_audit_ranges(original,picks,[bad])
     original[1]['text']=original[2]['text']
     assert not K.failed_audit_ranges(original,picks,[f])
+
+
+def test_mixed_duplicate_and_picture_rejects_exclude_both_not_entire_source():
+    dup=dict(stage='part-quality',part=1,retryable=False,
+             reason='与已发布内容文字指纹重复：转写片段重合 95%（BVold）')
+    bad=dict(dup,part=2,reason='动态取景剩余帧即使全部匹配也达不到80%：已匹配0/671')
+    picks=[dict(start=0,end=1),dict(start=3,end=3)]
+    assert K.failed_picture_ranges(cues(),picks,[dup,bad])==((0,1),(3,3))
+    assert not K.failed_picture_ranges(cues(),picks,[dup,dict(dup,part=2)])
+    assert not K.failed_picture_ranges(cues(),picks,[dup,dict(bad,retryable=True)])
+    assert not K.failed_picture_ranges(cues(),picks,[dup,dict(bad,reason='标题文案待重试')])
+
+
+def test_measured_tracking_gap_rejects_affected_cues_without_losing_interview():
+    pick=[dict(start=0,end=4)]
+    r=dict(part=1,stage='part-quality',retryable=False,reason='动态取景连续2.04秒缺少人脸')
+    def result(gap):
+        return K.failed_picture_ranges(cues(),pick,[dict(r,source_gap=gap)])
+    assert result((30,32.04))==((2,2),)
+    assert result([19,21.04])==((1,2),)
+    for bad in [None,[],[19,22],[-1,1.04],[74,76.04],[20,'22.04'],[30,float('nan')]]:
+        assert result(bad)==((0,4),)

@@ -7230,6 +7230,8 @@ def main():
                        "retryable":isinstance(e,EditorialReviewUnavailable) or service_timeout}
             from production_diagnostics import failure_category
             failure['category'] = failure_category(e)
+            if hasattr(e,'source_gap'):
+                failure['source_gap']=e.source_gap
             part_attempts.append(dict(part=ci+1, outcome='rejected',
                 elapsed_seconds=round(time.monotonic()-part_started, 3),
                 category=failure['category'], retryable=failure['retryable']))
