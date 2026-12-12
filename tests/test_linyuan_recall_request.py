@@ -18,8 +18,9 @@ def test_keep_index_and_stop_before_host_changes_subject():
     assert s.question_unit(c[2]['text'])
     assert s.host_premise_start(s.sentence_units(c),c,2)==0
     assert s.boundary_error(c,{'start':2,'end':6})
-    picks=s.select(c,whole_source=True,limit=None)
-    assert any(p['start']==0 and p['end']==6 for p in picks)
+    diagnostics=[]
+    picks=s.select(c,whole_source=True,limit=None,diagnostics=diagnostics)
+    assert any(p['start']==0 and p['end']==6 for p in picks), (picks,diagnostics,s.editorial.MIN_SECONDS)
 
 
 def test_no_reported_speech_or_unrelated_index_premise():
