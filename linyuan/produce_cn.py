@@ -7019,6 +7019,8 @@ def main():
             if profile()==TREATMENT and any(m.get('editorial_profile')==TREATMENT for m in metas) else None)
         rows = [{"slug": args.slug, "source": str(src), "speaker": args.speaker,
                  "occasion": args.occasion, **m,
+                 **({'cover_proof': {**m['cover_proof'], 'automatic_cover_policy': 2026121201}}
+                    if m.get('cover_proof') and os.environ.get('COVER_STYLE','auto')=='auto' else {}),
                  **({'long_story_family':story_family} if story_family else {}),
                  **({'source_context': source_context} if source_context else {}),
                  "quality_gate_version": QUALITY_GATE_VERSION,

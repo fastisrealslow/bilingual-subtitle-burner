@@ -2356,6 +2356,24 @@ def cover_source_rank(meta):
     return int(not (verified and style in {'scene','editorial','photo'}))
 
 
+def automatic_cover_policy_current(meta, now):
+    """Require the new selection policy for automatic slots after the cutover."""
+    if now < 1797042600:  # 2026-12-12 10:30:00 Asia/Shanghai
+        return True
+    proof=meta.get('cover_proof') or {}
+    if proof.get('automatic_cover_policy') == 2026121201:
+        return True
+    replay=proof.get('stock_cover_replay') or {}
+    video_sha=meta.get('sha256') or (meta.get('fingerprints') or {}).get('sha256')
+    source_sha=meta.get('source_sha256')
+    return (replay.get('policy')==2026121201
+            and replay.get('outcome') in {'verified_scene','retained_verified_fallback'}
+            and bool(re.fullmatch('[a-f0-9]{64}',str(video_sha or '')))
+            and bool(re.fullmatch('[a-f0-9]{64}',str(source_sha or '')))
+            and replay.get('video_sha256')==video_sha
+            and replay.get('source_sha256')==source_sha)
+
+
 def required_treatment_slot(plan):
     return bool(plan and plan.get('planned')==experiment.TREATMENT
                 and plan.get('slot','')[:10]>=REQUIRED_TREATMENT_SINCE)
@@ -2412,6 +2430,7 @@ def inventory_catchup_request(st, payload, now=None):
                 done=processed_part_indices(entry)
                 for part in record.get('parts',[]):
                     if (part.get('status')=='verified' and int(part.get('index',-1)) not in done
+                            and automatic_cover_policy_current(part,now)
                             and content_fits_slot(part,entry,publication_slot_time(slot),fallback)):
                         candidates.append((record,entry,part))
             # Rank PARTS, not batches: a consumed or ineligible story in one
@@ -3339,6 +3358,8 @@ def inventory_part_index(entry, artifact_id, records, daily, now=None, weekly_fa
             return None
         ready=sorted((p for p in record.get('parts',[])
                       if p.get('status')=='verified'
+                      and (now is None or publication_state is None
+                           or automatic_cover_policy_current(p,now))
                       and int(p['index']) not in processed_part_indices(entry)
                       and (publication_state is None
                            or not inventory_publication_error(p,entry,publication_state))),
@@ -5385,6 +5406,7 @@ def publish_handler(event=None, context=None):
             usable=[p for r in reserve_records if r.get('slug')==entry['slug']
                     and r.get('artifact_id')==art_ids.get(entry['slug']) and inventory_record_current(r)
                     for p in r.get('parts',[]) if p.get('status')=='verified'
+                    and automatic_cover_policy_current(p,now)
                     and int(p['index']) not in processed_part_indices(entry)
                     and not inventory_publication_error(p,entry,st)
                     and content_fits_slot(p,entry,publication_slot_time(makeup_slot) if makeup_slot else now)]
@@ -5552,6 +5574,7 @@ def publish_handler(event=None, context=None):
         usable = [i for i, item in enumerate(parts)
                   if i not in processed_part_indices(e)
                   and i in verified
+                  and automatic_cover_policy_current(item,now)
                   and content_fits_slot(item, e, now)
                   and not daily_mix_error(item, budget)]
         if not usable:
@@ -5562,6 +5585,9 @@ def publish_handler(event=None, context=None):
             cover_source_rank(parts[i])))
         k = usable[0] if publication_plan else k if k in usable else usable[0]
     part = parts[k]
+    if publication_plan and not automatic_cover_policy_current(part,now):
+        return _continue_after_rejection(event, context, slug,
+            {'published': 0, 'cover_policy_pending': 1}, tmp)
     if makeup_slot and (not content_fits_slot(part, e, publication_slot_time(makeup_slot),
                                              weekly_fallback=bool(event.get('weekly_full_fallback')))
                         or part.get('title') != event.get('title')

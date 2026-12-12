@@ -75,6 +75,20 @@ def test_verified_no_text_full_face_scene_wins_within_same_group(selection):
     assert selection([record('editorial',[editorial]),record('scene',[scene],20)])['batch_slug']=='scene'
 
 
+def test_cutover_requires_current_cover_and_binds_stock_replay_to_exact_video():
+    now=1797042600
+    p=dict(sha256='a'*64,source_sha256='b'*64,cover_proof={'style':'scene'})
+    assert fc.automatic_cover_policy_current(p,now-1)
+    assert not fc.automatic_cover_policy_current(p,now)
+    proof=p['cover_proof']
+    proof['stock_cover_replay']=dict(policy=2026121201,outcome='verified_scene',
+                                   source_sha256='b'*64,video_sha256='a'*64)
+    assert fc.automatic_cover_policy_current(p,now)
+    assert not fc.automatic_cover_policy_current({**p,'sha256':'c'*64},now)
+    proof['automatic_cover_policy']=2026121201
+    assert fc.automatic_cover_policy_current(p,now)
+
+
 def test_blocked_or_wrong_layout_frame_cannot_outrank_valid_static_fallback(selection):
     bad=part(live=True,blocked=True)
     wrong=part(1,live=True);wrong['resolution']=dict(width=720,height=1280)
