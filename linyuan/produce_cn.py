@@ -5186,6 +5186,8 @@ def selected_segment_exclusions(src,start,duration,directory,initial=(),source_t
     """Know recurring source text bands before locking the first shot's scale."""
     import cv2
     from stable_source_panel import candidate, exclusion
+    from source_panel_clock import clock, recurring
+    clocks={}
     panels={}
     marks=[tuple(r) for r in initial]
     cap=cv2.VideoCapture(str(src));fps=cap.get(cv2.CAP_PROP_FPS)
@@ -5199,6 +5201,12 @@ def selected_segment_exclusions(src,start,duration,directory,initial=(),source_t
                 panels[index]=candidate(frame)
             for rect in selected_frame_logos(frame,directory,index):
                 if tuple(rect) not in marks:marks.append(tuple(rect))
+            if index in panels and index not in clocks:
+                try:
+                    rows=json.loads((Path(directory)/'corner_ocr.json').read_text())['evidence']
+                    clocks[index]=clock(frame,rows,_ocr())
+                except (OSError,ValueError,TypeError,KeyError,RuntimeError,cv2.error):
+                    clocks[index]=None
             if source_text is not None:
                 # Each single-frame OCR report numbers its frame zero.
                 # Keep actual source indices so repeated frames cannot vote twice.
@@ -5206,6 +5214,7 @@ def selected_segment_exclusions(src,start,duration,directory,initial=(),source_t
                 source_text.extend(dict(row,frame=index) for row in evidence)
     finally:
         cap.release()
+    marks.extend(recurring(clocks))
     marks.extend(rect for rect in exclusion(panels) if rect not in marks)
     return marks
 
