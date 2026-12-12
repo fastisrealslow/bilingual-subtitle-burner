@@ -35,7 +35,7 @@ def run_download(command, *, timeout, check=True, stdout=None, stderr=subprocess
     return subprocess.CompletedProcess(command,process.returncode,output,error)
 
 
-def _paired_packet_proof(path):
+def _paired_packet_proof(path, *, limit=125):
     """Prove continuity and bind every compressed audio packet to its clock."""
     import math
     result=subprocess.run(['ffprobe','-v','error','-show_packets','-show_streams',
@@ -55,7 +55,7 @@ def _paired_packet_proof(path):
         if kind=='video':
             evidence['decode_pts']=[packet[0] for packet in packets]
         packets.sort()
-        if (start!=0 or not 20<=duration<=125 or not packets
+        if (start!=0 or not 20<=duration<=limit or not packets
                 or not -.15<=packets[0][0]<=.002
                 or not all(math.isfinite(t) and 0<length<=.15 and re.fullmatch('SHA256:[a-f0-9]{64}',digest)
                            for t,length,digest in packets)
@@ -64,6 +64,45 @@ def _paired_packet_proof(path):
             raise RuntimeError('短片首尾或中间音画包不连续，拒绝裁切')
         evidence[kind]=packets
     return evidence
+
+
+def _verify_silent_slate(path, kept, proof, count):
+    """Reject moving video, gaps, short reads and new scenes after the audio."""
+    tail=[t for t,length,_ in proof['video'] if t>=kept]
+    if not 60<=len(tail)<=1600:
+        raise RuntimeError('无声片尾缺少可核验画面')
+    # Decode every remaining frame. No sampling: even one scene invalidates it.
+    pixels=192*108
+    stream=subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-ss',str(kept),'-i',str(path),
+        '-map','0:v:0','-an','-vf','scale=192:108:flags=area,format=gray',
+        '-fps_mode','passthrough','-frames:v',str(len(tail)+1),'-f','rawvideo','-'],
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True,timeout=90).stdout
+    if len(stream)!=len(tail)*pixels:
+        raise RuntimeError('无声片尾帧数与原片时间轴不一致')
+    # Frames retained for decoder dependencies stay in the source, even
+    # when a corner logo fades at the cut. Verify every discarded frame.
+    offset=count-(len(proof['video'])-len(tail))
+    if not 0<=offset<len(tail):raise RuntimeError('无法定位无声尾卡边界')
+    stream=stream[offset*pixels:]
+    tail=tail[offset:]
+    first=stream[:pixels]
+    if sum(v>32 for v in first)>.14*pixels:
+        raise RuntimeError('无声片尾不是暗底静态尾卡')
+    reference=first
+    for index,t in enumerate(tail):
+        frame=stream[index*pixels:(index+1)*pixels]
+        if frame==reference:continue
+        if max(abs(v-w) for v,w in zip(frame,reference))<=5:continue
+        # A fixed logo may disappear during the final second. No added
+        # pixels or movement are allowed before or after this one change.
+        if (reference is first and t-kept>=5 and tail[-1]-t<=1
+                and sum(v>32 for v in frame)<.04*pixels
+                and sum(frame)<sum(first)*.5
+                and all(v<=w+5 for v,w in zip(frame,first))):
+            reference=frame
+            continue
+        raise RuntimeError('无声片尾存在变化画面，拒绝裁切')
+    return len(tail)
 
 
 def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, verified_weibo=False):
@@ -94,9 +133,16 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
     # picture tail can qualify below the long-form threshold. Never drop audio.
     short=(verified_weibo and 20<=kept<minimum_kept and durations['video']>durations['audio']
            and 3.25<=trim<=3.55 and trim<=max_trim)
-    if (kept<minimum_kept and not short) or not 0<trim<=max_trim:
+    slate=(verified_weibo and max_trim==5.0 and minimum_kept==120.0 and
+           600<=kept and durations['video']<=1200 and durations['video']>durations['audio']
+           and 5<trim<=min(25,kept*.025))
+    if not slate and ((kept<minimum_kept and not short) or not 0<trim<=max_trim):
         raise RuntimeError(f'音视频尾部差异不在安全修复范围：保留{kept:.2f}s，裁切{trim:.2f}s')
-    proof=_paired_packet_proof(media) if short else None
+    limit=1200 if slate else 125
+    proof=_paired_packet_proof(media,limit=limit) if short or slate else None
+    # With reordered frames the next complete decode prefix may include
+    # a few verified static frames. Retain all original presentation times.
+    upper=kept+(.30 if slate else .20)
     temp=media.with_name(media.stem+'.tail-normalized.mp4')
     temp.unlink(missing_ok=True)
     video_only=media.with_name(media.stem+'.video-prefix.mp4')
@@ -109,9 +155,15 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
             for i,pts in enumerate(proof['decode_pts']):
                 latest=max(latest,pts)
                 end,length,_=proof['video'][i]
-                if latest==end and kept<=end+length<=kept+.20:
+                if latest==end and kept<=end+length<=upper:
+                    if not slate:
+                        count=i+1
+                        break
                     count=i+1
-                    break
+                if end>upper:break
+        if slate:
+            if count is None:raise RuntimeError('无连续完整的画面前缀，拒绝裁切')
+            slate_frames=_verify_silent_slate(media,kept,proof,count)
         # A muxer may instead find a complete prefix within the final
         # packet rounding tolerance. Require exactly the same evidence.
         if count is not None:
@@ -125,10 +177,10 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
             '-movflags','+faststart',str(temp)],check=True,timeout=300)
         validate_media(temp)
         if proof:
-            new=_paired_packet_proof(temp)
+            new=_paired_packet_proof(temp,limit=limit)
             video=new['video']
-            if (proof['audio']!=new['audio'] or video!=proof['video'][:len(video)]
-                    or not kept-.01<=video[-1][0]+video[-1][1]<=kept+.20):
+            if ((slate and len(video)!=count) or proof['audio']!=new['audio'] or video!=proof['video'][:len(video)]
+                    or not (kept if slate else kept-.01)<=video[-1][0]+video[-1][1]<=upper):
                 raise RuntimeError(f"短片复核：音频={proof['audio']==new['audio']} 画面={video==proof['video'][:len(video)]} "
                                    f"尾差={video[-1][0]+video[-1][1]-kept:.6f}")
         temp.replace(media)
@@ -139,6 +191,7 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
     if proof:
         result.update(preserved_audio_packets=len(proof['audio']),
                       trimmed_tail_sec=round(durations['video']-video[-1][0]-video[-1][1],6))
+    if slate:result['checked_silent_slate_frames']=slate_frames
     return result
 
 

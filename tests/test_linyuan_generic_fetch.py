@@ -318,3 +318,37 @@ def test_short_packet_proof_rejects_internal_breaks(monkeypatch,tmp_path,issue):
     monkeypatch.setattr(g.subprocess,'run',lambda *a,**kw:result)
     with pytest.raises(RuntimeError,match='短片'):
         g._paired_packet_proof(tmp_path/'video.mp4')
+
+
+@pytest.mark.parametrize('scene,verified,ok',[
+    ('color=black',True,True),('color=black',False,False),
+    ('color=white',True,False),('testsrc2',True,False)])
+def test_long_weibo_slate_requires_dark_still_video_and_exact_original_packets(tmp_path,scene,verified,ok):
+    media=tmp_path/'source.mp4'
+    pattern=scene+(':' if '=' in scene else '=')+'size=96x64:rate=10:duration=608'
+    subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i',pattern,
+        '-f','lavfi','-i','sine=frequency=440:sample_rate=16000:duration=600',
+        '-c:v','libx264','-preset','ultrafast','-c:a','aac',str(media)],check=True)
+    original=media.read_bytes()
+    if not ok:
+        with pytest.raises(RuntimeError):
+            g.normalize_small_unpaired_tail(media,verified_weibo=verified)
+        assert media.read_bytes()==original
+        return
+    before=g._paired_packet_proof(media,limit=1200)
+    evidence=g.normalize_small_unpaired_tail(media,verified_weibo=True)
+    after=g._paired_packet_proof(media,limit=1200)
+    assert before['audio']==after['audio']
+    assert before['video'][:len(after['video'])]==after['video']
+    assert evidence['checked_silent_slate_frames']==len(before['video'])-len(after['video'])
+    assert 600<=b.validate_media(media)['duration']<=600.3
+
+
+def test_no_new_picture_even_one_frame_inside_dark_slate(monkeypatch):
+    size=192*108
+    frames=bytearray(100*size)
+    frames[72*size+100:72*size+600]=bytes([210])*500
+    monkeypatch.setattr(g.subprocess,'run',lambda *a,**kw:subprocess.CompletedProcess([],0,bytes(frames)))
+    proof={'video':[(600+i/10,.1,'') for i in range(100)]}
+    with pytest.raises(RuntimeError,match='变化画面'):
+        g._verify_silent_slate('test.mp4',600,proof,0)
