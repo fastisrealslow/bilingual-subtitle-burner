@@ -273,6 +273,8 @@ def weibo_speaker(text):
         return False
     if '马来西亚林园' in text or re.search(r'股市林园[：:]\s*K线一旦|聊聊林园总?.{0,8}演讲系列', text):
         return False
+    # Strip only the unrelated attribution, preserving a separate interview credit.
+    text = re.sub(r'(?:译者|翻译家)\s*王林园|比(?:股神)?林园更(?:牛|厉害)的(?:男人|人)', '', text)
     # A comparison or generic hashtag alone does not identify the speaker.
     cleaned = re.sub(r'林园间|林园景区|林园风光|林园小学|林园中学|#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
     # A trending tag appended to unrelated market commentary is not

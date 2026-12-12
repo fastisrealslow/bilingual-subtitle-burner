@@ -818,3 +818,10 @@ def test_large_archive_continues_investment_topic_once_in_four_slots(base):
     G.search_weibo_topics(request, '', base/'scan.json', state, report, [{} for _ in range(500)])
     assert report['topic_search'][tag] == 8 and len(calls) == 4
     assert report['archive_followup_query'] == tag and 'archive_followup' not in state
+
+
+def test_unrelated_translator_and_comparison_are_not_speaker_credits():
+    assert not G.weibo_speaker('活动现场音频，和《一切愁云消散》的译者王林园老师一起交流')
+    assert not G.weibo_speaker('【比股神林园更牛的男人段永平】中国版巴菲特')
+    assert G.weibo_speaker('林园：我怎么看消费行业？主持人是译者王林园')
+    assert G.weibo_speaker('股王林园：投资要有耐心')
