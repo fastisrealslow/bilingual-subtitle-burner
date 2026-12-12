@@ -1,4 +1,4 @@
-name: 核验历史时长冲突的分集与播放时长
+name: 核对历史截断长片原始音视频与人物
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -10,6 +10,10 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 36
+    env:
+      RUN_SOURCE: 'https://www.bilibili.com/video/BV1S9pE6tEuv'
+      RUN_SLUG: ly-1011-ad0558
+      RUN_SPEAKER: 林园
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,41 +22,51 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 只读检查剩下三条的实际时长和预览标识
+      - name: 检查当前原分集和原任务
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd linyuan
+          python source_admission_guard.py
+          python publication_history.py --out _publication_state.json
+          python - <<'PY'
+          import os,json
+          s=json.load(open('_publication_state.json'))
+          slug=os.environ['RUN_SLUG']
+          x=next(e for e in reversed(s['dispatched']) if e['slug']==slug)
+          assert x.get('failed') and slug not in s['published'] and x['source_url']==os.environ['RUN_SOURCE']
+          assert x['source_check_run_id']==38166088687 and '媒体时长' in x['last_error']
+          PY
+      - name: 只取已核对的完整 DASH 音视频并校验实际时长
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: |
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           cd linyuan
-          python - <<'PY'
-          import json
+          python -u - <<'PY'
+          import os,time,json,pathlib,contextlib,io
           import ci_fetch_bilibili as f
-          from source_admission_guard import restriction
-          import time
-          def run(url,slug):
-           if restriction(url,[]):return ['restricted']
-           b=url.split('/')[-1].split('?')[0]
-          
-           v=json.loads(op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=10).read())
-           if v.get('code')!=0:return ['view',v.get('code')]
-           data=v['data'];assert data['bvid']==b
-           if data.get('rights',{}).get('no_reprint')!=0:return ['restricted_or_unknown']
-           page=f.page_metadata(data['pages'],f.requested_page(url));cid=page['cid']
-           p=json.loads(op.open(f"https://api.bilibili.com/x/player/playurl?bvid={b}&cid={cid}&qn=80&fnval=4048&fourk=0&high_quality=1",timeout=12).read())
-           if p.get('code')!=0:return ['play',p.get('code')]
-           d=p['data'];dash=d.get('dash') or {}
-           import pathlib,subprocess
-           lengths=[v.get('length') for v in (d.get('durl') or [])]
-           flags=[d.get('is_preview'),d.get('is_pay'),data.get('is_upower_exclusive'),data.get('is_upower_play')]
-           print('LENGTH12',slug,page['expected_duration'],lengths,flags,flush=True)
-           return ['ok',bool(data.get('is_upower_exclusive')),sum(lengths) if lengths and all(lengths) else 0]
-          op=f.opener()
-          errors=0
-          for x in [{"slug":"ly-1029-662e34","source_url":"https://www.bilibili.com/video/BV1UB5s6WE2B"},{"slug":"ly-1113-ee539c","source_url":"https://www.bilibili.com/video/BV1KFwjzLErQ"},{"slug":"ly-1125-3d9fef","source_url":"https://www.bilibili.com/video/BV1T5UbBjESp"}]:
-           try:r=run(x['source_url'],x['slug'])
-           except Exception as e:r=[type(e).__name__,getattr(e,'code',None)]
-           print('RESOLUTION12',x['slug'],*r,flush=True)
-           errors=0 if r[0] in ('ok','restricted_or_unknown','restricted') else errors+1
-           if errors>=3:break
-           time.sleep(3)
+          source=os.environ['RUN_SOURCE']
+          b=source.split('/')[-1];op=f.opener()
+          data=json.loads(op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=20).read())['data']
+          assert data['bvid']==b and data['rights']['no_reprint']==0 and not data.get('is_upower_exclusive')
+          page=f.page_metadata(data['pages'],1)
+          assert page['expected_duration']==3423
+          s=f.playurl_for_page(op,b,page)
+          assert s.get('audio') and min(s['width'],s['height'])>=480
+          target=pathlib.Path('_src/video.mp4')
+          try:
+              with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+                  f.download(op,s,source,target,deadline=time.monotonic()+900)
+          except Exception as exc:
+              print('SOURCE12_FAIL',type(exc).__name__,str(exc)[:110] if isinstance(exc,f.SourceMediaMismatch) else '')
+              raise SystemExit(1)
+          print('SOURCE12',f.validate_media(target)['duration'],s['width'],s['height'],json.load(open('_src/video.mp4.source.json'))['sha256'])
           PY
+      - name: 执行普通来源质检，不发布
+        env:
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+        run: |
+          pip install -q yt-dlp pillow jieba 'opencv-python<5' rapidocr-onnxruntime
+          cd linyuan
+          python -u produce_cn.py --source _src/video.mp4 --slug "$RUN_SLUG" --speaker "$RUN_SPEAKER" --source-check-only --source-report "deliver/$RUN_SLUG/_tmp/source_quality.json"
