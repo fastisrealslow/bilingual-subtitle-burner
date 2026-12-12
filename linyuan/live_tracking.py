@@ -311,9 +311,21 @@ def reference_faces(frames,reference,model_paths,threshold=.363):
     return matches
 
 
+def check_guest_crop(box, guest, detected):
+    """Keep the matched guest whole and other faces completely outside the window."""
+    x,y,w,h = box
+    for other in detected:
+        fx,fy,fw,fh = other[:4]
+        if tuple(other[:4]) == tuple(guest[:4]):
+            if not (x <= fx-8 and y <= fy-max(8,fh*.22) and fx+fw+8 <= x+w and fy+fh+2 <= y+h):
+                raise ValueError('单人取景可能裁切林园')
+        elif fx+fw+8 > x and fy+fh+8 > y and fx-8 < x+w and fy-8 < y+h:
+            raise ValueError('单人取景仍包含其他人物')
+
+
 def render_tracked(src,start,duration,output,reference,model_paths,threshold=.363,exclusions=(),
                    context_crop=None,participant_reference=None,reference_samples=(),overlay_probe=None,
-                   output_size=(632,470)):
+                   output_size=(632,470),guest_only=False):
     """Track the reference identity through camera cuts, with no static fallback."""
     import cv2
     cv2.setNumThreads(2)
@@ -473,6 +485,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         other_score=float(recognizer.match(participant,feature,cv2.FaceRecognizerSF_FR_COSINE))
                         if other_score>=threshold:other_candidates.append((other_score,face))
                 small_target_frames+=int(small_target and not candidates)
+                if guest_only and not candidates and len(detected):
+                    raise ValueError('该镜头未核实林园，不能切换到其他人')
                 if candidates:
                     score,face,primary=max(candidates,key=lambda row:row[0])
                     matched+=1;missing=0;blank_streak=0
@@ -514,7 +528,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                 x,y,w,h=box
                 if role in {'guest','participant'} and (w < output_width/2 or h < output_height/2):
                     raise ValueError(f'真人取景源区域仅{w}x{h}像素，超过2倍放大上限，疑似远景小头像')
-                if output_size != (632, 470) and len(detected) > 1:
+                if guest_only and len(detected) > 1:
+                    check_guest_crop(box, face, detected)
+                elif output_size != (632, 470) and len(detected) > 1:
                     for fx, fy, fw, fh in (face[:4] for face in detected if min(face[2:4]) >= 96):
                         if not (x <= fx - 8 and y <= fy - max(8, fh*.22)
                                 and fx + fw + 8 <= x + w and fy + fh + 2 <= y + h):

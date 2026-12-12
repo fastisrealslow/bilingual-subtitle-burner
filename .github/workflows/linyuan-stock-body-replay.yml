@@ -30,6 +30,8 @@ jobs:
       - run: pip install -q pytest pyyaml numpy pillow requests fonttools 'opencv-python-headless<5' -r linyuan/fc/runtime-requirements.txt
       - run: python -m pytest -q tests/test_linyuan_stock_body.py tests/test_linyuan_live_card_theme.py
       - id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
         name: 按当前库存和已发回执选取全部待升级竖屏
         run: python linyuan/replay_stock_body.py select
   replay:
@@ -59,7 +61,7 @@ jobs:
         run: |
           bash linyuan/ci_install_media_tools.sh
           pip install -q -r linyuan/fc/runtime-requirements.txt
-          pip install -q 'opencv-python-headless<5' 'opencv-python<5' pillow rapidocr-onnxruntime fonttools requests
+          pip install -q 'opencv-python-headless<5' 'opencv-python<5' pillow yt-dlp rapidocr-onnxruntime fonttools requests
       - uses: actions/cache@v4
         with:
           path: /tmp/linyuan-face-models

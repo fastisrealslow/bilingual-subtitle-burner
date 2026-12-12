@@ -83,3 +83,42 @@ def test_older_delivery_blocked_when_newer_exists(monkeypatch):
     with pytest.raises(ValueError,match='变更'):
         body.check_latest(dict(slug='ly-example',artifact_id=5))
     body.check_latest(dict(slug='ly-example',artifact_id=3))
+
+
+def test_two_people_never_leave_a_cut_guest_or_partial_host():
+    import live_tracking
+    import numpy as np
+    guest=[512,90,230,288]
+    box=(440,0,430,470)
+    live_tracking.check_guest_crop(box,guest,np.array([guest,[60,75,240,240]]))
+    with pytest.raises(ValueError,match='其他人物'):
+        live_tracking.check_guest_crop(box,guest,np.array([guest,[263,75,240,240]]))
+    with pytest.raises(ValueError,match='裁切'):
+        live_tracking.check_guest_crop((520,0,430,470),guest,[guest])
+
+
+def test_mother_recovery_is_bound_to_source_bytes(tmp_path,monkeypatch):
+    import mother_media_cache
+    import hashlib
+    calls=[]
+    def restore(url,folder,repo):
+        calls.append(url)
+        (folder/'video.mp4').write_bytes(b'same')
+        return True
+    monkeypatch.setattr(mother_media_cache,'restore',restore)
+    job=dict(source_url='https://m.weibo.cn/detail/12345678')
+    assert body.recover_mother(job,tmp_path,hashlib.sha256(b'same').hexdigest()).read_bytes()==b'same'
+    with pytest.raises(ValueError,match='指纹'):
+        body.recover_mother(job,tmp_path,'other')
+    with pytest.raises(ValueError,match='地址'):
+        body.recover_mother(dict(source_url='https://example.org/video'),tmp_path,'other')
+    assert len(calls)==1
+
+
+def test_original_timeline_drift_rejected_before_tracking(tmp_path,monkeypatch):
+    mother=tmp_path/'mother.mp4'
+    mother.write_bytes(b'track')
+    meta=dict(source_sha256=body.producer._file_sha256(mother),segments=[dict(start=9,end=29)],duration_sec=20)
+    monkeypatch.setattr(portrait,'audio_alignment',lambda *args:([.09,.09,.09],[]))
+    with pytest.raises(ValueError,match='时间偏移'):
+        portrait.track_original(mother,None,meta,tmp_path,body.LARGE,888)

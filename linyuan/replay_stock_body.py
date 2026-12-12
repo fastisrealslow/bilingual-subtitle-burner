@@ -54,7 +54,8 @@ def queue(state, stock, seeds):
         parts = [{k:p[k] for k in ('index','sha256','source_sha256','segments','subtitle_sha256')}
                  for p in batch['parts'] if (batch['artifact_id'],p['index'],p.get('sha256')) in ready and pending(p)]
         if parts and not check(entry['source_url'], slug, seeds, state):
-            jobs.append(dict(slug=slug, run_id=batch['run_id'], artifact_id=batch['artifact_id'], parts=parts))
+            jobs.append(dict(slug=slug, run_id=batch['run_id'], artifact_id=batch['artifact_id'],
+                             source_url=batch['source_url'], parts=parts))
     return jobs
 
 
@@ -69,10 +70,14 @@ def read_jobs(live=False):
     return queue(state, stock, json.loads((ROOT/'bilibili_seeds.json').read_bytes())['seeds'])
 
 
-def check_latest(job):
+def is_latest(job):
     data = api('actions/artifacts?name=deliver-'+job['slug']+'&per_page=100')
     hits = [a for a in data['artifacts'] if a['name'] == 'deliver-'+job['slug'] and not a['expired']]
-    if not hits or max(hits, key=lambda a:(a['created_at'],a['id']))['id'] != job['artifact_id']:
+    return bool(hits and max(hits, key=lambda a:(a['created_at'],a['id']))['id'] == job['artifact_id'])
+
+
+def check_latest(job):
+    if not is_latest(job):
         raise ValueError('原交付已变更，等待库存重新核验')
 
 
@@ -144,6 +149,37 @@ def clean_input(current, directory, scratch):
     return row,base
 
 
+def recover_mother(request, directory, expected):
+    """Fetch an allowed production source only once per batch. Never accept a new cut."""
+    import mother_media_cache
+    import ci_fetch_generic
+
+    url = request['source_url']
+    bili = re.fullmatch(r'https://www[.]bilibili[.]com/video/BV[a-zA-Z0-9]{10}/?(?:[?]p=\d+)?',url)
+    if not bili and not re.fullmatch(r'https://m[.]weibo[.]cn/detail/\d+',url):
+        raise ValueError('原片地址无法复核')
+    dest = directory/'_mother'
+    video = dest/'video.mp4'
+    if not dest.exists():
+        dest.mkdir()
+        failure = dest/'failure.json'
+        try:
+            if not mother_media_cache.restore(url,dest,fc.REPO):
+                if bili:
+                    subprocess.run([sys.executable,str(ROOT/'ci_fetch_bilibili.py'),'--url',url,
+                        '--out',str(video),'--budget-seconds','420','--failure-report',str(failure)],
+                        check=True, timeout=480, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                else:
+                    downloaded = ci_fetch_generic.fetch(url,dest,failure,budget_sec=420)
+                    if downloaded != video:
+                        downloaded.replace(video)
+        except (OSError,RuntimeError,ValueError,subprocess.SubprocessError):
+            raise ValueError('原片不可用，保留原交付') from None
+    if not video.is_file() or video.is_symlink() or producer._file_sha256(video)!=expected:
+        raise ValueError('原片缺失或指纹与交付不一致')
+    return video
+
+
 def upgrade(row, directory, request, scratch):
     validate_input(row, directory)
     base, folder = clean_input(row, directory, scratch)
@@ -151,7 +187,15 @@ def upgrade(row, directory, request, scratch):
     media.mkdir()
     for name in delivery_files(base):
         shutil.copyfile(folder/name, media/name)
-    revised = portrait_replay.reframe(copy.deepcopy(base), media, scratch/'work', stock_release=True)
+    try:
+        revised = portrait_replay.reframe(copy.deepcopy(base), media, scratch/'work', stock_release=True)
+    except portrait_replay.ArchiveFramingError as archived:
+        try:
+            source = recover_mother(request, directory, base['source_sha256'])
+            revised = portrait_replay.reframe(copy.deepcopy(base), media, scratch/'retrack',
+                                              stock_release=True, mother=source)
+        except (OSError,RuntimeError,ValueError,subprocess.SubprocessError) as issue:
+            raise ValueError(f'{archived}；母片复检：{issue}') from issue
     proof = revised['portrait_reframe']
     if (revised['layout_proof'].get('live_region')!=LARGE or not proof['enlargement']
             or revised['layout_proof'].get('subtitle_position')!='in_picture'
@@ -215,6 +259,9 @@ def replay(directory, job):
 def main():
     if sys.argv[1]=='select':
         jobs = read_jobs()
+        # A new delivery can be awaiting independent inventory inspection.
+        # Never re-run its previous version in that interval.
+        jobs = [j for j in jobs if is_latest(j)]
         # Split only if the queue grows beyond a single Actions matrix.
         offset = (int(time.time()//86400) % ((len(jobs)+199)//200 or 1))*200
         batch = [{k:b[k] for k in ('slug','run_id','artifact_id')} for b in jobs[offset:offset+200]]

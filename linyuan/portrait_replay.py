@@ -154,6 +154,71 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None):
     return proof
 
 
+def audio_alignment(original, source, anchor, duration):
+    import numpy as np
+
+    def pcm(path, start, length):
+        audio = subprocess.check_output(['ffmpeg', '-v', 'error', '-ss', str(start), '-i', str(path),
+            '-t', str(length), '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], timeout=40)
+        return np.frombuffer(audio, dtype=np.int16).astype(float)
+
+    alignment = []
+    for frac in (.18, .43, .70):
+        time = duration * frac
+        before = pcm(original, time, 1)
+        after = pcm(source, anchor + time - .22, 1.44)
+        if len(before) != 8000 or len(after) < len(before):
+            raise ValueError('素材缺少可用于对齐的完整原声片段')
+        power = np.cumsum(np.insert(after ** 2, 0, 0))
+        denom = np.sqrt(np.maximum(1., power[len(before):] - power[:-len(before)])) * np.linalg.norm(before)
+        if not denom.size or min(denom) == 0:
+            raise ValueError('无法核对画面的原声时间轴')
+        similarity = np.correlate(after, before, mode='valid') / denom
+        best = int(np.argmax(similarity))
+        alignment.append((best / 8000 - .22, float(similarity[best])))
+    shifts = [t for t, _ in alignment]
+    if max(shifts) - min(shifts) > .04 or min(score for _, score in alignment) < .55:
+        raise ValueError('画面与原投稿的原声匹配不足')
+    return shifts, alignment
+
+
+class ArchiveFramingError(ValueError):
+    """Retry only this failure from an exact original, without weakening gates."""
+
+
+def track_original(mother, original, meta, work, region, caption_top):
+    import live_tracking
+    import produce_cn as producer
+
+    if producer._file_sha256(mother) != meta['source_sha256'] or len(meta['segments']) != 1:
+        raise ValueError('原片指纹不一致或选段不连续')
+    segment = meta['segments'][0]
+    start = segment['start']
+    duration = segment['end']-start
+    if abs(duration-meta['duration_sec']) > .1:
+        raise ValueError('选段时长与交付不一致')
+    shifts, alignment = audio_alignment(original, mother, start, duration)
+    if any(abs(t) > .04 for t in shifts):
+        raise ValueError('原片与成片声音时间偏移超过一帧')
+    dest = work/'tracked.mp4'
+    marks = producer.selected_segment_exclusions(mother, start, duration, work/'source-corners')
+    tracking = live_tracking.render_tracked(mother, start, duration, dest,
+        producer._download_speaker_reference(meta['speaker'],work), producer._local_face_models(),
+        producer.LOCAL_FACE_COSINE_THRESHOLD, exclusions=marks, guest_only=True,
+        overlay_probe=lambda frame,n: producer.selected_frame_logos(frame,work/'source-corners',n,shot_local=True),
+        output_size=(region['width'],region['height']))
+    if not tracking['passed'] or tracking['other_face_frames']:
+        raise ValueError('原片未能保持林园单人画面')
+    rect = {**region,'x':0,'y':0}
+    producer.verify_live_region_after_render(dest, live_region=rect)
+    producer.verify_prepared_live_motion(dest, work/'source-motion.json')
+    producer.verify_review_tiled_source_marks(dest, 0, duration, work/'source-marks.json')
+    checked = validate_enlargement(dest, rect, (0,0,rect['width'],rect['height']), region, caption_top=caption_top)
+    checked.update(framing_mode='tracked_guest',source_sha256=meta['source_sha256'],
+                   same_audio_alignment=alignment,source_start_sec=start,matched_frames=tracking['matched_frames'])
+    return dest, checked, tracking['framing']
+
+
 def aligned_paired_source(original, meta, source_dir, crop, work):
     """Bind the source cameras to the accepted audio and retain both panes."""
     import cv2
@@ -177,28 +242,7 @@ def aligned_paired_source(original, meta, source_dir, crop, work):
     anchor = segment['start'] - info['origin']
     duration = meta['duration_sec']
 
-    def pcm(path, start, length):
-        audio = subprocess.check_output(['ffmpeg', '-v', 'error', '-ss', str(start), '-i', str(path),
-            '-t', str(length), '-map', '0:a:0', '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], timeout=40)
-        return np.frombuffer(audio, dtype=np.int16).astype(float)
-
-    alignment = []
-    for frac in (.18, .43, .70):
-        time = duration * frac
-        before = pcm(original, time, 1)
-        after = pcm(source, anchor + time - .22, 1.44)
-        if len(before) != 8000 or len(after) < len(before):
-            raise ValueError('双人素材缺少可用于对齐的完整原声片段')
-        power = np.cumsum(np.insert(after ** 2, 0, 0))
-        denom = np.sqrt(np.maximum(1., power[len(before):] - power[:-len(before)])) * np.linalg.norm(before)
-        if not denom.size or min(denom) == 0:
-            raise ValueError('无法核对双人画面的原声时间轴')
-        similarity = np.correlate(after, before, mode='valid') / denom
-        best = int(np.argmax(similarity))
-        alignment.append((best / 8000 - .22, float(similarity[best])))
-    shifts = [t for t, _ in alignment]
-    if max(shifts) - min(shifts) > .04 or min(score for _, score in alignment) < .55:
-        raise ValueError('双人画面与原投稿的原声匹配不足')
+    shifts, alignment = audio_alignment(original, source, anchor, duration)
     start = anchor + float(np.median(shifts))
     producer.verify_review_tiled_source_marks(source, start, start + duration, work / 'paired-source-marks.json')
 
@@ -347,12 +391,14 @@ def automatic_guest_pane(source, start, duration, crop, region, reference):
 
 def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, paired_crop=None,
             turn_plan=None, compact_portrait=False, full_width_preview=False, auto_fixed_guest=False,
-            output_window=None, stock_release=False):
+            output_window=None, stock_release=False, mother=None):
     import landscape
     import produce_cn as producer
     from caption_readability import display_payload_text, replay_edit_proof
     from editorial_policy import subtitle_files_text, text_digest
 
+    if mother is not None and not stock_release:
+        raise ValueError('原片重建只用于自动化库存复检')
     if stock_release:
         if (os.environ.get('LINYUAN_LAYOUT_RELEASE') != '1'
                 or os.environ.get('LINYUAN_LAYOUT_REVIEW') == '1'
@@ -464,9 +510,23 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
                    f'scale=iw:{footer["height"]}:flags=neighbor[background];'
                    f'[full][background]overlay=0:{footer["y"]}[v]')
     else:
-        if paired_source is None:
-            enlargement = validate_enlargement(original, live, enlarged_crop, region,
-                                                caption_top=spec['subtitle_region']['y'])
+        if mother is not None:
+            tracked, enlargement, framing = track_original(mother, original, meta, work, region,
+                                                             spec['subtitle_region']['y'])
+            meta = {**meta, 'framing_proofs':[framing]}
+            inputs += ['-i',str(tracked)]
+            video_stream, card_stream = '[1:v]', '[2:v]'
+            frames = int(producer.probe(original,'stream=nb_frames'))
+            clock = f'setpts=PTS-STARTPTS,fps=30,tpad=stop_mode=clone:stop=2,trim=end_frame={frames},'
+            crop = 'null'
+        elif paired_source is None:
+            try:
+                enlargement = validate_enlargement(original, live, enlarged_crop, region,
+                                                    caption_top=spec['subtitle_region']['y'])
+            except ValueError as exc:
+                if not stock_release:
+                    raise
+                raise ArchiveFramingError(str(exc)) from exc
             if stock_release:
                 enlarged_crop = enlargement['crop_in_original_window']
             x, y, width, height = enlarged_crop
