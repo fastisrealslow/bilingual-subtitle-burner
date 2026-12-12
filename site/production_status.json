@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797081540,
+  "updated_at": 1797081730,
   "inventory_updated_at": 1797081531,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 6016,
+      "shortfall": 3984
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 141,
-    "active_or_recovering_sources": 11,
+    "active_or_recovering_sources": 10,
     "waiting_candidates": 20,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -608,7 +608,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797081538,
+    "updated_at": 1797081728,
     "records": 22570,
     "video_records": 19917,
     "initial_candidates": 246,
@@ -806,15 +806,15 @@
   },
   "counts": {
     "complete": 241,
-    "failed": 3051,
+    "failed": 3058,
     "paused": 5,
-    "interrupted": 17,
+    "interrupted": 11,
     "excluded": 131,
     "experiment_fallback": 191,
     "ready": 39,
     "validation_failed": 2,
     "retry_queued": 3,
-    "running": 8,
+    "running": 7,
     "unknown": 2
   },
   "tasks": [
@@ -66622,8 +66622,8 @@
     },
     {
       "slug": "ly-1207-5a744d",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1797073235,
         "failed": true,
@@ -66636,7 +66636,7 @@
       "run_id": 48978655466,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48978655466",
       "run_started_at": "2026-12-12T13:15:40Z",
-      "run_updated_at": "2026-12-12T13:15:44Z"
+      "run_updated_at": "2026-12-12T13:21:48Z"
     },
     {
       "slug": "ly-1207-a15856",
@@ -67162,11 +67162,11 @@
     },
     {
       "slug": "ly-1123-e923d1",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1797079208,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -67180,11 +67180,11 @@
     },
     {
       "slug": "ly-1122-64b00d",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "取源未完成：RuntimeError: 所有 CDN 镜像下载失败：HTTP Error 403: Forbidden",
       "signature": {
         "ts": 1797079217,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -67198,11 +67198,11 @@
     },
     {
       "slug": "ly-1122-9fa3e7",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1797079226,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -67216,11 +67216,11 @@
     },
     {
       "slug": "ly-1122-28d021",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1797079237,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -67234,11 +67234,11 @@
     },
     {
       "slug": "ly-1122-ccfc92",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1797079246,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -67252,11 +67252,11 @@
     },
     {
       "slug": "ly-1212-edc445",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：每屏末词编号必须有效且严格递增，最后一项必须等于总词数（首项不必为1）。请重新按原文输出全部字幕。",
       "signature": {
         "ts": 1797079258,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -103009,17 +103009,6 @@
       "run_number": 5769,
       "display_title": "中文源出片 · ly-1122-1e06b5"
     },
-    "ly-1207-5a744d": {
-      "id": 48978655466,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-12T13:15:40Z",
-      "updated_at": "2026-12-12T13:15:44Z",
-      "run_started_at": "2026-12-12T13:15:40Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48978655466",
-      "run_number": 5826,
-      "display_title": "中文源出片 · ly-1207-5a744d"
-    },
     "ly-1207-34a8f5": {
       "id": 48977852735,
       "status": "completed",
@@ -103041,17 +103030,6 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48966166292",
       "run_number": 5776,
       "display_title": "中文源出片 · ly-1207-484622"
-    },
-    "ly-1208-032965": {
-      "id": 48978653250,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-12T13:15:39Z",
-      "updated_at": "2026-12-12T13:15:43Z",
-      "run_started_at": "2026-12-12T13:15:39Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48978653250",
-      "run_number": 5825,
-      "display_title": "中文源出片 · ly-1208-032965"
     },
     "ly-1206-20ef7e": {
       "id": 48966880075,
@@ -103416,6 +103394,39 @@
       "run_number": 5808,
       "display_title": "中文源出片 · ly-1123-e923d1"
     },
+    "ly-1206-608297": {
+      "id": 48977848234,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-12T13:07:04Z",
+      "updated_at": "2026-12-12T13:15:55Z",
+      "run_started_at": "2026-12-12T13:07:04Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48977848234",
+      "run_number": 5815,
+      "display_title": "中文源出片 · ly-1206-608297"
+    },
+    "ly-1207-5a744d": {
+      "id": 48978655466,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-12T13:15:40Z",
+      "updated_at": "2026-12-12T13:21:48Z",
+      "run_started_at": "2026-12-12T13:15:40Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48978655466",
+      "run_number": 5826,
+      "display_title": "中文源出片 · ly-1207-5a744d"
+    },
+    "ly-1208-032965": {
+      "id": 48978653250,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-12T13:15:39Z",
+      "updated_at": "2026-12-12T13:15:43Z",
+      "run_started_at": "2026-12-12T13:15:39Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48978653250",
+      "run_number": 5825,
+      "display_title": "中文源出片 · ly-1208-032965"
+    },
     "ly-1031-5c61fd": {
       "id": 48978240572,
       "status": "in_progress",
@@ -103470,17 +103481,6 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48978083406",
       "run_number": 5818,
       "display_title": "中文源出片 · ly-1122-9282c5"
-    },
-    "ly-1206-608297": {
-      "id": 48977848234,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-12T13:07:04Z",
-      "updated_at": "2026-12-12T13:15:55Z",
-      "run_started_at": "2026-12-12T13:07:04Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/48977848234",
-      "run_number": 5815,
-      "display_title": "中文源出片 · ly-1206-608297"
     },
     "ly-1207-293229": {
       "id": 48977845923,
