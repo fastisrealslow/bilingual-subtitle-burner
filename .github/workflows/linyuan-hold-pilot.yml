@@ -1,0 +1,36 @@
+name: 暂停标题归因有误的单条试产登记
+on:
+  push:
+    branches: [codex/linyuan-mother-recovery-1212]
+    paths: ['.github/workflows/linyuan-hold-pilot.yml']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  hold:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh run cancel 48979690260 --repo "$GITHUB_REPOSITORY" || true
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: |
+          PYTHONPATH=linyuan python - <<'PY'
+          from register_selection_recovery import *
+          for i in range(4):
+              time.sleep(5)
+              doc,state=read_state()
+              for e in state['dispatched']:
+                  if e['slug']!='ly-1122-524fe6' or e.get('verified_mother_recovery',{}).get('run_id')!=48978085142 or e.get('failed') or e['slug'] in state['published']:continue
+                  e.update(failed=True,source_quality_rejected=True,last_error='标题把新用途的评价错归原用途，待文案重核',failure_stage='title-review')
+                  body=dict(message='Hold mismatched claim in first-recovery pilot',sha=doc['sha'],branch='main',content=base64.b64encode(json.dumps(state,ensure_ascii=False,separators=(',',':')).encode()).decode())
+                  try:
+                      gh('api','--method','PUT',f'repos/{REPO}/contents/{PATH}','--input','-',body=body)
+                      print('held')
+                      gh('workflow','run','linyuan-source-inventory.yml','--repo',REPO,'--ref','main')
+                      exit()
+                  except subprocess.CalledProcessError:
+                      if i==3:raise
+          PY
