@@ -131,6 +131,62 @@ def add_seeds(kind, raw_items):
             "invalid": invalid, "total": total, "file": path.name}
 
 
+def archive_seeds(config):
+    """Yield distinct, documented public video identities for catalogue intake."""
+    hosts = {
+        'sina_video': ('video.sina.com.cn', 'finance.sina.com.cn'),
+        'cctv_video': ('tv.cctv.com',),
+        'stcn_video': ('www.stcn.com',),
+        '21jingji_video': ('m.21jingji.com',),
+        'nbd_video': ('www.nbd.com.cn',),
+        'thepaper_video': ('www.thepaper.cn', 'm.thepaper.cn'),
+    }
+    from urllib.parse import urlsplit
+    seen = set()
+    for row in config.get('seeds', []):
+        page = urlsplit(row.get('url', ''))
+        key = row.get('source'), row.get('media_id')
+        duration = row.get('duration_sec')
+        if (page.scheme != 'https' or page.netloc not in hosts.get(key[0], ())
+                or not page.path.strip('/') or row.get('metadata_verified') is not True
+                or not row.get('evidence') or not row.get('author') or not row.get('id')
+                or row.get('source_role') != 'catalog_only' or row.get('direct_dispatch') is not False
+                or '林园' not in row.get('title', '') or type(duration) not in (float, int)
+                or not 20 <= duration <= 5400 or not re.fullmatch(r'[\w.-]{5,150}', key[1] or '')
+                or key in seen):
+            continue
+        seen.add(key)
+        yield row
+
+
+def publisher_counts(configs):
+    """Count only independently identified publisher videos, never feed URLs."""
+    providers = {
+        'p5w_video': ('p5w', r'https://www\.p5w\.net/v/ip/typyq/20\d{4}/t20\d{6}_\d+\.htm',
+                      r'[0-9a-f]{32}\.m3u8', 'p5w_page_videoUrl_finite_public_hls_v1'),
+        'tencent_live': ('tencent', r'https://news\.qq\.com/rain/a/\d{8}V\w+',
+                         r'[a-zA-Z0-9]{11}', 'tencent_getWebVideo_exact_article_vid'),
+    }
+    roots = {}
+    for config in configs:
+        if config.get('type') == 'publisher_catalog':
+            for row in archive_seeds(config):
+                roots.setdefault(row['source'].removesuffix('_video'), set()).add(row['media_id'])
+            continue
+        if config.get('type') not in providers:
+            continue
+        name, page, media, evidence = providers[config['type']]
+        for seed in config.get('seeds', []):
+            duration = seed.get('duration_sec')
+            if (seed.get('metadata_verified') is True and seed.get('evidence') == evidence
+                    and seed.get('source_role') != 'reference' and '林园' in seed.get('title', '')
+                    and type(duration) in (int, float) and 20 <= duration <= 5400
+                    and re.fullmatch(page, seed.get('url', ''))
+                    and re.fullmatch(media, seed.get('media_id', ''))):
+                roots.setdefault(name, set()).add(seed['media_id'])
+    return {name: len(ids) for name, ids in roots.items()}
+
+
 def stats():
     out = {}
     for kind, path, key in (("douyin", DOUYIN_SEEDS, "urls"),
@@ -146,7 +202,10 @@ def stats():
     roots = set()
     config_path = BASE / 'monitor_v2_config.json'
     if config_path.exists():
-        for config in json.loads(config_path.read_text()):
+        configs = json.loads(config_path.read_text())
+        for name, count in publisher_counts(configs).items():
+            out[name] = dict(count=count, updated_at='')
+        for config in configs:
             if config.get('type') not in {'bilibili_collection', 'bilibili_series'}:
                 continue
             roots.update(seed['bvid'] for seed in config.get('seeds', []))

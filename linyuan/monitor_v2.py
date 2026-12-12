@@ -1151,7 +1151,10 @@ class TencentLiveSource(Source):
             api_failed = e
             print(f"[{self.name}] 作者流接口失败: {e}", file=sys.stderr)
 
-        results = [{"title": x["title"], "href": x["url"]} for x in api_items]
+        archived = {s['url']: s for s in self.config.get('seeds', [])
+                    if s.get('metadata_verified') and s.get('media_id')}
+        results = [{"title": s["title"], "href": url} for url, s in archived.items()]
+        results.extend({"title": x["title"], "href": x["url"]} for x in api_items)
 
         # 有浏览器时额外跑搜索页，扩大覆盖
         if page is not None:
@@ -1173,7 +1176,7 @@ class TencentLiveSource(Source):
         seen = set()
         # 无浏览器时作者流是唯一数据来源，它挂了就必须报错，
         # 否则会静默返回空列表，看上去“抓取成功 0 条”
-        if api_failed is not None and page is None:
+        if api_failed is not None and page is None and not archived:
             raise api_failed
         for r in results[:30]:
             href = r["href"]
@@ -1193,6 +1196,8 @@ class TencentLiveSource(Source):
                 except Exception as e:
                     extra["video_error"] = str(e)
 
+            if href in archived and extra.get('vid') != archived[href]['media_id']:
+                continue
             # 用文章 ID 作为稳定标识，不用 hash()——
             # Python 的 hash() 受 PYTHONHASHSEED 影响，每次进程启动结果不同，
             # 按天运行会导致同一文章反复入库。
@@ -2038,6 +2043,23 @@ class IfengVideoSource(Source):
         return self.partial_items
 
 
+class PublisherCatalogSource(Source):
+    """Keep original publisher pages discoverable without dispatching their metadata."""
+    name = 'publisher_catalog'
+
+    def fetch(self, page):
+        from seed_manager import archive_seeds
+        for row in archive_seeds(self.config):
+            extra = dict(has_video=True, duration=row['duration_sec'], media_id=row['media_id'],
+                         metadata_provenance=row['evidence'], source_role='catalog_only',
+                         direct_dispatch=False, media_verified=False, rights_clearance=False)
+            self.partial_items.append(dict(
+                id=row['source'] + ':' + row['media_id'], source=self.name, title=row['title'],
+                url=row['url'], author=row['author'], publish_time=row.get('published_at') or '',
+                extra=json.dumps(extra, ensure_ascii=False)))
+        return self.partial_items
+
+
 class PublicRoadshowCatalogSource(Source):
     """One public catalogue request per hour; metadata is reference only."""
     name = 'public_roadshow_catalog'
@@ -2049,6 +2071,7 @@ class PublicRoadshowCatalogSource(Source):
 
 
 SOURCES = {
+    "publisher_catalog": PublisherCatalogSource,
     "ifeng_video": IfengVideoSource,
     "public_roadshow_catalog": PublicRoadshowCatalogSource,
     "bilibili_api": BilibiliApiSource,

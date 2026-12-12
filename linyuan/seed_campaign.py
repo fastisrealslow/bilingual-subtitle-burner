@@ -33,7 +33,10 @@ def census(base=BASE):
             values = [re.search(r'/(\d{10,25})/?$', value)[1] for value in values]
         counts[kind] = len(set(values))
     roots = set()
-    for config in json.loads((base / 'monitor_v2_config.json').read_text()):
+    from seed_manager import publisher_counts
+    configs = json.loads((base / 'monitor_v2_config.json').read_text())
+    counts.update(publisher_counts(configs))
+    for config in configs:
         if config['type'] not in {'bilibili_collection', 'bilibili_series'}:
             continue
         roots.update(s['bvid'] for s in config.get('seeds', []))
