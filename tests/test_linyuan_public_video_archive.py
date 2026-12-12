@@ -343,3 +343,29 @@ def test_retitled_youtube_clip_needs_runtime_publisher_and_shared_terms(archive)
     assert not A.possible_repost(dict(row,title='股神林园：投资股票需要耐心和时间'),history)
     path.write_text(json.dumps(dict(seeds=[dict(old,pages=[dict(duration=62),dict(duration=400)])])))
     assert not A.possible_repost(row,A.catalogue_history(archive))
+
+
+def test_shorts_tab_is_a_lead_only_and_wraps_to_playlist(archive):
+    path = archive/'public_video_seeds.json'
+    path.write_text(json.dumps(dict(seeds=[A.watch(VID, page())],
+                                   playlist_cursor=len(A.PLAYLISTS)+len(A.SHORTS_CHANNELS)-1)))
+    calls = []
+    def card(vid, title='林园：医药投资'):
+        return dict(shortsLockupViewModel=dict(
+            onTap=dict(innertubeCommand=dict(reelWatchEndpoint=dict(videoId=vid))),
+            overlayMetadata=dict(primaryText=dict(content=title))))
+    def fetch(url):
+        calls.append(url)
+        if '/watch?' in url:
+            vid = url.split('=')[-1]
+            return page(vid=vid, title='林园：医药投资', lengthSeconds='141' if vid=='12345678901' else '12')
+        items = []
+        if url.endswith('/shorts'):
+            items = [card(VID), card('12345678901'), card('12345678901'), card('12345678902'),
+                     card('12345678903', '风景'), card('bad'), dict(shortsLockupViewModel=dict(onTap=None))]
+        return 'var ytInitialData = '+json.dumps(dict(contents=dict(items=items)))
+    r = A.grow(archive, 10, fetch)
+    assert len(calls)==5 and calls[2].endswith('/'+A.SHORTS_CHANNELS[-1]+'/shorts')
+    assert r['exact_checks']==2 and r['added_count']==1
+    data = json.loads(path.read_text())
+    assert data['playlist_cursor']==0 and data['seeds'][-1]['id']=='12345678901'

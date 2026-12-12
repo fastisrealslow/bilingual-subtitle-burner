@@ -667,3 +667,10 @@ def test_commentary_and_stock_promotions_do_not_identify_interviews():
 
     assert not G.weibo_speaker('【多视频精彩剪辑版本】股神林园分享赚钱秘籍')
     assert G.held_programme_hint('【股神林园】2022年09月内部访谈')
+
+
+def test_investment_lessons_require_speaker_attribution():
+    assert not G.weibo_speaker('从林园身上悟到一个成功投资者所必须具备的3个关键理念：林园强调长期持有')
+    assert not G.weibo_speaker('从林园老师身上我学到的投资技巧 #股票知识#')
+    assert G.weibo_speaker('林园：为什么牛市也会亏钱？')
+    assert G.weibo_speaker('从林园身上学到了什么？林园：不做波段')

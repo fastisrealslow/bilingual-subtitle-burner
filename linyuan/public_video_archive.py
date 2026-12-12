@@ -26,6 +26,8 @@ PLAYLISTS = ('PL1MtZBTJ2WVn4MA3flxYaHKwpLVqAqbc7',
              'PL1MtZBTJ2WVlJtgyP70H_xV2NnT1e9-Ls',
              'PLA7M1_E_V2GMw3dbxrFlVzY2Y4jUNxcRa',
              'PL1MtZBTJ2WVl7WRqphkDQtZNIvWAjkS9r')
+# Public Shorts tabs of publishers already represented in the catalogue.
+SHORTS_CHANNELS = ('UCeXrUpb0cc0xbV7L67zTvPQ', 'UCNjsyr_a-sPEBXykmMshDcA')
 VIDEO = re.compile(r'[A-Za-z0-9_-]{11}')
 
 
@@ -62,6 +64,18 @@ def discover(page):
                 title = ''.join(t.get('text','') for t in entry.get('title',{}).get('runs',[]))
                 vid = entry.get('videoId', '')
                 if VIDEO.fullmatch(vid) and relevant(title):
+                    yield vid
+            short = item.get('shortsLockupViewModel')
+            if isinstance(short, dict):
+                def field(node, *keys):
+                    for key in keys:
+                        if not isinstance(node, dict):
+                            return None
+                        node = node.get(key)
+                    return node
+                vid = field(short, 'onTap', 'innertubeCommand', 'reelWatchEndpoint', 'videoId')
+                title = field(short, 'overlayMetadata', 'primaryText', 'content')
+                if isinstance(vid, str) and VIDEO.fullmatch(vid) and isinstance(title, str) and relevant(title):
                     yield vid
             card = item.get('lockupViewModel')
             if isinstance(card, dict) and card.get('contentType') == 'LOCKUP_CONTENT_TYPE_VIDEO':
@@ -154,14 +168,20 @@ def grow(base, target, fetch=public_page, seconds=45):
                 if pending or time.monotonic() + 13 >= deadline:
                     break
                 time.sleep(1.5)
-            # Only borrow the last empty search slot for a public playlist.
-            # The playlist itself is never a seed. Each watch page must pass.
+            # Borrow only the last empty search slot. All leads require a watch check.
             if attempt == 2 and state.get('seeds'):
-                index = state.get('playlist_cursor',0) % len(PLAYLISTS)
-                stage = 'playlist'
-                result['playlist'] = PLAYLISTS[index]
-                state['playlist_cursor'] = (index+1) % len(PLAYLISTS)
-                found = discover(fetch('https://www.youtube.com/playlist?list=' + PLAYLISTS[index]))
+                size = len(PLAYLISTS) + len(SHORTS_CHANNELS)
+                index = state.get('playlist_cursor', 0) % size
+                state['playlist_cursor'] = (index + 1) % size
+                if index < len(PLAYLISTS):
+                    stage = 'playlist'
+                    result['playlist'] = PLAYLISTS[index]
+                    url = 'https://www.youtube.com/playlist?list=' + PLAYLISTS[index]
+                else:
+                    stage = 'shorts'
+                    result['channel'] = SHORTS_CHANNELS[index - len(PLAYLISTS)]
+                    url = 'https://www.youtube.com/channel/' + result['channel'] + '/shorts'
+                found = discover(fetch(url))
             else:
                 index = state.get('cursor',0) % len(QUERIES)
                 result['query'] = QUERIES[index]
