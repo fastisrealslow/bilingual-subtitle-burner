@@ -35,5 +35,12 @@ jobs:
               row=next(r for r in a['source_outcomes']['mothers'] if slug in r['slugs'])
               print('STATE13',slug,len(es),x.get('failed'),x.get('source_check_run_id'),(x.get('verified_mother_recovery') or {}).get('run_id'),x.get('last_error','')[:40],slug in s['published'],row['verified_available'],row['historical_receipts'],x.get('failure_stage'))
               if slug in ('ly-1122-28d021','ly-1122-0ce3db'):
-                  print('KEYS13',slug,list(x))
+                  r=x.get('production_failure_summary') or {}
+                  m=x['verified_mother_recovery']
+                  f=x.get('failure_evidence') or {}
+                  print('TRACE13',slug,x.get('ts'),m['origin'],m['run_id'],m['ts'],r.get('run_id'),r.get('accepted'),(r.get('source_context') or {}).get('source_sha256'),f.get('run_id'),f.get('artifact_id'),x.get('source_check_report_id'))
+                  import subprocess
+                  for run in set([m['run_id'],f['run_id'],m['origin']]):
+                      info=json.loads(subprocess.check_output(['gh','api','repos/${{ github.repository }}/actions/runs/'+str(run)]))
+                      print('TIME13',slug,run,info['display_title'],info['created_at'],info['updated_at'],info['conclusion'])
           PY
