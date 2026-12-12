@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: |
-          test "$(git hash-object linyuan/fc/index.py)" = 17654f5693f5693ad8907d29be354902bd29c4aa
+          test "$(git hash-object linyuan/fc/index.py)" = d7226a2a7e94deb2b4980b0fdc2c9772551412d5
           cp pilot-code/trial-worker/index.py linyuan/fc/index.py
           cp pilot-code/trial-worker/test_linyuan_structural_recovery_scope.py tests/
           pip install -q pytest requests numpy pillow jieba 'opencv-python-headless<5' pyyaml

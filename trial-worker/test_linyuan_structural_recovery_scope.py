@@ -193,7 +193,7 @@ def test_cross_chunk_ownership_retry_is_source_and_code_bound(case,mutation):
 
 
 @pytest.mark.parametrize('state_kind',['active','queued','ready','full','published','expired',
-    'old_run','different_digest','low_resolution','untrusted_asset','prior_success'])
+    'old_run','different_digest','low_resolution','untrusted_asset','prior_success','burst','one_left','refill','busy_alias'])
 def test_actual_recovered_zero_batch_has_one_idle_slot_and_no_double_dispatch(case,monkeypatch,state_kind):
     state,e,run,changes,writes=case
     monkeypatch.setattr(F.editorial,'CONTENT_POLICY','reference_v1')
@@ -212,6 +212,16 @@ def test_actual_recovered_zero_batch_has_one_idle_slot_and_no_double_dispatch(ca
     if state_kind=='untrusted_asset':e['asset_url']='https://example.org/other'
     if state_kind=='prior_success':summary['accepted']=1
     if state_kind=='published':state['published'][e['slug']]={'bvid':'BVpublished'}
+    if state_kind in ('burst','one_left','refill','busy_alias'):
+        for n in range(9):
+            other=deepcopy(e)
+            other['slug']=f'alias-{n}'
+            other['source_url']+=str(n)
+            report=other['production_failure_summary']
+            report['slug']=other['slug']
+            report['source_context'].update(source_url=other['source_url'],
+                source_sha256=ctx['source_sha256'] if n==0 else f'{n:064x}')
+            state['dispatched'].append(other)
     stock=dict(inventory_fresh=state_kind!='expired',verified_portrait=20,verified_landscape=20,
         daily_mix_usable=40,experiment_ready=dict(portrait=3,landscape=3))
     monkeypatch.setattr(F,'load_state',lambda:state)
@@ -230,6 +240,9 @@ def test_actual_recovered_zero_batch_has_one_idle_slot_and_no_double_dispatch(ca
             return {}
         if 'runs?' in path:
             busy=[]
+            if 'status=in_progress' in path:
+                if state_kind=='one_left':busy=[dict(display_title='中文源出片 · other')]*5
+                if state_kind=='busy_alias':busy=[dict(display_title='中文源出片 · alias-0')]
             if state_kind=='full':busy=[dict(display_title='中文源出片 · other')]*6
             if ((state_kind=='active' and 'status=in_progress' in path) or
                     (state_kind=='queued' and 'status=queued' in path)):
@@ -239,6 +252,15 @@ def test_actual_recovered_zero_batch_has_one_idle_slot_and_no_double_dispatch(ca
         if F.SOURCE_INVENTORY_KEY in path:return b'{}'
         return {}
     monkeypatch.setattr(F,'gh',api)
+    if state_kind in ('burst','one_left','refill','busy_alias'):
+        event=dict(execution_backend='github')
+        if state_kind=='refill':event['_refill_count']=2
+        F._dispatch_admitted(event)
+        slugs={row['slug'] for row in sends}
+        assert len(slugs)==len(sends)==dict(burst=6,one_left=1,refill=2,busy_alias=5)[state_kind]
+        assert len(slugs & {'alias-0',e['slug']})<=int(state_kind!='busy_alias')
+        assert all(row['auto_publish']=='false' for row in sends)
+        return
     F._dispatch_admitted({'execution_backend':'github'})
     F._dispatch_admitted({'execution_backend':'github'})
     assert len(sends)==int(state_kind=='ready')

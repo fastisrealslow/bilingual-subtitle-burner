@@ -2814,8 +2814,29 @@ def _dispatch_admitted(event=None, context=None):
         gh('GET',f'/actions/workflows/{WF_PRODUCE}/runs?status={status}&per_page=100',timeout=30).get('workflow_runs',[])]
     active=len(active_runs)
     busy_slugs={str(run.get('display_title') or '').partition(' · ')[2].strip() for run in active_runs}
-    repair_slugs-=busy_slugs
-    repair_pending=bool(repair_slugs)
+    # When stock is full, use idle workers for separate failed mothers.
+    # Keep at most one unbound legacy repair. An in-flight pilot owns its
+    # entire media digest even when it uses another slug.
+    occupied=set()
+    def recovery_digest(e):
+        summary=e.get('production_failure_summary')
+        ctx=summary.get('source_context') if isinstance(summary,dict) else None
+        return ctx.get('source_sha256') if isinstance(ctx,dict) else None
+    recent_entries=list(_latest_dispatches(st))
+    for e in recent_entries:
+        if e['slug'] in busy_slugs:
+            media=recovery_digest(e)
+            if isinstance(media,str) and media:occupied.add(media)
+    ready=set()
+    for e in sorted((row for row in recent_entries if row['slug'] in repair_slugs-busy_slugs),
+                    key=lambda row:float(row['source_check_retry_after'])):
+        media=recovery_digest(e)
+        if not isinstance(media,str) or not re.fullmatch('[a-f0-9]{64}',media):media=None
+        if media in occupied:continue
+        occupied.add(media)
+        ready.add(e['slug'])
+    repair_slugs=ready
+    repair_pending=bool(ready)
     exp_needs=treatment_replenishment_deficits(inventory,st,active_runs,time.time())
     initial_experiment_needs=dict(exp_needs)
     normal_deficits=replenishment_deficits(inventory)
@@ -2825,8 +2846,9 @@ def _dispatch_admitted(event=None, context=None):
     landscape_admissions=landscape_admission_deficit(inventory,st,active_runs)
     if active>=MAX_ACTIVE_SOURCES:
         return {'dispatched':0,'active_sources':active,**inventory}
+    repair_limit=1 if any(effective_deficits.values()) else len(repair_slugs)
     target=min(target,MAX_ACTIVE_SOURCES-active,1 if recent_probe else
-               max(sum(effective_deficits.values()),int(repair_pending)))
+               max(sum(effective_deficits.values()),repair_limit if repair_pending else 0))
     # Admission uses actual active runs, never historical pending placeholders.
     items_raw = gh("GET", f"/contents/{DATA_JSON}?ref=main", raw=True)
     j = json.loads(items_raw.decode())
@@ -2901,7 +2923,8 @@ def _dispatch_admitted(event=None, context=None):
         retry_at=entry.get('source_check_retry_after')
         if not retry_at or time.time()<float(retry_at) or entry.get('failed'):continue
         if entry['slug'] in busy_slugs:continue
-        priority_repair=entry['slug'] in repair_slugs and repaired<1
+        priority_repair=entry['slug'] in repair_slugs and repaired<repair_limit
+        if not any(effective_deficits.values()) and not priority_repair:continue
         retry_layout=experiment_retry_layout(entry,st,exp_needs,active_runs)
         planned_entry={**entry,'output_layout':retry_layout}
         if (story_reuse and inventory.get('daily_mix_usable',0)>=MAX_PUBLISH_PER_DAY
