@@ -457,3 +457,40 @@ def test_spare_checks_rotate_old_series_without_counting_anchor(tmp_path,monkeyp
     else:
         assert calls==[parent,other] and report['exact_checks']==2 and report['anchor_checks']==1
         assert report['added_bvids']==[other] and not seeds[1]['direct_dispatch']
+
+
+def test_archive_productive_pages_use_existing_slots(tmp_path, monkeypatch):
+    import seed_growth as G
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    monkeypatch.setattr(G,'census',lambda _:dict(total=0))
+    monkeypatch.setattr(G,'existing_roots',lambda _:set())
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    (tmp_path/'bilibili_seeds.json').write_text('{"seeds":[]}')
+    topic=G.ARCHIVE_QUERIES[0]
+    calls=[]
+    def search(self,q):
+        calls.append((q,self.config['start_page']))
+        if q != topic:return []
+        return [dict(bvid=f'BV{i:010d}',title='林园访谈',duration=300,up='作者')
+                for i in [1,2,3,3]]+[dict(bvid='BV0000000004',title='林园访谈',duration=300,up='已注销')]
+    monkeypatch.setattr(monitor.BilibiliSearchSource,'_fetch_via_api',search)
+    def check(row):
+        return dict(row,status='not_verified',api_code=-404)
+    first=G.run(tmp_path,limit=48,verify=check)
+    assert len(calls)==12 and first['search_new_leads'][topic]==3
+    assert not first['added_count'] and first['exact_checks']==3
+    calls.clear()
+    second=G.run(tmp_path,limit=48,verify=check)
+    assert len(calls)==len(set(calls))==12 and calls[5]==(topic,3)
+    assert second['search_new_leads'][topic]==second['exact_checks']==0
+    assert not json.loads((tmp_path/'.automation/seed_growth_scan.json').read_text())['archive_followups']
+
+
+def test_archive_followups_do_not_displace_all_new_topics(tmp_path):
+    import seed_growth as G
+    state=dict(archive_followups=list(G.ARCHIVE_QUERIES[20:30]))
+    planned=list(G.archive_batch(tmp_path/'scan.json',state,9))
+    assert planned[2::3]==list(G.ARCHIVE_QUERIES[20:23])
+    assert [q for q in planned if q in G.ARCHIVE_QUERIES[:6]]==list(G.ARCHIVE_QUERIES[:6])
+    assert len(set(planned))==9

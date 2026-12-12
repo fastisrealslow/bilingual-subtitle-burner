@@ -48,6 +48,11 @@ ARCHIVE_QUERIES = tuple('林园 ' + topic for topic in (
     '投资者提问', '现场交流', '采访', '对话', '股东会', '演讲实录',
     '投资心得', '投资风险', '长期持有', '价值投资', '资产配置', '复利',
     '2015', '2016', '2017', '2018', '2020', '2021', '2022', '2023',
+    '牛市初期', '改变命运', '年轻人', '确定性', '炒股秘籍', '科技股',
+    '财务指标', '垄断企业', '好公司', '赚钱机器', '创新药', '医药行业',
+    '泡沫', '竞争格局', '原始观点', '早期采访', '估值体系', '可转债组合',
+    '港股通', '现金流折现', '分红再投资', '行业龙头', '牙科医院', '老登股',
+    '长期复利', '风险控制', '巴菲特', '能力圈', '片仔癀股东大会', '北大演讲',
 ))
 
 
@@ -58,6 +63,29 @@ INTERVIEW_QUERIES = tuple('林园 ' + topic for topic in (
     '访谈 2020', '对话 2021', '交流 2022', '采访 2023', '访谈 2024',
     '论坛 2025', '采访 2026', '茅台 股东 发言',
 ))
+
+
+def archive_batch(path, state, limit):
+    """Reserve up to one in three archive slots for a productive next page."""
+    ordinary = rotating_batch('archive_queries', ARCHIVE_QUERIES, path, limit, state=state)
+    queue = state.setdefault('archive_followups', [])
+    prior = list(queue)
+    used = set()
+    for index in range(limit):
+        query = None
+        if index % 3 == 2:
+            while prior:
+                candidate = prior.pop(0)
+                if candidate in ARCHIVE_QUERIES and candidate in queue and candidate not in used:
+                    query = candidate
+                    queue.remove(candidate)
+                    break
+        if query is None:
+            query = next((q for q in ordinary if q not in used), None)
+        if query is None:
+            return
+        used.add(query)
+        yield query
 
 
 def discovery_queries(path, prefer_long=False, state=None):
@@ -354,7 +382,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             yield from discovery_queries(state, prefer_long, state=search_scan)
             if os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1' or replenishing:
                 return
-            archive = rotating_batch('archive_queries', ARCHIVE_QUERIES, state, 9, state=search_scan)
+            archive = archive_batch(state, search_scan, 9)
             interviews = rotating_batch('interview_queries', INTERVIEW_QUERIES, state, 3, state=search_scan)
             for extra in range(min(9, len(ARCHIVE_QUERIES))):
                 if time.monotonic() >= deadline - 110:
@@ -401,6 +429,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 source = monitor.BilibiliSearchSource(dict(pages=2, start_page=first_page,
                     duration_filter=duration_filter), {})
                 source.http_get = request
+                previous_size = len(pending)
                 for row in source._fetch_via_api(query):
                     bvid = row.get('bvid', '')
                     if (BVID.fullmatch(bvid) and bvid not in roots
@@ -419,6 +448,17 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                             if not was_pending:
                                 pending.pop(bvid)
                             discovery_excluded[exclusion]+=1
+                # Count distinct, eligible leads only. Do not count them as
+                # verified, change retry clocks or spend extra request slots.
+                new_count = len(pending) - previous_size
+                report.setdefault('search_new_leads', {})[query] = new_count
+                if query in ARCHIVE_QUERIES and duration_filter is None:
+                    queue = search_scan.setdefault('archive_followups', [])
+                    if query in queue:
+                        queue.remove(query)
+                    if new_count >= 3 and first_page < 19:
+                        queue.append(query)
+                    write_json(state, search_scan)
             except Exception as exc:
                 observation = {}
                 if getattr(exc,'code',None) in {403,412,429}:
