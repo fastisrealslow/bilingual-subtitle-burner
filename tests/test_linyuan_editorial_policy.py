@@ -12,6 +12,23 @@ import editorial_policy as policy
 import produce_cn as produce
 
 
+def test_verified_stock_deduplicates_same_mother_excerpt_across_slugs():
+    def record(slug,digest,start,end,expiry='2027-03-06T17:20:42Z'):
+        return dict(slug=slug,expires_at=expiry,parts=[
+            dict(status='verified',source_sha256=digest,segments=[dict(start=start,end=end)])])
+
+    inventory=dict(artifacts=[
+        record('ly-old','a'*64,597.64,789.96),
+        record('ly-current','a'*64,100,160),
+        record('ly-other-mother','b'*64,200,260),
+        record('ly-expired','a'*64,300,360,'2026-12-01T00:00:00Z'),
+    ])
+    ranges=policy.verified_stock_ranges(inventory,'a'*64,'ly-current','2026-12-12T00:00:00Z')
+    assert ranges==[[(597.64,789.96)]]
+    assert policy.verified_stock_duplicate([(597.8,790.1)],ranges)
+    assert not policy.verified_stock_duplicate([(597.8,750)],ranges)
+
+
 def complete_meta():
     return dict(duration_sec=150, segments=[dict(start=600,end=750)],
         editorial_review=dict(version=policy.VERSION,standalone_opening=True,

@@ -133,6 +133,33 @@ def source_version_error(meta, source_url, state):
     return None
 
 
+def verified_stock_ranges(inventory, digest, current_slug, now):
+    """Get ranges already delivered from the same exact mother file."""
+    if not digest:
+        return []
+    ranges=[]
+    for artifact in inventory.get('artifacts',[]):
+        if artifact.get('slug')==current_slug:
+            continue
+        if (artifact.get('expires_at') or '')<=now:
+            continue
+        for part in artifact.get('parts',[]):
+            if part.get('status')=='verified' and part.get('source_sha256')==digest:
+                previous=intervals(part.get('segments'))
+                if previous:
+                    ranges.append(sorted(previous))
+    return ranges
+
+
+def verified_stock_duplicate(candidate, previous_ranges):
+    """Match the same excerpt even if ASR moves a boundary by a fraction of a second."""
+    candidate=sorted(candidate)
+    return bool(candidate) and any(
+        len(candidate)==len(previous) and all(
+            abs(a-c)<=.5 and abs(b-d)<=.5 for (a,b),(c,d) in zip(candidate,previous))
+        for previous in previous_ranges)
+
+
 def source_reuse_error(meta, source_url, state):
     """Permit different arguments from a mother only with usable old ranges.
 

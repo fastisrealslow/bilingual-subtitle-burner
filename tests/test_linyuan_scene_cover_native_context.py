@@ -111,6 +111,33 @@ def test_new_video_keeps_editorial_as_last_live_fallback(monkeypatch,tmp_path):
     assert attempts==['scene','editorial']
 
 
+def test_new_video_recovers_from_adjacent_original_before_adding_text(monkeypatch,tmp_path):
+    def retained(*args,**options):
+        assert options['style']=='scene'
+        raise P.VisualQualityError('人脸原始像素不足96')
+
+    checked=[]
+    def original(src,start,end,*args,**options):
+        assert src=='original.mp4'
+        assert options['style']=='scene' and options['clean_scene_crop']
+        checked.append((start,end,options['adjacent_to']))
+
+    monkeypatch.setattr(P,'make_live_clip_cover',retained)
+    monkeypatch.setattr(P,'make_cover',original)
+    assert P.make_new_video_cover('original.mp4','tracked.mp4',[(5,20)],'标题','林园',
+        tmp_path/'cover.jpg',source_duration=23)==('scene',None)
+    assert checked==[(0,5,(5,20))]
+
+
+def test_reference_fallback_preserves_both_rejection_reasons(monkeypatch,tmp_path):
+    def fail(*args,**options):
+        raise P.VisualQualityError('人脸不足96' if options['style']=='scene' else '清晰度不足60')
+
+    monkeypatch.setattr(P,'make_live_clip_cover',fail)
+    with pytest.raises(P.VisualQualityError,match='人脸不足96.*清晰度不足60'):
+        P.make_new_video_cover('original.mp4',None,[(5,20)],'标题','林园',tmp_path/'cover.jpg')
+
+
 def test_story_cover_tries_all_source_intervals_without_adding_a_title(monkeypatch,tmp_path):
     checked=[]
 

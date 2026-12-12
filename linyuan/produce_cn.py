@@ -4139,8 +4139,9 @@ def make_live_clip_cover(src, tracked, start, end, title, speaker, out_path, *,
 
 def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                          clean_filter='', preferred_time=None, reference_path=None,
-                         style='scene', automatic=True, allow_editorial_fallback=True):
-    """Look across material actually included in the new video before adding text."""
+                         style='scene', automatic=True, allow_editorial_fallback=True,
+                         source_duration=None):
+    """Search retained intervals, then adjacent original frames before adding text."""
     start,end=intervals[0]
     options=dict(clean_filter=clean_filter,preferred_time=preferred_time,
                  reference_path=reference_path)
@@ -4168,17 +4169,38 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 return 'scene',None
             except VisualQualityError as exc:
                 errors.append(str(exc))
+    if source_duration:
+        ordered=sorted(distinct_intervals)
+        neighbors=[]
+        for index,(lo,hi) in enumerate(ordered):
+            before=max(0,lo-15,ordered[index-1][1] if index else 0)
+            after=min(source_duration,hi+15,
+                      ordered[index+1][0] if index+1<len(ordered) else source_duration)
+            neighbors.extend((a,b,(lo,hi)) for a,b in ((before,lo),(hi,after)) if b-a>=1)
+        for lo,hi,retained in neighbors[:4]:
+            try:
+                make_cover(src,lo,hi,title,speaker,out_path,style='scene',
+                           reference_path=reference_path,clean_scene_crop=True,
+                           adjacent_to=retained)
+                print(f'[封面] 使用原片邻近镜头 {lo:.2f}–{hi:.2f} 秒，原选段 {retained[0]:.2f}–{retained[1]:.2f} 秒',
+                      flush=True)
+                return 'scene',None
+            except VisualQualityError as exc:
+                errors.append(f'邻近镜头：{exc}')
     fallback_reason='；'.join(dict.fromkeys(errors))
     if not allow_editorial_fallback:
         raise VisualQualityError(fallback_reason)
-    style,_=make_live_clip_cover(src,tracked,start,end,title,speaker,out_path,
-                                 style='editorial',**options)
+    try:
+        style,_=make_live_clip_cover(src,tracked,start,end,title,speaker,out_path,
+                                     style='editorial',**options)
+    except VisualQualityError as exc:
+        raise VisualQualityError(f'原片无字封面：{fallback_reason}；带字原片封面：{exc}') from exc
     return style,fallback_reason
 
 
 def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                video_filter="", preferred_time=None, reference_path=None, style="photo",
-               allow_editorial_fallback=False, clean_scene_crop=False):
+               allow_editorial_fallback=False, clean_scene_crop=False, adjacent_to=None):
     """封面:抽帧 → 人脸检测裁切 → 16:9 → 底部渐变 → 标题大字。
 
     竖屏视频也输出 16:9 横屏封面(2026-08-23 修复):B站封面信息流是横屏显示,
@@ -4293,6 +4315,8 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                     source_frame_sha256=_file_sha256(original),method='measured_overlay_avoidance_real_pixels',
                     source_second=frame_times[original],source_interval=[seg_start,seg_end],
                     source_filter_applied=bool(video_filter))
+                if adjacent_to is not None:
+                    scene_crops[str(target)]['adjacent_to_retained_interval']=list(adjacent_to)
                 scene_crops[str(target)]['black_border_measurement']=border_proof
                 scene_crops[str(target)]['proposal_attempts']=proposal_attempt+1
                 cleaned.append(target)
@@ -5891,7 +5915,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                  allow_empty=False, visual_report=None, source_report=None,
                  prefer_live_video=False, existing_titles=None,
                  preselected_picks=None, require_live_video=False,
-                 _portrait_attempt=False, _picture_phase=None, _native_cleanup_retry=False):
+                 _portrait_attempt=False, _picture_phase=None, _native_cleanup_retry=False,
+                 verified_stock_ranges=()):
     """出一段视频。suffix='' 或 '_2' 等。target_sec 控制时长（短金句 180 / 中视频 420）。
     返回 meta dict；allow_empty=True 且本段没有够格金句时返回 None（不出片）。"""
     prefer_live_video = prefer_live_video or require_live_video
@@ -5904,6 +5929,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         return None
     from publishing_experiment import profile, TREATMENT
     story_treatment=(profile()==TREATMENT and len(picks)==1 and bool(picks[0].get('story_selection')))
+    cover_intervals=[(cues[pick['start']]['start'],cues[pick['end']]['end']) for pick in picks]
+    if not story_treatment and editorial.verified_stock_duplicate(cover_intervals,verified_stock_ranges):
+        raise VisualQualityError('与其他已验收库存的原片指纹及选段重复，跳过重复出片')
     if story_treatment:
         from publishing_experiment import company_subject_error
         story_issue=company_subject_error(picks[0]['story_selection'])
@@ -5939,12 +5967,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 cw_,ch_,cx_,cy_=measured
                 cover_filter=f'crop={cw_}:{ch_}:{cx_}:{cy_}'
         try:
-            cover_intervals=[(cues[pick['start']]['start'],cues[pick['end']]['end']) for pick in picks]
             make_new_video_cover(src,None,cover_intervals,'',speaker,prepared_scene_cover,
                 clean_filter=cover_filter,
                 preferred_time=(visual_report or {}).get('best_cover_time'),
                 reference_path=_download_speaker_reference(speaker,work),
-                style='scene',allow_editorial_fallback=False)
+                style='scene',allow_editorial_fallback=False,
+                source_duration=(source_report or {}).get('duration_sec'))
         except Exception as exc:
             if _picture_phase is not None:_picture_phase['cover_failed']=True
             raise VisualQualityError(f'封面生成/人物/角标复检失败：{exc}') from exc
@@ -6434,14 +6462,13 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             cover_person_image_source = "authority_reference"
         else:
             try:
-                cover_intervals=[(cues[pick['start']]['start'],cues[pick['end']]['end'])
-                                 for pick in picks]
                 selected_cover_style,cover_fallback_reason=make_new_video_cover(
                     src,prepared_live[1][0] if use_live_video else None,
                     cover_intervals,cw["cover_title"],speaker,cover,clean_filter=clean_vf,
                     preferred_time=(visual_report or {}).get("best_cover_time"),
                     reference_path=work / "speaker_reference.jpg",style=selected_cover_style,
-                    automatic=not story_treatment and requested_cover=='auto')
+                    automatic=not story_treatment and requested_cover=='auto',
+                    source_duration=source_report.get('duration_sec'))
                 cover_person_image_source = "verified_source_frame"
             except VisualQualityError as exc:
                 if story_treatment or os.environ.get('COVER_STYLE','auto') in {'photo','scene','editorial'}:raise
@@ -7026,6 +7053,12 @@ def main():
     # other daily slots; failed proposals never consume this acceptance limit.
     # Explicit preview/recovery limits and all ordinary source plans remain.
     output_limit=args.max_outputs or (2 if keynote_review.get('picks') else 0)
+    verified_stock_ranges=()
+    inventory_path=BASE/'.automation'/'source_inventory.json'
+    if publication_state and not os.environ.get('REPAIR_BVID') and inventory_path.is_file():
+        verified_stock_ranges=editorial.verified_stock_ranges(
+            json.loads(inventory_path.read_text()),source_report.get('source_sha256'),
+            args.slug,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
         # Story candidates keep priority. Only a mother with ZERO accepted
@@ -7087,7 +7120,8 @@ def main():
                                  prefer_live_video=args.prefer_live_video and not (preselected_picks
                                      and all(p.get('stock_original_mode')=='audio_card' for p in preselected_picks)),
                                  existing_titles=[x["title"] for x in metas],
-                                 preselected_picks=preselected_picks)
+                                 preselected_picks=preselected_picks,
+                                 verified_stock_ranges=verified_stock_ranges)
         except (VisualQualityError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
             # LLM/part time budgets are local to one candidate.  They must not
             # abort the remaining candidates from the same mother video.
