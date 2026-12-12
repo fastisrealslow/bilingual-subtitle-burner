@@ -21,7 +21,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1114-5a8957":[43560235594,"0f3241fd8b0be4112d4ef37bb8660d0aea7782d818fceea7abc4d6f35414d16d"],"ly-1129-eb4f64":[48985736854,"4ba52d05c2f5aaa7aca084d3e0ea111dd3a55748972dbe8193a0f59f0282fd67"]}
+          selected = {"ly-1212-edc445":[48975400248,"d6a2e6bc0344b418725fad82935784bc83c80ea60c0d42dd0c60942a38a7b443"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           import time
@@ -30,9 +30,11 @@ jobs:
               while True:
                   if time.monotonic()>=end:raise SystemExit("No production capacity")
                   busy=active('in_progress') + active('queued')
-                  if len(busy)<6:break
+                  if len(busy)<6:
+                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48995132751','--jq','.status'],text=True).strip()
+                      if prior=='completed':break
                   print('At capacity, waiting for',slug,flush=True)
-                  time.sleep(60)
+                  time.sleep(90)
               if any(row["display_title"].endswith(slug) for row in busy):continue
               ref=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/git/ref/heads/{os.environ["GITHUB_REF_NAME"]}','--jq','.object.sha'],text=True).strip()
               if ref!=os.environ["GITHUB_SHA"]:raise SystemExit('branch changed')
@@ -40,15 +42,12 @@ jobs:
               state=json.load(open('/tmp/history.json'))
               entry=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
               if not entry.get('failed') or slug in state['published']:continue
-              if slug=='ly-1129-eb4f64':
-                  if entry.get('source_check_run_id')!=46264500670 or entry.get('source_url')!='https://www.bilibili.com/video/BV17w411b7nM' or entry.get('editorial_profile')!='field-story-v1':continue
-              else:
-                  report=entry.get("production_failure_summary") or {}
-                  ctx=report.get("source_context") or {}
-                  if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or
-                      '真人动态区仍有原素材字幕' not in entry.get('last_error','') or report.get('run_id')!=old_run or
-                      report.get('accepted')!=0 or ctx.get('passed')!=True or
-                      ctx.get('source_sha256')!=digest or entry['source_url']!=ctx.get('source_url')):continue
+              report=entry.get("production_failure_summary") or {}
+              ctx=report.get("source_context") or {}
+              if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or
+                  '字幕分屏未完成' not in entry.get('last_error','') or report.get('run_id')!=old_run or
+                  report.get('accepted')!=0 or ctx.get('passed')!=True or
+                  ctx.get('source_sha256')!=digest or entry['source_url']!=ctx.get('source_url')):continue
               source = entry['source_url']
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,

@@ -2185,6 +2185,19 @@ def caption_display_interval(start, end):
     return start,end
 
 
+def final_caption_enumeration(entries):
+    """An explicit sentence-final list can close with a retrospective 这些."""
+    raw=''.join(e.get('zh','') for e in entries).strip()
+    match=re.search(r'(?:^|[。！？])((?:[\u4e00-\u9fff]{2,6}、){1,3}[\u4e00-\u9fff]{2,6})这些[。！]$',raw)
+    if not match:return None
+    import jieba.posseg as posseg
+    items=match.group(1).split('、')
+    for item in items:
+        tags=list(posseg.cut(item))
+        if len(tags)!=1 or not tags[0].flag.startswith('n'):return None
+    return ''.join(items)+'这些'
+
+
 def caption_affirmation_ends(entries):
     """Source-punctuated 是/对/也是 replies are complete, not predicate tails."""
     raw=''.join(e.get('zh','') for e in entries)
@@ -2199,6 +2212,7 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
     strip = lambda t: re.sub(r'[\s，。！？；：、]', '', t)
     chars,entry_bounds,punctuation_bounds=caption_timeline(entries)
     affirmation_ends=caption_affirmation_ends(entries)
+    final_list=final_caption_enumeration(entries)
     source=''.join(c[0] for c in chars)
     if not isinstance(texts,list) or not texts or not all(isinstance(t,str) and strip(t) for t in texts):
         raise ValueError('完整意群分组为空或格式错误')
@@ -2286,6 +2300,7 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
                     continue
                 part = source[a:b]
                 if (unfinished_caption_tail(part) and b not in affirmation_ends
+                        and not (b==len(source) and part==final_list)
                         or dependent_caption_start(part)):
                     continue
                 begin,finish=caption_display_interval(chars[a][1],chars[b-1][2])
@@ -2315,7 +2330,8 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
         text=re.sub(r'\s+','',original_text); end=offset+len(strip(text))
         text=source_punctuation(text,offset)
         if end not in bounds: raise ValueError('意群分组切断完整词')
-        if unfinished_caption_tail(strip(text)) and end not in affirmation_ends:
+        if (unfinished_caption_tail(strip(text)) and end not in affirmation_ends
+                and not (end==len(source) and strip(text)==final_list)):
             raise ValueError('意群以未完成的连接词结束：'+text)
         if dependent_caption_start(strip(text)):
             raise ValueError('意群不能以依附上一屏的成分开头：'+text)
@@ -2418,6 +2434,7 @@ def source_caption_groups(entries, layout, *, delayed_objects=()):
     import jieba.posseg as posseg
     chars,entry_bounds,punctuation_bounds=caption_timeline(entries)
     affirmation_ends=caption_affirmation_ends(entries)
+    final_list=final_caption_enumeration(entries)
     source=''.join(c[0] for c in chars)
     if not source:raise ValueError('字幕原文为空')
     bounds=sorted({0,len(source)}|{b for a,b in word_spans(source)}|punctuation_bounds)
@@ -2444,6 +2461,7 @@ def source_caption_groups(entries, layout, *, delayed_objects=()):
             if duration>layout.get('_phrase_limit',6):break
             if duration<.8:continue
             if (unfinished_caption_tail(part) and b not in affirmation_ends
+                        and not (b==len(source) and part==final_list)
                     or dependent_caption_start(part)):continue
             if part.startswith('的话'):continue
             if b<len(source) and (re.search(r'(?:就像|比如说|确实|不会|不能|应该|必须|需要|认为|觉得)$',part)
