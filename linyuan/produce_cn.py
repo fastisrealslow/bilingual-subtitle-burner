@@ -7476,6 +7476,9 @@ def main():
                         try:
                             picture_samples=try_sample(src,_download_speaker_reference(args.speaker,work),
                                 _local_face_models(),LOCAL_FACE_COSINE_THRESHOLD,source_report['duration_sec'],
+                                mark_probe=lambda offset,length:selected_segment_exclusions(
+                                    src,offset,length,work/'retry-preview-marks',
+                                    source_report.get('detected_corner_logos') or ()),
                                 cues=cues,groups=remaining_windows(cues,removed) if source_report['duration_sec']>810 else ())
                         except (ValueError,RuntimeError,OSError,VisualQualityError):
                             picture_samples=[]

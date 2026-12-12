@@ -3,7 +3,7 @@ import math
 import time
 
 
-def sample(src,reference,models,threshold,duration,*,limit=540,seconds=70,offset=0):
+def sample(src,reference,models,threshold,duration,*,limit=540,seconds=70,offset=0,marks=None):
     import cv2
     started=time.monotonic()
     detector=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.80,
@@ -48,12 +48,21 @@ def sample(src,reference,models,threshold,duration,*,limit=540,seconds=70,offset
                 if min(f[2],f[3])<96:continue
                 feature=recognizer.feature(recognizer.alignCrop(frame,f))
                 if float(recognizer.match(identity,feature,cv2.FaceRecognizerSF_FR_COSINE))>=threshold:
+                    if marks is not None and not has_room(f,frame.shape,marks):continue
                     matched=True
                     break
             rows.append((round(n/fps,3),matched))
         return rows
     finally:
         cap.release()
+
+
+def has_room(face,shape,marks):
+    # Match the render preflight in original source coordinates. Passing a
+    # sampled frame is only a hint for ranking complete transcript answers.
+    from live_tracking import geometry_obstruction
+    height,width=shape[:2]
+    return geometry_obstruction(face,width,height,marks) is None
 
 
 def stable_groups(cues,groups,samples,minimum,query):
@@ -145,16 +154,23 @@ def preview_interval(cues, groups, duration):
     return max(starts,key=score),810
 
 
-def try_sample(src,reference,models,threshold,duration,*,cues=(),groups=()):
+def try_sample(src,reference,models,threshold,duration,*,cues=(),groups=(),mark_probe=None):
     # Only the ordering of optional retries benefits from this probe.
     # A partial or unavailable preview never becomes a negative verdict.
     if not 60<=duration<=5400:return []
     try:
+        offset,length=0,duration
         if duration>810:
             interval=preview_interval(cues,groups,duration)
             if not interval:return []
             offset,length=interval
-            return sample(src,reference,models,threshold,length,offset=offset)
-        return sample(src,reference,models,threshold,duration)
+        marks=()
+        if mark_probe:
+            try:
+                marks=tuple(mark_probe(offset,length))
+            except Exception:
+                # Optional OCR failure cannot veto the original proposals.
+                pass
+        return sample(src,reference,models,threshold,length,offset=offset,marks=marks)
     except Exception:
         return []
