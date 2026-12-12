@@ -1,4 +1,4 @@
-name: 核对原声和标题修复与主线生产的兼容性
+name: 原始失败证据及正式调度回归
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212]
@@ -19,23 +19,43 @@ jobs:
           path: pilot-code
           persist-credentials: false
           sparse-checkout: |
-            guard-test
+            trial-worker
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: |
-          test ! -e tests/test_linyuan_indication_scope.py
-          cp pilot-code/guard-test/tests/test_linyuan_indication_scope.py tests/test_linyuan_indication_scope.py
-          test "$(git hash-object linyuan/title_rewrite.py)" = b242b7dccace357bcd72c22dcd7ac10b3dd93725
-          cp pilot-code/guard-test/linyuan/title_rewrite.py linyuan/title_rewrite.py
-          test "$(git hash-object linyuan/transcript_audit.py)" = 3f5511b2ea07022ded1a6eaf166b1d4e0a82b2b8
-          cp pilot-code/guard-test/linyuan/transcript_audit.py linyuan/transcript_audit.py
-          test "$(git hash-object tests/test_linyuan_transcript_audit.py)" = 9f36333d09981390a61a167532cdb84dc13f8a55
-          cp pilot-code/guard-test/tests/test_linyuan_transcript_audit.py tests/test_linyuan_transcript_audit.py
-          test "$(git hash-object linyuan/produce_cn.py)" = c40163671bd5b345e32e7dddb7c5aa7f7b578e48
-          cp pilot-code/guard-test/linyuan/produce_cn.py linyuan/produce_cn.py
-          test "$(git hash-object tests/test_linyuan_asr_integrity.py)" = 062e8086bf45575e99fa1e5079cd9b4b62e45766
-          cp pilot-code/guard-test/tests/test_linyuan_asr_integrity.py tests/test_linyuan_asr_integrity.py
+          test "$(git hash-object linyuan/fc/index.py)" = 594cd334c89b494e073fc4be2b1810e67c550578
+          cp pilot-code/trial-worker/index.py linyuan/fc/index.py
+          cp pilot-code/trial-worker/test_linyuan_structural_recovery_scope.py tests/
           pip install -q pytest requests numpy pillow jieba 'opencv-python-headless<5' pyyaml
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          python -m pytest -q tests/test_linyuan_title*.py tests/test_linyuan_indication_scope.py tests/test_linyuan_transcript_audit.py tests/test_linyuan_asr_integrity.py tests/test_linyuan_audio_preprocessing.py tests/test_linyuan_audio_signal_probe.py tests/test_linyuan_qwen_evidence.py tests/test_linyuan_caption_timeout.py tests/test_linyuan_source_selection.py tests/test_linyuan_production_history.py tests/test_linyuan_visual_before_copy.py tests/test_linyuan_editorial_policy.py
+          python -m pytest -q tests/test_linyuan_adapter_recovery.py tests/test_linyuan_backlog_transfer_budget.py tests/test_linyuan_afternoon_treatment_layout.py tests/test_linyuan_candidate_window_starvation.py tests/test_linyuan_caption_shared_end_clock.py tests/test_linyuan_experiment_replenishment.py tests/test_linyuan_experiment_retry_layout.py tests/test_linyuan_experiment_duration_probe.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_inventory_backlog_targets.py tests/test_linyuan_ordinary_mother_mix.py tests/test_linyuan_netease_ci_admission.py tests/test_linyuan_reserve_integrity.py tests/test_linyuan_netease_network_recovery.py tests/test_linyuan_preflight_recovery.py tests/test_linyuan_portrait_recovery_scope.py tests/test_linyuan_recent_context_probe.py tests/test_linyuan_scene_cover_text_recovery.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_quality_gates.py tests/test_linyuan_runner_dispatch.py tests/test_linyuan_scene_selection.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_spoken_range_recovery.py tests/test_linyuan_structural_recovery_scope.py tests/test_linyuan_source_supply.py tests/test_linyuan_treatment_only_admission.py tests/test_linyuan_story_source_feasibility.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_tracked_bar_recovery.py tests/test_linyuan_treatment_admission_evidence.py tests/test_linyuan_standalone_confirmation.py tests/test_linyuan_unknown_probe_dispatch_window.py tests/test_linyuan_verified_recovery.py
+
+      - name: Read-only replay of the retained November medium-source failure
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          LINYUAN_CONTENT_POLICY: reference_v1
+        run: |
+          python - <<'PY'
+          import json,sys
+          sys.path.insert(0,'linyuan/fc')
+          import index as f
+          st=json.load(open("linyuan/.automation/fc_state.json"))
+          slug='ly-1107-7a922f'
+          entry=next(e for e in f._latest_dispatches(st) if e['slug']==slug)
+          snapshot=dict(dispatched=[entry],published=st['published'])
+          f.save_state=lambda _:None
+          f.log_event=lambda *args:None
+          get=f.gh
+          def readonly(method,path,*args,**kwargs):
+              assert method=='GET'
+              return get(method,path,*args,**kwargs)
+          f.gh=readonly
+          assert f.editorial.CONTENT_POLICY=='reference_v1'
+          runs=f._historical_medium_runs(snapshot,{slug:entry})
+          assert len(runs)==1 and runs[0]['id']==42391686811
+          assert f._recover_changed_production_rule(snapshot,entry,runs[0])
+          p=entry['automatic_rule_recoveries']['medium-keynote-v1']
+          assert p['previous_blob']==f.LONG_ONLY_PROPOSER and p['current_blob']==f.MEDIUM_PROPOSER
+          print('Replay verified',slug,p['run_id'],f.pending_rule_recovery(entry))
+          PY

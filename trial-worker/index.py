@@ -4466,6 +4466,85 @@ def _keynote_recovery_source_eligible(candidate, run, *, medium=False):
     return True
 
 
+# Reviewed blobs of keynote_proposals.py. In the old file the only eligible
+# source duration is 900..5400; the new one adds 60..899 under reference_v1.
+# Do not infer this delta from a failed comparison or an unrelated commit.
+LONG_ONLY_PROPOSER='dc5be170edb01ca7a84d5a9ca23cd3e67f7c4f61'
+MEDIUM_PROPOSER='f71a8905bc6007d5b387cb507d226b1f974cdc32'
+
+
+def _historical_medium_runs(st,eligible):
+    """Look beyond the last 1000 failures only for retained, exact zero batches."""
+    if editorial.CONTENT_POLICY!='reference_v1':return []
+    def digest(e):
+        summary=e.get('production_failure_summary')
+        source=summary.get('source_context') if isinstance(summary,dict) else None
+        return source.get('source_sha256') if isinstance(source,dict) else None
+    entries=list(_latest_dispatches(st))
+    pending=sum(bool(e.get('source_check_retry_after')) and not e.get('failed')
+                and 'medium-keynote-v1' in (e.get('automatic_rule_recoveries') or {}) for e in entries)
+    if pending>=MAX_ACTIVE_SOURCES:return []
+    occupied={digest(e) for e in entries if isinstance(digest(e),str) and (
+        not e.get('failed') or 'medium-keynote-v1' in (e.get('automatic_rule_recoveries') or {}))}
+    for published in st.get('published',{}).values():
+        if not isinstance(published,dict):continue
+        for part in published.get('parts') or []:
+            if isinstance(part,dict) and isinstance(part.get('source_sha256'),str):
+                occupied.add(part['source_sha256'])
+    candidates=[]
+    for slug,e in eligible.items():
+        if (not e.get('failed') or e.get('slug')!=slug or slug in st.get('published',{})
+                or slug in REVIEW_PAUSED_SLUGS or e.get('repair_bvid') or e.get('experiment_parent_slug')
+                or e.get('production_rules_version')!=PRODUCTION_RULES_VERSION
+                or e.get('asset_url') not in (None,'',e.get('source_url'))
+                or not e.get('source_url') or not str(e.get('last_error') or '').startswith('原文中未找到满足20秒')
+                or '起止边界明确' not in e['last_error'] or processed_part_indices(e)):continue
+        proof=e.get('failure_evidence')
+        if not isinstance(proof,dict) or proof.get('retained') is not True:continue
+        origin=proof.get('run_id')
+        if (type(origin) is not int or origin<=0 or proof.get('name')!='production-reject-'+slug
+                or not _keynote_recovery_source_eligible(e,{'id':origin},medium=True)):continue
+        report=e['production_failure_summary'];source=report['source_context']
+        size=source.get('resolution')
+        if (report['artifact_id']!=proof.get('artifact_id') or source['source_url']!=e['source_url']
+                or not isinstance(size,dict) or type(size.get('short_edge')) is not int
+                or size['short_edge']<720 or digest(e) in occupied):continue
+        candidates.append((origin,slug,digest(e)))
+    if not candidates:return []
+    # Page through stored failed run IDs, never select a merely similar URL.
+    candidates.sort(reverse=True)
+    cursor=int(st.get('medium_history_cursor') or 0)%len(candidates)
+    batch=(candidates[cursor:]+candidates[:cursor])[:min(3,MAX_ACTIVE_SOURCES-pending)]
+    result=[]
+    for origin,slug,media in batch:
+        if media in occupied:continue
+        try:
+            run=gh('GET',f'/actions/runs/{origin}')
+            if (run.get('id')!=origin or run.get('conclusion')!='failure'
+                    or run.get('status')!='completed' or not run.get('updated_at')
+                    or run.get('path')!='.github/workflows/'+WF_PRODUCE
+                    or run.get('head_branch')!='main' or run.get('display_title')!='中文源出片 · '+slug
+                    or not re.fullmatch('[0-9a-f]{40}',str(run.get('head_sha') or ''))):continue
+            result.append(run);occupied.add(media)
+        except (OSError,ValueError,TypeError,AttributeError):
+            continue
+    st['medium_history_cursor']=(cursor+len(batch))%len(candidates)
+    return result
+
+
+def _medium_file_change(run):
+    ref=run.get('head_sha')
+    if not isinstance(ref,str) or not re.fullmatch('[0-9a-f]{40}',ref):return False
+    try:
+        for rev,expected in ((ref,LONG_ONLY_PROPOSER),('main',MEDIUM_PROPOSER)):
+            doc=gh('GET','/contents/linyuan/keynote_proposals.py?ref='+rev)
+            if (doc.get('path')!='linyuan/keynote_proposals.py' or doc.get('type')!='file'
+                    or doc.get('sha')!=expected):return False
+    except (OSError,ValueError,TypeError,AttributeError):
+        return False
+    return True
+
+
 def _recover_changed_production_rule(st, candidate, run):
     """Reopen affected old failures once per repair, never quality in general.
 
@@ -4587,15 +4666,19 @@ def _recover_changed_production_rule(st, candidate, run):
                          'transcript-text-only-evidence-v1') else [reason]))
              and not (x[0]=='caption-source-clock-v5' and reason.startswith('封面生成/'))]
     if not matches:return False
-    try:
-        changed=gh('GET',f"/compare/{run['head_sha']}...main").get('files',[])
-    except urllib.error.HTTPError as exc:
-        if exc.code!=422:raise
-        # Old/oversized comparisons are unavailable evidence, not proof that
-        # a rejected source is repaired. Keep it rejected and admit other stock.
-        log_event('rule_recovery_deferred','历史版本差异暂不可读取，保留原质检结论',
-                  str(candidate.get('slug') or ''))
-        return False
+    file_change=matches[0][0]=='medium-keynote-v1' and _medium_file_change(run)
+    if file_change:
+        changed=[]
+    else:
+        try:
+            changed=gh('GET',f"/compare/{run['head_sha']}...main").get('files',[])
+        except urllib.error.HTTPError as exc:
+            if exc.code!=422:raise
+            # Old/oversized comparisons are unavailable evidence, not proof that
+            # a rejected source is repaired. Keep it rejected and admit other stock.
+            log_event('rule_recovery_deferred','历史版本差异暂不可读取，保留原质检结论',
+                      str(candidate.get('slug') or ''))
+            return False
     def affected(case,file):
         if file.get('filename') not in case[2]:return False
         if case[0]=='caption-overlap-ownership-v1':
@@ -4700,10 +4783,12 @@ def _recover_changed_production_rule(st, candidate, run):
                 r'LOCAL_LLM_TIMEOUT_SEC|TEXT_BACKEND)\s*:',line)
                 for line in str(file.get('patch') or '').splitlines())
         return True
-    case=next((x for x in matches if any(affected(x,f) for f in changed)),None)
+    case=matches[0] if file_change else next((x for x in matches if any(affected(x,f) for f in changed)),None)
     if not case:return False
     version,_,paths=case
     history[version]=dict(run_id=run['id'],reason=reason,ts=int(time.time()))
+    if file_change:
+        history[version].update(previous_blob=LONG_ONLY_PROPOSER,current_blob=MEDIUM_PROPOSER)
     if version=='scene-cover-frame-text-v1':
         history[version]['source_context_artifact_id']=candidate['scene_cover_recovery_context']['artifact_id']
     if version=='tracked-source-strips-v1':
@@ -4840,7 +4925,7 @@ def _recover_rule_backlog(st, by_slug):
     page=int(st.get('rule_recovery_page') or 1)
     runs=gh('GET',f'/actions/workflows/{WF_PRODUCE}/runs?status=failure&per_page=100&page={page}').get('workflow_runs',[])
     page_size=len(runs)
-    prioritized=_verified_recovery_runs(st,eligible)
+    prioritized=_verified_recovery_runs(st,eligible)+_historical_medium_runs(st,eligible)
     runs=prioritized+[r for r in runs if r.get('id') not in {p['id'] for p in prioritized}]
     restored=0;seen=set();batch_lookups=0
     for run in runs:
