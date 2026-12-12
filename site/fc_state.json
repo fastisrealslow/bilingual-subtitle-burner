@@ -175910,8 +175910,8 @@
    "publish_time": "2022-07-05T02:55:22+00:00",
    "production_failure_summary": {
     "slug": "ly-1123-e923d1",
-    "run_id": 48975315278,
-    "artifact_id": 16617626269,
+    "run_id": 48984406945,
+    "artifact_id": 16622720527,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -175926,28 +175926,32 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1LS15zNEXY）"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景连续2.04秒缺少人脸"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48975315278,
-    "artifact_id": 16617626269,
+    "run_id": 48984406945,
+    "artifact_id": 16622720527,
     "name": "production-reject-ly-1123-e923d1",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1LS15zNEXY）",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
