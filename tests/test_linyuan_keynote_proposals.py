@@ -292,3 +292,28 @@ def test_dense_reselection_cannot_pad_or_imply_approval(tmp_path, reply):
     assert '0-65' in options and '14-79' in options and '0-79' not in options
     assert not result['picks'] and not result['media_approved']
     assert result['selection_completed'] == (reply == '{"picks":[]}')
+
+
+def test_duplicate_fallback_uses_disjoint_sentences_with_original_indices(tmp_path):
+    original=cues();before=deepcopy(original)
+    sections=K.remaining_windows(original,[(2,2)])
+    assert [[row['start'] for row in rows] for rows in sections]==[[0],[3,4]]
+    def propose(prompt,schema,budget):
+        assert '因为产品的需求稳定' not in prompt
+        starts=schema['properties']['picks']['items']['properties']['start']['enum']
+        return json.dumps(dict(picks=[dict(start=0,end=1) if 0 in starts else dict(start=3,end=3)]))
+    report=K.propose(original,source(),propose,tmp_path/'p.json',excluded=((2,2),))
+    assert [(p['start'],p['end']) for p in report['picks']]==[(0,1),(3,3)]
+    assert report['identity']['published_ranges']==[[2,2]]
+    assert original==before and not report['media_approved']
+    assert K.remaining_windows(original,[(1,3)])==[]
+
+
+def test_unpublished_pick_never_replaced_by_another_topic(monkeypatch):
+    import produce_cn as P
+    picks=[dict(start=0,end=1),dict(start=3,end=3)]
+    history=dict(published={'old':{}})
+    monkeypatch.setattr(P,'published_transcript_error',lambda c,p,s:'duplicate' if p[0]['start']==0 else None)
+    assert P.all_published_ranges(cues(),picks,history)==()
+    assert P.all_published_ranges(cues(),picks[:1],history)==((0,1),)
+    assert P.all_published_ranges(cues(),picks[:1],{})==()

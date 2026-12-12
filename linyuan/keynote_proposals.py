@@ -68,6 +68,29 @@ def windows(cues):
     return result
 
 
+def remaining_windows(cues, excluded):
+    """Only intact source sentences outside all already published ranges."""
+    if not excluded:
+        return windows(cues)
+    result = []
+    seen = set()
+    for rows in windows(cues):
+        group = []
+        for row in [*rows, None]:
+            if row is not None and not any(
+                    row['start'] <= end and start <= row['end'] for start, end in excluded):
+                group.append(row)
+                continue
+            if group:
+                start,end = group[0]['start'],group[-1]['end']
+                if ((start,end) not in seen
+                        and cues[end]['end']-cues[start]['start'] >= editorial.MIN_SECONDS):
+                    result.append(group)
+                    seen.add((start,end))
+                group = []
+    return result
+
+
 def request(rows):
     if sum(len(row['description'])+1 for row in rows)>MAX_WINDOW_CHARS:
         return None  # Never truncate or split an oversized source sentence.
@@ -156,7 +179,7 @@ def duration_retry(cues, rows, rejected):
     return prompt, schema
 
 
-def propose(cues,source_report,call,path,*,budget_sec=1200):
+def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=()):
     path=Path(path)
     source_sha=source_report.get('source_sha256')
     duration=source_report.get('duration_sec')
@@ -165,6 +188,7 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
             or not cues or cues[-1]['end']>duration+1):
         raise ValueError('Sentence proposals require a checked source and valid duration')
     identity=dict(version=VERSION,source_sha256=source_sha,transcript_sha256=digest(cues))
+    if excluded:identity["published_ranges"]=[list(pair) for pair in excluded]
     previous={}
     if path.is_file():
         try:
@@ -179,7 +203,7 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
                 media_approved=False,selection_completed=False)
     from batch_delivery import write_json
     deadline=time.monotonic()+budget_sec
-    for index,rows in enumerate(windows(cues)):
+    for index,rows in enumerate(remaining_windows(cues,excluded)):
         query=request(rows)
         if query is None:continue
         prompt,schema=query;key=digest([prompt,schema])

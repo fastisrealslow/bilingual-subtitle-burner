@@ -6728,6 +6728,16 @@ def published_transcript_error(cues,picks,state):
     return None
 
 
+def all_published_ranges(cues, picks, history):
+    """Only seek another section when every original selection is a text duplicate."""
+    if not picks or not history or not history.get('published'):
+        return ()
+    for pick in picks:
+        if not published_transcript_error(cues,[pick],history):
+            return ()
+    return tuple((pick['start'],pick['end']) for pick in picks)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--max-outputs', type=int, default=0,
@@ -6872,17 +6882,27 @@ def main():
         diagnostics={}
         source_picks=select(cues,whole_source=True,limit=None,diagnostics=diagnostics)
         from keynote_proposals import eligible_duration
-        if (not source_picks and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+        from publishing_experiment import profile as requested_profile, TREATMENT as treatment_profile
+        excluded=()
+        if (source_picks and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+                and eligible_duration(source_report.get('duration_sec'))
+                and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')
+                and requested_profile()!=treatment_profile):
+            excluded=all_published_ranges(cues,source_picks,publication_state)
+        if ((not source_picks or excluded) and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                 and eligible_duration(source_report.get('duration_sec'))):
-            from publishing_experiment import profile as requested_profile, TREATMENT as treatment_profile
             from source_profile_feasibility import native_scene_unavailable
             if requested_profile()!=treatment_profile or native_scene_unavailable(W,H) is None:
                 from keynote_proposals import propose
                 def propose_call(prompt,schema,budget):
                     return llm([dict(role='user',content=prompt)],api_key,temperature=0,
                         max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
-                keynote_review=propose(cues,source_report,propose_call,work/'keynote_proposals.json')
-                source_picks=keynote_review['picks']
+                keynote_review=propose(cues,source_report,propose_call,work/'keynote_proposals.json',
+                    **({'excluded':excluded} if excluded else {}))
+                if excluded:
+                    diagnostics['published_original_ranges']=excluded
+                # Retain the original duplicate verdict if no replacement exists.
+                source_picks=keynote_review['picks'] or source_picks
                 diagnostics['keynote_proposal_count']=len(source_picks)
                 diagnostics['keynote_proposals_completed']=keynote_review['selection_completed']
         if (not source_picks and editorial.CONTENT_POLICY=='reference_v1'
