@@ -462,3 +462,36 @@ def test_comparison_alone_is_not_a_speaker_credit():
                  '某投资人课程，跟林园老师的观点一致'):
         assert not A.watch(VID, page(title=text))
     assert A.watch(VID, page(title='林园谈选股：什么样的股票值得买？'))
+
+
+def test_sina_failed_single_page_yields_to_new_lead_after_cooldown(archive, monkeypatch):
+    path = archive / 'public_video_seeds.json'
+    bad = 'https://k.sina.com.cn/article_123456_m1def45.html'
+    good = 'https://k.sina.com.cn/article_123456_m1def46.html'
+    title = '林园：投资者怎么控制风险'
+    calls = []
+    clock = [1000]
+    monkeypatch.setattr(A.time, 'time', lambda: clock[0])
+
+    def fetch(url):
+        calls.append(url)
+        if 'search.sina' in url:
+            lead = bad if clock[0] == 1000 else good
+            return json.dumps(dict(code=0, data=dict(list=[
+                dict(url=lead, title=title, media_show='访谈中心')])))
+        if url == bad:
+            raise HTTPError(url, 503, 'offline', {}, None)
+        if url == good:
+            return title + ' video_id:123456789,'
+        return json.dumps(dict(code=1, data=dict(video_id='123456789',
+            title=title, length=45003, videos=[{'url':'SECRET'}])))
+
+    assert A.grow_sina(archive, 1, fetch)['error'] == 'HTTPError'
+    assert A.grow_sina(archive, 1, fetch)['paused_until'] == 4600
+    assert len(calls) == 2
+    clock[0] += 3601
+    assert A.grow_sina(archive, 1, fetch)['added_count'] == 1
+    state = json.loads(path.read_text())
+    assert state['seeds'][0]['url'] == good
+    assert state['sina_scan']['pending'] == [[bad, '访谈中心']]
+    assert bad not in state['sina_scan']['seen'] and calls.count(bad) == 1

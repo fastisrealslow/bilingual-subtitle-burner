@@ -440,13 +440,22 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
                 scan.setdefault('topic_pages', {})[topic] = page+1 if len(results)>=20 and page<15 else 1
             else:
                 scan['page']=page+1 if results and page<15 else 1
+        # Rotate only after discovery so even a lone failed page can
+        # yield to new leads. Do not count the failed URL as checked.
+        failed = scan.pop('retry_last', None)
+        if failed and pending and pending[0][0] == failed:
+            pending.append(pending.pop(0))
         for _ in range(min(6,len(pending),remaining)):
             if time.monotonic()+20>=deadline:
                 break
             time.sleep(1.3)
             url,author,*heading=pending[0]
             report['exact_checks']+=1
-            row=sina_watch(url,author,fetch,expected_title=heading[0] if heading else None)
+            try:
+                row=sina_watch(url,author,fetch,expected_title=heading[0] if heading else None)
+            except Exception:
+                scan['retry_last'] = url
+                raise
             pending.pop(0)
             seen[url]=int(time.time())+7*86400
             if (not row or row['id'] in ids or possible_repost(row,history)
