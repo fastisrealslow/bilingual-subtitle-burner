@@ -190,3 +190,48 @@ def test_paper_topic_only_accepts_one_exact_video_identity(archive):
     data=detail('12345678')
     data['detailData']['contentDetail']['videos']['durationNum']=90
     assert not A.paper_video('12345678',page_data(data))
+
+
+def test_truncated_caption_against_older_undated_page(archive):
+    title='林园总最新访谈，我听了还是收获不少啊，大家来听听'
+    (archive/'bilibili_seeds.json').write_text(json.dumps({'seeds':[{'title':title}]}))
+    history=A.catalogue_history(archive)
+    assert A.possible_repost(dict(title=title[:-4],duration_sec=619), history)
+    assert not A.possible_repost(dict(title='林园总最新访谈',duration_sec=619),history)
+    assert not A.possible_repost(dict(title=title[:9]+'讲的是医药行业的投资机会',duration_sec=619),history)
+
+
+@pytest.mark.parametrize('byline,heading,accepted', [
+    ('访谈中心','林园：投资者怎么控制风险',1),
+    ('另一发布者','林园：投资者怎么控制风险',0),
+    ('访谈中心','林园：如何判断行业前景',0)])
+def test_finance_article_requires_matching_author_heading_and_player(archive,byline,heading,accepted):
+    title='林园：投资者怎么控制风险'
+    url='https://cj.sina.com.cn/articles/view/123456/m1def45'
+    watch='https://k.sina.com.cn/article_123456_m1def45.html'
+    def fetch(u):
+        if 'search.sina' in u:
+            return json.dumps(dict(code=0,data=dict(list=[dict(url=url,title=title,media_show='访谈中心')])))
+        if u==watch:
+            return byline+' '+heading+' video_id:123456789,'
+        assert accepted and 'video_id=123456789' in u
+        return json.dumps(dict(code=1,data=dict(video_id='123456789',title=title,length=51002,videos=[{}])))
+    report=A.grow_sina(archive,1,fetch)
+    assert 'error' not in report and report['added_count']==accepted
+    assert A.census(archive)['counts'].get('sina',0)==accepted
+
+
+def test_syndication_closing_card_needs_specific_shared_caption():
+    candidate=dict(title='林园：英伟达市值太大了，早晚得倒霉#凤凰', duration_sec=146.008)
+    older=dict(title='林园：英伟达市值太大了，早晚得倒霉。 http://t.cn/abc',duration_sec=151)
+    assert A.possible_repost(candidate,[older])
+    assert not A.possible_repost(candidate,[dict(older,duration_sec=201)])
+    assert not A.possible_repost(candidate,[dict(older,title='林园：英伟达市值太大了，投资要看基本面')])
+
+
+def test_different_clips_with_identical_topic_footers():
+    old=dict(title='林园讲述涨和跌的仓位管理！#投资思维##资本市场# @乐游养生',duration_sec=104)
+    new=dict(title='股神林园讲述不投高科技的理由！#投资思维##资本市场# @乐游养生',duration_sec=104)
+    assert not A.possible_repost(new,[old])
+    assert A.possible_repost(dict(new,title='林园讲述不投高科技的理由！#财经#'),[new])
+    assert A.possible_repost(dict(new,title='【#林园讲述不投高科技的理由#】'),[new])

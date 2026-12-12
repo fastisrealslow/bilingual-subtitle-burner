@@ -175,7 +175,7 @@ def catalogue_history(base):
     path = base / 'bilibili_seeds.json'
     if path.exists():
         for item in json.loads(path.read_text())['seeds']:
-            for part in item.get('pages', []):
+            for part in item.get('pages') or [{}]:
                 rows.append(dict(title=item.get('title'), duration_sec=part.get('duration')))
     return rows
 
@@ -183,13 +183,34 @@ def catalogue_history(base):
 def possible_repost(row, history):
     from difflib import SequenceMatcher
     def normal(title):
-        title = re.sub(r'https?://\S+|#[^#\s]+#|[\W_]+', '', title or '')
+        # Remove topic delimiters before punctuation. Otherwise a preceding
+        # exclamation mark consumes the '#' and turns tags into shared prose.
+        title = re.sub(r'https?://\S+|@[^\s@]+', '', title or '')
+        title = re.sub(r'#([^#\n]+)#', lambda m: m[1] if '林园' in m[1] and len(m[1]) >= 9 else '', title)
+        title = re.sub(r'[\W_]+', '', title)
         return re.sub('林园|股神|完整版|高清修复版|最新|投资大师', '', title)
+    def headline(t):
+        return re.sub(r'[\W_]+', '', re.sub(r'https?://\S+|#[^#]*#', '', t or ''))
+    head = headline(row['title'])
     title = normal(row['title'])
     duration = row['duration_sec']
     close_titles = set()
     for other in history:
         seconds = other.get('duration_sec') or 0
+        if not seconds and duration >= 600 and len(head) >= 16:
+            # Public player captions can cut off in the middle of a word.
+            # Only defer a substantial verbatim title, never a short topic.
+            prior = headline(other.get('title'))
+            if prior.startswith(head) and len(prior)-len(head) <= 12:
+                return True
+        if duration < 600 and 2 < abs(duration-seconds) <= 5:
+            # Different end cards on syndication. Require a long shared
+            # caption even after removing the guest's name and hyperlinks.
+            other_title = normal(other.get('title'))
+            if min(len(title),len(other_title)) >= 12 and SequenceMatcher(
+                    None,title,other_title,autojunk=False).find_longest_match().size >= 12:
+                return True
+            continue
         if abs(duration-seconds) > (5 if duration >= 600 else 2):
             continue
         text = normal(other.get('title'))
@@ -220,11 +241,15 @@ def sina_candidate(title):
         '华林园|玉林园|弟子|语录|合集|内部|音频|录音|谁更像|投資解讀|极速版|AI配音', title)
 
 
-def sina_watch(url, author, fetch):
+def sina_watch(url, author, fetch, *, expected_title=None):
     from html import unescape
     if not SINA_URL.fullmatch(url) or not author:
         return None
     page = fetch(url)
+    # Finance results can point at another representation of the same
+    # article. Verify its publisher and heading before using the player.
+    if expected_title and (author not in page or expected_title[:10] not in unescape(page)):
+        return None
     ids = set(re.findall(r"""["']?video_id["']?\s*:\s*["']?(\d{6,13})\b""", page))
     if len(ids) != 1 or '林园' not in page:
         return None
@@ -280,17 +305,20 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
                 url=(item.get('url') or '').split('?')[0]
                 title=re.sub('<[^>]*>','',item.get('title') or '')
                 author=item.get('media_show')
+                finance = re.fullmatch(r'https://cj[.]sina[.]com[.]cn/articles/view/([0-9]+)/(m[0-9a-z]+)', url)
+                if finance:
+                    url = f'https://k.sina.com.cn/article_{finance[1]}_{finance[2]}.html'
                 if url not in skip and SINA_URL.fullmatch(url) and author and sina_candidate(title):
-                    pending.append([url,author])
+                    pending.append([url,author,title[:10]] if finance else [url,author])
                     skip.add(url)
             scan['page']=page+1 if results and page<15 else 1
         for _ in range(min(6,len(pending),remaining)):
             if time.monotonic()+20>=deadline:
                 break
             time.sleep(1.3)
-            url,author=pending[0]
+            url,author,*heading=pending[0]
             report['exact_checks']+=1
-            row=sina_watch(url,author,fetch)
+            row=sina_watch(url,author,fetch,expected_title=heading[0] if heading else None)
             pending.pop(0)
             seen[url]=int(time.time())+7*86400
             if (not row or row['id'] in ids or possible_repost(row,history)
