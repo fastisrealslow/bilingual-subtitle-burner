@@ -260,11 +260,12 @@ class BilibiliSearchSource(Source):
         if duration_filter not in (None, 2, 3):
             raise ValueError('Unsupported Bilibili search duration filter')
         duration_param = f'&duration={duration_filter}' if duration_filter is not None else ''
+        order_param = '&order=pubdate' if self.config.get('latest_first') is True else ''
         out = []
         seen = set()
         for page_no in range(start_page, stop_page):
             url = ("https://api.bilibili.com/x/web-interface/wbi/search/type"
-                   f"?search_type=video&keyword={kw}&page={page_no}{duration_param}")
+                   f"?search_type=video&keyword={kw}&page={page_no}{duration_param}{order_param}")
             data = json.loads(getattr(self, 'http_get', http_get)(url, referer="https://www.bilibili.com/"))
             if data.get("code") != 0:
                 raise RuntimeError(

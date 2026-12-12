@@ -137,6 +137,22 @@ def restricted_history(seeds):
     return {name for name, total in counts.items() if total >= 20 and denied[name] >= .9 * total}
 
 
+def uploader_queries(seeds):
+    """Search by prior title evidence, never inherit a video's permissions."""
+    authors = Counter()
+    for row in seeds:
+        name = row.get('observed_author')
+        if (not name or not re.fullmatch(r'[A-Za-z0-9一-鿿_-]{2,24}', name)
+                or name in {'园园滚雪球','园来滚雪球','账号已注销','已注销'}
+                or row.get('owner_mid') in {1700344493,275211725}
+                or row.get('metadata_provenance') != 'bilibili_view_exact_id_author_pages'
+                or row.get('no_reprint') != 0 or row.get('direct_dispatch') is not True
+                or row.get('reuse_hold_reason')):
+            continue
+        authors[name] += 1
+    return ['林园 ' + name for name,count in authors.most_common() if count >= 5]
+
+
 def series_anchors(seeds, roots, *, short=False):
     """Round-robin across uploaders within a single duration lane."""
     from collections import defaultdict
@@ -186,7 +202,7 @@ def rotating_anchors(seeds, roots, path, prefer_long):
 
 def verification_batch(candidates,path,limit,prefer_long=False,restricted=()):
     """Reserve existing verification slots for long needs, retaining short news."""
-    if not prefer_long:
+    if not prefer_long and not restricted:
         yield from rotating_batch('parents',candidates,path,limit,key=lambda r:r['bvid'])
         return
     long=[r for r in candidates if 1200<=float(r.get('catalog_duration') or 0)<=5400]
@@ -194,7 +210,10 @@ def verification_batch(candidates,path,limit,prefer_long=False,restricted=()):
     other_count=min(len(other),limit//4)
     long_count=min(len(long),limit-other_count)
     other_count=min(len(other),limit-long_count)
-    for name,rows,count in [('long_parents',long,long_count),('other_parents',other,other_count)]:
+    lanes = [('long_parents',long,long_count),('other_parents',other,other_count)]
+    if not prefer_long:
+        lanes = [('parents',candidates,min(limit,len(candidates)))]
+    for name,rows,count in lanes:
         if not count:
             continue
         # Preserve both duration lanes. Where prior metadata is overwhelmingly
@@ -398,6 +417,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             # A cached catalogue row has no newer observation timestamp: it
             # must not clear a pending denial or reset exact-lookup budgets.
             pending[row['bvid']] = {**row, **pending.get(row['bvid'], {})}
+    data = json.loads((base / 'bilibili_seeds.json').read_text())
     discovery_excluded=Counter()
     if search:
         search_scan = json.loads(state.read_text()) if state.exists() else {}
@@ -406,6 +426,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             if os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1' or replenishing:
                 return
             archive = archive_batch(state, search_scan, 9)
+            authors = uploader_queries(data['seeds'])
+            by_author = rotating_batch('uploader_queries', authors, state, 1, state=search_scan)
             interviews = rotating_batch('interview_queries', INTERVIEW_QUERIES, state, 3, state=search_scan)
             for extra in range(min(9, len(ARCHIVE_QUERIES))):
                 if time.monotonic() >= deadline - 110:
@@ -421,6 +443,12 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                         break
                     query = next(interviews)
                     report.setdefault('interview_searches', []).append(query)
+                elif authors and extra in (1, 4):
+                    query = '林园' if extra == 1 else '股神 林园'
+                    report.setdefault('recent_searches', []).append(query)
+                elif authors and extra == 7:
+                    query = next(by_author)
+                    report['uploader_search'] = query
                 else:
                     query = next(archive)
                 time.sleep(1)
@@ -439,6 +467,9 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                     duration_filter = (3, 2, None)[index % 3]
                 cursor_key = ('query_page_cursors' if duration_filter is None
                     else f'duration_{duration_filter}_query_page_cursors')
+                latest = query in report.get('recent_searches', ())
+                if latest:
+                    cursor_key = 'recent_page_cursors'
                 depths = search_scan.setdefault(cursor_key, {})
                 first_page = depths.get(query, 1)
                 if type(first_page) is not int or not 1 <= first_page <= 19:
@@ -450,7 +481,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 if duration_filter is not None:
                     report.setdefault('search_duration_filters', {})[query] = duration_filter
                 source = monitor.BilibiliSearchSource(dict(pages=2, start_page=first_page,
-                    duration_filter=duration_filter), {})
+                    duration_filter=duration_filter, latest_first=latest), {})
                 source.http_get = request
                 previous_size = len(pending)
                 for row in source._fetch_via_api(query):
@@ -515,8 +546,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     report['verification_deferred_lead_count']=sum(discovery_exclusion(lead) is None for lead in pending.values())-len(candidates)
     rows = []
     check_budget = min(64, max(1, limit))
-    data = json.loads((base / 'bilibili_seeds.json').read_text())
-    restricted = restricted_history(data['seeds']) if prefer_long else set()
+    restricted = restricted_history(data['seeds'])
     report['ready_from_high_restriction_uploaders'] = sum(
         r.get('catalog_author') in restricted for r in candidates)
     def with_series():

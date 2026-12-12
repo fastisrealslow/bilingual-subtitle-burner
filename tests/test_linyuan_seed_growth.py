@@ -521,3 +521,40 @@ def test_short_collection_fallback_is_independent_and_bounded(tmp_path):
         seeds[2*i+1].update(change)
     filtered=G.series_anchors(seeds,roots,short=True)
     assert len(filtered)==8 and all(r['catalog_duration']==95 for r in filtered)
+
+
+def test_general_batch_prefers_lower_restriction_history(tmp_path):
+    import seed_growth as G
+    rows=[dict(bvid=f'BV{i:010d}',catalog_duration=60,catalog_author='X' if i<12 else 'Y')
+          for i in range(20)]
+    batch=list(G.verification_batch(rows,tmp_path/'scan.json',8,False,{'X'}))
+    assert len(batch)==8 and sum(r['catalog_author']=='Y' for r in batch)==6
+    assert len(list(G.verification_batch(rows[:12],tmp_path/'scan.json',8,False,{'X'})))==8
+
+
+def test_recent_search_and_uploader_history_share_existing_pages(tmp_path,monkeypatch):
+    import seed_growth as G
+    import seed_campaign
+    from urllib.parse import urlsplit,parse_qs
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    monkeypatch.setattr(G,'census',lambda _:dict(total=10))
+    monkeypatch.setattr(G,'existing_roots',lambda _:set())
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    history=[dict(bvid=f'BV{i:010d}',observed_author=name,no_reprint=int(name=='受限'),
+                  direct_dispatch=True,metadata_provenance='bilibili_view_exact_id_author_pages')
+             for i,name in enumerate(['主持人甲']*6+['主持人乙']*5+['受限']*12+['园来滚雪球']*10)]
+    (tmp_path/'bilibili_seeds.json').write_text(json.dumps(dict(seeds=history)))
+    calls=[]
+    def request(url,**kwargs):
+        calls.append(parse_qs(urlsplit(url).query))
+        return '{"code":0,"data":{"result":[]}}'
+    monkeypatch.setattr(seed_campaign,'metadata_session',lambda:request)
+    for n in range(2):
+        calls.clear()
+        report=G.run(tmp_path,target=10000,limit=48,verify=lambda r:pytest.fail('unverified search'))
+        assert len(calls)==24 and report['added_count']==0
+        assert report['uploader_search']==['林园 主持人甲','林园 主持人乙'][n]
+        recent=[q for q in calls if q.get('order')==['pubdate']]
+        assert [q['page'][0] for q in recent]==[str(1+2*n),str(2+2*n)]*2
+        assert {q['keyword'][0] for q in recent}=={'林园','股神 林园'}
