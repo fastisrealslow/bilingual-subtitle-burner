@@ -1,4 +1,4 @@
-name: Dispatch exact stock-cover audit
+name: Dispatch exact complete stock-cover audit
 on:
   push:
     branches: [codex/stock-cover-inventory-audit-20261212]
@@ -13,4 +13,4 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs=48918590190,48923757724
+      - run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs=48918590190,48923361485,48923757724,48924442428,48932244671
