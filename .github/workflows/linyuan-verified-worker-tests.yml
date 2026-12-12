@@ -1,0 +1,92 @@
+name: 现场故事历史下载故障复验
+on:
+  push:
+    branches: [codex/linyuan-field-check-1213]
+    paths: ['.github/workflows/linyuan-verified-worker-tests.yml']
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dc01487bdaa7a842dcb4fc4ac04a624bb4035693
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 比对原帖、文件、人物及画面
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
+          pip install -q requests yt-dlp numpy pillow pyyaml 'opencv-python<5' rapidocr-onnxruntime jieba fonttools
+          cd linyuan
+          python publication_history.py --out /tmp/wb.json
+          python - <<'PY'
+          from pathlib import Path
+          import json,ci_fetch_generic,produce_cn
+          from source_admission_guard import check
+          state=json.load(open('/tmp/wb.json'))
+          seeds=json.load(open('bilibili_seeds.json'))['seeds']
+          import ci_fetch_bilibili as f,time,cv2,hashlib,live_tracking as t
+          import produce_cn as p,contextlib,io
+          cv2.setNumThreads(2)
+          import subprocess,shutil
+          selected={"ly-1117-2f2659":["https://www.bilibili.com/video/BV1bC4y1r7yV",1,1412826251,1342,44151351319],"ly-1123-d4e5e1":["https://www.bilibili.com/video/BV13w411J7mB",1,1404675513,1642,45191643904],"ly-1124-ba4f60":["https://www.bilibili.com/video/BV1jk4y197oJ",1,1397991851,1769,45375160467],"ly-1201-efae33":["https://www.bilibili.com/video/BV1yj411Q7nq",1,1159962299,1201,46589120046]}
+          def probe(slug,url,pg,cid,seconds,origin):
+              x=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
+              assert x.get('failed') and x['source_url']==url and slug not in state['published']
+              assert x['failure_stage']=='source-fetch' and x.get('source_check_run_id')==origin
+              assert x.get('editorial_profile')=='field-story-v1' and '所有 CDN 镜像下载失败' in x.get('last_error','')
+              assert not check(url,slug,seeds,state) and not any(x.get(k) for k in ('source_check_retry_after','repair_bvid','publication_quarantined','uploading','production_failure_summary'))
+              op=f.opener()
+              b=url.split('/')[-1]
+              with op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=20) as resp:data=json.load(resp)
+              v=data.get('data') or {}
+              assert data['code']==0 and v['bvid']==b and v['rights']['no_reprint']==0 and not v.get('is_upower_exclusive')
+              assert f.requested_page(url)==pg
+              meta=f.page_metadata(v['pages'],pg)
+              assert meta['expected_duration']==seconds and int(meta['cid'])==cid
+              print('PAGE',slug,cid,seconds,flush=True)
+              work=Path('/tmp')/slug
+              work.mkdir()
+              src=work/'video.mp4'
+              streams=f.playurl_for_page(op,b,meta)
+              with contextlib.redirect_stdout(io.StringIO()):
+                  f.download(op,streams,url,src,deadline=time.monotonic()+490)
+              with src.open('rb') as file:actual=f.sha256_file(file)
+              print('MEDIA',slug,actual,flush=True)
+              q=p.run_source_quality_gate(src,work,'林园','')
+              assert q['passed'] and q['source_sha256']==actual and abs(q['duration_sec']-seconds)<1
+              print('VERIFIED',slug,q['resolution'],q['duration_sec'],actual,flush=True)
+              dest=Path('/tmp/previews')/slug
+              dest.mkdir(parents=True)
+              cap=cv2.VideoCapture(str(src))
+              for i in range(12):
+                  cap.set(cv2.CAP_PROP_POS_MSEC,(i+.5)*seconds*1000/12)
+                  ok,frame=cap.read()
+                  if ok:cv2.imwrite(str(dest/('%02d.jpg'%i)),cv2.resize(frame,(480,round(frame.shape[0]*480/frame.shape[1]))))
+              cap.release()
+              subprocess.run(['ffmpeg','-v','error','-i',str(src),'-vn','-ar','16000',*p.audio_asr_args(p.audio_policy(actual)),'-c:a','flac',str(dest/'audio.flac')],check=True)
+              (dest/'source.json').write_text(json.dumps(dict(slug=slug,source=url,sha=actual,cid=cid,duration=q['duration_sec'],origin=origin)))
+          for slug,row in selected.items():
+              try:probe(slug,*row)
+              except Exception as e:
+                  import traceback
+                  print('REJECT',slug,type(e).__name__,traceback.extract_tb(e.__traceback__)[-1].lineno,flush=True)
+              finally:
+                  shutil.rmtree(Path('/tmp')/slug,ignore_errors=True)
+                  time.sleep(4)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: field30-diagnostics
+          path: /tmp/previews
+          retention-days: 2
+          if-no-files-found: warn
