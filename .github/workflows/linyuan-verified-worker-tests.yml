@@ -1,4 +1,4 @@
-name: 核对五条失败母片的音画尾部
+name: 实测四条原片音频包保持一致
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212]
@@ -14,12 +14,22 @@ jobs:
         with:
           ref: main
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          path: pilot-code
+          persist-credentials: false
+          sparse-checkout: |
+            tail-stage
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: |
-          pip install -q yt-dlp
+          pip install -q yt-dlp pytest
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          test "$(git hash-object linyuan/ci_fetch_generic.py)" = 9f48ab5156e485c38505e0e737428cbfe6d5f06d
+          cp pilot-code/tail-stage/linyuan/ci_fetch_generic.py linyuan/
+          cp pilot-code/tail-stage/tests/test_linyuan_generic_fetch.py tests/
+          python -m pytest -q tests/test_linyuan_generic_fetch.py
           cd linyuan
           python - <<'PY'
           import tempfile,json,subprocess,hashlib
@@ -28,7 +38,8 @@ jobs:
           from source_admission_guard import restriction
           st=json.load(open('.automation/fc_state.json'))
           rows={e['slug']:e for e in st['dispatched']}
-          for slug,origin,url in [["ly-1030-74d4fc",41018500239,"https://m.weibo.cn/detail/5322300021015767"],["ly-1101-a894a7",41343981244,"https://m.weibo.cn/detail/5086794194354681"],["ly-1122-28e640",45034153811,"https://m.weibo.cn/detail/5367554753429961"],["ly-1124-a77a0d",45344740425,"https://m.weibo.cn/detail/5172994386428363"],["ly-1130-83012c",46492400919,"https://m.weibo.cn/detail/4403305490626688"]]:
+          hits=[]
+          for slug,origin,url in [["ly-1030-74d4fc",41018500239,"https://m.weibo.cn/detail/5322300021015767"],["ly-1101-a894a7",41343981244,"https://m.weibo.cn/detail/5086794194354681"],["ly-1122-28e640",45034153811,"https://m.weibo.cn/detail/5367554753429961"],["ly-1124-a77a0d",45344740425,"https://m.weibo.cn/detail/5172994386428363"]]:
               e=rows[slug]
               if (slug in st['published'] or not e.get('failed') or e.get('source_check_run_id')!=origin
                       or e.get('source_url')!=url or restriction(url,[]) or e.get('failure_stage')!='source-fetch'
@@ -39,17 +50,9 @@ jobs:
                   d=Path(td)
                   try:
                       media=g.fetch(url,d,d/'failure.json',budget_sec=100)
+                      hits.append(slug)
                       print('RECOVERED',slug,g.validate_media(media),flush=True)
                   except Exception as err:
-                      if '音视频尾部差异不在安全修复范围' not in str(err):
-                          print('NO_MEDIA',slug,type(err).__name__,str(err)=='微博视频访问受限，停止下载',flush=True)
-                          continue
-                      media=d/'video.mp4'
-                      if not media.is_file():continue
-                      probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,start_time,duration,width,height','-of','json',str(media)]))
-                      print('TRACKS',slug,probe['streams'],flush=True)
-                      pkt=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','packet=stream_index,pts_time,duration_time','-of','json',str(media)]))['packets']
-                      for i in (0,1):
-                          p=sorted((float(x['pts_time']),float(x['duration_time'])) for x in pkt if x['stream_index']==i)
-                          print('PACKETS',slug,i,len(p),p[0][0],sum(p[-1]),max(b-a-t for (a,t),(b,u) in zip(p,p[1:])),flush=True)
+                      print('FAILED_TAIL',slug,type(err).__name__,str(err)[:60] if str(err).startswith('短片') else '',flush=True)
+          assert len(hits)==4,hits
           PY
