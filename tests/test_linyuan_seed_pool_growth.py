@@ -445,3 +445,59 @@ def test_dated_shorter_cut_needs_substantial_headline_overlap():
                   '2025年04月24日林园：手握天量现金，巴菲特会选择买入什么？下集',
                   '20250424林园谈股票：如何保持仓位与现金的平衡'):
         assert not G.similar_programme(dict(shorter,title=title),{known})
+
+
+def test_productive_query_follows_only_verified_results_and_preserves_rotation(base, monkeypatch):
+    from urllib.parse import urlsplit, parse_qs
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    second = str(int(MID)+1)
+    rows = {MID:status(), second:status(second)}
+    rows[second]['text_raw']='林园谈养老产业和医药行业'
+    rows[second]['page_info']=dict(object_id='1034:'+second, media_info=dict(
+        duration=137, stream_url_hd='https://cdn.example.com/b.mp4'))
+    calls=[]
+    def request(url, headers):
+        if '/search?' not in url:
+            return json.dumps(rows[url.rsplit('=',1)[1]])
+        p=parse_qs(urlsplit(url).query)
+        calls.append((p['q'][0], int(p['page'][0])))
+        return json.dumps({'statuses':list(rows.values()) if len(calls)==1 else []})
+    results=[G.grow_weibo(base,session=lambda:(request,'')) for _ in range(3)]
+    assert [r['added_count'] for r in results]==[2,0,0]
+    assert len(calls)==12 and calls[4:6]==[('林园 '+G.WEIBO_TOPICS[2],1),(calls[0][0],2)]
+    assert calls[8][0]=='林园 '+G.WEIBO_TOPICS[3]
+    assert 'followup_query' not in results[2]
+
+
+def test_dated_forum_repost_and_commentary():
+    known = G.weibo_programme(dict(title='2023年12月6日林园在中国基金业年会上的分享：加仓中国 布局大健康',duration_sec=1410))
+    other = dict(title='20231206 林园在中国基金业年会的演讲：加仓中国，布局大健康',duration_sec=1438)
+    assert G.similar_programme(other, {known})
+    assert not G.similar_programme(dict(other,title=other['title'].replace('20231206','20241206')), {known})
+    assert not G.weibo_speaker('股市林园：K线一旦出现这种形态，99.9%大涨')
+    assert not G.weibo_speaker('聊聊林园总8月北大演讲系列一')
+    assert G.weibo_speaker('林园：看不懂K线，所以不看')
+
+
+def test_long_identical_headline_without_historical_duration(base):
+    title = '私募大佬林园：大实话，当下 是我人生中遇到的最好机会，不能错过。'
+    (base/'bilibili_seeds.json').write_text(json.dumps(dict(seeds=[dict(bvid='BV12K4y1q799',title=title)])))
+    lead(base,title=title)
+    row=status()
+    row['text_raw']=title.replace(' ','')+'#股市# http://t.cn/abc'
+    result=G.grow_weibo(base,session=session({MID:row}))
+    assert result['added_count']==0 and result['duplicate_video_count']==1
+    assert G.distinct_headline('林园最新访谈') is None
+
+
+def test_trending_hashtag_does_not_identify_unrelated_clip():
+    assert not G.weibo_speaker('#股票#为什么有些票昨天是涨停，今天直接低开，这个视频告诉你原因#A股##林园回应8000元炒股赚到数百亿#')
+    assert not G.weibo_speaker('律师建议警惕非法荐股！哪怕他是巴菲特、林园、段永平，谁也不要信！')
+    assert G.weibo_speaker('【#林园批马云品质有问题#：当年退市股民都亏了，现在有钱了怎么不补偿他们】林园曾在一次演讲中谈到阿里巴巴和马云')
+
+
+def test_request_not_to_share_keeps_interview_out_of_discovery():
+    for text in ('9.16 林园采访（有点敏感，尽量不要转发，悄悄看）',
+                 '2024年林园演讲，未经许可不得擅自转载','林园现场交流，仅供内部学习'):
+        assert G.held_programme_hint(text)
+    assert not G.held_programme_hint('林园：不要追高，谈谈我的投资经历')

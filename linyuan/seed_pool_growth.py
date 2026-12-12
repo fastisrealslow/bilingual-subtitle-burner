@@ -60,6 +60,8 @@ class SeedMetadataRejected(ValueError):
 
 def held_programme_hint(text):
     """Keep unresolved roadshows and known no-reprint interviews closed."""
+    if re.search(r'(?:请勿|严禁|禁止|不要|不可|不得|谢绝|切勿|勿擅自)(?:擅自|随意|对外|二次)?(?:转发|转载|搬运|外传|传播|翻录|录屏|剪辑)|仅供内部', text):
+        return True
     if re.search(r'内部演讲|内部交流录音|偷录|(?:邮轮|游轮).{0,10}(?:演讲|内部)|(?:市场|投资)周期.{0,6}人生哲学', text):
         return True
     if re.search(r'20\d{2}[-./年]', text) and not re.search(r'2026[-./年]', text):
@@ -84,7 +86,8 @@ WEIBO_TOPICS = (
     '圣叹财经 昕礽果复利增长价值亿亿金 得中药龙头者得天下 炒股秘籍 '
     '红周刊 第一财经 深圳证券 大学演讲 喝酒 八千元 速效救心丸 心脑血管 '
     '股东交流会 现场提问 直播完整版 股民问答 '
-    '追高 选股标准 关税 复合增长 媒体采访 资产价格 股市底部 组合投资 采访完整版'
+    '追高 选股标准 关税 复合增长 媒体采访 资产价格 股市底部 组合投资 采访完整版 '
+    '养老产业 健康产业 食品饮料 高分红 退市 老龄化社会 #股票市场# #股市分析# #投资心得# 牛市思维 底部区域 #股市行情# #今日股市#'
 ).split()
 
 
@@ -110,7 +113,16 @@ def search_weibo_topics(request, xsrf, path, state, report):
     pages = state.setdefault('topic_pages', {})
     rows = []
     recover = state.get('topic_no_new') is True
-    ordinary = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 1 if recover else 2, state=state)
+    # Spend one slot on the next page of a productive query. Keep the
+    # first rotating slot so that other topics cannot starve.
+    follow = state.pop('topic_followup', None)
+    if not recover and follow in WEIBO_TOPICS and pages.get(follow, 1) > 1:
+        rotation = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 2, state=state)
+        first = next(rotation)
+        ordinary = (first, follow if first != follow else next(rotation))
+        report['followup_query'] = follow
+    else:
+        ordinary = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 1 if recover else 2, state=state)
     if recover:
         ordinary = chain(ordinary, rotating_batch('interview_rotation', WEIBO_INTERVIEWS,
                                                     path, 1, state=state))
@@ -128,6 +140,8 @@ def search_weibo_topics(request, xsrf, path, state, report):
         if not isinstance(batch, list):
             raise ValueError('Search metadata unavailable')
         items = list(source._items(batch))
+        for item in items:
+            item['_query_word'] = word
         rows.extend(items)
         report.setdefault('topic_counts', {})[word] = dict(results=len(batch), videos=len(items))
         pages[word] = page + 1 if batch and page < 20 else 1
@@ -142,10 +156,17 @@ def weibo_speaker(text):
         r'(?:业绩查看|最新持仓名单|持仓明细|路演直播预约|直播预约|路演预约)\s*[:：]?\s*https?://', line))
     # A link to a full roadshow can advertise a different clip.
     text = re.sub(r'林园(?:完整)?路演直播回放\s*[:：]?\s*https?://\S+', '', text)
-    if '马来西亚林园' in text:
+    if '马来西亚林园' in text or re.search(r'股市林园[：:]\s*K线一旦|聊聊林园总?.{0,8}演讲系列', text):
         return False
     # A comparison or generic hashtag alone does not identify the speaker.
     cleaned = re.sub(r'林园间|林园景区|林园风光|#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
+    # A trending tag appended to unrelated market commentary is not
+    # attribution. Keep headlines that open with a quoted news hashtag.
+    body = re.sub(r'#[^#\n]+#|https?://\S+', '', cleaned).strip()
+    if len(body) >= 16 and '林园' not in body and not re.match(r'^[【\s]*#[^#]*林园', cleaned):
+        return False
+    if re.search('哪怕他是.{0,20}林园.{0,20}谁也不要信', body):
+        return False
     return '林园' in cleaned and fc.title_has_target_speaker(text)
 
 
@@ -228,6 +249,20 @@ def verify_weibo(lead, request, xsrf):
         editorial_approved=False, rights_status='not_determined')
 
 
+def missing_duration_headlines(base):
+    path = base / 'bilibili_seeds.json'
+    if not path.exists():
+        return set()
+    return {headline for item in json.loads(path.read_text())['seeds']
+            if not any(page.get('duration') for page in item.get('pages') or [])
+            if (headline := distinct_headline(item.get('title')))}
+
+
+def distinct_headline(title):
+    text = re.sub(r'[\W_]+', '', re.sub(r'https?://\S+|#[^#]*#', '', title or ''))
+    return text if len(text) >= 20 else None
+
+
 def weibo_programme(row):
     """Flag matching long descriptions and durations even across re-uploads."""
     title = re.sub(r'https?://\S+|#[^#\s]+#', '', row.get('title') or '')
@@ -269,6 +304,9 @@ def similar_programme(row, programmes):
                 clean = lambda t: re.sub(r'20[0-9]{6}|股神|林园|完整[版场]|最新|高清修复', '', t)
                 a, b = clean(title), clean(other)
                 overlap = SequenceMatcher(None, a, b, autojunk=False).find_longest_match().size
+                if abs(seconds-duration) <= 45 and min(len(a),len(b)) >= 16 and (
+                        SequenceMatcher(None,a,b,autojunk=False).ratio() >= .80):
+                    return True
                 if overlap >= 12 and overlap >= .7 * min(len(a),len(b)):
                     return True
         if seconds == duration and seconds >= 1200:
@@ -325,6 +363,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     for config in configs:
         if config['type'] == 'publisher_catalog':
             history.extend(archive_seeds(config, base))
+    unknown_duration_titles = missing_duration_headlines(base)
     programmes = {weibo_programme(row) for row in evidence + history} - {None}
     parent_ids = {row['source_parent_id'] for row in evidence if row.get('source_parent_id')}
     ids = {u.rstrip('/').rsplit('/', 1)[-1] for u in data['urls']}
@@ -407,6 +446,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             row = verify_weibo(lead, request, xsrf)
             if (row['mid'] in ids or row['source_parent_id'] in parent_ids
                     or row['video_identity_sha256'] in seen_media or similar_programme(row, programmes)
+                    or (row['duration_sec'] >= 900 and distinct_headline(row['title']) in unknown_duration_titles)
                     or possible_repost(row, history)):
                 report.setdefault('duplicate_video_count', 0)
                 report['duplicate_video_count'] += 1
@@ -439,6 +479,20 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             attempts[lead['mid']] = dict(signature=lead_signature(lead),
                 next_check_at=time.time()+WEIBO_RECHECK_SECONDS, outcome='metadata_not_verified')
             write_json(path, state)
+    if searched and report['added_count'] >= 2:
+        # Credit each accepted video once, even when two searches found it.
+        accepted = set(report['added_mids'])
+        hits = {}
+        for item in searched:
+            word = item.get('_query_word')
+            mid = str(json.loads(item['extra'])['mid'])
+            if word in WEIBO_TOPICS and mid in accepted:
+                accepted.remove(mid)
+                hits[word] = hits.get(word, 0) + 1
+        if hits and max(hits.values()) >= 2:
+            best = max(hits, key=hits.get)
+            if state['topic_pages'].get(best, 1) > 1:
+                state['topic_followup'] = best
     if fresh:
         state['topic_pending'] = [r for r in state['topic_pending']
                                   if r['mid'] not in ids and attempts.get(r['mid'], {}).get('next_check_at', 0) <= now]
