@@ -1,0 +1,80 @@
+import json
+import sys
+from pathlib import Path
+from urllib.error import HTTPError
+import pytest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'linyuan'))
+import public_video_archive as A
+from seed_manager import publisher_counts
+
+VID='abCde_f-G01'
+
+
+def page(vid=VID, **kwargs):
+    details=dict(videoId=vid, title='林园：投资者怎么控制风险', author='访谈中心',
+                 channelId='channel', lengthSeconds='1200')
+    details.update(kwargs)
+    return 'ytInitialPlayerResponse = '+json.dumps(dict(playabilityStatus=dict(status='OK'),
+        videoDetails=details, streamingData=dict(url='secret')))+';'
+
+
+def test_only_exact_watch_metadata_counts():
+    row=A.watch(VID,page())
+    assert 'secret' not in json.dumps(row) and not row['direct_dispatch']
+    assert not A.watch('Z'+VID[1:],page())
+    assert not A.watch(VID,page().replace('OK','LOGIN_REQUIRED'))
+    for change in [dict(isLive=True),dict(isPrivate=True),dict(author='园来滚雪球'),
+                   dict(title='林园：解读新政策'),dict(lengthSeconds='0'),
+                   dict(lengthSeconds='5401'),dict(channelId='')]:
+        assert not A.watch(VID,page(**change))
+    assert publisher_counts([dict(type='publisher_catalog',seeds=[
+        row,row,dict(row,media_id='12345678900'),dict(row,url='https://www.youtube.com/watch?v=FAKE'),
+        dict(row,source_role='mother_candidate')])])==dict(youtube=1)
+    assert not publisher_counts([dict(type='publisher_catalog',seeds=[dict(row,url='https://www.youtube.com/other')])])
+
+
+@pytest.fixture
+def archive(tmp_path, monkeypatch):
+    for filename,key in [('weibo','urls'),('netease','vcodes'),('yicai','ids'),('douyin','urls'),('haokan','vids')]:
+        (tmp_path/(filename+'_seeds.json')).write_text(json.dumps({key:[]}))
+    (tmp_path/'up_videos.json').write_text('[]')
+    (tmp_path/'public_video_seeds.json').write_text('{"seeds":[]}')
+    (tmp_path/'monitor_v2_config.json').write_text(json.dumps([
+        dict(type='publisher_catalog', archive_file='public_video_seeds.json')]))
+    monkeypatch.setattr(A.time,'sleep',lambda _:None)
+    return tmp_path
+
+
+def test_search_results_are_only_leads_and_target_stops_checks(archive):
+    calls=[]
+    def fetch(url):
+        calls.append(url)
+        if '/results?' in url:
+            return 'var ytInitialData = '+json.dumps(dict(contents=dict(items=[
+                dict(videoRenderer=dict(videoId=vid,title=dict(runs=[dict(text='林园：投资者怎么控制风险')])))
+                for vid in (VID,VID,'12345678900')])))
+        return page()
+    result=A.grow(archive,1,fetch)
+    assert result['added_count']==result['pending_count']==1 and len(calls)==2
+    assert A.census(archive)['counts']['youtube']==1
+    assert not A.grow(archive,1,fetch)['exact_checks'] and len(calls)==2
+    assert 'secret' not in (archive/'public_video_seeds.json').read_text()
+
+
+def test_cooldown_is_independent(archive):
+    calls=[]
+    def blocked(url):
+        calls.append(url)
+        raise HTTPError(url,429,'limited',{},None)
+    assert A.grow(archive,5,blocked)['error']=='HTTPError'
+    assert A.grow(archive,5,blocked)['paused_until'] and len(calls)==1
+    assert A.census(archive)['total']==0
+
+
+def test_matching_archive_and_video_identity():
+    row=A.watch(VID,page())
+    assert A.possible_repost(row,[dict(title='林园：投资者怎么控制风险？',duration_sec=1201)])
+    assert not A.possible_repost(row,[dict(title='林园：投资者怎么控制风险？',duration_sec=700)])
+    x=dict(row,source='xueqiu_video',id='5001834808838601649',media_id='5001834808838601649',
+           url='https://xueqiu.com/vod/5001834808838601649/397131270',evidence='xueqiu_public_vod_info_v1')
+    assert list(A.archive_seeds(dict(seeds=[x,dict(x,url=x['url']+'/other')])))==[x]

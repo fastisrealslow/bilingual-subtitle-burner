@@ -131,9 +131,11 @@ def add_seeds(kind, raw_items):
             "invalid": invalid, "total": total, "file": path.name}
 
 
-def archive_seeds(config):
+def archive_seeds(config, base=None):
     """Yield distinct, documented public video identities for catalogue intake."""
     hosts = {
+        'youtube_video': ('www.youtube.com',),
+        'xueqiu_video': ('xueqiu.com',),
         'sina_video': ('video.sina.com.cn', 'finance.sina.com.cn'),
         'cctv_video': ('tv.cctv.com',),
         'stcn_video': ('www.stcn.com',),
@@ -143,9 +145,24 @@ def archive_seeds(config):
     }
     from urllib.parse import urlsplit
     seen = set()
-    for row in config.get('seeds', []):
+    rows = list(config.get('seeds', []))
+    if config.get('archive_file') == 'public_video_seeds.json':
+        rows.extend(_load(Path(base or BASE) / 'public_video_seeds.json', 'seeds')['seeds'])
+    for row in rows:
         page = urlsplit(row.get('url', ''))
         key = row.get('source'), row.get('media_id')
+        if key[0] == 'youtube_video' and not (
+                re.fullmatch(r'[A-Za-z0-9_-]{11}', key[1] or '')
+                and row.get('id') == key[1]
+                and row['url'] == 'https://www.youtube.com/watch?v=' + key[1]
+                and row.get('evidence') == 'youtube_public_watch_videoDetails_v1'):
+            continue
+        if key[0] == 'xueqiu_video' and not (
+                re.fullmatch(r'[0-9]{15,25}', key[1] or '')
+                and row.get('id') == key[1] and re.fullmatch(
+                    r'https://xueqiu[.]com/vod/' + key[1] + r'/[0-9]{6,16}', row['url'])
+                and row.get('evidence') == 'xueqiu_public_vod_info_v1'):
+            continue
         duration = row.get('duration_sec')
         if (page.scheme != 'https' or page.netloc not in hosts.get(key[0], ())
                 or not page.path.strip('/') or row.get('metadata_verified') is not True
@@ -159,7 +176,7 @@ def archive_seeds(config):
         yield row
 
 
-def publisher_counts(configs):
+def publisher_counts(configs, base=None):
     """Count only independently identified publisher videos, never feed URLs."""
     providers = {
         'p5w_video': ('p5w', r'https://www\.p5w\.net/v/ip/typyq/20\d{4}/t20\d{6}_\d+\.htm',
@@ -170,7 +187,7 @@ def publisher_counts(configs):
     roots = {}
     for config in configs:
         if config.get('type') == 'publisher_catalog':
-            for row in archive_seeds(config):
+            for row in archive_seeds(config, base):
                 roots.setdefault(row['source'].removesuffix('_video'), set()).add(row['media_id'])
             continue
         if config.get('type') not in providers:

@@ -35,7 +35,7 @@ def census(base=BASE):
     roots = set()
     from seed_manager import publisher_counts
     configs = json.loads((base / 'monitor_v2_config.json').read_text())
-    counts.update(publisher_counts(configs))
+    counts.update(publisher_counts(configs, base))
     for config in configs:
         if config['type'] not in {'bilibili_collection', 'bilibili_series'}:
             continue

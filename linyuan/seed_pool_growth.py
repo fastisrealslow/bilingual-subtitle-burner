@@ -386,6 +386,7 @@ def run(base=BASE, *, target=TARGET, limit=48):
     base = Path(base)
     before = census(base)
     providers = {}
+    archive_deadline = time.monotonic() + 395
     # The global 5000-parent target does not refresh old, unused long seeds.
     # Their six-hour metadata expiry otherwise strands known interviews while
     # short new discoveries continue growing the count. Share the same writer,
@@ -409,6 +410,12 @@ def run(base=BASE, *, target=TARGET, limit=48):
         if name == 'bilibili':
             from batch_delivery import write_json
             write_json(base / '.automation/seed_growth_report.json', providers[name])
+    if os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1' and (base/'public_video_seeds.json').exists():
+        try:
+            from public_video_archive import grow
+            providers['public_archive'] = grow(base, target, seconds=min(45,archive_deadline-time.monotonic()))
+        except Exception as exc:
+            providers['public_archive'] = dict(added_count=0, error=type(exc).__name__)
     after = census(base)
     report = dict(target=target, baseline=before, after=after, added_count=after['total']-before['total'],
         providers=providers, accepted_mp4_count=0, rights_approved_count=0, production_dispatch=False,
