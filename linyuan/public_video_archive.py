@@ -213,6 +213,11 @@ def possible_repost(row, history):
             prior = headline(other.get('title'))
             if prior.startswith(head) and len(prior)-len(head) <= 12:
                 return True
+        # Some short syndications add a 6-10 second publisher bumper.
+        # Require the entire substantive caption, not just a matching topic.
+        if (max(duration, seconds) < 600 and 5 < abs(duration-seconds) <= 10
+                and len(title) >= 24 and title == normal(other.get('title'))):
+            return True
         if duration < 600 and 2 < abs(duration-seconds) <= 5:
             # Different end cards on syndication. Require a long shared
             # caption even after removing the guest's name and hyperlinks.

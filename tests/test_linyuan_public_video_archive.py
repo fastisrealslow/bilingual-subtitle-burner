@@ -267,3 +267,14 @@ def test_short_repost_ignores_case_and_signed_caption():
     assert A.possible_repost(new,[old])
     assert not A.possible_repost(dict(new,duration_sec=29),[old])
     assert not A.possible_repost(dict(new,title='林园：趋势是研究不了的，应该怎样做投资'),[old])
+
+
+def test_long_verbatim_caption_with_different_publisher_bumpers():
+    quote='【林园：炒股有什么技巧？】投资技巧就是两字——垄断，所有的风险都来自于竞争，把握住这两个字就可以了'
+    prior=dict(title='#股市#'+quote+' http://t.cn/abc',duration_sec=29)
+    new=dict(title='#致敬巴菲特# '+quote+' http://t.cn/def',duration_sec=23)
+    assert A.possible_repost(new,[prior])
+    assert not A.possible_repost(dict(new,title=new['title'].replace('垄断','耐心')),[prior])
+    assert not A.possible_repost(dict(prior,duration_sec=34),[new])
+    short=dict(title='林园谈股票投资的风险',duration_sec=23)
+    assert not A.possible_repost(short,[dict(short,duration_sec=29)])

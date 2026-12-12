@@ -721,3 +721,42 @@ def test_older_pages_preserve_recent_and_long_checks_and_wrap(tmp_path,monkeypat
         assert r['search_pages'][q]==[1+2*n,2+2*n]
         assert r['search_new_leads'][q+' [older]']==(1 if n==0 else 0)
         assert r['exact_checks']==r['added_count']==(1 if n==0 else 0)
+
+
+def test_same_runtime_priority_retains_hints_and_spreads_authors(tmp_path):
+    import seed_growth as G
+    durations=[3000]*5+[2900,2800,2700,2600,2500,2400,2300,2200,2100,2000,1900]
+    rows=[dict(bvid=f'BV{i:010d}',catalog_author='甲' if i<13 else '乙',catalog_duration=d)
+          for i,d in enumerate(durations)]
+    previous={('甲',3000)}
+    fresh, similar=G.distinct_footage_order(rows,previous)
+    assert similar==rows[:5] and [r['catalog_author'] for r in fresh[:4]]==['甲','乙']*2
+    groups=[list(G.verification_batch(rows,tmp_path/'cursor.json',8,previous=previous)) for _ in range(2)]
+    for group in groups:
+        assert len({r['bvid'] for r in group})==8
+        assert sum(r in similar for r in group)==1
+    assert groups[0][-1]!=groups[1][-1]
+    assert len(list(G.verification_batch(rows,tmp_path/'cursor.json',20,previous=previous)))==16
+    assert not G.distinct_footage_order([dict(row,catalog_duration=60) for row in rows],set())[1]
+
+
+def test_one_uploader_full_queue_borrows_only_two_archive_slots(tmp_path,monkeypatch):
+    import seed_growth as G
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    monkeypatch.setattr(G,'census',lambda _:dict(total=100))
+    monkeypatch.setattr(G,'existing_roots',lambda _:set())
+    leads=[dict(bvid=f'BV{i:010d}',catalog_title='林园访谈',catalog_author='相同作者',
+                catalog_duration=2000,discovery='historical_catalog_revalidated') for i in range(10)]
+    monkeypatch.setattr(G,'catalog_leads',lambda _:leads)
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    history=[dict(bvid=f'BV{i+100:010d}',observed_author='相同作者',no_reprint=0,direct_dispatch=True,
+                  metadata_provenance='bilibili_view_exact_id_author_pages') for i in range(5)]
+    (tmp_path/'bilibili_seeds.json').write_text(json.dumps(dict(seeds=history)))
+    calls=[]
+    def search(self,q):
+        calls.append(q)
+        return []
+    monkeypatch.setattr(monitor.BilibiliSearchSource,'_fetch_via_api',search)
+    r=G.run(tmp_path,limit=8,verify=lambda lead:evidence(lead['bvid']))
+    assert len(calls)==5 and calls[-2:]==r['diversity_searches']
+    assert r['exact_checks']==8 and r['same_runtime_hints']==9

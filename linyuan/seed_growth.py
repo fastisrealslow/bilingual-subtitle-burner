@@ -219,10 +219,40 @@ def rotating_anchors(seeds, roots, path, prefer_long, covered=None):
                 yield record
 
 
-def verification_batch(candidates,path,limit,prefer_long=False,restricted=()):
+def distinct_footage_order(rows, previous):
+    """Soft scheduling hint only. Same length is not proof of a duplicate."""
+    seen = set(previous)
+    rank = Counter()
+    fresh, similar = [], []
+    for row in rows:
+        author = row.get('catalog_author')
+        duration = monitor.duration_seconds(row.get('catalog_duration'))
+        key = (author, duration)
+        # Short highlights routinely share a round runtime.
+        if author and duration and duration >= 1200 and key in seen:
+            similar.append(row)
+            continue
+        seen.add(key)
+        rank[author] += 1
+        fresh.append((rank[author], row))
+    return [row for _, row in sorted(fresh, key=lambda pair: pair[0])], similar
+
+
+def verification_batch(candidates,path,limit,prefer_long=False,restricted=(),previous=()):
     """Reserve existing verification slots for long needs, retaining short news."""
+    def select(name, rows, count):
+        fresh, similar = distinct_footage_order(rows, previous)
+        if not fresh or not similar or count >= len(rows):
+            yield from rotating_batch(name, fresh + similar, path, count, key=lambda r:r['bvid'])
+            return
+        # Preserve occasional checks for matching runtimes and lend unused
+        # capacity in both directions. Separate cursors prevent starvation.
+        first = min(len(fresh), max(count - count//8, count - len(similar)))
+        yield from rotating_batch(name, fresh, path, first, key=lambda r:r['bvid'])
+        if count > first:
+            yield from rotating_batch(name+'_same_runtime', similar, path, count-first, key=lambda r:r['bvid'])
     if not prefer_long and not restricted:
-        yield from rotating_batch('parents',candidates,path,limit,key=lambda r:r['bvid'])
+        yield from select('parents', candidates, limit)
         return
     long=[r for r in candidates if 1200<=float(r.get('catalog_duration') or 0)<=5400]
     other=[r for r in candidates if not 1200<=float(r.get('catalog_duration') or 0)<=5400]
@@ -240,12 +270,12 @@ def verification_batch(candidates,path,limit,prefer_long=False,restricted=()):
         regular = [r for r in rows if r.get('catalog_author') not in restricted]
         low = [r for r in rows if r.get('catalog_author') in restricted]
         if not regular or not low or count < 4:
-            yield from rotating_batch(name,rows,path,count,key=lambda r:r['bvid'])
+            yield from select(name, rows, count)
             continue
         first = min(len(regular), max(count - count // 4, count - len(low)))
-        yield from rotating_batch(name,regular,path,first,key=lambda r:r['bvid'])
+        yield from select(name, regular, first)
         if count > first:
-            yield from rotating_batch(name+'_restricted_history',low,path,count-first,key=lambda r:r['bvid'])
+            yield from select(name+'_restricted_history', low, count-first)
 
 
 def existing_roots(base):
@@ -461,6 +491,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             else:
                 pending[row['bvid']] = {**row, **prior}
     data = json.loads((base / 'bilibili_seeds.json').read_text())
+    previous = {(r.get('observed_author'), pages[0].get('duration'))
+                for r in data['seeds'] if len(pages := r.get('pages') or []) == 1}
     recent = data['seeds'][-64:]
     # A short-only backlog can fill every ordinary search budget even when
     # none of the latest long videos passed the initial speaker/rights checks.
@@ -503,7 +535,13 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                          and float(row.get('verification_retry_after') or 0) <= time.time()]
                 older = False
                 budget = min(remaining, limit)
-                if len(ready) >= budget:
+                if (budget >= 8 and len(ready) >= budget and extra < 2 and authors
+                        and len({r.get('catalog_author') for r in ready}) == 1):
+                    # A single large playlist can fill every check. Borrow at
+                    # most two archive slots to find other interview sources.
+                    query = next(interviews)
+                    report.setdefault('diversity_searches', []).append(query)
+                elif len(ready) >= budget:
                     # A full queue of short clips must not prevent long discovery.
                     # Only borrow unused archive slots, never increase exact calls.
                     long_count = sum(1200 <= float(r.get('catalog_duration') or 0) <= 5400 for r in ready)
@@ -626,8 +664,9 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     restricted = restricted_history(data['seeds'])
     report['ready_from_high_restriction_uploaders'] = sum(
         r.get('catalog_author') in restricted for r in candidates)
+    report['same_runtime_hints'] = len(distinct_footage_order(candidates, previous)[1])
     def with_series():
-        yield from verification_batch(candidates, state, check_budget, prefer_long, restricted)
+        yield from verification_batch(candidates, state, check_budget, prefer_long, restricted, previous)
         # Newly discovered episodes must pass their own exact lookup. Never
         # refresh cooldowns, reuse the parent's author or count a chapter.
         anchors = None
