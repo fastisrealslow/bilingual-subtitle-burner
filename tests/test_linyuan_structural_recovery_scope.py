@@ -358,3 +358,44 @@ def test_recover_verified_original_windows_once(case,monkeypatch,mode):
         assert not F._historical_medium_runs(state,{'source':e})
         e['automatic_rule_recoveries'][F.WINDOW_RULE]['current_blob']='d'*40
         assert not F.pending_rule_recovery(e)
+
+
+@pytest.mark.parametrize('ready,expected',[(5,1),(6,0),(0,3)])
+def test_history_budget_counts_ready_distinct_sources_only(case,monkeypatch,ready,expected):
+    state,e,run,changes,writes=case
+    monkeypatch.setattr(F.editorial,'CONTENT_POLICY','reference_v1')
+    monkeypatch.setattr(F.time,'time',lambda:10000)
+    state['dispatched']=[]
+    def row(n):
+        item=deepcopy(e)
+        item.update(slug='test-'+str(n),source_url=e['source_url']+str(n),
+                    production_rules_version=F.PRODUCTION_RULES_VERSION)
+        source_evidence(item,dict(id=n),106.86)
+        ctx=item['production_failure_summary']['source_context']
+        ctx.update(source_sha256=f'{n:064x}')
+        ctx['resolution']['short_edge']=1080
+        item['failure_evidence']=dict(run_id=n,retained=True,artifact_id=456,
+                                      name='production-reject-'+item['slug'])
+        state['dispatched'].append(item)
+        return item
+    for n in range(1,12):
+        x=row(n)
+        x.update(failed=False,source_quality_rejected=False,source_check_retry_after=9999,
+            source_check_run_id=n,recovery_origin_run_id=n,
+            automatic_rule_recoveries={'medium-keynote-v1':dict(run_id=n,ts=9999)})
+        ctx=x['production_failure_summary']['source_context']
+        if n==ready+1 and ready:ctx['source_sha256']=f'{1:064x}'
+        elif n>ready:ctx['resolution']['short_edge']=480
+    targets=[row(n) for n in range(20,24)]
+    calls=[]
+    def get(method,path):
+        assert method=='GET' and path.startswith('/actions/runs/')
+        n=int(path.rsplit('/',1)[-1])
+        calls.append(n)
+        return dict(run,id=n,head_sha='a'*40,head_branch='main',
+                    display_title='中文源出片 · test-'+str(n),
+                    path='.github/workflows/'+F.WF_PRODUCE,status='completed')
+    monkeypatch.setattr(F,'gh',get)
+    runs=F._historical_medium_runs(state,{x['slug']:x for x in targets})
+    assert len(runs)==len(calls)==expected
+    assert not writes and all(x['failed'] for x in targets)

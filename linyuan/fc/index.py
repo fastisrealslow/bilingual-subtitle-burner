@@ -4518,8 +4518,13 @@ def _historical_medium_runs(st,eligible):
         source=summary.get('source_context') if isinstance(summary,dict) else None
         return source.get('source_sha256') if isinstance(source,dict) else None
     entries=list(_latest_dispatches(st))
-    pending=sum(bool(e.get('source_check_retry_after')) and not e.get('failed')
-                and any(k in (e.get('automatic_rule_recoveries') or {}) for k in ('medium-keynote-v1',WINDOW_RULE)) for e in entries)
+    # Match the actual idle-worker admission rule. Older recovery marks may
+    # be deferred for normal supply (e.g. 480p) or point to identical media.
+    # Neither represents an additional dispatchable recovery slot.
+    pending=len({digest(e) for e in entries if e.get('slug') not in st.get('published',{})
+                 and e.get('source_check_retry_after')
+                 and any(k in (e.get('automatic_rule_recoveries') or {}) for k in ('medium-keynote-v1',WINDOW_RULE))
+                 and pending_rule_recovery(e) and isinstance(digest(e),str)})
     if pending>=MAX_ACTIVE_SOURCES:return []
     occupied={digest(e) for e in entries if isinstance(digest(e),str) and (
         not e.get('failed') or any(k in (e.get('automatic_rule_recoveries') or {}) for k in ('medium-keynote-v1',WINDOW_RULE)))}
