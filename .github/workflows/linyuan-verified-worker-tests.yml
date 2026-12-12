@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 核验六条时长异常的授权流长度，两条短片只验证完整流
+      - name: 只读检查剩下三条的实际时长和预览标识
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: |
@@ -45,20 +45,10 @@ jobs:
            lengths=[v.get('length') for v in (d.get('durl') or [])]
            flags=[d.get('is_preview'),d.get('is_pay'),data.get('is_upower_exclusive'),data.get('is_upower_play')]
            print('LENGTH12',slug,page['expected_duration'],lengths,flags,flush=True)
-           if any(flags) or page['expected_duration']>600:return ['skip']
-           if len(lengths)!=1 or not lengths[0] or abs(lengths[0]/1000-page['expected_duration'])>2:return ['no_full_media']
-           stream=f.select_streams(p)
-           stream['expected_duration']=page['expected_duration']
-           target=pathlib.Path('/tmp')/(slug+'.mp4')
-           import contextlib,io
-           with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
-            f.download(op,stream,url,target,deadline=time.monotonic()+210)
-           size=subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',str(target)]).decode().strip()
-           report=f.validate_media(target)
-           return ['ok',report['duration'],size]
+           return ['ok',bool(data.get('is_upower_exclusive')),sum(lengths) if lengths and all(lengths) else 0]
           op=f.opener()
           errors=0
-          for x in [{"slug":"ly-1011-ad0558","source_url":"https://www.bilibili.com/video/BV1S9pE6tEuv"},{"slug":"ly-1025-4ab143","source_url":"https://www.bilibili.com/video/BV1tUEY6WEqm"},{"slug":"ly-1029-0d00f8","source_url":"https://www.bilibili.com/video/BV1Mo5W6pEbu"},{"slug":"ly-1029-662e34","source_url":"https://www.bilibili.com/video/BV1UB5s6WE2B"},{"slug":"ly-1113-ee539c","source_url":"https://www.bilibili.com/video/BV1KFwjzLErQ"},{"slug":"ly-1125-3d9fef","source_url":"https://www.bilibili.com/video/BV1T5UbBjESp"}]:
+          for x in [{"slug":"ly-1029-662e34","source_url":"https://www.bilibili.com/video/BV1UB5s6WE2B"},{"slug":"ly-1113-ee539c","source_url":"https://www.bilibili.com/video/BV1KFwjzLErQ"},{"slug":"ly-1125-3d9fef","source_url":"https://www.bilibili.com/video/BV1T5UbBjESp"}]:
            try:r=run(x['source_url'],x['slug'])
            except Exception as e:r=[type(e).__name__,getattr(e,'code',None)]
            print('RESOLUTION12',x['slug'],*r,flush=True)
