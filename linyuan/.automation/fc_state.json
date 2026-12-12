@@ -176325,8 +176325,8 @@
    "publish_time": "2024-10-20T05:44:09+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-ccfc92",
-    "run_id": 48975381250,
-    "artifact_id": 16617705859,
+    "run_id": 48982164881,
+    "artifact_id": 16619884285,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176341,20 +176341,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：结尾句 14“就是它没有这出现这个寡头的情况下，我们对行业整个买断。”语义不完整，“买断”后缺少宾语或动作完成标志（如“买入”），导致表达中断。虽口语中可推测，但按逐字摘录原则，此句未构成完整判断，需依赖上下文补全，符合‘必要论述被切断’的剪辑门禁。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48975381250,
-    "artifact_id": 16617705859,
+    "run_id": 48982164881,
+    "artifact_id": 16619884285,
     "name": "production-reject-ly-1122-ccfc92",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：结尾句 14“就是它没有这出现这个寡头的情况下，我们对行业整个买断。”语义不完整，“买断”后缺少宾语或动作完成标志（如“买入”），导致表达中断。虽口语中可推测，但按逐字摘录原则，此句未构成完整判断，需依赖上下文补全，符合‘必要论述被切断’的剪辑门禁。；原文问题：[]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
