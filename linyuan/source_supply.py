@@ -208,7 +208,11 @@ def find_deliveries(candidates, api, runs, previous=()):
     # exact IDs beyond the recent pages instead of keeping ghost stock for 80d.
     for record in previous:
         slug = record.get('slug')
-        if slug not in candidates or slug in found:
+        current=found.get(slug)
+        if slug not in candidates or (current and current['id']==record['artifact_id']):
+            continue
+        if (current and record.get('created_at')
+                and generation(current)>=generation({'created_at':record['created_at'],'id':record['artifact_id']})):
             continue
         if record.get('run_id'):
             artifact=next((a for a in artifacts_for(record['run_id'])
@@ -217,7 +221,8 @@ def find_deliveries(candidates, api, runs, previous=()):
             artifact = cached_artifact(api, record['artifact_id'])
         if (artifact and artifact.get('name') == 'deliver-' + slug
                 and int(artifact.get('id', 0)) == int(record['artifact_id'])
-                and fc.inventory_record_current(artifact)):
+                and fc.inventory_record_current(artifact)
+                and (current is None or generation(artifact)>generation(current))):
             found[slug] = artifact
     if index_error is not None and not found:
         # Failed discovery is not a newly verified empty reserve.
@@ -233,9 +238,42 @@ def validation_signature():
         +Path(__file__).with_name("fingerprint_match.py").read_bytes()+Path(__file__).with_name("publication_fingerprints.py").read_bytes()).hexdigest()
 
 
+def merge_cover_replays(found, candidates, run_ids, fetch):
+    """Find all finalized replay deliveries, even beyond the global recent index."""
+    allowed={'.github/workflows/linyuan-stock-cover-replay.yml',
+             '.github/workflows/linyuan-stock-cover-retry.yml'}
+    for run_id in run_ids:
+        endpoint=f'actions/runs/{run_id}'
+        run=fetch(endpoint)
+        if run.get('id')!=run_id or (run.get('path') or '').split('@',1)[0] not in allowed:
+            raise ValueError('Invalid stock cover replay run')
+        count=0
+        for page in range(1,6):
+            batch=fetch(f'{endpoint}/artifacts?per_page=100&page={page}')
+            rows=batch['artifacts']
+            count+=len(rows)
+            for row in rows:
+                name=row.get('name','')
+                slug=name.removeprefix('deliver-')
+                if (not name.startswith('deliver-') or slug not in candidates
+                        or (row.get('workflow_run') or {}).get('id')!=run_id
+                        or not fc.inventory_record_current(row)):
+                    continue
+                old=found.get(slug,{})
+                if (row['created_at'],row['id'])>(old.get('created_at',''),old.get('id',0)):
+                    found[slug]=row
+            if count>=batch['total_count']:
+                break
+            if not rows:
+                raise RuntimeError('Incomplete stock cover replay artifact listing')
+        else:
+            raise RuntimeError('Stock cover replay artifact listing exceeds its bounded pages')
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--max-new',type=int,default=4)
+    parser.add_argument('--cover-replay-run',type=int,action='append',default=[])
     args=parser.parse_args()
     from experiment_runtime import health as runtime_health
     if not runtime_health()['passed']:
@@ -258,6 +296,7 @@ def main():
     snapshot=json.loads(status_path.read_text()) if status_path.exists() else {}
     runs=production_status.collect_runs(state,api,snapshot)
     found=find_deliveries(candidates,api,runs,previous.get('artifacts',[]))
+    merge_cover_replays(found,candidates,args.cover_replay_run,api)
     # A rule upgrade invalidates cached approvals, but must not publish a
     # partially rechecked stock count (four new batches used to hide older
     # reserves and trigger unnecessary refills). Finish the full recheck first.
@@ -269,7 +308,7 @@ def main():
         if checked>=validation_budget:continue
         checked+=1
         record=dict(slug=slug,artifact_id=a['id'],run_id=a['workflow_run']['id'],
-                    expires_at=a.get('expires_at'),
+                    expires_at=a.get('expires_at'),created_at=a.get('created_at'),
                     checked_at=int(time.time()),source_url=candidates[slug].get('source_url'),parts=[])
         try:
             with tempfile.TemporaryDirectory() as tmp:

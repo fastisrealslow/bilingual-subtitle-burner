@@ -77,3 +77,30 @@ def test_incomplete_run_listing_is_not_proof_of_removal():
         return dict(total_count=31,artifacts=[dict(id=100+i,name='unrelated') for i in range(30)])
     with pytest.raises(RuntimeError,match='incomplete'):
         S.find_deliveries({'mother':{}},api,{},[dict(slug='mother',artifact_id=7,run_id=17)])
+
+
+def test_targeted_cover_replay_finds_later_pages_without_replacing_newer_delivery():
+    older=artifact()
+    newest={**older,'id':9,'created_at':'2026-12-12T03:00:00Z','workflow_run':{'id':22}}
+    def api(path):
+        if path=='actions/runs/22':
+            return dict(id=22,path='.github/workflows/linyuan-stock-cover-replay.yml')
+        return dict(total_count=2,artifacts=[newest if path.endswith('page=2') else older])
+    found={'mother':older,'other':artifact(8)}
+    S.merge_cover_replays(found,{'mother':{}},[22],api)
+    assert found=={'mother':newest,'other':artifact(8)}
+    newer={**newest,'id':10}
+    found['mother']=newer
+    S.merge_cover_replays(found,{'mother':{}},[22],api)
+    assert found['mother']==newer
+
+
+def test_cached_replay_remains_canonical_after_it_leaves_recent_artifact_index():
+    original=artifact()
+    replay={**original,'id':9,'created_at':'2026-12-12T03:00:00Z','workflow_run':{'id':22}}
+    def api(path):
+        if path.startswith('actions/artifacts?'):return dict(artifacts=[original])
+        assert path=='actions/runs/22/artifacts'
+        return dict(artifacts=[replay])
+    prior=[dict(slug='mother',artifact_id=9,run_id=22,created_at=replay['created_at'])]
+    assert S.find_deliveries({'mother':{}},api,{},prior)=={'mother':replay}
