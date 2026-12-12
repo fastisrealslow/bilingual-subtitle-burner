@@ -10,6 +10,7 @@ on:
     paths:
       - .github/workflows/linyuan-source-inventory.yml
       - linyuan/source_supply.py
+      - linyuan/pending_portrait_runs.py
       - linyuan/fingerprint_match.py
       - linyuan/publication_fingerprints.py
       - linyuan/upload_recovery.py
@@ -76,7 +77,7 @@ jobs:
         run: |
           python -m pytest -q tests/test_linyuan_production_status.py tests/test_linyuan_source_admission.py
           python -m pytest -q tests/test_linyuan_reserve_integrity.py
-          python -m pytest -q tests/test_linyuan_inventory_index_recovery.py tests/test_linyuan_inventory_api_retry.py
+          python -m pytest -q tests/test_linyuan_inventory_index_recovery.py tests/test_linyuan_inventory_api_retry.py tests/test_linyuan_pending_portrait_runs.py
           python -m pytest -q tests/test_linyuan_runner_dispatch.py
           python -m pytest -q tests/test_linyuan_inventory_backlog_targets.py
           node --test tests/test_production_status_page.cjs
@@ -86,6 +87,19 @@ jobs:
             [[ "$COVER_REPLAY_RUNS" =~ ^[0-9]+(,[0-9]+){0,7}$ ]]
             IFS=, read -ra run_ids <<< "$COVER_REPLAY_RUNS"
             for run_id in "${run_ids[@]}"; do replay_args+=(--cover-replay-run "$run_id"); done
+            max_new=160
+          fi
+          # A newer cron or production event can replace a queued dispatch.
+          # Converge on the same verified deliveries from any inventory run.
+          pending=$(python linyuan/pending_portrait_runs.py)
+          if [[ -n "$pending" ]]; then
+            [[ "$pending" =~ ^[0-9]+(,[0-9]+){0,7}$ ]]
+            IFS=, read -ra body_ids <<< "$pending"
+            for run_id in "${body_ids[@]}"; do
+              if [[ ",$COVER_REPLAY_RUNS," != *",$run_id,"* ]]; then
+                replay_args+=(--cover-replay-run "$run_id")
+              fi
+            done
             max_new=160
           fi
           python linyuan/source_supply.py --max-new "$max_new" "${replay_args[@]}"
