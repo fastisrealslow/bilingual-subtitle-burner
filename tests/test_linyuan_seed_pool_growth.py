@@ -348,3 +348,12 @@ def test_weibo_programme_event_date_and_duration():
 def test_weibo_comparison_alone_is_not_speaker_evidence():
     assert not G.weibo_speaker('和林园的思想不谋而合，是有常识的人。肖星可以的，完整访谈 #林园#')
     assert G.weibo_speaker('林园：谈谈我的投资经历')
+
+
+def test_garden_and_same_talk_repair():
+    assert not G.weibo_speaker('温州园博园，海派精致对话温州非遗，皇家气派洋溢林园间')
+    assert G.weibo_speaker('林园：你怎么看待投资风险？')
+    known={G.weibo_programme(dict(title='股神林园：投资的核心是能赚钱！',duration_sec=2121))}
+    assert G.similar_programme(dict(title='【高清修复版】林园：投资的核心是能赚钱！',duration_sec=2121),known)
+    known={G.weibo_programme(dict(title='林园5月23日复旦大学演讲：价值投资的过去、现在和未来',duration_sec=2062))}
+    assert G.similar_programme(dict(title='林园最新演讲 5月23日 上海复旦大学演讲，品牌中药',duration_sec=2062),known)

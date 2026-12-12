@@ -51,6 +51,15 @@ ARCHIVE_QUERIES = tuple('林园 ' + topic for topic in (
 ))
 
 
+INTERVIEW_QUERIES = tuple('林园 ' + topic for topic in (
+    '股东大会 交流', '私募峰会 现场', '红周刊 专访', '凤凰财经 对话',
+    '股民 提问', '机构 交流会', '大学 演讲', '实地调研 采访',
+    '第一财经 访谈', '投资策略会 问答', '股东 现场提问', '私募排排网 直播',
+    '访谈 2020', '对话 2021', '交流 2022', '采访 2023', '访谈 2024',
+    '论坛 2025', '采访 2026', '茅台 股东 发言',
+))
+
+
 def discovery_queries(path, prefer_long=False, state=None):
     """Keep six search pages, but don't starve the broader discovery catalogue.
 
@@ -86,7 +95,21 @@ def discovery_exclusion(lead):
     return None
 
 
-def verification_batch(candidates,path,limit,prefer_long=False):
+def restricted_history(seeds):
+    """Scheduling hint only. Every result still needs its own rights check."""
+    counts = Counter()
+    denied = Counter()
+    for seed in seeds:
+        author = seed.get('observed_author')
+        flag = seed.get('no_reprint')
+        if not author or type(flag) is not int or flag not in (0, 1):
+            continue
+        counts[author] += 1
+        denied[author] += flag
+    return {name for name, total in counts.items() if total >= 20 and denied[name] >= .9 * total}
+
+
+def verification_batch(candidates,path,limit,prefer_long=False,restricted=()):
     """Reserve existing verification slots for long needs, retaining short news."""
     if not prefer_long:
         yield from rotating_batch('parents',candidates,path,limit,key=lambda r:r['bvid'])
@@ -97,7 +120,19 @@ def verification_batch(candidates,path,limit,prefer_long=False):
     long_count=min(len(long),limit-other_count)
     other_count=min(len(other),limit-long_count)
     for name,rows,count in [('long_parents',long,long_count),('other_parents',other,other_count)]:
-        if count:yield from rotating_batch(name,rows,path,count,key=lambda r:r['bvid'])
+        if not count:
+            continue
+        # Preserve both duration lanes. Where prior metadata is overwhelmingly
+        # no-reprint, keep a quarter for those uploaders and lend unused slots.
+        regular = [r for r in rows if r.get('catalog_author') not in restricted]
+        low = [r for r in rows if r.get('catalog_author') in restricted]
+        if not regular or not low or count < 4:
+            yield from rotating_batch(name,rows,path,count,key=lambda r:r['bvid'])
+            continue
+        first = min(len(regular), max(count - count // 4, count - len(low)))
+        yield from rotating_batch(name,regular,path,first,key=lambda r:r['bvid'])
+        if count > first:
+            yield from rotating_batch(name+'_restricted_history',low,path,count-first,key=lambda r:r['bvid'])
 
 
 def existing_roots(base):
@@ -294,14 +329,25 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             if os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1' or replenishing:
                 return
             archive = rotating_batch('archive_queries', ARCHIVE_QUERIES, state, 9, state=search_scan)
-            for _ in range(min(9, len(ARCHIVE_QUERIES))):
-                ready = sum(not discovery_exclusion(row)
-                            and float(row.get('verification_retry_after') or 0) <= time.time()
-                            for row in pending.values())
-                if ready >= min(remaining, limit) or time.monotonic() >= deadline - 110:
+            interviews = rotating_batch('interview_queries', INTERVIEW_QUERIES, state, 3, state=search_scan)
+            for extra in range(min(9, len(ARCHIVE_QUERIES))):
+                if time.monotonic() >= deadline - 110:
                     break
+                ready = [row for row in pending.values() if not discovery_exclusion(row)
+                         and float(row.get('verification_retry_after') or 0) <= time.time()]
+                budget = min(remaining, limit)
+                if len(ready) >= budget:
+                    # A full queue of short clips must not prevent long discovery.
+                    # Only borrow unused archive slots, never increase exact calls.
+                    long_count = sum(1200 <= float(r.get('catalog_duration') or 0) <= 5400 for r in ready)
+                    if not prefer_long or extra >= 3 or long_count >= min(6, budget):
+                        break
+                    query = next(interviews)
+                    report.setdefault('interview_searches', []).append(query)
+                else:
+                    query = next(archive)
                 time.sleep(1)
-                yield next(archive)
+                yield query
 
         for index,query in enumerate(queries()):
             if time.monotonic() >= deadline:
@@ -312,6 +358,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 # Search both within the existing page budget. Exact page
                 # metadata still determines whether a lead is 20–90 minutes.
                 duration_filter = (3,2)[index] if prefer_long and index<2 else None
+                if query in INTERVIEW_QUERIES:
+                    duration_filter = (3, 2, None)[index % 3]
                 cursor_key = ('query_page_cursors' if duration_filter is None
                     else f'duration_{duration_filter}_query_page_cursors')
                 depths = search_scan.setdefault(cursor_key, {})
@@ -378,8 +426,12 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     report['verification_deferred_lead_count']=sum(discovery_exclusion(lead) is None for lead in pending.values())-len(candidates)
     rows = []
     check_budget = min(64, max(1, limit))
+    data = json.loads((base / 'bilibili_seeds.json').read_text())
+    restricted = restricted_history(data['seeds']) if prefer_long else set()
+    report['ready_from_high_restriction_uploaders'] = sum(
+        r.get('catalog_author') in restricted for r in candidates)
     def with_series():
-        yield from verification_batch(candidates, state, check_budget, prefer_long)
+        yield from verification_batch(candidates, state, check_budget, prefer_long, restricted)
         # Newly discovered episodes must pass their own exact lookup. Never
         # refresh cooldowns, reuse the parent's author or count a chapter.
         while series_leads and len(rows) < check_budget:
@@ -413,7 +465,6 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         if bvid not in roots and bvid not in pending and not discovery_exclusion(lead):
             pending[bvid] = lead
     report['series_checks'] = sum(row.get('discovery') == 'uploader_series' for row in rows)
-    data = json.loads((base / 'bilibili_seeds.json').read_text())
     if replenishing:
         # Reuse the same identity/no-reprint/programme-hold checks, then keep
         # only dispatchable long metadata. Rejected research leads do not grow

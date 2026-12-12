@@ -377,3 +377,48 @@ def test_verification_reports_deferred_leads_without_resetting_retry_budget(tmp_
     assert result['verification_ready_lead_count']==0
     assert result['verification_deferred_lead_count']==1 and result['exact_checks']==0
     assert result['added_count']==0 and result['accepted_mp4_count']==0
+
+
+def test_short_backlog_still_finds_long_interviews_without_extra_exact_checks(tmp_path, monkeypatch):
+    import seed_growth as G
+    monkeypatch.setenv('LINYUAN_SEED_ARCHIVE_SEARCH','1')
+    monkeypatch.setattr(G,'census',lambda _:dict(total=0))
+    monkeypatch.setattr(G,'existing_roots',lambda _:set())
+    monkeypatch.setattr(G,'long_replenishment_budget',lambda _:4)
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[
+        dict(bvid=f'BV{i:010d}',catalog_duration=80,catalog_author='同一作者') for i in range(8)])
+    monkeypatch.setattr(G.time,'sleep',lambda _:None)
+    (tmp_path/'bilibili_seeds.json').write_text('{"seeds":[]}')
+    calls=[]
+    def search(self,q):
+        calls.append(q)
+        if q==G.INTERVIEW_QUERIES[0]:
+            return [dict(bvid='BV1NpBFYkEKx',title='林园专访',duration=1800,up='新作者')]
+        return []
+    monkeypatch.setattr(monitor.BilibiliSearchSource,'_fetch_via_api',search)
+    checked=[]
+    def verify(r):
+        checked.append(r['bvid'])
+        return dict(evidence(r['bvid']),no_reprint=1)
+    result=G.run(tmp_path,limit=4,replenish_long=True,verify=verify)
+    assert len(calls)==6 and calls[3:]==list(G.INTERVIEW_QUERIES[:3])
+    assert checked[0]=='BV1NpBFYkEKx' and len(checked)==result['exact_checks']==4
+    assert result['roles']=={'catalog_only':4}
+    assert result['production_dispatch'] is False
+
+
+def test_author_history_balances_only_within_duration_and_lends_spare_checks(tmp_path):
+    import seed_growth as G
+    history=[dict(observed_author='A',no_reprint=int(i<18)) for i in range(20)]
+    history += [dict(observed_author='B',no_reprint=1)]*19
+    restricted=G.restricted_history(history)
+    assert restricted=={'A'}
+    leads=[dict(bvid=f'BV{i:010d}', catalog_duration=1500, catalog_author='A' if i<10 else 'B')
+           for i in range(20)]
+    def select(rows):
+        return list(G.verification_batch(rows,tmp_path/'cursor.json',8,True,restricted))
+    first=select(leads)
+    assert len(first)==8 and sum(r['catalog_author']=='B' for r in first)==6
+    second=select(leads[:11])
+    assert len(second)==8 and sum(r['catalog_author']=='B' for r in second)==1
+    assert len(select(leads[:10]))==8

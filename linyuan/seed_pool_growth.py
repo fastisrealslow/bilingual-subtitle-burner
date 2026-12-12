@@ -111,7 +111,7 @@ def search_weibo_topics(request, xsrf, path, state, report):
 def weibo_speaker(text):
     from fc import index as fc
     # A comparison or generic hashtag alone does not identify the speaker.
-    cleaned = re.sub(r'#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
+    cleaned = re.sub(r'林园间|林园景区|林园风光|#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
     return '林园' in cleaned and fc.title_has_target_speaker(text)
 
 
@@ -205,7 +205,10 @@ def weibo_programme(row):
                    lambda m: m[1] + m[2].zfill(2) + m[3].zfill(2), title)
     title = re.sub(r'[\W_]+', '', title).replace('片仔H','片仔癀')
     duration = row.get('duration_sec')
-    if duration and len(title) >= 13:
+    if duration and duration >= 1200:
+        title = title.replace('股神林园', '林园')
+    if duration and (len(title) >= 13 or (duration >= 1200 and len(title) >= 9
+            and not re.search(r'完整访谈|访谈完整版|演讲完整版|精彩回顾', title))):
         return duration, title
 
 
@@ -226,6 +229,13 @@ def similar_programme(row, programmes):
         if (min(seconds, duration) >= 1200 and abs(seconds-duration) <= 15
                 and any(day in other for day in dates)):
             return True
+        if seconds == duration and seconds >= 1200:
+            # Shorter re-upload descriptions can omit the host and date.
+            if min(len(title), len(other)) >= 9 and (title in other or other in title):
+                return True
+            if any(day in other for day in re.findall(r'\d{1,2}月\d{1,2}日', title)):
+                if any(place in title and place in other for place in ('复旦大学','华南农大','北京大学','重庆大学')):
+                    return True
         if abs(seconds - duration) > 5:
             continue
         shorter = min(len(other), len(title))
