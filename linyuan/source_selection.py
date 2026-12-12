@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 46
+VERSION = 47
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -500,6 +500,24 @@ def opening_bonus(cues, pick):
     return 0
 
 
+def broken_timing_inside_sentence(unit,cues):
+    """A missing ASR window or a split demonstrative cannot be re-timed."""
+    for i in range(unit['start'],unit['end']):
+        left,right=cues[i],cues[i+1]
+        if right['start']-left['end']>=20:
+            return True
+        if right['start']-left['end']<3:continue
+        before=left.get('caption_chars') or []
+        after=right.get('caption_chars') or []
+        if not before or not after:continue
+        a,b=before[-1],after[0]
+        if (len(a)==len(b)==3 and a[0] in ('这','那') and b[0]=='个'
+                and left['text'].endswith(a[0]) and right['text'].startswith(b[0])
+                and b[1]-a[1]>=6 and a[2]-a[1]>=2):
+            return True
+    return False
+
+
 def select(cues, limit=2, whole_source=False, diagnostics=None):
     units=sentence_units(cues)
     # A host's closing narration is not the guest's final answer. It must not
@@ -555,6 +573,19 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
             turn_ends.append(None);continue
         j=min([j]+[t-1 for t in transitions if i<t<=j])
         j=min([j]+[t-1 for t in range(i+1,j+1) if HOST_BRIDGE.search(units[t]['text'])])
+        # Only propose the continuous, complete answer before the damaged
+        # sentence. Do not move timestamps or splice the two sides together.
+        if editorial.CONTENT_POLICY=='reference_v1':
+            for t in range(i+2,j+1):
+                if not broken_timing_inside_sentence(units[t],cues):continue
+                stop=units[t-1]
+                retained=cues[units[i]['start']:stop['end']+1]
+                if (not any(c['end']<=c['start'] and len(re.sub(r'\W','',c['text']))>1 for c in retained)
+                        and not unresolved_question_tail(stop['text'])
+                        and STOP.search(stop['text'])
+                        and cues[stop['end']]['end']-cues[units[i]['start']]['start']>=editorial.MIN_SECONDS):
+                    j=t-1
+                break
         while j>i and (HOST_BRIDGE.search(units[j]['text'])
                 or re.search(r'谢谢|感谢|祝愿|再见',units[j]['text'])
                 or INCOMPLETE_TAIL.search(units[j]['text'])):j-=1
