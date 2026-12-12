@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 import re
 
-WORD_OWNERSHIP_VERSION = 2026121201
+WORD_OWNERSHIP_VERSION = 2026121301
 
 
 def matching_word_seam(left, right, seam):
@@ -39,6 +39,36 @@ def matching_word_seam(left, right, seam):
                 and abs(cut-seam) <= 1 and left['core_start'] < cut < right['core_end']):
             return cut, [w['text'] for w in a]
     return None
+
+
+def shared_crossing_word(left, right, seam):
+    """The same long word can start on opposite sides of the chunk cut."""
+    lw, rw = left['words'], right['words']
+    i = sum(w['start'] < seam for w in lw) - 1
+    j = sum(w['start'] < seam for w in rw)
+    if i < 3 or j < 3 or i+3 >= len(lw) or j+3 >= len(rw):
+        return None
+    a, b = lw[i-3:i+4], rw[j-3:j+4]
+    lo = max(c.get('offset', seam) for c in (left, right))
+    hi = min(c.get('offset', 0)+c.get('duration', 0) for c in (left, right))
+    for x, y in zip(a, b):
+        if x['text'] != y['text'] or not content(x['text']):
+            return None
+        if any(abs(x[k]-y[k]) > .100000001 for k in ('start','end')):
+            return None
+        if any(not lo <= w['start'] <= w['end'] <= hi for w in (x, y)):
+            return None
+    if any(x['end'] > y['start'] for seq in (a, b) for x, y in zip(seq, seq[1:])):
+        return None
+    # No ambiguous adjacent repetition. Require an identical following onset
+    # and substantial shared speech, then retain the left word verbatim.
+    cut = a[4]['start']
+    if (a[3]['text'] in (a[2]['text'], a[4]['text'])
+            or min(a[3]['end'], b[3]['end']) - b[3]['start'] < .2
+            or cut != b[4]['start'] or not seam < cut <= seam + 1
+            or not left['core_start'] < cut < right['core_end']):
+        return None
+    return cut, [w['text'] for w in a]
 
 
 def ownership_ranges(chunks):
@@ -86,6 +116,11 @@ def ownership_ranges(chunks):
             boundaries[number] = cut
             changes.append(dict(core_boundary=seam, selected_boundary=cut,
                                 shared_context=context, method='identical_word_context'))
+        elif match := shared_crossing_word(left, right, seam):
+            cut, context = match
+            boundaries[number] = cut
+            changes.append(dict(core_boundary=seam, selected_boundary=cut,
+                                shared_context=context, method='shared_crossing_word'))
     return list(zip(boundaries,boundaries[1:])),changes
 
 
