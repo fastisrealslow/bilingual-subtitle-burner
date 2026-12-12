@@ -21,7 +21,7 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1103-44076c":[41649153608,"d4b3d550ed074aedb5d8f0b169dd069fc861e9f29fc1f96381b14d87fe39dd1a"],"ly-1129-eb4f64":[48985736854,"4ba52d05c2f5aaa7aca084d3e0ea111dd3a55748972dbe8193a0f59f0282fd67"]}
+          selected = {"ly-1114-5a8957":[43560235594,"0f3241fd8b0be4112d4ef37bb8660d0aea7782d818fceea7abc4d6f35414d16d"],"ly-1129-eb4f64":[48985736854,"4ba52d05c2f5aaa7aca084d3e0ea111dd3a55748972dbe8193a0f59f0282fd67"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           import time
@@ -46,7 +46,7 @@ jobs:
                   report=entry.get("production_failure_summary") or {}
                   ctx=report.get("source_context") or {}
                   if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or
-                      '起止边界明确' not in entry.get('last_error','') or report.get('run_id')!=old_run or
+                      '真人动态区仍有原素材字幕' not in entry.get('last_error','') or report.get('run_id')!=old_run or
                       report.get('accepted')!=0 or ctx.get('passed')!=True or
                       ctx.get('source_sha256')!=digest or entry['source_url']!=ctx.get('source_url')):continue
               source = entry['source_url']
@@ -59,5 +59,5 @@ jobs:
                   args.extend(['-f', f'{key}={value}'])
               print(slug, flush=True)
               subprocess.run(args, check=True)
-              time.sleep(30)
+              time.sleep(45)
           PY

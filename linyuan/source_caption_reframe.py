@@ -1,0 +1,35 @@
+"""A second crop proposal from real source OCR after a caption rejection."""
+from temporal_source_text import changing_text_tracks
+import math
+
+
+def proposed_bands(rows):
+    # Form tracks within a line, not across stacked rows of a stationary title.
+    # The rendered-output OCR check remains independent and unchanged.
+    candidates=[]
+    for r in rows:
+        box=r.get('rect') or ()
+        if (len(box)!=4 or not all(type(x) in (int,float) and math.isfinite(x) for x in box)
+                or not 0<=box[0]<box[2]<=1 or not .5<=box[1]<box[3]<=1):
+            continue
+        candidates.append(r)
+    result=[]
+    for r in candidates:
+        _,top,_,bottom=r['rect']
+        close=[q for q in candidates if abs(q['rect'][1]-top)<=.014 and abs(q['rect'][3]-bottom)<=.014]
+        if not changing_text_tracks(close):continue
+        lo=min(q['rect'][1] for q in close)-.006
+        hi=min(1,max(q['rect'][3] for q in close)+.006)
+        # Exclude a repeated speaker strap immediately above the changing
+        # caption, including the backing strip. Keep all face margins.
+        for q in candidates:
+            x,y,right,end=q['rect']
+            if (not 0<=top-end<=.045 or right-x<.18 or end-y<.015
+                    or float(q.get('confidence') or 0)<.8 or len(str(q.get('text') or ''))<3):
+                continue
+            times={u.get('frame') for u in candidates if type(u.get('frame')) is int
+                   and u.get('text')==q.get('text') and abs(u['rect'][1]-y)<.008}
+            if len(times)>=3:lo=min(lo,y-.01)
+        band=(0,lo,1,hi)
+        if band not in result:result.append(band)
+    return result
