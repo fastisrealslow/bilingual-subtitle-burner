@@ -9,6 +9,7 @@ permissions:
 jobs:
   dispatch:
     runs-on: ubuntu-24.04
+    timeout-minutes: 48
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -20,32 +21,43 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1103-44076c":["41649153608","d4b3d550ed074aedb5d8f0b169dd069fc861e9f29fc1f96381b14d87fe39dd1a"]}
+          selected = {"ly-1103-44076c":[41649153608,"d4b3d550ed074aedb5d8f0b169dd069fc861e9f29fc1f96381b14d87fe39dd1a"],"ly-1129-eb4f64":[48985736854,"4ba52d05c2f5aaa7aca084d3e0ea111dd3a55748972dbe8193a0f59f0282fd67"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
-          busy = active('in_progress') + active('queued')
+          import time
+          end=time.monotonic()+2500
           for slug,(old_run,digest) in selected.items():
-              if len(busy)>=6 or any(row["display_title"].endswith(slug) for row in busy):
-                  continue
-              entry = entries[slug]
-              if entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or not entry.get('failed') or slug in state['published']:
-                  continue
-              if '起止边界明确' not in entry.get('last_error', ''):
-                  continue
-              report=entry.get("production_failure_summary") or {}
-              ctx=report.get("source_context") or {}
-              if (report.get("run_id")!=int(old_run) or report.get("accepted")!=0 or ctx.get("passed")!=True or
-                      ctx.get("source_sha256")!=digest or entry["source_url"]!=ctx.get("source_url")):
-                  continue
+              while True:
+                  if time.monotonic()>=end:raise SystemExit("No production capacity")
+                  busy=active('in_progress') + active('queued')
+                  if len(busy)<6:break
+                  print('At capacity, waiting for',slug,flush=True)
+                  time.sleep(60)
+              if any(row["display_title"].endswith(slug) for row in busy):continue
+              ref=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/git/ref/heads/{os.environ["GITHUB_REF_NAME"]}','--jq','.object.sha'],text=True).strip()
+              if ref!=os.environ["GITHUB_SHA"]:raise SystemExit('branch changed')
+              subprocess.run(['python','linyuan/publication_history.py','--out','/tmp/history.json'],check=True)
+              state=json.load(open('/tmp/history.json'))
+              entry=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
+              if not entry.get('failed') or slug in state['published']:continue
+              if slug=='ly-1129-eb4f64':
+                  if entry.get('source_check_run_id')!=46264500670 or entry.get('source_url')!='https://www.bilibili.com/video/BV17w411b7nM' or entry.get('editorial_profile')!='field-story-v1':continue
+              else:
+                  report=entry.get("production_failure_summary") or {}
+                  ctx=report.get("source_context") or {}
+                  if (entry.get('editorial_profile')!='baseline' or entry.get('source_check_retry_after') or
+                      '起止边界明确' not in entry.get('last_error','') or report.get('run_id')!=old_run or
+                      report.get('accepted')!=0 or ctx.get('passed')!=True or
+                      ctx.get('source_sha256')!=digest or entry['source_url']!=ctx.get('source_url')):continue
               source = entry['source_url']
               platform = 'weibo' if 'weibo.cn/' in source else 'bilibili'
               params = dict(slug=slug, source=source, source_platform=platform,
                             occasion='林园投资观点分享', auto_publish='false',
-                            recovery_run_id=old_run)
+                            editorial_profile=entry['editorial_profile'],output_layout=entry['output_layout'],recovery_run_id=str(old_run))
               args = ['gh', 'workflow', 'run', 'linyuan-produce-cn.yml', '--ref', os.environ['GITHUB_REF_NAME']]
               for key, value in params.items():
                   args.extend(['-f', f'{key}={value}'])
               print(slug, flush=True)
               subprocess.run(args, check=True)
-              busy.append(dict(display_title=slug))
+              time.sleep(30)
           PY
