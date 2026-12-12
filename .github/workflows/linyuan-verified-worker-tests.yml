@@ -35,5 +35,7 @@ jobs:
           cp _trial/linyuan/*.py linyuan/
           cp _trial/tests/test_linyuan_historical_live_tag.py tests/
           test "$(git hash-object linyuan/produce_cn.py)" = 1bd9b106e75dbf41f5e7c9e64b727e8bbc065246
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
           pip install -q pytest requests numpy pillow pyyaml 'opencv-python-headless<5' jieba
           python -m pytest -q tests/test_linyuan_historical_live_tag.py tests/test_linyuan_visual_before_copy.py tests/test_linyuan_live_tracking.py $(find tests -name 'test_linyuan_*corner*.py' -o -name 'test_linyuan_*upper_band*.py' -o -name 'test_linyuan_*source_context*.py')
