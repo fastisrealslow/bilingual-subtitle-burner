@@ -269,6 +269,16 @@ def closed_guest_tag_before_next_question(units, index):
     return bool(re.match(r'^(?:无所谓的|很正常的|没有变化|不会改变|并不影响|就是这样)[。！!]',following))
 
 
+def narrated_opening(units):
+    """Keep a dated personal account or a quoted claim with its rebuttal intact."""
+    if len(units)<2:return False
+    first,reply=(u['text'] for u in units[:2])
+    if re.fullmatch(r'(?:[0-9]{2}|(?:19|20)[0-9]{2})年(?:的时候|那年)?[，,][^。！？?]{2,30}(?:年会|大会|论坛|会议)[，,][^。！？?]{0,6}(?:邀请|请)我[^。！？?]{1,26}(?:演讲|发言|嘉宾)[。！!]',first):
+        return True
+    claim=re.fullmatch(r'(?:很多人|有人|有些人)(?:都)?说[：:，,]我(?:们)?(买了不卖|长期持有|只买不卖|不炒股|不买股票)[啊呀]?[，,](?:那|这)?就是[^，。！？?]{1,10}[。！!]',first)
+    return bool(claim and claim[1] in reply and re.search(r'(?:难|容易|不对|做不到|不是)[的啊吗]*[。！!]$',reply))
+
+
 def speech_opening(text):
     # Headline fluency is stricter than spoken source fluency. Keep every byte
     # of a topical spoken opening, including hesitations and rhetorical 是吧.
@@ -762,6 +772,7 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
         if not (SPEECH_CHANGE.search(units[i]['text']) or
                 KEYNOTE_SECTION.search(units[i]['text']) or
                 i in self_sections or
+                (whole_source and natural_end and i==0 and len(cuts)==1 and editorial.CONTENT_POLICY=='reference_v1' and narrated_opening(units)) or
                 speech_opening(units[i]['text']) or i in investment_sections or
                 (whole_source and editorial.CONTENT_POLICY=='reference_v1' and contextual_self_answer(units,cues,i))):continue
         if unresolved_question_tail(units[j]['text']) or HOST_BRIDGE.search(units[j]['text']):continue
