@@ -9,7 +9,7 @@ permissions:
 jobs:
   dispatch:
     runs-on: ubuntu-24.04
-    timeout-minutes: 48
+    timeout-minutes: 108
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -21,20 +21,20 @@ jobs:
           import json, os, subprocess
           state = json.load(open('/tmp/history.json'))
           entries = {e['slug']: e for e in state['dispatched']}
-          selected = {"ly-1124-9488ed":[45465314653,"84d6e8e9875fc3b1f185b44bbf7b008ec6b9259e0a24025bd4b9830682b5d059"],"ly-1110-b3b201":[42775222642,"633a42054c29edba900a92d1b3ccca020db584cf6bf50cd45b9e6f0a27110e37"]}
+          selected = {"ly-1019-c5b84b":[40084546032,"2f01c7a1f6e4003499d5adad67c15191450e8bf85122f09317805da55e7d64ee"],"ly-1031-1f4d0c":[41252161562,"aaffa443769d492d4cdf5fca529629aec125d0aa4ae5f122e423a6b333a8ccca"],"ly-1101-2f5d75":[41288915561,"1ac91815217231367391258d787fb949968bfd120b138930e6b2b0d19931a350"]}
           def active(status):
               return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/workflows/linyuan-produce-cn.yml/runs?status={status}&per_page=30']))['workflow_runs']
           import time
-          end=time.monotonic()+2500
+          end=time.monotonic()+5900
           for slug,(old_run,digest) in selected.items():
               while True:
                   if time.monotonic()>=end:raise SystemExit("No production capacity")
                   busy=active('in_progress') + active('queued')
                   if len(busy)<6:
-                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48997356925','--jq','.status'],text=True).strip()
+                      prior=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/actions/runs/48998480882','--jq','.status'],text=True).strip()
                       if prior=='completed':break
                   print('At capacity, waiting for',slug,flush=True)
-                  time.sleep(40)
+                  time.sleep(65)
               if any(row["display_title"].endswith(slug) for row in busy):continue
               ref=subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/git/ref/heads/{os.environ["GITHUB_REF_NAME"]}','--jq','.object.sha'],text=True).strip()
               if ref!=os.environ["GITHUB_SHA"]:raise SystemExit('branch changed')
