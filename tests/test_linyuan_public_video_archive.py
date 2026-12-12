@@ -393,3 +393,12 @@ def test_sina_dry_page_borrows_one_search_and_resumes(archive, monkeypatch):
         report = A.grow_sina(archive, 10, search)
         assert not report['added_count'] and not report['exact_checks'] and 'error' not in report
     assert calls == [('林园', 1), ('林园 价值投资', 1), ('林园', 2), ('林园 价值投资', 2)]
+
+
+def test_reworded_closing_phrase_requires_similar_full_caption():
+    older = dict(title='股神林园：我赚钱不是靠运气，是靠这个方法', duration_sec=86)
+    new = dict(title='林园：我炒股不是靠运气，是靠这个方法。#林园#', duration_sec=82)
+    assert A.possible_repost(new, [older])
+    assert not A.possible_repost(dict(new, duration_sec=71), [older])
+    assert not A.possible_repost(dict(new, title='林园：估值变化如何判断？不是靠运气，是靠这个方法'), [older])
+    assert not A.possible_repost(dict(new, title=new['title']+'上集'), [dict(older, title=older['title']+'下集')])

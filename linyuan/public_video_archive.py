@@ -296,9 +296,14 @@ def possible_repost(row, history):
             # Different end cards on syndication. Require a long shared
             # caption even after removing the guest's name and hyperlinks.
             other_title = normal(other.get('title'))
-            if min(len(title),len(other_title)) >= 12 and SequenceMatcher(
-                    None,title,other_title,autojunk=False).find_longest_match().size >= 12:
-                return True
+            if min(len(title), len(other_title)) >= 10:
+                match = SequenceMatcher(None, title, other_title, autojunk=False)
+                shared = match.find_longest_match().size
+                # Short syndications can replace one verb while retaining
+                # an entire closing phrase. Exclude numbered installments.
+                if shared >= 12 or (shared >= 9 and match.ratio() >= .82
+                        and not re.search(r'上集|下集|上篇|下篇|第[一二三四五六七八九十0-9]+[集期部]', title+other_title)):
+                    return True
             continue
         if abs(duration-seconds) > (5 if duration >= 600 else 2):
             continue

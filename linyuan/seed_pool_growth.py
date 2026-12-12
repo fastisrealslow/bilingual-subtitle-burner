@@ -93,7 +93,8 @@ WEIBO_TOPICS = (
     '风险管理 交易心态 #投资理财# #股民# 估值便宜 科技投资 不确定性 市场恐惧 人口趋势 头部企业 '
     '港股市场 茅台酒 #投资经验# #投资大师# 白酒行业 机器人 风险控制 '
     '深度访谈 股市访谈 经典访谈 独家访谈 访谈节目 网络访谈 现场采访 #A股市场# '
-    '亏钱 买点 不卖股票 不做波段 股价波动 #股票知识# #投资技巧# 投资实践 大佬访谈 #股知道涨停#'
+    '亏钱 买点 不卖股票 不做波段 股价波动 #股票知识# #投资技巧# 投资实践 大佬访谈 #股知道涨停# '
+    '股市暴跌 #全球股市巨震# 复合收益 眼科 股市大跌 暴涨暴跌 股市回调 #中国首届财经视频大赛# 赚钱方法'
 ).split()
 
 
@@ -232,6 +233,8 @@ def weibo_speaker(text):
     # A link to a full roadshow can advertise a different clip.
     text = re.sub(r'林园(?:完整)?路演直播回放\s*[:：]?\s*https?://\S+', '', text)
     if re.match(r'^\s*肖星\s*[：:]', text) and not re.search(r'(对话|访谈|同台).*林园', text):
+        return False
+    if re.search(r'我(?:来|给大家)?梳理了?一下.{0,10}(?:个内容|个要点|个观点|点总结)', text):
         return False
     if '一句话说投资' in text and '但斌' in text:
         return False

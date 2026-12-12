@@ -746,3 +746,8 @@ def test_weibo_borrowed_quote_needs_speaker_evidence():
     assert not G.weibo_speaker('借林园总的一句话送给这些还在坚守的散户们。')
     assert not G.weibo_speaker('借用林园老师的一句话谈投资。')
     assert G.weibo_speaker('借林园的一句话开场。林园：坚持长期投资')
+
+
+def test_weibo_interview_summary_is_not_evidence_of_speaker():
+    assert not G.weibo_speaker('中新经纬2月15日采访林园，我梳理了一下就三个内容：牛市初期。')
+    assert G.weibo_speaker('林园10.4专访：牛市一定是疯狂的，当人们想到一块儿时就暴涨暴跌！')
