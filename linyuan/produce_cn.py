@@ -3436,6 +3436,8 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
     logos = detect_corner_logos_in_images(source_frames, stable_ratio=0.5, max_area=0.04)
     text_evidence=json.loads((source_frames[0].parent/'corner_ocr.json').read_text())['evidence']
     from temporal_source_text import changing_text_tracks, VERSION as TEMPORAL_TEXT_VERSION
+    from recurring_handle import account_marks
+    logos=list(logos)+account_marks(text_evidence)
     changing_text=changing_text_tracks(text_evidence)
     (tmp/'changing_source_text.json').write_text(json.dumps(dict(
         version=TEMPORAL_TEXT_VERSION,source_only_region=True,
@@ -5154,6 +5156,8 @@ def selected_frame_logos(frame, directory, index, shot_local=False):
         # A central backdrop follows the camera, unlike a global corner
         # overlay. The tracker replaces these boxes on each detected cut.
         from source_publisher_marks import central_publisher_rects, corner_publisher_rects
+        from recurring_handle import account_marks
+        marks+=account_marks(evidence,shot_local=True)
         marks+=central_publisher_rects(evidence)
         marks+=corner_publisher_rects(evidence,frame)
     return marks
