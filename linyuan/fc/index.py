@@ -2502,7 +2502,30 @@ def proven_recall_source_error(part,entry):
     return None
 
 
+# Recovery trials may share a slug with an automatic retry. Hold only
+# reviewed outputs, never the mother or a corrected re-render of the clip.
+REVIEWED_OUTPUT_ERRORS = {
+    'ddb75759ed0be87a1148b0bd6cbf55297892af09f821c058cd42b9c0e5ae0603':
+        '开头“这是产生大牛股的一种基因”缺少前一句的讨论对象，须重新选段',
+    '083f2df6588390c8b6a0c760e45ca876ef5e58b25c931cd6f6c219e824d491d8':
+        '人口占比在原声中有疑问，标题不能作为确定事实引用',
+    '3357f789795d51bf1be6d785fc9276a658c3aa7025a388045d1604fe3c86f56d':
+        '四千点片段开头转写存疑，且今年缺少历史时间背景',
+    'c543f575f38a064a5cf2684943b8aade20a4a33d549118a757994ef0d16d80d4':
+        '回顾收益被标题写为买入时的预期，需重新审核标题',
+}
+
+
+def reviewed_output_error(part):
+    for digest in (part.get('sha256'), (part.get('fingerprints') or {}).get('sha256')):
+        if isinstance(digest,str) and digest in REVIEWED_OUTPUT_ERRORS:
+            return REVIEWED_OUTPUT_ERRORS[digest]
+    return None
+
+
 def inventory_publication_error(part,entry,state):
+    issue=reviewed_output_error(part)
+    if issue:return issue
     error=upload_recovery.quarantine_error(part,entry,state)
     if error:return error
     error=proven_recall_source_error(part,entry)
@@ -4151,6 +4174,8 @@ def artifact_quality_error(meta):
     """校验成片携带的新质量证明；旧 artifact 默认不可信，必须重做。"""
     if not isinstance(meta, dict):
         return "meta.json 不是对象"
+    issue=reviewed_output_error(meta)
+    if issue:return issue
     if meta.get('layout_review_only') is True:
         return "排版实跑仅供审阅，禁止进入发布库存"
     if meta.get('editorial_profile')==experiment.TREATMENT:
