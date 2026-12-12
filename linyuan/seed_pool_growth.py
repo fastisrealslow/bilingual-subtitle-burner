@@ -80,7 +80,10 @@ WEIBO_TOPICS = (
     '投资策略 私募峰会 直播回放 对话 专访 演讲 高清修复 投资经历 '
     '深发展 茅台 股息率 市盈率 高血压 糖尿病 中药 成瘾 长期持有 '
     '选股 现金分红 财务报表 组合 低估 牛市后期 炒股故事 第一桶金 亏损 '
-    '价值投资 市值 赚钱 竞争格局 定价权 好公司 巴菲特 仓位'
+    '价值投资 市值 赚钱 竞争格局 定价权 好公司 巴菲特 仓位 '
+    '圣叹财经 昕礽果复利增长价值亿亿金 得中药龙头者得天下 炒股秘籍 '
+    '红周刊 第一财经 深圳证券 大学演讲 喝酒 八千元 速效救心丸 心脑血管 '
+    '股东交流会 现场提问 直播完整版 股民问答'
 ).split()
 
 
@@ -103,6 +106,13 @@ def search_weibo_topics(request, xsrf, path, state, report):
         pages[word] = page + 1 if batch and page < 20 else 1
         report.setdefault('topic_search', {})[word] = page
     return rows
+
+
+def weibo_speaker(text):
+    from fc import index as fc
+    # A comparison or generic hashtag alone does not identify the speaker.
+    cleaned = re.sub(r'#林园#|[和与跟]林园(?:的)?(?:思想|观点|理念)(?:不谋而合|相同|一致)', '', text)
+    return '林园' in cleaned and fc.title_has_target_speaker(text)
 
 
 def weibo_leads(base, fresh=()):
@@ -131,7 +141,7 @@ def weibo_leads(base, fresh=()):
             duration = monitor.duration_seconds(extra.get('duration'))
             if (not re.fullmatch(r'\d{10,25}', mid) or mid in existing | research
                     or not extra.get('has_video') or not eligible_duration(duration)
-                    or not ('林园' in own_text.replace('#林园#', '') and fc.title_has_target_speaker(own_text))
+                    or not weibo_speaker(own_text)
                     or fc.NOISE.search(title) or fc.AI_NOISE.search(title) or NO_MEDIA.search(title)
                     or WEIBO_AUDIO.search(title) or held_programme_hint(title)
                     or extra.get('source_role') in {'reference', 'catalog_only'}
@@ -165,7 +175,7 @@ def verify_weibo(lead, request, xsrf):
     duration = monitor.duration_seconds(media.get('duration'))
     media_id = str(page.get('object_id') or media.get('object_id') or '')
     checks = dict(known_author=bool(author and author not in {'园园滚雪球','园来滚雪球'}),
-        speaker_title=('林园' in own_text.replace('#林园#', '') and fc.title_has_target_speaker(own_text)),
+        speaker_title=weibo_speaker(own_text),
         relevant_live_title=not bool(fc.NOISE.search(text) or fc.AI_NOISE.search(text) or NO_MEDIA.search(text) or WEIBO_AUDIO.search(text)),
         programme_not_held=not held_programme_hint(text),eligible_duration=eligible_duration(duration),
         public_video_present=bool(best_mp4(media)),stable_video_identity=bool(re.fullmatch(r'\d{4}:\d{10,25}',media_id)))
@@ -187,7 +197,13 @@ def verify_weibo(lead, request, xsrf):
 def weibo_programme(row):
     """Flag matching long descriptions and durations even across re-uploads."""
     title = re.sub(r'https?://\S+|#[^#\s]+#', '', row.get('title') or '')
-    title = re.sub(r'[\W_]+', '', title)
+    # Attribution handles and emoji often change between reposts.
+    title = re.sub(r'@[^\s@]+|\[(?:心|赞|给力|鼓掌|微笑|威武)\]', '', title)
+    title = re.sub(r'【高清修复版】|【高清版】|【完整版】', '', title)
+    title = re.sub(r'林园总(?=20\d{2})', '林园', title)
+    title = re.sub(r'(20\d{2})[年./-](1[0-2]|0?[1-9])[月./-](3[01]|[12]\d|0?[1-9])日?',
+                   lambda m: m[1] + m[2].zfill(2) + m[3].zfill(2), title)
+    title = re.sub(r'[\W_]+', '', title).replace('片仔H','片仔癀')
     duration = row.get('duration_sec')
     if duration and len(title) >= 13:
         return duration, title
@@ -199,7 +215,31 @@ def similar_programme(row, programmes):
         return False
     duration, title = key
     # The same upload may lose a short logo or end card on repost.
-    return any((duration + delta, title) in programmes for delta in range(-5, 6))
+    if any((duration + delta, title) in programmes for delta in range(-5, 6)):
+        return True
+    # Weibo truncates the same description at different offsets when tags
+    # are added. Require a whole long prefix, not just the same topic.
+    from difflib import SequenceMatcher
+    dates = set(re.findall(r'20[0-9]{2}(?:0[1-9]|1[012])(?:0[1-9]|[12][0-9]|3[01])', title))
+    for seconds, other in programmes:
+        # Date-matched long interviews can lose an intro or closing credits.
+        if (min(seconds, duration) >= 1200 and abs(seconds-duration) <= 15
+                and any(day in other for day in dates)):
+            return True
+        if abs(seconds - duration) > 5:
+            continue
+        shorter = min(len(other), len(title))
+        if shorter >= 48 and (title.startswith(other) or other.startswith(title)):
+            return True
+        if shorter >= 36 and SequenceMatcher(None, title, other, autojunk=False).ratio() >= 0.90:
+            return True
+        # Short descriptions need exact duration and a matching introduction.
+        if seconds == duration and shorter >= 22 and title[:10] == other[:10]:
+            matched = sum(m.size for m in SequenceMatcher(
+                None, title[10:], other[10:], autojunk=False).get_matching_blocks())
+            if matched >= 0.8 * (shorter - 10):
+                return True
+    return False
 
 
 def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):

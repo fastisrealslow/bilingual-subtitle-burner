@@ -317,3 +317,34 @@ def test_other_speakers_roadshow_with_only_target_hashtag(base):
     row['text_raw']=text
     with pytest.raises(G.SeedMetadataRejected):
         G.verify_weibo(dict(mid=MID),session({MID:row})()[0],'')
+
+
+def test_weibo_reupload_attribution_and_truncated_text():
+    text='林园：我们每天想的就是怎么控制风险，每一个账户的组合都是不同的，不是生搬硬套，都是灵活操作的，我们研究动态的东西！'
+    known={G.weibo_programme(dict(title=text+'@原作者 @另一位作者',duration_sec=501))}
+    assert G.similar_programme(dict(title=text+'[心][心]',duration_sec=500),known)
+    assert G.similar_programme(dict(title='#投资# '+text+'时刻保持警惕控制风险',duration_sec=501),known)
+    assert not G.similar_programme(dict(title=text[:25]+'关于别的话题',duration_sec=501),known)
+    assert not G.similar_programme(dict(title=text,duration_sec=520),known)
+
+
+def test_same_duration_rephrased_description_requires_substantial_overlap():
+    original=dict(title='股神林园：牛市初期迹象 大牛股涨8~10倍 绩优小票走稳创新高。',duration_sec=142)
+    known={G.weibo_programme(original)}
+    assert G.similar_programme(dict(title='【高清修复版】股神林园：牛市初期迹象，个别大市值的公司能涨8~10倍，绩优小票走稳创新高。',duration_sec=142),known)
+    assert not G.similar_programme(dict(title='股神林园：牛市初期迹象，市场为何一度持续调整，医药股估值如何？',duration_sec=142),known)
+
+
+def test_weibo_programme_event_date_and_duration():
+    original = dict(title='红周刊完整版 林园最新访谈2023年6月10日', duration_sec=3727)
+    known={G.weibo_programme(original)}
+    assert not G.similar_programme(dict(title='20240610林园直播视频《字幕完整版》',duration_sec=3727),known)
+    assert not G.similar_programme(dict(title='20230610林园直播视频《字幕完整版》',duration_sec=240),known)
+    assert G.similar_programme(dict(title='20230610林园直播视频《字幕完整版》',duration_sec=3727),known)
+    assert G.similar_programme(dict(title='20230610林园直播视频《字幕完整版》',duration_sec=3712),known)
+    assert not G.similar_programme(dict(title='20230610林园另一场专访完整版',duration_sec=3000),known)
+
+
+def test_weibo_comparison_alone_is_not_speaker_evidence():
+    assert not G.weibo_speaker('和林园的思想不谋而合，是有常识的人。肖星可以的，完整访谈 #林园#')
+    assert G.weibo_speaker('林园：谈谈我的投资经历')
