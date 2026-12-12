@@ -7,14 +7,54 @@ import math
 from collections import deque
 
 
+def identity_sample_manifest(frames, same):
+    import re
+    result = []
+    for i in same:
+        if type(i) is not int or not 1 <= i <= len(frames):
+            continue
+        frame = Path(frames[i-1])
+        if not re.fullmatch(r'identity(?:_scan|_sustained)?_[1-9][0-9]?\.jpg',frame.name):
+            continue
+        if frame.is_file() and not frame.is_symlink():
+            result.append(dict(index=i, file=frame.name,
+                               sha256=hashlib.sha256(frame.read_bytes()).hexdigest()))
+    return result
+
+
 def source_reference_samples(work,source_report):
     """Reuse source-gate matches for every layout, never unlabelled frames."""
     if source_report.get('passed') is not True:return []
     found=[]
-    for i in (source_report.get('visual_identity') or {}).get('same_person_frames',[]):
-        if type(i) is not int or not 1<=i<=6:continue
-        path=Path(work)/f'identity_{i}.jpg'
-        if path.is_file() and path not in found:found.append(path)
+    identity=source_report.get('visual_identity') or {}
+    indices=identity.get('same_person_frames',[])
+    if 'reference_samples' in identity:
+        import re
+        items=identity['reference_samples']
+        if not isinstance(items,list):return []
+        for row in items:
+            if not isinstance(row,dict):continue
+            i=row.get('index')
+            name=row.get('file')
+            if type(i) is not int or not 1<=i<=18 or i not in indices:continue
+            if not isinstance(name,str) or not re.fullmatch(
+                    r'identity(?:_scan|_sustained)?_[1-9][0-9]?\.jpg',name):continue
+            path=Path(work)/name
+            if (path not in found and not path.is_symlink() and path.is_file()
+                    and hashlib.sha256(path.read_bytes()).hexdigest()==row.get('sha256')):
+                found.append(path)
+        return found
+    # Only legacy reports lack a manifest. Never treat the sustained or
+    # dense scan frame number as an index into the first six images.
+    prefix='identity'
+    if identity.get('sustained_appearance'):
+        prefix='identity_sustained'
+    elif len(identity.get('verified_window_frames') or [])==3:
+        prefix='identity_scan'
+    for i in indices:
+        if type(i) is not int or not 1<=i<=(18 if prefix=='identity_scan' else 6):continue
+        path=Path(work)/f'{prefix}_{i}.jpg'
+        if path.is_file() and not path.is_symlink() and path not in found:found.append(path)
     return found
 
 
@@ -169,6 +209,16 @@ def shot_crop(framing,face,width,height,n,exclusions=()):
     proposed=(crop_box(face,width,height,ratio,exclusions,output_size)
               if framing.box is None or framing.pending_cut else framing.box)
     return framing.update(proposed,face,width,height,n,exclusions=exclusions)
+
+
+def checked_shot_crop(framing,face,width,height,n,exclusions,first_frame,fps):
+    """Feed the measured source frame back to the same preflight planner."""
+    try:
+        return shot_crop(framing,face,width,height,n,exclusions)
+    except ValueError as exc:
+        if str(exc)!='来源角标无法避开且保留完整人脸，须换取景或素材':
+            raise
+        raise ValueError(f'整段取景预检：源 {(first_frame+n)/fps:.2f}s，逐帧取景：{exc}') from exc
 
 
 def geometry_obstruction(face, width, height, exclusions=()):
@@ -491,7 +541,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     score,face,primary=max(candidates,key=lambda row:row[0])
                     matched+=1;missing=0;blank_streak=0
                     last_target_time=(first_frame+n)/fps
-                    box=shot_crop(framing,face,width,height,n,source_exclusions)
+                    box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
                     previous=box
                     role='guest';context_frames+=1
                     if primary>=threshold+.03:target_times.append((n+.5)/fps)
@@ -509,7 +559,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         # aggregate 80% and final independent 5/6 gates still apply.
                         face=(max(other_candidates,key=lambda x:x[0])[1] if context_crop is not None
                               else max(detected,key=lambda f:float(f[2]*f[3])))
-                        box=shot_crop(framing,face,width,height,n,source_exclusions);previous=box
+                        box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps);previous=box
                         other_faces+=1;blank_streak=0
                         role='participant';context_frames+=1
                     else:

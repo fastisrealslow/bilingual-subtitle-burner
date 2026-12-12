@@ -633,6 +633,10 @@ def verify_source_identity(src, work, speaker, api_key):
         "watermark_texts": verdict.get("watermark_texts", []),
         "best_cover_time": round(times[best - 1], 2),
     }
+    # Verdict indices refer to the surviving sample list, not the original
+    # seek number. Bind the actual files even when an intermediate seek failed.
+    from live_tracking import identity_sample_manifest
+    report['reference_samples'] = identity_sample_manifest(frames, same)
     if confirmed_span:
         report["sustained_appearance"] = confirmed_span
     (work / "source_identity.json").write_text(
