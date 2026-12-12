@@ -15,3 +15,22 @@ CONTEXTS = {
 
 def context_for(source_sha256):
     return deepcopy(CONTEXTS.get(source_sha256, {}))
+
+
+# Verified against the original post titles, not recording dates. A repost
+# timestamp is never a basis for attributing a market quote to that year.
+POST_LABELS = {
+    '1ac91815217231367391258d787fb949968bfd120b138930e6b2b0d19931a350':
+        ('2021', 'https://m.weibo.cn/detail/5209315329967960'),
+    'aaffa443769d492d4cdf5fca529629aec125d0aa4ae5f122e423a6b333a8ccca':
+        ('2019', 'https://m.weibo.cn/detail/5095658342849623'),
+    '633a42054c29edba900a92d1b3ccca020db584cf6bf50cd45b9e6f0a27110e37':
+        ('2007', 'https://m.weibo.cn/detail/4521434925823070'),
+}
+
+
+def historical_tag(source_sha256, speaker):
+    record = POST_LABELS.get(source_sha256)
+    if speaker == '林园' and record:
+        return f'{speaker}｜原帖标注{record[0]}年'
+    return None

@@ -2185,6 +2185,19 @@ def caption_display_interval(start, end):
     return start,end
 
 
+def final_caption_enumeration(entries):
+    """An explicit sentence-final list can close with a retrospective 这些."""
+    raw=''.join(e.get('zh','') for e in entries).strip()
+    match=re.search(r'(?:^|[。！？])((?:[\u4e00-\u9fff]{2,6}、){1,3}[\u4e00-\u9fff]{2,6})这些[。！]$',raw)
+    if not match:return None
+    import jieba.posseg as posseg
+    items=match.group(1).split('、')
+    for item in items:
+        tags=list(posseg.cut(item))
+        if len(tags)!=1 or not tags[0].flag.startswith('n'):return None
+    return ''.join(items)+'这些'
+
+
 def caption_affirmation_ends(entries):
     """Source-punctuated 是/对/也是 replies are complete, not predicate tails."""
     raw=''.join(e.get('zh','') for e in entries)
@@ -2199,6 +2212,7 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
     strip = lambda t: re.sub(r'[\s，。！？；：、]', '', t)
     chars,entry_bounds,punctuation_bounds=caption_timeline(entries)
     affirmation_ends=caption_affirmation_ends(entries)
+    final_list=final_caption_enumeration(entries)
     source=''.join(c[0] for c in chars)
     if not isinstance(texts,list) or not texts or not all(isinstance(t,str) and strip(t) for t in texts):
         raise ValueError('完整意群分组为空或格式错误')
@@ -2286,6 +2300,7 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
                     continue
                 part = source[a:b]
                 if (unfinished_caption_tail(part) and b not in affirmation_ends
+                        and not (b==len(source) and part==final_list)
                         or dependent_caption_start(part)):
                     continue
                 begin,finish=caption_display_interval(chars[a][1],chars[b-1][2])
@@ -2315,7 +2330,8 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
         text=re.sub(r'\s+','',original_text); end=offset+len(strip(text))
         text=source_punctuation(text,offset)
         if end not in bounds: raise ValueError('意群分组切断完整词')
-        if unfinished_caption_tail(strip(text)) and end not in affirmation_ends:
+        if (unfinished_caption_tail(strip(text)) and end not in affirmation_ends
+                and not (end==len(source) and strip(text)==final_list)):
             raise ValueError('意群以未完成的连接词结束：'+text)
         if dependent_caption_start(strip(text)):
             raise ValueError('意群不能以依附上一屏的成分开头：'+text)
@@ -2418,6 +2434,7 @@ def source_caption_groups(entries, layout, *, delayed_objects=()):
     import jieba.posseg as posseg
     chars,entry_bounds,punctuation_bounds=caption_timeline(entries)
     affirmation_ends=caption_affirmation_ends(entries)
+    final_list=final_caption_enumeration(entries)
     source=''.join(c[0] for c in chars)
     if not source:raise ValueError('字幕原文为空')
     bounds=sorted({0,len(source)}|{b for a,b in word_spans(source)}|punctuation_bounds)
@@ -2444,6 +2461,7 @@ def source_caption_groups(entries, layout, *, delayed_objects=()):
             if duration>layout.get('_phrase_limit',6):break
             if duration<.8:continue
             if (unfinished_caption_tail(part) and b not in affirmation_ends
+                        and not (b==len(source) and part==final_list)
                     or dependent_caption_start(part)):continue
             if part.startswith('的话'):continue
             if b<len(source) and (re.search(r'(?:就像|比如说|确实|不会|不能|应该|必须|需要|认为|觉得)$',part)
@@ -3260,6 +3278,8 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
     ocr_paths = []
     black_edge_hits = 0
     black_edge_frames = []
+    from static_corner_repair import upper_band_edge, persistent_upper_band
+    upper_edges = []
     qr_hits = 0
     partial_qr_hits = 0
     full_face_frames = 0
@@ -3286,6 +3306,7 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
             if region.shape[:2] != (h, w):
                 raise VisualQualityError("真人动态区尺寸不完整")
             got += 1
+            upper_edges.append(upper_band_edge(region))
             fp = tmp / f"frame-{i}.jpg"
             if not cv2.imwrite(str(fp), region):
                 raise VisualQualityError("真人动态区抽帧失败")
@@ -3347,6 +3368,12 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
         raise VisualQualityError("真人动态区检出持续黑边/错误取景")
     if qr_hits or partial_qr_hits >= 2:
         raise VisualQualityError("真人动态区检出来源二维码（含裁切残留定位图案）")
+    upper_band = persistent_upper_band(upper_edges,h)
+    if upper_band:
+        exc=VisualQualityError('真人动态区上沿有持续横条，须重新取景复检')
+        exc.upper_band=upper_band
+        exc.band_samples=tuple(frame_paths)
+        raise exc
     from live_tracking import complete_face
     detector_path,_=_local_face_models()
     detector=cv2.FaceDetectorYN.create(str(detector_path),'',(632,470),
@@ -3387,7 +3414,13 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
     if edge_text:
         raise VisualQualityError('真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印')
     if logos:
-        raise VisualQualityError(f"真人动态区仍有稳定来源角标：{logos}")
+        from static_corner_repair import light_strip_after_logo_failure
+        exc=VisualQualityError(f"真人动态区仍有稳定来源角标：{logos}")
+        strip=light_strip_after_logo_failure(frame_paths)
+        if strip:
+            exc.upper_band=strip
+            exc.band_samples=tuple(frame_paths)
+        raise exc
     # Rotating uploader watermarks can move between corners and evade a stable
     # position cluster. Reuse the multi-frame visual review on the cropped final
     # live region. Our own title/disclaimer/brand are all outside this rectangle.
@@ -4946,7 +4979,7 @@ def detect_corner_logos_in_images(frame_paths, stable_ratio=0.5, max_area=0.02):
         raise VisualQualityError(f'封面OCR角标复检失败：{e}') from e
 
 
-def source_edge_text_exclusions(evidence):
+def source_edge_text_exclusions(evidence, *, shot_crop=False):
     """Long source captions/disclaimers span the middle, outside corner rules."""
     result=[]
     # OCR splits a wide header into adjacent words. Measure the whole line
@@ -5011,6 +5044,14 @@ def source_edge_text_exclusions(evidence):
             rect=(0,max(0,top),1,1)
             if rect not in result:result.append(rect)
             continue
+        # An explicit source credit wholly on the right is not a full-width
+        # title. Exclude through the right edge including split logos. This
+        # is only for proposing a shot crop, never for verifying the render.
+        if (shot_crop and x0>=.54 and y0>.005 and y1<=.18 and x1-x0>=.15
+                and float(row.get('confidence') or 0)>=.75 and text.startswith('视频来源')):
+            rect=(x0-.02,0,1,min(1,y1+.025))
+            if rect not in result:result.append(rect)
+            continue
         if float(row.get('confidence') or 0)<.75 or len(text)<8 or x1-x0<.35:
             continue
         if y0>=.80:
@@ -5055,7 +5096,7 @@ def selected_frame_logos(frame, directory, index, shot_local=False):
         raise VisualQualityError('选段来源角标抽帧失败')
     logos=detect_corner_logos_in_images([path],max_area=.04)
     evidence=json.loads((directory/'corner_ocr.json').read_text())['evidence']
-    marks=logos+source_edge_text_exclusions(evidence)
+    marks=logos+source_edge_text_exclusions(evidence,shot_crop=True)
     if shot_local:
         # A central backdrop follows the camera, unlike a global corner
         # overlay. The tracker replaces these boxes on each detected cut.
@@ -5088,7 +5129,7 @@ def verify_review_tiled_source_marks(src, start, end, proof_path):
         raise VisualQualityError('原片存在多处斜铺半透明「天玉朋友圈」水印，禁止作为新版对照片')
 
 
-def selected_segment_exclusions(src,start,duration,directory,initial=()):
+def selected_segment_exclusions(src,start,duration,directory,initial=(),source_text=None):
     """Know recurring source text bands before locking the first shot's scale."""
     import cv2
     marks=[tuple(r) for r in initial]
@@ -5101,6 +5142,11 @@ def selected_segment_exclusions(src,start,duration,directory,initial=()):
             if not ok:raise VisualQualityError('来源文字预检抽帧不足')
             for rect in selected_frame_logos(frame,directory,index):
                 if tuple(rect) not in marks:marks.append(tuple(rect))
+            if source_text is not None:
+                # Each single-frame OCR report numbers its frame zero.
+                # Keep actual source indices so repeated frames cannot vote twice.
+                evidence=json.loads((Path(directory)/'corner_ocr.json').read_text())['evidence']
+                source_text.extend(dict(row,frame=index) for row in evidence)
     finally:
         cap.release()
     return marks
@@ -5617,7 +5663,7 @@ def extract_audio_card_portrait(reference_image, out_path):
 
 def make_audio_card(out_path, speaker, topic, width=None, height=None,
                     portrait_path=None, require_portrait=False, cover_style=None, live_video=False,
-                    live_theme=None, live_region=None):
+                    live_theme=None, live_region=None, source_sha256=None):
     """生成不携带第三方字幕/角标的品牌音频卡。
 
     只在原画无法安全清理时使用。背景、文案和品牌均由本流水线生成；原素材
@@ -5670,7 +5716,8 @@ def make_audio_card(out_path, speaker, topic, width=None, height=None,
     if vertical:
         # v3 固定坐标：标签 96~142，主标题 165~325，人物 360~830，
         # 字幕留白 874~1040，来源说明 1080~1160。
-        tag = _audio_card_topic_tag(display_topic, speaker)
+        from reviewed_source_context import historical_tag
+        tag = (historical_tag(source_sha256, speaker) if live_video else None) or _audio_card_topic_tag(display_topic, speaker)
         tag_bbox = draw.textbbox((0, 0), tag, font=small_font)
         tag_w = tag_bbox[2] - tag_bbox[0] + int(28 * unit)
         compact_header = live_region is not None and live_region['y'] < 325
@@ -6278,8 +6325,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             # Track identity in the selected interval before composing the card.
             from live_tracking import render_tracked,source_reference_samples
             tracked=work/f'tracked{suffix}{marker}{n}.mp4'
+            source_text=[]
             source_marks=selected_segment_exclusions(src,s0,seg_dur,
-                work/f'source-corners{suffix}{n}',source_report.get('detected_corner_logos') or ())
+                work/f'source-corners{suffix}{n}',source_report.get('detected_corner_logos') or (),source_text)
             def render_window(path, marks):
                 return render_tracked(src,s0,seg_dur,path,
                     _download_speaker_reference(speaker,work),_local_face_models(),
@@ -6298,19 +6346,34 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             try:
                 verify_live_region_after_render(tracked,live_region=tracked_region)
             except VisualQualityError as exc:
-                if (os.environ.get('LINYUAN_STATIC_CORNER_REPAIR', '0') != '1'
-                        or not str(exc).startswith('真人动态区仍有稳定来源角标：')):
+                captions=str(exc).startswith(('真人动态区检出跨帧变化的原素材字幕','真人动态区仍有原素材字幕或免责声明条'))
+                if getattr(exc,'upper_band',None):
+                    from static_corner_repair import source_exclusions
+                    # Read only the frames just sampled for this exact window.
+                    sampled=exc.band_samples
+                    if not all(f.is_file() for f in sampled):raise
+                    logos=detect_corner_logos_in_images(sampled,max_area=.04)
+                    ocr=dict(coordinates='window',upper_band=exc.upper_band,logos=logos)
+                    extra=source_exclusions(tracking,[exc.upper_band,*logos],W,H)
+                elif captions:
+                    from source_caption_reframe import proposed_bands
+                    extra=proposed_bands(source_text)
+                    ocr=dict(coordinates='source',evidence=source_text)
+                elif (os.environ.get('LINYUAN_STATIC_CORNER_REPAIR', '0') == '1'
+                        and str(exc).startswith('真人动态区仍有稳定来源角标：')):
+                    from static_corner_repair import source_exclusions
+                    ocr_path=tracked.parent/'_tmp'/('live-region-'+tracked.stem)/'corner_ocr.json'
+                    ocr=json.loads(ocr_path.read_text())
+                    extra=source_exclusions(tracking,ocr.get('logos',[]),W,H)
+                else:
                     raise
-                from static_corner_repair import source_exclusions
-                ocr_path=tracked.parent/'_tmp'/('live-region-'+tracked.stem)/'corner_ocr.json'
-                ocr=json.loads(ocr_path.read_text())
-                extra=source_exclusions(tracking,ocr.get('logos',[]),W,H)
                 if not extra:
                     raise
                 # Keep the failed render and all its evidence; only one new
                 # crop is attempted. The same complete gates run again.
-                repair=tracked.with_name(tracked.stem+'-corner-repair.mp4')
-                (work/f'corner-repair{suffix}{n}.json').write_text(json.dumps(dict(
+                repair=tracked.with_name(tracked.stem+('-caption-repair.mp4' if captions else '-corner-repair.mp4'))
+                repair_kind='caption' if captions else 'corner'
+                (work/f'{repair_kind}-repair{suffix}{n}.json').write_text(json.dumps(dict(
                     source_sha256=source_report.get('source_sha256'),source_start=s0,
                     duration=seg_dur,original=str(tracked),repaired=str(repair),
                     reason=str(exc),source_exclusions=extra,original_tracking=tracking,
@@ -6367,6 +6430,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         audio_card = make_audio_card(
             work / f"audio_card{suffix}.png", speaker, cw["cover_title"],
             portrait_path=audio_card_portrait, require_portrait=True, live_video=use_live_video,
+            source_sha256=source_report.get('source_sha256'),
             live_region=live_region if live_region != LIVE_REGION else None)
     from presentation import layout_for, VERSION as PRESENTATION_VERSION
     layout = layout_for(crop_w, crop_h, strategy == "audio_card")
@@ -6756,6 +6820,30 @@ def published_transcript_error(cues,picks,state):
     return None
 
 
+def quiet_question_cut(src, source_sha, at):
+    """Require a real pause at the proposed cut, including on ASR cache hits."""
+    from array import array
+    try:
+        pcm=subprocess.run([
+            'ffmpeg','-nostdin','-v','error','-ss',f'{at-0.08:.6f}','-i',str(src),
+            '-vn','-t','0.80','-ar','16000',*audio_asr_args(audio_policy(source_sha)),
+            '-f','s16le','-'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            check=True,timeout=8).stdout
+    except (subprocess.SubprocessError,OSError,ValueError):
+        return False
+    if len(pcm)!=25600:
+        return False
+    samples=array('h',pcm)
+    if sys.byteorder!='little':
+        samples.byteswap()
+    # 20 ms windows. The 80 ms centred on the cut must be quiet both
+    # absolutely and relative to the sound that follows. Reject flat silence.
+    power=[sum(v*v for v in samples[i:i+320])/320 for i in range(0,len(samples),320)]
+    pause=max(power[2:6])
+    speech=max(power[6:])
+    return speech>200**2 and pause<650**2 and pause*32<speech
+
+
 def all_published_ranges(cues, picks, history):
     """Only seek another section when every original selection is a text duplicate."""
     if not picks or not history or not history.get('published'):
@@ -6953,6 +7041,12 @@ def main():
                     work/'visual-question-cards',source_report.get('source_sha256'),
                     min_seconds=editorial.MIN_SECONDS)
             diagnostics['visual_question_card_candidates']=len(source_picks)
+        if (source_picks and automatic_only() and not args.include_full
+                and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')):
+            from source_selection import prepare_question_openings
+            cues,source_picks=prepare_question_openings(
+                cues,source_picks,diagnostics,
+                lambda at:quiet_question_cut(src,source_report.get('source_sha256'),at))
         if source_picks and args.require_live_video and not args.dry_run:
             from visual_selection import rank
             source_picks=rank(src,cues,source_picks,work/'visual-selection',
