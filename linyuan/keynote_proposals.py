@@ -13,7 +13,7 @@ from pathlib import Path
 import editorial_policy as editorial
 import source_selection as selection
 
-VERSION = 2026121202
+VERSION = 2026121203
 MEDIUM_SOURCE_MIN_SECONDS = 60
 MAX_WINDOW_CHARS = 6000
 OVERLAP_SECONDS = 330
@@ -22,7 +22,7 @@ MAX_RETRY_PAIRS = 400
 
 def eligible_duration(duration):
     """Allow a complete argument inside a medium source after rule selection fails."""
-    minimum = MEDIUM_SOURCE_MIN_SECONDS if editorial.CONTENT_POLICY == 'reference_v1' else 900
+    minimum = max(20,editorial.MIN_SECONDS) if editorial.CONTENT_POLICY == 'reference_v1' else 900
     return (type(duration) in (int, float) and math.isfinite(duration)
             and minimum <= duration <= 5400)
 
@@ -65,6 +65,132 @@ def windows(cues):
         # fills the window. No timestamp inside that sentence is invented.
         start=next((i for i in range(start+1,end)
                     if cues[rows[i]['start']]['start']>=cutoff),end)
+    return result
+
+
+def failed_picture_ranges(cues, picks, rejections):
+    """Use only this attempt's measured obstructions or fully rejected clips."""
+    if not picks or len(picks)!=len(rejections):
+        return ()
+    excluded=[];has_picture=False
+    for n,(pick,failure) in enumerate(zip(picks,rejections),1):
+        if (failure.get('part')!=n or failure.get('stage')!='part-quality'
+                or failure.get('retryable') is not False):
+            return ()
+        reason=failure.get('reason','')
+        a,b=pick['start'],pick['end']
+        if reason.startswith('与已发布内容文字指纹重复：转写片段重合'):
+            # A complete duplicate can coexist with separate failed pictures.
+            # Never use this path for all-duplicate batches: those already
+            # received one disjoint proposal attempt before part processing.
+            excluded.append((a,b))
+            continue
+        has_picture=True
+        missing=re.fullmatch(r'动态取景连续(\d+\.\d{2})秒缺少人脸',reason)
+        gap=failure.get('source_gap')
+        if (missing and isinstance(gap,(list,tuple)) and len(gap)==2
+                and all(type(t) in (float,int) and math.isfinite(t) for t in gap)):
+            lo,hi=gap
+            if (cues[a]['start']<=lo<hi<=cues[b]['end'] and 2<hi-lo<=3
+                    and abs(hi-lo-float(missing[1]))<=.0051):
+                affected=[i for i in range(a,b+1)
+                          if cues[i]['start']<=hi+1 and cues[i]['end']>=lo-1]
+                if affected:
+                    excluded.append((affected[0],affected[-1]))
+                    continue
+        exact=re.fullmatch(r'整段取景预检：源 (\d+(?:\.\d+)?)s，.+',reason)
+        if exact:
+            t=float(exact[1])
+            if not cues[a]['start']<=t<=cues[b]['end']:
+                return ()
+            # Drop the entire affected source sentence, even if a cue spans
+            # the obstruction. A cut is never made at an arbitrary video frame.
+            affected=[i for i in range(a,b+1)
+                      if cues[i]['start']<=t+1 and cues[i]['end']>=t-1]
+            if affected:
+                excluded.append((affected[0],affected[-1]))
+                continue
+        elif not reason.startswith(('动态取景剩余帧即使全部匹配也达不到80%',
+                                    '动态取景连续','原画无法通过真人画面清理门禁',
+                                    '来源角标无法避开且保留完整人脸')):
+            return ()
+        excluded.append((a,b))
+    return tuple(excluded) if has_picture else ()
+
+
+def failed_audit_ranges(cues,picks,rejections):
+    """Isolate exact source quotes, never correct an ASR issue or join its sides."""
+    prefix='原始ASR存在影响理解的疑点，禁止猜改后发布：'
+    if not picks or len(picks)!=len(rejections):return ()
+    removed=[]
+    for i,(pick,rejection) in enumerate(zip(picks,rejections),1):
+        reason=rejection.get('reason','')
+        if (rejection.get('part')!=i or rejection.get('stage')!='part-quality'
+                or rejection.get('retryable') is not False or not reason.startswith(prefix)):
+            return ()
+        try:issues=json.loads(reason[len(prefix):])
+        except ValueError:return ()
+        if not isinstance(issues,list) or not issues:return ()
+        a,b=pick['start'],pick['end']
+        text=''.join(c['text'] for c in cues[a:b+1])
+        for issue in issues:
+            if not isinstance(issue,dict):return ()
+            quote=issue.get('quote')
+            suspect=issue.get('suspect_quote')
+            if (not isinstance(quote,str) or not isinstance(suspect,str) or not suspect.strip()
+                    or suspect not in quote or text.count(quote)!=1):
+                return ()
+            start=text.index(quote);end=start+len(quote)
+            offset=0;affected=[]
+            for j in range(a,b+1):
+                stop=offset+len(cues[j]['text'])
+                if stop>start and offset<end:affected.append(j)
+                offset=stop
+            if not affected:return ()
+            removed.append((affected[0],affected[-1]))
+    return tuple(sorted(set(removed)))
+
+
+def distinct_picture_backups(ranked):
+    """Try the strongest preview and a separate answer before nearby variants."""
+    if len(ranked)<2:return list(ranked)
+    first=ranked[0]
+    for other in ranked[1:]:
+        if other['end']<first['start'] or other['start']>first['end']:
+            return [first,other]
+    return ranked[:2]
+
+
+def quoted_speaker_conflicts(cues):
+    """Omit ambiguous self-address, never rewrite the words or speaker."""
+    excluded=[]
+    for row in selection.sentence_units(cues):
+        quote=re.search(r'(?:人说|对我说|跟我说)[：:][“「]?([一-鿿]{2,3})[，,]你这个人',row['text'])
+        if quote and quote[1] != '林园':
+            excluded.append((row['start'],row['end']))
+    return excluded
+
+
+def remaining_windows(cues, excluded):
+    """Only intact source sentences outside excluded time ranges."""
+    if not excluded:
+        return windows(cues)
+    result = []
+    seen = set()
+    for rows in windows(cues):
+        group = []
+        for row in [*rows, None]:
+            if row is not None and not any(
+                    row['start'] <= end and start <= row['end'] for start, end in excluded):
+                group.append(row)
+                continue
+            if group:
+                start,end = group[0]['start'],group[-1]['end']
+                if ((start,end) not in seen
+                        and cues[end]['end']-cues[start]['start'] >= editorial.MIN_SECONDS):
+                    result.append(group)
+                    seen.add((start,end))
+                group = []
     return result
 
 
@@ -127,7 +253,13 @@ def duration_retry(cues, rows, rejected):
     """Let the reader reconsider complete sentences with measured legal endpoints."""
     if not rejected or any(r['reason'] != 'duration_outside_source_policy' for r in rejected):
         return None
-    prompt, schema = request(rows)
+    return measured_request(cues,rows,rejected)
+
+
+def measured_request(cues,rows,rejected=()):
+    query=request(rows)
+    if query is None:return None
+    prompt,schema=query
     fields = schema['properties']['picks']['items']['properties']
     starts = fields['start']['enum']
     ends = fields['end']['enum']
@@ -136,7 +268,7 @@ def duration_retry(cues, rows, rejected):
     # independent selection. Never auto-extend a short clip to the nearest cue.
     pairs = [(a, b) for a in starts for b in ends
              if a <= b and editorial.MIN_SECONDS <= cues[b]['end'] - cues[a]['start'] <= 330]
-    if len(pairs) > MAX_RETRY_PAIRS:
+    if len(pairs) > MAX_RETRY_PAIRS and rejected:
         anchors = {r['start'] for r in rejected}
         tails = {r['end'] for r in rejected}
         pairs = [(a, b) for a, b in pairs if a in anchors or b in tails]
@@ -144,11 +276,15 @@ def duration_retry(cues, rows, rejected):
             # Keep alternatives across the window, including the last pick.
             pairs = [pairs[i * (len(pairs) - 1) // (MAX_RETRY_PAIRS - 1)]
                      for i in range(MAX_RETRY_PAIRS)]
+    if len(pairs)>MAX_RETRY_PAIRS:return None
     first = {row['start']: row['text'] for row in rows}
     options = [f'{a}-{b}' for a, b in pairs if not proposal_error(cues, first[a], a, b)]
     if not options:
         return None
-    prompt += ('\n之前选的片段时长不合格。重新阅读，只从以下编号组合选择完整观点，'
+    if not rejected:
+        prompt=prompt.replace('原始长篇讲话','原始短片')
+    prompt += (('\n之前选的片段时长不合格。重新阅读，' if rejected else '\n原片不足一分钟，')
+               + '只从以下编号组合选择完整观点，'
                '若要补回原句，只能补同一观点缺少的前提、理由或结论。'
                '内容不足时返回空数组，禁止拼凑时长。用字符串“起点-终点”返回。\n'
                + '、'.join(options))
@@ -156,7 +292,18 @@ def duration_retry(cues, rows, rejected):
     return prompt, schema
 
 
-def propose(cues,source_report,call,path,*,budget_sec=1200):
+def validate_measured(cues,rows,schema,parsed):
+    allowed = schema['properties']['picks']['items']['enum']
+    if (not isinstance(parsed, dict) or set(parsed) != {'picks'}
+            or not isinstance(parsed['picks'], list) or len(parsed['picks']) > 3
+            or any(pair not in allowed for pair in parsed['picks'])):
+        raise ValueError('Invalid measured sentence pair')
+    choices = [dict(start=int(a), end=int(b)) for a,b in
+               (pair.split('-') for pair in parsed['picks'])]
+    return validate(cues, rows, dict(picks=choices))
+
+
+def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_retry=False,audit_retry=False):
     path=Path(path)
     source_sha=source_report.get('source_sha256')
     duration=source_report.get('duration_sec')
@@ -165,6 +312,8 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
             or not cues or cues[-1]['end']>duration+1):
         raise ValueError('Sentence proposals require a checked source and valid duration')
     identity=dict(version=VERSION,source_sha256=source_sha,transcript_sha256=digest(cues))
+    if excluded:
+        identity['audit_exclusions' if audit_retry else 'picture_exclusions' if picture_retry else 'published_ranges']=[list(pair) for pair in excluded]
     previous={}
     if path.is_file():
         try:
@@ -179,10 +328,30 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
                 media_approved=False,selection_completed=False)
     from batch_delivery import write_json
     deadline=time.monotonic()+budget_sec
-    for index,rows in enumerate(windows(cues)):
-        query=request(rows)
+    alternate_topic=bool(excluded and not picture_retry)
+    if alternate_topic:
+        conflicts=quoted_speaker_conflicts(cues)
+        if conflicts:
+            report['unverified_speaker_ranges']=conflicts
+            excluded=(*excluded,*conflicts)
+    groups=remaining_windows(cues,excluded)
+    if picture_retry or audit_retry:
+        # Re-read only the two longest uninterrupted windows. Never ask the
+        # reader to link separate sides of an unusable section.
+        groups=sorted(groups,key=lambda g:cues[g[0]['start']]['start']-cues[g[-1]['end']]['end'])[:2]
+    for index,rows in enumerate(groups):
+        short=duration<MEDIUM_SOURCE_MIN_SECONDS
+        query=measured_request(cues,rows) if short else request(rows)
         if query is None:continue
-        prompt,schema=query;key=digest([prompt,schema])
+        prompt,schema=query
+        if audit_retry:
+            prompt=('已将存在转写疑点的整句话隔离。只能选择另一段独立完整的论述，不能借用缺失原话，'
+                    '不得截掉前提、否定、数字或后续答案。内容不独立时返回空数组。\n'+prompt)
+        elif alternate_topic:
+            prompt=('以下为避开已发内容之后的原片。每段只讲一件新事情，优先一件具体往事和与它直接相关的理由。'
+                    '不得用整段访谈代替单个故事。主持人转问另一件事或回顾上个话题时，在提问前结束。'
+                    '若有不同内容请分别提名；没有独立段落就返回空数组。\n'+prompt)
+        key=digest([prompt,schema])
         record=dict(index=index,prompt=prompt,schema=schema,cache_reused=key in previous)
         try:
             if key in previous:response=previous[key]
@@ -192,8 +361,9 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
                 response=call(prompt,schema,min(600,remaining))
             record['response']=response
             parsed=json.loads(response) if isinstance(response,str) else response
-            picks,rejected=validate(cues,rows,parsed)
-            retry = duration_retry(cues, rows, rejected) if not picks else None
+            picks,rejected=(validate_measured(cues,rows,schema,parsed) if short
+                            else validate(cues,rows,parsed))
+            retry = duration_retry(cues, rows, rejected) if not short and not picks else None
             if retry:
                 report['calls'].append(record)
                 report['rejected'].extend(dict(window=index, **r) for r in rejected)
@@ -206,14 +376,7 @@ def propose(cues,source_report,call,path,*,budget_sec=1200):
                 response = previous[key] if key in previous else call(prompt, schema, min(600, remaining))
                 record['response'] = response
                 parsed = json.loads(response) if isinstance(response, str) else response
-                allowed = schema['properties']['picks']['items']['enum']
-                if (not isinstance(parsed, dict) or set(parsed) != {'picks'}
-                        or not isinstance(parsed['picks'], list) or len(parsed['picks']) > 3
-                        or any(pair not in allowed for pair in parsed['picks'])):
-                    raise ValueError('Invalid measured sentence pair')
-                choices = [dict(start=int(a), end=int(b)) for a,b in
-                           (pair.split('-') for pair in parsed['picks'])]
-                picks, rejected = validate(cues, rows, dict(picks=choices))
+                picks,rejected=validate_measured(cues,rows,schema,parsed)
             for pick in picks:
                 if not any((p['start'],p['end'])==(pick['start'],pick['end']) for p in report['picks']):
                     report['picks'].append(pick)

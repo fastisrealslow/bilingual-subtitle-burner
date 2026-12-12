@@ -6756,6 +6756,16 @@ def published_transcript_error(cues,picks,state):
     return None
 
 
+def all_published_ranges(cues, picks, history):
+    """Only seek another section when every original selection is a text duplicate."""
+    if not picks or not history or not history.get('published'):
+        return ()
+    for pick in picks:
+        if not published_transcript_error(cues,[pick],history):
+            return ()
+    return tuple((pick['start'],pick['end']) for pick in picks)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--max-outputs', type=int, default=0,
@@ -6906,17 +6916,27 @@ def main():
         diagnostics={}
         source_picks=select(cues,whole_source=True,limit=None,diagnostics=diagnostics)
         from keynote_proposals import eligible_duration
-        if (not source_picks and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+        from publishing_experiment import profile as requested_profile, TREATMENT as treatment_profile
+        excluded=()
+        if (source_picks and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+                and eligible_duration(source_report.get('duration_sec'))
+                and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')
+                and requested_profile()!=treatment_profile):
+            excluded=all_published_ranges(cues,source_picks,publication_state)
+        if ((not source_picks or excluded) and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                 and eligible_duration(source_report.get('duration_sec'))):
-            from publishing_experiment import profile as requested_profile, TREATMENT as treatment_profile
             from source_profile_feasibility import native_scene_unavailable
             if requested_profile()!=treatment_profile or native_scene_unavailable(W,H) is None:
                 from keynote_proposals import propose
                 def propose_call(prompt,schema,budget):
                     return llm([dict(role='user',content=prompt)],api_key,temperature=0,
                         max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
-                keynote_review=propose(cues,source_report,propose_call,work/'keynote_proposals.json')
-                source_picks=keynote_review['picks']
+                keynote_review=propose(cues,source_report,propose_call,work/'keynote_proposals.json',
+                    **({'excluded':excluded} if excluded else {}))
+                if excluded:
+                    diagnostics['published_original_ranges']=excluded
+                # Retain the original duplicate verdict if no replacement exists.
+                source_picks=keynote_review['picks'] or source_picks
                 diagnostics['keynote_proposal_count']=len(source_picks)
                 diagnostics['keynote_proposals_completed']=keynote_review['selection_completed']
         if (not source_picks and editorial.CONTENT_POLICY=='reference_v1'
@@ -7136,6 +7156,7 @@ def main():
         verified_stock_ranges=editorial.verified_stock_ranges(
             json.loads(inventory_path.read_text()),source_report.get('source_sha256'),
             args.slug,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
+    initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
         # Story candidates keep priority. Only a mother with ZERO accepted
@@ -7209,6 +7230,8 @@ def main():
                        "retryable":isinstance(e,EditorialReviewUnavailable) or service_timeout}
             from production_diagnostics import failure_category
             failure['category'] = failure_category(e)
+            if hasattr(e,'source_gap'):
+                failure['source_gap']=e.source_gap
             part_attempts.append(dict(part=ci+1, outcome='rejected',
                 elapsed_seconds=round(time.monotonic()-part_started, 3),
                 category=failure['category'], retryable=failure['retryable']))
@@ -7216,6 +7239,47 @@ def main():
             quarantine_part(out, suffix)
             rejected.append(failure)
             checkpoint()
+            if (ci+1==initial_work_count and source_picks and not metas and not selection_failures
+                    and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+                    and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
+                    and requested_editorial_profile!=TREATMENT and args.require_live_video
+                    and eligible_duration(source_report.get('duration_sec'))):
+                from keynote_proposals import failed_picture_ranges,failed_audit_ranges,propose
+                audit_ranges=failed_audit_ranges(cues,source_picks,rejected)
+                removed=audit_ranges or failed_picture_ranges(cues,source_picks,rejected)
+                if removed:
+                    def read_again(prompt,schema,budget):
+                        return llm([dict(role='user',content=prompt)],api_key,temperature=0,
+                            max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
+                    kind='audit' if audit_ranges else 'picture'
+                    retry=propose(cues,source_report,read_again,work/f'selection_diagnostics_{kind}.json',
+                                  budget_sec=360,excluded=removed,picture_retry=not audit_ranges,
+                                  audit_retry=bool(audit_ranges))
+                    if retry['unresolved']:
+                        keynote_review.setdefault('unresolved',[]).extend(retry['unresolved'])
+                    # Only one additional delivery, and never recurse through
+                    # these backups. Each runs the ordinary part checks above.
+                    output_limit=1
+                    from keynote_proposals import distinct_picture_backups
+                    from visual_selection import rank as rank_backups
+                    backups=retry['picks']
+                    preview=work/'visual-selection-backup'
+                    if len(backups)>2:
+                        backups=rank_backups(src,cues,backups,preview,
+                            _download_speaker_reference(args.speaker,work),_local_face_models(),
+                            _ocr(),verified_ocr_text_boxes,LOCAL_FACE_COSINE_THRESHOLD,
+                            sample_budget=24,seconds_budget=45)
+                    attempts=distinct_picture_backups(backups)
+                    audit=dict(ranges=[[p['start'],p['end']] for p in attempts],
+                               final_quality_approved=False)
+                    if (preview/'visual-selection.json').is_file() and len(backups)>2:
+                        audit['preview']=json.loads((preview/'visual-selection.json').read_text())
+                    (work/'selection_diagnostics_backup.json').write_text(
+                        json.dumps(audit,ensure_ascii=False,indent=2))
+                    for backup in attempts:
+                        lo,hi=backup['start'],backup['end']
+                        work_items.append((lo,hi,[{**backup,'start':0,'end':hi-lo}]))
+                    checkpoint()
             continue
         if m is not None:
             m["part"] = ci + 1

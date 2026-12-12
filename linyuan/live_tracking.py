@@ -517,7 +517,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         if context_crop is not None:
                             box=context_crop;role='source_illustration';picture_frames+=1
                         elif blank_streak/fps>2:
-                            raise ValueError(f'动态取景连续{blank_streak/fps:.2f}秒缺少人脸')
+                            error=ValueError(f'动态取景连续{blank_streak/fps:.2f}秒缺少人脸')
+                            error.source_gap=((first_frame+n+1-blank_streak)/fps,(first_frame+n+1)/fps)
+                            raise error
                         elif previous is None:
                             # A cut/fade at the opening has no previous face box.
                             # Preserve the current source frame, never freeze a

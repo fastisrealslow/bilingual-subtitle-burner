@@ -2712,7 +2712,7 @@ def pending_rule_recovery(entry):
         if (type(origin) is not int or origin<=0 or entry.get('recovery_origin_run_id')!=origin
                 or entry.get('repair_bvid') or entry.get('slug') in REVIEW_PAUSED_SLUGS
                 or entry.get('asset_url') not in (None,'',entry['source_url'])):return False
-        rule=next((r for r in ('caption-overlap-ownership-v1','medium-keynote-v1')
+        rule=next((r for r in ('caption-overlap-ownership-v1','medium-keynote-v1',WINDOW_RULE)
                    if (history.get(r) or {}).get('run_id')==origin),None)
         if not rule or not history[rule].get('ts'):return False
         summary=entry.get('production_failure_summary') or {}
@@ -2724,8 +2724,12 @@ def pending_rule_recovery(entry):
                 or source.get('source_url')!=entry['source_url']
                 or not re.fullmatch('[a-f0-9]{64}',str(source.get('source_sha256') or ''))):
             return False
-        if rule=='medium-keynote-v1':
-            if not _keynote_recovery_source_eligible(entry,{'id':origin},medium=True):return False
+        if rule in ('medium-keynote-v1',WINDOW_RULE):
+            if rule==WINDOW_RULE:
+                if (history[rule].get('current_blob')!=MEDIUM_PROPOSER
+                        or history[rule].get('previous_blob') not in (LONG_ONLY_PROPOSER,PRE_WINDOW_PROPOSER)
+                        or not _window_candidate(entry,origin)):return False
+            elif not _keynote_recovery_source_eligible(entry,{'id':origin},medium=True):return False
             size=source.get('resolution') or {}
             if not isinstance(size,dict) or type(size.get('short_edge')) is not int or size['short_edge']<720:
                 return False
@@ -4470,7 +4474,40 @@ def _keynote_recovery_source_eligible(candidate, run, *, medium=False):
 # source duration is 900..5400; the new one adds 60..899 under reference_v1.
 # Do not infer this delta from a failed comparison or an unrelated commit.
 LONG_ONLY_PROPOSER='dc5be170edb01ca7a84d5a9ca23cd3e67f7c4f61'
-MEDIUM_PROPOSER='f71a8905bc6007d5b387cb507d226b1f974cdc32'
+PRE_WINDOW_PROPOSER='f71a8905bc6007d5b387cb507d226b1f974cdc32'
+MEDIUM_PROPOSER='1e68e9efc8017b296cc433b59a3af2e147be1b83'
+WINDOW_RULE='measured-window-v1'
+WINDOW_REASONS=('整段取景预检：源 ','动态取景连续','动态取景剩余帧即使全部匹配也达不到80%',
+                '原画无法通过真人画面清理门禁','来源角标无法避开且保留完整人脸',
+                '与已发布内容文字指纹重复：转写片段重合','原始ASR存在影响理解的疑点，禁止猜改后发布：')
+
+
+def _window_candidate(e,origin):
+    # Historical, same-file failed zero batches only. The job must rediscover
+    # the actual conflict from the current transcript, never trust old bounds.
+    r=e.get('production_failure_summary')
+    if not isinstance(r,dict) or type(origin) is not int or origin<=0:return False
+    c=r.get('source_context')
+    if (not isinstance(c,dict) or c.get('passed') is not True
+            or r.get('slug')!=e.get('slug') or r.get('run_id')!=origin
+            or type(r.get('accepted')) is not int or r['accepted']!=0
+            or type(r.get('artifact_id')) is not int or r['artifact_id']<=0
+            or not e.get('source_url') or c.get('source_url')!=e['source_url']
+            or not re.fullmatch('[0-9a-f]{64}',str(c.get('source_sha256') or ''))
+            or e.get('editorial_profile')!='baseline'):return False
+    duration=c.get('duration_sec')
+    if type(duration) not in (float,int) or not 20<=duration<=5400:return False
+    reason=str(e.get('last_error') or '')
+    rows=r.get('failures')
+    if not isinstance(rows,list) or not rows or not all(isinstance(x,dict) for x in rows):return False
+    if reason.startswith('原文中未找到满足20秒') and '起止边界明确' in reason:
+        return duration<60 and len(rows)==1 and rows[0].get('stage')=='editorial-selection' and rows[0].get('reason')==reason
+    if duration<60 or not any(x.get('reason')==reason for x in rows):return False
+    if not all(x.get('stage')=='part-quality' and str(x.get('reason')).startswith(WINDOW_REASONS) for x in rows):return False
+    # ASR isolation needs a complete, uniquely locatable quoted sentence.
+    audit=[str(x['reason']).startswith(WINDOW_REASONS[-1]) for x in rows]
+    return not any(audit) or all(audit)
+
 
 
 def _historical_medium_runs(st,eligible):
@@ -4482,10 +4519,10 @@ def _historical_medium_runs(st,eligible):
         return source.get('source_sha256') if isinstance(source,dict) else None
     entries=list(_latest_dispatches(st))
     pending=sum(bool(e.get('source_check_retry_after')) and not e.get('failed')
-                and 'medium-keynote-v1' in (e.get('automatic_rule_recoveries') or {}) for e in entries)
+                and any(k in (e.get('automatic_rule_recoveries') or {}) for k in ('medium-keynote-v1',WINDOW_RULE)) for e in entries)
     if pending>=MAX_ACTIVE_SOURCES:return []
     occupied={digest(e) for e in entries if isinstance(digest(e),str) and (
-        not e.get('failed') or 'medium-keynote-v1' in (e.get('automatic_rule_recoveries') or {}))}
+        not e.get('failed') or any(k in (e.get('automatic_rule_recoveries') or {}) for k in ('medium-keynote-v1',WINDOW_RULE)))}
     for published in st.get('published',{}).values():
         if not isinstance(published,dict):continue
         for part in published.get('parts') or []:
@@ -4497,13 +4534,15 @@ def _historical_medium_runs(st,eligible):
                 or slug in REVIEW_PAUSED_SLUGS or e.get('repair_bvid') or e.get('experiment_parent_slug')
                 or e.get('production_rules_version')!=PRODUCTION_RULES_VERSION
                 or e.get('asset_url') not in (None,'',e.get('source_url'))
-                or not e.get('source_url') or not str(e.get('last_error') or '').startswith('原文中未找到满足20秒')
-                or '起止边界明确' not in e['last_error'] or processed_part_indices(e)):continue
+                or not e.get('source_url') or processed_part_indices(e)):continue
         proof=e.get('failure_evidence')
         if not isinstance(proof,dict) or proof.get('retained') is not True:continue
         origin=proof.get('run_id')
         if (type(origin) is not int or origin<=0 or proof.get('name')!='production-reject-'+slug
-                or not _keynote_recovery_source_eligible(e,{'id':origin},medium=True)):continue
+                or proof.get('artifact_id') is None):continue
+        reason=str(e.get('last_error') or '')
+        if not (_window_candidate(e,origin) or (reason.startswith('原文中未找到满足20秒')
+                and '起止边界明确' in reason and _keynote_recovery_source_eligible(e,{'id':origin},medium=True))):continue
         report=e['production_failure_summary'];source=report['source_context']
         size=source.get('resolution')
         if (report['artifact_id']!=proof.get('artifact_id') or source['source_url']!=e['source_url']
@@ -4525,6 +4564,8 @@ def _historical_medium_runs(st,eligible):
                     or run.get('path')!='.github/workflows/'+WF_PRODUCE
                     or run.get('head_branch')!='main' or run.get('display_title')!='中文源出片 · '+slug
                     or not re.fullmatch('[0-9a-f]{40}',str(run.get('head_sha') or ''))):continue
+            if _window_candidate(eligible[slug],origin):
+                run=dict(run,checked_window_candidate=True)
             result.append(run);occupied.add(media)
         except (OSError,ValueError,TypeError,AttributeError):
             continue
@@ -4532,17 +4573,19 @@ def _historical_medium_runs(st,eligible):
     return result
 
 
-def _medium_file_change(run):
+def _medium_file_change(run,window=False):
     ref=run.get('head_sha')
     if not isinstance(ref,str) or not re.fullmatch('[0-9a-f]{40}',ref):return False
     try:
         for rev,expected in ((ref,LONG_ONLY_PROPOSER),('main',MEDIUM_PROPOSER)):
             doc=gh('GET','/contents/linyuan/keynote_proposals.py?ref='+rev)
             if (doc.get('path')!='linyuan/keynote_proposals.py' or doc.get('type')!='file'
-                    or doc.get('sha')!=expected):return False
+                    or doc.get('sha') not in ((LONG_ONLY_PROPOSER,PRE_WINDOW_PROPOSER)
+                        if window and rev==ref else (expected,))):return False
+            if rev==ref:original=doc['sha']
     except (OSError,ValueError,TypeError,AttributeError):
         return False
-    return True
+    return original if window else True
 
 
 def _recover_changed_production_rule(st, candidate, run):
@@ -4659,6 +4702,13 @@ def _recover_changed_production_rule(st, candidate, run):
             and _keynote_recovery_source_eligible(candidate,run,medium=True)):
         cases.insert(0,('medium-keynote-v1',('原文中未找到满足20秒',),
                         ('linyuan/keynote_proposals.py',)))
+    window_blob=None
+    if run.get('checked_window_candidate') is True:
+        if (not _window_candidate(candidate,run['id']) or editorial.CONTENT_POLICY!='reference_v1'
+                or WINDOW_RULE in (candidate.get('automatic_rule_recoveries') or {})):return False
+        window_blob=_medium_file_change(run,window=True)
+        if not window_blob:return False
+        cases=[(WINDOW_RULE,(reason,),('linyuan/keynote_proposals.py',))]
     history=candidate.setdefault('automatic_rule_recoveries',{})
     matches=[x for x in cases if x[0] not in history and any(
              s in value for s in x[1] for value in ([reason]+secondary
@@ -4666,7 +4716,7 @@ def _recover_changed_production_rule(st, candidate, run):
                          'transcript-text-only-evidence-v1') else [reason]))
              and not (x[0]=='caption-source-clock-v5' and reason.startswith('封面生成/'))]
     if not matches:return False
-    file_change=matches[0][0]=='medium-keynote-v1' and _medium_file_change(run)
+    file_change=window_blob or (matches[0][0]=='medium-keynote-v1' and _medium_file_change(run))
     if file_change:
         changed=[]
     else:
@@ -4788,7 +4838,7 @@ def _recover_changed_production_rule(st, candidate, run):
     version,_,paths=case
     history[version]=dict(run_id=run['id'],reason=reason,ts=int(time.time()))
     if file_change:
-        history[version].update(previous_blob=LONG_ONLY_PROPOSER,current_blob=MEDIUM_PROPOSER)
+        history[version].update(previous_blob=window_blob or LONG_ONLY_PROPOSER,current_blob=MEDIUM_PROPOSER)
     if version=='scene-cover-frame-text-v1':
         history[version]['source_context_artifact_id']=candidate['scene_cover_recovery_context']['artifact_id']
     if version=='tracked-source-strips-v1':
@@ -4921,19 +4971,23 @@ def _recover_rule_backlog(st, by_slug):
                   '封面生成/人物/角标复检失败：现场原画封面存在黑色填充边',
                   'CDN前缀核对响应截断','CDN前缀核对连续无进度','CDN前缀核对尚无进度',
                   '观点审核服务未提供可对照的实际原文证据：观点证据包含采访者提问'))}
-    if not eligible:return 0
+    window_entries={s:e for s,e in by_slug.items() if e.get('failed')
+                    and str(e.get('last_error') or '').startswith(WINDOW_REASONS)}
+    if not eligible and not window_entries:return 0
     page=int(st.get('rule_recovery_page') or 1)
     runs=gh('GET',f'/actions/workflows/{WF_PRODUCE}/runs?status=failure&per_page=100&page={page}').get('workflow_runs',[])
     page_size=len(runs)
-    prioritized=_verified_recovery_runs(st,eligible)+_historical_medium_runs(st,eligible)
+    prioritized=_verified_recovery_runs(st,eligible)+_historical_medium_runs(st,by_slug)
     runs=prioritized+[r for r in runs if r.get('id') not in {p['id'] for p in prioritized}]
     restored=0;seen=set();batch_lookups=0
     for run in runs:
         slug=str(run.get('display_title') or '').partition(' · ')[2].strip()
         if slug in seen:continue
         seen.add(slug)
-        if slug not in eligible:continue
-        entry=eligible[slug]
+        if run.get('checked_window_candidate') is True and slug in window_entries:
+            entry=window_entries[slug]
+        elif slug in eligible:entry=eligible[slug]
+        else:continue
         if _recover_changed_production_rule(st,entry,run):
             restored+=1
             if restored>=MAX_ACTIVE_SOURCES:break

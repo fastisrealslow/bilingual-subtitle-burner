@@ -311,3 +311,50 @@ def test_recovery_outside_first_thousand_requires_actual_old_and_deployed_files(
         assert proof['previous_blob']==F.LONG_ONLY_PROPOSER and proof['current_blob']==F.MEDIUM_PROPOSER
         assert e['source_check_run_id']==123 and e['source_check_attempts']==2
         assert not F._historical_medium_runs(state,{'source':e})
+
+
+@pytest.mark.parametrize('mode', ['short','picture','asr','duplicate','unknown','old_file','accepted','spent','duration','off_profile','foreign','no_evidence','wrong_stage','mixed','stale'])
+def test_recover_verified_original_windows_once(case,monkeypatch,mode):
+    state,e,run,changes,writes=case
+    monkeypatch.setattr(F.editorial,'CONTENT_POLICY','reference_v1')
+    e.update(production_rules_version=F.PRODUCTION_RULES_VERSION,editorial_profile='baseline',
+        failure_evidence=dict(run_id=123,retained=True,artifact_id=456,name='production-reject-source'))
+    run.update(head_sha='a'*40,head_branch='main',display_title='中文源出片 · source',
+               path='.github/workflows/'+F.WF_PRODUCE,status='completed')
+    source_evidence(e,run,35.9 if mode=='short' else 146.02)
+    r=e['production_failure_summary']
+    c=r['source_context']
+    c['resolution']['short_edge']=1080
+    if mode!='short':
+        e['last_error']={'asr':'原始ASR存在影响理解的疑点，禁止猜改后发布：[{"quote":"测试"}]',
+            'duplicate':'与已发布内容文字指纹重复：转写片段重合 47%（BV1）'}.get(mode,'整段取景预检：源 6.00s，来源角标覆盖必须保留的人脸或头顶区域')
+    r['failures']=[dict(stage='editorial-selection' if mode=='short' else 'part-quality',reason=e['last_error'])]
+    if mode=='duration':c['duration_sec']=35
+    if mode=='unknown':r['failures'][0]['reason']='unknown'
+    if mode=='accepted':r['accepted']=1
+    if mode=='spent':e['automatic_rule_recoveries']={F.WINDOW_RULE:dict(run_id=123)}
+    if mode=='off_profile':e['editorial_profile']='field-story-v1'
+    if mode=='foreign':c['source_url']+='other'
+    if mode=='no_evidence':e.pop('failure_evidence')
+    if mode=='wrong_stage':r['failures'][0]['stage']='model-error'
+    if mode=='mixed':r['failures'].append(dict(stage='part-quality',reason='人声不符'))
+    if mode=='stale':e['ts']=1900000000
+    def get(method,path):
+        assert method=='GET'
+        if path.startswith('/actions/workflows/'):return dict(workflow_runs=[])
+        if path=='/actions/runs/123':return run
+        if path.startswith('/contents/linyuan/keynote_proposals.py?ref='):
+            old='b'*40 if mode=='old_file' else F.PRE_WINDOW_PROPOSER
+            return dict(type='file',path='linyuan/keynote_proposals.py',
+                        sha=F.MEDIUM_PROPOSER if path.endswith('=main') else old)
+        raise AssertionError(path)
+    monkeypatch.setattr(F,'gh',get)
+    monkeypatch.setattr(F,'_verified_recovery_runs',lambda *a:[])
+    success=mode in ('short','picture','asr','duplicate')
+    assert F._recover_rule_backlog(state,{'source':e})==int(success)
+    assert e['failed']==(not success)
+    if success:
+        assert F.pending_rule_recovery(e)
+        assert not F._historical_medium_runs(state,{'source':e})
+        e['automatic_rule_recoveries'][F.WINDOW_RULE]['current_blob']='d'*40
+        assert not F.pending_rule_recovery(e)
