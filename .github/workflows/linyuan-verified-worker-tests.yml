@@ -18,33 +18,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 核验实际 producer 索引与精确母片身份
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v4
+        with:
+          path: _trial
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            linyuan/fc/index.py
+            tests/test_linyuan_recovery_outputs.py
+          sparse-checkout-cone-mode: false
+      - name: 回归确认旧稿暂扣与重做不冲突
         run: |
-          pip install -q -r linyuan/fc/runtime-requirements.txt requests numpy pillow pyyaml
-          cd linyuan
-          python publication_history.py --out /tmp/current.json
-          python - <<'PY'
-          from source_supply import *
-          s=json.load(open('/tmp/current.json'))
-          a=json.load(open(INVENTORY))
-          for slug in ['ly-1104-de4dbd','ly-1122-0ce3db','ly-1104-a3a4a9','ly-1129-eb4f64','ly-1110-b3b201','ly-1125-1a7383','ly-1207-484622','ly-1031-1858b0','ly-1122-19feea','ly-1122-81f1fe']:
-              x=next(t for t in reversed(s['dispatched']) if t['slug']==slug)
-              print('STAT17',slug,'published',slug in s['published'],'flags',[(k,x.get(k)) for k in ['failed','repair_bvid','uploading','publication_quarantined','source_check_retry_after','recovery_origin_run_id','ts','source_check_run_id','processed_part_indices','published_parts'] if x.get(k)],'keys',[k for k in x if 'hold' in k or 'blocked' in k or 'skip' in k or 'review' in k])
-              for r in a['artifacts']:
-                  if r['slug']==slug:
-                      for p in r['parts']:
-                          print('ART17',slug,r['artifact_id'],r['run_id'],p['index'],p['status'],p['sha256'],fc.inventory_publication_error(p,x,s))
-          print('INV17',a['updated_at'])
-          snapshot=json.load(open(production_status.STATUS_PATH))
-          runs=production_status.collect_runs(s,api,snapshot)
-          all_rows={x['slug']:x for x in fc._latest_dispatches(s) if x.get('verified_mother_recovery')}
-          candidates={slug:x for slug,x in all_rows.items() if not x.get('failed') and x.get('production_rules_version')==fc.PRODUCTION_RULES_VERSION and slug not in fc.REVIEW_PAUSED_SLUGS and production_status.remaining(x,s)}
-          found=find_deliveries(candidates,api,runs,a.get('artifacts',[]))
-          for slug,x in all_rows.items():
-              r=x['verified_mother_recovery']
-              got=found.get(slug) or {}
-              print('FOUND13',slug,x.get('failed'),slug in candidates,(runs.get(slug) or {}).get('id'),r['run_id'],r['artifact_id'],got.get('id'),x.get('ts'),flush=True)
+          test "$(git hash-object linyuan/fc/index.py)" = 8c358290cbf91c2e44c7841bf5497597511b3f26
+          cp _trial/linyuan/fc/index.py linyuan/fc/
+          cp _trial/tests/test_linyuan_recovery_outputs.py tests/
+          pip install -q pytest requests numpy pillow pyyaml -r linyuan/fc/runtime-requirements.txt
+          python -m pytest -q tests/test_linyuan_recovery_outputs.py tests/test_linyuan_reserve_integrity.py tests/test_linyuan_inventory_index_recovery.py tests/test_linyuan_production_status.py tests/test_linyuan_source_admission.py
+          PYTHONPATH=linyuan/fc:linyuan python - <<'PY'
+          import index as fc,json
+          a=json.load(open('linyuan/.automation/source_inventory.json'))
+          for r in a['artifacts']:
+              for p in r['parts']:
+                  if fc.reviewed_output_error(p):
+                      print('HOLD17',r['slug'],r['artifact_id'],p['sha256'])
+                      assert fc.inventory_publication_error(p,{}, {})
           PY
