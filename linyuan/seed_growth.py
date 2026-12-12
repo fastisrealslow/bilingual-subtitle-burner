@@ -275,8 +275,10 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         return report
     from seed_campaign import metadata_session
     request = metadata_session()
+    series_leads = {}
     if verify is None:
-        verify = lambda candidate: verify_seed(candidate, fetch=request)
+        verify = lambda candidate: verify_seed(candidate, fetch=request,
+            series_leads=None if replenishing else series_leads)
     pending_path = base / '.automation/seed_growth_leads.json'
     pending = {key: row for key, row in pending_leads(pending_path).items() if key not in roots}
     for row in catalog_leads(base / 'monitor_v2.db'):
@@ -375,7 +377,19 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     report['verification_ready_lead_count']=len(candidates)
     report['verification_deferred_lead_count']=sum(discovery_exclusion(lead) is None for lead in pending.values())-len(candidates)
     rows = []
-    for candidate in verification_batch(candidates,state,min(64,max(1,limit)),prefer_long):
+    check_budget = min(64, max(1, limit))
+    def with_series():
+        yield from verification_batch(candidates, state, check_budget, prefer_long)
+        # Newly discovered episodes must pass their own exact lookup. Never
+        # refresh cooldowns, reuse the parent's author or count a chapter.
+        while series_leads and len(rows) < check_budget:
+            _, lead = series_leads.popitem()
+            if lead['bvid'] in roots or lead['bvid'] in pending or discovery_exclusion(lead):
+                continue
+            pending[lead['bvid']] = lead
+            yield lead
+
+    for candidate in with_series():
         if time.monotonic() >= deadline:
             report['errors'].append(dict(stage='budget', error='time_budget_reached'))
             break
@@ -395,6 +409,10 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                       or result.get('api_code') == 0 and result.get('error') == 'ValueError')
             pending[candidate['bvid']]['verification_retry_after'] = time.time() + (86400 if stable else 1800)
         time.sleep(.5)
+    for bvid, lead in series_leads.items():
+        if bvid not in roots and bvid not in pending and not discovery_exclusion(lead):
+            pending[bvid] = lead
+    report['series_checks'] = sum(row.get('discovery') == 'uploader_series' for row in rows)
     data = json.loads((base / 'bilibili_seeds.json').read_text())
     if replenishing:
         # Reuse the same identity/no-reprint/programme-hold checks, then keep
@@ -425,6 +443,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     # before its actual catalogue record has been saved. Root dedup repairs a
     # repeated queue entry safely on the next run.
     pending = {key: row for key, row in pending.items() if key not in roots}
+    report['series_pending'] = sum(row.get('discovery') == 'uploader_series' for row in pending.values())
     save_pending_leads(pending_path, pending)
     report.update(exact_checks=len(rows),added_count=len(added), added_bvids=[r['bvid'] for r in added],
         pending_lead_count=len(pending),

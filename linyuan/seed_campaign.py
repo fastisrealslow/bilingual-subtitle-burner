@@ -99,7 +99,7 @@ def metadata_session():
     return fetch
 
 
-def verify_seed(candidate, fetch=monitor.http_get):
+def verify_seed(candidate, fetch=monitor.http_get, *, series_leads=None):
     from fc import index as fc
     bvid = candidate['bvid']
     observation={}
@@ -129,6 +129,20 @@ def verify_seed(candidate, fetch=monitor.http_get):
         no_reprint = (data.get('rights') or {}).get('no_reprint')
         target_evidence = fc.title_has_target_speaker(title)
         dispatch = no_reprint != 1 and target_evidence
+        if series_leads is not None and data.get('ugc_season'):
+            from bilibili_series import episode_items
+            try:
+                episodes = episode_items(data, monitor.duration_seconds, monitor.source_publish_time)
+            except (AttributeError, TypeError, ValueError, OverflowError):
+                # A malformed optional playlist must not invalidate the exact parent.
+                episodes = []
+            for episode in episodes:
+                info = json.loads(episode['extra'])
+                other = info['bvid']
+                if other != bvid:
+                    series_leads.setdefault(other, dict(bvid=other, discovery='uploader_series',
+                        catalog_title=episode['title'], catalog_author=episode['author'],
+                        catalog_duration=info['duration']))
         return dict(candidate, status='verified_metadata', title=title, observed_author=author,
             owner_mid=(data.get('owner') or {}).get('mid'),
             url='https://www.bilibili.com/video/' + bvid,

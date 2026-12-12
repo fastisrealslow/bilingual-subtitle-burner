@@ -17,6 +17,35 @@ def evidence(bvid='BV1NpBFYkEKx', **overrides):
         discovery='normal_public_search', media_verified=True, editorial_approved=True, **overrides)
 
 
+def test_series_episodes_need_independent_exact_lookup_and_share_budget(tmp_path, monkeypatch):
+    import seed_growth as growth
+    import seed_campaign
+    parent, sibling, held = 'BV1NpBFYkEKx', 'BV1LQVc6eEFu', 'BV1Nfji64E9e'
+    (tmp_path/'bilibili_seeds.json').write_text('{"seeds":[]}')
+    monkeypatch.setattr(growth, 'census', lambda base: dict(total=0))
+    monkeypatch.setattr(growth, 'existing_roots', lambda base: set())
+    monkeypatch.setattr(growth, 'catalog_leads', lambda db: [dict(
+        bvid=parent, catalog_title='林园访谈', catalog_author='真实作者', catalog_duration=900)])
+    monkeypatch.setattr(growth.time, 'sleep', lambda _: None)
+    calls = []
+    def fetch(url, **kwargs):
+        bvid = url.split('bvid=')[1]
+        calls.append(bvid)
+        pages = [dict(page=1, cid=21, duration=900)]
+        episodes = [dict(bvid=key, arc=dict(title='林园访谈', author=dict(name='合集作者')),
+                         pages=pages) for key in (parent, held, sibling, sibling)]
+        return json.dumps(dict(code=0, data=dict(bvid=bvid, title='林园访谈',
+            owner=dict(name='独立核验作者', mid=55), pages=pages, rights=dict(no_reprint=1),
+            ugc_season=dict(sections=[dict(episodes=episodes)]))))
+    monkeypatch.setattr(seed_campaign, 'metadata_session', lambda: fetch)
+    report = growth.run(tmp_path, target=10000, limit=2, search=False)
+    assert calls == [parent, sibling]
+    assert report['series_checks'] == 1 and report['series_pending'] == 1
+    assert report['added_bvids'] == [parent, sibling]
+    seeds = json.loads((tmp_path/'bilibili_seeds.json').read_text())['seeds']
+    assert seeds[1]['observed_author'] == '独立核验作者' and not seeds[1]['direct_dispatch']
+
+
 def test_parent_dedup_caps_count_and_never_carries_media_approvals():
     rows = [evidence(), evidence(), evidence('BV1LQVc6eEFu')]
     data = dict(seeds=[])
