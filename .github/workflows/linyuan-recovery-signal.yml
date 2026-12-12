@@ -1,0 +1,70 @@
+name: 低转写密度母片声道核对
+on:
+  push:
+    branches: [codex/linyuan-mother-recovery-1212]
+    paths: ['.github/workflows/linyuan-recovery-signal.yml']
+permissions:
+  contents: read
+jobs:
+  signal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: ly-1122-0ce3db
+            digest: 4f60b32033379099f8ddeddf287c0e38db753c5ecef6f293b18d41ac79ddac26
+            origin: 45066420974
+          - slug: ly-1124-0929cd
+            digest: 0a9a7ded709fbf5c7ed6a116e54b4977221d9bbb4c96213d9eb9b3eb52b5e0ad
+            origin: 45375187401
+    defaults:
+      run:
+        working-directory: linyuan
+    env:
+      RUN_SLUG: ${{ matrix.slug }}
+      EXPECTED: ${{ matrix.digest }}
+      ORIGIN: ${{ matrix.origin }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python - <<'PY'
+          import os,json,re
+          st=json.load(open('.automation/fc_state.json'))
+          slug=os.environ['RUN_SLUG']
+          row=[e for e in st['dispatched'] if e['slug']==slug][-1]
+          assert row.get('failed') and slug not in st['published'] and not row.get('repair_bvid')
+          assert row['production_failure_summary']['run_id']==int(os.environ['ORIGIN'])
+          u=row['source_url']
+          assert re.fullmatch(r'https://(?:m\.weibo\.cn/(?:detail|status)/\d+|(?:www\.)?bilibili\.com/video/BV[a-zA-Z0-9]{10}/?(?:\?p=\d+)?)',u)
+          with open(os.environ['GITHUB_ENV'],'a') as f: print('RUN_SOURCE='+u,file=f)
+          PY
+          pip install -q numpy requests yt-dlp
+          bash ci_install_media_tools.sh
+      - run: python source_admission_guard.py
+      - id: fetch
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          set -euo pipefail
+          mkdir -p _src
+          if [[ "$RUN_SOURCE" == *bilibili.com/video/* ]]; then
+            python ci_fetch_bilibili.py --url "$RUN_SOURCE" --out _src/video.mp4 --budget-seconds 1200 --failure-report _src/fail.json
+            echo "path=_src/video.mp4" >> "$GITHUB_OUTPUT"
+          else
+            python ci_fetch_generic.py --url "$RUN_SOURCE" --directory _src --github-output "$GITHUB_OUTPUT" --failure-report _src/fail.json
+          fi
+      - name: 核实相同原片并测量三个位置的单声道与原声道
+        env:
+          MEDIA: ${{ steps.fetch.outputs.path }}
+        run: |
+          test "$(sha256sum "$MEDIA" | cut -d' ' -f1)" = "$EXPECTED"
+          python audio_signal_probe.py --source "$MEDIA" --out signal.json
+          jq -c '[.channels,.source_duration,.samples[]|.]' signal.json | sed 's/^/signal-result /'
