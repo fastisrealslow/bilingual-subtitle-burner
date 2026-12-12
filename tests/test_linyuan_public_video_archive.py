@@ -455,3 +455,10 @@ def test_sina_impersonation_reports_are_not_interviews():
     assert not A.sina_candidate('A股大涨，“徐翔”归来？“王亚伟、林园、但斌”直播？真相竟是……')
     assert not A.sina_candidate('有人冒充林园开设投资直播间')
     assert A.sina_candidate('林园直播回应投资者：牛市初期怎样判断估值')
+
+
+def test_comparison_alone_is_not_a_speaker_credit():
+    for text in ('珍大户：找有垄断属性的公司，和林园说的一样',
+                 '某投资人课程，跟林园老师的观点一致'):
+        assert not A.watch(VID, page(title=text))
+    assert A.watch(VID, page(title='林园谈选股：什么样的股票值得买？'))

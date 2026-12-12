@@ -31,7 +31,8 @@ PLAYLISTS = ('PL1MtZBTJ2WVn4MA3flxYaHKwpLVqAqbc7',
 SHORTS_CHANNELS = ('UCeXrUpb0cc0xbV7L67zTvPQ', 'UCNjsyr_a-sPEBXykmMshDcA')
 # Search each publisher's public archive as well as its newest shorts.
 SEARCH_CHANNELS = SHORTS_CHANNELS
-CHANNEL_TOPICS = ('', '2025', '投资', '医药', '牛市', '估值', '老龄化', '满仓', '片仔癀', '茅台')
+CHANNEL_TOPICS = ('', '2025', '投资', '医药', '牛市', '估值', '老龄化', '满仓', '片仔癀', '茅台',
+                  '2007', '市场', '持有', '选股', '2017', '公司', '股东', '赚钱')
 VIDEO = re.compile(r'[A-Za-z0-9_-]{11}')
 
 
@@ -51,7 +52,9 @@ def embedded(page, marker):
 def relevant(title):
     from fc import index as fc
     from seed_pool_growth import held_programme_hint, WEIBO_AUDIO
-    return ('林园' in title and fc.title_has_target_speaker(title) and not any(p.search(title) for p in
+    # A comparison with Lin Yuan is not evidence that he appears.
+    attribution = re.sub(r'[和跟与]林园(?:老师|先生|总)?(?:说的|讲的|的观点|的看法|的思路)(?:是)?(?:一样|一致|相同|相似)', '', title)
+    return ('林园' in attribution and fc.title_has_target_speaker(title) and not any(p.search(title) for p in
             (NO_MEDIA, fc.NOISE, fc.AI_NOISE, WEIBO_AUDIO))
             and not held_programme_hint(title)
             and not re.search('音频资料|纯音频|纯录音|为什么林园说|偷拍|内部流出|内部演讲|偷录|游轮演讲|邮轮演讲|把好资产[装放]进兜里|完整发家史|我心目中的|投资故事|解讀|第一人称|主持人吐槽|虎林园|林园区|高雄|林园间|深度研究|会议纪要|纯文字', title))
