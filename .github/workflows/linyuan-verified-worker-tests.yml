@@ -1,4 +1,4 @@
-name: 复核真实转写时间戳异常与短窗识别
+name: 核验历史时长冲突的分集与播放时长
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -18,99 +18,51 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 校验原始音轨并取出两处异常的完整时段
+      - name: 核验六条时长异常的授权流长度，两条短片只验证完整流
         env:
-          GH_TOKEN: ${{ github.token }}
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: |
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15377973388/zip > /tmp/old.zip
           cd linyuan
           python - <<'PY'
-          import hashlib,subprocess,sys,os
-          from pathlib import Path
+          import json
+          import ci_fetch_bilibili as f
           from source_admission_guard import restriction
-          from mother_media_cache import restore,verified
-          from audio_preprocessing import policy,asr_args
-          source='https://www.bilibili.com/video/BV1kBcUeNE8F'
-          assert not restriction(source,[])
-          directory=Path('_src')
-          directory.mkdir(exist_ok=True)
-          restore(source,directory,os.environ['GITHUB_REPOSITORY'])
-          media=directory/'video.mp4'
-          command=[sys.executable,'ci_fetch_bilibili.py','--url',source,'--out',str(media),'--budget-seconds','600','--failure-report','/tmp/source-quality.json']
-          result=subprocess.run(command,capture_output=True)
-          if result.returncode:
-              print('fetch_status',result.returncode)
-              raise SystemExit('No checked source')
-          digest=hashlib.file_digest(media.open('rb'),'sha256').hexdigest()
-          expected='3165cce6f543cbe81afd404b23edfa0897c22bd8163a5c698ef9ef88e75cd217'
-          print('CONTAINER',digest,'same',digest==expected,flush=True)
-          subprocess.run(['ffmpeg','-v','error','-i',str(media),'-vn','-ar','16000',*asr_args(policy(expected)),'-c:a','pcm_s16le','-f','s16le','/tmp/pcm.raw'],check=True)
-          pcm_sha=hashlib.file_digest(open('/tmp/pcm.raw','rb'),'sha256').hexdigest()
-          print('AUDIO',pcm_sha,flush=True)
-          assert pcm_sha=='0408cdd4f5f7b371ba74a14b18659772f18cb0b333ba5b0ab4167f22b141dfd0'
-          print('PCM_VERIFIED')
-          PY
-      - name: 比较旧时轴与短窗口重新识别的真实字时
-        run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-asr
-          cd linyuan
-          python -u - <<'PY'
-          import numpy as np,torch,gc,json,collections
-          from huggingface_hub import snapshot_download
-          from asr_cpu_benchmark import offline_only
-          from qwen_asr import Qwen3ASRModel, Qwen3ForcedAligner
-          from qwen_cpu_transcript import invalid_word_timings
-          torch.set_num_threads(2)
-          a=snapshot_download('Qwen/Qwen3-ASR-0.6B',revision='5eb144179a02acc5e5ba31e748d22b0cf3e303b0')
-          b=snapshot_download('Qwen/Qwen3-ForcedAligner-0.6B',revision='c7cbfc2048c462b0d63a45797104fc9db3ad62b7')
-          offline_only()
-          pcm=np.fromfile('/tmp/pcm.raw',dtype='<i2').astype('float32')/32768
-          model=Qwen3ASRModel.from_pretrained(a,dtype=torch.float32,device_map='cpu',max_inference_batch_size=1,max_new_tokens=512)
-          import zipfile,difflib
-          from qwen_asr_evidence import content
-          with zipfile.ZipFile('/tmp/old.zip') as z:
-              old,=json.loads(z.read('_tmp/asr_raw_chunks.json'))
-          assert old['source_pcm_sha256']=='0408cdd4f5f7b371ba74a14b18659772f18cb0b333ba5b0ab4167f22b141dfd0'
-          assert old['model_revision']==a.split('/')[-1]
-          clips=[]
-          for c in old['chunks']:
-              if c['core_start'] not in (270,630,690,720,1050,1650,1830,2100,2310):continue
-              for off in (0,10,20):
-                  lo=int(c['core_start'])+off-3
-                  audio=pcm[lo*16000:(lo+16)*16000]
-                  t=model.transcribe(audio=(audio,16000),language='Chinese')[0].text
-                  clips.append((c,lo,audio,t))
-          del model
-          gc.collect()
-          align=Qwen3ForcedAligner.from_pretrained(b,dtype=torch.float32,device_map='cpu')
-          groups=collections.defaultdict(list)
-          for c,lo,audio,t in clips:
-              words=align.align(audio=(audio,16000),text=t,language='Chinese')[0]
-              rows=[dict(text=w.text,start=float(w.start_time)+lo,end=float(w.end_time)+lo) for w in words]
-              groups[c['core_start']].append(rows)
-              print('ALIGN12',lo+3,len(rows),len(invalid_word_timings(rows,lo,lo+16)),max(collections.Counter(r['start'] for r in rows if r['start']==r['end']).values(),default=0))
-          for c in old['chunks']:
-              if c['core_start'] not in groups:continue
-              rows=groups[c['core_start']]
-              result=[]
-              for i,(left,right) in enumerate(zip(rows,rows[1:])):
-                  seam=c['core_start']+10*(i+1)
-                  good=[]
-                  for a0 in range(3,len(left)-2):
-                      for b0 in range(3,len(right)-2):
-                          if abs(left[a0]['start']-seam)>2:continue
-                          if all(x['text']==y['text'] and abs(x['start']-y['start'])<=.101 and abs(x['end']-y['end'])<=.101 for x,y in zip(left[a0-3:a0+3],right[b0-3:b0+3])) and left[a0-1]['end']<=right[b0]['start']:
-                              good.append((abs(left[a0]['start']-seam),a0,b0))
-                  result.append(min(good) if good else None)
-              if all(result):
-                  (_,i,j),(_,k,l)=result
-                  merged=rows[0][:i]+rows[1][j:k]+rows[2][l:]
-                  txt=content(''.join(r['text'] for r in merged))
-                  orig=content(c['text'])
-                  diff=[(orig[i:j],txt[k:l]) for op,i,j,k,l in difflib.SequenceMatcher(None,orig,txt,autojunk=False).get_opcodes() if op!='equal']
-                  print('MATCH12',c['core_start'],len(merged),len(diff),max(collections.Counter(r['start'] for r in merged if r['start']==r['end']).values(),default=0),str(diff)[:160])
-              else:print('NO_SEAM12',c['core_start'],[bool(x) for x in result])
+          import time
+          def run(url,slug):
+           if restriction(url,[]):return ['restricted']
+           b=url.split('/')[-1].split('?')[0]
+          
+           v=json.loads(op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=10).read())
+           if v.get('code')!=0:return ['view',v.get('code')]
+           data=v['data'];assert data['bvid']==b
+           if data.get('rights',{}).get('no_reprint')!=0:return ['restricted_or_unknown']
+           page=f.page_metadata(data['pages'],f.requested_page(url));cid=page['cid']
+           p=json.loads(op.open(f"https://api.bilibili.com/x/player/playurl?bvid={b}&cid={cid}&qn=80&fnval=4048&fourk=0&high_quality=1",timeout=12).read())
+           if p.get('code')!=0:return ['play',p.get('code')]
+           d=p['data'];dash=d.get('dash') or {}
+           import pathlib,subprocess
+           lengths=[v.get('length') for v in (d.get('durl') or [])]
+           flags=[d.get('is_preview'),d.get('is_pay'),data.get('is_upower_exclusive'),data.get('is_upower_play')]
+           print('LENGTH12',slug,page['expected_duration'],lengths,flags,flush=True)
+           if any(flags) or page['expected_duration']>600:return ['skip']
+           if len(lengths)!=1 or not lengths[0] or abs(lengths[0]/1000-page['expected_duration'])>2:return ['no_full_media']
+           stream=f.select_streams(p)
+           stream['expected_duration']=page['expected_duration']
+           target=pathlib.Path('/tmp')/(slug+'.mp4')
+           import contextlib,io
+           with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+            f.download(op,stream,url,target,deadline=time.monotonic()+210)
+           size=subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',str(target)]).decode().strip()
+           report=f.validate_media(target)
+           return ['ok',report['duration'],size]
+          op=f.opener()
+          errors=0
+          for x in [{"slug":"ly-1011-ad0558","source_url":"https://www.bilibili.com/video/BV1S9pE6tEuv"},{"slug":"ly-1025-4ab143","source_url":"https://www.bilibili.com/video/BV1tUEY6WEqm"},{"slug":"ly-1029-0d00f8","source_url":"https://www.bilibili.com/video/BV1Mo5W6pEbu"},{"slug":"ly-1029-662e34","source_url":"https://www.bilibili.com/video/BV1UB5s6WE2B"},{"slug":"ly-1113-ee539c","source_url":"https://www.bilibili.com/video/BV1KFwjzLErQ"},{"slug":"ly-1125-3d9fef","source_url":"https://www.bilibili.com/video/BV1T5UbBjESp"}]:
+           try:r=run(x['source_url'],x['slug'])
+           except Exception as e:r=[type(e).__name__,getattr(e,'code',None)]
+           print('RESOLUTION12',x['slug'],*r,flush=True)
+           errors=0 if r[0] in ('ok','restricted_or_unknown','restricted') else errors+1
+           if errors>=3:break
+           time.sleep(3)
           PY
