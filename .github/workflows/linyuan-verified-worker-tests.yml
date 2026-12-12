@@ -57,15 +57,15 @@ jobs:
            def observe(req,*args,**kwargs):
             try:
              response=original(req,*args,**kwargs)
-             codes.append(response.status)
+             codes.append(('v' if req.full_url in s['video'] else 'a',response.status,req.get_header('Range','whole'),response.headers.get('Content-Range','')[:42]))
              return response
             except urllib.error.HTTPError as err:
-             codes.append(err.code)
+             codes.append(('v' if req.full_url in s['video'] else 'a',err.code,req.get_header('Range','whole'),''))
              raise
            op.open=observe
            try:f.download(op,s,url,target,deadline=time.monotonic()+110)
            except Exception as err:
-            return [type(err).__name__,len(s['video']),len(s['audio']),sorted(set(codes)),len(codes),'cdn' if '镜像下载失败' in str(err) else 'other']
+            return ';'.join(str(t)+':'+str(status)+':'+str(q)+':'+str(r) for t,status,q,r in sorted(set(codes)))+';files='+','.join(str(f.stat().st_size) for f in target.parent.glob('*.m4s'))
            finally:op.open=original
            info=f.validate_media(target)
            f.validate_expected_duration(info['duration'],x['duration'])
@@ -78,11 +78,11 @@ jobs:
              with contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
               r=check(x,st,seeds,op)
             except Exception as exc:r=type(exc).__name__+':'+str(getattr(exc,'code',0))
-            print('CDN15',x['slug'],r,flush=True)
+            print('CDN16',x['slug'],r,flush=True)
             if r in ('HTTPError:412','HTTPError:429','HTTPError:403'):break
             time.sleep(4)
           
-          rows=json.loads('[{"slug":"ly-1122-c85734","url":"https://www.bilibili.com/video/BV1eysy67ERe","b":"BV1eysy67ERe","pg":1,"old":45025784350,"blocked":false,"duration":46,"nr":0,"cid":43695082883},{"slug":"ly-1113-8821c1","b":"BV1mmAfzKE38","url":"https://www.bilibili.com/video/BV1mmAfzKE38","pg":1,"cid":36426024406,"duration":355,"old":43386180142,"sha":"89f15ce677e3fbc21c1dcda31a29a6b6973cca02c437e0ddc0294256a8eadf23"},{"slug":"ly-1113-8f840d","b":"BV11UD4YQEA2","url":"https://www.bilibili.com/video/BV11UD4YQEA2","pg":1,"cid":26621117303,"duration":115,"old":43460355507,"sha":"589dc4a891d4a464051705cf341c8b5e7948bc1675d4b8a53d08935b9195e4ec"},{"slug":"ly-1112-13ade1","b":"BV11h3F63EfC","url":"https://www.bilibili.com/video/BV11h3F63EfC","pg":1,"cid":40345274546,"duration":33,"old":43285334611,"sha":"ff52fbdcc8fdb4ace14acb840549163c4171d758e1e0515876aacfd7cb89b352"},{"slug":"ly-1112-97282a","b":"BV1H54y147Vq","url":"https://www.bilibili.com/video/BV1H54y147Vq","pg":1,"cid":277615498,"duration":61,"old":43273417422,"sha":"f0c94dd31093162f131dcd13fff23b850d14daa6f08177def110cb901ef7b9d0"}]')
+          rows=json.loads('[{"slug":"ly-1122-19feea","url":"https://www.bilibili.com/video/BV16EFKzeEhA","b":"BV16EFKzeEhA","pg":1,"old":45032874739,"blocked":false,"duration":38,"nr":0,"cid":35769548973},{"slug":"ly-1122-81f1fe","url":"https://www.bilibili.com/video/BV1YMs26DErw","b":"BV1YMs26DErw","pg":1,"old":45053760517,"blocked":false,"duration":48,"nr":0,"cid":43700848396}]')
           run(rows,json.load(open('_publication_state.json')),json.load(open('bilibili_seeds.json'))['seeds'])
           PY
       - name: 正式人物和素材质检，不发布
