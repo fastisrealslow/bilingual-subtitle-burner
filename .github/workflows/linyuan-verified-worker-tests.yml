@@ -1,4 +1,4 @@
-name: 验证完整音频工具链与观众交接
+name: 比较同一分集全部音视频压缩包及时间戳
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -18,21 +18,76 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - uses: actions/checkout@v4
-        with:
-          path: _trial
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          sparse-checkout: |
-            linyuan/source_selection.py
-            tests/test_linyuan_audience_turns.py
-          sparse-checkout-cone-mode: false
-      - name: 完整提问与音频回归
+      - name: 比对原帖、文件、人物及画面
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          test "$(git hash-object linyuan/source_selection.py)" = c812faff0a4e7e348e9e1c277d51c35dafbfa8a6
-          cp _trial/linyuan/source_selection.py linyuan/
-          cp _trial/tests/test_linyuan_audience_turns.py tests/
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-cjk
-          pip install -q pytest requests numpy pillow pyyaml 'opencv-python-headless<5' jieba
-          python -m pytest -q tests/test_linyuan_audience_turns.py $(find tests -name 'test_linyuan_*source_selection*.py' -o -name 'test_linyuan_*question*.py' -o -name 'test_linyuan_*keynote*.py')
+          pip install -q requests yt-dlp numpy pillow pyyaml 'opencv-python<5' rapidocr-onnxruntime jieba fonttools
+          cd linyuan
+          python publication_history.py --out /tmp/wb.json
+          python - <<'PY'
+          from pathlib import Path
+          import json,ci_fetch_generic,produce_cn
+          from source_admission_guard import check
+          state=json.load(open('/tmp/wb.json'))
+          seeds=json.load(open('bilibili_seeds.json'))['seeds']
+          import ci_fetch_bilibili as f,time,cv2,hashlib,live_tracking as t
+          import produce_cn as p,contextlib,io
+          cv2.setNumThreads(2)
+          slug='ly-1011-ad0558'
+          url='https://www.bilibili.com/video/BV1S9pE6tEuv'
+          x=next(e for e in reversed(state['dispatched']) if e['slug']==slug)
+          assert x.get('failed') and x['source_url']==url and slug not in state['published']
+          assert x['failure_stage']=='source-fetch' and x.get('source_check_run_id')==38166088687
+          assert not check(url,slug,seeds,state) and not x.get('source_check_retry_after')
+          op=f.opener()
+          b=url.split('/')[-1]
+          work=Path('/tmp')/slug
+          work.mkdir()
+          src=work/'video.mp4'
+          with op.open('https://api.bilibili.com/x/web-interface/view?bvid='+b,timeout=20) as resp:data=json.load(resp)
+          v=data.get('data') or {}
+          assert data['code']==0 and v['bvid']==b and v['rights']['no_reprint']==0 and not v.get('is_upower_exclusive')
+          meta=f.page_metadata(v['pages'],f.requested_page(url))
+          assert meta['expected_duration']==3423
+          streams=f.playurl_for_page(op,b,meta)
+          try:
+              with contextlib.redirect_stdout(io.StringIO()):
+                  f.download(op,streams,url,src,deadline=time.monotonic()+520)
+          except Exception as err:
+              raise RuntimeError(type(err).__name__) from None
+          with src.open('rb') as file:actual=f.sha256_file(file)
+          print('MEDIA',slug,actual,meta,flush=True)
+          import subprocess,wave
+          wav=work/'source.wav'
+          subprocess.run(['ffmpeg','-y','-v','error','-i',str(src),'-vn','-ar','16000',*p.audio_asr_args(p.audio_policy(actual)),'-c:a','pcm_s16le',str(wav)],check=True)
+          with wave.open(str(wav)) as stream:pcm=hashlib.sha256(stream.readframes(stream.getnframes())).hexdigest()
+          print('PCM',slug,pcm,flush=True)
+          assert meta['cid']==42651616494 and actual in ['6c8f7fbcebd167fc440096eafd08e7d3705e45b5927ee1c73107d0a89f05e2cf','0c8ffd00881f7343b88ac3ee8723e67a79087ff38c50bdca5330bf93cb185c2b']
+          assert pcm=='c1ddf6d98ec706247c6cbda5ac56e74c02e12d52946d66c22daa48e71d97c515'
+          import zipfile,shutil,os
+          repo=os.environ['GITHUB_REPOSITORY']
+          prefix='repos/'+repo+'/actions/artifacts/16628932811'
+          artifact=json.loads(subprocess.check_output(['gh','api',prefix]))
+          assert artifact['workflow_run']['id']==49002978771 and artifact['name'].startswith('mother-media-')
+          package=work/'actual.zip'
+          with package.open('wb') as out:subprocess.run(['gh','api',prefix+'/zip'],check=True,stdout=out)
+          media=work/'producer.mp4'
+          with zipfile.ZipFile(package) as z:
+              names=[n for n in z.namelist() if n.endswith('.mp4')]
+              assert len(names)==1
+              with z.open(names[0]) as fh,media.open('wb') as dest:shutil.copyfileobj(fh,dest)
+          with media.open('rb') as fh:assert f.sha256_file(fh)=='6c8f7fbcebd167fc440096eafd08e7d3705e45b5927ee1c73107d0a89f05e2cf'
+          def tracks(path,stream):
+              return subprocess.check_output(['ffprobe','-v','error','-select_streams',stream,'-show_packets','-show_data_hash','sha256','-show_entries','packet=pts_time,dts_time,duration_time,data_hash','-of','compact',str(path)])
+          for st in ('a:0','v:0'):
+              left,right=tracks(src,st),tracks(media,st)
+              print('PACKETS',st,left.count(b'data_hash=SHA256:'),right.count(b'data_hash=SHA256:'),left==right,flush=True)
+              assert left.count(b'data_hash=SHA256:')>30000 and left==right
+          q=p.run_source_quality_gate(src,work,'林园','')
+          assert q['passed'] and q['source_sha256']==actual and abs(q['duration_sec']-3423)<1
+          print('VERIFIED',slug,q['resolution'],q['duration_sec'])
+          PY
