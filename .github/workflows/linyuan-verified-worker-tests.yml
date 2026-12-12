@@ -1,57 +1,45 @@
-name: 复核同音词分歧的原始分段录音
+name: 核对首次成片及标题状态
 on:
   push:
-    branches: [codex/linyuan-mother-recovery-1212]
+    branches: [codex/linyuan-mother-recovery-1212-verify]
     paths: ['.github/workflows/linyuan-verified-worker-tests.yml']
 permissions:
   contents: read
   actions: read
 jobs:
-  test:
+  check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 24
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Download checked original and export two time ranges
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: 只读核对正式调度和库存
         run: |
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/16621138899/zip > /tmp/media.zip
           python - <<'PY'
-          import zipfile,hashlib,subprocess
-          from pathlib import Path
-          with zipfile.ZipFile('/tmp/media.zip') as z:
-              matches=[n for n in z.namelist() if z.getinfo(n).file_size>100000000]
-              assert len(matches)==1
-              data=z.read(matches[0])
-              assert hashlib.sha256(data).hexdigest()=='4ba52d05c2f5aaa7aca084d3e0ea111dd3a55748972dbe8193a0f59f0282fd67'
-              Path('/tmp/original.mp4').write_bytes(data)
-          for start in (990,1041,1047):
-              subprocess.run(['ffmpeg','-v','error','-i','/tmp/original.mp4','-ss',str(start),'-t','30','-vn','-af','pan=mono|c0=c0','-ar','16000',f'/tmp/{start}.wav'],check=True)
+          import json, pathlib, collections
+          root=pathlib.Path('linyuan/.automation')
+          state=json.loads((root/'fc_state.json').read_text())
+          inv=json.loads((root/'source_inventory.json').read_text())
+          entries={e['slug']:e for e in state['dispatched']}
+          target='ly-1207-46ead1'
+          for slug in [target,'ly-1114-5a8957','ly-1104-558df7','ly-1122-0ce3db','ly-1122-28d021','ly-1123-b528b9','ly-1129-eb4f64']:
+              e=entries.get(slug,{})
+              print('RECOVERY',slug,slug in state['published'],{k:e.get(k) for k in ('failed','uploading','failure_stage','source_check_retry_after','source_check_run_id')},[x.get('verified_available') for x in inv['source_outcomes']['mothers'] if slug in x['slugs']])
+          print('RECOVERY inventory keys',list(inv),inv.get('updated_at'))
+          print('RECOVERY state',list(entries[target]),[k for k in state if 'schedule' in k or 'inventory' in k])
+          records=[]
+          for slug,e in entries.items():
+              if not e.get('failed') or slug in state['published']:continue
+              r=e.get('production_failure_summary') or {}
+              c=r.get('source_context') or {}
+              records.append(dict(slug=slug,hash=c.get('source_sha256'),passed=c.get('passed'),duration=c.get('duration_sec'),size=c.get('resolution'),run=r.get('run_id'),stage=e.get('failure_stage'),reason=str(e.get('last_error'))[:35],history=list(e.get('automatic_rule_recoveries') or {}),profile=e.get('editorial_profile'),pending=bool(e.get('source_check_retry_after')),retained=bool((e.get('failure_evidence') or {}).get('retained'))))
+          print('RECOVERY failed',len(records))
+          pathlib.Path('inventory-recovery.json').write_text(json.dumps(records,ensure_ascii=False))
           PY
-      - name: Compare the same left channel without manual edits
-        run: |
-          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
-          pip install -q qwen-asr
-          cd linyuan
-          python -u - <<'PY'
-          from huggingface_hub import snapshot_download
-          from asr_cpu_benchmark import offline_only
-          from asr_context import specification
-          import torch
-          from qwen_asr import Qwen3ASRModel
-          weights=snapshot_download('Qwen/Qwen3-ASR-1.7B',revision='7278e1e70fe206f11671096ffdd38061171dd6e5')
-          offline_only()
-          torch.set_num_threads(2)
-          model=Qwen3ASRModel.from_pretrained(weights,dtype=torch.float32,device_map='cpu',max_inference_batch_size=1,max_new_tokens=256)
-          for start in (990,1041,1047):
-              for name in ('finance-v1','extended'):
-                  result=model.transcribe(audio=f'/tmp/{start}.wav',language='Chinese',context=specification('finance-v1')['text'].replace('快消品。','快消品、投资、挣钱、收益、疾病预防、并发症、医药、三高、心脑血管、保险、银行、市场估值。') if name=='extended' else specification(name)['text'])[0]
-                  print('SOURCE_AUDIO',start,name,result.text,flush=True)
-          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovery-status-only
+          path: inventory-recovery.json
+          retention-days: 2
