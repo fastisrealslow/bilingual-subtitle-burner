@@ -1,4 +1,4 @@
-name: 核对已验证母片在当前调度与库存快照的状态
+name: 对照有效库存记录和实际交付索引
 on:
   push:
     branches: [codex/linyuan-mother-recovery-1212-verify]
@@ -18,29 +18,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: 只读核对历史失败重入和库存计数
+      - name: 核验实际 producer 索引与精确母片身份
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          pip install -q -r linyuan/fc/runtime-requirements.txt requests numpy pillow pyyaml
           cd linyuan
           python publication_history.py --out /tmp/current.json
           python - <<'PY'
-          import json
-          a=json.load(open('.automation/source_inventory.json'))
+          from source_supply import *
           s=json.load(open('/tmp/current.json'))
-          print('INV_KEYS',list(a))
-          for slug in ['ly-1122-28d021','ly-1122-0ce3db','ly-1114-5a8957','ly-1104-584208','ly-1031-1858b0','ly-1104-558df7','ly-1122-4d90a1','ly-1127-60bcd8','ly-1122-9282c5','ly-1122-524fe6','ly-1123-b528b9']:
-              es=[e for e in s['dispatched'] if e['slug']==slug]
-              x=es[-1]
-              row=next(r for r in a['source_outcomes']['mothers'] if slug in r['slugs'])
-              print('STATE13',slug,len(es),x.get('failed'),x.get('source_check_run_id'),(x.get('verified_mother_recovery') or {}).get('run_id'),x.get('last_error','')[:40],slug in s['published'],row['verified_available'],row['historical_receipts'],x.get('failure_stage'))
-              if slug in ('ly-1122-28d021','ly-1122-0ce3db'):
-                  r=x.get('production_failure_summary') or {}
-                  m=x['verified_mother_recovery']
-                  f=x.get('failure_evidence') or {}
-                  print('TRACE13',slug,x.get('ts'),m['origin'],m['run_id'],m['ts'],r.get('run_id'),r.get('accepted'),(r.get('source_context') or {}).get('source_sha256'),f.get('run_id'),f.get('artifact_id'),x.get('source_check_report_id'))
-                  import subprocess
-                  for run in set([m['run_id'],f['run_id'],m['origin']]):
-                      info=json.loads(subprocess.check_output(['gh','api','repos/${{ github.repository }}/actions/runs/'+str(run)]))
-                      print('TIME13',slug,run,info['display_title'],info['created_at'],info['updated_at'],info['conclusion'])
+          a=json.load(open(INVENTORY))
+          snapshot=json.load(open(production_status.STATUS_PATH))
+          runs=production_status.collect_runs(s,api,snapshot)
+          all_rows={x['slug']:x for x in fc._latest_dispatches(s) if x.get('verified_mother_recovery')}
+          candidates={slug:x for slug,x in all_rows.items() if not x.get('failed') and x.get('production_rules_version')==fc.PRODUCTION_RULES_VERSION and slug not in fc.REVIEW_PAUSED_SLUGS and production_status.remaining(x,s)}
+          found=find_deliveries(candidates,api,runs,a.get('artifacts',[]))
+          for slug,x in all_rows.items():
+              r=x['verified_mother_recovery']
+              got=found.get(slug) or {}
+              print('FOUND13',slug,x.get('failed'),slug in candidates,(runs.get(slug) or {}).get('id'),r['run_id'],r['artifact_id'],got.get('id'),x.get('ts'),flush=True)
           PY
