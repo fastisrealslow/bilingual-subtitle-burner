@@ -7076,6 +7076,15 @@ def main():
                 and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')
                 and requested_profile()!=treatment_profile):
             excluded=all_published_ranges(cues,source_picks,publication_state)
+            if excluded:
+                from published_sections import occupied
+                from keynote_proposals import remaining_windows
+                if not remaining_windows(cues,excluded):
+                    sections=tuple(occupied(cues,bounds,publication_state,
+                        transcript_ngram_fingerprints,transcript_fingerprints) for bounds in excluded)
+                    if sections!=excluded:
+                        diagnostics['published_full_candidates']=excluded
+                        excluded=sections
         if ((not source_picks or excluded) and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                 and eligible_duration(source_report.get('duration_sec'))):
             from source_profile_feasibility import native_scene_unavailable
@@ -7088,6 +7097,12 @@ def main():
                     **({'excluded':excluded} if excluded else {}))
                 if excluded:
                     diagnostics['published_original_ranges']=excluded
+                    if 'published_full_candidates' in diagnostics:
+                        # Fresh proposals must survive complete publisher history
+                        # on their own. Never slice, concatenate or auto-approve.
+                        keynote_review['picks']=[pick for pick in keynote_review['picks']
+                            if not any(pick['start']<=b and pick['end']>=a for a,b in excluded)
+                            and not published_transcript_error(cues,[pick],publication_state)]
                 # Retain the original duplicate verdict if no replacement exists.
                 source_picks=keynote_review['picks'] or source_picks
                 diagnostics['keynote_proposal_count']=len(source_picks)
