@@ -1,0 +1,127 @@
+name: 首次成片校验及库存登记
+on:
+  push:
+    branches: [codex/linyuan-mother-recovery-1212]
+    paths: ['.github/workflows/linyuan-mother-verify.yml']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 准备正式库存验证环境
+        run: |
+          pip install -q requests numpy 'opencv-python-headless<5' pytest pyyaml
+          pip install -q -r linyuan/fc/runtime-requirements.txt
+          bash linyuan/ci_install_media_tools.sh
+      - name: 核对实际视频与失败记录后登记
+        run: |
+          PYTHONPATH=linyuan python - <<'PY'
+          """Run with main's validators. Only restore verified, previously failed entries."""
+          import base64
+          import json
+          import re
+          import subprocess
+          import tempfile
+          import time
+          import zipfile
+          from pathlib import Path
+          from register_selection_recovery import read_state, gh, REPO, PATH
+          from source_supply import api, fc, validate_part
+          
+          
+          def require(condition, message):
+              if not condition:
+                  raise ValueError(message)
+          
+          
+          def eligible(state, slug, origin):
+              entry, = [e for e in fc._latest_dispatches(state) if e['slug']==slug]
+              report = entry.get('production_failure_summary') or {}
+              source = report.get('source_context') or {}
+              require(entry.get('failed') and slug not in state['published']
+                      and slug not in fc.REVIEW_PAUSED_SLUGS and not entry.get('repair_bvid')
+                      and not fc.processed_part_indices(entry)
+                      and entry.get('production_rules_version')==fc.PRODUCTION_RULES_VERSION
+                      and report.get('slug')==slug and report.get('accepted')==0
+                      and report.get('run_id')==origin and source.get('passed') is True
+                      and source.get('source_url')==entry['source_url']
+                      and re.fullmatch('[a-f0-9]{64}', source.get('source_sha256','')),
+                      'changed or ineligible origin')
+              return entry, source['source_sha256']
+          
+          
+          def validate(slug, run_id, sha, digest):
+              prefix = f'actions/runs/{run_id}'
+              run = api(prefix)
+              require(run['id']==run_id and run['head_sha']==sha
+                      and run['path'].split('@')[0]=='.github/workflows/linyuan-produce-cn.yml'
+                      and run['event']=='workflow_dispatch' and run['status']=='completed'
+                      and run['display_title']=='中文源出片 · '+slug, 'unbound producer')
+              artifacts = [a for a in api(prefix+'/artifacts')['artifacts']
+                           if a['workflow_run']['id']==run_id and fc.inventory_record_current(a)]
+              require(any(a['name']=='publish-bundle-proof-'+slug for a in artifacts),'missing proof')
+              delivery, = [a for a in artifacts if a['name']=='deliver-'+slug]
+              with tempfile.TemporaryDirectory() as tmp:
+                  archive = Path(tmp)/'artifact.zip'
+                  fc.download_reviewed_zip(delivery['id'],archive,attempts=2)
+                  with zipfile.ZipFile(archive) as z:
+                      for n in z.namelist():
+                          if '/' in n or '\\' in n or n.startswith(slug+'.'):
+                              continue
+                          if n=='meta.json' or n.endswith(('.mp4','.ass','.jpg')) or (
+                                  n.startswith('subtitle_edit_proof') and n.endswith('.json')):
+                              with (Path(tmp)/n).open('xb') as dest:
+                                  dest.write(z.read(n))
+                  data=json.loads((Path(tmp)/'meta.json').read_text())
+                  parts=data if isinstance(data,list) else [data]
+                  require(parts,'empty delivery')
+                  for part in parts:
+                      require(part.get('source_sha256')==digest,'different mother')
+                      error=validate_part(part,tmp)
+                      require(not error,error)
+              return delivery['id'],parts
+          
+          
+          def register(slug, origin, run_id, sha):
+              _, digest=eligible(read_state()[1],slug,origin)
+              artifact, parts=validate(slug,run_id,sha,digest)
+              for attempt in range(4):
+                  doc,state=read_state()
+                  entry,current=eligible(state,slug,origin)
+                  require(current==digest,'source changed')
+                  for part in parts:
+                      error=fc.inventory_publication_error(part,entry,state)
+                      require(not error,error)
+                  entry['verified_mother_recovery']=dict(origin=origin,run_id=run_id,
+                      artifact_id=artifact,ts=int(time.time()),prior_error=entry.get('last_error'),
+                      prior_stage=entry.get('failure_stage'))
+                  for key in ['last_error','failure_stage','source_check_retry_after','source_check_run_id']:
+                      entry.pop(key,None)
+                  entry.update(failed=False,source_quality_rejected=False,source_check_exhausted=False)
+                  body=dict(message='Track verified first delivery '+slug,sha=doc['sha'],branch='main',
+                      content=base64.b64encode(json.dumps(state,ensure_ascii=False,separators=(',',':')).encode()).decode())
+                  try:
+                      gh('api','--method','PUT',f'repos/{REPO}/contents/{PATH}','--input','-',body=body)
+                      print(slug,artifact,len(parts))
+                      return
+                  except subprocess.CalledProcessError:
+                      if attempt==3:raise
+                      time.sleep(3)
+          
+          register("ly-1122-524fe6", 45022028119, 48978085142, "b1fab536edb31d99c2c20aea9f7ef43d1c8e31fb")
+          PY
+      - name: 重新核对正式库存
+        run: gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
