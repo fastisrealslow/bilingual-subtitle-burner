@@ -72,7 +72,8 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
     Some single-file social-media MP4s legitimately end one track a few
     seconds before the other.  Rejecting before packet-tail validation makes
     those sources unrecoverable.  We only repair a bounded tail on an otherwise
-    long source, then run the full media validator again on the new bytes.
+    long source. Short verified Weibo files additionally require gap-free
+    clocks and exact audio and video packet comparisons after remuxing.
     """
     media=Path(media)
     probe=subprocess.run([
@@ -99,11 +100,11 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
     temp=media.with_name(media.stem+'.tail-normalized.mp4')
     temp.unlink(missing_ok=True)
     video_only=media.with_name(media.stem+'.video-prefix.mp4')
+    count=None
     try:
         if proof:
             # A B-frame can be decoded after its future reference picture.
             # End on a complete prefix in both presentation and decode order.
-            count=None
             latest=-1.
             for i,pts in enumerate(proof['decode_pts']):
                 latest=max(latest,pts)
@@ -111,7 +112,9 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
                 if latest==end and kept<=end+length<=kept+.20:
                     count=i+1
                     break
-            if count is None:raise RuntimeError('短片原画无可独立封装的同步尾帧')
+        # A muxer may instead find a complete prefix within the final
+        # packet rounding tolerance. Require exactly the same evidence.
+        if count is not None:
             subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(media),
                 '-map','0:v:0','-c:v','copy','-frames:v',str(count),str(video_only)],
                 check=True,timeout=90)
@@ -131,7 +134,7 @@ def normalize_small_unpaired_tail(media, max_trim=5.0, minimum_kept=120.0, *, ve
         temp.replace(media)
     finally:
         temp.unlink(missing_ok=True)
-        if proof:video_only.unlink(missing_ok=True)
+        if count is not None:video_only.unlink(missing_ok=True)
     result=dict(original_durations=durations,trimmed_tail_sec=trim,kept_duration_sec=kept)
     if proof:
         result.update(preserved_audio_packets=len(proof['audio']),
