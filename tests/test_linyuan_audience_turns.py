@@ -31,3 +31,13 @@ def test_no_handover_for_unrelated_greeting():
     c=rows()
     c[3]['text']='公司管理人员素质很高。'
     assert not s.audience_handoffs(s.sentence_units(c),c)
+
+
+def test_next_premise_belongs_to_the_next_question():
+    c=rows()
+    for i,t in enumerate(['基金下跌的时候不要怪别人。','这个是人性决定的。','我们做事要想清楚。','不要变来变去。','没办法，搞不成。',
+                           '那么林总，您也是作为投资人嘛，您曾经三次抓住了资产的跃升机遇。','那您认为下一个可能的历史性机会会在哪里呢？','历史性机会就在今天。']):
+        c[i]['text']=t
+    assert '片尾' in s.boundary_error(c,dict(start=0,end=5))
+    assert not s.boundary_error(c,dict(start=0,end=4))
+    assert '提问前提' in s.boundary_error(c,dict(start=6,end=7))

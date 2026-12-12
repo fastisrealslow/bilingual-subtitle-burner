@@ -148,7 +148,8 @@ NEW_SUBJECT = re.compile(r'除了|另外|最后|再问一个|换.{0,4}话题|来
 SPOKEN_SUBJECT = re.compile(r'医药|中药|消费|股票|股市|牛市|熊市|港股|A股|企业|公司|银行|科技|人工智能|投资|股息|分红|股价|估值|波段|短线')
 HOST_PREMISE = re.compile(
     r'^(?:(?:但是|但|那么|那|嗯|呃)[，,、 ]?)*'
-    r'(?:我记得(?:你|您)说过|我们知道(?:你|您)之前|'
+    r'(?:林(?:总|老师)[，, ]*您(?:也)?(?:是作为|曾经|之前|刚才|提到)|'
+    r'我记得(?:你|您)说过|我们知道(?:你|您)之前|'
     r'(?:在)?我们看到(?:你|您)(?:整个的|的)(?:投资|经历|选择))')
 BACKREF_QUESTION = re.compile(r'^(?:这{1,2}|那{1,2})(?:一)?点(?:是)?(?:怎么|如何)[^。！？?]{0,40}[？?]')
 
@@ -377,6 +378,10 @@ def boundary_error(cues,pick):
     for host,guest in audience_handoffs(full_units,cues):
         if pick['start']<full_units[guest]['start'] and pick['end']>=full_units[host]['start']:
             return '选段带入换人提问的主持人点名，须在交接前结束或从新提问完整起句开始'
+    for q,u in enumerate(full_units):
+        if (q and full_units[q-1]['end']==pick['end'] and question_unit(u['text'])
+                and host_premise_start(full_units,cues,q) is not None):
+            return '片尾带入下一问的主持人背景句，缺少问题和回答'
     for q,u in enumerate(full_units):
         if u['start']!=pick['start']:continue
         if q and refers_to_previous_answer(u['text']):
