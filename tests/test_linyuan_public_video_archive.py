@@ -112,3 +112,36 @@ def test_long_retitled_reuploads():
     old=[dict(title=t,duration_sec=2155) for t in ('林园新书发布会','林园周日最新演讲','林园分享投资的真谛')]
     assert A.possible_repost(dict(title='林园分享演讲，中国巴菲特',duration_sec=2154),old)
     assert not A.possible_repost(dict(title='林园2021对谈',duration_sec=2154),old)
+
+
+def test_sina_exact_identity_and_dedup(archive):
+    url='https://k.sina.com.cn/article_123456_m1def45.html'
+    title='林园：投资者怎么控制风险'
+    player=dict(video_id='123456789',title=title,length=45003,videos=[{'url':'SECRET'}])
+    def fetch(u):
+        if 'search.sina' in u:
+            return json.dumps(dict(code=0,data=dict(list=[dict(url=url,title=title,media_show='访谈中心')]*2)))
+        if u==url:
+            return title+' video_id:123456789,'
+        assert 'video_id=123456789' in u
+        return json.dumps(dict(code=1,data=player))
+    result=A.grow_sina(archive,1,fetch)
+    assert result['added_count']==result['exact_checks']==1
+    assert A.census(archive)['counts']['sina']==1
+    assert 'SECRET' not in (archive/'public_video_seeds.json').read_text()
+    assert not A.grow_sina(archive,10,fetch)['exact_checks']
+    for change in [dict(video_id='123456788'),dict(is_drm=True),dict(videos=[]),
+                   dict(title='林园：内部录音'),dict(length=19000)]:
+        original=player.copy()
+        player.update(change)
+        assert not A.sina_watch(url,'访谈中心',fetch)
+        player.update(original)
+    assert not A.sina_watch(url+'.fake','访谈中心',fetch)
+
+
+def test_sina_quota_or_outage_does_not_pause_youtube(archive):
+    def blocked(u):
+        raise HTTPError(u,429,'limit',{},None)
+    assert A.grow_sina(archive,10,blocked)['error']=='HTTPError'
+    assert A.grow_sina(archive,10,blocked)['paused_until']
+    assert 'cooldown_until' not in json.loads((archive/'public_video_seeds.json').read_text())

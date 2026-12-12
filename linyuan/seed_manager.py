@@ -136,7 +136,7 @@ def archive_seeds(config, base=None):
     hosts = {
         'youtube_video': ('www.youtube.com',),
         'xueqiu_video': ('xueqiu.com',),
-        'sina_video': ('video.sina.com.cn', 'finance.sina.com.cn'),
+        'sina_video': ('video.sina.com.cn', 'finance.sina.com.cn', 'k.sina.com.cn'),
         'cctv_video': ('tv.cctv.com',),
         'stcn_video': ('www.stcn.com',),
         '21jingji_video': ('m.21jingji.com',),
@@ -151,6 +151,11 @@ def archive_seeds(config, base=None):
     for row in rows:
         page = urlsplit(row.get('url', ''))
         key = row.get('source'), row.get('media_id')
+        if key[0] == 'sina_video' and page.netloc == 'k.sina.com.cn' and not (
+                re.fullmatch(r'https://k[.]sina[.]com[.]cn/article_[0-9]+_m[0-9a-z]+[.]html', row['url'])
+                and re.fullmatch(r'[0-9]{6,13}', key[1] or '') and row.get('id') == key[1]
+                and row.get('evidence') == 'sina_public_player_video_id_title_duration_v1'):
+            continue
         if key[0] == 'youtube_video' and not (
                 re.fullmatch(r'[A-Za-z0-9_-]{11}', key[1] or '')
                 and row.get('id') == key[1]

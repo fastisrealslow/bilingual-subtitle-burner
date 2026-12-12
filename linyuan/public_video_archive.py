@@ -196,3 +196,100 @@ def possible_repost(row, history):
         if duration >= 600 and len(set(title) & set(text)) >= 7:
             return True
     return False
+
+
+SINA_URL = re.compile(r'https://(?:k[.]sina[.]com[.]cn/article_[0-9]+_m[0-9a-z]+[.]html|'
+                      r'video[.]sina[.]com[.]cn/p/finance/20[0-9-]+/detail-[a-z0-9]+[.]d[.]html)')
+
+
+def sina_candidate(title):
+    return relevant(title) and not re.search(
+        '华林园|玉林园|弟子|语录|合集|内部|音频|录音|谁更像|投資解讀|极速版|AI配音', title)
+
+
+def sina_watch(url, author, fetch):
+    from html import unescape
+    if not SINA_URL.fullmatch(url) or not author:
+        return None
+    page = fetch(url)
+    ids = set(re.findall(r"""["']?video_id["']?\s*:\s*["']?(\d{6,13})\b""", page))
+    if len(ids) != 1 or '林园' not in page:
+        return None
+    key = ids.pop()
+    api = ('https://api.ivideo.sina.com.cn/public/video/play?appver=1.1&appname=h5VideoLog'
+           '&applt=mobile&tags=video&player=all&video_id=' + key + '&pageUrl=' + quote(url,safe=''))
+    response = json.loads(fetch(api))
+    d = response.get('data') or {}
+    if response.get('code') != 1 or not isinstance(d,dict):
+        raise ValueError('Sina player unavailable')
+    title = unescape(d.get('title') or '')
+    length = str(d.get('length',''))
+    if (str(d.get('video_id')) != key or d.get('is_drm') or not d.get('videos')
+            or not length.isdigit() or not 20000 <= int(length) <= 5400000 or not sina_candidate(title)):
+        return None
+    return dict(id=key, media_id=key, source='sina_video', title=title, author=author,
+                url=url, duration_sec=int(length)/1000, metadata_verified=True,
+                checked_at=datetime.now(timezone.utc).isoformat(), media_verified=False,
+                rights_status='not_determined', source_role='catalog_only', direct_dispatch=False,
+                evidence='sina_public_player_video_id_title_duration_v1')
+
+
+def grow_sina(base, target, fetch=public_page, seconds=40):
+    path = Path(base)/'public_video_seeds.json'
+    report = dict(added_count=0, exact_checks=0, production_dispatch=False)
+    if seconds < 21:
+        return report
+    deadline = time.monotonic()+seconds
+    state = json.loads(path.read_text())
+    scan = state.setdefault('sina_scan', {})
+    if scan.get('cooldown_until',0) > time.time():
+        return dict(report, paused_until=scan['cooldown_until'])
+    remaining = target-census(base)['total']
+    if remaining <= 0:
+        return report
+    configs = json.loads((Path(base)/'monitor_v2_config.json').read_text())
+    sources = state['seeds']+[r for c in configs if c['type']=='publisher_catalog' for r in c.get('seeds',[])]
+    ids = {r['media_id'] for r in sources if r.get('source') == 'sina_video'}
+    history = catalogue_history(base)+sources
+    pending = scan.setdefault('pending', [])
+    seen = scan['seen'] = {k:v for k,v in scan.get('seen',{}).items() if v>time.time()}
+    skip = {r['url'] for r in sources} | set(seen) | {r[0] for r in pending}
+    try:
+        if len(pending)<6:
+            page = scan.get('page',1)
+            report['page'] = page
+            response=json.loads(fetch('https://search.sina.com.cn/api/videos?q='+quote('林园')+
+                                      '&page='+str(page)+'&size=20'))
+            results=(response.get('data') or {}).get('list')
+            if response.get('code')!=0 or not isinstance(results,list):
+                raise ValueError('Sina search unavailable')
+            for item in results:
+                url=(item.get('url') or '').split('?')[0]
+                title=re.sub('<[^>]*>','',item.get('title') or '')
+                author=item.get('media_show')
+                if url not in skip and SINA_URL.fullmatch(url) and author and sina_candidate(title):
+                    pending.append([url,author])
+                    skip.add(url)
+            scan['page']=page+1 if results and page<15 else 1
+        for _ in range(min(6,len(pending),remaining)):
+            if time.monotonic()+20>=deadline:
+                break
+            time.sleep(1.3)
+            url,author=pending[0]
+            report['exact_checks']+=1
+            row=sina_watch(url,author,fetch)
+            pending.pop(0)
+            seen[url]=int(time.time())+7*86400
+            if (not row or row['id'] in ids or possible_repost(row,history)
+                    or not list(archive_seeds(dict(seeds=[row])))):
+                continue
+            state['seeds'].append(row)
+            ids.add(row['id'])
+            history.append(row)
+            report['added_count']+=1
+            write_json(path,state)
+    except Exception as exc:
+        scan['cooldown_until']=int(time.time())+3600
+        report['error']=type(exc).__name__
+    write_json(path,state)
+    return report
