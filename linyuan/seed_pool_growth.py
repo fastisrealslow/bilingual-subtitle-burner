@@ -134,6 +134,26 @@ def publisher_video_tags(evidence):
                         key=lambda tag: (-len(parents[tag]), tag))[:8])
 
 
+def event_video_tags(evidence):
+    """Find recurring video events even when only one publisher covers them."""
+    durations = {}
+    for row in evidence:
+        parent = row.get('source_parent_id') or ''
+        seconds = row.get('duration_sec')
+        title = row.get('title') or ''
+        if (row.get('metadata_provenance') != 'weibo_public_exact_post_video_identity'
+                or not re.fullmatch(r'weibo:1034:[0-9]{10,25}', parent)
+                or type(seconds) not in (int, float) or not 180 <= seconds <= 5400
+                or WEIBO_AUDIO.search(title)):
+            continue
+        for tag in re.findall(r'#[a-zA-Z0-9一-龥]{4,20}#', title):
+            if re.search(r'视频大赛|视频精选大赏|专业分享|中长视频|论坛|峰会', tag):
+                durations.setdefault(tag, {})[parent] = seconds
+    return tuple(sorted((tag for tag, items in durations.items()
+                         if len(items) >= 3 and max(items.values()) >= 900),
+                        key=lambda tag: (-len(durations[tag]), tag))[:6])
+
+
 def shared_video_topics(evidence):
     """Only learn search terms from multiple authors with distinct video IDs."""
     authors, parents, labels = {}, {}, {}
@@ -200,8 +220,9 @@ def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
     # Share the existing two archive slots. A publisher tag already
     # selected by another lane must not advance two pages in one pass.
     ordinary = tuple(ordinary)
-    archive_tags = tuple(WEIBO_ARCHIVES) + tuple(
-        tag for tag in publisher_video_tags(evidence) if tag not in ordinary)
+    archive_tags = tuple(dict.fromkeys(
+        tag for tag in (*WEIBO_ARCHIVES, *publisher_video_tags(evidence), *event_video_tags(evidence))
+        if tag not in ordinary))
     archives = rotating_batch('archive_rotation', archive_tags, path, 2, state=state)
     for word in chain(ordinary, archives):
         if word in WEIBO_INTERVIEWS:
@@ -669,7 +690,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             if word in WEIBO_TOPICS and mid in accepted:
                 accepted.remove(mid)
                 hits[word] = hits.get(word, 0) + 1
-                if mid in long_ids and re.search('访谈|专访|采访|实录|问答|演讲|回放|对话', word):
+                if mid in long_ids and re.search('访谈|专访|采访|实录|问答|演讲|回放|对话|视频大赛', word):
                     long_queries.add(word)
         if long_queries or (hits and max(hits.values()) >= 2):
             best = max(hits, key=lambda word: (word in long_queries, hits[word]))

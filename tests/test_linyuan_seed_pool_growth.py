@@ -751,3 +751,30 @@ def test_weibo_borrowed_quote_needs_speaker_evidence():
 def test_weibo_interview_summary_is_not_evidence_of_speaker():
     assert not G.weibo_speaker('中新经纬2月15日采访林园，我梳理了一下就三个内容：牛市初期。')
     assert G.weibo_speaker('林园10.4专访：牛市一定是疯狂的，当人们想到一块儿时就暴涨暴跌！')
+
+
+def test_video_events_need_independent_verified_videos_and_one_long(tmp_path, monkeypatch):
+    tag = '#中国首届财经视频大赛#'
+    evidence = [dict(author='发布者', source_parent_id='weibo:1034:'+str(int(MID)+i),
+                     title='林园直播 '+tag, duration_sec=duration,
+                     metadata_provenance='weibo_public_exact_post_video_identity')
+                for i, duration in enumerate([180,285,2981])]
+    assert G.event_video_tags(evidence)==(tag,)
+    for bad in [dict(duration_sec=899), dict(metadata_provenance='search'),
+                dict(source_parent_id=evidence[0]['source_parent_id']), dict(title='林园访谈录音 '+tag)]:
+        assert not G.event_video_tags(evidence[:2]+[dict(evidence[2], **bad)])
+    monkeypatch.setattr(G,'WEIBO_TOPICS',['复合增长',tag,'估值'])
+    path = tmp_path/'scan.json'
+    for follow in [False,True]:
+        calls=[]
+        def request(url, headers):
+            calls.append(url)
+            return json.dumps(dict(statuses=[status()]))
+        state=dict(archive_rotation=dict(cursor=len(G.WEIBO_ARCHIVES)), topic_pages={tag:2},
+                   topic_rotation=dict(cursor=0 if follow else 2), shared_tag_skip=1)
+        if follow:
+            state['topic_followup']=tag
+        report={}
+        G.search_weibo_topics(request,'',path,state,report,evidence)
+        assert len(calls)==len(set(calls))==4
+        assert report['topic_search'][tag]==2 and state['topic_pages'][tag]==3
