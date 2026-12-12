@@ -201,7 +201,11 @@ def test_workflow_and_downloaders_request_hd_without_relaxing_duration():
     assert "'--fragment-retries', '10'" in generic_fetch
     assert 'ci_fetch_bilibili.py --validate-only "${{ steps.src.outputs.path }}"' in workflow
     assert "defn=shd" in fc_source
-    assert FC.MIN_DUR == 120
+    # CI still uses legacy120 for historical deliveries. The default
+    # reference_v1 policy requires 20 seconds and a complete point.
+    import os
+    policy=os.environ.get("LINYUAN_CONTENT_POLICY", "reference_v1")
+    assert FC.MIN_DUR == {"legacy120":120,"reference_v1":20}[policy]
 
 
 def test_real_dash_merge_has_audio_video_and_decodable_tail(tmp_path):
