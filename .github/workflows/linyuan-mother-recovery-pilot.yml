@@ -28,6 +28,7 @@ jobs:
               if len(busy)>=6 or any(row["display_title"].endswith(slug) for row in busy):
                   continue
               entry = entries[slug]
+              if entry.get("repair_bvid") or entry.get("source_check_retry_after"): continue
               if not entry.get('failed') or slug in state['published']:
                   continue
               if '原始ASR存在影响理解的疑点' not in entry.get('last_error', ''):
