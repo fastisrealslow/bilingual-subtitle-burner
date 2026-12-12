@@ -167,3 +167,26 @@ def test_playlist_uses_only_third_empty_slot_and_requires_watch(archive):
     assert len(calls)==4 and report['playlist']==A.PLAYLISTS[0]
     assert len(report['queries'])==2 and report['exact_checks']==report['added_count']==1
     assert json.loads(path.read_text())['playlist_cursor']==1
+
+
+def test_paper_topic_only_accepts_one_exact_video_identity(archive):
+    def page_data(obj):
+        return '<script id="__NEXT_DATA__" type="application/json">'+json.dumps(dict(props=dict(pageProps=obj)))+'</script>'
+    def detail(i):
+        video=dict(durationNum=128,playInfos=[dict(videoId=654321,duration=128,url='SECRET')])
+        return dict(contId=i,detailData=dict(contentDetail=dict(contId=i,author='澎湃新闻记者',
+            name='林园：如何判断市场估值',videos=video)))
+    def fetch(url):
+        if '/tag/' in url:
+            return page_data(dict(data=dict(data=dict(tagInfo=dict(tagId=3036155,tag='林园'),
+                list=[dict(contId=i,name='林园访谈') for i in ('12345678','12345679')]))))
+        return page_data(detail(url.split('_')[-1]))
+    report=A.grow_paper(archive,10,fetch)
+    assert report['added_count']==1 and report['exact_checks']==2, report
+    assert A.census(archive)['counts']['thepaper']==1
+    assert 'SECRET' not in (archive/'public_video_seeds.json').read_text()
+    assert not A.grow_paper(archive,10,fetch)['exact_checks']
+    assert not A.paper_video('12345678',page_data(detail('12345679')))
+    data=detail('12345678')
+    data['detailData']['contentDetail']['videos']['durationNum']=90
+    assert not A.paper_video('12345678',page_data(data))

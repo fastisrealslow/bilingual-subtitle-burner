@@ -433,8 +433,8 @@ def run(base=BASE, *, target=TARGET, limit=48):
             from batch_delivery import write_json
             write_json(base / '.automation/seed_growth_report.json', providers[name])
     if os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1' and (base/'public_video_seeds.json').exists():
-        from public_video_archive import grow, grow_sina
-        for name, collect, seconds in [('sina_archive', grow_sina, 40), ('public_archive', grow, 45)]:
+        from public_video_archive import grow, grow_sina, grow_paper
+        for name, collect, seconds in [('sina_archive', grow_sina, 40), ('public_archive', grow, 45), ('paper_archive', grow_paper, 35)]:
             try:
                 providers[name] = collect(base, target, seconds=min(seconds,archive_deadline-time.monotonic()))
             except Exception as exc:

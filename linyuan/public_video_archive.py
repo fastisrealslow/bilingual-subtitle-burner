@@ -306,3 +306,86 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
         report['error']=type(exc).__name__
     write_json(path,state)
     return report
+
+
+def paper_props(page):
+    return embedded(page, '<script id="__NEXT_DATA__" type="application/json">')['props']['pageProps']
+
+
+def paper_video(article, page):
+    props = paper_props(page)
+    d = (props.get('detailData') or {}).get('contentDetail') or {}
+    title = d.get('name') or ''
+    author = d.get('author') or (d.get('authorInfo') or {}).get('sname')
+    # First-party interviews can use a narrative headline without a colon.
+    testimony = (title.startswith('林园回忆') and '澎湃新闻记者' in (author or '')
+                 and re.search('林园(?:称|说|表示|回忆)', d.get('summary') or '')
+                 and not NO_MEDIA.search(title))
+    if (str(props.get('contId')) != article or str(d.get('contId')) != article
+            or not re.fullmatch(r'[0-9]{6,12}', article) or not author or d.get('hideVideoFlag')
+            or not (testimony or relevant(title) and '林园' in title[:12])):
+        return None
+    video = d.get('videos') or {}
+    ids = {(str(x['videoId']),x.get('duration')) for x in video.get('playInfos') or []
+           if x.get('videoId') and x.get('url')}
+    if len(ids) != 1:
+        return None
+    vid, duration = ids.pop()
+    if (not re.fullmatch(r'[0-9]{5,15}',vid) or type(duration) is not int
+            or not eligible_duration(duration) or video.get('durationNum') != duration):
+        return None
+    return dict(id=article, media_id=vid, source='thepaper_video', title=title,
+                author=author, duration_sec=duration, published_at=d.get('pubTime',''),
+                url='https://www.thepaper.cn/newsDetail_forward_'+article,
+                source_role='catalog_only',direct_dispatch=False,metadata_verified=True,
+                media_verified=False,rights_status='not_determined',
+                checked_at=datetime.now(timezone.utc).isoformat(),
+                evidence='thepaper_contentDetail_video_playInfos_exact_id_duration_v1')
+
+
+def grow_paper(base, target, fetch=public_page, seconds=35):
+    path=Path(base)/'public_video_seeds.json'
+    state=json.loads(path.read_text())
+    scan=state.setdefault('paper_scan',{})
+    report=dict(added_count=0, exact_checks=0, production_dispatch=False)
+    if seconds<22 or scan.get('next_check_at',0)>time.time():
+        return report
+    remaining=target-census(base)['total']
+    if remaining<=0:
+        return report
+    deadline=time.monotonic()+seconds
+    config=json.loads((Path(base)/'monitor_v2_config.json').read_text())
+    all_rows=state['seeds']+[r for c in config if c['type']=='publisher_catalog' for r in c.get('seeds',[])]
+    articles={r['id'] for r in all_rows if r.get('source')=='thepaper_video'}
+    videos={r['media_id'] for r in all_rows if r.get('source')=='thepaper_video'}
+    history=catalogue_history(base)+all_rows
+    recent=scan.setdefault('checked',[])
+    try:
+        tag=paper_props(fetch('https://www.thepaper.cn/tag/3036155'))['data']['data']
+        if str(tag['tagInfo']['tagId'])!='3036155' or tag['tagInfo']['tag']!='林园':
+            raise ValueError('wrong tag')
+        for item in tag['list']:
+            if report['added_count']>=remaining or report['exact_checks']>=5 or time.monotonic()+11>=deadline:
+                break
+            i=str(item.get('contId'))
+            if i in articles or i in recent or not re.fullmatch(r'[0-9]{6,12}',i) or '林园' not in (item.get('name') or ''):
+                continue
+            time.sleep(1.5)
+            report['exact_checks']+=1
+            row=paper_video(i,fetch('https://www.thepaper.cn/newsDetail_forward_'+i))
+            recent.append(i)
+            if (not row or row['media_id'] in videos or possible_repost(row,history)
+                    or not list(archive_seeds(dict(seeds=[row])))):
+                continue
+            videos.add(row['media_id'])
+            history.append(row)
+            state['seeds'].append(row)
+            report['added_count']+=1
+            write_json(path,state)
+        scan['next_check_at']=int(time.time())+6*3600
+    except Exception as exc:
+        scan['next_check_at']=int(time.time())+3600
+        report['error']=type(exc).__name__
+    scan['checked']=recent[-100:]
+    write_json(path,state)
+    return report
