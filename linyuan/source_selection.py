@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 51
+VERSION = 52
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -124,6 +124,10 @@ OUTRO = re.compile(
 PROMOTIONAL_REINTRO = re.compile(r'^大家好[，,]我是.{1,8}[，,].{0,30}(?:股东大会|直播)')
 HOST_RECAP = r'(?:^|[。！？!?])(?:[啊嗯呃][。！？!?，,\s]*)?好的[，,\s]*(?:刚才|刚刚|前面)(?:您)?(?:说到|提到|谈到)'
 HOST_BRIDGE = re.compile(
+    # A host can restate an objection without an ASR question mark.
+    r'^(?:嗯[，,]?|啊[，,]?)*(?:那|所以)我(?:就|可以这样)?理解[，,](?:其实[，,]?)?'
+    r'在您的(?:投资|判断|决策)(?:过程)?(?:当中|中|里)(?:还是|仍然|依然)有(?:很大|一定|不少)的?不确定性[。！!]$'
+    r'|'
     r'^(?:嗯|啊|[，, ])*明白[，, ]+(?:那)?(?:我)?(?:刚刚|刚才)林(?:总|老师)(?:跟|给)我们讲(?:的|得).{0,12}(?:充分|清楚|详细)'
     r'|'
 
