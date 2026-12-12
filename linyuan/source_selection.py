@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 45
+VERSION = 46
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -339,6 +339,15 @@ def floor_handover_ranges(cues):
     return spans
 
 
+def refers_to_previous_answer(text):
+    """A pointer or a bare list continuation cannot introduce its own subject."""
+    plain=re.sub(r'^(?:[啊嗯呃哦][，,、 ]*)+','',text)
+    return bool(re.match(
+        r'^(?:这|那)(?:就)?是(?:产生|形成|导致|造成|带来|决定|影响).{1,22}的(?:一种|一个|主要|关键|根本)?(?:基因|因素|条件|原因|基础|前提|结果)'
+        r'|^还有一(?:个|点|条)就是(?:我们说的)?[，, ]*(?:就是)?[。！!]$'
+        r'|^(?:和|跟|与).{1,14}(?:有关|有关系)[，,。]',plain))
+
+
 def boundary_error(cues,pick):
     """Apply observable boundaries to model/cache candidates too.
 
@@ -352,6 +361,8 @@ def boundary_error(cues,pick):
     full_units=sentence_units(cues)
     for q,u in enumerate(full_units):
         if u['start']!=pick['start']:continue
+        if q and refers_to_previous_answer(u['text']):
+            return '选段起句只有承接语或指代上文的判断，须从交代对象的完整原句开始'
         if (question_unit(u['text']) or BACKREF_QUESTION.search(u['text'])) and host_premise_start(full_units,cues,q) is not None:
             return '选段省略了主持人明确的提问前提；须从原始背景句开始，不以指代问题开场'
         break
