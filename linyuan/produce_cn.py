@@ -7252,9 +7252,17 @@ def main():
                         return llm([dict(role='user',content=prompt)],api_key,temperature=0,
                             max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
                     kind='audit' if audit_ranges else 'picture'
+                    picture_samples=[]
+                    if not audit_ranges and 60<=source_report['duration_sec']<=810:
+                        from source_picture_windows import try_sample
+                        try:
+                            picture_samples=try_sample(src,_download_speaker_reference(args.speaker,work),
+                                _local_face_models(),LOCAL_FACE_COSINE_THRESHOLD,source_report['duration_sec'])
+                        except (ValueError,RuntimeError,OSError,VisualQualityError):
+                            picture_samples=[]
                     retry=propose(cues,source_report,read_again,work/f'selection_diagnostics_{kind}.json',
                                   budget_sec=360,excluded=removed,picture_retry=not audit_ranges,
-                                  audit_retry=bool(audit_ranges))
+                                  audit_retry=bool(audit_ranges),picture_samples=picture_samples)
                     if retry['unresolved']:
                         keynote_review.setdefault('unresolved',[]).extend(retry['unresolved'])
                     # Only one additional delivery, and never recurse through
@@ -7269,7 +7277,11 @@ def main():
                             _download_speaker_reference(args.speaker,work),_local_face_models(),
                             _ocr(),verified_ocr_text_boxes,LOCAL_FACE_COSINE_THRESHOLD,
                             sample_budget=24,seconds_budget=45)
-                    attempts=distinct_picture_backups(backups)
+                    hinted=(retry.get('picture_preview') or {}).get('reader_picks') or []
+                    preferred=[p for p in backups if [p['start'],p['end']] in hinted]
+                    ordinary=[p for p in backups if [p['start'],p['end']] not in hinted]
+                    attempts=preferred[:1]+distinct_picture_backups(ordinary)
+                    if len(attempts)<2:attempts=distinct_picture_backups(preferred+ordinary)
                     audit=dict(ranges=[[p['start'],p['end']] for p in attempts],
                                final_quality_approved=False)
                     if (preview/'visual-selection.json').is_file() and len(backups)>2:

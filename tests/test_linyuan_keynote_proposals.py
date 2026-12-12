@@ -464,3 +464,35 @@ def test_interviewer_cutaway_reopens_only_unaffected_sentences():
     assert excluded(source_gap=None)==((0,4),)
     assert excluded(reason=r['reason'].replace('644','810'))==((0,4),)
     assert excluded(source_gap=(58,77))==((0,4),)
+
+
+def test_sampled_interview_preserves_complete_sentences_and_regular_review(tmp_path):
+    data=cues()
+    samples=[(i,0<=i<=20) for i in range(74)]
+    calls=[]
+    def ask(prompt,schema,budget):
+        calls.append(prompt)
+        if '画面预览' in prompt:
+            assert schema['properties']['picks']['items']['enum']==['0-1']
+            return '{"picks":["0-1"]}'
+        return '{"picks":[]}'
+    r=K.propose(data,source(),ask,tmp_path/'proposals.json',
+                excluded=[(4,4)],picture_retry=True,picture_samples=samples)
+    assert len(calls)==2 and r['picture_preview']['reader_picks']==[[0,1]]
+    assert not r['media_approved'] and not r['picture_preview']['final_quality_approved']
+    assert r['picks'][0]['end']==1
+    r=K.propose(data,source(),lambda *a:'{"picks":[]}',tmp_path/'empty.json',
+                excluded=[(4,4)],picture_retry=True,picture_samples=samples)
+    assert not r['picks'] and r['selection_completed']
+
+
+def test_picture_scout_never_joins_rejected_gap_or_infers_unknown_frames():
+    import source_picture_windows as w
+    c=cues()
+    def groups(samples,removed=()):
+        return w.stable_groups(c,K.remaining_windows(c,removed),samples,20,K.measured_request)
+    assert not groups([(i,i!=10 and i<=20) for i in range(75)])
+    assert not groups([(i,True) for i in range(0,75,4)])
+    assert not groups([(i,True) for i in range(30)],[(1,1)])
+    assert not groups([(0,True),(1,True),(float('nan'),True)])
+    assert not groups([(i,True) for i in range(20)])
