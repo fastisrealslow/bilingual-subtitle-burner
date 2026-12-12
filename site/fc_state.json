@@ -154452,20 +154452,38 @@
    "publish_time": "2023-10-16T21:31:15+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-0ce3db",
-    "run_id": 45066420974,
-    "artifact_id": 14771323506,
+    "run_id": 48988056141,
+    "artifact_id": 16623460905,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4f60b32033379099f8ddeddf287c0e38db753c5ecef6f293b18d41ac79ddac26",
+     "duration_sec": 636.32,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4957581816892868"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+      "stage": "part-quality",
+      "reason": "动态取景连续2.04秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.04秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.04秒缺少人脸"
      }
     ]
    },
    "source_check_report_id": 14771323506,
    "source_check_attempts": 2,
-   "failed": false,
+   "failed": true,
    "source_check_exhausted": false,
    "automatic_rule_recoveries": {},
    "verified_mother_recovery": {
@@ -154476,7 +154494,15 @@
     "prior_error": "工作流步骤失败，未形成素材不合格结论：render",
     "prior_stage": "quality-service"
    },
-   "source_quality_rejected": false
+   "source_quality_rejected": true,
+   "failure_evidence": {
+    "run_id": 48988056141,
+    "artifact_id": 16623460905,
+    "name": "production-reject-ly-1122-0ce3db",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.04秒缺少人脸",
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1DP4y1a7jP",
@@ -173817,8 +173843,8 @@
    "publish_time": "2026-11-20T01:15:15+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-28d021",
-    "run_id": 48975366217,
-    "artifact_id": 16616877860,
+    "run_id": 48988722478,
+    "artifact_id": 16622829418,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -173833,19 +173859,23 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配644/962，总帧数1585；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配644/864，总帧数1096；身份匹配但人脸短边不足96px的帧数0"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48975366217,
-    "artifact_id": 16616877860,
+    "run_id": 48988722478,
+    "artifact_id": 16622829418,
     "name": "production-reject-ly-1122-28d021",
     "retained": true
    },
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 45044221824,
@@ -173863,7 +173893,9 @@
     "ts": 1797089935,
     "prior_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
     "prior_stage": "editorial-or-render"
-   }
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配644/962，总帧数1585；身份匹配但人脸短边不足96px的帧数0",
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5375262124676004",
@@ -174495,86 +174527,6 @@
    "source_check_exhausted": false,
    "recovery_origin_run_id": 48971419381,
    "source_check_run_id": 48971419381,
-   "source_check_attempts": 2
-  },
-  {
-   "key": "weibo_search:5368661462484134",
-   "video_id": "https://f.video.weibocdn.com/o0/X1YQE8RMlx08CBjyQwUE01041202ClW30E010.mp4",
-   "required_presentation_version": 2,
-   "production_rules_version": 2026090604,
-   "weekly_full_week": "",
-   "output_layout": "auto",
-   "editorial_profile": "baseline",
-   "slug": "ly-1123-4deae6",
-   "ts": 1797086975,
-   "source_url": "https://m.weibo.cn/detail/5368661462484134",
-   "asset_url": "https://m.weibo.cn/detail/5368661462484134",
-   "title": "林园总聊牛市初期投资策略观赏股！真正的大牛股具备垄断基因和无限市场，买入持有并伴随行业成长。当优质资产涨到几十上百倍让人",
-   "delay_hours": 0,
-   "source": "weibo_search",
-   "author": "圣叹财经",
-   "speech_date_context": {
-    "date": null,
-    "verified": false,
-    "basis": "unknown"
-   },
-   "publish_time": "2026-11-24T06:15:00+08:00",
-   "production_failure_summary": {
-    "slug": "ly-1123-4deae6",
-    "run_id": 48987674539,
-    "artifact_id": 16622418631,
-    "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "5986c4c0dbcfe9118018324eb3b6ebe8afe7f67980dd8da456aa4cf5e4eb41ea",
-     "duration_sec": 260.06,
-     "resolution": {
-      "width": 1920,
-      "height": 1080,
-      "short_edge": 1080
-     },
-     "source_url": "https://m.weibo.cn/detail/5368661462484134"
-    },
-    "failures": [
-     {
-      "stage": "part-quality",
-      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "整段取景预检：源 117.40s，原始画面不足以保留完整人脸及头顶余量"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "整段取景预检：源 10.80s，原始画面不足以保留完整人脸及头顶余量"
-     }
-    ]
-   },
-   "failed": true,
-   "failure_evidence": {
-    "run_id": 48987674539,
-    "artifact_id": 16622418631,
-    "name": "production-reject-ly-1123-4deae6",
-    "retained": true
-   },
-   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
-   "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render",
-   "automatic_rule_recoveries": {
-    "automatic-source-context-v10": {
-     "run_id": 45284972406,
-     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-     "ts": 1797075942
-    },
-    "medium-keynote-v1": {
-     "run_id": 48971402112,
-     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-     "ts": 1797083396
-    }
-   },
-   "source_check_exhausted": false,
-   "recovery_origin_run_id": 48971402112,
-   "source_check_run_id": 48971402112,
    "source_check_attempts": 2
   },
   {
@@ -176639,6 +176591,92 @@
    "source_check_run_id": 48989326196,
    "source_check_attempts": 2,
    "source_check_retry_after": 1797091525
+  },
+  {
+   "key": "weibo_search:5368661462484134",
+   "video_id": "https://f.video.weibocdn.com/o0/X1YQE8RMlx08CBjyQwUE01041202ClW30E010.mp4",
+   "required_presentation_version": 2,
+   "production_rules_version": 2026090604,
+   "weekly_full_week": "",
+   "output_layout": "auto",
+   "editorial_profile": "baseline",
+   "slug": "ly-1123-4deae6",
+   "ts": 1797091539,
+   "source_url": "https://m.weibo.cn/detail/5368661462484134",
+   "asset_url": "https://m.weibo.cn/detail/5368661462484134",
+   "title": "林园总聊牛市初期投资策略观赏股！真正的大牛股具备垄断基因和无限市场，买入持有并伴随行业成长。当优质资产涨到几十上百倍让人",
+   "delay_hours": 0,
+   "source": "weibo_search",
+   "author": "圣叹财经",
+   "speech_date_context": {
+    "date": null,
+    "verified": false,
+    "basis": "unknown"
+   },
+   "publish_time": "2026-11-24T06:15:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1123-4deae6",
+    "run_id": 48987674539,
+    "artifact_id": 16622418631,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5986c4c0dbcfe9118018324eb3b6ebe8afe7f67980dd8da456aa4cf5e4eb41ea",
+     "duration_sec": 260.06,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5368661462484134"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 117.40s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 10.80s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": false,
+   "failure_evidence": {
+    "run_id": 48987674539,
+    "artifact_id": 16622418631,
+    "name": "production-reject-ly-1123-4deae6",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": false,
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {
+    "automatic-source-context-v10": {
+     "run_id": 45284972406,
+     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+     "ts": 1797075942
+    },
+    "medium-keynote-v1": {
+     "run_id": 48971402112,
+     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+     "ts": 1797083396
+    },
+    "visual-preflight-v2": {
+     "run_id": 48987674539,
+     "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+     "ts": 1797091539
+    }
+   },
+   "source_check_exhausted": false,
+   "recovery_origin_run_id": 48987674539,
+   "source_check_run_id": 48987674539,
+   "source_check_attempts": 2,
+   "source_check_retry_after": 1797091538
   }
  ],
  "makeup_receipts": {
@@ -318021,6 +318059,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/Bcm9uYmBgx08D3JFTM9O01041200hp7p0E010.mp4",
    "ts": 1797069903,
    "error": "与已发布内容文字指纹重复：转写片段重合 50%（BV1BLCMzjEaV）"
+  },
+  {
+   "slug": "ly-1122-0ce3db",
+   "key": "weibo_search:4957581816892868",
+   "video_id": "https://f.video.weibocdn.com/u0/7XDTKgIJgx089qtjmNgk01041202Y0D70E020.mp4",
+   "ts": 1797091536,
+   "error": "动态取景连续2.04秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
