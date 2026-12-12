@@ -2726,7 +2726,7 @@ def pending_rule_recovery(entry):
             return False
         if rule in ('medium-keynote-v1',WINDOW_RULE):
             if rule==WINDOW_RULE:
-                if (history[rule].get('current_blob')!=MEDIUM_PROPOSER
+                if (history[rule].get('current_blob') not in (FIRST_WINDOW_PROPOSER,MEDIUM_PROPOSER)
                         or history[rule].get('previous_blob') not in (LONG_ONLY_PROPOSER,PRE_WINDOW_PROPOSER)
                         or not _window_candidate(entry,origin)):return False
             elif not _keynote_recovery_source_eligible(entry,{'id':origin},medium=True):return False
@@ -4475,7 +4475,8 @@ def _keynote_recovery_source_eligible(candidate, run, *, medium=False):
 # Do not infer this delta from a failed comparison or an unrelated commit.
 LONG_ONLY_PROPOSER='dc5be170edb01ca7a84d5a9ca23cd3e67f7c4f61'
 PRE_WINDOW_PROPOSER='f71a8905bc6007d5b387cb507d226b1f974cdc32'
-MEDIUM_PROPOSER='1e68e9efc8017b296cc433b59a3af2e147be1b83'
+FIRST_WINDOW_PROPOSER='1e68e9efc8017b296cc433b59a3af2e147be1b83'
+MEDIUM_PROPOSER='b91a32464042f9058884cc377d137878dd0eb6c7'
 WINDOW_RULE='measured-window-v1'
 WINDOW_REASONS=('整段取景预检：源 ','动态取景连续','动态取景剩余帧即使全部匹配也达不到80%',
                 '原画无法通过真人画面清理门禁','来源角标无法避开且保留完整人脸',

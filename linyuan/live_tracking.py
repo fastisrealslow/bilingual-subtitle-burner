@@ -556,8 +556,16 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                 proc.stdin.write(result.tobytes())
                 encoded+=1
                 if context_crop is None and matched+(count-decoded)<math.ceil(count*.8):
-                    raise ValueError(f'动态取景剩余帧即使全部匹配也达不到80%：已匹配{matched}/{decoded}，总帧数{count}；'
+                    error=ValueError(f'动态取景剩余帧即使全部匹配也达不到80%：已匹配{matched}/{decoded}，总帧数{count}；'
                                      f'身份匹配但人脸短边不足96px的帧数{small_target_frames}')
+                    # A switch to the host can invalidate an otherwise usable
+                    # complete answer. Record only the observed trailing gap.
+                    if last_target_time is not None:
+                        prefix=round(last_target_time*fps)-first_frame+1
+                        if (prefix/fps>=20 and matched>=math.ceil(prefix*.8)
+                                and (decoded-prefix)/fps>2):
+                            error.source_gap=((first_frame+prefix)/fps,(first_frame+decoded)/fps)
+                    raise error
                 if first is None:first=list(box)
                 last=list(box)
                 if n%max(1,round(fps*30))==0:

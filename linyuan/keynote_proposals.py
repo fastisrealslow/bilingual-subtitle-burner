@@ -88,11 +88,15 @@ def failed_picture_ranges(cues, picks, rejections):
         has_picture=True
         missing=re.fullmatch(r'动态取景连续(\d+\.\d{2})秒缺少人脸',reason)
         gap=failure.get('source_gap')
-        if (missing and isinstance(gap,(list,tuple)) and len(gap)==2
+        switch=re.fullmatch(r'动态取景剩余帧即使全部匹配也达不到80%：已匹配(\d+)/(\d+)，总帧数(\d+)；身份匹配但人脸短边不足96px的帧数\d+',reason)
+        if ((missing or switch) and isinstance(gap,(list,tuple)) and len(gap)==2
                 and all(type(t) in (float,int) and math.isfinite(t) for t in gap)):
             lo,hi=gap
-            if (cues[a]['start']<=lo<hi<=cues[b]['end'] and 2<hi-lo<=3
-                    and abs(hi-lo-float(missing[1]))<=.0051):
+            validated=missing and 2<hi-lo<=3 and abs(hi-lo-float(missing[1]))<=.0051
+            if switch and hi-lo>2 and lo-cues[a]['start']>=20:
+                matched,decoded,total=map(int,switch.groups())
+                validated=(0<matched<decoded<=total and matched+total-decoded<math.ceil(total*.8))
+            if validated and cues[a]['start']<=lo<hi<=cues[b]['end']:
                 affected=[i for i in range(a,b+1)
                           if cues[i]['start']<=hi+1 and cues[i]['end']>=lo-1]
                 if affected:
@@ -303,7 +307,7 @@ def validate_measured(cues,rows,schema,parsed):
     return validate(cues, rows, dict(picks=choices))
 
 
-def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_retry=False,audit_retry=False):
+def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_retry=False,audit_retry=False,picture_samples=()):
     path=Path(path)
     source_sha=source_report.get('source_sha256')
     duration=source_report.get('duration_sec')
@@ -314,6 +318,8 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
     identity=dict(version=VERSION,source_sha256=source_sha,transcript_sha256=digest(cues))
     if excluded:
         identity['audit_exclusions' if audit_retry else 'picture_exclusions' if picture_retry else 'published_ranges']=[list(pair) for pair in excluded]
+    if picture_retry and picture_samples:
+        identity['sample_digest']=digest(picture_samples)
     previous={}
     if path.is_file():
         try:
@@ -335,15 +341,26 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
             report['unverified_speaker_ranges']=conflicts
             excluded=(*excluded,*conflicts)
     groups=remaining_windows(cues,excluded)
+    suggested=[]
+    if picture_retry and picture_samples:
+        from source_picture_windows import stable_groups
+        suggested=stable_groups(cues,groups,picture_samples,editorial.MIN_SECONDS,measured_request)
+        report['picture_preview']=dict(sample_count=len(picture_samples),
+            suggested=[[g[0]['start'],g[-1]['end']] for g in suggested],final_quality_approved=False)
     if picture_retry or audit_retry:
         # Re-read only the two longest uninterrupted windows. Never ask the
         # reader to link separate sides of an unusable section.
         groups=sorted(groups,key=lambda g:cues[g[0]['start']]['start']-cues[g[-1]['end']]['end'])[:2]
-    for index,rows in enumerate(groups):
-        short=duration<MEDIUM_SOURCE_MIN_SECONDS
+    for index,rows in enumerate(suggested+groups):
+        preview=index<len(suggested)
+        short=preview or duration<MEDIUM_SOURCE_MIN_SECONDS
         query=measured_request(cues,rows) if short else request(rows)
         if query is None:continue
         prompt,schema=query
+        if preview:
+            prompt=('这是从访谈中找到的一组连续原话，画面预览只帮助寻找候选。'
+                    '不要为通过画面检查而省略观点的前提、否定或后续结论。'
+                    '首尾不完整、依赖前文或仍在等待回答时返回空数组。\n'+prompt)
         if audit_retry:
             prompt=('已将存在转写疑点的整句话隔离。只能选择另一段独立完整的论述，不能借用缺失原话，'
                     '不得截掉前提、否定、数字或后续答案。内容不独立时返回空数组。\n'+prompt)
@@ -378,6 +395,7 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
                 parsed = json.loads(response) if isinstance(response, str) else response
                 picks,rejected=validate_measured(cues,rows,schema,parsed)
             for pick in picks:
+                if preview:report['picture_preview'].setdefault('reader_picks',[]).append([pick['start'],pick['end']])
                 if not any((p['start'],p['end'])==(pick['start'],pick['end']) for p in report['picks']):
                     report['picks'].append(pick)
             report['rejected'].extend(dict(window=index,**r) for r in rejected)

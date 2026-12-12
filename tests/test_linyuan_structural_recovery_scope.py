@@ -356,6 +356,8 @@ def test_recover_verified_original_windows_once(case,monkeypatch,mode):
     if success:
         assert F.pending_rule_recovery(e)
         assert not F._historical_medium_runs(state,{'source':e})
+        e['automatic_rule_recoveries'][F.WINDOW_RULE]['current_blob']=F.FIRST_WINDOW_PROPOSER
+        assert F.pending_rule_recovery(e)
         e['automatic_rule_recoveries'][F.WINDOW_RULE]['current_blob']='d'*40
         assert not F.pending_rule_recovery(e)
 
