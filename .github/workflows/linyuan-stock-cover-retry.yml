@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 8
       matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     env:
       GH_TOKEN: ${{ github.token }}
@@ -70,6 +70,7 @@ jobs:
               import hashlib
               key=hashlib.sha256(row['source_url'].encode()).hexdigest()
               out.write(f"source_cache=source-download-v1-{key}-{row['run_id']}-1\n")
+              out.write(f"source_cache_family=source-download-v1-{key}-\n")
           PY
       - uses: actions/download-artifact@v4
         if: steps.target.outputs.remaining != '0'
@@ -84,6 +85,8 @@ jobs:
         with:
           path: linyuan/_src/
           key: ${{ steps.target.outputs.source_cache }}
+          restore-keys: |
+            ${{ steps.target.outputs.source_cache_family }}
       - name: 恢复或下载同一原片
         if: steps.target.outputs.remaining != '0'
         env:
@@ -98,8 +101,19 @@ jobs:
           fi
           echo '原始生产缓存没有匹配母片，继续尝试独立原始检查点'
           python linyuan/mother_media_cache.py --source "$source_url" --target /tmp/stock-cover/source
+          recovery_mode=$(python -c 'import json; print(json.load(open("/tmp/stock-cover/request.json"))["recovery_mode"])')
+          if [[ -s /tmp/stock-cover/source/video.mp4 ]] && [[ "$(sha256sum /tmp/stock-cover/source/video.mp4 | cut -d' ' -f1)" == "$expected" ]]; then
+            echo 'STOCK_MOTHER=/tmp/stock-cover/source/video.mp4' >> "$GITHUB_ENV"
+            echo '命中独立检查点，母片指纹一致'
+            exit 0
+          fi
+          if [[ "$recovery_mode" == archive_only ]]; then
+            printf '%s\n' '{"category":"original_source_unavailable_after_recovery"}' > /tmp/stock-cover/source-failure.json
+            echo '原始母片检查点和历史缓存均无匹配，保留原始交付凭证'
+            exit 1
+          fi
           if [[ "$source_url" == https://www.bilibili.com/video/BV* ]]; then
-            python -u linyuan/ci_fetch_bilibili.py --url "$source_url" --out /tmp/stock-cover/source/video.mp4 --budget-seconds 1800 --failure-report /tmp/stock-cover/source-failure.json
+            python -u linyuan/ci_fetch_bilibili.py --url "$source_url" --out /tmp/stock-cover/source/video.mp4 --budget-seconds 1200 --failure-report /tmp/stock-cover/source-failure.json
             echo "STOCK_MOTHER=/tmp/stock-cover/source/video.mp4" >> "$GITHUB_ENV"
           elif [[ "$source_url" == https://m.weibo.cn/detail/* ]]; then
             python -u linyuan/ci_fetch_generic.py --url "$source_url" --directory /tmp/stock-cover/source --failure-report /tmp/stock-cover/source-failure.json --github-output /tmp/stock-cover/source-output
