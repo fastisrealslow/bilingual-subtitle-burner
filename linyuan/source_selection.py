@@ -7,7 +7,7 @@ import re
 import editorial_policy as editorial
 from headline_policy import quote_candidates, score, complete
 
-VERSION = 47
+VERSION = 48
 
 STOP = re.compile(r'[。！？!?][”’」』\"]?\s*$')
 QUESTION = re.compile(
@@ -111,6 +111,7 @@ KEYNOTE_SECTION = re.compile(
 SUMMARY_SECTION = re.compile(r'^(?:简单|我(?:们)?(?:再|来)?|那我(?:们)?(?:再|来)?)?'
     r'总结(?:一)?下(?:这)?几个关键词[：:]')
 OUTRO = re.compile(
+    r'(?:互动答疑|精彩分享).{0,25}(?:感谢|谢谢).{0,18}请(?:您)?入座|'
     r'(?:本期|今天的|这次的|本次)(?:节目|对谈|访谈|对话).{0,12}(?:结束|到这里|告一段落)'
     r'|今天.{0,8}就到这里|由于时间.{0,12}(?:不再|结束)'
     r'|今天交流了非常多.{0,12}收获'
@@ -147,7 +148,8 @@ NEW_SUBJECT = re.compile(r'除了|另外|最后|再问一个|换.{0,4}话题|来
 SPOKEN_SUBJECT = re.compile(r'医药|中药|消费|股票|股市|牛市|熊市|港股|A股|企业|公司|银行|科技|人工智能|投资|股息|分红|股价|估值|波段|短线')
 HOST_PREMISE = re.compile(
     r'^(?:(?:但是|但|那么|那|嗯|呃)[，,、 ]?)*'
-    r'(?:我记得(?:你|您)说过|我们知道(?:你|您)之前|'
+    r'(?:林(?:总|老师)[，, ]*您(?:也)?(?:是作为|曾经|之前|刚才|提到)|'
+    r'我记得(?:你|您)说过|我们知道(?:你|您)之前|'
     r'(?:在)?我们看到(?:你|您)(?:整个的|的)(?:投资|经历|选择))')
 BACKREF_QUESTION = re.compile(r'^(?:这{1,2}|那{1,2})(?:一)?点(?:是)?(?:怎么|如何)[^。！？?]{0,40}[？?]')
 
@@ -348,6 +350,20 @@ def refers_to_previous_answer(text):
         r'|^(?:和|跟|与).{1,14}(?:有关|有关系)[，,。]',plain))
 
 
+def audience_handoffs(units,cues):
+    """Locate a host calling on a raised hand followed by a new greeting."""
+    result=[]
+    for i,u in enumerate(units):
+        if not re.search(r'手举(?:的|得)?(?:很|最|比.{1,4})?高|举手的(?:这|那)?位|请.{0,6}举手的',u['text']):
+            continue
+        for t in range(i+1,min(i+4,len(units))):
+            if cues[units[t]['start']]['start']-cues[u['start']]['start']>15:break
+            if re.match(r'^[啊嗯好，, ]*[一-鿿]{0,3}(?:老师|总)(?:您|你)?好[，,。！!]',units[t]['text']):
+                result.append((i,t))
+                break
+    return result
+
+
 def boundary_error(cues,pick):
     """Apply observable boundaries to model/cache candidates too.
 
@@ -359,6 +375,13 @@ def boundary_error(cues,pick):
     attribution_error=selection_error(cues,pick)
     if attribution_error:return attribution_error
     full_units=sentence_units(cues)
+    for host,guest in audience_handoffs(full_units,cues):
+        if pick['start']<full_units[guest]['start'] and pick['end']>=full_units[host]['start']:
+            return '选段带入换人提问的主持人点名，须在交接前结束或从新提问完整起句开始'
+    for q,u in enumerate(full_units):
+        if (q and full_units[q-1]['end']==pick['end'] and question_unit(u['text'])
+                and host_premise_start(full_units,cues,q) is not None):
+            return '片尾带入下一问的主持人背景句，缺少问题和回答'
     for q,u in enumerate(full_units):
         if u['start']!=pick['start']:continue
         if q and refers_to_previous_answer(u['text']):
@@ -556,7 +579,18 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
                and not any(question_unit(units[j]['text']) for j in range(t,q))]
         if named:starts[k]=min(starts[k],max(named))
     investment_sections=declared_investment_sections(units,cues) if editorial.CONTENT_POLICY=='reference_v1' else []
-    transitions=sorted(set(investment_sections+[i for i,u in enumerate(units) if TRANSITION.search(u['text']) or SUMMARY_SECTION.search(u['text'])]))
+    handovers=audience_handoffs(units,cues)
+    for host,guest in handovers:
+        # Keep the new speaker's original premise with their nearby question.
+        # Never borrow from the previous answer to meet minimum duration.
+        for k,q in enumerate(question_starts):
+            if q<guest:continue
+            if (guest<=starts[k] and q-guest<=3
+                    and cues[units[q]['start']]['start']-cues[units[guest]['start']]['start']<=60
+                    and (not k or question_starts[k-1]<guest)):
+                starts[k]=guest
+            break
+    transitions=sorted(set(investment_sections+[host for host,_ in handovers]+[i for i,u in enumerate(units) if TRANSITION.search(u['text']) or SUMMARY_SECTION.search(u['text'])]))
     options=[]
     if diagnostics is not None:
         diagnostics.update(selector_version=VERSION,cue_count=len(cues),sentence_count=len(units),
