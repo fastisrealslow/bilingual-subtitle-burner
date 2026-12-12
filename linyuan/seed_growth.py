@@ -198,22 +198,52 @@ def series_anchors(seeds, roots, *, short=False):
 def rotating_anchors(seeds, roots, path, prefer_long, covered=None, *, budget=12):
     """Borrow unused exact checks only. Advance a cursor only on consumption."""
     scan = json.loads(path.read_text()) if path.exists() else {}
+    # A successful series is a search hint only. Each new episode still
+    # requires its own metadata, uploader, rights and title checks.
+    owners = {r['bvid']:r.get('owner_mid') for r in seeds if r.get('bvid') in roots}
+    successful = {r['bvid'] for r in seeds if r.get('bvid') in roots
+                  and r.get('discovery') == 'uploader_series'
+                  and r.get('metadata_provenance') == 'bilibili_view_exact_id_author_pages'
+                  and r.get('direct_dispatch') is True and r.get('no_reprint') == 0
+                  and not r.get('reuse_hold_reason') and type(r.get('owner_mid')) is int
+                  and r['owner_mid'] > 0}
+    counts = Counter(owners[bvid] for bvid in successful)
+    sent, represented = set(), set()
+
     def lane(short):
-        name = 'series_anchor_short' if short else 'series_anchor'
-        # A playlist returned during this very batch can cover other anchors.
-        # Keep the original cursor order, but spend checks only on unseen ones.
         from batch_delivery import write_json
+        name = 'series_anchor_short' if short else 'series_anchor'
         items = series_anchors(seeds, roots, short=short)
-        for item in rotating_batch(name, items, None, len(items), key=lambda r:r['bvid'], state=scan):
-            if covered and item['bvid'] in covered:
-                continue
+        proven = [r for r in items if counts[owners[r['bvid']]] >= 2]
+
+        def candidates(cursor, rows, priority=False):
+            for row in rotating_batch(cursor, rows, None, len(rows), key=lambda r:r['bvid'], state=scan):
+                bvid = row['bvid']
+                if bvid in sent or (covered and bvid in covered):
+                    continue
+                if priority and owners[bvid] in represented:
+                    continue
+                yield row
+
+        regular = candidates(name, items)
+        priority = candidates(name + '_proven', proven, True)
+        # Reserve at least three of every four slots for the existing
+        # rotation. Fall back immediately if no new publisher qualifies.
+        for index in range(len(items)):
+            item = next(priority, None) if index % 4 == 2 else None
+            if item is None:
+                item = next(regular, None)
+            if item is None:
+                break
+            sent.add(item['bvid'])
+            represented.add(owners[item['bvid']])
             path.parent.mkdir(parents=True, exist_ok=True)
             write_json(path, scan)
             yield item
     from itertools import islice
     long, short = lane(False), lane(True)
     def probes():
-        # Keep the first six probes per lane in their original order. Then
+        # Keep the original long-first allocation for six probes per lane. Then
         # borrow unused slots, skipping siblings discovered by earlier probes.
         if prefer_long:
             yield from islice(long, 6)
@@ -466,6 +496,10 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     if cooldown.get('until', 0) > time.time():
         report.update(after=before, verification_paused=cooldown)
         return report
+    data = json.loads((base / 'bilibili_seeds.json').read_text())
+    # Excluded IDs block rediscovery, but never contribute to the census.
+    for key in ('quarantined_non_target', 'quarantined_possible_reposts'):
+        roots.update(row['bvid'] for row in data.get(key, []) if row.get('bvid'))
     from seed_campaign import metadata_session
     request = metadata_session()
     series_leads = {}
@@ -501,7 +535,6 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 pending[row['bvid']] = {**prior, **row}
             else:
                 pending[row['bvid']] = {**row, **prior}
-    data = json.loads((base / 'bilibili_seeds.json').read_text())
     previous = {(r.get('observed_author'), pages[0].get('duration'))
                 for r in data['seeds'] if len(pages := r.get('pages') or []) == 1}
     recent = data['seeds'][-64:]

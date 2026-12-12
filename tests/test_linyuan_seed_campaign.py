@@ -79,3 +79,10 @@ def test_archive_title_without_speaker_evidence_remains_research_only():
     row = verify_seed(dict(bvid=BVID), lambda *a, **kw: metadata(title='林园经典-2018.05.05-奥马哈之行'))
     assert row['status'] == 'verified_metadata'
     assert row['direct_dispatch'] is False and not row['target_speaker_title_evidence']
+
+
+def test_focus_on_guest_instead_of_protege_or_promoted_stock():
+    from seed_campaign import NO_MEDIA
+    assert NO_MEDIA.search('“股神”林园亲传大弟子，余军十大经典语录！')
+    assert NO_MEDIA.search('定了！！机器人重组大牛！华/为参股！股神林园：全仓梭哈！！')
+    assert not NO_MEDIA.search('股神林园专访：不应该全仓梭哈，谈谈风险管理')

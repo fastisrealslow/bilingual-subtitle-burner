@@ -801,3 +801,39 @@ def test_archive_spare_budget_keeps_room_for_exact_siblings(tmp_path, monkeypatc
     assert calls==ids[:13]+[ids[20],ids[14]]
     assert report['added_bvids']==[ids[20]] and report['exact_checks']==15
     assert report['anchor_checks']==14 and report['series_checks']==1
+
+
+def test_series_priority_is_bounded_and_uses_verified_distinct_owner_history(tmp_path):
+    import seed_growth as G
+    seeds=[dict(bvid=f'BV{i:010d}', title='林园专访', observed_author=f'作者{owner:02d}',
+                owner_mid=owner, no_reprint=0, pages=[dict(duration=1820)], direct_dispatch=True,
+                source_role='mother_candidate', metadata_provenance='bilibili_view_exact_id_author_pages',
+                discovery='uploader_series')
+           for i,owner in enumerate([1,2,3,4,5,6,7,8,8,9,9,10,10])]
+    roots={row['bvid'] for row in seeds}
+    seeds[8]['no_reprint']=1
+    seeds[10]['reuse_hold_reason']='restricted'
+    seeds.append(seeds[0].copy())
+    path=tmp_path/'scan.json'
+    covered=set()
+    probes=G.rotating_anchors(seeds, roots, path, True, covered, budget=8)
+    assert [next(probes)['bvid'] for _ in range(2)]==[seeds[0]['bvid'],seeds[1]['bvid']]
+    assert 'series_anchor_proven' not in json.loads(path.read_text())
+    covered.add(seeds[11]['bvid'])
+    assert next(probes)['bvid']==seeds[12]['bvid']
+    assert [r['bvid'] for r in probes]==[r['bvid'] for r in seeds[2:7]]
+    remaining=list(G.rotating_anchors(seeds, roots, path, True, covered, budget=48))
+    assert len(remaining)==len({r['bvid'] for r in remaining})==10
+
+
+def test_excluded_videos_never_reenter_via_historical_catalog(tmp_path, monkeypatch):
+    import seed_growth as G
+    ids = ['BV1000000001','BV1000000002']
+    data = dict(seeds=[], quarantined_non_target=[dict(bvid=ids[0])],
+                quarantined_possible_reposts=[dict(bvid=ids[1])])
+    (tmp_path/'bilibili_seeds.json').write_text(json.dumps(data))
+    monkeypatch.setattr(G,'census',lambda _:dict(total=0))
+    monkeypatch.setattr(G,'existing_roots',lambda _:set())
+    monkeypatch.setattr(G,'catalog_leads',lambda _:[dict(bvid=i,catalog_title='林园演讲',catalog_duration=301) for i in ids])
+    report=G.run(tmp_path, search=False, verify=lambda _:pytest.fail('excluded video was fetched'))
+    assert report['exact_checks']==report['added_count']==report['after']['total']==0
