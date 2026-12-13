@@ -180186,7 +180186,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/144，总帧数718；身份匹配但人脸短边不足96px的帧数133",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5305399742827583",
@@ -180698,7 +180699,8 @@
    },
    "last_error": "原始素材短边 300 < 480（462x300），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV112iGBKEn1",
@@ -180722,7 +180724,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-01T00:05:15+00:00"
+   "publish_time": "2026-01-01T00:05:15+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49175849365,
+    "artifact_id": 16702495450,
+    "name": "source-reject-ly-1213-5b4482",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 314 < 480（640x314），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -323164,6 +323176,13 @@
    "video_id": "BV1oM4y187PC",
    "ts": 1797202711,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/144，总帧数718；身份匹配但人脸短边不足96px的帧数133"
+  },
+  {
+   "slug": "ly-1213-5b4482",
+   "key": "bilibili_search:BV112iGBKEn1",
+   "video_id": "BV112iGBKEn1",
+   "ts": 1797203158,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 314 < 480（640x314），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
