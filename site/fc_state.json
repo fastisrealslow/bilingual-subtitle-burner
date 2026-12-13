@@ -176721,8 +176721,8 @@
    "publish_time": "2025-12-18T18:45:35+08:00",
    "production_failure_summary": {
     "slug": "ly-1031-5c61fd",
-    "run_id": 41235620736,
-    "artifact_id": 13055993963,
+    "run_id": 49042020289,
+    "artifact_id": 16647015331,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176738,19 +176738,27 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"二零一一年初冬的下午，在北京一家证券营业部的大户室里，林源没有想象中的那样冷傲，而是很随和。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：目标嘉宾为“林园”，识别为“林源”。\"}, {\"sentence_id\": 11, \"quote\": \"凭借着年轻人的无畏和对金钱的敏锐直觉，再加上股票在当时还是稀缺资源，林元在股市里的财富不断增值，创造了一个个的神话。\", \"suspect_quote\": \"林元\", \"kind\": \"uni"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"二零一一年初冬的下午，在北京一家证券营业部的大户室里，林源没有想象中的那样冷傲，而是很随和。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，此处识别为同音异字“林源”（常见人名），属专名错写。\"}, {\"sentence_id\": 11, \"quote\": \"凭借着年轻人的无畏和对金钱的敏锐直觉，再加上股票在当时还是稀缺资源，林元在股市里的财富不断增值，创造了一个个的神话。\", \"suspect_quote\": \"林元\","
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"对自己价值投资方法的狂傲自信，对金钱财富的贪婪追逐，在市场波动时的耐心淡定，这些特质在林源的身上体现得淋漓尽致。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，自动转写将人名识别为同音异义的“林源”，属于专名错写污染。\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"除了纸面上的那些数字外，在林源看来，从一个消费者的角度，通过实实在在的产品来了解所投资的上市公司，也是一条很好的途径。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，句中“林源”系专名识别污染，需核实原音。\"}]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41235620736,
-    "artifact_id": 13055993963,
+    "run_id": 49042020289,
+    "artifact_id": 16647015331,
     "name": "production-reject-ly-1031-5c61fd",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"二零一一年初冬的下午，在北京一家证券营业部的大户室里，林源没有想象中的那样冷傲，而是很随和。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：目标嘉宾为“林园”，识别为“林源”。\"}, {\"sentence_id\": 11, \"quote\": \"凭借着年轻人的无畏和对金钱的敏锐直觉，再加上股票在当时还是稀缺资源，林元在股市里的财富不断增值，创造了一个个的神话。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：目标嘉宾为“林园”，识别为“林元”。\"}, {\"sentence_id\": 13, \"quote\": \"一九九零年至一九九二年，年，大量收购深井星、琼林源等原市股，股票上市后市值仅千万元。\", \"suspect_quote\": \"深井星、琼林源\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：疑似应为“深发展”或特定股票简称，识别为不存在的“深井星”及人名化“琼林源”。\"}, {\"sentence_id\": 54, \"quote\": \"然而，股神的光环终归无法长久，原因就在于申国投和林园创立的信托产品。\", \"suspect_quote\": \"申国投\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：结合上下文应为机构名（如“申银万国”或特定信托公司），识别为不存在的“申国投”。\"}, {\"sentence_id\": 67, \"quote\": \"二零一一年九月二十日，申国投林源信托产品净值为一百六十八点六二，创出历史新高。\", \"suspect_quote\": \"申国投林源\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：机构名与人名粘连，应为“申银万国·林园”或类似结构，识别为“申国投林源”。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"二零一一年初冬的下午，在北京一家证券营业部的大户室里，林源没有想象中的那样冷傲，而是很随和。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，此处识别为同音异字“林源”（常见人名），属专名错写。\"}, {\"sentence_id\": 11, \"quote\": \"凭借着年轻人的无畏和对金钱的敏锐直觉，再加上股票在当时还是稀缺资源，林元在股市里的财富不断增值，创造了一个个的神话。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，此处识别为同音异字“林元”，属专名错写。\"}, {\"sentence_id\": 13, \"quote\": \"一九九零年至一九九二年，年，大量收购深井星、琼林源等原市股，股票上市后市值仅千万元。\", \"suspect_quote\": \"深井星、琼林源\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将股票代码或简称误识别为“深井星”及包含嘉宾名的“琼林源”，非有效实体，需核实原音。\"}, {\"sentence_id\": 54, \"quote\": \"然而，股神的光环终归无法长久，原因就在于申国投和林园创立的信托产品。\", \"suspect_quote\": \"申国投\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将机构名误识别为“申国投”，非标准知名信托/投资机构名称，需核实原音。\"}, {\"sentence_id\": 58, \"quote\": \"随着金融危机的不期而至，在泥沙俱下的二零零八年，林园的信托产品净值快速下跌，从最高位的一百六十点零五到最低位的六十五点四九，缩水近百分之六十。\", \"suspect_quote\": \"一百六十点零五到最低位的六十五点四九\", \"kind\": \"unintelligible_term\", \"reason\": \"净值单位不明（是指数点还是百分比？），且“一百六十点零五”与后文“一百六十八点六二”数值跨度逻辑存疑，需核实原音确认具体数值和单位。\"}, {\"sentence_id\": 67, \"quote\": \"二零一一年九月二十日，申国投林源信托产品净值为一百六十八点六二，创出历史新高。\", \"suspect_quote\": \"二零一一年九月二十日\", \"kind\": \"unintelligible_term\", \"reason\": \"日期精确度存疑，结合上下文“三年后”承诺回本的时间线，需核实原音确认具体日期。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -176855,8 +176863,8 @@
    "publish_time": "2025-09-26T17:30:04+08:00",
    "production_failure_summary": {
     "slug": "ly-1126-61514c",
-    "run_id": 48970678821,
-    "artifact_id": 16615391586,
+    "run_id": 49043830516,
+    "artifact_id": 16647110360,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176871,20 +176879,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：开头两句（0-1）为主持人寒暄及嘉宾对‘交底’的回应，非独立观点；中间穿插主持人插话（如'6: 明白', '7: 嗯'）打断连贯性；结尾句（8-9）为完整结论。若截取 3-5 作为核心观点，则缺少前文铺垫导致指代不明（‘后买了’、‘他后悔’中的‘他’指代不清），且未交代具体情境，属于必要论述被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/311，总帧数1553；身份匹配但人脸短边不足96px的帧数311"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48970678821,
-    "artifact_id": 16615391586,
+    "run_id": 49043830516,
+    "artifact_id": 16647110360,
     "name": "production-reject-ly-1126-61514c",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：开头两句（0-1）为主持人寒暄及嘉宾对‘交底’的回应，非独立观点；中间穿插主持人插话（如'6: 明白', '7: 嗯'）打断连贯性；结尾句（8-9）为完整结论。若截取 3-5 作为核心观点，则缺少前文铺垫导致指代不明（‘后买了’、‘他后悔’中的‘他’指代不清），且未交代具体情境，属于必要论述被切断。；原文问题：[]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
