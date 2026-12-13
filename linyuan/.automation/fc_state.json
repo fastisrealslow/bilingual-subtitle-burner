@@ -177450,8 +177450,8 @@
    "publish_time": "2021-07-06T16:31:47+08:00",
    "production_failure_summary": {
     "slug": "ly-1101-4ea6fa",
-    "run_id": 41277107331,
-    "artifact_id": 13071214559,
+    "run_id": 49081083468,
+    "artifact_id": 16662753114,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177467,19 +177467,27 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+      "reason": "整段取景预检：源 16.54s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"现在养生，生养，生最重要的是。\", \"suspect_quote\": \"生养\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将‘养生’误识别为‘生养’，导致语义不通且无法确认原意。\"}, {\"sentence_id\": 1, \"quote\": \"从现在开始，这是非常中国的人，中国老龄化，一个这个一个孩子啊，是有问题。\", \"suspect_quote\": \"一个这个一个孩子啊\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词与数字粘连"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾未提出明确判断或结论，中间句子存在严重语义断裂和指代不明（如‘二老婆’、‘吃了面要怀疑这个人非常自私的人’），无法构成独立完整的表达；结尾句虽涉及社会现象，但缺乏对前述混乱内容的有效收束或逻辑支撑，属于结构不完整。；原文问题：[]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41277107331,
-    "artifact_id": 13071214559,
+    "run_id": 49081083468,
+    "artifact_id": 16662753114,
     "name": "production-reject-ly-1101-4ea6fa",
     "retained": true
    },
-   "last_error": "来源角标无法避开且保留完整人脸，须换取景或素材",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 16.54s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "live-geometry-v1": {
