@@ -179651,18 +179651,30 @@
    "publish_time": "2026-10-21T10:06:04+00:00",
    "production_failure_summary": {
     "slug": "ly-1021-72ac7c",
-    "run_id": 40039666284,
-    "artifact_id": 12539230545,
+    "run_id": 49152440203,
+    "artifact_id": 16692289449,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 37.50s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 9.70s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 51.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 54.17s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ],
     "source_context": {
      "passed": true,
-     "source_sha256": "557c9153056bc83d029b78353ab8f7ff3a75329108e238edfb585daccfb0f9f0",
+     "source_sha256": "822102cecccf4916ef3631d1c018059971a6cf4ae8dd89f47ca183445684db1d",
      "duration_sec": 79.63,
      "resolution": {
       "width": 1080,
@@ -179672,15 +179684,15 @@
      "source_url": "https://www.bilibili.com/video/BV14Bnz6GEVx"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40039666284,
-    "artifact_id": 12539230545,
+    "run_id": 49152440203,
+    "artifact_id": 16692289449,
     "name": "production-reject-ly-1021-72ac7c",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 37.50s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
