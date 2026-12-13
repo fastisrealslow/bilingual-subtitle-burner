@@ -209,6 +209,7 @@ def render(src,start,duration,out,work,captions,cw,source_report,stage,suffix=''
         try:
             P.make_new_video_cover(src,None,[(start,start+duration)],cw['cover_title'],'林园',cover,
                 reference_path=reference,allow_editorial_fallback=False,
+                source_url=os.environ.get('SOURCE_ORIGIN_URL'),
                 source_duration=source_report.get('duration_sec'))
             cover_source='verified_source_frame'
         except Exception as exc:
