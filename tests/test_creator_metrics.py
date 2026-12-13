@@ -66,3 +66,28 @@ class TestPublicProjection(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WeekOneTests(unittest.TestCase):
+    def test_first_in_window_public_observation_is_frozen_without_combining_counters(self):
+        from datetime import datetime, timezone
+        from linyuan.collect_creator_metrics import week_one
+        pub = 1700000000
+        public = [dict(PUB[0], pubdate=pub)]
+        def take(age, previous=None, plays=1500, items=public):
+            when = datetime.fromtimestamp(pub + age, timezone.utc).isoformat()
+            snapshot = public_projection([ROW], public, when)
+            snapshot['videos'][0].update(plays=plays, private='secret')
+            snapshot['week_one'] = week_one(previous or {}, snapshot, items)
+            return snapshot
+        self.assertEqual(take(168*3600-1)['week_one'], [])
+        self.assertEqual(take(192*3600)['week_one'], [])
+        first = take(168*3600)
+        held = take(175*3600, first, 1900)
+        self.assertEqual(held['week_one'], first['week_one'])
+        self.assertEqual(len(held['week_one']), 1)
+        self.assertNotIn('private', held['week_one'][0])
+        self.assertEqual(held['week_one'][0]['new_follows'], 0)
+        self.assertIsNone(held['week_one'][0]['average_watch_seconds'])
+        self.assertFalse(take(200*3600, first, items=[])['week_one'])
+        self.assertFalse(take(200*3600, first, items=[dict(public[0], title='edited')])['week_one'])

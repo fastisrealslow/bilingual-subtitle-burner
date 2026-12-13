@@ -3875,6 +3875,11 @@ cover_title为4~18个汉字的完整短句，不加姓名，用具体对象＋�
             start_extra = style.index('陌生观众只看这一条')
             end_extra = style.index('这里不提供其他视频的公司')
             style = style[:start_extra] + style[end_extra:]
+        # Field stories already have a separate, source-bound event and reason prompt.
+        if profile() != TREATMENT:
+            style += '''同一回答明确给出了处境和本人取舍时，C先交代当时遇到什么，再说本人选什么或放弃什么。理由只用这段回答解释该选择的原话，放不下就留在片内。
+没有取舍时保留原判断，不把预测、主持人的假设或个人经历写成给观众的操作建议。
+'''
         prompt = prompt[:start] + style + prompt[end:]
         # Do not give the writer unrelated illustrative facts to imitate.
         prompt = prompt.replace('例如原文说“利润涨了但货款收不回，暂时不买”，标题可以问“利润在增长，为什么还要先看回款？”\n', '')

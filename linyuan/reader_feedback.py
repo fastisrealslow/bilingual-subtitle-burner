@@ -79,6 +79,37 @@ def _follow_rate(group):
     return (follows*1000/total, (follows-best['new_follows'])*1000/left)
 
 
+def decision_review(rows, receipts, now):
+    """Descriptive only. This comparison never adds a scheduling weight."""
+    from title_rewrite import decision_context
+    groups = {'context_choice': [], 'other': []}
+    seen = set()
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict) or not isinstance(row.get('bvid'), str):
+            continue
+        bv = row['bvid']
+        part = receipts.get(bv)
+        if not part or bv in seen or not part.get('title') or part['title'] != row.get('title'):
+            continue
+        at, pub = row.get('observed_at'), row.get('pubdate')
+        if not (_number(pub) and _number(at) and at <= now and abs(pub-part['ts']) < DAY
+                and 7*DAY <= at-pub < 8*DAY and _number(row.get('plays')) and row['plays']
+                and _number(row.get('new_follows')) and row['new_follows'] <= row['plays']):
+            continue
+        seen.add(bv)
+        groups['context_choice' if decision_context(part['title']) else 'other'].append(row)
+    def summarize(group):
+        plays = sum(r['plays'] for r in group)
+        followers = sum(r['new_follows'] for r in group)
+        watch = [r['average_watch_seconds'] for r in group
+                 if _number(r.get('average_watch_seconds')) and r['average_watch_seconds'] > 0]
+        return dict(videos=len(group), plays=plays, direct_follows=followers,
+                    per_video=round(followers/len(group), 3) if group else None,
+                    per_1000=round(followers*1000/plays, 3) if plays else None,
+                    watch_samples=len(watch), median_average_watch_seconds=median(watch) if watch else None)
+    return {label: summarize(group) for label,group in groups.items()}
+
+
 def build(state, stats, metrics, now):
     receipts = {r['bvid']:r for batch in state.get('published',{}).values()
                 for r in batch.get('parts',[]) if r.get('status') == 'published'
@@ -95,6 +126,8 @@ def build(state, stats, metrics, now):
                            if observed-v['ts'] >= DAY}, now, True)
     result = dict(version=1, generated_at=int(now), views_at=measured, creator_at=observed,
                   samples_72h=len(views), creator_samples=len(creator), weights={}, comparisons={})
+    if metrics.get('source') == 'bilibili_creator_archive_diagnose' and 0 <= now-observed <= 3*DAY:
+        result['decision_168_192h'] = decision_review(metrics.get('week_one'), receipts, now)
     for key in sorted({k for _,features,_ in views+creator for k in features}):
         comparable = _groups(views,key)
         same = _groups(creator,key)

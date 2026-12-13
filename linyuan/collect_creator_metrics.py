@@ -125,6 +125,48 @@ def public_projection(rows, public_items, observed_at):
             "observed_at": observed_at, "window": None, "videos": result}
 
 
+def week_one(previous, snapshot, public_items):
+    """Freeze the earliest available observation 168–192h after public release.
+
+    No extra requests. Drop renamed or no-longer-listed titles, and never
+    combine plays, conversions and duration from different observations.
+    """
+    source = 'bilibili_creator_archive_diagnose'
+    if snapshot.get('source') != source:
+        return []
+    public = {p['bvid']: p for p in public_items if isinstance(p, dict)
+              and isinstance(p.get('bvid'), str) and BV.fullmatch(p['bvid'])
+              and p.get('title') and nonnegative(p.get('pubdate'))}
+    kept = {}
+    now = int(datetime.fromisoformat(snapshot['observed_at'].replace('Z','+00:00')).timestamp())
+
+    def add(row, at):
+        if not isinstance(row, dict) or not isinstance(row.get('bvid'), str):
+            return
+        bv = row['bvid']
+        pub = public.get(bv)
+        if (not pub or row.get('title') != pub['title'] or not nonnegative(at)
+                or at > now or not 7*86400 <= at-pub['pubdate'] < 8*86400
+                or (bv in kept and kept[bv]['observed_at'] <= at)):
+            return
+        plays = nonnegative(row.get('plays'))
+        follows = nonnegative(row.get('new_follows'), plays)
+        if not plays or follows is None:
+            return
+        kept[bv] = dict(bvid=bv, title=pub['title'], pubdate=pub['pubdate'],
+                        observed_at=at, plays=plays, new_follows=follows,
+                        average_watch_seconds=nonnegative(row.get('average_watch_seconds')) or None)
+
+    if previous.get('source') == source:
+        for item in previous.get('week_one') or []:
+            if isinstance(item, dict) and isinstance(item.get('bvid'), str):
+                if item.get('pubdate') == public.get(item['bvid'], {}).get('pubdate'):
+                    add(item, item.get('observed_at'))
+    for item in snapshot['videos']:
+        add(item, now)
+    return sorted(kept.values(), key=lambda r: (r['pubdate'], r['bvid']))
+
+
 def main():
     try:
         header = credentials(os.environ.pop("BILIBILI_COOKIES", "") or "{}")
@@ -140,6 +182,9 @@ def main():
         available = sum(v["average_watch_seconds"] is not None for v in snapshot["videos"])
         print(f"[creator-metrics] watch-time coverage {available}/{len(snapshot['videos'])}")
         target = ROOT / "site/creator_metrics.json"
+        previous = json.loads(target.read_text(encoding="utf-8")) if target.is_file() else {}
+        snapshot["week_one"] = week_one(previous, snapshot, public_items)
+        print(f"[creator-metrics] matched week-one snapshots {len(snapshot['week_one'])}")
         temporary = target.with_suffix(".tmp")
         temporary.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
                              encoding="utf-8")

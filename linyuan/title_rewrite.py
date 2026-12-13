@@ -1590,6 +1590,44 @@ def _binding(title, cover, subject, evidence, subject_context=None):
     return hashlib.sha256(json.dumps(data,ensure_ascii=False).encode()).hexdigest()
 
 
+# Conservative, observable title cues. Never reconstruct copy from these matches.
+_DECISION = re.compile(
+    r'不敢买|不愿买|只敢买|不再买|不买|不投(?!机)|不卖|不碰|不持有|不参与|不增仓|'
+    r'只买|只投(?!机)|只持有|只选|宁可不买|买入|卖出|持有|减仓|加仓|空仓|'
+    r'我(?:们)?(?:就|会|仍|还|才|再|也)?(?:买|卖|投(?!机)|选|拿着)|'
+    r'(?<!不)(?:要|才|再|仍然|改|转而|就)(?:买|卖|投(?!机))|不用杠杆|不加杠杆')
+_CIRCUMSTANCE = re.compile(
+    r'牛市|熊市|大跌|暴跌|大灾|下跌|回调|低迷|震荡|高位|低位|套牢|被套|越跌|涨了|跌了|'
+    r'太贵|太便宜|再便宜|打折|高估|低估|估值[高低]|亏损|亏钱|老龄化|'
+    r'看不懂|看不清|不确定|说不清|收不回|经营不好|没有竞争力|供不应求|供过于求|供大于求|'
+    r'负债太高|赚不到钱|离不开|需求稳定|现金流稳定|因为|除非|确定性高|收回本钱|[一二三四五六七八九十\d]{2,}岁')
+_INVESTMENT = re.compile(
+    r'股|债|龙头|垄断|资产|企业|公司|行业|市场|仓位|估值|现金流|分红|'
+    r'杠杆|基金|证券|银行|医药|药企|制药|医疗|牙科|白酒|茅台|消费|生意|投资|回款|利润|房产|均价')
+
+
+def decision_context(title, evidence=None):
+    """Tag explicit choices in context. Draft credit requires the cited words too.
+
+    A label for observation is never an attribution or a quality verdict.
+    Publication data has no quotes, so only the draft path passes evidence.
+    """
+    body = str(title or '').split('：', 1)[-1]
+    if re.search(r'[?？]|是否|要不要|能不能|该不该|买不买|卖不卖|能否|为什么|为何|建议你|劝你|不要买|不要卖|你应该|必须买|必须卖', body):
+        return False
+    subject = _INVESTMENT.search(body)
+    choices = list(_DECISION.finditer(body))
+    conditions = list(_CIRCUMSTANCE.finditer(body))
+    if not (subject and choices and conditions):
+        return False
+    if evidence is None:
+        return True
+    # Never create a match by concatenating pieces across quote boundaries.
+    quotes = [compact(q) for q in evidence if isinstance(q, str)]
+    return all(any(m[0] in quote for quote in quotes)
+               for m in [subject, *choices, *conditions])
+
+
 def editorial_features(item):
     """Tie-break fact-checked copy, not a prediction of clicks or factuality."""
     title = item['title'].split('：', 1)[-1]
@@ -1607,6 +1645,7 @@ def editorial_features(item):
         sourced_voice=bool(re.search(first_person, title) and re.search(first_person, evidence)),
         concise=copy_length_ok(title,24),
         sourced_detail=bool(sourced_details),
+        decision_in_context=decision_context(title, item.get('evidence') or []),
         sourced_detail_terms=sourced_details,
         generic=bool(re.search(r'坚持投资理念|抓住机遇|核心策略|深度解读|投资逻辑解析', title)
                      or (re.search(r'很重要|基本的?判断方式|宏观现象|核心逻辑|配置策略',title)
@@ -1653,7 +1692,7 @@ def select_reviewed_candidate(accepted, candidates):
         clean, measured, concrete, named_cover, short_cover = reader_copy_key(
             item['title'], item.get('cover_title') or '')
         return (clean, measured, not f['generic'], row['appeal'],
-                f['sourced_detail'], f['sourced_contrast'], f['sourced_voice'],
+                measured and f['decision_in_context'], f['sourced_detail'], f['sourced_contrast'], f['sourced_voice'],
                 concrete, f['subject_early'], named_cover, short_cover, f['concise'])
     # Lexical final tie-break makes candidate order irrelevant.
     return sorted(accepted, key=lambda r: (tuple(-int(x) for x in key(r)),
@@ -2229,7 +2268,7 @@ appeal按具体看点和想点开的程度评1~5，空泛目录只能1分。相�
             programmatic_rejections={r['index']:r['programmatic_rejection'] for r in reviews
                                      if r.get('programmatic_rejection')}
             result['editorial_selection'] = dict(
-                policy='review_then_source_reader_value_v2', attempt=attempt+1,
+                policy='review_then_source_decision_v3', attempt=attempt+1,
                 proposal_method=item.get('proposal_method','model_draft'),
                 reviewed_count=len(valid), accepted_count=len(accepted),
                 selected_index=winner['index'],
@@ -2238,7 +2277,7 @@ appeal按具体看点和想点开的程度评1~5，空泛目录只能1分。相�
                     **({'programmatic_rejection':programmatic_rejections[i]}
                        if i in programmatic_rejections else {}))
                     for i,c in enumerate(valid)],
-                note='仅排序已通过事实复核的候选；具体对象与原文细节优先于目录套话，不代表点击率')
+                note='仅排序已通过事实复核的候选；同分优先原话支持的场景和取舍，不代表涨粉预测')
             return result
         except (ValueError, TypeError, KeyError, AttributeError, RuntimeError) as exc:
             if getattr(exc,'retryable_service',False):

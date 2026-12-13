@@ -76,3 +76,23 @@ def test_missing_sources_and_invalid_weights_are_neutral(tmp_path):
 def test_learned_preference_cannot_promote_unqualified_promises():
     row=dict(title='林园：投资医药一定不会错',duration_sec=82)
     assert sp.reader_order(row,[],adjustment=2)==sp.reader_order(row,[],adjustment=0)
+
+
+def test_same_age_decisions_are_diagnostic_only():
+    state,stats,m=sample()
+    parts=state['published']['x']['parts']
+    for part in parts:
+        part['ts']=NOW-7*86400
+    parts[0]['title']='林园：大跌后我只买龙头股'
+    parts[1]['title']='林园：白酒股息率达到百分之四'
+    before=fb.build(state,stats,m,NOW)
+    first=dict(bvid=parts[0]['bvid'],title=parts[0]['title'],plays=2000,new_follows=4,
+               pubdate=parts[0]['ts'],observed_at=NOW,average_watch_seconds=60)
+    second=dict(first,bvid=parts[1]['bvid'],title=parts[1]['title'],new_follows=0,average_watch_seconds=None)
+    m['week_one']=[dict(first,observed_at=NOW-1),dict(first,title='edited'),dict(first,observed_at=NOW+1),
+                   first,first,second]
+    after=fb.build(state,stats,m,NOW)
+    assert after['weights']==before['weights']
+    a,b=(after['decision_168_192h'][k] for k in ('context_choice','other'))
+    assert a['videos']==b['videos']==1 and a['direct_follows']==4
+    assert a['per_1000']==2 and b['per_1000']==0 and b['median_average_watch_seconds'] is None
