@@ -177164,8 +177164,8 @@
    "publish_time": "2026-11-24T06:15:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1123-4deae6",
-    "run_id": 48987674539,
-    "artifact_id": 16622418631,
+    "run_id": 49055591541,
+    "artifact_id": 16651903528,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177181,27 +177181,31 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
-     },
-     {
-      "stage": "part-quality",
       "reason": "整段取景预检：源 117.40s，原始画面不足以保留完整人脸及头顶余量"
      },
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 10.80s，原始画面不足以保留完整人脸及头顶余量"
+      "reason": "整段取景预检：源 5.30s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.7088607594936709, 0.014893617021276596, 0.9968354430379747, 0.13829787234042554)]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 237.90s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48987674539,
-    "artifact_id": 16622418631,
+    "run_id": 49055591541,
+    "artifact_id": 16651903528,
     "name": "production-reject-ly-1123-4deae6",
     "retained": true
    },
-   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 117.40s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
