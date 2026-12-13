@@ -176801,8 +176801,8 @@
    "publish_time": "2026-05-18T11:05:44+00:00",
    "production_failure_summary": {
     "slug": "ly-1112-ec87d1",
-    "run_id": 43144984132,
-    "artifact_id": 13911721412,
+    "run_id": 49046713369,
+    "artifact_id": 16647892694,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176817,20 +176817,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 65%（BV1UVWm6GEFd）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 72%（BV1UVWm6GEFd）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 76%（BV1UVWm6GEFd）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 43144984132,
-    "artifact_id": 13911721412,
+    "run_id": 49046713369,
+    "artifact_id": 16647892694,
     "name": "production-reject-ly-1112-ec87d1",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 65%（BV1UVWm6GEFd）",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -177008,8 +177016,8 @@
    "publish_time": "2024-09-01T15:51:51+00:00",
    "production_failure_summary": {
     "slug": "ly-1112-7d4c19",
-    "run_id": 43289488582,
-    "artifact_id": 13977136527,
+    "run_id": 49047851789,
+    "artifact_id": 16647943954,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177024,20 +177032,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 5.27s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 11.30s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 43289488582,
-    "artifact_id": 13977136527,
+    "run_id": 49047851789,
+    "artifact_id": 16647943954,
     "name": "production-reject-ly-1112-7d4c19",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 5.27s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
