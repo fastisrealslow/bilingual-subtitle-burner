@@ -176994,8 +176994,8 @@
    "publish_time": "2021-08-09T12:49:09+00:00",
    "production_failure_summary": {
     "slug": "ly-1112-003d33",
-    "run_id": 43148950149,
-    "artifact_id": 13912874383,
+    "run_id": 49045291155,
+    "artifact_id": 16646649922,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177010,20 +177010,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 43148950149,
-    "artifact_id": 13912874383,
+    "run_id": 49045291155,
+    "artifact_id": 16646649922,
     "name": "production-reject-ly-1112-003d33",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
