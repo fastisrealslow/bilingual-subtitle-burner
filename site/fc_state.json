@@ -177712,8 +177712,8 @@
    "publish_time": "2026-05-04T22:39:38+00:00",
    "production_failure_summary": {
     "slug": "ly-1107-b38134",
-    "run_id": 42356654672,
-    "artifact_id": 13568074329,
+    "run_id": 49084319048,
+    "artifact_id": 16665660915,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177728,20 +177728,40 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：缺少嘉宾（林园）在当前语境下的独立判断或结论性陈述。原话中‘零元开始不断的提醒他们要减少消费，把钱投到股市上来’是对过去行为的转述，而非对当前市场状况的直接观点表达；结尾落在王小姐的忐忑心情上，未形成针对投资方向的完整闭环论证，属于必要论述被切断（即缺乏当下的判断结论）。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 206.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 33.67s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 436.53s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 327.87s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：原话中第 8-10 句存在严重识别错误（如‘一超机’应为‘超级机器’或特定术语误识），且第 3-4 句关于 PE 的表述混乱（‘二十五倍到，那么现在的 PE 是倍是五是两倍多，十倍左右’）导致逻辑断裂；第 16 句‘我们。’为无意义结尾，属于未回答的新问题或切断内容。但核心观点（持有最难赚钱的公司、长期主义、股市规律）在第 9-15 句相对完整，可独立成片。；原文问题：[[\"我们有我们的评判标准，什么评判标准就是过去比如说一百年或者五十年，世世界股市的这个平均的PE，这是我的。\", \"‘世世界股市’应为‘世界股市’，属明显错字；‘这是我的。平均 PE'语序混乱，影响理解。\"]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42356654672,
-    "artifact_id": 13568074329,
+    "run_id": 49084319048,
+    "artifact_id": 16665660915,
     "name": "production-reject-ly-1107-b38134",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：缺少嘉宾（林园）在当前语境下的独立判断或结论性陈述。原话中‘零元开始不断的提醒他们要减少消费，把钱投到股市上来’是对过去行为的转述，而非对当前市场状况的直接观点表达；结尾落在王小姐的忐忑心情上，未形成针对投资方向的完整闭环论证，属于必要论述被切断（即缺乏当下的判断结论）。；原文问题：[]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -177854,8 +177874,8 @@
    "publish_time": "2025-08-22T07:45:36+08:00",
    "production_failure_summary": {
     "slug": "ly-1105-69061c",
-    "run_id": 42124893180,
-    "artifact_id": 13461611199,
+    "run_id": 49085476584,
+    "artifact_id": 16665189257,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177870,20 +177890,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 67%（BV1NEbW6JEq7）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"实际上按照比如说十年前，它还是每年的复合增长都一些重要的公司都快超过百分之几，甚至百双位数增长。\", \"suspect_quote\": \"百双位数增长\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“百双位数”语义不明，疑似将“两位数”误识别或口语表达污染，无法确认具体数值含义。\"}, {\"sentence_id\": 6, \"quote\": \"这个我们算过一笔账：二十年以后，慢性病，比如说这个中医中成药的这个。\", \"suspect_quote\": \"中医中成药的这个\""
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 97%（BV1HNbw6UEuv）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42124893180,
-    "artifact_id": 13461611199,
+    "run_id": 49085476584,
+    "artifact_id": 16665189257,
     "name": "production-reject-ly-1105-69061c",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 67%（BV1NEbW6JEq7）",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
