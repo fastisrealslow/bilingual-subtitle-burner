@@ -176599,8 +176599,8 @@
    "publish_time": "2026-12-10T10:40:43+08:00",
    "production_failure_summary": {
     "slug": "ly-1210-9202db",
-    "run_id": 48518761911,
-    "artifact_id": 16392776411,
+    "run_id": 49043808050,
+    "artifact_id": 16646503711,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176616,19 +176616,23 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林元”属专名错写。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reaso"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，此处识别为同音异义人名“林元”。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"re"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 86.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48518761911,
-    "artifact_id": 16392776411,
+    "run_id": 49043808050,
+    "artifact_id": 16646503711,
     "name": "production-reject-ly-1210-9202db",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林元”属专名错写。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reason\": \"年份“二零零六年”与上下文时间线矛盾（后文提及 2008 年亏损），疑似识别污染。\"}, {\"sentence_id\": 4, \"quote\": \"你看这个故是当时是两千万，到今年的三月二十一号是四千六百一十一万。\", \"suspect_quote\": \"四千六百一十一万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“四千六百一十一万”与前后文“两千万”到“九千零七十六万”的语境不符，疑似识别污染。\"}, {\"sentence_id\": 5, \"quote\": \"我让他传了个单，是九千零七十六万。\", \"suspect_quote\": \"九千零七十六万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额“九千零七十六万”与前后文逻辑不符，疑似识别污染。\"}, {\"sentence_id\": 11, \"quote\": \"二零零六年，在股市赚得盆满钵满之后，林源开通了博客，接连发布自己的炒股战绩和心得，一时间引来众多粉丝的关注。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林源”属专名错写。\"}, {\"sentence_id\": 17, \"quote\": \"截至二零零八年六月，在凌源公布的重仓股票中，贵州茅台已经从二零零八年年初最高点二百三十元跌到了一百二十八元，招商银行从四十六元跌到了二十二元，黄山旅游从三十三元跌到了最低的十二点九八元。\", \"suspect_quote\": \"凌源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“凌源”属专名错写。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，此处识别为同音异义人名“林元”。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reason\": \"年份与月份组合疑似识别错误，需核对原音确认是否为“二零零六年五月”或其他时间。\"}, {\"sentence_id\": 4, \"quote\": \"你看这个故是当时是两千万，到今年的三月二十一号是四千六百一十一万。\", \"suspect_quote\": \"四千六百一十一万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额数字识别可能错误，需核对原音确认具体数值。\"}, {\"sentence_id\": 5, \"quote\": \"我让他传了个单，是九千零七十六万。\", \"suspect_quote\": \"九千零七十六万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额数字识别可能错误，需核对原音确认具体数值。\"}, {\"sentence_id\": 10, \"quote\": \"零一年到现在是八十倍以上。\", \"suspect_quote\": \"八十倍以上\", \"kind\": \"unintelligible_term\", \"reason\": \"倍数描述疑似识别错误，需核对原音确认具体数值。\"}, {\"sentence_id\": 11, \"quote\": \"二零零六年，在股市赚得盆满钵满之后，林源开通了博客，接连发布自己的炒股战绩和心得，一时间引来众多粉丝的关注。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，此处识别为同音异义人名“林源”。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
