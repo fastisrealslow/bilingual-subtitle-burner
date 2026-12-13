@@ -4318,6 +4318,14 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 errors.append(f'邻近镜头：{type(exc).__name__}: {exc}')
     fallback_reason='；'.join(dict.fromkeys(errors))
     if not allow_editorial_fallback:
+        # Strict story and stage jobs may retry a real scene but may never
+        # change their cover contract by accepting an editorial portrait.
+        if source_url and '人物身份或清晰度不足' in fallback_reason:
+            from cover_rendition import try_public_portrait
+            if try_public_portrait(src,source_url,source_duration,start,end,title,speaker,
+                                   out_path,reference_path,preferred_time,sys.modules[__name__],
+                                   scene_only=True):
+                return 'scene',None
         raise VisualQualityError(fallback_reason)
     try:
         style,_=make_live_clip_cover(src,tracked,start,end,title,speaker,out_path,
@@ -6197,6 +6205,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 preferred_time=(visual_report or {}).get('best_cover_time'),
                 reference_path=_download_speaker_reference(speaker,work),
                 style='scene',allow_editorial_fallback=False,
+                source_url=os.environ.get('SOURCE_ORIGIN_URL'),
                 source_duration=(source_report or {}).get('duration_sec'))
         except Exception as exc:
             if _picture_phase is not None:_picture_phase['cover_failed']=True
