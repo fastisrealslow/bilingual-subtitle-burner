@@ -178086,13 +178086,13 @@
    "publish_time": "2026-10-17T16:05:06+08:00",
    "production_failure_summary": {
     "slug": "ly-1019-c5b84b",
-    "run_id": 40084546032,
-    "artifact_id": 12557023543,
+    "run_id": 49085501834,
+    "artifact_id": 16664337812,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "来源角标无法避开且保留完整人脸，须换取景或素材"
+      "reason": "整段取景预检：源 182.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      },
      {
       "stage": "part-quality",
@@ -178101,6 +178101,10 @@
      {
       "stage": "part-quality",
       "reason": "整段取景预检：源 94.43s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 145.87s，原始画面不足以保留完整人脸及头顶余量"
      }
     ],
     "source_context": {
@@ -178117,10 +178121,10 @@
    },
    "source_check_report_id": 12255138241,
    "source_check_run_id": 49000689631,
-   "last_error": "来源角标无法避开且保留完整人脸，须换取景或素材",
+   "last_error": "整段取景预检：源 182.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "failure_stage": "editorial-or-render",
    "source_check_attempts": 5,
-   "failed": false,
+   "failed": true,
    "source_check_exhausted": false,
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -178139,11 +178143,11 @@
      "ts": 1797096383
     }
    },
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "recovery_origin_run_id": 49000689631,
    "failure_evidence": {
-    "run_id": 40084546032,
-    "artifact_id": 12557023543,
+    "run_id": 49085501834,
+    "artifact_id": 16664337812,
     "name": "production-reject-ly-1019-c5b84b",
     "retained": true
    }
