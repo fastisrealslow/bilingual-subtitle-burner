@@ -1,8 +1,9 @@
-"""Optional second editorial portrait from the same Bilibili page and instant.
+"""Optional second cover from the same Bilibili page and instant.
 
 Never replace the accepted mother or its fingerprint. Only image assets leave
 the temporary directory. Do not send creator credentials to the media CDN.
 """
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
@@ -39,23 +40,53 @@ def public_copy(url, duration, target):
     track = data['durl'][0]
     size = int(track['size'])
     media = urlsplit(track['url'])
+    host = media.hostname or ''
+    trusted = (host.endswith(('.bilivideo.com','.bilivideo.cn'))
+               or re.fullmatch(r'upos-[a-z0-9]+-mirrorakam\.akamaized\.net',host))
     if (not 0 < size <= MAX_BYTES or abs(track['length']/1000-duration) > .5
-            or media.scheme not in ('http','https') or not media.hostname.endswith(('.bilivideo.com','.bilivideo.cn'))
+            or media.scheme not in ('http','https') or not trusted
             or media.username or media.port):
         raise ValueError('Unexpected public track')
+    digest = fetch_track(op,media._replace(scheme='https').geturl(),size,target)
+    return dict(bvid=bvid,page=page,cid=cid,rendition_sha256=digest)
+
+
+def fetch_track(op, url, size, target, *, block=4*1024*1024):
+    """Bound concurrent reads to four ranges of one version of the same file."""
     deadline = time.monotonic()+210
-    digest = hashlib.sha256()
-    with op.open(media._replace(scheme='https').geturl(),timeout=15) as stream, target.open('xb') as dest:
-        if stream.status != 200 or int(stream.headers.get('Content-Length',size)) != size:
-            raise ValueError('Incomplete track')
-        while chunk := stream.read(512*1024):
-            if time.monotonic()>deadline or dest.tell()+len(chunk)>size:
-                raise ValueError('Public track budget exceeded')
-            dest.write(chunk)
-            digest.update(chunk)
-        if dest.tell()!=size:
-            raise ValueError('Truncated public track')
-    return dict(bvid=bvid,page=page,cid=cid,rendition_sha256=digest.hexdigest())
+    def read(start, etag=None):
+        end=min(start+block,size)-1
+        if time.monotonic() >= deadline:
+            raise TimeoutError('Public track budget exceeded')
+        headers={'Range':f'bytes={start}-{end}'}
+        if etag:
+            headers['If-Range']=etag
+        with op.open(urllib.request.Request(url,headers=headers),timeout=20) as stream:
+            version=stream.headers.get('ETag')
+            if size>block:
+                if (stream.status!=206 or stream.headers.get('Content-Range')!=f'bytes {start}-{end}/{size}'
+                        or not version or version.startswith('W/') or (etag and version!=etag)):
+                    raise ValueError('Range or version mismatch')
+            elif stream.status not in (200,206):
+                raise ValueError('Incomplete track')
+            payload=stream.read(end-start+2)
+            if len(payload)!=end-start+1:
+                raise ValueError('Truncated public track')
+            return version,payload
+    digest=hashlib.sha256()
+    etag,first=read(0)
+    with target.open('xb') as dest, ThreadPoolExecutor(max_workers=4) as pool:
+        dest.write(first)
+        digest.update(first)
+        for offset in range(block,size,4*block):
+            starts=range(offset,min(size,offset+4*block),block)
+            for _,payload in pool.map(lambda start:read(start,etag),starts):
+                dest.write(payload)
+                digest.update(payload)
+        if dest.tell()!=size or time.monotonic()>deadline:
+            raise ValueError('Public track outside budget')
+    return digest.hexdigest()
+
 
 
 def same_frame(source, alternate, second, face):
@@ -84,14 +115,15 @@ def same_frame(source, alternate, second, face):
 
 
 def try_public_portrait(source, url, duration, start, end, title, speaker, output,
-                        reference, preferred_time, producer):
+                        reference, preferred_time, producer, *, scene_only=False):
     if not url or not duration:
         return False
     try:
         import signal
         if hasattr(signal,'getitimer') and 0 < signal.getitimer(signal.ITIMER_REAL)[0] < 300:
             return False
-        if min(producer.video_size(source))<=720:
+        width,height=producer.video_size(source)
+        if min(width,height)<=720 or (scene_only and width<height):
             return False
         with tempfile.TemporaryDirectory(dir=output.parent,prefix='cover-public-') as tmp:
             temp = Path(tmp)
@@ -101,16 +133,31 @@ def try_public_portrait(source, url, duration, start, end, title, speaker, outpu
                     or abs(float(producer.probe(alternate,'format=duration'))-duration)>.5):
                 return False
             picture = temp/output.name
-            producer.make_cover(alternate,start,end,title,speaker,picture,style='editorial',
-                                reference_path=reference,preferred_time=preferred_time)
+            style='scene' if scene_only else 'editorial'
+            producer.make_cover(alternate,start,end,title,speaker,picture,style=style,
+                                clean_scene_crop=scene_only, reference_path=reference,
+                                preferred_time=preferred_time)
             sidecar = Path(str(picture)+'.proof.json')
             proof = json.loads(sidecar.read_text())
             identity = proof['source_identity']
-            second = identity['source_second']
+            face = identity['face_box']
+            if scene_only:
+                # Scene detection happens after the original-pixel crop. Map
+                # back to video coordinates before comparing the source face.
+                crop = identity['source_frame_crop']
+                if (proof.get('style')!='scene' or crop.get('source_filter_applied') is not False
+                        or not all(proof.get(k) is True for k in ('no_added_text','no_qr',
+                            'no_black_bars','feed_safe_face','face_fully_visible'))):
+                    return False
+                second = crop['source_second']
+                x,y,_,_=crop['crop']
+                face = [x+face[0],y+face[1],*face[2:]]
+            else:
+                second = identity['source_second']
             # The alternative must clear the higher tier, never trade down.
             if not (start<=second<end and identity['sharpness']>=60 and identity['cosine_score']>=.55):
                 return False
-            receipt.update(same_frame(source,alternate,second,identity['face_box']))
+            receipt.update(same_frame(source,alternate,second,face))
             receipt.update(mother_sha256=producer._file_sha256(source),source_second=second)
             proof['public_rendition'] = receipt
             sidecar.write_text(json.dumps(proof,ensure_ascii=False,indent=2))
@@ -135,5 +182,7 @@ def try_public_portrait(source, url, duration, start, end, title, speaker, outpu
             return True
     except Exception as exc:
         # This optional download must not expose a temporary stream URL in logs.
-        print('[封面] 同源公开版本未采用',type(exc).__name__,flush=True)
+        import traceback
+        location=traceback.extract_tb(exc.__traceback__)[-1]
+        print('[封面] 同源公开版本未采用',type(exc).__name__,location.name,location.lineno,flush=True)
         return False

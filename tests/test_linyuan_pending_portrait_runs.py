@@ -1,6 +1,6 @@
 import sys
 from pathlib import Path
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'linyuan'))
 import pending_portrait_runs as pending
@@ -33,3 +33,31 @@ def test_recover_missed_dispatch_using_generation_not_id():
     assert discover(old)==[]
     run.update(status='completed',updated_at='2026-12-06T01:00:00Z')
     assert discover(old)==[]
+
+
+def test_cover_refresh_superseded_by_cron_recovered_independently(tmp_path,monkeypatch,capsys):
+    import source_supply
+    import json
+    inventory=tmp_path/'inventory.json'
+    inventory.write_text(json.dumps(dict(artifacts=[dict(slug='ly-example',
+            created_at='2026-12-12T09:05:00Z',artifact_id=5)])))
+    monkeypatch.setattr(source_supply,'INVENTORY',inventory)
+    def fetch(path):
+        if pending.WORKFLOW in path:
+            raise RuntimeError('body service unavailable')
+        if 'workflows' in path:
+            assert pending.COVER_WORKFLOW in path
+            return dict(workflow_runs=[dict(id=78,head_branch='main',status='completed',
+                updated_at=(datetime.now(timezone.utc)-timedelta(minutes=1)).isoformat(),
+                path='.github/workflows/'+pending.COVER_WORKFLOW)])
+        assert path=='actions/runs/78/artifacts?per_page=100&page=1'
+        return dict(artifacts=[dict(id=18,name='deliver-ly-example',expired=False,
+            created_at='2026-12-13T10:00:00Z',workflow_run=dict(id=78))])
+    monkeypatch.setattr(source_supply,'api',fetch)
+    pending.main()
+    result=capsys.readouterr()
+    assert result.out=='78\n' and pending.WORKFLOW in result.err
+    inventory.write_text(json.dumps(dict(artifacts=[dict(slug='ly-example',
+            created_at='2026-12-13T10:00:00Z',artifact_id=18)])))
+    pending.main()
+    assert capsys.readouterr().out=='\n'

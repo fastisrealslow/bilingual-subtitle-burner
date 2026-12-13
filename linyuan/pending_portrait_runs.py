@@ -1,4 +1,4 @@
-"""Recover completed portrait deliveries when a concurrent inventory dispatch was superseded."""
+"""Recover completed portrait and cover deliveries when a concurrent inventory dispatch was superseded."""
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -6,15 +6,16 @@ import subprocess
 import sys
 
 WORKFLOW = 'linyuan-stock-body-replay.yml'
+COVER_WORKFLOW = 'linyuan-stock-cover-replay.yml'
 
 
-def pending_runs(inventory, fetch, now):
+def pending_runs(inventory, fetch, now, workflow=WORKFLOW):
     previous = {r['slug']:(r.get('created_at') or '',r['artifact_id']) for r in inventory['artifacts']}
-    runs = fetch('actions/workflows/'+WORKFLOW+'/runs?branch=main&per_page=8')['workflow_runs']
+    runs = fetch('actions/workflows/'+workflow+'/runs?branch=main&per_page=8')['workflow_runs']
     ids = []
     for run in runs:
         if (run.get('status')!='completed' or run.get('head_branch')!='main'
-                or run.get('path')!='.github/workflows/'+WORKFLOW):
+                or run.get('path')!='.github/workflows/'+workflow):
             continue
         # Allow recovery across interrupted or delayed inventory cycles.
         finished = datetime.fromisoformat(run['updated_at'].replace('Z','+00:00'))
@@ -41,12 +42,20 @@ def main():
     from source_supply import api, INVENTORY
     try:
         inventory = json.loads(Path(INVENTORY).read_bytes())
-        ids = pending_runs(inventory, api, datetime.now(timezone.utc))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, RuntimeError) as exc:
         print('::warning::Portrait replay lookup unavailable, keeping regular inventory verification: '
               +type(exc).__name__,file=sys.stderr)
         return
-    print(','.join(map(str,ids)))
+    # A cron refresh can displace a queued cover refresh just like a body
+    # refresh. Re-discover both independently and keep the existing 8-run cap.
+    ids = []
+    now = datetime.now(timezone.utc)
+    for workflow in (WORKFLOW, COVER_WORKFLOW):
+        try:
+            ids.extend(pending_runs(inventory, api, now, workflow))
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError, RuntimeError) as exc:
+            print('::warning::Replay lookup unavailable for '+workflow+': '+type(exc).__name__,file=sys.stderr)
+    print(','.join(map(str,sorted(set(ids),reverse=True)[:8])))
 
 
 if __name__=='__main__':

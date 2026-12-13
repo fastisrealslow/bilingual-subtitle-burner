@@ -36,13 +36,15 @@ def test_inset_requires_native_and_display_detail(change):
     assert not presentation.editorial_detail_ok({**identity(55),'cosine_score':.54})
 
 
-def test_page_and_track_binding(monkeypatch,tmp_path):
+@pytest.mark.parametrize('domain',['media.bilivideo.com','upos-hz-mirrorakam.akamaized.net'])
+def test_page_and_track_binding(monkeypatch,tmp_path,domain):
     class Reply(io.BytesIO):
         status=200
         headers={'Content-Length':'4'}
-    track=dict(size=4,length=100000,url='https://media.bilivideo.com/clip')
+    track=dict(size=4,length=100000,url='https://'+domain+'/clip')
     calls=[]
     def fetch(url,**kwargs):
+        url=getattr(url,"full_url",url)
         calls.append(url)
         if url.startswith('https://api.'):
             return Reply(json.dumps(dict(code=0,data=dict(quality=64,durl=[track]))).encode())
@@ -54,7 +56,7 @@ def test_page_and_track_binding(monkeypatch,tmp_path):
     receipt=cr.public_copy(url,100,out)
     assert receipt==dict(bvid='BV1AA111AAAA',cid=92,page=2,rendition_sha256=hashlib.sha256(b'film').hexdigest())
     assert 'cid=92&' in calls[0] and out.read_bytes()==b'film'
-    for changes in [dict(url='https://example.org/foreign'),dict(length=97900),dict(size=cr.MAX_BYTES+1)]:
+    for changes in [dict(url='https://example.org/foreign'),dict(url='https://other.akamaized.net/wrong'),dict(length=97900),dict(size=cr.MAX_BYTES+1)]:
         original=track.copy()
         track.update(changes)
         with pytest.raises(ValueError):
@@ -131,3 +133,87 @@ def test_original_never_replaced_and_only_validated_assets_promoted(monkeypatch,
         receipt=json.loads(Path(str(image)+'.proof.json').read_text())['public_rendition']
         assert receipt['mother_sha256']==producer._file_sha256(source)
         assert receipt['source_second']==20
+
+
+@pytest.mark.parametrize('found',[False,True])
+def test_scene_only_retries_without_ever_adding_copy(monkeypatch,tmp_path,found):
+    attempts=[]
+    def fail(*args,**kw):
+        assert kw['style']=='scene'
+        raise producer.VisualQualityError('现场原画封面人物身份或清晰度不足')
+    def retry(*args,scene_only):
+        attempts.append(scene_only)
+        assert args[3:5]==(10,20)
+        return found
+    monkeypatch.setattr(producer,'make_live_clip_cover',fail)
+    monkeypatch.setattr(cr,'try_public_portrait',retry)
+    def run():
+        return producer.make_new_video_cover('original',None,[(10,20)],'','林园',tmp_path/'scene.jpg',
+            allow_editorial_fallback=False,source_url='https://www.bilibili.com/video/BV1AA111AAAA')
+    if found:
+        assert run()==('scene',None)
+    else:
+        with pytest.raises(producer.VisualQualityError):
+            run()
+    assert attempts==[True]
+
+
+@pytest.mark.parametrize('mutation,ok',[({},True),({'no_added_text':False},False),
+    ({'no_qr':False},False),({'style':'editorial'},False),({'face_fully_visible':False},False)])
+def test_scene_coordinates_and_no_text_proof(tmp_path,monkeypatch,mutation,ok):
+    src=tmp_path/'source.mp4'
+    src.write_bytes(b'unchanged')
+    def render(alt,start,end,title,speaker,picture,**kw):
+        assert kw['style']=='scene' and kw['clean_scene_crop']
+        crop=dict(source_second=19,source_filter_applied=False,crop=[100,50,960,540])
+        proof=dict(style='scene',source_identity={**identity(70),'source_frame_crop':crop},
+            feed_preview='feed.jpg',thumbnail='list.jpg',no_added_text=True,no_qr=True,
+            no_black_bars=True,face_fully_visible=True,feed_safe_face=True)
+        proof.update(mutation)
+        Path(str(picture)+'.proof.json').write_text(json.dumps(proof))
+        Path(str(picture)+'.identity.json').write_text(json.dumps(proof['source_identity']))
+        for f in (picture,picture.parent/'feed.jpg',picture.parent/'list.jpg'):
+            f.write_bytes(b'original scene')
+    matched=[]
+    def check(source,alt,second,face):
+        matched.append((second,face))
+        return {}
+    monkeypatch.setattr(cr,'public_copy',lambda *a:dict(cid=3))
+    monkeypatch.setattr(cr,'same_frame',check)
+    impl=SimpleNamespace(video_size=lambda p:(1920,1080) if p==src else (1280,720),
+        probe=lambda *a:100,make_cover=render,_file_sha256=producer._file_sha256)
+    out=tmp_path/'cover.jpg'
+    assert cr.try_public_portrait(src,'https://www.bilibili.com/video/BV1AA111AAAA',100,
+        10,20,'','林园',out,None,None,impl,scene_only=True) is ok
+    assert matched==([(19,[120,80,160,200])] if ok else [])
+    assert out.exists()==ok
+
+
+@pytest.mark.parametrize('error',[None,'version','offset','short','status'])
+def test_one_complete_public_track_or_reject_changed_chunk(tmp_path,error):
+    original=b'0123456789ABCDEFGHIJK'
+    class Response(io.BytesIO):
+        status=206
+    def get(request,timeout):
+        start,end=map(int,request.get_header('Range').split('=')[1].split('-'))
+        chunk=original[start:end+1]
+        if start:
+            assert request.get_header('If-range')=='"123"'
+        bad=start==8
+        result=Response(chunk[:-1] if bad and error=='short' else chunk)
+        if bad and error=='status':
+            result.status=200
+        if bad and error=='offset':
+            start-=1
+        result.headers={'ETag':'"456"' if bad and error=='version' else '"123"',
+                        'Content-Range':f'bytes {start}-{end}/{len(original)}'}
+        return result
+    output=tmp_path/'track'
+    def run():
+        return cr.fetch_track(SimpleNamespace(open=get),'https://example.org/file',len(original),output,block=4)
+    if not error:
+        assert run()==hashlib.sha256(original).hexdigest()
+        assert output.read_bytes()==original
+    else:
+        with pytest.raises(ValueError):
+            run()
