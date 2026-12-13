@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797172259,
+  "updated_at": 1797172424,
   "inventory_updated_at": 1797172248,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8535,
+      "shortfall": 1465
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 186,
-    "active_or_recovering_sources": 8,
+    "active_or_recovering_sources": 9,
     "waiting_candidates": 910,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -616,7 +616,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797172255,
+    "updated_at": 1797172420,
     "records": 24432,
     "video_records": 21766,
     "initial_candidates": 1296,
@@ -7934,14 +7934,14 @@
   },
   "counts": {
     "complete": 243,
-    "failed": 3011,
+    "failed": 3010,
     "paused": 12,
     "interrupted": 11,
     "excluded": 131,
     "experiment_fallback": 193,
     "ready": 84,
     "validation_failed": 2,
-    "retry_queued": 2,
+    "retry_queued": 3,
     "unknown": 2,
     "running": 6
   },
@@ -39175,24 +39175,6 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/41012440081",
       "run_started_at": "2026-10-30T06:09:31Z",
       "run_updated_at": "2026-10-30T06:12:47Z"
-    },
-    {
-      "slug": "ly-1030-dce0d7",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1793340874,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 41012932240,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/41012932240",
-      "run_started_at": "2026-10-30T06:14:34Z",
-      "run_updated_at": "2026-10-30T06:29:27Z"
     },
     {
       "slug": "ly-1030-88700e",
@@ -74523,6 +74505,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49121377796",
       "run_started_at": "2026-12-13T14:26:08Z",
       "run_updated_at": "2026-12-13T14:26:12Z"
+    },
+    {
+      "slug": "ly-1030-dce0d7",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797172305,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797172304,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 41012932240,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/41012932240",
+      "run_started_at": "2026-10-30T06:14:34Z",
+      "run_updated_at": "2026-10-30T06:29:27Z"
     }
   ],
   "runs": {
