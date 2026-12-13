@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797152656,
+  "updated_at": 1797152845,
   "inventory_updated_at": 1797152643,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8535,
+      "shortfall": 1465
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 178,
-    "active_or_recovering_sources": 30,
+    "active_or_recovering_sources": 31,
     "waiting_candidates": 917,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -616,7 +616,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797152651,
+    "updated_at": 1797152841,
     "records": 24432,
     "video_records": 21766,
     "initial_candidates": 1307,
@@ -7992,14 +7992,14 @@
     "complete": 243,
     "failed": 2993,
     "paused": 12,
-    "interrupted": 12,
+    "interrupted": 11,
     "excluded": 131,
     "experiment_fallback": 191,
     "ready": 74,
     "validation_failed": 2,
     "retry_queued": 25,
     "unknown": 2,
-    "running": 5
+    "running": 6
   },
   "tasks": [
     {
@@ -49047,24 +49047,6 @@
       "run_updated_at": "2026-11-03T12:40:15Z"
     },
     {
-      "slug": "ly-1103-429a3a",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1793710264,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 41639183470,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/41639183470",
-      "run_started_at": "2026-11-03T12:51:03Z",
-      "run_updated_at": "2026-11-03T12:58:43Z"
-    },
-    {
       "slug": "ly-1103-fa1ac7",
       "status": "failed",
       "detail": "与已发布内容文字指纹重复：转写片段重合 50%（BV1Vo4666EGM）",
@@ -74330,11 +74312,11 @@
     },
     {
       "slug": "ly-1104-da289f",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 43.80s，来源角标覆盖必须保留的人脸或头顶区域",
       "signature": {
         "ts": 1797150868,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -74453,6 +74435,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49090066662",
       "run_started_at": "2026-12-13T08:59:25Z",
       "run_updated_at": "2026-12-13T08:59:29Z"
+    },
+    {
+      "slug": "ly-1103-429a3a",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797152807,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49090773257,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49090773257",
+      "run_started_at": "2026-12-13T09:06:47Z",
+      "run_updated_at": "2026-12-13T09:06:51Z"
     }
   ],
   "runs": {
@@ -94961,14 +94961,14 @@
       "display_title": "中文源出片 · ly-1103-034c92"
     },
     "ly-1103-429a3a": {
-      "id": 41639183470,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-11-03T12:51:03Z",
-      "updated_at": "2026-11-03T12:58:43Z",
-      "run_started_at": "2026-11-03T12:51:03Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/41639183470",
-      "run_number": 3684,
+      "id": 49090773257,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-13T09:06:47Z",
+      "updated_at": "2026-12-13T09:06:51Z",
+      "run_started_at": "2026-12-13T09:06:47Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49090773257",
+      "run_number": 6050,
       "display_title": "中文源出片 · ly-1103-429a3a"
     },
     "ly-1103-fa1ac7": {
