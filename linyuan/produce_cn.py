@@ -4193,7 +4193,10 @@ def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
     def preference(row):
         if scene_quality:
             return row[6] is not None and row[6]<=.20,row[0],row[1],row[2]
-        return row[0],row[1],row[2]
+        # Prefer detail within a narrow band of equally credible matches.
+        # Never let a sharp but marginal identity displace a reliable one.
+        return row[0] >= strongest-.04, min(row[1],110), row[0], row[2]
+    strongest=max(row[0] for row in sharp_matches or native_matches)
     score,sharp,area,path,box,measurement,face_turn=max(sharp_matches or native_matches,key=preference)
     return path,box,{'engine':'opencv_yunet_sface_cpu','cosine_score':round(score,4),
                      'threshold':LOCAL_FACE_COSINE_THRESHOLD,'face_box':list(box),
@@ -4205,7 +4208,7 @@ def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
                      'selected_frame':path.name,
                      **({'face_turn_ratio':round(face_turn,3)} if face_turn is not None else {}),
                      'selection_policy':('identity_then_frontal_clear_scene_v5' if scene_quality
-                                         else 'identity_native_pixels_then_sharpness_v3'),
+                                         else 'identity_native_pixels_then_detail_v4'),
                      **({'sharpness_measurement':measurement} if measurement else {})}
 
 
@@ -4494,7 +4497,10 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
     # frames are all blurred, search a bounded set across this same selected
     # clip before falling back to a generic reference portrait. Every extra
     # frame still passes the original source-text and face-identity gates.
-    if identity_proof.get('sharpness', 0) < 60 and not clean_scene_crop:
+    # A borderline editorial frame is usable. Look for a clearer moment
+    # without losing it or changing the acceptance floor.
+    search_below = 80 if style=='editorial' else 60
+    if identity_proof.get('sharpness', 0) < search_below and not clean_scene_crop:
         extra_times=[lo+(hi-lo)*fraction for fraction in (.10,.25,.40,.55,.70,.85,.95)
                      if all(abs(lo+(hi-lo)*fraction-t)>.75 for t in sample_times)]
         clean_extra=[]
@@ -4507,7 +4513,12 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
             if detect_corner_logos_in_images([fp]):
                 fp.unlink(missing_ok=True)
                 continue
+            frame_times[fp]=t
             clean_extra.append(fp)
+        if clean_extra and detect_corner_logos_in_images(clean_extra):
+            # Never add samples when a group-only watermark cannot be localized.
+            for fp in clean_extra:fp.unlink(missing_ok=True)
+            clean_extra=[]
         if clean_extra:
             frames.extend(clean_extra)
             best_frame,best_face,identity_proof=identify_cover(frames)
@@ -4517,6 +4528,8 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         identity_proof={**identity_proof,'wide_sampling_attempted':True,
             'wide_sample_times':extra_times,'wide_clean_frame_count':len(clean_extra),
             'sharpness_floor_unchanged':60}
+    if style=='editorial':
+        identity_proof={**identity_proof,'source_second':frame_times[best_frame]}
     if ignored_preferred_time is not None:
         identity_proof={**identity_proof,'ignored_out_of_segment_time':ignored_preferred_time}
     Path(str(out_path)+'.identity.json').write_text(
