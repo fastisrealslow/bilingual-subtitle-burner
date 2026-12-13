@@ -177989,8 +177989,8 @@
    "publish_time": "2026-06-02T01:06:12+08:00",
    "production_failure_summary": {
     "slug": "ly-1101-7c30c9",
-    "run_id": 41279141447,
-    "artifact_id": 13072927799,
+    "run_id": 49107878097,
+    "artifact_id": 16675943976,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178005,28 +178005,52 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 430.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 430.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 582.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 462.53s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 546.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41279141447,
-    "artifact_id": 13072927799,
+    "run_id": 49107878097,
+    "artifact_id": 16675943976,
     "name": "production-reject-ly-1101-7c30c9",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -178289,8 +178313,8 @@
    "publish_time": "2026-06-02T05:28:06+08:00",
    "production_failure_summary": {
     "slug": "ly-1101-87c254",
-    "run_id": 41274361475,
-    "artifact_id": 13071481716,
+    "run_id": 49109307376,
+    "artifact_id": 16675459960,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178305,28 +178329,36 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：句子 0 包含口吃和重复（'它后所以我评判股不呃'、'以以'），虽不影响核心观点理解，但存在口语瑕疵；句子 1 为自问句，非判断内容；句子 2 为核心观点及理由，构成完整表达。句子 3 为记者旁白，非嘉宾原话，不应纳入 claim_range。；原文问题：[[\"我就是买赚钱机器，它后所以我评判股不呃这个股票，我不是以以他今天能不能涨，我这是我的标准。\", \"存在明显口吃和重复（'它后所以我评判股不呃'、'以以'），虽未改变语义，但属于口语瑕疵需标记。\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 462.53s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/261，总帧数1303；身份匹配但人脸短边不足96px的帧数0"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41274361475,
-    "artifact_id": 13071481716,
+    "run_id": 49109307376,
+    "artifact_id": 16675459960,
     "name": "production-reject-ly-1101-87c254",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -178640,8 +178672,8 @@
    "publish_time": "2025-08-27T17:40:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1031-44148b",
-    "run_id": 41231280858,
-    "artifact_id": 13053793453,
+    "run_id": 49112167378,
+    "artifact_id": 16676032403,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178656,20 +178688,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41231280858,
-    "artifact_id": 13053793453,
+    "run_id": 49112167378,
+    "artifact_id": 16676032403,
     "name": "production-reject-ly-1031-44148b",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -178804,7 +178844,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-17T10:01:50+08:00"
+   "publish_time": "2026-03-17T10:01:50+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49114045599,
+    "artifact_id": 16676092763,
+    "name": "source-reject-ly-1213-162853",
+    "retained": true
+   },
+   "last_error": "原始素材短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5237877035239298",
@@ -321194,6 +321244,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/7XDTKgIJgx089qtjmNgk01041202Y0D70E020.mp4",
    "ts": 1797091536,
    "error": "动态取景连续2.04秒缺少人脸"
+  },
+  {
+   "slug": "ly-1213-162853",
+   "key": "weibo_search:5277396802471150",
+   "video_id": "https://f.video.weibocdn.com/u0/L1fGVXbpgx08w86p6FH201041205ZsO20E030.mp4",
+   "ts": 1797168039,
+   "error": "原始素材短边 360 < 480（640x360），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
