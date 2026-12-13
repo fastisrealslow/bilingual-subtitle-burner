@@ -180313,7 +180313,55 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-03-25T11:21:24+08:00"
+   "publish_time": "2021-03-25T11:21:24+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1213-12d999",
+    "run_id": 49164789631,
+    "artifact_id": 16702967106,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "779e26c8f6497a46a2145746717aeb7d63ce170c0246409dbf4d7c6ec1c7ff65",
+     "duration_sec": 3049.13,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/4618595689305211"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未提炼出有原文支撑的完整观点标题；保留素材和转写，等待标题重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配2484/3479，总帧数4973；身份匹配但人脸短边不足96px的帧数995"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配290/1715，总帧数7123；身份匹配但人脸短边不足96px的帧数1425"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 25, \"quote\": \"这个企业，这就是包括我们这个零元投资发这个私募，我搞也可以，不搞也可以，他根本我就没被当回事儿。\", \"suspect_quote\": \"零元投资\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语识别污染，疑似将人名‘林园’误转为无意义的‘零元’。\"}, {\"sentence_id\": 28, \"quote\": \"我就从来都没有觉得我们这个人看人都是弯腰看人的。\", \"suspect_quote\": \"弯腰看人\", \"kind\": \"unintelligible_term\", \""
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/950，总帧数4747；身份匹配但人脸短边不足96px的帧数950"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1278.30s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "source_check_report_id": 16702967106,
+   "source_check_run_id": 49164789631,
+   "last_error": "标题文案待重试：未提炼出有原文支撑的完整观点标题；保留素材和转写，等待标题重试",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797205116
   },
   {
    "key": "bilibili_search:BV1zYksY1EMN",
