@@ -179764,18 +179764,18 @@
    "publish_time": "2026-10-22T03:56:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1022-dcd5a1",
-    "run_id": 40039691889,
-    "artifact_id": 12539255546,
+    "run_id": 49150843104,
+    "artifact_id": 16692520340,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
      }
     ],
     "source_context": {
      "passed": true,
-     "source_sha256": "24555a2e85069e6b6d65eed120debdb33e06473f091a7e5bba3457a5ecddc640",
+     "source_sha256": "790bf58378f2f0e37e2f3720be7c9b0b455a941733ab94b98dd19d5af00c7d5d",
      "duration_sec": 86.6,
      "resolution": {
       "width": 1080,
@@ -179785,15 +179785,15 @@
      "source_url": "https://www.bilibili.com/video/BV1Wupc6vEF2"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40039691889,
-    "artifact_id": 12539255546,
+    "run_id": 49150843104,
+    "artifact_id": 16692520340,
     "name": "production-reject-ly-1022-dcd5a1",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
