@@ -179487,8 +179487,8 @@
    "publish_time": "2025-10-26T01:57:50+00:00",
    "production_failure_summary": {
     "slug": "ly-1213-a43ac4",
-    "run_id": 49128038816,
-    "artifact_id": 16681379615,
+    "run_id": 49145082924,
+    "artifact_id": 16689706406,
     "accepted": 0,
     "source_context": null,
     "failures": [
@@ -179498,11 +179498,13 @@
      }
     ]
    },
-   "source_check_report_id": 16681379615,
-   "source_check_run_id": 49128038816,
+   "source_check_report_id": 16689706406,
+   "source_check_run_id": 49145082924,
    "last_error": "ASR强制对齐时序无效：core 180，2/141 个词；未形成素材不合格结论",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5225528753914694",
@@ -179550,7 +179552,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-02T07:02:01+08:00"
+   "publish_time": "2026-06-02T07:02:01+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49145125684,
+    "artifact_id": 16689655951,
+    "name": "source-reject-ly-1213-3c8a18",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[18]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]，confidence=0.773，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.275, 2: 0.2354, 3: 0.3032, 4: 0.3291, 5: 0.3367, 6: 0.306, 7: 0.1827, 8: 0.2977, 9: 0.2924, 10: 0.2573, 11: 0.2359, 12: 0.1819, 13: 0.2512, 14: 0.1528, 15: 0.29, 16: 0.3259, 17: 0.1972, 18: 0.3782}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5307777281164497",
@@ -321956,6 +321968,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/PBYl4HGagx081GqSIqDC0104120cpGAn0E050.mp4",
    "ts": 1797185342,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/600，总帧数2995；身份匹配但人脸短边不足96px的帧数499"
+  },
+  {
+   "slug": "ly-1213-3c8a18",
+   "key": "weibo_search:5305255417872666",
+   "video_id": "https://f.video.weibocdn.com/o0/pfzgbaSglx08y6awPf9S0104120a1KzD0E040.mp4",
+   "ts": 1797186023,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[18]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]，confidence=0.773，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.275, 2: 0.2354, 3: 0.3032, 4: 0.3291, 5: 0.3367, 6: 0.306, 7: 0.1827, 8: 0.2977, 9: 0.2924, 10: 0.2573, 11: 0.2359, 12: 0.1819, 13: 0.2512, 14: 0.1528, 15: 0.29, 16: 0.3259, 17: 0.1972, 18: 0.3782}"
   }
  ],
  "reviewed_third_video_0910": {
