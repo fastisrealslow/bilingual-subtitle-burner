@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1797132040,
-  "inventory_updated_at": 1797131955,
+  "updated_at": 1797132273,
+  "inventory_updated_at": 1797132263,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 168,
-      "shortfall": 732,
+      "verified": 170,
+      "shortfall": 730,
       "by_layout": {
         "portrait": 34,
-        "landscape": 134
+        "landscape": 136
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8440,
-      "shortfall": 1560
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,8 +38,8 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 168,
-    "active_or_recovering_sources": 38,
+    "verified_daily_stock": 170,
+    "active_or_recovering_sources": 37,
     "waiting_candidates": 669,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 168,
+      "verified_stock_snapshot": 170,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 34,
-        "landscape": 134
+        "landscape": 136
       },
       "full_schedule_days": 11,
       "required_week_shortfall": 0,
@@ -616,7 +616,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797132036,
+    "updated_at": 1797132270,
     "records": 23972,
     "video_records": 21309,
     "initial_candidates": 1021,
@@ -5993,14 +5993,14 @@
     ]
   },
   "inventory": {
-    "verified_live": 168,
+    "verified_live": 170,
     "verified_audio_card": 0,
-    "verified_landscape": 134,
+    "verified_landscape": 136,
     "verified_portrait": 34,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 168,
+    "daily_mix_usable": 170,
     "target_reserve": 12,
     "publishable_now": 0
   },
@@ -6011,11 +6011,10 @@
     "interrupted": 14,
     "excluded": 131,
     "experiment_fallback": 191,
-    "ready": 63,
+    "ready": 64,
     "validation_failed": 2,
     "retry_queued": 36,
     "unknown": 2,
-    "awaiting_validation": 1,
     "running": 1
   },
   "tasks": [
@@ -72419,8 +72418,8 @@
     },
     {
       "slug": "ly-1108-9e7c90",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "2 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1797129920,
         "failed": false,
@@ -108674,17 +108673,6 @@
       "run_number": 5992,
       "display_title": "中文源出片 · ly-1110-29c43b"
     },
-    "ly-1108-03589d": {
-      "id": 49058594437,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-13T02:52:26Z",
-      "updated_at": "2026-12-13T02:52:30Z",
-      "run_started_at": "2026-12-13T02:52:26Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49058594437",
-      "run_number": 5999,
-      "display_title": "中文源出片 · ly-1108-03589d"
-    },
     "ly-1108-9e7c90": {
       "id": 49057979778,
       "status": "completed",
@@ -108695,6 +108683,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49057979778",
       "run_number": 5997,
       "display_title": "中文源出片 · ly-1108-9e7c90"
+    },
+    "ly-1108-03589d": {
+      "id": 49058594437,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-13T02:52:26Z",
+      "updated_at": "2026-12-13T02:52:30Z",
+      "run_started_at": "2026-12-13T02:52:26Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49058594437",
+      "run_number": 5999,
+      "display_title": "中文源出片 · ly-1108-03589d"
     }
   }
 }
