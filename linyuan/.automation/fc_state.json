@@ -176990,8 +176990,8 @@
    "publish_time": "2021-01-01T03:08:30+00:00",
    "production_failure_summary": {
     "slug": "ly-1111-61fed1",
-    "run_id": 42935426445,
-    "artifact_id": 13817979157,
+    "run_id": 49049863281,
+    "artifact_id": 16649915060,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177006,20 +177006,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42935426445,
-    "artifact_id": 13817979157,
+    "run_id": 49049863281,
+    "artifact_id": 16649915060,
     "name": "production-reject-ly-1111-61fed1",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -177208,8 +177212,8 @@
    "publish_time": "2026-12-07T10:57:48+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-5a744d",
-    "run_id": 48966201489,
-    "artifact_id": 16612369922,
+    "run_id": 49050552483,
+    "artifact_id": 16649661915,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177224,20 +177228,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人\", \"kind\": \"unintelligible_term\", \"reason\": \"重复‘老年人’疑似识别污染，需核实是否为口误或特定表述。\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上\", \"kind\": \"unintelligible_term\", \"r"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十七。\", \"suspect_quote\": \"家说我闭着眼睛明年一开始又是增长百分之十七\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘家说’疑似识别污染，结合上下文应为否定或特定称谓（如‘大家说’、‘贾说’等），此处含义不明；‘闭着眼睛’为口语比喻，但‘明年一开始又是增长百分之十七’中‘又是’与前后文逻辑矛盾（前句提人口红利，后句立即反驳人口下降），且‘家说’导致主体指\"}]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48966201489,
-    "artifact_id": 16612369922,
+    "run_id": 49050552483,
+    "artifact_id": 16649661915,
     "name": "production-reject-ly-1207-5a744d",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人\", \"kind\": \"unintelligible_term\", \"reason\": \"重复‘老年人’疑似识别污染，需核实是否为口误或特定表述。\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上\", \"kind\": \"unintelligible_term\", \"reason\": \"‘七十八岁’数字组合异常，需核实是否为‘七八十岁’或其他表达。\"}, {\"sentence_id\": 2, \"quote\": \"二十五年以后，这个数量达能达到现在的十倍，三亿的。\", \"suspect_quote\": \"二十五年以后\", \"kind\": \"unintelligible_term\", \"reason\": \"时间表述‘二十五年’需结合上下文确认是否指代明确年份或相对时长。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
