@@ -1606,6 +1606,20 @@ _INVESTMENT = re.compile(
     r'杠杆|基金|证券|银行|医药|药企|制药|医疗|牙科|白酒|茅台|消费|生意|投资|回款|利润|房产|均价')
 
 
+def _decision_terms(text):
+    # Only for comparison after review. Preserve actor, negation, time,
+    # conditions and modality. Never turn 没买 into 不买 or 只买 into 只敢买.
+    text = re.sub(r'(?<=[就才会还也我])把它(?=买|卖)', '', text)
+    text = re.sub(r'不去(?=买|卖)', '不', text)
+    terms = set()
+    for m in _DECISION.finditer(text):
+        prefix = text[max(0, m.start()-3):m.start()]
+        if re.search(r'(?:不|没|没有|不能|不要|别|不想|不再|不是|并非|从未|没去|拒绝|是否|要不要)$', prefix):
+            continue
+        terms.add(m[0])
+    return terms
+
+
 def decision_context(title, evidence=None):
     """Tag explicit choices in context. Draft credit requires the cited words too.
 
@@ -1616,16 +1630,17 @@ def decision_context(title, evidence=None):
     if re.search(r'[?？]|是否|要不要|能不能|该不该|买不买|卖不卖|能否|为什么|为何|建议你|劝你|不要买|不要卖|你应该|必须买|必须卖', body):
         return False
     subject = _INVESTMENT.search(body)
-    choices = list(_DECISION.finditer(body))
+    choices = _decision_terms(body)
     conditions = list(_CIRCUMSTANCE.finditer(body))
     if not (subject and choices and conditions):
         return False
     if evidence is None:
         return True
     # Never create a match by concatenating pieces across quote boundaries.
-    quotes = [compact(q) for q in evidence if isinstance(q, str)]
-    return all(any(m[0] in quote for quote in quotes)
-               for m in [subject, *choices, *conditions])
+    quotes = [q for q in evidence if isinstance(q, str)]
+    actions = {term for q in quotes for term in _decision_terms(q)}
+    return choices <= actions and all(any(m[0] in quote for quote in quotes)
+                                      for m in [subject, *conditions])
 
 
 def editorial_features(item):
