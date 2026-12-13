@@ -178626,12 +178626,12 @@
    "publish_time": "2026-10-31T13:20:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1031-75040f",
-    "run_id": 41234242134,
-    "artifact_id": 13054149405,
+    "run_id": 49112149952,
+    "artifact_id": 16676180980,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "cb5c718339cd72221830993e3980c972117bfee65d4846b046d7497367a681d3",
+     "source_sha256": "724659df35729751d9dc72815c43a538b80acdc8aac01b2f95cf161ad4c25e34",
      "duration_sec": 88.48,
      "resolution": {
       "width": 1080,
@@ -178642,20 +178642,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段以‘我们说中西医是不一样’开场，但随后大量篇幅（句子 1-3）仅重复‘循环’或提及‘不传传奇’，未形成连贯的论述逻辑；核心内容集中在句子 4 的具体案例中，但开头部分缺乏对‘不一样’的具体定义或过渡，导致‘循环’等语句显得突兀且无实质支撑，属于必要论述被切断（从理论对比直接跳至具体案例，中间缺失连接）。；原文问题：[]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41234242134,
-    "artifact_id": 13054149405,
+    "run_id": 49112149952,
+    "artifact_id": 16676180980,
     "name": "production-reject-ly-1031-75040f",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
