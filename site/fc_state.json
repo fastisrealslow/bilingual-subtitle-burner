@@ -179515,13 +179515,21 @@
    "publish_time": "2026-10-21T18:07:07+08:00",
    "production_failure_summary": {
     "slug": "ly-1021-ffc27b",
-    "run_id": 40039651578,
-    "artifact_id": 12538487892,
+    "run_id": 49154487451,
+    "artifact_id": 16693807996,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 14.07s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 37.57s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 53.77s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ],
     "source_context": {
@@ -179536,15 +179544,15 @@
      "source_url": "https://m.weibo.cn/detail/5356519485083303"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40039651578,
-    "artifact_id": 12538487892,
+    "run_id": 49154487451,
+    "artifact_id": 16693807996,
     "name": "production-reject-ly-1021-ffc27b",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 14.07s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -179844,16 +179852,16 @@
      "source_url": "https://www.bilibili.com/video/BV1ASetzpEuk"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40038788620,
-    "artifact_id": 12538780726,
-    "name": "production-reject-ly-1022-70da69",
+    "run_id": 49156116907,
+    "artifact_id": 16692973823,
+    "name": "source-reject-ly-1022-70da69",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 39810864279,
