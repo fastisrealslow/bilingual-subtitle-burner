@@ -178729,12 +178729,12 @@
    "publish_time": "2022-05-27T12:10:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1025-6fea04",
-    "run_id": 41007956647,
-    "artifact_id": 12956592397,
+    "run_id": 49124658401,
+    "artifact_id": 16681566949,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "2d79f57b6fa7d339b6ac30c7df11c26da4631f3743439bdaaa3aa2a1f2233015",
+     "source_sha256": "c11b6f94e2b8151b5fdca5b9c2b2571878146d055f3b7ba4d247a8fb83c2fb17",
      "duration_sec": 405.17,
      "resolution": {
       "width": 1280,
@@ -178745,20 +178745,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 188.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 179.77s，原始画面不足以保留完整人脸及头顶余量"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41007956647,
-    "artifact_id": 12956592397,
+    "run_id": 49124658401,
+    "artifact_id": 16681566949,
     "name": "production-reject-ly-1025-6fea04",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 188.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -179263,16 +179271,16 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41003200459,
-    "artifact_id": 12954054481,
-    "name": "production-reject-ly-1029-4188f6",
+    "run_id": 49127232451,
+    "artifact_id": 16680919756,
+    "name": "source-reject-ly-1029-4188f6",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 40835675812,
