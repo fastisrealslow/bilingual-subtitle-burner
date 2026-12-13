@@ -1,0 +1,45 @@
+name: Inspect available public renditions without modifying any archive
+on:
+  push:
+    branches: [codex/cover-source-list-1213]
+    paths: ['.github/workflows/cover-source-list-1213.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Inspect public formats
+        env:
+          PYTHONPATH: linyuan
+        run: |
+          python -u - <<'PY'
+          from ci_fetch_bilibili import UA,via_pagelist,via_view
+          from urllib.parse import urlsplit
+          import json,urllib.request
+          op=urllib.request.build_opener()
+          op.addheaders=[('User-Agent',UA),('Referer','https://www.bilibili.com/')]
+          for bvid in ('BV16fzYBbEDh','BV1HVNBejEhE','BV1gsU5BVEcK'):
+              for resolver in (via_pagelist,via_view):
+                  try:
+                      m=resolver(op,bvid,1,include_metadata=True)
+                      print(bvid,resolver.__name__,m)
+                      break
+                  except Exception as e:print(resolver.__name__,type(e).__name__,getattr(e,'code',None))
+              else:continue
+              for params in ('qn=64&fnval=0&platform=html5','qn=64&fnval=1&platform=html5','qn=64&fnval=4048&fourk=0&high_quality=1'):
+                  try:
+                      cid=m['cid']
+                      reply=json.load(op.open(f'https://api.bilibili.com/x/player/playurl?bvid={bvid}&cid={cid}&{params}',timeout=15))
+                      d=reply.get('data') or {}
+                      print(bvid,params,reply.get('code'),d.get('quality'),d.get('timelength'),[(x.get('length'),x.get('size'),urlsplit(x['url']).hostname)for x in d.get('durl',[])],[(x.get('id'),x.get('width'),x.get('height'))for x in (d.get('dash')or{}).get('video',[])][:8])
+                  except Exception as e:print(type(e).__name__,getattr(e,'code',None))
+          PY
