@@ -420,6 +420,22 @@ def cover_headline(title, speaker='林园', max_lines=2, line_capacity=9, min_li
                                       max(map(len,ls))-min(map(len,ls))))
 
 
+def editorial_detail_ok(identity):
+    """Keep legacy proofs at 60. A new, strongly matched inset may use 40–60."""
+    detail = identity.get('sharpness', 0)
+    if detail >= 60:
+        return True
+    secondary = identity.get('inset_detail') or {}
+    return (40 <= detail < 60 and identity.get('cosine_score',0) >= .55
+            and secondary.get('native_value',0) >= 40
+            and round(secondary['native_value'],2) == detail
+            and secondary.get('value',0) >= 40
+            and secondary.get('metric') == 'face_laplacian_downsample_only_128_v1'
+            and secondary.get('downsample_only') is True
+            and secondary.get('native_size') == identity.get('face_box',[])[2:]
+            and secondary.get('measured_size',[None])[0] == min(128,identity['face_box'][2]))
+
+
 def select_cover_style(clean_source, title, requested='auto'):
     """Prefer real scenes; vary verified portrait cards without random rerenders."""
     if requested not in ('auto','editorial','scene','photo','light','dark'):

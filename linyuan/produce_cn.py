@@ -4189,6 +4189,10 @@ def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
     if not native_matches:
         raise VisualQualityError('现场封面匹配人脸原始像素不足96，禁止用小头像放大替代')
     sharp_matches=[row for row in native_matches if row[1]>=60]
+    # Only a title-panel portrait can later use a borderline match.
+    # A native scene must still clear its independent 60-point gate.
+    secondary_matches=[r for r in native_matches if r[0]>=.55 and r[1]>=40] if not scene_quality else []
+    pool=sharp_matches or secondary_matches or native_matches
     previous=max(matched,key=lambda r:(r[0],r[1],r[2]))
     def preference(row):
         if scene_quality:
@@ -4196,8 +4200,8 @@ def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
         # Prefer detail within a narrow band of equally credible matches.
         # Never let a sharp but marginal identity displace a reliable one.
         return row[0] >= strongest-.04, min(row[1],110), row[0], row[2]
-    strongest=max(row[0] for row in sharp_matches or native_matches)
-    score,sharp,area,path,box,measurement,face_turn=max(sharp_matches or native_matches,key=preference)
+    strongest=max(row[0] for row in pool)
+    score,sharp,area,path,box,measurement,face_turn=max(pool,key=preference)
     return path,box,{'engine':'opencv_yunet_sface_cpu','cosine_score':round(score,4),
                      'threshold':LOCAL_FACE_COSINE_THRESHOLD,'face_box':list(box),
                      'matched_faces':len(matched),'sharpness':round(sharp,2),
@@ -4257,7 +4261,7 @@ def make_live_clip_cover(src, tracked, start, end, title, speaker, out_path, *,
 def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                          clean_filter='', preferred_time=None, reference_path=None,
                          style='scene', automatic=True, allow_editorial_fallback=True,
-                         source_duration=None):
+                         source_duration=None, source_url=None):
     """Search retained intervals, then adjacent original frames before adding text."""
     start,end=intervals[0]
     options=dict(clean_filter=clean_filter,preferred_time=preferred_time,
@@ -4319,7 +4323,18 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
         style,_=make_live_clip_cover(src,tracked,start,end,title,speaker,out_path,
                                      style='editorial',**options)
     except VisualQualityError as exc:
+        if source_url and '文字封面源人物清晰度不足' in str(exc):
+            from cover_rendition import try_public_portrait
+            if try_public_portrait(src,source_url,source_duration,start,end,title,speaker,
+                                   out_path,reference_path,preferred_time,sys.modules[__name__]):
+                return 'editorial',fallback_reason
         raise VisualQualityError(f'原片无字封面：{fallback_reason}；带字原片封面：{exc}') from exc
+    if style=='editorial' and source_url:
+        proof=json.loads(Path(str(out_path)+'.proof.json').read_text())
+        if proof['source_identity']['sharpness'] < 60:
+            from cover_rendition import try_public_portrait
+            try_public_portrait(src,source_url,source_duration,start,end,title,speaker,
+                                out_path,reference_path,preferred_time,sys.modules[__name__])
     return style,fallback_reason
 
 
@@ -4530,6 +4545,15 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
             'sharpness_floor_unchanged':60}
     if style=='editorial':
         identity_proof={**identity_proof,'source_second':frame_times[best_frame]}
+        if 40 <= identity_proof.get('sharpness',0) < 60:
+            import cv2
+            from cover_face_quality import measure
+            x,y,fw,fh=best_face
+            pixels=cv2.imread(str(best_frame))
+            if (pixels is not None and min(fw,fh)>=96 and x>=0 and y>=0
+                    and x+fw<=pixels.shape[1] and y+fh<=pixels.shape[0]):
+                identity_proof['inset_detail']=measure(pixels[y:y+fh,x:x+fw])
+
     if ignored_preferred_time is not None:
         identity_proof={**identity_proof,'ignored_out_of_segment_time':ignored_preferred_time}
     Path(str(out_path)+'.identity.json').write_text(
@@ -4573,7 +4597,8 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
     if style == 'editorial':
         from editorial_cover import render, font_path
         try:
-            if identity_proof.get('sharpness', 0) < 60:
+            from presentation import editorial_detail_ok
+            if not editorial_detail_ok(identity_proof):
                 raise ValueError('文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸')
             font = font_path()
             proof = render(img, out_path, best_face, title, speaker, font)
@@ -6718,6 +6743,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     preferred_time=(visual_report or {}).get("best_cover_time"),
                     reference_path=work / "speaker_reference.jpg",style=selected_cover_style,
                     automatic=not story_treatment and requested_cover=='auto',
+                    source_url=os.environ.get('SOURCE_ORIGIN_URL'),
                     source_duration=source_report.get('duration_sec'))
                 cover_person_image_source = "verified_source_frame"
             except Exception as exc:

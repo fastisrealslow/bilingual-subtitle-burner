@@ -2372,6 +2372,7 @@ STOCK_COVER_POLICY = 2026121301
 
 def verified_editorial_replay(proof, segments):
     """Require the same original pixels and retained interval at render and scheduling."""
+    from presentation import editorial_detail_ok
     identity = proof.get('source_identity') or {}
     box = identity.get('face_box') or []
     second = identity.get('source_second')
@@ -2382,8 +2383,8 @@ def verified_editorial_replay(proof, segments):
                 and proof.get('text_face_overlap') is False
                 and identity.get('engine') == 'opencv_yunet_sface_cpu'
                 and identity.get('cosine_score',0) >= max(.363,identity.get('threshold',1))
-                and identity.get('sharpness',0) >= 60
                 and len(box) == 4 and min(box[2:]) >= 96
+                and editorial_detail_ok(identity)
                 and any(s['start'] <= second < s['end'] for s in segments)
                 and not cover_quality_error(proof))
     except (KeyError,TypeError,ValueError,AttributeError):

@@ -84,7 +84,7 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                     row['speaker'],out,reference_path=reference,
                     clean_filter=(row.get('native_context_proof') or {}).get('video_filter',''),
                     preferred_time=(row.get('visual_identity') or {}).get('best_cover_time'),
-                    source_duration=duration,
+                    source_duration=duration,source_url=request.get('source_url'),
                     allow_editorial_fallback=old_proof.get('style') in ('dark','light'))
             except producer.VisualQualityError as exc:
                 if re.search(r'超时|timeout|不可用|未安装|下载失败|缺少依赖|Traceback',str(exc),re.I):
@@ -94,6 +94,9 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
             else:
                 proof=json.loads(Path(str(out)+'.proof.json').read_text())
                 validate_candidate(out,proof,style,segments)
+                alternate=proof.get('public_rendition')
+                if alternate and alternate.get('mother_sha256')!=source_sha:
+                    raise ValueError('Public portrait is not bound to the accepted mother')
                 assets=(out,work/proof['feed_preview'],work/proof['thumbnail'])
                 for asset in assets:
                     if asset.parent!=work or asset.is_symlink() or not asset.is_file():
