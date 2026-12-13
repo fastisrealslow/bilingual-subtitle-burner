@@ -178555,8 +178555,8 @@
    "publish_time": "2024-05-20T13:40:47+08:00",
    "production_failure_summary": {
     "slug": "ly-1101-e07bc5",
-    "run_id": 41268346195,
-    "artifact_id": 13068083866,
+    "run_id": 49110788660,
+    "artifact_id": 16675382344,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178571,8 +178571,8 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段中嘉宾未给出明确的投资判断或结论性观点，仅表达了政策背景的重要性，且存在语句未完成的情况（如'和国家什么？'），导致无法构成独立成片的完整表达。；原文问题：[]"
      }
     ]
    },
@@ -178583,9 +178583,9 @@
     "name": "production-reject-ly-1101-e07bc5",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：片段中嘉宾未给出明确的投资判断或结论性观点，仅表达了政策背景的重要性，且存在语句未完成的情况（如'和国家什么？'），导致无法构成独立成片的完整表达。；原文问题：[]",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 41268346195,
@@ -178595,8 +178595,10 @@
    },
    "source_check_exhausted": false,
    "recovery_origin_run_id": 41268346195,
-   "source_check_run_id": 41268346195,
-   "source_check_attempts": 1
+   "source_check_run_id": 49110788660,
+   "source_check_attempts": 1,
+   "source_check_report_id": 16675382344,
+   "source_check_retry_after": 1797168902
   },
   {
    "key": "bilibili_search:BV178pN6qEpF",
