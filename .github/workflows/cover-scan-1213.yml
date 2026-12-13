@@ -1,0 +1,93 @@
+name: Check original frame detail inside approved interval
+on:
+  push:
+    branches: [codex/cover-scan-1213]
+    paths: ['.github/workflows/cover-scan-1213.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
+          python -m pip install -q requests -r linyuan/fc/runtime-requirements.txt numpy fonttools jieba yt-dlp 'opencv-python-headless<5' pillow rapidocr-onnxruntime
+      - uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-74f3b39f376d6999b0bd7ce9bd85de86af7d810f051ae93be9f46bfa06c801ce-48918590190-1
+          restore-keys: source-download-v1-74f3b39f376d6999b0bd7ce9bd85de86af7d810f051ae93be9f46bfa06c801ce-
+      - name: Download original source using the existing account
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          GH_TOKEN: ${{ github.token }}
+        # no publish or metadata changes
+        run: |
+          mkdir -p /tmp/aging-cover/replay
+          python linyuan/mother_media_cache.py --source https://www.bilibili.com/video/BV16fzYBbEDh --target linyuan/_src
+          if echo "a77372dc4ebb7acc1b18b0c9348b8433b46b5e93e0363df1ea214272bbfe97e2  linyuan/_src/video.mp4" | sha256sum --check; then
+            cp linyuan/_src/video.mp4 /tmp/aging-cover/mother.mp4
+            exit 0
+          fi
+          python -u linyuan/ci_fetch_bilibili.py --url https://www.bilibili.com/video/BV16fzYBbEDh --out /tmp/aging-cover/mother.mp4 --budget-seconds 1000
+      - name: Replay only the approved excerpt and adjacent cover search
+        env:
+          PYTHONPATH: linyuan
+        run: |
+          python -u - <<'PY'
+          import subprocess,cv2
+          from cover_face_quality import measure
+          from replay_stock_cover import validate_candidate
+          from pathlib import Path
+          import hashlib,json,produce_cn as p
+          root=Path('/tmp/aging-cover')
+          src=root/'mother.mp4'
+          out=root/'replay'
+          with src.open('rb')as stream:sha=hashlib.file_digest(stream,'sha256').hexdigest()
+          assert sha=='a77372dc4ebb7acc1b18b0c9348b8433b46b5e93e0363df1ea214272bbfe97e2'
+          report=dict(source_sha256=sha,exact_source=True,style='reference_fallback')
+          reference=p._download_speaker_reference('林园',root)
+          lo,hi=1360.12,1411.72
+          frame=root/'frame.png'
+          rows=[]
+          for i in range(104):
+              t=round(lo+(hi-lo)*(i+.5)/104,3)
+              subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',str(t),'-i',str(src),'-frames:v','1',str(frame)],check=True,timeout=15)
+              try:
+                  _,(x,y,w,h),identity=p.select_verified_cover_face([frame],reference)
+              except p.VisualQualityError:continue
+              detail=measure(cv2.imread(str(frame))[y:y+h,x:x+w])
+              rows.append(dict(t=t,score=identity['cosine_score'],sharpness=identity['sharpness'],display=round(detail['value'],2)))
+          rows.sort(key=lambda r:r['sharpness'],reverse=True)
+          report.update(sampled=104,matched=len(rows),native_top=rows[:4],display_top=sorted(rows,key=lambda r:r['display'],reverse=True)[:4])
+          print(report,flush=True)
+          tested=[]
+          for row in rows:
+              if row['sharpness']<60 or len(tested)>=5:break
+              if any(abs(row['t']-t)<1.2 for t in tested):continue
+              tested.append(row['t'])
+              try:
+                  style,reason=p.make_new_video_cover(src,None,[(lo,hi)],'人口老龄化趋势确定','林园',out/'age-after.jpg',
+                          style='editorial',reference_path=reference,source_duration=1784.77,preferred_time=row['t'])
+                  proof=json.loads((out/'age-after.jpg.proof.json').read_text())
+                  validate_candidate(out/'age-after.jpg',proof,style,[(lo,hi)])
+                  report.update(style=style,fallback_reason=reason)
+                  break
+              except p.VisualQualityError as e:print(str(e)[:120])
+          report['tried']=tested
+          (out/'age-result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(report,flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aging-cover-replay
+          path: /tmp/aging-cover/replay/age-*
+          retention-days: 3
