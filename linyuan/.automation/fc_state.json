@@ -178247,8 +178247,8 @@
    "publish_time": "2020-01-31T21:30:03+08:00",
    "production_failure_summary": {
     "slug": "ly-1103-06fc0b",
-    "run_id": 41636740651,
-    "artifact_id": 13231527194,
+    "run_id": 49099503886,
+    "artifact_id": 16671141082,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178263,20 +178263,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：整段话属于叙事性回忆，未包含嘉宾针对某议题的明确判断或结论，不符合独立成片所需的‘完整表达’标准（即观点 + 理由/例子 + 结论）。结尾停留在‘反复说的都是茅台’这一事实描述，未进一步展开分析或给出态度，属于自然叙述结束而非观点收束。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 192.52s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 60.24s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41636740651,
-    "artifact_id": 13231527194,
+    "run_id": 49099503886,
+    "artifact_id": 16671141082,
     "name": "production-reject-ly-1103-06fc0b",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：整段话属于叙事性回忆，未包含嘉宾针对某议题的明确判断或结论，不符合独立成片所需的‘完整表达’标准（即观点 + 理由/例子 + 结论）。结尾停留在‘反复说的都是茅台’这一事实描述，未进一步展开分析或给出态度，属于自然叙述结束而非观点收束。；原文问题：[]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
