@@ -177231,8 +177231,8 @@
    "publish_time": "2023-03-02T06:36:31+00:00",
    "production_failure_summary": {
     "slug": "ly-1110-29c43b",
-    "run_id": 42773573078,
-    "artifact_id": 13743148534,
+    "run_id": 49056201766,
+    "artifact_id": 16652189824,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177247,8 +177247,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/494，总帧数2467；身份匹配但人脸短边不足96px的帧数494"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 45.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 373.70s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/295，总帧数1471；身份匹配但人脸短边不足96px的帧数295"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/187，总帧数934；身份匹配但人脸短边不足96px的帧数187"
      }
     ]
    },
@@ -177259,9 +177279,9 @@
     "name": "production-reject-ly-1110-29c43b",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 42773573078,
@@ -177271,8 +177291,10 @@
    },
    "source_check_exhausted": false,
    "recovery_origin_run_id": 42773573078,
-   "source_check_run_id": 42773573078,
-   "source_check_attempts": 1
+   "source_check_run_id": 49056201766,
+   "source_check_attempts": 1,
+   "source_check_report_id": 16652189824,
+   "source_check_retry_after": 1797140308
   },
   {
    "key": "bilibili_search:BV1ky4y1b7sz",
@@ -177298,8 +177320,8 @@
    "publish_time": "2021-04-06T14:07:07+00:00",
    "production_failure_summary": {
     "slug": "ly-1108-9f351b",
-    "run_id": 42537448984,
-    "artifact_id": 13639928426,
+    "run_id": 49056213680,
+    "artifact_id": 16651983981,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177314,20 +177336,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”无法对应任何已知公司名或行业术语，疑似识别污染。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"九的上涨\", \"kind\": \"unintelligible_ter"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”非明确股票名称或行业指代，疑似识别污染；结合上下文“三一重工”等工程机械公司，此处可能为误识的特定标的（如“酒”或其他），但原文无法确认。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspec"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”非明确股票名称或行业术语，疑似识别污染，无法确认指代对象。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"看的九的上涨\", \"kind\": \"unintelligi"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42537448984,
-    "artifact_id": 13639928426,
+    "run_id": 49056213680,
+    "artifact_id": 16651983981,
     "name": "production-reject-ly-1108-9f351b",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”无法对应任何已知公司名或行业术语，疑似识别污染。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"九的上涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”作为主体指代不明，无法确认具体标的。\"}, {\"sentence_id\": 2, \"quote\": \"没有没有什么这个太大的这个，收入的，啊，那么。\", \"suspect_quote\": \"没有没有什么\", \"kind\": \"unintelligible_term\", \"reason\": \"重复且语义混乱的否定词组，疑似识别错误导致语句不通顺。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
