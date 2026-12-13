@@ -180295,8 +180295,8 @@
    "publish_time": "2026-05-17T08:27:29+08:00",
    "production_failure_summary": {
     "slug": "ly-1213-99a771",
-    "run_id": 49163934572,
-    "artifact_id": 16698987576,
+    "run_id": 49171700936,
+    "artifact_id": 16700552256,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -180313,14 +180313,23 @@
      {
       "stage": "part-quality",
       "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2219.56s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2130.96s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
-   "source_check_report_id": 16698987576,
-   "source_check_run_id": 49163934572,
+   "source_check_report_id": 16700552256,
+   "source_check_run_id": 49171700936,
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797203140
   },
   {
    "key": "weibo_search:5230103422571333",
@@ -180344,7 +180353,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-06T21:54:49+08:00"
+   "publish_time": "2025-11-06T21:54:49+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49172560812,
+    "artifact_id": 16701145927,
+    "name": "source-reject-ly-1213-f25fff",
+    "retained": true
+   },
+   "last_error": "原始素材短边 360 < 480（536x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -322751,6 +322770,13 @@
    "video_id": "BV1txiLB7Eow",
    "ts": 1797200316,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 314 < 480（640x314），画质不达标"
+  },
+  {
+   "slug": "ly-1213-f25fff",
+   "key": "weibo_search:5230103422571333",
+   "video_id": "https://f.video.weibocdn.com/u0/iOLDqZjagx08sLWH8SQg01041203fhgd0E020.mp4",
+   "ts": 1797201339,
+   "error": "原始素材短边 360 < 480（536x360），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
