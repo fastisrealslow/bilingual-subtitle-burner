@@ -179317,7 +179317,92 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-01-19T16:18:16+08:00"
+   "publish_time": "2023-01-19T16:18:16+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1213-7d1f3d",
+    "run_id": 49128854636,
+    "artifact_id": 16689720964,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a5ce85759400083aec6b852efc4de4a00defa4cb71a23a9f5e4fa7a03e8b66ae",
+     "duration_sec": 5200.18,
+     "resolution": {
+      "width": 888,
+      "height": 492,
+      "short_edge": 492
+     },
+     "source_url": "https://m.weibo.cn/detail/4859658328869629"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/600，总帧数2995；身份匹配但人脸短边不足96px的帧数499"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/554，总帧数2767；身份匹配但人脸短边不足96px的帧数554"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1200，总帧数5995；身份匹配但人脸短边不足96px的帧数1200"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/825，总帧数4121；身份匹配但人脸短边不足96px的帧数825"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1613，总帧数8062；身份匹配但人脸短边不足96px的帧数1593"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1808，总帧数9038；身份匹配但人脸短边不足96px的帧数1808"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1213，总帧数6060；身份匹配但人脸短边不足96px的帧数1213"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1192，总帧数5957；身份匹配但人脸短边不足96px的帧数1192"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/546，总帧数2729；身份匹配但人脸短边不足96px的帧数546"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/327，总帧数1632；身份匹配但人脸短边不足96px的帧数327"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/330，总帧数1649；身份匹配但人脸短边不足96px的帧数330"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/285，总帧数1423；身份匹配但人脸短边不足96px的帧数285"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/252，总帧数1255；身份匹配但人脸短边不足96px的帧数252"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49128854636,
+    "artifact_id": 16689720964,
+    "name": "production-reject-ly-1213-7d1f3d",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/600，总帧数2995；身份匹配但人脸短边不足96px的帧数499",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4858808453566376",
@@ -179426,7 +179511,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/600，总帧数2995；身份匹配但人脸短边不足96px的帧数499",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1Dw4m197rk",
@@ -179460,7 +179546,8 @@
    },
    "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1YvxczBEN8",
@@ -321975,6 +322062,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/pfzgbaSglx08y6awPf9S0104120a1KzD0E040.mp4",
    "ts": 1797186023,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[18]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]，confidence=0.773，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.275, 2: 0.2354, 3: 0.3032, 4: 0.3291, 5: 0.3367, 6: 0.306, 7: 0.1827, 8: 0.2977, 9: 0.2924, 10: 0.2573, 11: 0.2359, 12: 0.1819, 13: 0.2512, 14: 0.1528, 15: 0.29, 16: 0.3259, 17: 0.1972, 18: 0.3782}"
+  },
+  {
+   "slug": "ly-1213-7d1f3d",
+   "key": "weibo_search:4859658328869629",
+   "video_id": "http://f.video.weibocdn.com/u0/PBYl4HGagx081GqSIqDC0104120cpGAn0E050.mp4",
+   "ts": 1797186032,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/600，总帧数2995；身份匹配但人脸短边不足96px的帧数499"
   }
  ],
  "reviewed_third_video_0910": {
