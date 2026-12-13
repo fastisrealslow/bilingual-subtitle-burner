@@ -179756,21 +179756,29 @@
    "publish_time": "2026-08-25T02:13:10.991457",
    "production_failure_summary": {
     "slug": "ly-1023-f69a1f",
-    "run_id": 40033759713,
-    "artifact_id": 12536446492,
+    "run_id": 49160346540,
+    "artifact_id": 16697330377,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 758.67s，原始画面不足以保留完整人脸及头顶余量"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 477.30s，原始画面不足以保留完整人脸及头顶余量"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 694.37s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 750.40s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 392.87s，原始画面不足以保留完整人脸及头顶余量"
      }
     ],
     "source_context": {
@@ -179785,15 +179793,15 @@
      "source_url": "https://m.weibo.cn/detail/5335084269831161"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40033759713,
-    "artifact_id": 12536446492,
+    "run_id": 49160346540,
+    "artifact_id": 16697330377,
     "name": "production-reject-ly-1023-f69a1f",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 758.67s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
