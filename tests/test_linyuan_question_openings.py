@@ -109,3 +109,33 @@ def test_real_audio_at_cut(tmp_path,sound,expected):
     assert producer.quiet_question_cut(src,'',.84)==expected
     assert not producer.quiet_question_cut(src,'',1.8)
     assert not producer.quiet_question_cut(tmp_path/'absent.wav','',.84)
+
+
+def test_opening_cleanup_cannot_recycle_a_published_or_exhausted_answer():
+    from exhausted_stories import exhausted_ranges
+    from keynote_proposals import remaining_windows
+    from publishing_experiment import TREATMENT
+    from story_production_backups import plan
+
+    original=interview()
+    # A later independent section must remain discoverable on the same source.
+    cues=original+[dict(start=30+i*5,end=34+i*5,text=f'另一场访谈的第{i}段谈行业需求变化。')
+                   for i in range(30)]
+    raw=selection.select(original,whole_source=True)
+    edited,normal=selection.prepare_question_openings(cues,raw,{},lambda t:True)
+    assert normal[0]['start']==1 and normal[0]['end']==2
+    digest='a'*64
+    history={'published':{'prior':dict(bvid='prior',source_sha256=digest,
+                                      source_segments=[dict(start=0,end=27)])}}
+    meta=dict(source_sha256=digest,segments=[dict(start=edited[1]['start'],end=27)])
+    assert '重叠' in selection.editorial.source_reuse_error(meta,'',history)
+    selected=[dict(normal[0],story_selection={'approved':True})]
+    ordered,start=plan(normal,selected)
+    review=dict(selected=selected,candidates=normal,excluded_published=[],
+                requested_profile=TREATMENT,selection_completed=True,retryable=False,unresolved=[])
+    failures=[dict(stage='part-quality',part=i,reason='原画无法通过真人画面清理门禁',
+                   retryable=False) for i in (1,2)]
+    blocked=exhausted_ranges(edited,ordered,failures,start,review,TREATMENT,TREATMENT,TREATMENT)
+    windows=remaining_windows(edited,blocked)
+    assert blocked==((1,2),) and windows
+    assert all(group[0]['start']>2 for group in windows)

@@ -32,6 +32,10 @@ export OPENCV_VIDEOIO_PRIORITY_LIST=FFMPEG
   tests/test_linyuan_production_history.py \
   tests/test_linyuan_source_selection.py \
   tests/test_linyuan_question_openings.py \
+  tests/test_linyuan_automatic_preview.py \
+  tests/test_linyuan_story_production_backups.py \
+  tests/test_linyuan_company_followup_boundaries.py \
+  tests/test_linyuan_exhausted_stories.py \
   tests/test_linyuan_presentation.py \
   tests/test_linyuan_source_priority.py \
   tests/test_linyuan_runner_dispatch.py \

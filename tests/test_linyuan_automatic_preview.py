@@ -32,6 +32,23 @@ def script(name):
     return module
 
 
+@pytest.mark.parametrize('name', ['automatic-preview', 'story-backup-actual', 'company-followup-actual'])
+def test_previews_use_live_layout_without_claiming_archived_delivery(name):
+    def render(doc, job):
+        return next(s for s in doc['jobs'][job]['steps'] if s.get('id')=='render')
+    workflows=ROOT/'.github/workflows'
+    production=yaml.safe_load((workflows/'linyuan-produce-cn.yml').read_text())
+    preview=yaml.safe_load((workflows/f'linyuan-{name}.yml').read_text())
+    expected=render(production,'produce')['env']['LINYUAN_LAYOUT_RELEASE']
+    assert render(preview,'preview')['env']['LINYUAN_LAYOUT_RELEASE']==expected=='1'
+    assert preview['permissions']=={'contents':'read','actions':'read'}
+    commands='\n'.join(s.get('run','') for s in preview['jobs']['preview']['steps'])
+    assert '--allow-archived-ordinary' not in commands
+    assert '--preview-only' in commands
+    if name=='automatic-preview':
+        assert commands.count('verify_linyuan_story_delivery.py')==1
+
+
 def test_preview_matches_production_steps_and_has_no_publication_capability():
     builder=script('build_linyuan_automatic_preview')
     doc=yaml.safe_load(builder.TARGET.read_text())

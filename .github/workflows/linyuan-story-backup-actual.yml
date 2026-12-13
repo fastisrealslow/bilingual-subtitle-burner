@@ -241,6 +241,7 @@ jobs:
         REPAIR_BVID: ${{ inputs.repair_bvid }}
         RENDER_SLUG: ${{ env.RUN_SLUG }}
         OUTPUT_LAYOUT: ${{ env.OUTPUT_LAYOUT || 'auto' }}
+        LINYUAN_LAYOUT_RELEASE: '1'
         LINYUAN_EDITORIAL_PROFILE: ${{ env.LINYUAN_EDITORIAL_PROFILE || 'baseline' }}
       run: "set -euo pipefail\n# The history snapshot was validated before downloads or inference.\npython -c 'from\
         \ publication_history import read; read(\"_publication_state.json\")'\nif [ -n \"$REPAIR_BVID\" ]; then\n\
@@ -409,6 +410,7 @@ jobs:
       if: always() && steps.archive_accepted.outcome == 'success'
       run: python compact_delivery.py --directory "deliver/$RUN_SLUG" --slug "$RUN_SLUG" --preview-only
     - name: 上传成片到 Artifact
+      id: delivery_upload
       if: always() && steps.compact_delivery.outcome == 'success'
       uses: actions/upload-artifact@v4
       with:
