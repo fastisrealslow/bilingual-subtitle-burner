@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797121612,
+  "updated_at": 1797121791,
   "inventory_updated_at": 1797121602,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8207,
+      "shortfall": 1793
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 164,
-    "active_or_recovering_sources": 54,
+    "active_or_recovering_sources": 56,
     "waiting_candidates": 493,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -608,9 +608,9 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797121609,
-    "records": 23708,
-    "video_records": 21045,
+    "updated_at": 1797121788,
+    "records": 23709,
+    "video_records": 21046,
     "initial_candidates": 845,
     "duration_eligible_records": 625,
     "candidate_count": 493,
@@ -621,7 +621,7 @@
       "speaker_unconfirmed": 12032,
       "already_attempted_or_cooling": 5013,
       "unrelated": 115,
-      "clip_title": 1911,
+      "clip_title": 1912,
       "reference_only": 1034,
       "noise": 55,
       "published_topic_cooldown": 1,
@@ -4591,14 +4591,14 @@
   },
   "counts": {
     "complete": 241,
-    "failed": 2986,
+    "failed": 2985,
     "paused": 12,
-    "interrupted": 12,
+    "interrupted": 11,
     "excluded": 131,
     "experiment_fallback": 192,
     "ready": 58,
     "validation_failed": 2,
-    "retry_queued": 48,
+    "retry_queued": 50,
     "running": 6,
     "unknown": 2
   },
@@ -56776,24 +56776,6 @@
       "run_updated_at": "2026-11-12T01:32:03Z"
     },
     {
-      "slug": "ly-1112-f274fb",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1794447025,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 43134955514,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/43134955514",
-      "run_started_at": "2026-11-12T01:30:25Z",
-      "run_updated_at": "2026-11-12T01:38:17Z"
-    },
-    {
       "slug": "ly-1112-e99d5d",
       "status": "failed",
       "detail": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
@@ -56810,24 +56792,6 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/43134973498",
       "run_started_at": "2026-11-12T01:30:34Z",
       "run_updated_at": "2026-11-12T02:09:14Z"
-    },
-    {
-      "slug": "ly-1112-ec87d1",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1794452290,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 43144984132,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/43144984132",
-      "run_started_at": "2026-11-12T02:58:10Z",
-      "run_updated_at": "2026-11-12T03:05:58Z"
     },
     {
       "slug": "ly-1112-212ca4",
@@ -70913,11 +70877,11 @@
     },
     {
       "slug": "ly-1210-9202db",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，此处识别为同音异义人名“林元”。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reason\": \"年份与月份组合疑似识别错误，需核对原音确认是否为“二零零六年五月”或其他时间。\"}, {\"sentence_id\": 4, \"quote\": \"你看这个故是当时是两千万，到今年的三月二十一号是四千六百一十一万。\", \"suspect_quote\": \"四千六百一十一万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额数字识别可能错误，需核对原音确认具体数值。\"}, {\"sentence_id\": 5, \"quote\": \"我让他传了个单，是九千零七十六万。\", \"suspect_quote\": \"九千零七十六万\", \"kind\": \"unintelligible_term\", \"reason\": \"金额数字识别可能错误，需核对原音确认具体数值。\"}, {\"sentence_id\": 10, \"quote\": \"零一年到现在是八十倍以上。\", \"suspect_quote\": \"八十倍以上\", \"kind\": \"unintelligible_term\", \"reason\": \"倍数描述疑似识别错误，需核对原音确认具体数值。\"}, {\"sentence_id\": 11, \"quote\": \"二零零六年，在股市赚得盆满钵满之后，林源开通了博客，接连发布自己的炒股战绩和心得，一时间引来众多粉丝的关注。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，此处识别为同音异义人名“林源”。\"}]",
       "signature": {
         "ts": 1797120387,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -71054,6 +71018,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49045305657",
       "run_started_at": "2026-12-13T00:22:44Z",
       "run_updated_at": "2026-12-13T00:22:48Z"
+    },
+    {
+      "slug": "ly-1112-ec87d1",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797121658,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797121657,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 43144984132,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/43144984132",
+      "run_started_at": "2026-11-12T02:58:10Z",
+      "run_updated_at": "2026-11-12T03:05:58Z"
+    },
+    {
+      "slug": "ly-1112-f274fb",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797121674,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797121673,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 43134955514,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/43134955514",
+      "run_started_at": "2026-11-12T01:30:25Z",
+      "run_updated_at": "2026-11-12T01:38:17Z"
     }
   ],
   "runs": {
