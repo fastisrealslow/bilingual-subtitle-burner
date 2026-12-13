@@ -176893,8 +176893,8 @@
    "publish_time": "2021-12-06T18:58:32+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-9fa3e7",
-    "run_id": 48975348500,
-    "artifact_id": 16616834262,
+    "run_id": 49040572865,
+    "artifact_id": 16645062516,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176909,21 +176909,33 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 28.13s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 205.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 48975348500,
     "artifact_id": 16616834262,
     "name": "production-reject-ly-1122-9fa3e7",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 45051415223,
@@ -176936,10 +176948,11 @@
      "ts": 1797083347
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 48975348500,
-   "source_check_run_id": 48975348500,
-   "source_check_attempts": 2
+   "source_check_run_id": 49040572865,
+   "source_check_attempts": 2,
+   "source_check_report_id": 16645062516
   },
   {
    "key": "bilibili_search:BV19t6qBFEdL",
@@ -176965,8 +176978,8 @@
    "publish_time": "2026-01-30T12:58:18+00:00",
    "production_failure_summary": {
     "slug": "ly-1113-cadcb6",
-    "run_id": 43335776822,
-    "artifact_id": 13998065970,
+    "run_id": 49041307370,
+    "artifact_id": 16645734022,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -176981,20 +176994,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 43335776822,
-    "artifact_id": 13998065970,
+    "run_id": 49041307370,
+    "artifact_id": 16645734022,
     "name": "production-reject-ly-1113-cadcb6",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -177099,8 +177116,8 @@
    "publish_time": "2021-01-01T06:08:28+00:00",
    "production_failure_summary": {
     "slug": "ly-1112-eb4f16",
-    "run_id": 43295120006,
-    "artifact_id": 13978149322,
+    "run_id": 49042005967,
+    "artifact_id": 16645672733,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177115,20 +177132,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3.03s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 9.80s，原始画面不足以保留完整人脸及头顶余量"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 43295120006,
-    "artifact_id": 13978149322,
+    "run_id": 49042005967,
+    "artifact_id": 16645672733,
     "name": "production-reject-ly-1112-eb4f16",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
