@@ -168560,21 +168560,13 @@
    "publish_time": "2025-11-04T16:45:33+08:00",
    "production_failure_summary": {
     "slug": "ly-1126-40c39d",
-    "run_id": 49044561343,
-    "artifact_id": 16647625613,
+    "run_id": 48969747444,
+    "artifact_id": 16614897960,
     "accepted": 0,
     "failures": [
      {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"最早的这个新能源汽车，这贾跃亭干的最好，是吧？\", \"suspect_quote\": \"贾跃亭\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：‘贾跃亭’为人名，但结合上下文‘新能源汽车’及口语习惯，可能存在识别污染（如将‘李斌’、‘何小鹏’或其他人物误识，或‘贾跃亭’本身在特定语境下指代不明需核实），且该句存在反问语气‘是吧？’，需确认是否应保留或修正为明确主体。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "真人动态区仍有稳定来源角标：[(0.0, 0.8468085106382979, 0.0981012658227848, 0.9234042553191489)]"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
      }
     ]
    },
@@ -169799,17 +169791,13 @@
    "publish_time": "2026-12-07T10:57:48+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-5a744d",
-    "run_id": 49050552483,
-    "artifact_id": 16649731773,
+    "run_id": 48978655466,
+    "artifact_id": 16618686545,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
       "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人\", \"kind\": \"unintelligible_term\", \"reason\": \"重复‘老年人’疑似识别污染，需核实是否为口误或特定表述。\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上\", \"kind\": \"unintelligible_term\", \"r"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十七。\", \"suspect_quote\": \"家说我闭着眼睛明年一开始又是增长百分之十七\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘家说’疑似识别污染，结合上下文应为否定或特定称谓（如‘大家说’、‘贾说’等），此处含义不明；‘闭着眼睛’为口语比喻，但‘明年一开始又是增长百分之十七’中‘又是’与前后文逻辑矛盾（前句提人口红利，后句立即反驳人口下降），且‘家说’导致主体指\"}]"
      }
     ]
    },
@@ -323598,7 +323586,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1796730703,
- "rule_recovery_page": 3,
+ "rule_recovery_page": 4,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -323931,5 +323919,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 329
+ "medium_history_cursor": 332
 }
