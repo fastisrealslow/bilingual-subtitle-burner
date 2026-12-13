@@ -177363,8 +177363,8 @@
    "publish_time": "2026-11-08T22:30:01+08:00",
    "production_failure_summary": {
     "slug": "ly-1108-c88a7b",
-    "run_id": 42513055871,
-    "artifact_id": 13630735687,
+    "run_id": 49070882943,
+    "artifact_id": 16659280472,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177379,20 +177379,32 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾表达中断且语义混乱，未提出任何可被验证的投资观点、消费判断或逻辑推导；存在大量无意义感叹词和疑似语音识别错误（如‘爱疯呀’、‘乔峰’），导致无法提取有效观点。；原文问题：[[\"爱疯呀！\", \"‘爱疯呀！’语义不明，疑似‘苹果’的误听或无意义感叹，影响理解。\"], [\"这个就是啊，在毛天下有八千种。\", \"‘毛天下’明显为语音识别错误（应为‘茅台’），但按规则不得自行改写，且该错误导致句子逻辑断裂。\"], [\"茅台、五粮液、茅台，哎，就是乔峰。\", \"‘乔峰’与上下文（白酒品牌）完全无关，疑似严重误听或无意义插入，破坏表达完整性。\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配303/570，总帧数1331；身份匹配但人脸短边不足96px的帧数26"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：片段以嘉宾对芯片行业利润爆发的判断开始，中间穿插了对市场不确定性和突发性的解释，最后落脚于股民心态调整的建议。虽然口语中有大量填充词和重复（如‘这个这个’、‘啊！’），但核心逻辑链条完整：提出观点（生意突然来）-> 举例论证（芯片暴利）-> 得出结论（不要叹气，发财是一阵）。没有未回答的新问题，也没有切断必要论述。；原文问题：[[\"他把今年二十多亿的，今年能挣他妈一千多亿，难道不是？\", \"‘他把今年二十多亿的，今年能挣他妈一千多亿’中‘他妈’为口语脏话，虽不影响核心数据理解，但属于非正式表达；若严格审核需标记，但根据任务说明‘语气词、常见口语比喻本身不算错误’，此处主要问题"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42513055871,
-    "artifact_id": 13630735687,
+    "run_id": 49070882943,
+    "artifact_id": 16659280472,
     "name": "production-reject-ly-1108-c88a7b",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾表达中断且语义混乱，未提出任何可被验证的投资观点、消费判断或逻辑推导；存在大量无意义感叹词和疑似语音识别错误（如‘爱疯呀’、‘乔峰’），导致无法提取有效观点。；原文问题：[[\"爱疯呀！\", \"‘爱疯呀！’语义不明，疑似‘苹果’的误听或无意义感叹，影响理解。\"], [\"这个就是啊，在毛天下有八千种。\", \"‘毛天下’明显为语音识别错误（应为‘茅台’），但按规则不得自行改写，且该错误导致句子逻辑断裂。\"], [\"茅台、五粮液、茅台，哎，就是乔峰。\", \"‘乔峰’与上下文（白酒品牌）完全无关，疑似严重误听或无意义插入，破坏表达完整性。\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -177430,8 +177442,8 @@
    "publish_time": "2026-12-06T23:57:48+08:00",
    "production_failure_summary": {
     "slug": "ly-1206-608297",
-    "run_id": 48992619596,
-    "artifact_id": 16625395954,
+    "run_id": 49070894679,
+    "artifact_id": 16657828774,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177455,19 +177467,23 @@
      },
      {
       "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     },
+     {
+      "stage": "part-quality",
       "reason": "与已发布内容文字指纹重复：转写片段重合 50%（BV1BLCMzjEaV）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48992619596,
-    "artifact_id": 16625395954,
+    "run_id": 49070894679,
+    "artifact_id": 16657828774,
     "name": "production-reject-ly-1206-608297",
     "retained": true
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -177517,8 +177533,8 @@
    "publish_time": "2026-07-08T16:17:50+00:00",
    "production_failure_summary": {
     "slug": "ly-1108-dc73bd",
-    "run_id": 42456705979,
-    "artifact_id": 13607174808,
+    "run_id": 49071534884,
+    "artifact_id": 16659140620,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177533,20 +177549,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 86.73s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 79%（BV1zFsZ6dEuP）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 79%（BV1zFsZ6dEuP）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42456705979,
-    "artifact_id": 13607174808,
+    "run_id": 49071534884,
+    "artifact_id": 16659140620,
     "name": "production-reject-ly-1108-dc73bd",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 86.73s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
