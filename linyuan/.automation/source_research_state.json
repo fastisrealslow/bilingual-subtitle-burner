@@ -11021,13 +11021,13 @@
       "family": "hnw_course",
       "priority": 5,
       "status": "retry_wait",
-      "attempts": 1,
+      "attempts": 2,
       "family_status": "search_clue_not_verified",
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1797090971.3567576,
-      "next_retry_at": 1797112571.3567576,
+      "last_attempt_at": 1797121784.429357,
+      "next_retry_at": 1797164984.429357,
       "download_partial_bytes": 0
     },
     "a8eb97a46c1cb14d7efa": {
@@ -11181,13 +11181,13 @@
       "family": "simuwang_2026_10_15",
       "priority": 5,
       "status": "retry_wait",
-      "attempts": 1,
+      "attempts": 2,
       "family_status": "search_clue_not_verified",
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "TimeoutExpired",
-      "last_attempt_at": 1797090935.3936427,
-      "next_retry_at": 1797112535.3936427,
+      "last_attempt_at": 1797121781.7916925,
+      "next_retry_at": 1797164981.7916925,
       "download_partial_bytes": 0
     },
     "afa653c41829d5b73588": {
@@ -11195,15 +11195,37 @@
       "role": "mother",
       "family": "dadao_2026_06",
       "priority": 5,
-      "status": "retry_wait",
+      "status": "inspected",
       "attempts": 1,
       "family_status": "search_clue_not_verified",
-      "fingerprint_cache_available": false,
+      "fingerprint_cache_available": true,
       "cache_recovery_needed": false,
-      "last_error": "TimeoutExpired",
-      "last_attempt_at": 1797094689.220393,
-      "next_retry_at": 1797116289.220393,
-      "download_partial_bytes": 0
+      "last_error": null,
+      "last_attempt_at": 1797121945.8365426,
+      "next_retry_at": 0,
+      "download_partial_bytes": 0,
+      "evidence": {
+        "sha256": "0cb3b6ef93406c90464521584e226d29f9bbc221ade1e877f4332e21eabd3b06",
+        "duration_sec": 3869.133,
+        "frames": [
+          {
+            "file": "frame-0.jpg",
+            "seconds": 5
+          },
+          {
+            "file": "frame-1.jpg",
+            "seconds": 15
+          },
+          {
+            "file": "frame-2.jpg",
+            "seconds": 1934.57
+          }
+        ],
+        "audio_fingerprint_count": 31229,
+        "media_integrity": "passed",
+        "production_quality": "not_evaluated"
+      },
+      "evidence_run_id": "49016649330"
     },
     "1ee0b1091eedfae7d66b": {
       "url": "https://www.bilibili.com/video/BV1kL411o7ps",
@@ -11363,31 +11385,17 @@
     }
   },
   "reference_refresh": {
-    "status": "retry_next_run",
-    "error": "RuntimeError",
+    "status": "searched",
     "new_bvids": [],
     "collections": {
       "account_feed_complete": false,
-      "collection_listing_complete": false,
+      "collection_listing_complete": true,
       "discovery": "public_collections_plus_existing_reference_catalog",
-      "errors": [
-        {
-          "stage": "collection_page",
-          "season_id": 5016608,
-          "page": 2,
-          "error": "ValueError"
-        },
-        {
-          "stage": "collection_page",
-          "season_id": 6836119,
-          "page": 1,
-          "error": "ValueError"
-        }
-      ]
+      "errors": []
     }
   },
-  "search_cursor": 14,
-  "updated_at": 1797120573,
-  "last_run_id": "49015394078",
+  "search_cursor": 2,
+  "updated_at": 1797121945,
+  "last_run_id": "49016649330",
   "audio_match_candidates": []
 }
