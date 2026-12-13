@@ -178430,8 +178430,8 @@
    "publish_time": "2025-02-21T04:13:28+08:00",
    "production_failure_summary": {
     "slug": "ly-1101-19f2ff",
-    "run_id": 41340416292,
-    "artifact_id": 13097406217,
+    "run_id": 49099485884,
+    "artifact_id": 16670671989,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178446,6 +178446,10 @@
     },
     "failures": [
      {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
       "stage": "editorial-selection",
       "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
      }
@@ -178458,9 +178462,9 @@
     "name": "production-reject-ly-1101-19f2ff",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 41340416292,
@@ -178470,8 +178474,10 @@
    },
    "source_check_exhausted": false,
    "recovery_origin_run_id": 41340416292,
-   "source_check_run_id": 41340416292,
-   "source_check_attempts": 1
+   "source_check_run_id": 49099485884,
+   "source_check_attempts": 1,
+   "source_check_report_id": 16670671989,
+   "source_check_retry_after": 1797160969
   },
   {
    "key": "weibo_search:4466908345120974",
