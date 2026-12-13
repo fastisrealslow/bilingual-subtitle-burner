@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797146565,
+  "updated_at": 1797146796,
   "inventory_updated_at": 1797146554,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8535,
+      "shortfall": 1465
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 176,
-    "active_or_recovering_sources": 30,
+    "active_or_recovering_sources": 32,
     "waiting_candidates": 909,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -616,7 +616,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797146561,
+    "updated_at": 1797146793,
     "records": 24414,
     "video_records": 21748,
     "initial_candidates": 1299,
@@ -7926,14 +7926,14 @@
   },
   "counts": {
     "complete": 242,
-    "failed": 2999,
+    "failed": 2997,
     "paused": 12,
     "interrupted": 11,
     "excluded": 131,
     "experiment_fallback": 191,
     "ready": 70,
     "validation_failed": 2,
-    "retry_queued": 24,
+    "retry_queued": 26,
     "unknown": 2,
     "running": 6
   },
@@ -53411,24 +53411,6 @@
       "run_updated_at": "2026-11-07T11:33:47Z"
     },
     {
-      "slug": "ly-1107-94cb06",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1794050148,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 42367431585,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42367431585",
-      "run_started_at": "2026-11-07T11:15:48Z",
-      "run_updated_at": "2026-11-07T11:23:13Z"
-    },
-    {
       "slug": "ly-1107-40f5d2",
       "status": "failed",
       "detail": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
@@ -53573,24 +53555,6 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42371849242",
       "run_started_at": "2026-11-07T12:17:57Z",
       "run_updated_at": "2026-11-07T13:31:55Z"
-    },
-    {
-      "slug": "ly-1107-5057fe",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1794057774,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 42376700131,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42376700131",
-      "run_started_at": "2026-11-07T13:22:54Z",
-      "run_updated_at": "2026-11-07T13:31:14Z"
     },
     {
       "slug": "ly-1107-a92ebd",
@@ -74389,6 +74353,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49081122753",
       "run_started_at": "2026-12-13T07:18:43Z",
       "run_updated_at": "2026-12-13T07:18:47Z"
+    },
+    {
+      "slug": "ly-1107-5057fe",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797146609,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797146608,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 42376700131,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42376700131",
+      "run_started_at": "2026-11-07T13:22:54Z",
+      "run_updated_at": "2026-11-07T13:31:14Z"
+    },
+    {
+      "slug": "ly-1107-94cb06",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797146624,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797146623,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 42367431585,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42367431585",
+      "run_started_at": "2026-11-07T11:15:48Z",
+      "run_updated_at": "2026-11-07T11:23:13Z"
     }
   ],
   "runs": {
