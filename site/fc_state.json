@@ -180849,8 +180849,8 @@
    "publish_time": "2026-05-17T08:27:29+08:00",
    "production_failure_summary": {
     "slug": "ly-1213-99a771",
-    "run_id": 49171700936,
-    "artifact_id": 16700552256,
+    "run_id": 49176709213,
+    "artifact_id": 16702857852,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -180878,11 +180878,13 @@
      }
     ]
    },
-   "source_check_report_id": 16700552256,
-   "source_check_run_id": 49171700936,
+   "source_check_report_id": 16702857852,
+   "source_check_run_id": 49176709213,
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "bilibili_search:BV1r8mNYyEzd",
@@ -180930,7 +180932,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-30T15:51:25+00:00"
+   "publish_time": "2024-09-30T15:51:25+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49178529183,
+    "artifact_id": 16703275940,
+    "name": "source-reject-ly-1213-8e4696",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5250377785286375",
@@ -323427,6 +323439,13 @@
    "video_id": "BV112iGBKEn1",
    "ts": 1797203158,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 314 < 480（640x314），画质不达标"
+  },
+  {
+   "slug": "ly-1213-8e4696",
+   "key": "bilibili_search:BV1knxbeGE7t",
+   "video_id": "BV1knxbeGE7t",
+   "ts": 1797204664,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
