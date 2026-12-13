@@ -177436,8 +177436,8 @@
    "publish_time": "2021-01-04T02:13:59+00:00",
    "production_failure_summary": {
     "slug": "ly-1107-967c14",
-    "run_id": 42419448598,
-    "artifact_id": 13592309243,
+    "run_id": 49073289062,
+    "artifact_id": 16659324066,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177452,8 +177452,12 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：意群以未完成的连接词结束：这个玩意儿谁能统计到今天的地产有多少库存？这倒是这倒是。请重新按原文输出全部字幕。上次分屏文本：[\"你还是不是太看好地产\", \"我不是不看好\", \"我觉得有风险未来\", \"风险巨大你不能说完全它不行\", \"但是风险大\", \"它毕竟还是一个刚需这是是持续需求中国人买房子是一个刚需我认为\", \"对但是市场又大占的太多了是吧\", \"你除非你你\", \"再增加一倍它有阶段性的有个消化的过程的因为你的高杠杆对吧\", \"嗯再买呢也买了差不多\", \"说什么都不相信他最后都要让你实现\", \"叫东日本的这个地产他总是会有周期\", \"嗯都是意思是吧\", \"他不像嘴巴"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
      }
     ]
    },
@@ -177464,9 +177468,9 @@
     "name": "production-reject-ly-1107-967c14",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：意群以未完成的连接词结束：这个玩意儿谁能统计到今天的地产有多少库存？这倒是这倒是。请重新按原文输出全部字幕。上次分屏文本：[\"你还是不是太看好地产\", \"我不是不看好\", \"我觉得有风险未来\", \"风险巨大你不能说完全它不行\", \"但是风险大\", \"它毕竟还是一个刚需这是是持续需求中国人买房子是一个刚需我认为\", \"对但是市场又大占的太多了是吧\", \"你除非你你\", \"再增加一倍它有阶段性的有个消化的过程的因为你的高杠杆对吧\", \"嗯再买呢也买了差不多\", \"说什么都不相信他最后都要让你实现\", \"叫东日本的这个地产他总是会有周期\", \"嗯都是意思是吧\", \"他不像嘴巴的需求嘴巴的需求是虚空\", \"你没有库存\", \"这个玩意儿谁能统计到今天的地产有多少库存这倒是这倒是\"]",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 42419448598,
@@ -177476,8 +177480,10 @@
    },
    "source_check_exhausted": false,
    "recovery_origin_run_id": 42419448598,
-   "source_check_run_id": 42419448598,
-   "source_check_attempts": 1
+   "source_check_run_id": 49073289062,
+   "source_check_attempts": 1,
+   "source_check_report_id": 16659324066,
+   "source_check_retry_after": 1797145987
   },
   {
    "key": "bilibili_search:BV1Gj411C73E",
@@ -177503,8 +177509,8 @@
    "publish_time": "2023-09-23T10:39:42+00:00",
    "production_failure_summary": {
     "slug": "ly-1107-1f4205",
-    "run_id": 42417926396,
-    "artifact_id": 13592836252,
+    "run_id": 49073879356,
+    "artifact_id": 16660386169,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177519,20 +177525,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42417926396,
-    "artifact_id": 13592836252,
+    "run_id": 49073879356,
+    "artifact_id": 16660386169,
     "name": "production-reject-ly-1107-1f4205",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -177637,8 +177647,8 @@
    "publish_time": "2026-12-06T09:49:52+08:00",
    "production_failure_summary": {
     "slug": "ly-1206-f76576",
-    "run_id": 48992601597,
-    "artifact_id": 16624438515,
+    "run_id": 49073902883,
+    "artifact_id": 16659915951,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177662,19 +177672,23 @@
      },
      {
       "stage": "part-quality",
-      "reason": "真人动态区仍有稳定来源角标：[(0.0, 0.8893617021276595, 0.13449367088607594, 0.997872340425532)]"
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 50%（BV1BLCMzjEaV）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48992601597,
-    "artifact_id": 16624438515,
+    "run_id": 49073902883,
+    "artifact_id": 16659915951,
     "name": "production-reject-ly-1206-f76576",
     "retained": true
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -177724,8 +177738,8 @@
    "publish_time": "2026-01-30T16:16:06+08:00",
    "production_failure_summary": {
     "slug": "ly-1107-7a922f",
-    "run_id": 42391686811,
-    "artifact_id": 13581484441,
+    "run_id": 49074449941,
+    "artifact_id": 16660256559,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177740,20 +177754,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"这个快速消费品是适合过去一百年虽然也有像今天这样AI、联网，只有钢铁、飞机是吧？\", \"suspect_quote\": \"AI、联网\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语识别污染，无法确认具体词汇\"}, {\"sentence_id\": 13, \"quote\": \"还有五亿的是，看今天那个房地产，钱大家都认为这是房地产企业能挣钱。\", \"suspect_quote\": \"五亿\", \"kind\": \"ambiguous_number_or_negation\", \"reaso"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 29.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配242/401，总帧数792；身份匹配但人脸短边不足96px的帧数97"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42391686811,
-    "artifact_id": 13581484441,
+    "run_id": 49074449941,
+    "artifact_id": 16660256559,
     "name": "production-reject-ly-1107-7a922f",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"这个快速消费品是适合过去一百年虽然也有像今天这样AI、联网，只有钢铁、飞机是吧？\", \"suspect_quote\": \"AI、联网\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语识别污染，无法确认具体词汇\"}, {\"sentence_id\": 13, \"quote\": \"还有五亿的是，看今天那个房地产，钱大家都认为这是房地产企业能挣钱。\", \"suspect_quote\": \"五亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值含义不明，缺乏上下文支撑\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
