@@ -1,0 +1,113 @@
+name: Apply approved 720p source portrait to verified archive
+on:
+  push:
+    branches: [codex/apply-cover-1213]
+    paths: ['.github/workflows/apply-cover-1213.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q requests jieba
+      - name: Check verified archive
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python -u - <<'PY'
+          import os,json,base64,hashlib,time
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from platform_collections import Client
+          from reviewed_updates import creator_detail,payload_for
+          BVID='BV1CQyTzdEvF'
+          AID=117776559639191
+          CID=44408570332
+          TITLE='林园：人口老龄化趋势确定，我们投这个方向'
+          OLD='/bfs/archive/3b4a1d5da01931f5b4e7c8e01abf398be12cce1e.jpg'
+          OLD_SHA='607fefe36b7a375a878b8203440870480a0b3615ab1fcdb5c9d2b82fa45fc40d'
+          VIDEO='4c6f32c59c5e3fdfe43857ed03a47a90fa2d1930c9b0a1007e8ad95e727b545c'
+          MOTHER='a77372dc4ebb7acc1b18b0c9348b8433b46b5e93e0363df1ea214272bbfe97e2'
+          receipt=json.load(open('linyuan/.automation/fc_state.json'))['published']['ly-1206-0b8877']['parts'][0]
+          assert (receipt['bvid'],receipt['title'],receipt['source_sha256'],receipt['fingerprints']['sha256'])==(BVID,TITLE,MOTHER,VIDEO)
+          assert [(v['start'],v['end'])for v in receipt['source_segments']]==[(1360.12,1411.72)]
+          client=Client(os.environ['BILIBILI_COOKIES'])
+          client.identity()
+          print('account verified')
+          def detail():
+              d=creator_detail(client.session,BVID)
+              a=d.get('archive') or d.get('Archive')
+              assert int(a['aid'])==AID and a.get('bvid') in (None,BVID) and a['title']==TITLE
+              assert len(d['videos'])==1 and int(d['videos'][0]['cid'])==CID
+              return d,a
+          d,a=detail()
+          print('validated creator title, cid, aid',urlsplit(a['cover']).path==OLD, 'state',a.get('state'), 'videos',len(d['videos']), 'has tags',bool(a.get('tag')), 'copyright',a.get('copyright'))
+          public=client.video(BVID)
+          assert public['title']==TITLE and public['aid']==AID and public['pages'][0]['cid']==CID
+          print('public',urlsplit(public['pic']).path==OLD)
+          item=dict(bvid=BVID,title=TITLE,old_title=TITLE)
+          def payload(current,url):
+              payload=payload_for(current,item,url)
+              payload['videos'][0]['title']=current['videos'][0]['title']
+              return payload
+          print('editable field names',sorted(payload(d,a['cover'])))
+          import requests
+          from replay_stock_cover import validate_candidate
+          folder=Path('reviewed-cover')
+          photo=folder/'age-after.jpg'
+          sha=lambda data:hashlib.sha256(data).hexdigest()
+          report=json.loads((folder/'age-result.json').read_text())
+          proof=json.loads((folder/'age-after.jpg.proof.json').read_text())
+          assert report['exact_source'] is False and report['style']=='editorial'
+          assert proof['source_resolution']=={'width':720,'height':1280}
+          assert proof['source_identity']['source_second']==1401.4 and proof['source_identity']['sharpness']==68.77
+          assert sha(photo.read_bytes())==proof['sha256']=='c3cd841d29d801e35cdbb0b956a79242723987acc18ed3bb46b720da35067fa3'
+          validate_candidate(photo,proof,report['style'],[(1360.12,1411.72)])
+          assert report['style']=='scene' or ''.join(proof['headline_lines'])=='人口老龄化趋势确定'
+          def cdn(url):
+              parts=urlsplit(url)
+              import re
+              print('cdn',parts.hostname,parts.path[:110])
+              assert parts.hostname.endswith(('.hdslb.com','.biliimg.com','.bilibili.com')) and re.fullmatch(r'/bfs/[a-zA-Z0-9/_-]+[.](jpg|jpeg|png|webp)',parts.path)
+              r=requests.get('https://i2.hdslb.com'+parts.path,headers={'User-Agent':'Mozilla/5.0','Referer':'https://www.bilibili.com/'},timeout=20,allow_redirects=False)
+              assert r.status_code==200
+              print('CDN sha',sha(r.content))
+              return sha(r.content)
+          assert os.environ['GITHUB_RUN_ATTEMPT']=='1'
+          assert a.get('state')==0 and urlsplit(a['cover']).path==urlsplit(public['pic']).path==OLD
+          assert cdn(public['pic'])==OLD_SHA
+          assert a.get('tag') and a.get('copyright')==public['copyright']
+          assert a.get('title')==public['title'] and a.get('desc') is not None
+          cover='https://archive.biliimg.com/bfs/archive/8df97f206aa278918288df610d480242e7167465.jpg'
+          assert cdn(cover)==proof['sha256']
+          print('verified upload',urlsplit(cover).path)
+          current,ca=detail()
+          assert ca.get('state')==0 and urlsplit(ca['cover']).path==OLD and payload(current,cover)==payload(d,cover)
+          before=payload(current,ca['cover'])
+          desired=payload(current,cover)
+          assert [k for k in desired if desired[k]!=before[k]]==['cover']
+          print('one cover edit requested')
+          client.call('/x/vu/web/edit',payload=desired)
+          print('edit accepted')
+          for i in range(8):
+              time.sleep(6 if i else 2)
+              updated,ua=detail()
+              public=client.video(BVID)
+              creator=urlsplit(ua['cover']).path==urlsplit(cover).path
+              online=urlsplit(public['pic']).path==urlsplit(cover).path
+              assert public['title']==TITLE and public['aid']==AID and public['pages'][0]['cid']==CID
+              print('verification',dict(creator=creator,public=online,state=ua.get('state'),same_tags=ua.get('tag')==ca.get('tag'),same_desc=ua.get('desc')==ca.get('desc')))
+              if creator and online:
+                  assert cdn(public['pic'])==proof['sha256']
+                  print('verified public image hash')
+                  break
+          PY
