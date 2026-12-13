@@ -1,19 +1,39 @@
 {
-  "run_id": "49027791853",
+  "run_id": "49027916676",
   "processed": 3,
-  "inspected": 30,
+  "inspected": 32,
   "historical_media_verified": 289,
-  "cache_recovery_pending": 259,
-  "pending": 323,
+  "cache_recovery_pending": 257,
+  "pending": 321,
   "audio_matches": [],
   "reference_refresh": {
-    "status": "searched",
+    "status": "retry_next_run",
+    "error": "RuntimeError",
     "new_bvids": [],
     "collections": {
       "account_feed_complete": false,
-      "collection_listing_complete": true,
+      "collection_listing_complete": false,
       "discovery": "public_collections_plus_existing_reference_catalog",
-      "errors": []
+      "errors": [
+        {
+          "stage": "collection_page",
+          "season_id": 6285434,
+          "page": 4,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 5016608,
+          "page": 1,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 6836119,
+          "page": 1,
+          "error": "ValueError"
+        }
+      ]
     }
   },
   "jobs": {
@@ -10265,14 +10285,14 @@
       "role": "mother",
       "family": "phoenix_2026_09",
       "priority": 0,
-      "status": "pending",
-      "attempts": 2,
+      "status": "retry_wait",
+      "attempts": 3,
       "family_status": "search_clue_not_verified",
       "fingerprint_cache_available": false,
       "cache_recovery_needed": true,
-      "last_error": null,
-      "last_attempt_at": 1795861950.3099825,
-      "next_retry_at": 0,
+      "last_error": "TimeoutExpired",
+      "last_attempt_at": 1797138318.288447,
+      "next_retry_at": 1797224718.288447,
       "download_partial_bytes": 0,
       "evidence": {
         "sha256": "e3d7b1cf69f2b8a0a06511e2c61795c60aa039244fe931ab05e461a81dfdc432",
@@ -10798,12 +10818,12 @@
       "role": "mother",
       "family": "phoenix_2026_09",
       "priority": 0,
-      "status": "pending",
+      "status": "inspected",
       "attempts": 0,
       "family_status": "search_clue_not_verified",
-      "fingerprint_cache_available": false,
-      "cache_recovery_needed": true,
-      "last_attempt_at": 1796680996.1253414,
+      "fingerprint_cache_available": true,
+      "cache_recovery_needed": false,
+      "last_attempt_at": 1797138479.5376248,
       "next_retry_at": 0,
       "last_error": null,
       "evidence": {
@@ -10827,7 +10847,7 @@
         "media_integrity": "passed",
         "production_quality": "not_evaluated"
       },
-      "evidence_run_id": "47928554383"
+      "evidence_run_id": "49027916676"
     },
     "122fa484e9b0d93d4c0c": {
       "url": "https://www.bilibili.com/video/BV1JX4y1J7AK",
@@ -10935,12 +10955,12 @@
       "role": "mother",
       "family": "investor_call",
       "priority": 0,
-      "status": "pending",
+      "status": "inspected",
       "attempts": 0,
       "family_status": "search_clue_not_verified",
-      "fingerprint_cache_available": false,
-      "cache_recovery_needed": true,
-      "last_attempt_at": 1796542962.096909,
+      "fingerprint_cache_available": true,
+      "cache_recovery_needed": false,
+      "last_attempt_at": 1797138350.2367704,
       "next_retry_at": 0,
       "last_error": null,
       "evidence": {
@@ -10964,7 +10984,7 @@
         "media_integrity": "passed",
         "production_quality": "not_evaluated"
       },
-      "evidence_run_id": "47623629710"
+      "evidence_run_id": "49027916676"
     },
     "143d9fe46cff44c604a4": {
       "url": "https://www.bilibili.com/video/BV1y94y1j7Ja",
