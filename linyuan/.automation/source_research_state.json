@@ -2701,13 +2701,13 @@
       "role": "mother",
       "family": "zhejiang_2026_01",
       "priority": 0,
-      "status": "pending",
+      "status": "inspected",
       "attempts": 1,
       "last_error": null,
-      "last_attempt_at": 1792853871.4256215,
+      "last_attempt_at": 1797129560.4791148,
       "next_retry_at": 0,
       "evidence": {
-        "sha256": "38156f3ac9695642ba6d16a7c7a220ba0be5c7be9586797f3f1fd9f99ecbdcf4",
+        "sha256": "bfc76f2d0b89ecdccb7923076b4b17b14a8f906b1eda61606f81a49e292a6a38",
         "duration_sec": 2310.4,
         "frames": [
           {
@@ -2727,9 +2727,9 @@
         "media_integrity": "passed",
         "production_quality": "not_evaluated"
       },
-      "evidence_run_id": "40103399878",
-      "fingerprint_cache_available": false,
-      "cache_recovery_needed": true,
+      "evidence_run_id": "49023364997",
+      "fingerprint_cache_available": true,
+      "cache_recovery_needed": false,
       "family_status": "search_clue_not_verified"
     },
     "e1b6008fe1aed649fd37": {
@@ -2751,13 +2751,13 @@
       "role": "mother",
       "family": "phoenix_2026_09",
       "priority": 0,
-      "status": "pending",
+      "status": "inspected",
       "attempts": 0,
-      "last_attempt_at": 1792822674.6402545,
+      "last_attempt_at": 1797129522.687748,
       "next_retry_at": 0,
       "last_error": null,
       "evidence": {
-        "sha256": "7558f94c6af588561f134f793bb8dafeebcf8b7d9be93f58f4c5ea97508a42a9",
+        "sha256": "66be6491e6b7a3aada2870dc49d379360ccbb99fcefe37ca5bad904303ccf725",
         "duration_sec": 1924.6,
         "frames": [
           {
@@ -2777,9 +2777,9 @@
         "media_integrity": "passed",
         "production_quality": "not_evaluated"
       },
-      "evidence_run_id": "40068373834",
-      "fingerprint_cache_available": false,
-      "cache_recovery_needed": true,
+      "evidence_run_id": "49023364997",
+      "fingerprint_cache_available": true,
+      "cache_recovery_needed": false,
       "family_status": "search_clue_not_verified"
     },
     "5d3a52042516ead96c4c": {
@@ -3317,13 +3317,13 @@
       "role": "mother",
       "family": "simuwang_2026_10_15",
       "priority": 0,
-      "status": "pending",
+      "status": "inspected",
       "attempts": 0,
-      "last_attempt_at": 1792899137.3220487,
+      "last_attempt_at": 1797129654.5721102,
       "next_retry_at": 0,
       "last_error": null,
       "evidence": {
-        "sha256": "3eb0556ffc4c3e5b5502df4dc7aed1d00689258cf2b2f8820cc78ba2a4c42f8f",
+        "sha256": "9a444f8c1e831d3be7bca91a8ae2baf539314fa25001ef469e3f1855bf101050",
         "duration_sec": 2310.4,
         "frames": [
           {
@@ -3343,9 +3343,9 @@
         "media_integrity": "passed",
         "production_quality": "not_evaluated"
       },
-      "evidence_run_id": "40158116101",
-      "fingerprint_cache_available": false,
-      "cache_recovery_needed": true,
+      "evidence_run_id": "49023364997",
+      "fingerprint_cache_available": true,
+      "cache_recovery_needed": false,
       "family_status": "search_clue_not_verified"
     },
     "dea275a4542d6bc2a97b": {
@@ -11311,11 +11311,14 @@
   },
   "searches": {
     "maotai_table_exchange|林园 茅台 股东 聚餐": {
-      "status": "searched",
+      "status": "retry_wait",
       "checked_at": 1797082457.231529,
-      "next_retry_at": 1797125657.231529,
+      "next_retry_at": 1797151077.0097015,
       "found": 0,
-      "new_ids": []
+      "new_ids": [],
+      "attempts": 1,
+      "last_error": "RuntimeError",
+      "last_attempt_at": 1797129477.0097015
     },
     "maotai_table_exchange|林园 茅台 晚宴 红衬衫": {
       "status": "searched",
@@ -11432,17 +11435,25 @@
     }
   },
   "reference_refresh": {
-    "status": "searched",
+    "status": "retry_next_run",
+    "error": "RuntimeError",
     "new_bvids": [],
     "collections": {
       "account_feed_complete": false,
-      "collection_listing_complete": true,
+      "collection_listing_complete": false,
       "discovery": "public_collections_plus_existing_reference_catalog",
-      "errors": []
+      "errors": [
+        {
+          "stage": "collection_page",
+          "season_id": 6285434,
+          "page": 1,
+          "error": "ValueError"
+        }
+      ]
     }
   },
-  "search_cursor": 15,
-  "updated_at": 1797128640,
-  "last_run_id": "49023029132",
+  "search_cursor": 3,
+  "updated_at": 1797129654,
+  "last_run_id": "49023364997",
   "audio_match_candidates": []
 }
