@@ -177974,8 +177974,8 @@
    "publish_time": "2025-05-16T01:37:34+08:00",
    "production_failure_summary": {
     "slug": "ly-1105-5ca75e",
-    "run_id": 49086906483,
-    "artifact_id": 16665417312,
+    "run_id": 49105666398,
+    "artifact_id": 16673256218,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177992,19 +177992,27 @@
      {
       "stage": "part-quality",
       "reason": "完整观点验收未通过：standalone_opening；完整性理由：缺少嘉宾针对市场、行业或具体标的的实质性判断与论证。现有内容仅为闲聊式回应与个人生活分享，无法构成独立成片的观点表达。结尾落在父亲健康管理上，无结论性收束，且中间存在大量口语填充词和话题跳跃（如从数学思维跳到民族身份再跳到医术），属于典型的非观点性闲聊片段，不符合‘保留完整表达’的剪辑门禁要求。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"我把一百二十二个家庭都让它生产出来，生产出来，然后在市场试，试完了，看看哪个适合八九。\", \"suspect_quote\": \"八九\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"末尾'八九'疑似识别污染，结合前文'适合'语境，极可能为口语中的约数（如'八、九种'或'八到九'）被误连读成固定词组，或为否定/其他含义的误识，无法确定具体数值或指代。\"}, {\"sentence_id\": 10, \"quote\": \"这几个大象你做了，那不得了。\", \"suspect_quo"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾在开头提出观点后，立即通过‘不不不’进行自我否定，并未形成连贯的完整论述；结尾处‘响应五神号召啊，一起佩戴素绣救心丸’属于口号式呼吁，缺乏对核心问题（火气大吃什么）的最终实质性判断或解释，导致表达不完整。；原文问题：[]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41990996713,
-    "artifact_id": 13399430223,
+    "run_id": 49105666398,
+    "artifact_id": 16673256218,
     "name": "production-reject-ly-1105-5ca75e",
     "retained": true
    },
    "last_error": "完整观点验收未通过：standalone_opening；完整性理由：缺少嘉宾针对市场、行业或具体标的的实质性判断与论证。现有内容仅为闲聊式回应与个人生活分享，无法构成独立成片的观点表达。结尾落在父亲健康管理上，无结论性收束，且中间存在大量口语填充词和话题跳跃（如从数学思维跳到民族身份再跳到医术），属于典型的非观点性闲聊片段，不符合‘保留完整表达’的剪辑门禁要求。；原文问题：[]",
-   "source_quality_rejected": false,
-   "failure_stage": "quality-service",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 41990996713,
@@ -178114,8 +178122,8 @@
    "publish_time": "2022-05-18T10:11:39+00:00",
    "production_failure_summary": {
     "slug": "ly-1107-f8788a",
-    "run_id": 49085464888,
-    "artifact_id": 16666577430,
+    "run_id": 49105695387,
+    "artifact_id": 16672614050,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178147,7 +178155,7 @@
      },
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 13.30s，原始画面不足以保留完整人脸及头顶余量"
+      "reason": "与已发布内容文字指纹重复：转写片段重合 92%（BV1umYA6CE8L）"
      },
      {
       "stage": "part-quality",
@@ -178155,16 +178163,16 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42346949707,
-    "artifact_id": 13564089472,
+    "run_id": 49105695387,
+    "artifact_id": 16672614050,
     "name": "production-reject-ly-1107-f8788a",
     "retained": true
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
-   "source_quality_rejected": false,
-   "failure_stage": "quality-service",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 42346949707,
