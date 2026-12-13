@@ -178181,8 +178181,8 @@
    "publish_time": "2023-03-02T06:36:31+00:00",
    "production_failure_summary": {
     "slug": "ly-1110-29c43b",
-    "run_id": 49056201766,
-    "artifact_id": 16652189824,
+    "run_id": 49103458345,
+    "artifact_id": 16672002992,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178222,7 +178222,7 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 42773573078,
     "artifact_id": 13743148534,
@@ -178239,11 +178239,11 @@
      "ts": 1797128344
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 42773573078,
-   "source_check_run_id": 49056201766,
+   "source_check_run_id": 49103458345,
    "source_check_attempts": 2,
-   "source_check_report_id": 16652189824
+   "source_check_report_id": 16672002992
   },
   {
    "key": "bilibili_search:BV1e5411n7C4",
@@ -178488,8 +178488,8 @@
    "publish_time": "2026-12-07T09:46:18+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-908382",
-    "run_id": 49081098110,
-    "artifact_id": 16662687994,
+    "run_id": 49104075830,
+    "artifact_id": 16672137695,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178505,24 +178505,24 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，'英国人给中国人买鸦片'不符合史实且语义不通，疑似将'英国人向中国卖鸦片'或'英国人禁止向中国卖鸦片'等表述识别污染。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"没办法，我也干着急，尽干些无聊的事啊，连我自己都是半夜睡觉睡不着，我翻着看看红果短句，我不敢看眼睛看坏了，就踢。\", \"suspect_quote\": \"红果短句\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“红果”（应用名）与“短剧/小说”等词误识别为“红果短句”，且后文“踢”字语义不明，存在截断或错写。\"}, {\"sentence_id\": 0, \"quote\": \"没办法，我也干着急，尽干些无聊的事啊，连我自己都是半夜睡觉睡不着，我翻着看看红果短句，我不敢看眼睛看坏了，就踢"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 47783031347,
-    "artifact_id": 16044267414,
+    "run_id": 49104075830,
+    "artifact_id": 16672137695,
     "name": "production-reject-ly-1207-908382",
     "retained": true
    },
-   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
-   "source_quality_rejected": false,
-   "failure_stage": "quality-service",
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
      "run_id": 47783031347,
@@ -178560,8 +178560,8 @@
    "publish_time": "2025-01-17T20:19:40+08:00",
    "production_failure_summary": {
     "slug": "ly-1105-cb472e",
-    "run_id": 49087774158,
-    "artifact_id": 16665856042,
+    "run_id": 49104096019,
+    "artifact_id": 16672159004,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178576,25 +178576,33 @@
     },
     "failures": [
      {
-      "stage": "editorial-service",
-      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配176/556，总帧数1898；身份匹配但人脸短边不足96px的帧数349"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配10/138，总帧数638；身份匹配但人脸短边不足96px的帧数127"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/251，总帧数1254；身份匹配但人脸短边不足96px的帧数251"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41988992330,
-    "artifact_id": 13397507262,
+    "run_id": 49104096019,
+    "artifact_id": 16672159004,
     "name": "production-reject-ly-1105-cb472e",
     "retained": true
    },
-   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
-   "source_quality_rejected": false,
-   "failure_stage": "quality-service",
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 41988992330,
