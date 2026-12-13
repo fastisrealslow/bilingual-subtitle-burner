@@ -7381,6 +7381,7 @@ def main():
         verified_stock_ranges=editorial.verified_stock_ranges(
             json.loads(inventory_path.read_text()),source_report.get('source_sha256'),
             args.slug,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
+    from exhausted_stories import exhausted_ranges
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
@@ -7464,16 +7465,19 @@ def main():
             quarantine_part(out, suffix)
             rejected.append(failure)
             checkpoint()
+            exhausted=()
             if (ci+1==initial_work_count and source_picks and not metas and not selection_failures
                     and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                     and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
                     and args.require_live_video
-                    and ordinary_retry_ready(requested_editorial_profile,initial_profile,profile(),
+                    and (ordinary_retry_ready(requested_editorial_profile,initial_profile,profile(),
                                              story_review,source_picks,baseline_backup_start)
+                         or (exhausted:=exhausted_ranges(cues,source_picks,rejected,baseline_backup_start,
+                              story_review,requested_editorial_profile,initial_profile,profile())))
                     and eligible_duration(source_report.get('duration_sec'))):
                 from keynote_proposals import failed_picture_ranges,failed_audit_ranges,propose
-                audit_ranges=failed_audit_ranges(cues,source_picks,rejected)
-                removed=audit_ranges or failed_picture_ranges(cues,source_picks,rejected)
+                audit_ranges=() if exhausted else failed_audit_ranges(cues,source_picks,rejected)
+                removed=exhausted or audit_ranges or failed_picture_ranges(cues,source_picks,rejected)
                 if not removed:
                     from keynote_proposals import disjoint_retry_ranges
                     removed=disjoint_retry_ranges(cues,source_picks,rejected)
@@ -7519,6 +7523,8 @@ def main():
                     if len(attempts)<2:attempts=distinct_picture_backups(preferred+ordinary)
                     audit=dict(ranges=[[p['start'],p['end']] for p in attempts],
                                final_quality_approved=False)
+                    if exhausted:
+                        audit['excluded_after_story_and_baseline']=exhausted
                     if (preview/'visual-selection.json').is_file() and len(backups)>2:
                         audit['preview']=json.loads((preview/'visual-selection.json').read_text())
                     (work/'selection_diagnostics_backup.json').write_text(
