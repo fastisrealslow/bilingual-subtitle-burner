@@ -2367,6 +2367,29 @@ def cover_source_rank(meta):
     return int(not (verified and style in {'scene','editorial','photo'}))
 
 
+STOCK_COVER_POLICY = 2026121301
+
+
+def verified_editorial_replay(proof, segments):
+    """Require the same original pixels and retained interval at render and scheduling."""
+    identity = proof.get('source_identity') or {}
+    box = identity.get('face_box') or []
+    second = identity.get('source_second')
+    try:
+        return (proof.get('style') == 'editorial' and proof.get('cover_layout_version') == 3
+                and proof.get('source_kind') == 'verified_source_frame'
+                and proof.get('face_fully_visible') is True
+                and proof.get('text_face_overlap') is False
+                and identity.get('engine') == 'opencv_yunet_sface_cpu'
+                and identity.get('cosine_score',0) >= max(.363,identity.get('threshold',1))
+                and identity.get('sharpness',0) >= 60
+                and len(box) == 4 and min(box[2:]) >= 96
+                and any(s['start'] <= second < s['end'] for s in segments)
+                and not cover_quality_error(proof))
+    except (KeyError,TypeError,ValueError,AttributeError):
+        return False
+
+
 def automatic_cover_policy_current(meta, now):
     """Require the new selection policy for automatic slots after the cutover."""
     if now < 1797042600:  # 2026-12-12 10:30:00 Asia/Shanghai
@@ -2377,8 +2400,12 @@ def automatic_cover_policy_current(meta, now):
     replay=proof.get('stock_cover_replay') or {}
     video_sha=meta.get('sha256') or (meta.get('fingerprints') or {}).get('sha256')
     source_sha=meta.get('source_sha256')
-    return (replay.get('policy')==2026121201
-            and replay.get('outcome') in {'verified_scene','retained_verified_fallback'}
+    outcomes = {'verified_scene','retained_verified_fallback'}
+    if (replay.get('policy') == STOCK_COVER_POLICY and replay.get('outcome')=='verified_editorial'
+            and cover_source_rank(meta) == 0 and verified_editorial_replay(proof,meta.get('segments'))):
+        outcomes.add('verified_editorial')
+    return (replay.get('policy') in (2026121201, STOCK_COVER_POLICY)
+            and replay.get('outcome') in outcomes
             and bool(re.fullmatch('[a-f0-9]{64}',str(video_sha or '')))
             and bool(re.fullmatch('[a-f0-9]{64}',str(source_sha or '')))
             and replay.get('video_sha256')==video_sha

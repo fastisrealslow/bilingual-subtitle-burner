@@ -131,3 +131,67 @@ def test_source_failure_is_reported_without_approving_or_uploading():
     for step in steps:
         if 'run' in step:
             subprocess.run(['bash','-n'],input=step['run'],text=True,check=True)
+
+
+def test_retry_only_legacy_references_and_keep_them_schedulable():
+    _,data=stock()
+    part=data['artifacts'][0]['parts'][0]
+    binding=dict(policy=2026121201,outcome='retained_verified_fallback',
+                 source_sha256=part['source_sha256'],video_sha256=SHA)
+    for style in ('light','dark','scene','editorial','photo'):
+        part['cover_proof']=dict(style=style,stock_cover_replay=binding)
+        assert q.fc.automatic_cover_policy_current(part,NOW)
+        assert q.needs_replay(part,NOW)==(style in ('light','dark'))
+    part['cover_proof']['style']='dark'
+    binding['policy']=replay.POLICY
+    assert q.fc.automatic_cover_policy_current(part,NOW)
+    assert not q.needs_replay(part,NOW)
+
+
+def test_editorial_replay_binds_source_frame_and_all_assets(tmp_path):
+    state,data=stock()
+    request=data['artifacts'][0]
+    source=tmp_path/'source.mp4'
+    source.write_bytes(b'original')
+    digest=lambda b:hashlib.sha256(b).hexdigest()
+    request['parts'][0]['source_sha256']=digest(source.read_bytes())
+    cover=tmp_path/'old.jpg'
+    cover.write_bytes(b'old')
+    row=dict(request['parts'][0],slug='ly-batch',speaker='林园',cover=cover.name,
+             cover_title='公司经营',cover_style='dark',
+             cover_proof=dict(style='dark',sha256=digest(b'old')))
+    meta=tmp_path/'meta.json'
+    meta.write_text(json.dumps(row))
+    def make(src,tracked,segments,title,speaker,out,**opts):
+        assert opts['allow_editorial_fallback'] and segments==[(5,60)]
+        out.write_bytes(b'new')
+        (out.parent/'feed.jpg').write_bytes(b'feed')
+        (out.parent/'small.jpg').write_bytes(b'small')
+        proof=dict(style='editorial',source_kind='verified_source_frame',cover_layout_version=3,
+                   feed_safe_crop=[160,0,1120,720],feed_aspect_ratio='4:3',feed_preview='feed.jpg',
+                   feed_preview_sha256=digest(b'feed'),sha256=digest(b'new'),thumbnail='small.jpg',
+                   headline_lines=[title],text_boxes=[[180,250,650,370]],font_px=112,thumbnail_font_px=14,
+                   face_box=[900,150,1050,400],feed_safe_text=True,feed_safe_face=True,
+                   face_fully_visible=True,no_overflow=True,text_face_overlap=False,
+                   source_identity=dict(engine='opencv_yunet_sface_cpu',cosine_score=.7,threshold=.363,
+                                        face_box=[120,225,96,122],sharpness=60,source_second=12))
+        Path(str(out)+'.proof.json').write_text(json.dumps(proof))
+        return 'editorial','scene rejected'
+    producer=SimpleNamespace(probe=lambda *a:75,_download_speaker_reference=lambda *a:'ref',
+                             make_new_video_cover=make,VisualQualityError=RuntimeError)
+    report=replay.replay(tmp_path,source,request,state,producer=producer,pack=lambda *a:None)
+    revised=json.loads(meta.read_text())
+    assert report['replayed'][0]['outcome']=='verified_editorial'
+    assert revised['cover_style']=='editorial' and q.fc.cover_source_rank(revised)==0
+    assert cover.read_bytes()==b'new' and (tmp_path/'small.jpg').read_bytes()==b'small'
+    assert not q.fc.artifact_cover_error(revised,tmp_path)
+    assert q.fc.automatic_cover_policy_current(revised,NOW) and not q.needs_replay(revised,NOW)
+    for field,bad in [('source_second',60),('sharpness',59.99),('cosine_score',.36),('face_box',[0,0,95,121])]:
+        changed=deepcopy(revised)
+        changed['cover_proof']['source_identity'][field]=bad
+        assert not q.fc.automatic_cover_policy_current(changed,NOW)
+        with pytest.raises(ValueError):
+            replay.validate_candidate(cover,changed['cover_proof'],'editorial',[(5,60)])
+    (tmp_path/'feed.jpg').write_bytes(b'swapped')
+    with pytest.raises(ValueError):
+        replay.validate_candidate(cover,revised['cover_proof'],'editorial',[(5,60)])

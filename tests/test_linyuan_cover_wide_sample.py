@@ -66,3 +66,13 @@ def test_whole_mother_identity_time_does_not_collapse_clip_samples(tmp_path, mon
     assert len(times)==7 and max(times)-min(times)>=17.9
     proof=json.loads(Path(str(out)+'.proof.json').read_text())
     assert proof['source_identity']['ignored_out_of_segment_time']==454.2
+
+
+@pytest.mark.parametrize('level',[0,75,124,200,255])
+def test_portrait_lift_is_bounded_and_preserves_bright_portraits(level):
+    original=Image.new('RGB',(120,120),(level,)*3)
+    result,proof=C.lift_shadows(original,(10,10,100,100))
+    assert proof['median_before']==level
+    assert level<=proof['median_after']<=level+28
+    assert (proof['median_after']>level)==(level==75)
+    assert original.getpixel((20,20))==(level,)*3

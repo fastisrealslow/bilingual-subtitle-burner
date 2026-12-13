@@ -8,8 +8,25 @@ import shutil
 import tempfile
 
 from compact_delivery import compact
+from stock_cover_queue import fc
 
-POLICY = 2026121201
+POLICY = fc.STOCK_COVER_POLICY
+
+
+def validate_candidate(out, proof, style, segments):
+    if (style not in ('scene','editorial') or proof.get('style') != style
+            or proof.get('source_kind') != 'verified_source_frame'
+            or proof.get('cover_layout_version') != 3
+            or proof.get('face_fully_visible') is not True):
+        raise ValueError('Missing verified source frame or complete face')
+    if style=='editorial':
+        if not fc.verified_editorial_replay(proof, [dict(start=lo,end=hi) for lo,hi in segments]):
+            raise ValueError('Editorial cover needs a verified unobstructed in-segment face')
+    elif proof.get('no_added_text') is not True:
+        raise ValueError('Missing no-text scene proof')
+    error=fc.artifact_cover_error(dict(cover=out.name,cover_proof=proof),out.parent)
+    if error:
+        raise ValueError(error)
 
 
 def replay(directory, source, request, state, *, producer=None, pack=compact):
@@ -46,7 +63,8 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
             if not target or sha in published:
                 continue
             if (target['index'] != index or row.get('speaker')!='林园'
-                    or (row.get('cover_proof') or {}).get('automatic_cover_policy')==POLICY):
+                    or (row.get('cover_proof') or {}).get('automatic_cover_policy')
+                    or ((row.get('cover_proof') or {}).get('stock_cover_replay') or {}).get('policy')==POLICY):
                 raise ValueError('Unmatched, non-target or already upgraded part')
             segments=[(v['start'],v['end']) for v in row.get('segments',[])]
             if (target['segments']!=row.get('segments') or not segments
@@ -66,26 +84,29 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                     row['speaker'],out,reference_path=reference,
                     clean_filter=(row.get('native_context_proof') or {}).get('video_filter',''),
                     preferred_time=(row.get('visual_identity') or {}).get('best_cover_time'),
-                    source_duration=duration,allow_editorial_fallback=False)
+                    source_duration=duration,
+                    allow_editorial_fallback=old_proof.get('style') in ('dark','light'))
             except producer.VisualQualityError as exc:
                 if re.search(r'超时|timeout|不可用|未安装|下载失败|缺少依赖|Traceback',str(exc),re.I):
                     raise
                 proof=dict(old_proof)
                 result.update(outcome='retained_verified_fallback',reason=str(exc))
             else:
-                if style!='scene':
-                    raise ValueError('Unexpected cover style from source-only replay')
                 proof=json.loads(Path(str(out)+'.proof.json').read_text())
-                if proof.get('no_added_text') is not True or proof.get('face_fully_visible') is not True:
-                    raise ValueError('Source cover lacks complete no-text face proof')
-                for asset in (out,work/proof['feed_preview'],work/proof['thumbnail']):
+                validate_candidate(out,proof,style,segments)
+                assets=(out,work/proof['feed_preview'],work/proof['thumbnail'])
+                for asset in assets:
                     if asset.parent!=work or asset.is_symlink() or not asset.is_file():
                         raise ValueError('Invalid replay cover asset')
+                for asset in assets:
+                    if (directory/asset.name).is_symlink():
+                        raise ValueError('Unsafe cover destination')
                     shutil.copyfile(asset,directory/asset.name)
+                row['cover_style']=style
                 row['cover_person_image_source']='verified_source_frame'
                 row['cover_person_image_verified']=True
                 row['cover_fallback_reason']=reason
-                result.update(outcome='verified_scene',new_cover_sha256=proof['sha256'])
+                result.update(outcome='verified_'+style,new_cover_sha256=proof['sha256'])
             proof['stock_cover_replay']=dict(policy=POLICY,outcome=result['outcome'],
                 original_artifact_id=request['artifact_id'],original_run_id=request['run_id'],
                 source_sha256=source_sha,video_sha256=sha,original_cover_sha256=old_proof['sha256'])

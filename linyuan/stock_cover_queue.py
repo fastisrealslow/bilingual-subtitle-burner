@@ -14,6 +14,18 @@ import index as fc
 from source_admission_guard import check
 
 
+def needs_replay(part, now):
+    # A previously accepted reference stays schedulable during the retry.
+    # Don't reprocess real photos, new deliveries, or a second rejection.
+    proof = part.get('cover_proof') or {}
+    replay = proof.get('stock_cover_replay') or {}
+    return (not fc.automatic_cover_policy_current(part,now)
+            or (replay.get('policy') == 2026121201
+                and replay.get('outcome') == 'retained_verified_fallback'
+                and proof.get('style') in ('light','dark')
+                and not proof.get('automatic_cover_policy')))
+
+
 def eligible(state, stock, seeds, now):
     if (stock.get('quality_gate_version') != fc.QUALITY_GATE_VERSION
             or stock.get('editorial_policy_version') != fc.editorial.VERSION
@@ -43,7 +55,7 @@ def eligible(state, stock, seeds, now):
         targets = []
         for part in record.get('parts',[]):
             if ((record['artifact_id'],part.get('index'),part.get('sha256')) not in ready
-                    or fc.automatic_cover_policy_current(part,now)
+                    or not needs_replay(part,now)
                     or not part.get('segments')
                     or not all(re.fullmatch('[0-9a-f]{64}',part.get(k) or '')
                                for k in ('source_sha256','sha256'))

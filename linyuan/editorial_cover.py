@@ -66,6 +66,23 @@ def portrait_crop(size, face, ratio=320/584):
     return rect
 
 
+def lift_shadows(image, face):
+    """Tone-map only the portrait, after identity and native sharpness checks."""
+    from PIL import ImageStat
+    x,y,w,h = map(int,face)
+    region = (x,y,x+w,y+h)
+    def median(frame):
+        return ImageStat.Stat(frame.crop(region).convert('L')).median[0]
+    before = median(image)
+    # Bound the lift to 28 levels in the midtones. Preserve black and white
+    # and apply one monotonic curve to the whole photo, never a face mask.
+    lift = min(28, max(0, 124-before))
+    if lift:
+        curve = [round(v + lift*4*v*(255-v)/(255*255)) for v in range(256)]
+        image = image.point(curve*3)
+    return image, dict(median_before=before, median_after=median(image), max_lift=lift)
+
+
 def render(image, path, face, headline, speaker, font, font_index=None):
     from PIL import Image, ImageDraw, ImageFont, ImageOps
     from presentation import cover_headline, cover_proof, FEED_WIDE_CROP
@@ -78,6 +95,7 @@ def render(image, path, face, headline, speaker, font, font_index=None):
             raise ValueError('封面字体缺少文案字形，不能输出方框字')
     path = Path(path)
     crop = portrait_crop(image.size, face)
+    image, tone = lift_shadows(image.convert('RGB'), face)
     canvas = Image.new('RGB', (1280, 720), '#101c2b')
     draw = ImageDraw.Draw(canvas)
     # A large side-by-side composition like the Oct 5/6 covers. The face core
@@ -91,7 +109,7 @@ def render(image, path, face, headline, speaker, font, font_index=None):
     small = ImageFont.truetype(font, 24, index=font_index)
     title_font = ImageFont.truetype(font, 112, index=font_index)
     draw.text((208, 42), speaker, font=label, fill='#efbd58')
-    draw.text((208, 94), '访谈摘录', font=small, fill='#adbac9')
+    draw.text((208, 94), '观点摘录', font=small, fill='#adbac9')
     lines = cover_headline(headline, speaker, max_lines=3, line_capacity=6)
     boxes = []
     for i, line in enumerate(lines):
@@ -102,7 +120,7 @@ def render(image, path, face, headline, speaker, font, font_index=None):
         draw.text(xy, line, font=title_font, fill='#f5f5f1' if i == 0 else '#efbd58')
         boxes.append(box)
     draw.line((176, 640, 248, 640), fill='#efbd58', width=4)
-    draw.text((176, 666), '林园访谈 · 原声观点' if speaker == '林园' else speaker+' · 原声观点',
+    draw.text((176, 666), speaker+' · 原声观点',
               font=small, fill='#adbac9')
     x, y, fw, fh = face
     sx, sy = portrait.width/(crop[2]-crop[0]), portrait.height/(crop[3]-crop[1])
@@ -114,7 +132,7 @@ def render(image, path, face, headline, speaker, font, font_index=None):
         raise ValueError('封面标题不得遮挡完整人物脸部')
     proof = cover_proof(canvas, path, lines, 112, boxes, style='editorial', face_box=mapped_face,
                         feed_crop=FEED_WIDE_CROP)
-    proof.update(design_version=3, portrait_panel=list(panel), source_crop=list(crop),
+    proof.update(design_version=3, portrait_tone=tone, portrait_panel=list(panel), source_crop=list(crop),
                  face_box=mapped_face, face_fully_visible=True, text_face_overlap=False,
                  sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     Path(str(path)+'.proof.json').write_text(json.dumps(proof, ensure_ascii=False, indent=2))
