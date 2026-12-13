@@ -177474,8 +177474,8 @@
    "publish_time": "2026-01-31T16:07:20+08:00",
    "production_failure_summary": {
     "slug": "ly-1107-b961ca",
-    "run_id": 42390621398,
-    "artifact_id": 13582125800,
+    "run_id": 49078199987,
+    "artifact_id": 16662062235,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177490,8 +177490,12 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 73.33s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      }
     ]
    },
@@ -177502,9 +177506,9 @@
     "name": "production-reject-ly-1107-b961ca",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 42390621398,
@@ -177514,8 +177518,10 @@
    },
    "source_check_exhausted": false,
    "recovery_origin_run_id": 42390621398,
-   "source_check_run_id": 42390621398,
-   "source_check_attempts": 1
+   "source_check_run_id": 49078199987,
+   "source_check_attempts": 1,
+   "source_check_report_id": 16662062235,
+   "source_check_retry_after": 1797147994
   },
   {
    "key": "weibo_search:5262263881826872",
@@ -177541,8 +177547,8 @@
    "publish_time": "2026-02-03T15:49:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1107-424c18",
-    "run_id": 42389534141,
-    "artifact_id": 13581475748,
+    "run_id": 49078214085,
+    "artifact_id": 16661332515,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177557,20 +177563,20 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 74%（BV1PcHp6tE4k）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42389534141,
-    "artifact_id": 13581475748,
+    "run_id": 49078214085,
+    "artifact_id": 16661332515,
     "name": "production-reject-ly-1107-424c18",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1PcHp6tE4k）",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -177608,8 +177614,8 @@
    "publish_time": "2026-12-11T20:40:01+08:00",
    "production_failure_summary": {
     "slug": "ly-1211-e7b6cd",
-    "run_id": 48961303086,
-    "artifact_id": 16611945424,
+    "run_id": 49078233692,
+    "artifact_id": 16660998209,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177624,20 +177630,20 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "真人动态区上沿有持续横条，须重新取景复检"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48961303086,
-    "artifact_id": 16611945424,
+    "run_id": 49078233692,
+    "artifact_id": 16660998209,
     "name": "production-reject-ly-1211-e7b6cd",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "真人动态区上沿有持续横条，须重新取景复检",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -177680,8 +177686,8 @@
    "publish_time": "2026-11-22T05:49:37+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-3f061f",
-    "run_id": 48961257577,
-    "artifact_id": 16611223012,
+    "run_id": 49078249931,
+    "artifact_id": 16661576511,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177696,20 +177702,20 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾在句 3 明确表态‘这个赌约是常识’，并在句 4 给出理由‘他说的对的...'，虽句 4 中‘大部分是哺乳的’存在明显语义不通（疑似语音转文字错误，将‘牛股’或类似词误识为‘哺乳’），但结合上下文可推断其意在表达某种市场规律，且嘉宾未中断回答或引入新话题，核心观点完整。；原文问题：[[\"对我说是常识，他说的对的，因为我们说你拿个全球第一财务指标好的，也许那当然大部分是哺乳的，是常识。\", \"句中‘大部分是哺乳的’语义不通，疑似将‘牛股’或其他词汇误识别为‘哺乳’，影响对理由的理解，需音频复核确认原意。\"]]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48961257577,
-    "artifact_id": 16611223012,
+    "run_id": 49078249931,
+    "artifact_id": 16661576511,
     "name": "production-reject-ly-1122-3f061f",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾在句 3 明确表态‘这个赌约是常识’，并在句 4 给出理由‘他说的对的...'，虽句 4 中‘大部分是哺乳的’存在明显语义不通（疑似语音转文字错误，将‘牛股’或类似词误识为‘哺乳’），但结合上下文可推断其意在表达某种市场规律，且嘉宾未中断回答或引入新话题，核心观点完整。；原文问题：[[\"对我说是常识，他说的对的，因为我们说你拿个全球第一财务指标好的，也许那当然大部分是哺乳的，是常识。\", \"句中‘大部分是哺乳的’语义不通，疑似将‘牛股’或其他词汇误识别为‘哺乳’，影响对理由的理解，需音频复核确认原意。\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -177752,8 +177758,8 @@
    "publish_time": "2026-11-18T04:50:42+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-708b43",
-    "run_id": 48960001032,
-    "artifact_id": 16610727820,
+    "run_id": 49078267968,
+    "artifact_id": 16661004529,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177768,20 +177774,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3.53s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3.07s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48960001032,
-    "artifact_id": 16610727820,
+    "run_id": 49078267968,
+    "artifact_id": 16661004529,
     "name": "production-reject-ly-1122-708b43",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 3.53s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -177824,8 +177838,8 @@
    "publish_time": "2026-06-12T07:54:57+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-8f9cdd",
-    "run_id": 48959990116,
-    "artifact_id": 16610707895,
+    "run_id": 49078282240,
+    "artifact_id": 16661840230,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -177840,20 +177854,20 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 48959990116,
-    "artifact_id": 16610707895,
+    "run_id": 49078282240,
+    "artifact_id": 16661840230,
     "name": "production-reject-ly-1122-8f9cdd",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
