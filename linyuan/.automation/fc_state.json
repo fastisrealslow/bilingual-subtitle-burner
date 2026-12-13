@@ -180008,8 +180008,8 @@
    "publish_time": "2023-12-30T15:54:23+08:00",
    "production_failure_summary": {
     "slug": "ly-1213-c45b44",
-    "run_id": 49146324018,
-    "artifact_id": 16692887463,
+    "run_id": 49163132043,
+    "artifact_id": 16697780351,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -180037,11 +180037,12 @@
      }
     ]
    },
-   "source_check_report_id": 16692887463,
-   "source_check_run_id": 49146324018,
+   "source_check_report_id": 16697780351,
+   "source_check_run_id": 49163132043,
    "last_error": "标题文案待重试：未提炼出有原文支撑的完整观点标题；保留素材和转写，等待标题重试",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797198224
   },
   {
    "key": "bilibili_search:BV1oM4y187PC",
@@ -180113,7 +180114,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-02T16:35:31+08:00"
+   "publish_time": "2026-06-02T16:35:31+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49163953407,
+    "artifact_id": 16696887224,
+    "name": "source-reject-ly-1213-ffc9fb",
+    "retained": true
+   },
+   "last_error": "清理后预计短边 440 < 480",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1dqiDBdE4z",
@@ -180137,7 +180148,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-08T02:54:37+00:00"
+   "publish_time": "2026-01-08T02:54:37+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49163972570,
+    "artifact_id": 16697286609,
+    "name": "source-reject-ly-1213-a130c9",
+    "retained": true
+   },
+   "last_error": "取源未完成：ExclusivePreviewOnly: 当前账号仅有专属内容预览：120.31s，原分集 1372.00s，不能用作完整母片",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -322523,6 +322544,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/lvyr600llx083hWSsQD6010412021AzX0E010.mp4",
    "ts": 1797186950,
    "error": "原始素材短边 428 < 480（854x428），画质不达标"
+  },
+  {
+   "slug": "ly-1213-a130c9",
+   "key": "bilibili_search:BV1dqiDBdE4z",
+   "video_id": "BV1dqiDBdE4z",
+   "ts": 1797196422,
+   "error": "取源未完成：ExclusivePreviewOnly: 当前账号仅有专属内容预览：120.31s，原分集 1372.00s，不能用作完整母片"
+  },
+  {
+   "slug": "ly-1213-ffc9fb",
+   "key": "weibo_search:5305399742827583",
+   "video_id": "https://f.video.weibocdn.com/o0/Tdh6Z8u8lx08y7m84JRm01041205deZq0E020.mp4",
+   "ts": 1797196423,
+   "error": "清理后预计短边 440 < 480"
   }
  ],
  "reviewed_third_video_0910": {
