@@ -178487,8 +178487,8 @@
    "publish_time": "2026-04-12T13:00:01+08:00",
    "production_failure_summary": {
     "slug": "ly-1031-a3d074",
-    "run_id": 41236109575,
-    "artifact_id": 13055357784,
+    "run_id": 49098011359,
+    "artifact_id": 16669516669,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178503,20 +178503,20 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：结尾处句子‘你看看那些牛股，我还没，我没说的都不是。’存在明显的口语停顿和未完成的表达（‘我还没’后无宾语或后续说明），导致核心论断被切断，无法独立构成完整结论。；原文问题：[[\"你看看那些牛股，我还没，我没说的都不是。\", \"句子末尾‘我还没，我没说的都不是。’存在严重口语中断和指代不明（‘还没’后缺失关键信息），影响对论断完整性的理解，需音频复核确认原意。\"]]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41236109575,
-    "artifact_id": 13055357784,
+    "run_id": 49098011359,
+    "artifact_id": 16669516669,
     "name": "production-reject-ly-1031-a3d074",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：结尾处句子‘你看看那些牛股，我还没，我没说的都不是。’存在明显的口语停顿和未完成的表达（‘我还没’后无宾语或后续说明），导致核心论断被切断，无法独立构成完整结论。；原文问题：[[\"你看看那些牛股，我还没，我没说的都不是。\", \"句子末尾‘我还没，我没说的都不是。’存在严重口语中断和指代不明（‘还没’后缺失关键信息），影响对论断完整性的理解，需音频复核确认原意。\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
