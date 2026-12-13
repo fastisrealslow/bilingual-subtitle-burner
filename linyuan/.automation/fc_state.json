@@ -178595,8 +178595,8 @@
    "publish_time": "2024-04-21T07:46:16+08:00",
    "production_failure_summary": {
     "slug": "ly-1030-885f16",
-    "run_id": 41109809606,
-    "artifact_id": 13004191635,
+    "run_id": 49118044291,
+    "artifact_id": 16678797233,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178611,20 +178611,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.8955696202531646, 0.0851063829787234, 0.9984177215189873, 0.14893617021276595)]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 170.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.8781645569620253, 0.1, 0.9984177215189873, 0.16170212765957448)]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41109809606,
-    "artifact_id": 13004191635,
+    "run_id": 49118044291,
+    "artifact_id": 16678797233,
     "name": "production-reject-ly-1030-885f16",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "真人动态区仍有稳定来源角标：[(0.8955696202531646, 0.0851063829787234, 0.9984177215189873, 0.14893617021276595)]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -178874,8 +178882,8 @@
    "publish_time": "2025-12-22T19:10:01+08:00",
    "production_failure_summary": {
     "slug": "ly-1030-7bcf3a",
-    "run_id": 41056754644,
-    "artifact_id": 12976918931,
+    "run_id": 49119640852,
+    "artifact_id": 16679105890,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178890,20 +178898,20 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配742/984，总帧数1206；身份匹配但人脸短边不足96px的帧数242"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41056754644,
-    "artifact_id": 12976918931,
+    "run_id": 49119640852,
+    "artifact_id": 16679105890,
     "name": "production-reject-ly-1030-7bcf3a",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配742/984，总帧数1206；身份匹配但人脸短边不足96px的帧数242",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
