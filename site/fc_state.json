@@ -178171,8 +178171,8 @@
    "publish_time": "2026-06-22T08:19:12+00:00",
    "production_failure_summary": {
     "slug": "ly-1112-36e55c",
-    "run_id": 49047868353,
-    "artifact_id": 16648722606,
+    "run_id": 49102175821,
+    "artifact_id": 16671766671,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -178204,24 +178204,28 @@
      },
      {
       "stage": "part-quality",
-      "reason": "与已发布内容文字指纹重复：转写片段重合 79%（BV1Sh4G69Em6）"
+      "reason": "与已发布内容文字指纹重复：转写片段重合 80%（BV1Sh4G69Em6）"
      },
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 584.73s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+      "reason": "整段取景预检：源 98.27s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 724.53s，原始画面不足以保留完整人脸及头顶余量"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 43316869397,
-    "artifact_id": 13989138868,
+    "run_id": 49102175821,
+    "artifact_id": 16671766671,
     "name": "production-reject-ly-1112-36e55c",
     "retained": true
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
-   "source_quality_rejected": false,
-   "failure_stage": "quality-service",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 48980322452,
