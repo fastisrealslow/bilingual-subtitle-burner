@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797157783,
+  "updated_at": 1797157972,
   "inventory_updated_at": 1797157772,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8535,
+      "shortfall": 1465
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -616,7 +616,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797157779,
+    "updated_at": 1797157968,
     "records": 24432,
     "video_records": 21766,
     "initial_candidates": 1307,
@@ -7997,9 +7997,9 @@
     "experiment_fallback": 191,
     "ready": 77,
     "validation_failed": 2,
-    "retry_queued": 19,
+    "retry_queued": 18,
     "unknown": 2,
-    "running": 5
+    "running": 6
   },
   "tasks": [
     {
@@ -72295,24 +72295,6 @@
       "run_updated_at": "2026-12-12T21:03:55Z"
     },
     {
-      "slug": "ly-1101-5d5790",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1797110827,
-        "failed": false,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1797110826,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 49025647474,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49025647474",
-      "run_started_at": "2026-12-12T21:00:20Z",
-      "run_updated_at": "2026-12-12T21:14:19Z"
-    },
-    {
       "slug": "ly-1208-032965",
       "status": "failed",
       "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：片段以嘉宾对创新包及市场行情的判断为核心，包含理由（估值高、产品未体现风险）和结论（不应追捧），虽口语化严重但表达完整，可独立成片。；原文问题：[[\"我相信这个创新包，也知道到一千股，呃，到一千块钱，也不知道。\", \"‘也知道到一千股，呃，到一千块钱，也不知道’存在明显口吃与语义断裂，‘一千股/一千块’指代不明且前后矛盾，影响对嘉宾真实意图的理解。\"], [\"你这个小国，不知道吧？\", \"‘你这个小国’疑似‘小票’（小市值股票）的听写错误或严重口误，若按字面理解则完全不通顺，属于关键实体识别歧义且影响原意。\"], [\"我作为一个股东或者作为一个消费者，我就觉得不应该啊，爱疯呀。\", \"‘爱疯呀’应为‘爱疯’（指苹果或泛指疯狂追捧）的口语化表达，但结合上下文更可能是‘爱疯’的误听或方言变体，存在同音疑点且非标准表述，需音频复核确认是否为‘爱疯’或‘挨疯’等。\"]]",
@@ -74424,7 +74406,7 @@
       "detail": "已暂停发布：此前画面或字幕验收未通过，保留历史记录",
       "signature": {
         "ts": 1797157456,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -74434,7 +74416,7 @@
       "run_id": 49098011359,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49098011359",
       "run_started_at": "2026-12-13T10:24:16Z",
-      "run_updated_at": "2026-12-13T10:24:20Z"
+      "run_updated_at": "2026-12-13T10:28:54Z"
     },
     {
       "slug": "ly-1113-8821c1",
@@ -74453,6 +74435,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49098024868",
       "run_started_at": "2026-12-13T10:24:25Z",
       "run_updated_at": "2026-12-13T10:24:29Z"
+    },
+    {
+      "slug": "ly-1101-5d5790",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797157908,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49098709805,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49098709805",
+      "run_started_at": "2026-12-13T10:31:47Z",
+      "run_updated_at": "2026-12-13T10:31:51Z"
     }
   ],
   "runs": {
@@ -109074,14 +109074,14 @@
       "display_title": "中文源出片 · ly-1031-1f4d0c"
     },
     "ly-1101-5d5790": {
-      "id": 49025647474,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-12T21:00:20Z",
-      "updated_at": "2026-12-12T21:14:19Z",
-      "run_started_at": "2026-12-12T21:00:20Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49025647474",
-      "run_number": 5925,
+      "id": 49098709805,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-13T10:31:47Z",
+      "updated_at": "2026-12-13T10:31:51Z",
+      "run_started_at": "2026-12-13T10:31:47Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49098709805",
+      "run_number": 6062,
       "display_title": "中文源出片 · ly-1101-5d5790"
     },
     "ly-1031-c40e15": {
@@ -110626,10 +110626,10 @@
     },
     "ly-1031-a3d074": {
       "id": 49098011359,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-13T10:24:16Z",
-      "updated_at": "2026-12-13T10:24:20Z",
+      "updated_at": "2026-12-13T10:28:54Z",
       "run_started_at": "2026-12-13T10:24:16Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49098011359",
       "run_number": 6060,
