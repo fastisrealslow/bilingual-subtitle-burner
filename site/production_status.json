@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797223009,
+  "updated_at": 1797223177,
   "inventory_updated_at": 1797222997,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8544,
+      "shortfall": 1456
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 210,
-    "active_or_recovering_sources": 10,
+    "active_or_recovering_sources": 12,
     "waiting_candidates": 883,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -624,7 +624,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797223005,
+    "updated_at": 1797223173,
     "records": 24466,
     "video_records": 21800,
     "initial_candidates": 1134,
@@ -7726,14 +7726,14 @@
   },
   "counts": {
     "complete": 244,
-    "failed": 3035,
+    "failed": 3033,
     "paused": 12,
     "interrupted": 13,
     "excluded": 131,
     "experiment_fallback": 209,
     "ready": 92,
     "validation_failed": 2,
-    "retry_queued": 4,
+    "retry_queued": 6,
     "unknown": 2,
     "running": 6
   },
@@ -53161,42 +53161,6 @@
       "run_updated_at": "2026-11-07T22:44:44Z"
     },
     {
-      "slug": "ly-1107-3ed9b0",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1794089926,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 42420011352,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42420011352",
-      "run_started_at": "2026-11-07T22:18:45Z",
-      "run_updated_at": "2026-11-07T22:41:42Z"
-    },
-    {
-      "slug": "ly-1107-833d48",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1794090258,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 42420454749,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42420454749",
-      "run_started_at": "2026-11-07T22:24:18Z",
-      "run_updated_at": "2026-11-07T22:32:26Z"
-    },
-    {
       "slug": "ly-1107-171615",
       "status": "failed",
       "detail": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 478 < 480（854x478），画质不达标",
@@ -75269,6 +75233,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49212950102",
       "run_started_at": "2026-12-14T04:31:53Z",
       "run_updated_at": "2026-12-14T04:31:57Z"
+    },
+    {
+      "slug": "ly-1107-833d48",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797223057,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797223056,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 42420454749,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42420454749",
+      "run_started_at": "2026-11-07T22:24:18Z",
+      "run_updated_at": "2026-11-07T22:32:26Z"
+    },
+    {
+      "slug": "ly-1107-3ed9b0",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797223072,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797223071,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 42420011352,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42420011352",
+      "run_started_at": "2026-11-07T22:18:45Z",
+      "run_updated_at": "2026-11-07T22:41:42Z"
     }
   ],
   "runs": {
