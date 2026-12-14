@@ -185357,8 +185357,8 @@
    "publish_time": "2021-07-27T10:21:13+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-fc32ba",
-    "run_id": 49337751046,
-    "artifact_id": 16785986191,
+    "run_id": 49351452953,
+    "artifact_id": 16794655233,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -185458,11 +185458,13 @@
      }
     ]
    },
-   "source_check_report_id": 16785986191,
-   "source_check_run_id": 49337751046,
+   "source_check_report_id": 16794655233,
+   "source_check_run_id": 49351452953,
    "last_error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；原始像素中没有避开来源文字且保留完整人物的清晰现场封面；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5212559122368302",
@@ -185513,8 +185515,8 @@
    "publish_time": "2023-11-12T23:04:36+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-a99b9f",
-    "run_id": 49342567813,
-    "artifact_id": 16785707534,
+    "run_id": 49354395500,
+    "artifact_id": 16790939975,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -185529,8 +185531,8 @@
     },
     "failures": [
      {
-      "stage": "editorial-service",
-      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 700.62s，原始画面不足以保留完整人脸及头顶余量"
      },
      {
       "stage": "part-quality",
@@ -185539,6 +185541,10 @@
      {
       "stage": "part-quality",
       "reason": "与已发布内容文字指纹重复：转写内容重合 100%（BV1CQyTzdEvF）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配5/218，总帧数1063；身份匹配但人脸短边不足96px的帧数213"
      },
      {
       "stage": "part-quality",
@@ -185552,9 +185558,17 @@
    },
    "source_check_report_id": 16785707534,
    "source_check_run_id": 49342567813,
-   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "last_error": "整段取景预检：源 700.62s，原始画面不足以保留完整人脸及头顶余量",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49354395500,
+    "artifact_id": 16790939975,
+    "name": "production-reject-ly-1214-a99b9f",
+    "retained": true
+   },
+   "source_quality_rejected": true
   }
  ],
  "makeup_receipts": {
@@ -329450,6 +329464,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/cvWFPrtBgx08qxXBLMzS01041207wllU0E030.mp4",
    "ts": 1797267693,
    "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸；原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸；原始像素中没有避开来源文字且保留完整人物的清晰现场封面"
+  },
+  {
+   "slug": "ly-1214-a99b9f",
+   "key": "weibo_search:4967389781298904",
+   "video_id": "https://f.video.weibocdn.com/u0/vtOqUFwLgx08a7DLfKSk01041209Ek660E040.mp4",
+   "ts": 1797272418,
+   "error": "整段取景预检：源 700.62s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
