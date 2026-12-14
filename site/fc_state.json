@@ -186956,7 +186956,64 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-18T20:00:01+08:00"
+   "publish_time": "2025-08-18T20:00:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-e29177",
+    "run_id": 49413210112,
+    "artifact_id": 16821308815,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ef313eb07c9170fe3682874127d3f2535f9bc166d81764e5148f2654b982dfb5",
+     "duration_sec": 937.53,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5201083500860555"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 766.13s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 871.23s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 478.90s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 833.73s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段开头为主持人提问与寒暄，嘉宾未直接回应‘掌握经济命运’这一命题，而是转向解释五大商社的业务范围及投资逻辑。结尾句虽提及巴菲特敢借钱，但缺乏对‘是否值得投资’或‘是否构成风险’的明确结论性判断，属于开放式陈述而非完整论证闭环。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 75.90s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49413210112,
+    "artifact_id": 16821308815,
+    "name": "production-reject-ly-1214-e29177",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 766.13s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4455230747916895",
@@ -186991,7 +187048,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5324903572046561",
@@ -331062,6 +331120,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/rqulturwlx07Uz9qLqFW0104120a7Uru0E040.mp4",
    "ts": 1797288119,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1214-e29177",
+   "key": "weibo_search:5201083500860555",
+   "video_id": "https://f.video.weibocdn.com/o0/IFhtaPH7lx08qGvIqSbu01041204upgt0E020.mp4",
+   "ts": 1797291003,
+   "error": "整段取景预检：源 766.13s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
