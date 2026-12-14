@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797286828,
-  "inventory_updated_at": 1797286609,
+  "updated_at": 1797287093,
+  "inventory_updated_at": 1797287076,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8563,
-      "shortfall": 1437
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 244,
-    "active_or_recovering_sources": 8,
+    "active_or_recovering_sources": 6,
     "waiting_candidates": 859,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -624,7 +624,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797286824,
+    "updated_at": 1797287088,
     "records": 24550,
     "video_records": 21883,
     "initial_candidates": 1112,
@@ -7536,14 +7536,14 @@
     "complete": 246,
     "failed": 3063,
     "paused": 12,
-    "interrupted": 13,
+    "interrupted": 15,
     "excluded": 131,
     "experiment_fallback": 233,
     "ready": 101,
     "validation_failed": 2,
     "retry_queued": 2,
     "unknown": 2,
-    "running": 6
+    "running": 4
   },
   "tasks": [
     {
@@ -76142,8 +76142,8 @@
     },
     {
       "slug": "ly-1214-09537c",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797285780,
         "failed": null,
@@ -76156,12 +76156,12 @@
       "run_id": 49404047218,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49404047218",
       "run_started_at": "2026-12-14T22:03:00Z",
-      "run_updated_at": "2026-12-14T22:03:10Z"
+      "run_updated_at": "2026-12-14T22:20:50Z"
     },
     {
       "slug": "ly-1214-2e63ad",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797286764,
         "failed": null,
@@ -76174,7 +76174,7 @@
       "run_id": 49407236872,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49407236872",
       "run_started_at": "2026-12-14T22:19:24Z",
-      "run_updated_at": "2026-12-14T22:19:34Z"
+      "run_updated_at": "2026-12-14T22:21:12Z"
     }
   ],
   "runs": {
@@ -113644,17 +113644,6 @@
       "run_number": 6327,
       "display_title": "中文源出片 · ly-1214-5193cd"
     },
-    "ly-1214-2e63ad": {
-      "id": 49407236872,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-14T22:19:24Z",
-      "updated_at": "2026-12-14T22:19:34Z",
-      "run_started_at": "2026-12-14T22:19:24Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49407236872",
-      "run_number": 6335,
-      "display_title": "中文源出片 · ly-1214-2e63ad"
-    },
     "ly-1214-e790bf": {
       "id": 49402451664,
       "status": "completed",
@@ -113677,12 +113666,23 @@
       "run_number": 6324,
       "display_title": "中文源出片 · ly-1214-3e4c68"
     },
+    "ly-1214-2e63ad": {
+      "id": 49407236872,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-14T22:19:24Z",
+      "updated_at": "2026-12-14T22:21:12Z",
+      "run_started_at": "2026-12-14T22:19:24Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49407236872",
+      "run_number": 6335,
+      "display_title": "中文源出片 · ly-1214-2e63ad"
+    },
     "ly-1214-09537c": {
       "id": 49404047218,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-14T22:03:00Z",
-      "updated_at": "2026-12-14T22:03:10Z",
+      "updated_at": "2026-12-14T22:20:50Z",
       "run_started_at": "2026-12-14T22:03:00Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49404047218",
       "run_number": 6334,
