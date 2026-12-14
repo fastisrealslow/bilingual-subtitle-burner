@@ -1,0 +1,95 @@
+name: Reply once to reviewed Dec14 comments
+on:
+  push:
+    branches: ['dot/comments-read-probe-20261115']
+    paths: ['.github/workflows/linyuan-comment-exact-send-20261214d.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.run_number == 1 && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Recheck exact targets, reply once, verify visible
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          python3 -u - <<'PY'
+          import hashlib,json,os,sys,time
+          from urllib.request import Request,build_opener,HTTPRedirectHandler
+          from urllib.parse import urlencode
+          assert os.environ.get("GITHUB_RUN_ATTEMPT")=="1" and os.environ.get("GITHUB_RUN_NUMBER")=="1"
+          OWNER="275211725"
+          TARGETS=[["BV1jdyGzbExL",117659085572642,"326275330800","326275330800","a855e4df7bebe57b18902f4fa6e0fc2ac798ce4179be29a3aa782ce03054c71c","光说结论确实容易听着空，配上具体例子和判断依据，讨论起来才有意思。"],["BV1n5sm6vEzQ",117636520216789,"322689136417","322689136417","7bced1dc2ccac37e54638bd2566d24c5a80d19bd8a07b6f912b836fff5c23e18","这两个例子挺具体。同是饮料，品类和渠道打法也不一样，光看是不是龙头还不够。"],["BV1mosg63EsR",117629557737182,"326871040560","326871040560","81da8b3b103958daaee640f4bb6a08e384c875a130083d295e2387f96f934602","谢谢你来看！"]]
+          class NR(HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=build_opener(NR())
+          def msg(x): return (x.get("content") or {}).get("message") or ""
+          def mid(x): return str(x.get("mid"))
+          def rid(x): return str(x.get("rpid"))
+          def parent(x): return str(x.get("parent"))
+          try:
+              raw=json.loads(os.environ.pop("BILIBILI_COOKIES"))
+              cookies={str(c["name"]):str(c["value"]) for c in (raw.get("cookie_info") or {}).get("cookies",[]) or raw.get("cookies",[])}
+              assert cookies.get("DedeUserID")==OWNER and cookies.get("bili_jct")
+              assert all(not any(ch in z for ch in "\r\n") for pair in cookies.items() for z in pair)
+              headers={"Cookie":"; ".join(k+"="+v for k,v in cookies.items()),"User-Agent":"Mozilla/5.0","Referer":"https://www.bilibili.com/"}
+              def get(path,**q):
+                  time.sleep(3)
+                  with opener.open(Request("https://api.bilibili.com"+path+("?"+urlencode(q) if q else ""),headers=headers,method="GET"),timeout=15) as res: j=json.load(res)
+                  if j.get("code")!=0:
+                      print("API_BLOCK "+str(j.get("code")),flush=True)
+                      raise ValueError("api_nonzero")
+                  return j.get("data") or {}
+              def pages(path,**q):
+                  seen={}
+                  for pn in range(1,6):
+                      rows=get(path,pn=pn,ps=20,**q).get("replies") or []
+                      n=len(seen)
+                      seen.update({rid(x):x for x in rows if rid(x).isdigit()})
+                      if len(rows)<20: return list(seen.values())
+                      if n==len(seen): break
+                  return None
+              nav=get("/x/web-interface/nav")
+              assert nav.get("isLogin") and str(nav.get("mid"))==OWNER
+              out=[]
+              for bv,aid_expected,root,target,digest,message in TARGETS:
+                  v=get("/x/web-interface/view",bvid=bv)
+                  assert str((v.get("owner") or {}).get("mid"))==OWNER and v.get("aid")==aid_expected
+                  aid=v["aid"]
+                  roots=pages("/x/v2/reply",type=1,oid=aid,sort=0)
+                  r=next((x for x in roots or [] if rid(x)==root),None)
+                  if r is None:
+                      print("ROOT_UNAVAILABLE "+target,flush=True); continue
+                  kids=pages("/x/v2/reply/reply",type=1,oid=aid,root=root) if r.get("rcount") or r.get("replies") else []
+                  if kids is None or len(kids)<int(r.get("rcount") or 0):
+                      print("THREAD_INCOMPLETE "+target,flush=True); continue
+                  x=next((x for x in [r]+kids if rid(x)==target),None)
+                  own={rid(k) for k in [r]+kids if mid(k)==OWNER}
+                  if not x or mid(x)==OWNER or (target==root and own) or (target!=root and (parent(x) not in own or any(parent(k)==target and mid(k)==OWNER for k in kids))):
+                      print("NO_LONGER_ELIGIBLE "+target,flush=True); continue
+                  if hashlib.sha256(msg(x).encode()).hexdigest()!=digest:
+                      print("CHANGED "+target,flush=True); continue
+                  form=urlencode(dict(type=1,oid=aid,root=root,parent=target,message=message,csrf=cookies["bili_jct"])).encode()
+                  post_headers=dict(headers,Referer="https://www.bilibili.com/video/"+bv)
+                  post_headers["Content-Type"]="application/x-www-form-urlencoded"
+                  time.sleep(3)
+                  print("SUBMISSION_STARTED "+target,flush=True)
+                  with opener.open(Request("https://api.bilibili.com/x/v2/reply/add",data=form,headers=post_headers,method="POST"),timeout=20) as res: data=json.load(res)
+                  if data.get("code")!=0:
+                      print("SUBMISSION_UNCONFIRMED "+str(data.get("code")),flush=True); sys.exit(1)
+                  data=data.get("data") or {}
+                  reply_id=str(data.get("rpid") or (data.get("reply") or {}).get("rpid") or "")
+                  assert reply_id.isdigit()
+                  print("ACCEPTED "+target+" "+reply_id,flush=True)
+                  proof=pages("/x/v2/reply/reply",type=1,oid=aid,root=root)
+                  if not any(rid(k)==reply_id and mid(k)==OWNER and parent(k)==target and msg(k)==message for k in proof or []):
+                      print("VERIFICATION_PENDING "+target+" "+reply_id,flush=True); sys.exit(1)
+                  out.append(reply_id)
+                  print("VERIFIED_VISIBLE "+bv+" "+target+" "+reply_id,flush=True)
+              print("SEND_COMPLETE "+str(len(out)),flush=True)
+          except Exception as e:
+              print("STOP "+type(e).__name__+" "+str(getattr(e,"code","")),flush=True)
+              sys.exit(1)
+          PY
