@@ -173022,17 +173022,13 @@
    "publish_time": "2026-12-06T01:24:45+00:00",
    "production_failure_summary": {
     "slug": "ly-1206-7ca2cd",
-    "run_id": 49105681439,
-    "artifact_id": 16673186198,
+    "run_id": 47603651916,
+    "artifact_id": 15968118590,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你是个大厂，啊，这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十点，为什么？\", \"suspect_quote\": \"百分之十点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘百分之十点’极可能为‘百分之十’的误识别或冗余填充，且后文无明确语境支撑该模糊数值；需核对原音确认是否为精确数字或口误。\"}]"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "整段取景预检：源 732.47s，原始画面不足以保留完整人脸及头顶余量"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你是个大厂，啊，这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十点，为什么？\", \"suspect_quote\": \"家说我闭着眼睛明年一开始又是增长百分之十点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘家说’疑似身份识别污染（应为某人称代词或误识），‘百分之十点’表述模糊且不符合常规口语表达习惯，存在数值识别不清风险。\"}]"
      }
     ]
    },
@@ -331539,7 +331535,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 6,
+ "rule_recovery_page": 7,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -331872,5 +331868,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 71
+ "medium_history_cursor": 74
 }
