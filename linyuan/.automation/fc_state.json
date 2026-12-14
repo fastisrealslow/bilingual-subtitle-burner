@@ -183719,7 +183719,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-09T23:17:48+08:00"
+   "publish_time": "2024-10-09T23:17:48+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-47c73c",
+    "run_id": 49257930226,
+    "artifact_id": 16741692146,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "345cd5889f58b3e905e88cc9d61e803c0dfadc8efcbb9013ad9504b0e49b0af6",
+     "duration_sec": 2570.5,
+     "resolution": {
+      "width": 1072,
+      "height": 876,
+      "short_edge": 876
+     },
+     "source_url": "https://m.weibo.cn/detail/5087705874565847"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "ASR中的完整嘉宾称呼与目标姓名不一致，不能猜改或确认说话人：[{\"cue\": 0, \"addressee\": \"林远\", \"target\": false}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配4071/5617，总帧数7728；身份匹配但人脸短边不足96px的帧数0"
+     }
+    ]
+   },
+   "source_check_report_id": 16741692146,
+   "source_check_run_id": 49257930226,
+   "last_error": "ASR中的完整嘉宾称呼与目标姓名不一致，不能猜改或确认说话人：[{\"cue\": 0, \"addressee\": \"林远\", \"target\": false}]",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797246914
   },
   {
    "key": "bilibili_search:BV12yiGBqENC",
@@ -183931,7 +183963,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5325041123984647",
