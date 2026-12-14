@@ -183606,7 +183606,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-01T00:24:12+00:00"
+   "publish_time": "2026-01-01T00:24:12+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-cbeb39",
+    "run_id": 49261151731,
+    "artifact_id": 16746565370,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3007af51abc71ed3c677bb6871dd07334add1c775ecaa8fd0e4c10688031c314",
+     "duration_sec": 2808.13,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV12yiGBqENC"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：完整词句无法放入三行；必须重新审核封面文案"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"然后呢，包括您之前也在很多的论坛当中呢，有提到您啊，非常的关注这个医药的老龄化赛道，表示看好三高产业，即糖尿病、心心脑血管和高血管啊、高血压。\", \"suspect_quote\": \"三高产业\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“三高”为口语简称，自动转写未明确具体指代（糖尿病、心脑血管、高血压），且后文列举顺序混乱（先提糖尿病，再提心心脑血管和高血管、高血压），存在识别污染。\"}, {\"sentence_id\": 2, \"quote\": \"那能跟我们投资者"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49261151731,
+    "artifact_id": 16746565370,
+    "name": "production-reject-ly-1214-cbeb39",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：完整词句无法放入三行；必须重新审核封面文案",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1CDiGBYEKE",
@@ -328138,6 +328175,13 @@
    "video_id": "BV1V8BmBQE9c",
    "ts": 1797247634,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1214-cbeb39",
+   "key": "bilibili_search:BV12yiGBqENC",
+   "video_id": "BV12yiGBqENC",
+   "ts": 1797248112,
+   "error": "封面生成/人物/角标复检失败：完整词句无法放入三行；必须重新审核封面文案"
   }
  ],
  "reviewed_third_video_0910": {
