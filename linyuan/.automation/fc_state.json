@@ -184256,12 +184256,12 @@
    "publish_time": "2026-10-21T23:07:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1025-a4cee4",
-    "run_id": 41005747573,
-    "artifact_id": 12954649533,
+    "run_id": 49281075541,
+    "artifact_id": 16752107122,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "67a690f227d8406bb3eeef6e0d5ebf389143ca46297883d7ee04ff34aa260670",
+     "source_sha256": "f33902388f370762eed9705f560b954b4b8153eef60dd2b6aeb3a9804d1520dc",
      "duration_sec": 333.32,
      "resolution": {
       "width": 1080,
@@ -184272,20 +184272,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"子文在里边等，不要不要就羡慕别人赚钱或者干什么。\", \"suspect_quote\": \"子文\", \"kind\": \"unintelligible_term\", \"reason\": \"无法确定实体，疑似人名识别污染\"}, {\"sentence_id\": 9, \"quote\": \"当时当时买就是这个当，今年还是这个价格。\", \"suspect_quote\": \"这个当\", \"kind\": \"unintelligible_term\", \"reason\": \"含义不明，疑似专有名词或特定术语识别错误\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "字幕逐字时间倒退或重叠"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 43.92s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41005747573,
-    "artifact_id": 12954649533,
+    "run_id": 49281075541,
+    "artifact_id": 16752107122,
     "name": "production-reject-ly-1025-a4cee4",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"子文在里边等，不要不要就羡慕别人赚钱或者干什么。\", \"suspect_quote\": \"子文\", \"kind\": \"unintelligible_term\", \"reason\": \"无法确定实体，疑似人名识别污染\"}, {\"sentence_id\": 9, \"quote\": \"当时当时买就是这个当，今年还是这个价格。\", \"suspect_quote\": \"这个当\", \"kind\": \"unintelligible_term\", \"reason\": \"含义不明，疑似专有名词或特定术语识别错误\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
