@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797245116,
+  "updated_at": 1797245323,
   "inventory_updated_at": 1797245099,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8563,
+      "shortfall": 1437
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 225,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 902,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -624,7 +624,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797245110,
+    "updated_at": 1797245318,
     "records": 24550,
     "video_records": 21883,
     "initial_candidates": 1157,
@@ -3607,22 +3607,6 @@
         "duration_sec": 273.0
       },
       {
-        "key": "bilibili_search:BV12yiGBqEuc",
-        "title": "林园 P1 1004 (1)",
-        "source": "bilibili_collection",
-        "author": "投资就是滚雪球",
-        "url": "https://www.bilibili.com/video/BV12yiGBqEuc",
-        "duration_sec": 622.0
-      },
-      {
-        "key": "bilibili_search:BV1V8BmBQE3w",
-        "title": "林园 P1 《走进资本市场》林园专访上",
-        "source": "bilibili_collection",
-        "author": "投资就是滚雪球",
-        "url": "https://www.bilibili.com/video/BV1V8BmBQE3w",
-        "duration_sec": 898.0
-      },
-      {
         "key": "bilibili_search:BV1pw411x7ym",
         "title": "林园 P1 林园称美元不可能一直5%利息，除非美国是个混蛋",
         "source": "bilibili_collection",
@@ -3637,6 +3621,22 @@
         "author": "一地基毛666",
         "url": "https://www.bilibili.com/video/BV11v411H7Wp",
         "duration_sec": 60.0
+      },
+      {
+        "key": "bilibili_search:BV12yiGBqEuc",
+        "title": "林园 P1 1004 (1)",
+        "source": "bilibili_collection",
+        "author": "投资就是滚雪球",
+        "url": "https://www.bilibili.com/video/BV12yiGBqEuc",
+        "duration_sec": 622.0
+      },
+      {
+        "key": "bilibili_search:BV1V8BmBQE3w",
+        "title": "林园 P1 《走进资本市场》林园专访上",
+        "source": "bilibili_collection",
+        "author": "投资就是滚雪球",
+        "url": "https://www.bilibili.com/video/BV1V8BmBQE3w",
+        "duration_sec": 898.0
       },
       {
         "key": "bilibili_search:BV1nuVD6jECr",
@@ -7878,14 +7878,14 @@
   },
   "counts": {
     "complete": 246,
-    "failed": 3040,
+    "failed": 3041,
     "paused": 12,
     "interrupted": 13,
     "excluded": 131,
     "experiment_fallback": 217,
     "ready": 98,
     "validation_failed": 2,
-    "retry_queued": 3,
+    "retry_queued": 2,
     "unknown": 2,
     "running": 6
   },
@@ -75477,24 +75477,6 @@
       "run_updated_at": "2026-12-14T07:59:45Z"
     },
     {
-      "slug": "ly-1214-9ede0f",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1797234521,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1797245117,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 49238399321,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49238399321",
-      "run_started_at": "2026-12-14T07:48:40Z",
-      "run_updated_at": "2026-12-14T10:24:15Z"
-    },
-    {
       "slug": "ly-1214-903a6c",
       "status": "experiment_fallback",
       "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
@@ -75730,11 +75712,11 @@
     },
     {
       "slug": "ly-1214-799b21",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1923，总帧数9610；身份匹配但人脸短边不足96px的帧数1923",
       "signature": {
         "ts": 1797244288,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -75744,7 +75726,7 @@
       "run_id": 49265818863,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49265818863",
       "run_started_at": "2026-12-14T10:31:28Z",
-      "run_updated_at": "2026-12-14T10:31:33Z"
+      "run_updated_at": "2026-12-14T10:44:24Z"
     },
     {
       "slug": "ly-1214-7e97ab",
@@ -75781,6 +75763,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49267282793",
       "run_started_at": "2026-12-14T10:39:46Z",
       "run_updated_at": "2026-12-14T10:39:51Z"
+    },
+    {
+      "slug": "ly-1214-9ede0f",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797245253,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49268651853,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49268651853",
+      "run_started_at": "2026-12-14T10:47:33Z",
+      "run_updated_at": "2026-12-14T10:47:38Z"
     }
   ],
   "runs": {
@@ -112789,14 +112789,14 @@
       "display_title": "中文源出片 · ly-1214-cb8ef4"
     },
     "ly-1214-9ede0f": {
-      "id": 49238399321,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-14T07:48:40Z",
-      "updated_at": "2026-12-14T10:24:15Z",
-      "run_started_at": "2026-12-14T07:48:40Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49238399321",
-      "run_number": 6241,
+      "id": 49268651853,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-14T10:47:33Z",
+      "updated_at": "2026-12-14T10:47:38Z",
+      "run_started_at": "2026-12-14T10:47:33Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49268651853",
+      "run_number": 6260,
       "display_title": "中文源出片 · ly-1214-9ede0f"
     },
     "ly-1031-1f1710": {
@@ -112845,10 +112845,10 @@
     },
     "ly-1214-799b21": {
       "id": 49265818863,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-14T10:31:28Z",
-      "updated_at": "2026-12-14T10:31:33Z",
+      "updated_at": "2026-12-14T10:44:24Z",
       "run_started_at": "2026-12-14T10:31:28Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49265818863",
       "run_number": 6257,
