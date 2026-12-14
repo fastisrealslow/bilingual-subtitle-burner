@@ -182187,7 +182187,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV11UydYXEvY",
@@ -182350,7 +182351,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-04T20:38:47+00:00"
+   "publish_time": "2026-01-04T20:38:47+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49212079299,
+    "artifact_id": 16717471417,
+    "name": "source-reject-ly-1214-14d224",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（360x480），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -325253,6 +325264,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/tPQchKmZgx08zPfDBsHu0104120auR8q0E040.mp4",
    "ts": 1797221263,
    "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；原始像素中没有避开来源文字且保留完整人物的清晰现场封面；邻近镜头：VisualQualityError: 现场封面黑边预检未通过：持续黑区超过安全裁边范围；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；现场封面未找到与林园参考照匹配的人脸"
+  },
+  {
+   "slug": "ly-1214-14d224",
+   "key": "bilibili_search:BV1VTipBCEQe",
+   "video_id": "BV1VTipBCEQe",
+   "ts": 1797222646,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（360x480），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
