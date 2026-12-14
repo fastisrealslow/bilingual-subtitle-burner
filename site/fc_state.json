@@ -184300,7 +184300,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸；原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸；原始像素中没有避开来源文字且保留完整人物的清晰现场封面",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4663516637955559",
@@ -184801,18 +184802,18 @@
    "publish_time": "2026-10-16T07:21:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1016-6f65c5",
-    "run_id": 40037412851,
-    "artifact_id": 12538186070,
+    "run_id": 49317003764,
+    "artifact_id": 16766759106,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 73%（BV1Z5J96cEEV）"
      }
     ],
     "source_context": {
      "passed": true,
-     "source_sha256": "13093018ba0c72f9a09f9f44f40cc0bce657f6745c4917a8c1aaa738c99f9c66",
+     "source_sha256": "781e3fdd2cb84fb81ce68144f8bcdfb70daf4bfc57d3b40ad11340091ea3b4ff",
      "duration_sec": 137.12,
      "resolution": {
       "width": 1080,
@@ -184822,15 +184823,15 @@
      "source_url": "https://www.bilibili.com/video/BV1z6JS6oErR"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40037412851,
-    "artifact_id": 12538186070,
+    "run_id": 49317003764,
+    "artifact_id": 16766759106,
     "name": "production-reject-ly-1016-6f65c5",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 73%（BV1Z5J96cEEV）",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
