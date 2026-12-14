@@ -181641,7 +181641,100 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-19T03:54:00+00:00"
+   "publish_time": "2026-05-19T03:54:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-8933f1",
+    "run_id": 49212042252,
+    "artifact_id": 16724822615,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "92db815a9600dd28252eacbf300c89620023376cf4e8a4d795a05b7fb4114ede",
+     "duration_sec": 3201.83,
+     "resolution": {
+      "width": 480,
+      "height": 852,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1raLu6TEwj"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 10, \"quote\": \"现在不不到搞这个社这个社群的时候，你知道吧？\", \"suspect_quote\": \"社这个社群\", \"kind\": \"unintelligible_term\", \"reason\": \"“社这个社群”语义不通，疑似将“社会”、“社区”或特定行业术语识别污染为无意义重复词组，无法确定原意。\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中未包含对‘创业板现在是何意价值’这一核心问题的实质性判断，仅提及供应量大增等市场现象，并以‘规避这些...可能会被边缘化的公司’作为结论，但未明确说明为何要规避或如何规避，导致表达不完整。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少对主持人关于‘如何比较基金、黄金和股市’这一核心问题的具体回答与理由阐述，导致观点孤立且论证不完整。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1833.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2965.90s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2829.60s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1540.53s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：原话中主持人提问部分（句 0-3）属于外部输入，不应纳入嘉宾观点证据；嘉宾回答从‘我们认为啊’开始（句 4），至‘我们已经做了布局了’（句 8）结束，中间虽有语气词和重复，但核心判断完整。句 7、9 为语气填充，不影响完整性。句 10 是主持人开启新话题，不属于本段回答。；原文问题：[[\"我们认为啊，现在的国产的用的量不是不是很大，大概百分之几。\", \"‘用的量不是不是很大’存在口吃重复（‘不是不是’），但不影响理解；‘百分之几’表述模糊，但结合上下文可推断为当前国产胰岛素市场份额较低，非关键歧义。\"], [\"但中国这个市场会会挤压这个，比如说一些国际巨头，若合瑞啊这些公司。"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1827.97s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1638.13s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49212042252,
+    "artifact_id": 16724822615,
+    "name": "production-reject-ly-1214-8933f1",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 10, \"quote\": \"现在不不到搞这个社这个社群的时候，你知道吧？\", \"suspect_quote\": \"社这个社群\", \"kind\": \"unintelligible_term\", \"reason\": \"“社这个社群”语义不通，疑似将“社会”、“社区”或特定行业术语识别污染为无意义重复词组，无法确定原意。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV15TipBCE3n",
@@ -182650,8 +182743,8 @@
    "publish_time": "2020-12-29T21:30:04+08:00",
    "production_failure_summary": {
     "slug": "ly-1104-bcdd33",
-    "run_id": 41888870255,
-    "artifact_id": 13352794815,
+    "run_id": 49226562636,
+    "artifact_id": 16725400607,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -182666,20 +182759,36 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 32.52s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 42.68s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 153.64s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41888870255,
-    "artifact_id": 13352794815,
+    "run_id": 49226562636,
+    "artifact_id": 16725400607,
     "name": "production-reject-ly-1104-bcdd33",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 32.52s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -326232,6 +326341,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/LlnaQWCagx08xwO7Qcgw01041208D2V00E040.mp4",
    "ts": 1797226675,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1214-8933f1",
+   "key": "bilibili_search:BV1raLu6TEwj",
+   "video_id": "BV1raLu6TEwj",
+   "ts": 1797231580,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 10, \"quote\": \"现在不不到搞这个社这个社群的时候，你知道吧？\", \"suspect_quote\": \"社这个社群\", \"kind\": \"unintelligible_term\", \"reason\": \"“社这个社群”语义不通，疑似将“社会”、“社区”或特定行业术语识别污染为无意义重复词组，无法确定原意。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
