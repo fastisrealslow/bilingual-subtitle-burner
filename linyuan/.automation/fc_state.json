@@ -170933,17 +170933,17 @@
    "publish_time": "2024-01-20T07:38:16+00:00",
    "production_failure_summary": {
     "slug": "ly-1128-2f2b0c",
-    "run_id": 49094703649,
-    "artifact_id": 16668871196,
+    "run_id": 46135664939,
+    "artifact_id": 15261505258,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"大家对再泡一个药，那行吧。\", \"suspect_quote\": \"再泡一个药\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，‘再泡’不符合口语习惯且无明确指代，结合上下文‘未来五年看好市场’的语境，此处极可能为对某行业术语（如‘再保险’、‘再融资’或特定药物名称）的错误转写，无法仅凭文字推断其真实含义。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"大家对再泡一个药，那行吧。\", \"suspect_quote\": \"再泡一个药\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，‘再泡’不符合口语习惯且无明确指代，无法确定是否为行业术语或人名误识。\"}]"
      },
      {
       "stage": "part-quality",
-      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+      "reason": "真人动态区仍有稳定来源角标：[(0.9161392405063291, 0.8957446808510638, 0.9984177215189873, 0.9893617021276596)]"
      }
     ]
    },
@@ -332720,7 +332720,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 8,
+ "rule_recovery_page": 9,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -333053,5 +333053,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 137
+ "medium_history_cursor": 140
 }
