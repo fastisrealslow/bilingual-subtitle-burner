@@ -185841,7 +185841,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面未找到与林园参考照匹配的人脸；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5262568895283682",
@@ -186127,8 +186128,8 @@
    "publish_time": "2025-12-25T13:25:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-d598da",
-    "run_id": 49373375118,
-    "artifact_id": 16800079998,
+    "run_id": 49387662539,
+    "artifact_id": 16809990059,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -186193,14 +186194,30 @@
      {
       "stage": "part-quality",
       "reason": "整段取景预检：源 875.50s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 811.07s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1186.17s，原始画面不足以保留完整人脸及头顶余量"
      }
     ]
    },
    "source_check_report_id": 16800079998,
    "source_check_run_id": 49373375118,
    "last_error": "整段取景预检：源 1078.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49387662539,
+    "artifact_id": 16809990059,
+    "name": "production-reject-ly-1214-d598da",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:4865903734561795",
@@ -330295,6 +330312,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/V2WuU1fdlx08mR5GuwfK0104120ga26e0E060.mp4",
    "ts": 1797281239,
    "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面未找到与林园参考照匹配的人脸；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面"
+  },
+  {
+   "slug": "ly-1214-d598da",
+   "key": "weibo_search:5247732130513311",
+   "video_id": "https://f.video.weibocdn.com/o0/RlOdL3djlx08u1x2Lqc001041207np5e0E030.mp4",
+   "ts": 1797282032,
+   "error": "整段取景预检：源 1078.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
