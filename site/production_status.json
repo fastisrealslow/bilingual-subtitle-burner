@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797212166,
+  "updated_at": 1797212353,
   "inventory_updated_at": 1797212153,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8544,
+      "shortfall": 1456
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 206,
-    "active_or_recovering_sources": 6,
-    "waiting_candidates": 896,
+    "active_or_recovering_sources": 7,
+    "waiting_candidates": 895,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -616,16 +616,16 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797212161,
+    "updated_at": 1797212349,
     "records": 24466,
     "video_records": 21800,
-    "initial_candidates": 1150,
-    "duration_eligible_records": 928,
-    "candidate_count": 896,
-    "known_duration_candidates": 888,
+    "initial_candidates": 1149,
+    "duration_eligible_records": 927,
+    "candidate_count": 895,
+    "known_duration_candidates": 887,
     "unknown_duration_candidates": 8,
     "excluded": {
-      "already_attempted_or_cooling": 5231,
+      "already_attempted_or_cooling": 5232,
       "unrelated": 116,
       "speaker_unconfirmed": 12094,
       "clip_title": 2070,
@@ -1421,14 +1421,6 @@
         "author": "价值成长的天空一追求复合增长",
         "url": "https://m.weibo.cn/detail/5144376080338618",
         "duration_sec": 74.0
-      },
-      {
-        "key": "bilibili_search:BV1YqvhBwEss",
-        "title": "林园 P1 余军谈中药投资方向",
-        "source": "bilibili_collection",
-        "author": "投资就是滚雪球",
-        "url": "https://www.bilibili.com/video/BV1YqvhBwEss",
-        "duration_sec": 1819.0
       },
       {
         "key": "bilibili_search:BV1v1B2BQENa",
@@ -7822,16 +7814,16 @@
   },
   "counts": {
     "complete": 243,
-    "failed": 3029,
+    "failed": 3030,
     "paused": 12,
-    "interrupted": 13,
+    "interrupted": 12,
     "excluded": 131,
     "experiment_fallback": 207,
     "ready": 92,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 5
+    "running": 6
   },
   "tasks": [
     {
@@ -75116,11 +75108,11 @@
     },
     {
       "slug": "ly-1213-12d999",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "标题文案待重试：未提炼出有原文支撑的完整观点标题；保留素材和转写，等待标题重试",
       "signature": {
         "ts": 1797209949,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -75131,6 +75123,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49188594553",
       "run_started_at": "2026-12-14T00:59:09Z",
       "run_updated_at": "2026-12-14T01:32:47Z"
+    },
+    {
+      "slug": "ly-1214-b7060a",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797212287,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49193002903,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49193002903",
+      "run_started_at": "2026-12-14T01:38:07Z",
+      "run_updated_at": "2026-12-14T01:38:11Z"
     }
   ],
   "runs": {
@@ -111818,6 +111828,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49188594553",
       "run_number": 6197,
       "display_title": "中文源出片 · ly-1213-12d999"
+    },
+    "ly-1214-b7060a": {
+      "id": 49193002903,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-14T01:38:07Z",
+      "updated_at": "2026-12-14T01:38:11Z",
+      "run_started_at": "2026-12-14T01:38:07Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49193002903",
+      "run_number": 6198,
+      "display_title": "中文源出片 · ly-1214-b7060a"
     },
     "ly-1214-202b1f": {
       "id": 49187777669,
