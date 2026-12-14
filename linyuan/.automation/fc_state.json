@@ -180983,7 +180983,51 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-02T17:01:01+08:00"
+   "publish_time": "2026-06-02T17:01:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-9f62f6",
+    "run_id": 49185975994,
+    "artifact_id": 16709886990,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "965e812c245a322c1ee4bf81c9d71334987ce0116cb0a5fb8fac9e04de4307df",
+     "duration_sec": 2701.27,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5305406159061600"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 85%（BV18B4j6iE9p）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1rDHV6wEfV）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 379.27s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 700.33s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "source_check_report_id": 16709886990,
+   "source_check_run_id": 49185975994,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797214461
   },
   {
    "key": "weibo_search:5232505550806632",
