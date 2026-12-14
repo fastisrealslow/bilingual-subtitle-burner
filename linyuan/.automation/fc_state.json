@@ -186097,7 +186097,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-31T21:02:50+08:00"
+   "publish_time": "2026-01-31T21:02:50+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-03e734",
+    "run_id": 49380223777,
+    "artifact_id": 16806527040,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5b3f8bf4b0a696bd34c4f69017aa492dd9ff7833fd6b47767e0e2a1e4b3712d7",
+     "duration_sec": 1512.8,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5261255696452100"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 79%（BV1UVWm6GEFd）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49380223777,
+    "artifact_id": 16806527040,
+    "name": "production-reject-ly-1214-03e734",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 79%（BV1UVWm6GEFd）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5245885715841568",
@@ -330142,6 +330175,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/kMf9SkxXgx08byFuGKZq01041206Q0Do0E030.mp4",
    "ts": 1797276554,
    "error": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足；邻近镜头：VisualQualityError: 现场原画封面人物身份或清晰度不足"
+  },
+  {
+   "slug": "ly-1214-03e734",
+   "key": "weibo_search:5261255696452100",
+   "video_id": "https://f.video.weibocdn.com/u0/9dQccUvZgx08uZ3IL20o01041207HyoB0E030.mp4",
+   "ts": 1797280780,
+   "error": "与已发布内容文字指纹重复：转写片段重合 79%（BV1UVWm6GEFd）"
   }
  ],
  "reviewed_third_video_0910": {
