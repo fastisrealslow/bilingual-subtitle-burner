@@ -167784,21 +167784,13 @@
    "publish_time": "2026-11-17T09:15:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-d49fff",
-    "run_id": 48987293343,
-    "artifact_id": 16623150879,
+    "run_id": 45047452316,
+    "artifact_id": 14764308693,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"我屁了。\", \"suspect_quote\": \"我屁了\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语语义不通，疑似语音识别将“我赔了”或类似表达误识为脏话/无意义词，属于无法确定的实际动作或含义不明的否定，需音频核验。\"}]"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"你说不上什么时候是顶顶啊，但是我们从价值的角度上，黄金是没有价值，因为它没有利息啊，它没有价值。\", \"suspect_quote\": \"黄金是没有价值\", \"kind\": \"unintelligible_term\", \"reason\": \"将‘没有利息’误识别为‘没有价值’，导致语义矛盾（后文又提到‘从价值的角度上’），且‘没有价值’不符合金融常识，疑似语音转写错误。\"}, {\"sentence_id\": 3, \"quote\": \"因为过去比如说除了过去，比如说一百年黄金，大部分时间可能是百分之超过百分之六十的时间是下跌的。\""
-     },
-     {
-      "stage": "part-quality",
-      "reason": "真人动态区检出跨帧变化的原素材字幕；中部字幕也须清理，不能叠加两套字幕"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"我屁了。\", \"suspect_quote\": \"我屁了\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语语义不明，疑似识别污染或口误，无法确定具体含义。\"}]"
      }
     ]
    },
@@ -326044,7 +326036,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1796730703,
- "rule_recovery_page": 10,
+ "rule_recovery_page": 1,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -326377,5 +326369,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 102
+ "medium_history_cursor": 105
 }
