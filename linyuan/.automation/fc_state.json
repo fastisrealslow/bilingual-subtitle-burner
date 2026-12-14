@@ -181168,7 +181168,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1YqvhBwEss",
@@ -181192,7 +181193,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-30T05:02:23+00:00"
+   "publish_time": "2025-12-30T05:02:23+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49193002903,
+    "artifact_id": 16708544363,
+    "name": "source-reject-ly-1214-b7060a",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -323661,6 +323672,13 @@
    "key": "bilibili_search:BV1En2pYDEnM",
    "video_id": "BV1En2pYDEnM",
    "ts": 1797209895,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1214-b7060a",
+   "key": "bilibili_search:BV1YqvhBwEss",
+   "video_id": "BV1YqvhBwEss",
+   "ts": 1797212663,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
   }
  ],
