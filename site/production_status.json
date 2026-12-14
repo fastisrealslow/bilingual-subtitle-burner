@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797263307,
-  "inventory_updated_at": 1797263118,
+  "updated_at": 1797265180,
+  "inventory_updated_at": 1797265113,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8563,
-      "shortfall": 1437
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 237,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 882,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -52,13 +52,13 @@
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
       "dates": [
-        "2026-12-14",
         "2026-12-15",
         "2026-12-16",
         "2026-12-17",
         "2026-12-18",
         "2026-12-19",
-        "2026-12-20"
+        "2026-12-20",
+        "2026-12-21"
       ],
       "requires_publish_time_revalidation": true,
       "includes_unfinished_production": false,
@@ -88,7 +88,7 @@
       }
     },
     "normal_stock_status": "covered",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "publishing_experiment": {
     "experiment_id": "field-story-30d-20261018",
@@ -99,21 +99,15 @@
       "policy_id": "daily-two-field-stories-20261114",
       "policy_version": 2026111401,
       "active": true,
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "daily_target": 2,
-      "actual_treatment": 1,
-      "expected_by_now": 2,
-      "gap_by_now": 1,
-      "remaining_today": 1,
+      "actual_treatment": 0,
+      "expected_by_now": 0,
+      "gap_by_now": 0,
+      "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
-        {
-          "date": "2026-12-07",
-          "actual_treatment": 0,
-          "target": 2,
-          "passed": false
-        },
         {
           "date": "2026-12-08",
           "actual_treatment": 0,
@@ -147,6 +141,12 @@
         {
           "date": "2026-12-13",
           "actual_treatment": 0,
+          "target": 2,
+          "passed": false
+        },
+        {
+          "date": "2026-12-14",
+          "actual_treatment": 1,
           "target": 2,
           "passed": false
         }
@@ -620,11 +620,11 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797263304,
+    "updated_at": 1797265160,
     "records": 24550,
     "video_records": 21883,
     "initial_candidates": 1136,
@@ -2695,6 +2695,14 @@
         "duration_sec": 155.0
       },
       {
+        "key": "bilibili_search:BV1GoER6tE2j",
+        "title": "林园 P1 mmexport1781096527936",
+        "source": "bilibili_collection",
+        "author": "刘钊泽",
+        "url": "https://www.bilibili.com/video/BV1GoER6tE2j",
+        "duration_sec": 365.0
+      },
+      {
         "key": "weibo_search:5210746893369406",
         "title": "林园大佬是医学出生，这个演讲依然是聚焦在“老龄化”赛道，治疗慢性病的中药龙头企业（包括心脑血管，呼吸系统，骨科，消化，肝",
         "source": "weibo_video",
@@ -2749,14 +2757,6 @@
         "author": "高宇飚",
         "url": "https://m.weibo.cn/detail/5111519057283944",
         "duration_sec": 61.0
-      },
-      {
-        "key": "bilibili_search:BV1GoER6tE2j",
-        "title": "林园 P1 mmexport1781096527936",
-        "source": "bilibili_collection",
-        "author": "刘钊泽",
-        "url": "https://www.bilibili.com/video/BV1GoER6tE2j",
-        "duration_sec": 365.0
       },
       {
         "key": "weibo_search:5321039506835317",
@@ -3335,6 +3335,22 @@
         "duration_sec": 890.0
       },
       {
+        "key": "bilibili_search:BV1HCEf6XE47",
+        "title": "林园 P1 mmexport1781128411707",
+        "source": "bilibili_collection",
+        "author": "刘钊泽",
+        "url": "https://www.bilibili.com/video/BV1HCEf6XE47",
+        "duration_sec": 98.0
+      },
+      {
+        "key": "bilibili_search:BV1s9AKzHEko",
+        "title": "林园 P1 mmexport1774137099715",
+        "source": "bilibili_collection",
+        "author": "刘钊泽",
+        "url": "https://www.bilibili.com/video/BV1s9AKzHEko",
+        "duration_sec": 59.0
+      },
+      {
         "key": "weibo_search:5120924884405185",
         "title": "林园：目前A股市场，还未进入真正意义上的牛市，最多只是牛市初期，选好赛道至关重要！#A股##全球资本市场大跳水# htt",
         "source": "weibo_video",
@@ -3365,22 +3381,6 @@
         "author": "投资就是滚雪球",
         "url": "https://www.bilibili.com/video/BV1naBdBpE5V",
         "duration_sec": 490.0
-      },
-      {
-        "key": "bilibili_search:BV1HCEf6XE47",
-        "title": "林园 P1 mmexport1781128411707",
-        "source": "bilibili_collection",
-        "author": "刘钊泽",
-        "url": "https://www.bilibili.com/video/BV1HCEf6XE47",
-        "duration_sec": 98.0
-      },
-      {
-        "key": "bilibili_search:BV1s9AKzHEko",
-        "title": "林园 P1 mmexport1774137099715",
-        "source": "bilibili_collection",
-        "author": "刘钊泽",
-        "url": "https://www.bilibili.com/video/BV1s9AKzHEko",
-        "duration_sec": 59.0
       },
       {
         "key": "bilibili_search:BV1BjAGehE5L",
@@ -7720,14 +7720,14 @@
     "complete": 246,
     "failed": 3049,
     "paused": 12,
-    "interrupted": 13,
+    "interrupted": 14,
     "excluded": 131,
     "experiment_fallback": 225,
     "ready": 101,
     "validation_failed": 2,
     "retry_queued": 3,
     "unknown": 2,
-    "running": 6
+    "running": 5
   },
   "tasks": [
     {
@@ -75696,8 +75696,8 @@
     },
     {
       "slug": "ly-1214-fc32ba",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797258015,
         "failed": null,
@@ -75710,7 +75710,7 @@
       "run_id": 49307548326,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49307548326",
       "run_started_at": "2026-12-14T14:20:15Z",
-      "run_updated_at": "2026-12-14T14:20:21Z"
+      "run_updated_at": "2026-12-14T16:09:30Z"
     },
     {
       "slug": "ly-1020-dcd390",
@@ -113298,10 +113298,10 @@
     },
     "ly-1214-fc32ba": {
       "id": 49307548326,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-14T14:20:15Z",
-      "updated_at": "2026-12-14T14:20:21Z",
+      "updated_at": "2026-12-14T16:09:30Z",
       "run_started_at": "2026-12-14T14:20:15Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49307548326",
       "run_number": 6283,
