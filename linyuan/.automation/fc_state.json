@@ -171887,17 +171887,17 @@
    "publish_time": "2024-01-20T07:38:16+00:00",
    "production_failure_summary": {
     "slug": "ly-1128-2f2b0c",
-    "run_id": 46135664939,
-    "artifact_id": 15261505258,
+    "run_id": 49094703649,
+    "artifact_id": 16668871196,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"大家对再泡一个药，那行吧。\", \"suspect_quote\": \"再泡一个药\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，‘再泡’不符合口语习惯且无明确指代，无法确定是否为行业术语或人名误识。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"大家对再泡一个药，那行吧。\", \"suspect_quote\": \"再泡一个药\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，‘再泡’不符合口语习惯且无明确指代，结合上下文‘未来五年看好市场’的语境，此处极可能为对某行业术语（如‘再保险’、‘再融资’或特定药物名称）的错误转写，无法仅凭文字推断其真实含义。\"}]"
      },
      {
       "stage": "part-quality",
-      "reason": "真人动态区仍有稳定来源角标：[(0.9161392405063291, 0.8957446808510638, 0.9984177215189873, 0.9893617021276596)]"
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
      }
     ]
    },
@@ -173639,13 +173639,17 @@
    "publish_time": "2026-12-07T09:46:18+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-908382",
-    "run_id": 47783031347,
-    "artifact_id": 16044276153,
+    "run_id": 49104075830,
+    "artifact_id": 16672137695,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
       "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"没办法，我也干着急，尽干些无聊的事啊，连我自己都是半夜睡觉睡不着，我翻着看看红果短句，我不敢看眼睛看坏了，就踢。\", \"suspect_quote\": \"红果短句\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“红果”（应用名）与“短剧/小说”等词误识别为“红果短句”，且后文“踢”字语义不明，存在截断或错写。\"}, {\"sentence_id\": 0, \"quote\": \"没办法，我也干着急，尽干些无聊的事啊，连我自己都是半夜睡觉睡不着，我翻着看看红果短句，我不敢看眼睛看坏了，就踢"
      }
     ]
    },
@@ -173919,13 +173923,17 @@
    "publish_time": "2026-12-06T01:24:45+00:00",
    "production_failure_summary": {
     "slug": "ly-1206-7ca2cd",
-    "run_id": 47603651916,
-    "artifact_id": 15968118590,
+    "run_id": 49105681439,
+    "artifact_id": 16673186198,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你是个大厂，啊，这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十点，为什么？\", \"suspect_quote\": \"家说我闭着眼睛明年一开始又是增长百分之十点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘家说’疑似身份识别污染（应为某人称代词或误识），‘百分之十点’表述模糊且不符合常规口语表达习惯，存在数值识别不清风险。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你是个大厂，啊，这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十点，为什么？\", \"suspect_quote\": \"百分之十点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘百分之十点’极可能为‘百分之十’的误识别或冗余填充，且后文无明确语境支撑该模糊数值；需核对原音确认是否为精确数字或口误。\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 732.47s，原始画面不足以保留完整人脸及头顶余量"
      }
     ]
    },
@@ -329370,7 +329378,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 2,
+ "rule_recovery_page": 3,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
