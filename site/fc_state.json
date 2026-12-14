@@ -184824,37 +184824,27 @@
    "publish_time": "2025-10-15T05:49:45+00:00",
    "production_failure_summary": {
     "slug": "ly-1020-8f9c09",
-    "run_id": 40035172903,
-    "artifact_id": 12537335228,
+    "run_id": 49320516665,
+    "artifact_id": 16773341234,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
      }
     ],
-    "source_context": {
-     "passed": true,
-     "source_sha256": "cd3c8ae806ffccd681485814e1bd3f440ac42e5d994a85b8654fc7726f2b0545",
-     "duration_sec": 204.47,
-     "resolution": {
-      "width": 1920,
-      "height": 1076,
-      "short_edge": 1076
-     },
-     "source_url": "https://www.bilibili.com/video/BV1pE4ezpECh"
-    }
+    "source_context": null
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 40035172903,
     "artifact_id": 12537335228,
     "name": "production-reject-ly-1020-8f9c09",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "media-tools-runtime",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 39374378391,
@@ -184872,10 +184862,11 @@
      "ts": 1797260607
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 40035172903,
    "source_check_run_id": 40035172903,
-   "source_check_attempts": 3
+   "source_check_attempts": 3,
+   "source_check_report_id": 16773341234
   },
   {
    "key": "weibo_search:5203539716475602",
@@ -184899,7 +184890,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-25T14:40:08+08:00"
+   "publish_time": "2025-08-25T14:40:08+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49322442000,
+    "artifact_id": 16773363017,
+    "name": "source-reject-ly-1214-bef048",
+    "retained": true
+   },
+   "last_error": "原始素材短边 358 < 480（640x358），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:4757803404887358",
@@ -184923,7 +184924,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-04-13T14:43:10+08:00"
+   "publish_time": "2022-04-13T14:43:10+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49322482795,
+    "artifact_id": 16774566826,
+    "name": "source-reject-ly-1214-ef3d10",
+    "retained": true
+   },
+   "last_error": "原始素材短边 306 < 480（544x306），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5201829061465473",
@@ -328846,6 +328857,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/tLmbGTfSgx08quLTvmR201041204IH8e0E020.mp4",
    "ts": 1797260636,
    "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸；原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；邻近镜头：VisualQualityError: 现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸；原始像素中没有避开来源文字且保留完整人物的清晰现场封面"
+  },
+  {
+   "slug": "ly-1214-ef3d10",
+   "key": "weibo_search:4757803404887358",
+   "video_id": "https://f.video.weibocdn.com/u0/hrZyFeoqgx07VfaxtqWY010412057tnh0E020.mp4",
+   "ts": 1797262617,
+   "error": "原始素材短边 306 < 480（544x306），画质不达标"
+  },
+  {
+   "slug": "ly-1214-bef048",
+   "key": "weibo_search:5203539716475602",
+   "video_id": "https://f.video.weibocdn.com/u0/7kMKzlPKgx08qT1QtAGk01041206gPHy0E030.mp4",
+   "ts": 1797262618,
+   "error": "原始素材短边 358 < 480（640x358），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
