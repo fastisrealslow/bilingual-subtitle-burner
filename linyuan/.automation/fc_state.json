@@ -182209,7 +182209,8 @@
     "name": "production-reject-ly-1214-5971b7",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1hK411D7jc",
@@ -183178,7 +183179,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-01T00:44:30+00:00"
+   "publish_time": "2026-01-01T00:44:30+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49236152041,
+    "artifact_id": 16726623773,
+    "name": "source-reject-ly-1214-5b121f",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:4504454415678523",
@@ -326599,6 +326610,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/7PlK3InHgx08xbsyaLUA0104120erMxv0E060.mp4",
    "ts": 1797233484,
    "error": "封面生成/人物/角标复检失败：现场封面黑边预检未通过：持续黑区超过安全裁边范围；邻近镜头：VisualQualityError: 现场封面黑边预检未通过：持续黑区超过安全裁边范围"
+  },
+  {
+   "slug": "ly-1214-5b121f",
+   "key": "bilibili_search:BV1T8iLB1EFq",
+   "video_id": "BV1T8iLB1EFq",
+   "ts": 1797233983,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
