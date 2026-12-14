@@ -184092,8 +184092,8 @@
    "publish_time": "2026-05-17T09:31:17+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-b8202b",
-    "run_id": 49256098450,
-    "artifact_id": 16739069758,
+    "run_id": 49270994622,
+    "artifact_id": 16744580463,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -184125,11 +184125,12 @@
      }
     ]
    },
-   "source_check_report_id": 16739069758,
-   "source_check_run_id": 49256098450,
+   "source_check_report_id": 16744580463,
+   "source_check_run_id": 49270994622,
    "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1rLnC6CEyx）",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797249435
   },
   {
    "key": "weibo_search:5290247841906965",
@@ -184276,7 +184277,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-24T21:33:03+00:00"
+   "publish_time": "2025-12-24T21:33:03+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49274349362,
+    "artifact_id": 16744545916,
+    "name": "source-reject-ly-1214-e6b003",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -328109,6 +328120,13 @@
    "video_id": "BV1x8iLByERK",
    "ts": 1797247120,
    "error": "与已发布内容文字指纹重复：转写片段重合 97%（BV1Y9Wk6zEzp）"
+  },
+  {
+   "slug": "ly-1214-e6b003",
+   "key": "bilibili_search:BV1V8BmBQE9c",
+   "video_id": "BV1V8BmBQE9c",
+   "ts": 1797247634,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
