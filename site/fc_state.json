@@ -181995,8 +181995,8 @@
    "publish_time": "2026-01-01T00:08:18+00:00",
    "production_failure_summary": {
     "slug": "ly-1107-3ed9b0",
-    "run_id": 42420011352,
-    "artifact_id": 13593394141,
+    "run_id": 49215954370,
+    "artifact_id": 16722520048,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -182011,28 +182011,52 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 437.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 224.20s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 420.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 638.12s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配180/523，总帧数1712；身份匹配但人脸短边不足96px的帧数43"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"如果但是茅台酒，我们当时为什么这两年我赚的比较厉害，就他当时我跟他算账是百分之十五，复合增长赚的，结果这几年茅台几个都是百分之四十以上的复合增长，一个人，对，然后就肯定是要提前完成了，啊，那零三年到现在我们的我算了一下账，应该在七到八倍之间做波动，啊，就一万变七万七万的八万，五粮液大概也就是也赚了四到四四到五倍啊，赚，就很很简单，你你就是我这个账怎么算来的啊，因为当年的五粮液的这个这个这个呃茅台酒，比如说当时我买的是二十二十五块，这样一个平均价二十五块啊，它的那个当年的盈利大概两块钱吧。\", \"suspect_quote\": \""
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 42420011352,
-    "artifact_id": 13593394141,
+    "run_id": 49215954370,
+    "artifact_id": 16722520048,
     "name": "production-reject-ly-1107-3ed9b0",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 437.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
