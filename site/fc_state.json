@@ -184264,12 +184264,12 @@
    "publish_time": "2021-01-01T03:12:50+00:00",
    "production_failure_summary": {
     "slug": "ly-1025-bd5cfd",
-    "run_id": 41006136898,
-    "artifact_id": 12956090001,
+    "run_id": 49279826068,
+    "artifact_id": 16748519860,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "57fddabe05046bb64b967dd88dd36c76fb23d49e7665bbdf35c73b9b8ad5eb92",
+     "source_sha256": "23f29b3e89cd6485dc3029e4cdcea48dbf9c5c8f5d9f6b02c3eab048e508daf0",
      "duration_sec": 82.1,
      "resolution": {
       "width": 1920,
@@ -184280,20 +184280,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 86%（BV1E71pzFEQW）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 84%（BV1E71pzFEQW）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41006136898,
-    "artifact_id": 12956090001,
+    "run_id": 49279826068,
+    "artifact_id": 16748519860,
     "name": "production-reject-ly-1025-bd5cfd",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 86%（BV1E71pzFEQW）",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
