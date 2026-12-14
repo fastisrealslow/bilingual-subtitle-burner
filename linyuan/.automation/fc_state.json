@@ -183288,7 +183288,43 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-25T02:15:00+00:00"
+   "publish_time": "2026-05-25T02:15:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-799b21",
+    "run_id": 49236085198,
+    "artifact_id": 16729969888,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a2d0be5a00f33ca44a96d2e0985c50b88a716c52c427cad38a5d21641f7110bf",
+     "duration_sec": 2428.0,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV17dGH6tEmu"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1923，总帧数9610；身份匹配但人脸短边不足96px的帧数1923"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/196，总帧数979；身份匹配但人脸短边不足96px的帧数196"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/331，总帧数1651；身份匹配但人脸短边不足96px的帧数331"
+     }
+    ]
+   },
+   "source_check_report_id": 16729969888,
+   "source_check_run_id": 49236085198,
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1923，总帧数9610；身份匹配但人脸短边不足96px的帧数1923",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797238530
   },
   {
    "key": "bilibili_search:BV17sS9BzESL",
@@ -183650,7 +183686,8 @@
    },
    "last_error": "原始素材短边 224 < 480（224x264），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV15J7pzSEHh",
