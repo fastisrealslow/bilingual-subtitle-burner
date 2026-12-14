@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797218200,
+  "updated_at": 1797218357,
   "inventory_updated_at": 1797218191,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8544,
+      "shortfall": 1456
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 206,
-    "active_or_recovering_sources": 8,
+    "active_or_recovering_sources": 9,
     "waiting_candidates": 888,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -624,7 +624,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797218197,
+    "updated_at": 1797218355,
     "records": 24466,
     "video_records": 21800,
     "initial_candidates": 1139,
@@ -7766,14 +7766,14 @@
   },
   "counts": {
     "complete": 244,
-    "failed": 3034,
+    "failed": 3033,
     "paused": 12,
     "interrupted": 13,
     "excluded": 131,
     "experiment_fallback": 207,
     "ready": 92,
     "validation_failed": 2,
-    "retry_queued": 2,
+    "retry_queued": 3,
     "unknown": 2,
     "running": 6
   },
@@ -54749,24 +54749,6 @@
       "run_updated_at": "2026-11-08T22:07:53Z"
     },
     {
-      "slug": "ly-1108-63214f",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1794175212,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 42527976532,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42527976532",
-      "run_started_at": "2026-11-08T22:00:12Z",
-      "run_updated_at": "2026-11-08T22:09:29Z"
-    },
-    {
       "slug": "ly-story-d93b68d205",
       "status": "experiment_fallback",
       "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
@@ -75219,6 +75201,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49203594466",
       "run_started_at": "2026-12-14T03:11:35Z",
       "run_updated_at": "2026-12-14T03:11:39Z"
+    },
+    {
+      "slug": "ly-1108-63214f",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797218245,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797218244,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 42527976532,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/42527976532",
+      "run_started_at": "2026-11-08T22:00:12Z",
+      "run_updated_at": "2026-11-08T22:09:29Z"
     }
   ],
   "runs": {
