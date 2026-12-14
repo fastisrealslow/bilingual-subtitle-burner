@@ -184513,9 +184513,9 @@
    "source": "bilibili_collection",
    "author": "木八的自由之路",
    "publish_time": "2025-05-14T21:54:44+00:00",
-   "failed": false,
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "failed": true,
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：1. 缺乏核心观点：全段未出现嘉宾对任何事物（如投资、市场、行为）的明确判断或结论，仅包含零散的叙述片段。2. 理由与结论缺失：句子之间无因果或论证逻辑连接，‘不漂亮，不值钱’等描述缺乏主语和语境支撑，无法构成有效论据；结尾‘你会对你今天的行为’语义不通且未形成解释。3. 指代不明：‘他女孩’、‘卖电视的’等称呼在片段中无前文铺垫，属于真正不明的指代，导致表达不完整。4. 结构断裂：句子如‘那怎么办？’是疑问句但未获回答；‘我说：你会对你今天的行为’戛然而止，属于必要论述被切断。；原文问题：[]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -184540,12 +184540,12 @@
    "source_check_attempts": 3,
    "production_failure_summary": {
     "slug": "ly-1012-73eb12",
-    "run_id": 40038301677,
-    "artifact_id": 12537753065,
+    "run_id": 49315243053,
+    "artifact_id": 16769467748,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "e27677135a27e4e420a1b00c051a9a8144bc4ce35db16c08acaac23cbcef3c5d",
+     "source_sha256": "8ebf3b5d971d94ec9b570081360a0d297bb09a28b1845ad06dbff5b509c681bb",
      "duration_sec": 143.1,
      "resolution": {
       "width": 1080,
@@ -184556,14 +184556,22 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：1. 缺乏核心观点：全段未出现嘉宾对任何事物（如投资、市场、行为）的明确判断或结论，仅包含零散的叙述片段。2. 理由与结论缺失：句子之间无因果或论证逻辑连接，‘不漂亮，不值钱’等描述缺乏主语和语境支撑，无法构成有效论据；结尾‘你会对你今天的行为’语义不通且未形成解释。3. 指代不明：‘他女孩’、‘卖电视的’等称呼在片段中无前文铺垫，属于真正不明的指代，导致表达不完整。4. 结构断裂：句子如‘那怎么办？’是疑问句但未获回答；‘我说：你会对你今天的行为’戛然而止，属于必要论述被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：原话中缺乏清晰的观点判断、支撑理由及结论性解释。内容多为碎片化口语，存在指代不明（如‘他卖了房子’未指明对象）、语句中断（如‘那怎么办？’后无回答）及逻辑断裂（如‘天天开个豪车到我们那’与前后文关联不清），无法构成独立成片的完整表达。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：原话中观点缺失（claim_range 为 [-1,-1]），理由与例子断裂且语义不清，结尾无完整解释或结论。句子间逻辑跳跃大，存在大量未指明的代词和中断的叙述，无法构成独立成片的完整表达。；原文问题：[]"
      }
     ]
    },
    "failure_evidence": {
-    "run_id": 40038301677,
-    "artifact_id": 12537753065,
+    "run_id": 49315243053,
+    "artifact_id": 16769467748,
     "name": "production-reject-ly-1012-73eb12",
     "retained": true
    }
@@ -184584,9 +184592,9 @@
    "source": "weibo_search",
    "author": "圣叹财经",
    "publish_time": "2026-10-11T15:33:00+08:00",
-   "failed": false,
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "failed": true,
+   "last_error": "整段取景预检：源 7.83s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -184611,8 +184619,8 @@
    "source_check_attempts": 3,
    "production_failure_summary": {
     "slug": "ly-1012-579275",
-    "run_id": 40037873510,
-    "artifact_id": 12537339510,
+    "run_id": 49316961822,
+    "artifact_id": 16769204107,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -184627,14 +184635,22 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 7.83s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 92%（BV1SGxD64Exs）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 14.33s，原始画面不足以保留完整人脸及头顶余量"
      }
     ]
    },
    "failure_evidence": {
-    "run_id": 40037873510,
-    "artifact_id": 12537339510,
+    "run_id": 49316961822,
+    "artifact_id": 16769204107,
     "name": "production-reject-ly-1012-579275",
     "retained": true
    }
@@ -184760,16 +184776,16 @@
      "source_url": "https://www.bilibili.com/video/BV1thnj6UEfZ"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40035186631,
-    "artifact_id": 12536922168,
-    "name": "production-reject-ly-1020-2bc269",
+    "run_id": 49320472205,
+    "artifact_id": 16773110315,
+    "name": "source-reject-ly-1020-2bc269",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 39374387103,
