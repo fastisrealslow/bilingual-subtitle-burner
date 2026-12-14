@@ -185530,7 +185530,80 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-19T12:00:02+08:00"
+   "publish_time": "2025-09-19T12:00:02+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-702776",
+    "run_id": 49351489621,
+    "artifact_id": 16798701211,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1dcc458a9ef8a05cad8b5fec0d81b42ceb6260f722da9308fd79c200809d1982",
+     "duration_sec": 1899.81,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5212559122368302"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1f4W16REeu）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：整段内容均为主持人的串场介绍与流程安排，嘉宾林园未发表任何可独立成片的观点、判断或解释。主持人自问的‘铁粉找不到上哪向您提问’属于背景铺垫而非林总的回答，且后续无林总对此问题的回应，导致表达中断，无法构成完整观点。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1476.33s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1f4W16REeu）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 95%（BV19xpy6kER3）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少嘉宾针对‘选股’问题的实际判断、理由或结论性解释；现有内容仅为问题背景和案例罗列，无法构成独立完整的表达单元。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 95%（BV1EGWq6AErG）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1705.67s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1255.13s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49351489621,
+    "artifact_id": 16798701211,
+    "name": "production-reject-ly-1214-702776",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1f4W16REeu）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4967389781298904",
@@ -329654,6 +329727,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/vtOqUFwLgx08a7DLfKSk01041209Ek660E040.mp4",
    "ts": 1797272418,
    "error": "整段取景预检：源 700.62s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1214-702776",
+   "key": "weibo_search:5212559122368302",
+   "video_id": "https://f.video.weibocdn.com/o0/O4BcoRwQlx08rue6ds520104120wNhl00E0c0.mp4",
+   "ts": 1797274555,
+   "error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1f4W16REeu）"
   }
  ],
  "reviewed_third_video_0910": {
