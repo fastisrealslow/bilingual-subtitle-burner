@@ -186872,7 +186872,60 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-20T08:00:01+08:00"
+   "publish_time": "2025-09-20T08:00:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-c8cf7c",
+    "run_id": 49411780309,
+    "artifact_id": 16823102013,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3b146ad4fbb6074b1dbcf15404466e43f61ab5fe10bf027b47f3e299775d508b",
+     "duration_sec": 1185.73,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5212861106487476"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 687.40s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配288/1786，总帧数7488；身份匹配但人脸短边不足96px的帧数1498"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾从第 3 句开始回应‘消费会在’的观点，至第 28 句结束于对老年人居家与医药/享乐需求的论述，完整覆盖了主持人关于白酒逻辑及是否看好茅台的提问。中间虽有口误（如‘沉隐性’应为‘成瘾性’）、重复（‘啊’、‘这个’）及非关键数字模糊（‘百分之五’），但核心论断清晰，未切断必要论述，亦无真正不明指代或新问题未答情况。；原文问题：[[\"但是沉隐性的东西，我们是始终在全球我们的投资，凡是投了沉瘾性的东西，啊，当然不限不限于嘴巴啊，比如说高高，复购率比较高的，是吧？\", \"“沉隐性的东西”应为“成瘾性的东西”，属明显口误/听音错误，但不影响理解核心观点（高复购、成瘾性产品），无需标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配30/1036，总帧数5028；身份匹配但人脸短边不足96px的帧数1006"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配111/734，总帧数3110；身份匹配但人脸短边不足96px的帧数623"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：缺少嘉宾的实质性判断内容，仅有举例和反问，无法构成独立成片所需的完整表达。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49411780309,
+    "artifact_id": 16823102013,
+    "name": "production-reject-ly-1214-c8cf7c",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 687.40s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5201083500860555",
@@ -186952,7 +187005,8 @@
    },
    "last_error": "整段取景预检：源 766.13s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4455230747916895",
@@ -331181,6 +331235,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/IFhtaPH7lx08qGvIqSbu01041204upgt0E020.mp4",
    "ts": 1797291003,
    "error": "整段取景预检：源 766.13s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1214-c8cf7c",
+   "key": "weibo_search:5212861106487476",
+   "video_id": "https://f.video.weibocdn.com/o0/kFdLNP8Olx08rvr7Jlqo0104120392b10E020.mp4",
+   "ts": 1797291515,
+   "error": "整段取景预检：源 687.40s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
