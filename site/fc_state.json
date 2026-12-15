@@ -193750,7 +193750,8 @@
    "failure_stage": "asr-density",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5120924884405185",
@@ -193783,7 +193784,8 @@
    },
    "last_error": "原始素材短边 360 < 480（360x640），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5085084128381490",
@@ -193829,7 +193831,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-12-07T21:15:03+08:00"
+   "publish_time": "2023-12-07T21:15:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-3ab348",
+    "run_id": 49533052596,
+    "artifact_id": 16877793791,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1662970e7e0b5eaf3dc606f8e2ea2376d680512eb072c0faedf882d0ada4e6ca",
+     "duration_sec": 167.27,
+     "resolution": {
+      "width": 1080,
+      "height": 1108,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4976421908253855"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49533052596,
+    "artifact_id": 16877793791,
+    "name": "production-reject-ly-1215-3ab348",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1hb4y1T7Uc",
@@ -193852,7 +193887,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-11-27T14:32:32+00:00"
+   "publish_time": "2023-11-27T14:32:32+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-0878b3",
+    "run_id": 49534714174,
+    "artifact_id": 16875909754,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "efcfe35473a584c07db1db8bc801b52482e3335ac35b72129cb3785cc27f9df2",
+     "duration_sec": 58.93,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1hb4y1T7Uc"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49534714174,
+    "artifact_id": 16875909754,
+    "name": "production-reject-ly-1215-0878b3",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -339283,6 +339351,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/J846Aew4gx08l1pjVQbK0104120074fR0E010.mp4",
    "ts": 1797335805,
    "error": "原始素材短边 360 < 480（360x640），画质不达标"
+  },
+  {
+   "slug": "ly-1215-0878b3",
+   "key": "bilibili_search:BV1hb4y1T7Uc",
+   "video_id": "BV1hb4y1T7Uc",
+   "ts": 1797337092,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1215-3ab348",
+   "key": "weibo_search:4976421908253855",
+   "video_id": "https://f.video.weibocdn.com/u0/HbF1SIUzgx08aLolaZC801041200B5xS0E010.mp4",
+   "ts": 1797337093,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
