@@ -190857,7 +190857,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1J3Y76vEXY）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5376018900848020",
@@ -190914,7 +190915,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1ZJ346eEME",
@@ -190983,7 +190985,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-02T13:53:34+08:00"
+   "publish_time": "2026-07-02T13:53:34+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49480205117,
+    "artifact_id": 16851966832,
+    "name": "source-reject-ly-1215-395945",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[12]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{12: 0.2236}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1trEb6kEK7",
@@ -335792,6 +335804,13 @@
    "video_id": "BV11FuG6PENG",
    "ts": 1797316310,
    "error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1J3Y76vEXY）"
+  },
+  {
+   "slug": "ly-1215-395945",
+   "key": "weibo_search:5316230624052313",
+   "video_id": "https://f.video.weibocdn.com/o0/I4XMVz13lx08yT1DihOM01041200eKAK0E010.mp4",
+   "ts": 1797316767,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[12]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{12: 0.2236}"
   }
  ],
  "reviewed_third_video_0910": {
