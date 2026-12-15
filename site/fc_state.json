@@ -193579,7 +193579,8 @@
    },
    "last_error": "真人动态区仍有稳定来源角标：[(0.8306962025316456, 0.16808510638297872, 0.9984177215189873, 0.2765957446808511)]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV13wrSB8EfR",
@@ -193602,7 +193603,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-22T13:34:00+00:00"
+   "publish_time": "2026-01-22T13:34:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-9caca2",
+    "run_id": 49529518672,
+    "artifact_id": 16873227921,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "69d18db39862ba48e16ccd14411575f411c43b5343abf08a4f9e47a3a77d2b7d",
+     "duration_sec": 66.1,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV13wrSB8EfR"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49529518672,
+    "artifact_id": 16873227921,
+    "name": "production-reject-ly-1215-9caca2",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1Su2xBKEvc",
@@ -193625,7 +193659,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-03T12:01:32+00:00"
+   "publish_time": "2025-12-03T12:01:32+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-f571fe",
+    "run_id": 49529547384,
+    "artifact_id": 16873418987,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ca8f2c57ff4c0857d8e73425cfb74707086e700acc9d1a0729794bfd1f3d8e1d",
+     "duration_sec": 80.62,
+     "resolution": {
+      "width": 1920,
+      "height": 864,
+      "short_edge": 864
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Su2xBKEvc"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 11.38s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 13.17s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 12.50s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49529547384,
+    "artifact_id": 16873418987,
+    "name": "production-reject-ly-1215-f571fe",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 11.38s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1HCEf6XE47",
@@ -339058,6 +339133,20 @@
    "video_id": "BV1ov7h6hEvH",
    "ts": 1797334495,
    "error": "真人动态区仍有稳定来源角标：[(0.8306962025316456, 0.16808510638297872, 0.9984177215189873, 0.2765957446808511)]"
+  },
+  {
+   "slug": "ly-1215-f571fe",
+   "key": "bilibili_search:BV1Su2xBKEvc",
+   "video_id": "BV1Su2xBKEvc",
+   "ts": 1797335200,
+   "error": "整段取景预检：源 11.38s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1215-9caca2",
+   "key": "bilibili_search:BV13wrSB8EfR",
+   "video_id": "BV13wrSB8EfR",
+   "ts": 1797335201,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
   }
  ],
  "reviewed_third_video_0910": {
