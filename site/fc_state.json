@@ -193962,7 +193962,8 @@
    },
    "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中未形成清晰的观点陈述或结论性判断。虽然提到了‘价值投资理念’和‘滚雪球’，但这些表述更多是口语中的模糊指代，而非对特定问题（如是否认同某观点、如何操作等）的直接回应。结尾句‘不允许失败’虽具断言性质，但缺乏前文支撑的完整逻辑链条，且整段话被大量语气词打断，无法构成独立成片的完整表达。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1uj411y7Ve",
@@ -194018,7 +194019,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配7/246，总帧数1192；身份匹配但人脸短边不足96px的帧数216",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4800483061925727",
@@ -194075,7 +194077,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-09-09T11:28:18+00:00"
+   "publish_time": "2023-09-09T11:28:18+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-f578b9",
+    "run_id": 49539884986,
+    "artifact_id": 16879614719,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0c84ad6b3fc5e6561d094418f2ca3ea6f3bf309f926a2ed43b38b7f8e4ab9270",
+     "duration_sec": 105.77,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1JP41187wA"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 21.83s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 30.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 90.73s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49539884986,
+    "artifact_id": 16879614719,
+    "name": "production-reject-ly-1215-f578b9",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 21.83s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV19R4y1u7KM",
@@ -339610,6 +339653,13 @@
    "video_id": "BV1UV411w7b6",
    "ts": 1797338571,
    "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中未形成清晰的观点陈述或结论性判断。虽然提到了‘价值投资理念’和‘滚雪球’，但这些表述更多是口语中的模糊指代，而非对特定问题（如是否认同某观点、如何操作等）的直接回应。结尾句‘不允许失败’虽具断言性质，但缺乏前文支撑的完整逻辑链条，且整段话被大量语气词打断，无法构成独立成片的完整表达。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1215-f578b9",
+   "key": "bilibili_search:BV1JP41187wA",
+   "video_id": "BV1JP41187wA",
+   "ts": 1797339066,
+   "error": "整段取景预检：源 21.83s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
