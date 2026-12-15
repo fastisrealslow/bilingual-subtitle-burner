@@ -192139,7 +192139,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1AWTY6HEKS",
@@ -192195,7 +192196,8 @@
    },
    "last_error": "整段取景预检：源 3.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1VniQBtE6E",
@@ -192246,7 +192248,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-09-18T10:21:29+00:00"
+   "publish_time": "2023-09-18T10:21:29+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-80c516",
+    "run_id": 49504919274,
+    "artifact_id": 16861899603,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "efc283fa6d5698320656c47847c47246936fbe43935aabfc6c1e19457bd52779",
+     "duration_sec": 83.17,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Ju4y1r7LC"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配408/884，总帧数2375；身份匹配但人脸短边不足96px的帧数476"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49504919274,
+    "artifact_id": 16861899603,
+    "name": "production-reject-ly-1215-80c516",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配408/884，总帧数2375；身份匹配但人脸短边不足96px的帧数476",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1uF411C7fH",
@@ -337569,6 +337604,13 @@
    "video_id": "BV1AWTY6HEKS",
    "ts": 1797326283,
    "error": "整段取景预检：源 3.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1215-80c516",
+   "key": "bilibili_search:BV1Ju4y1r7LC",
+   "video_id": "BV1Ju4y1r7LC",
+   "ts": 1797326861,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配408/884，总帧数2375；身份匹配但人脸短边不足96px的帧数476"
   }
  ],
  "reviewed_third_video_0910": {
