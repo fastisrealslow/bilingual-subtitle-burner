@@ -195948,8 +195948,8 @@
    "publish_time": "2025-12-26T01:44:28+00:00",
    "production_failure_summary": {
     "slug": "ly-1215-905fe5",
-    "run_id": 49573387412,
-    "artifact_id": 16897811441,
+    "run_id": 49581744076,
+    "artifact_id": 16900392110,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -195969,11 +195969,12 @@
      }
     ]
    },
-   "source_check_report_id": 16897811441,
-   "source_check_run_id": 49573387412,
+   "source_check_report_id": 16900392110,
+   "source_check_run_id": 49581744076,
    "last_error": "ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段",
    "failure_stage": "asr-density",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797352659
   },
   {
    "key": "bilibili_search:BV1jwJL6dEfV",
@@ -195996,7 +195997,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-12T21:10:29+00:00"
+   "publish_time": "2026-06-12T21:10:29+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-2cd1b6",
+    "run_id": 49581786644,
+    "artifact_id": 16900177534,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "76f966a5d49ef0f144ee18df8dbf2345696c30322fe9734a82d10cfa7865c64f",
+     "duration_sec": 79.83,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1jwJL6dEfV"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 75%（BV1tcHK6pEZq）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49581786644,
+    "artifact_id": 16900177534,
+    "name": "production-reject-ly-1215-2cd1b6",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 75%（BV1tcHK6pEZq）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1cmEB68ERo",
@@ -341713,6 +341747,13 @@
    "video_id": "BV1AbEr6gECX",
    "ts": 1797349899,
    "error": "整段取景预检：源 39.70s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1215-2cd1b6",
+   "key": "bilibili_search:BV1jwJL6dEfV",
+   "video_id": "BV1jwJL6dEfV",
+   "ts": 1797350858,
+   "error": "与已发布内容文字指纹重复：转写片段重合 75%（BV1tcHK6pEZq）"
   }
  ],
  "reviewed_third_video_0910": {
