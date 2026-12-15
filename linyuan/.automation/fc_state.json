@@ -200247,7 +200247,51 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-02T16:08:59+08:00"
+   "publish_time": "2024-09-02T16:08:59+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-e56cfd",
+    "run_id": 49667557396,
+    "artifact_id": 16942538043,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "24a9a6106575d44689202c3a19afcfd7427c786585c1661c0827c1f3ebcc051c",
+     "duration_sec": 315.2,
+     "resolution": {
+      "width": 958,
+      "height": 576,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/5074189609079268"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 167.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 240.77s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 82.73s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：原话中‘我我可以出二十家来’语义模糊且无具体对象或背景支撑，前文提到的‘方便面’、‘公共事业’等数据与结论之间逻辑断裂，属于必要论述被切断；同时全段无任何明确的观点陈述或最终结论，不符合独立成片要求。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"就是有些功能，它发器官都能让你。\", \"suspect_quote\": \"发器官\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，'发器官'语义不通且非有效专名，无法确定原意。\"}, {\"sentence_id\": 5, \"quote\": \"后来我给这个空军医院的医生我说：你看我这个这个不对。\", \"suspect_quote\": \"这个不对\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'这个'指代不明，结合上下文"
+     }
+    ]
+   },
+   "source_check_report_id": 16942538043,
+   "source_check_run_id": 49667557396,
+   "last_error": "整段取景预检：源 167.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797378495
   },
   {
    "key": "weibo_search:5291952745743676",
@@ -200322,7 +200366,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-04-25T14:20:01+08:00"
+   "publish_time": "2024-04-25T14:20:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-8765ce",
+    "run_id": 49670391916,
+    "artifact_id": 16941489293,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0e98a214e6cb7df55c779c6e0f0bc3d3b20138ca0bc7fdc5ca6a7dfce2923b8b",
+     "duration_sec": 72.89,
+     "resolution": {
+      "width": 720,
+      "height": 1556,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5027051763667875"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 70.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"爱丁堡，孩子都很优秀。\", \"suspect_quote\": \"爱丁堡\", \"kind\": \"unintelligible_term\", \"reason\": \"无上下文支持，无法确认是否为人名、地名或机构名，疑似识别污染。\"}, {\"sentence_id\": 1, \"quote\": \"不让不让他读了，所以这个小雨啊，三十六岁你要赶紧。\", \"suspect_quote\": \"不让不让他读了\", \"kind\": \"unintelligible_term\", \"reason\": \"语义不通顺，疑似“不让”重复或识别错误，需核实原音"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"不让不让他读了，所以这个小雨啊，三十六岁你要赶紧。\", \"suspect_quote\": \"小雨\", \"kind\": \"unintelligible_term\", \"reason\": \"无法确定“小雨”是否为人名或代称，疑似识别污染。\"}, {\"sentence_id\": 0, \"quote\": \"不让不让他读了，所以这个小雨啊，三十六岁你要赶紧。\", \"suspect_quote\": \"三十六岁\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"结合上下文“不让不让他读了"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49670391916,
+    "artifact_id": 16941489293,
+    "name": "production-reject-ly-1215-8765ce",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 70.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5215274855043839",
@@ -200382,7 +200467,8 @@
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：片段中嘉宾先描述同学因房价从四十多涨到几百而买入（句 4），随后给出核心判断：若房价从四百跌后再涨到四千，他今天绝对不会买房（句 6）。此判断基于对过去非理性暴涨的反思及对未来市场波动的平常心认知。虽然开头有重复和口误（如‘片场房’应为‘产权房’或类似指代），但结合上下文可推断其意在讨论房产投资逻辑，未出现真正不明指代或必要论述切断。结尾句 10 为完整结论，无新问题或未回答情况。；原文问题：[[\"他觉得就是我们年间就片场房从四十到两呃到四三四百那个样子，这几年跌了他就受不了，不啊，还不是买房，他一定不是买房的意思。\", \"‘片场房’疑似识别错误，结合语境应为‘产权房’或‘商品房’，但此处未影响核心判断逻辑，暂不列为严重歧义；若严格遵循‘不得猜改成正确答案’原则，此词保留原样，但若认为其妨碍理解则需标记。根据指令‘仅在此\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5217600328173675",
@@ -200412,7 +200498,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4796496539030847",
@@ -346628,6 +346715,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/4RIMEMmtgx08rIGcbn0c01041200GtHS0E010.mp4",
    "ts": 1797377006,
    "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：片段中嘉宾先描述同学因房价从四十多涨到几百而买入（句 4），随后给出核心判断：若房价从四百跌后再涨到四千，他今天绝对不会买房（句 6）。此判断基于对过去非理性暴涨的反思及对未来市场波动的平常心认知。虽然开头有重复和口误（如‘片场房’应为‘产权房’或类似指代），但结合上下文可推断其意在讨论房产投资逻辑，未出现真正不明指代或必要论述切断。结尾句 10 为完整结论，无新问题或未回答情况。；原文问题：[[\"他觉得就是我们年间就片场房从四十到两呃到四三四百那个样子，这几年跌了他就受不了，不啊，还不是买房，他一定不是买房的意思。\", \"‘片场房’疑似识别错误，结合语境应为‘产权房’或‘商品房’，但此处未影响核心判断逻辑，暂不列为严重歧义；若严格遵循‘不得猜改成正确答案’原则，此词保留原样，但若认为其妨碍理解则需标记。根据指令‘仅在此\"]]"
+  },
+  {
+   "slug": "ly-1215-8765ce",
+   "key": "weibo_search:5027051763667875",
+   "video_id": "https://f.video.weibocdn.com/o0/UXBZKPs0lx08emeBHyGQ01041200e6rZ0E010.mp4",
+   "ts": 1797377594,
+   "error": "整段取景预检：源 70.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
