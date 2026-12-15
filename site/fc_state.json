@@ -195024,7 +195024,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/386，总帧数1926；身份匹配但人脸短边不足96px的帧数386",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5258336402149706",
@@ -195115,7 +195116,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4604249339601360",
@@ -195221,7 +195223,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[2]，scan_same=[2]，scan_different=[1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]，confidence=0.752，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.3495, 2: 0.3644, 3: 0.3388, 4: 0.3515, 5: 0.3619, 6: 0.3392, 7: 0.3143, 8: 0.3166, 9: 0.334, 10: 0.3259, 11: 0.3241, 12: 0.3102, 13: 0.3414, 14: 0.3387, 15: 0.2407}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1kpi8B1E9H",
@@ -195277,7 +195280,8 @@
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：片段以嘉宾对‘康师傅评级’的困惑开场，随即转向专汇案例，中间夹杂口语化表达和重复（如‘我看吵架’、‘叫什么企业’），但核心观点从第 4 句开始清晰：解释为何某些企业能存活。结尾第 10 句给出结论性判断‘它已经是一种天然的复合了’，构成完整论证闭环。虽开头有寒暄式提问，但不影响独立成片；无未回答的新问题或切断论述。；原文问题：[[\"我，看吵架，我说叫啥降低，有吵架是吗？\", \"口语重复与自问自答（‘我，看吵架，我说叫啥降低，有吵架是吗？’）虽属自然表达，但略显混乱，不过不影响理解核心观点，无需标记为音频问题。\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV14r4y1i7jE",
@@ -195405,7 +195409,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-22T20:43:18+08:00"
+   "publish_time": "2026-01-22T20:43:18+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49566865150,
+    "artifact_id": 16895310005,
+    "name": "source-reject-ly-1215-58ef26",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 12]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: -0.0149, 12: 0.061}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -340990,6 +341004,13 @@
    "video_id": "BV1nuVD6jECr",
    "ts": 1797345799,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/386，总帧数1926；身份匹配但人脸短边不足96px的帧数386"
+  },
+  {
+   "slug": "ly-1215-58ef26",
+   "key": "weibo_search:5257989289151520",
+   "video_id": "https://f.video.weibocdn.com/o0/OgEfRhKHlx08uKGnYUCI01041201F3HX0E010.mp4",
+   "ts": 1797346411,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 12]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: -0.0149, 12: 0.061}"
   }
  ],
  "reviewed_third_video_0910": {
