@@ -198650,7 +198650,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-30T06:34:17+08:00"
+   "publish_time": "2024-10-30T06:34:17+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-3986f3",
+    "run_id": 49636461024,
+    "artifact_id": 16925417255,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a62dd413196223986720955b790769fa70c63e7e11cc58a49cc71ad36793b794",
+     "duration_sec": 88.68,
+     "resolution": {
+      "width": 986,
+      "height": 1920,
+      "short_edge": 986
+     },
+     "source_url": "https://m.weibo.cn/detail/5095063474669083"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "source_check_report_id": 16925417255,
+   "source_check_run_id": 49636461024,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797367331
   },
   {
    "key": "weibo_search:5094426203131321",
