@@ -195614,7 +195614,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1rXBoBoEFw",
@@ -195745,7 +195746,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-12T04:00:00+00:00"
+   "publish_time": "2026-06-12T04:00:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-699779",
+    "run_id": 49575511938,
+    "artifact_id": 16898344788,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b63512f141d0914b59f249719a485dfad2922bce200c3d1df4d25c67eceed632",
+     "duration_sec": 75.9,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1AbEr6gECX"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 39.70s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"现在的按摩椅，因为我前两天去北京租租房子的人就把房子给人家用的，人家不要这个按摩椅，我还把它托运回来。\", \"suspect_quote\": \"租租房子\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名或特定称呼误识别为重复词汇，导致语义不通。\"}, {\"sentence_id\": 7, \"quote\": \"过去几年，新质生产力表现的非常。\", \"suspect_quote\": \"表现的非常\", \"kind\": \"unintelligible_term\", \"reason\": \""
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49575511938,
+    "artifact_id": 16898344788,
+    "name": "production-reject-ly-1215-699779",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 39.70s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1x8iLByEYa",
@@ -195778,7 +195820,8 @@
    },
    "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 438 < 480（854x438），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4986425100994245",
@@ -195857,7 +195900,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-26T06:00:05+00:00"
+   "publish_time": "2025-12-26T06:00:05+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-71c583",
+    "run_id": 49577821234,
+    "artifact_id": 16899039805,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "073228efd48bb1b06f64bf2271ad55ab1409b9ee9a39a098eae2b84abadd3159",
+     "duration_sec": 109.1,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1kwBaBREku"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配617/1049，总帧数2156；身份匹配但人脸短边不足96px的帧数432"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/172，总帧数857；身份匹配但人脸短边不足96px的帧数172"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/202，总帧数1006；身份匹配但人脸短边不足96px的帧数202"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49577821234,
+    "artifact_id": 16899039805,
+    "name": "production-reject-ly-1215-71c583",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配617/1049，总帧数2156；身份匹配但人脸短边不足96px的帧数432",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV11EJF6fEXH",
@@ -341531,6 +341615,20 @@
    "video_id": "BV1x8iLByEYa",
    "ts": 1797348824,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 438 < 480（854x438），画质不达标"
+  },
+  {
+   "slug": "ly-1215-71c583",
+   "key": "bilibili_search:BV1kwBaBREku",
+   "video_id": "BV1kwBaBREku",
+   "ts": 1797349897,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配617/1049，总帧数2156；身份匹配但人脸短边不足96px的帧数432"
+  },
+  {
+   "slug": "ly-1215-699779",
+   "key": "bilibili_search:BV1AbEr6gECX",
+   "video_id": "BV1AbEr6gECX",
+   "ts": 1797349899,
+   "error": "整段取景预检：源 39.70s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
