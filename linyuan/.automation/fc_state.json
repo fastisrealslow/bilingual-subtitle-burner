@@ -187534,7 +187534,47 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-12-21T10:19:41+08:00"
+   "publish_time": "2021-12-21T10:19:41+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-3ecd5b",
+    "run_id": 49434180305,
+    "artifact_id": 16833154385,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b4bc38cc5f04a4e8bf142d053d6a91fbd55cf112db2d22af98db3263d2e49bc0",
+     "duration_sec": 920.6,
+     "resolution": {
+      "width": 760,
+      "height": 490,
+      "short_edge": 490
+     },
+     "source_url": "https://m.weibo.cn/detail/4716787269110663"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"嗯，这个这个炒股的人不行，人家都不愿意找女，找男朋友都没人找的，操，操，对吧？\", \"suspect_quote\": \"找女\", \"kind\": \"unintelligible_term\", \"reason\": \"识别污染：'找女'为无意义片段，疑似将'找女朋友'或类似表达误转写，且无法通过上下文推断确切含义。\"}, {\"sentence_id\": 3, \"quote\": \"这个低，这就说明他是在一个不是没有泡沫的情况。\", \"suspect_quote\": \"不是没有泡沫\", \"kind\": \"ambiguous_number"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"对行业的判断，比如说我们说与健康有关的这个医疗，它的这个市值大概跟美国或者欧洲要差到一百倍以上，到目前差异。\", \"suspect_quote\": \"一百倍以上\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“一百倍以上”为口语约数，但结合上下文“差到...到目前差异”，存在数值识别污染风险（是否确指百倍、是否有单位缺失或听错倍数），需原音核实具体数字表达。\"}, {\"sentence_id\": 10, \"quote\": \"这三种病的话，他们的需求大概我们对对这个，从一"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"昨天我去参加一个全国的一个芯片节的大会，他问我投不投，我说：你们这是方向，但是我是个超过三十五岁了，我不愿意。\", \"suspect_quote\": \"超过三十五岁了\", \"kind\": \"unintelligible_term\", \"reason\": \"“超过”疑似识别污染，结合上下文语境（嘉宾林园谈论年龄与风险偏好），此处极可能为口语中的“超过”误识或特定表达被截断，实际应为“过了”或其他表示年龄的表述，且无法仅凭文字确认原意。\"}, {\"sentence_id\": 9, \"quote\": \"一年多少千亿美金的这个销售吧，那"
+     }
+    ]
+   },
+   "source_check_report_id": 16833154385,
+   "source_check_run_id": 49434180305,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797300529
   },
   {
    "key": "weibo_search:4705162151592351",
@@ -187749,7 +187789,76 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2024-01-18T08:45:28+08:00"
+   "publish_time": "2024-01-18T08:45:28+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-e2475f",
+    "run_id": 49436801355,
+    "artifact_id": 16833995847,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f89208de4638dc7019a7e228e4b5644a76fb5fb9038b69547318ebbfca81831e",
+     "duration_sec": 1080.54,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4991453560048367"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾回答中缺乏明确的观点主张（如‘应该买入/卖出’、‘看好/看空某类资产’等判断性语句）。现有内容仅为对过往表现的回顾和工具效果的肯定，未形成可独立成片的完整表达核心——即具体的投资决策或市场看法。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：整段内容均为主持人的流程性发言（如‘看我们现场’、‘抓紧时间’、‘会后沟通’、‘到此为止’），未出现嘉宾林园的实质性观点、理由或结论。主持人已明确结束话题并切断交流，无独立成片所需的嘉宾表达证据。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49436801355,
+    "artifact_id": 16833995847,
+    "name": "production-reject-ly-1215-e2475f",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1SgqxYQEVQ",
@@ -187843,7 +187952,40 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-12-08T11:44:00+00:00"
+   "publish_time": "2026-12-08T11:44:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-13128d",
+    "run_id": 49439157498,
+    "artifact_id": 16832209876,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "771f63297804ae9bd77f91828c314edf67d0c8bfd2fdd1287f4aa6871f03492a",
+     "duration_sec": 99.84,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1UMC5zLEHi"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49439157498,
+    "artifact_id": 16832209876,
+    "name": "production-reject-ly-1215-13128d",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5206680608178456",
@@ -332017,6 +332159,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/C2Q5xOAYgx0836itb4bK01041203IJZ70E020.mp4",
    "ts": 1797299176,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配967/1296，总帧数1644；身份匹配但人脸短边不足96px的帧数0"
+  },
+  {
+   "slug": "ly-1215-13128d",
+   "key": "bilibili_search:BV1UMC5zLEHi",
+   "video_id": "BV1UMC5zLEHi",
+   "ts": 1797299621,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1215-e2475f",
+   "key": "weibo_search:4991453560048367",
+   "video_id": "https://f.video.weibocdn.com/u0/AR0MqAnwgx08bPyrDxS801041202pk8M0E010.mp4",
+   "ts": 1797299622,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
