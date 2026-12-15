@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797350354,
+  "updated_at": 1797350550,
   "inventory_updated_at": 1797350335,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8581,
+      "shortfall": 1419
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 273,
-    "active_or_recovering_sources": 8,
+    "active_or_recovering_sources": 7,
     "waiting_candidates": 711,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -52,13 +52,13 @@
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
       "dates": [
-        "2026-12-15",
         "2026-12-16",
         "2026-12-17",
         "2026-12-18",
         "2026-12-19",
         "2026-12-20",
-        "2026-12-21"
+        "2026-12-21",
+        "2026-12-22"
       ],
       "requires_publish_time_revalidation": true,
       "includes_unfinished_production": false,
@@ -88,7 +88,7 @@
       }
     },
     "normal_stock_status": "covered",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "publishing_experiment": {
     "experiment_id": "field-story-30d-20261018",
@@ -99,21 +99,15 @@
       "policy_id": "daily-two-field-stories-20261114",
       "policy_version": 2026111401,
       "active": true,
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 2,
-      "gap_by_now": 2,
+      "expected_by_now": 0,
+      "gap_by_now": 0,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
-        {
-          "date": "2026-12-08",
-          "actual_treatment": 0,
-          "target": 2,
-          "passed": false
-        },
         {
           "date": "2026-12-09",
           "actual_treatment": 0,
@@ -147,6 +141,12 @@
         {
           "date": "2026-12-14",
           "actual_treatment": 1,
+          "target": 2,
+          "passed": false
+        },
+        {
+          "date": "2026-12-15",
+          "actual_treatment": 0,
           "target": 2,
           "passed": false
         }
@@ -628,11 +628,11 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797350350,
+    "updated_at": 1797350546,
     "records": 24631,
     "video_records": 21962,
     "initial_candidates": 950,
@@ -6360,14 +6360,14 @@
     "complete": 248,
     "failed": 3196,
     "paused": 12,
-    "interrupted": 14,
+    "interrupted": 15,
     "excluded": 131,
     "experiment_fallback": 235,
     "ready": 135,
     "validation_failed": 2,
     "retry_queued": 3,
     "unknown": 2,
-    "running": 5
+    "running": 4
   },
   "tasks": [
     {
@@ -78008,8 +78008,8 @@
     },
     {
       "slug": "ly-1215-905fe5",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797349975,
         "failed": null,
@@ -78022,7 +78022,7 @@
       "run_id": 49581744076,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49581744076",
       "run_started_at": "2026-12-15T15:52:55Z",
-      "run_updated_at": "2026-12-15T15:52:59Z"
+      "run_updated_at": "2026-12-15T15:58:37Z"
     },
     {
       "slug": "ly-1215-2cd1b6",
@@ -117535,10 +117535,10 @@
     },
     "ly-1215-905fe5": {
       "id": 49581744076,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-15T15:52:55Z",
-      "updated_at": "2026-12-15T15:52:59Z",
+      "updated_at": "2026-12-15T15:58:37Z",
       "run_started_at": "2026-12-15T15:52:55Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49581744076",
       "run_number": 6556,
