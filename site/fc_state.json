@@ -198055,7 +198055,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 87%（BV1o3YL6dEoa）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5242315616554032",
@@ -198078,7 +198079,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-10T14:41:43+08:00"
+   "publish_time": "2025-12-10T14:41:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-420060",
+    "run_id": 49627074136,
+    "artifact_id": 16924721656,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "72e2943268956974746c1d00724f4b7c8b595e4fe77bc841dcf079f60585c1cc",
+     "duration_sec": 84.36,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5242315616554032"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：封面大字/边界验收失败"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49627074136,
+    "artifact_id": 16924721656,
+    "name": "production-reject-ly-1215-420060",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：封面大字/边界验收失败",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5225144941281787",
@@ -198146,7 +198184,8 @@
    },
    "last_error": "整段取景预检：源 37.67s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV12gB6BHEzY",
@@ -198338,7 +198377,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-15T11:33:04+08:00"
+   "publish_time": "2026-02-15T11:33:04+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49632411366,
+    "artifact_id": 16923002562,
+    "name": "source-reject-ly-1215-4b9741",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[9, 10]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{9: -0.0193, 10: -0.0229}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -344231,6 +344280,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/KtyCbDPFlx08w8NOSZrq01041200aXRM0E010.mp4",
    "ts": 1797364200,
    "error": "与已发布内容文字指纹重复：转写片段重合 87%（BV1o3YL6dEoa）"
+  },
+  {
+   "slug": "ly-1215-4b9741",
+   "key": "weibo_search:5266548128484163",
+   "video_id": "https://f.video.weibocdn.com/o0/bnppp8lIlx08vmlOiL9e01041200598w0E010.mp4",
+   "ts": 1797364805,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[9, 10]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{9: -0.0193, 10: -0.0229}"
+  },
+  {
+   "slug": "ly-1215-420060",
+   "key": "weibo_search:5242315616554032",
+   "video_id": "https://f.video.weibocdn.com/o0/OoJnvoNulx08tDHg37RC01041200gAnl0E010.mp4",
+   "ts": 1797364811,
+   "error": "封面生成/人物/角标复检失败：封面大字/边界验收失败"
   }
  ],
  "reviewed_third_video_0910": {
