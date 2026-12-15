@@ -191522,12 +191522,12 @@
    "publish_time": "2026-10-26T04:09:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1026-943f88",
-    "run_id": 41004557060,
-    "artifact_id": 12955261674,
+    "run_id": 49493195873,
+    "artifact_id": 16856813753,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "d2e1b6b169aeac50e6c36e61dcdc97b5a7b1e3de0c86fadba4d6af9de36cd91d",
+     "source_sha256": "cf4902a00fb4951e00a1c722ab9ac323ec306cb87ad729e1b5541bb88ef4c646",
      "duration_sec": 72.28,
      "resolution": {
       "width": 1080,
@@ -191538,20 +191538,20 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41004557060,
-    "artifact_id": 12955261674,
+    "run_id": 49493195873,
+    "artifact_id": 16856813753,
     "name": "production-reject-ly-1026-943f88",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
