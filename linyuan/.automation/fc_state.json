@@ -199801,7 +199801,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-07-13T10:02:26+08:00"
+   "publish_time": "2025-07-13T10:02:26+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-f6fc0f",
+    "run_id": 49661006848,
+    "artifact_id": 16937333968,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dabaee0a9f6e24fad0c16133011f8c0d12aa54bae3ca436a490f39eab9fb4bdd",
+     "duration_sec": 92.83,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5187887150927246"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们别人不看好，我们也不看好治病的药，我们就要让你延缓生命的药，不要死，天天要吃。\", \"suspect_quote\": \"治病的药\", \"kind\": \"unintelligible_term\", \"reason\": \"结合上下文“延缓生命的药”，“治病的药”极可能是“治病救人的药”或特定术语的误转，且与后文“不要死”逻辑冲突，需核实原音。\"}, {\"sentence_id\": 7, \"quote\": \"心脑血管这个这个内分泌，之后还是吃上了你的高脂啊，你去做吃的。\", \"suspect_quote\": \"高脂啊\", \"kin"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我刚才说了，大部分病有主，吃不好。\", \"suspect_quote\": \"大部分病有主\", \"kind\": \"unintelligible_term\", \"reason\": \"‘有主’语义不通，疑似‘有主治’、‘有主治医生’或特定术语识别污染，无法确定实体含义。\"}, {\"sentence_id\": 5, \"quote\": \"未来三十年，天天吃吃了，不吃就要有问题。\", \"suspect_quote\": \"天天吃吃了\", \"kind\": \"unintelligible_term\", \"reason\": \"‘吃吃了’口语重复且语"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49661006848,
+    "artifact_id": 16937333968,
+    "name": "production-reject-ly-1215-f6fc0f",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们别人不看好，我们也不看好治病的药，我们就要让你延缓生命的药，不要死，天天要吃。\", \"suspect_quote\": \"治病的药\", \"kind\": \"unintelligible_term\", \"reason\": \"结合上下文“延缓生命的药”，“治病的药”极可能是“治病救人的药”或特定术语的误转，且与后文“不要死”逻辑冲突，需核实原音。\"}, {\"sentence_id\": 7, \"quote\": \"心脑血管这个这个内分泌，之后还是吃上了你的高脂啊，你去做吃的。\", \"suspect_quote\": \"高脂啊\", \"kind\": \"unintelligible_term\", \"reason\": \"“高脂”在语境中不通顺，疑似“高血脂”或某药物名被截断/误识，需核实原音。\"}, {\"sentence_id\": 9, \"quote\": \"哎，我还是最起码是个微笑鼻炎的粉丝啊，我我还懂一些知识。\", \"suspect_quote\": \"微笑鼻炎\", \"kind\": \"unintelligible_term\", \"reason\": \"“微笑鼻炎”无医学意义，疑似“鼻窦炎”或某品牌名被严重误转，需核实原音。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5203087954286788",
@@ -199858,7 +199895,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5307568266413683",
@@ -199891,7 +199929,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[4]，scan_same=[13, 16]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 17, 18]，confidence=0.777，reason=CPU SFace逐帧比对；匹配2/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.2738, 2: 0.3016, 3: 0.2315, 4: 0.2882, 5: 0.2984, 6: 0.2253, 7: 0.3554, 8: 0.2391, 9: 0.2405, 10: 0.1026, 11: 0.2565, 12: 0.3274, 13: 0.3965, 14: 0.2631, 15: 0.3149, 16: 0.3661, 17: 0.2712, 18: 0.3044}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5254920894939816",
@@ -346037,6 +346076,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/YnUzUlz5lx08y6U5ATdm01041200mQKe0E010.mp4",
    "ts": 1797374455,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[10, 15]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 16, 17, 18]，confidence=0.778，reason=CPU SFace逐帧比对；匹配2/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1989, 2: 0.2116, 3: 0.312, 4: 0.2566, 5: 0.3065, 6: 0.3255, 7: 0.1759, 8: 0.3399, 9: 0.2902, 10: 0.3725, 11: 0.3463, 12: 0.3238, 13: 0.2595, 14: 0.2819, 15: 0.3915, 16: 0.2622, 17: 0.3213, 18: 0.3249}"
+  },
+  {
+   "slug": "ly-1215-f6fc0f",
+   "key": "weibo_search:5187887150927246",
+   "video_id": "https://f.video.weibocdn.com/o0/utSWSggklx08pLWX7rAQ01041200OPYI0E010.mp4",
+   "ts": 1797374473,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们别人不看好，我们也不看好治病的药，我们就要让你延缓生命的药，不要死，天天要吃。\", \"suspect_quote\": \"治病的药\", \"kind\": \"unintelligible_term\", \"reason\": \"结合上下文“延缓生命的药”，“治病的药”极可能是“治病救人的药”或特定术语的误转，且与后文“不要死”逻辑冲突，需核实原音。\"}, {\"sentence_id\": 7, \"quote\": \"心脑血管这个这个内分泌，之后还是吃上了你的高脂啊，你去做吃的。\", \"suspect_quote\": \"高脂啊\", \"kind\": \"unintelligible_term\", \"reason\": \"“高脂”在语境中不通顺，疑似“高血脂”或某药物名被截断/误识，需核实原音。\"}, {\"sentence_id\": 9, \"quote\": \"哎，我还是最起码是个微笑鼻炎的粉丝啊，我我还懂一些知识。\", \"suspect_quote\": \"微笑鼻炎\", \"kind\": \"unintelligible_term\", \"reason\": \"“微笑鼻炎”无医学意义，疑似“鼻窦炎”或某品牌名被严重误转，需核实原音。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
