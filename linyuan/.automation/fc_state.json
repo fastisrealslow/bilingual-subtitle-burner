@@ -187286,7 +187286,64 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-11T12:00:01+08:00"
+   "publish_time": "2025-08-11T12:00:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-553e77",
+    "run_id": 49428755744,
+    "artifact_id": 16830554215,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "fb174dcffa4e470aad6acf7acd7f5766e8c43fa37b71c55c024c969045f9f525",
+     "duration_sec": 918.42,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5198425991419933"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 612.00s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 660.93s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 533.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 795.83s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 582.23s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 781.57s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：论述被切断：嘉宾在提出观点后，试图列举支持理由（‘很多迹象’），但句子在‘显示这个’处中断，缺乏后续的具体内容、解释或最终结论，导致表达不完整，无法独立成片。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49428755744,
+    "artifact_id": 16830554215,
+    "name": "production-reject-ly-1215-553e77",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 612.00s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4981744288399985",
@@ -331792,6 +331849,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/h7cnJV6Zlx08sk31CWwU010412068I0u0E030.mp4",
    "ts": 1797296841,
    "error": "整段取景预检：源 235.87s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1215-553e77",
+   "key": "weibo_search:5198425991419933",
+   "video_id": "https://f.video.weibocdn.com/o0/EgVqo9qzlx08qvK4WfoI010412079xnd0E030.mp4",
+   "ts": 1797297811,
+   "error": "整段取景预检：源 612.00s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
