@@ -198550,7 +198550,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-18T00:07:09+08:00"
+   "publish_time": "2025-11-18T00:07:09+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-7085fb",
+    "run_id": 49634511363,
+    "artifact_id": 16926951529,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "845ed051b50c18a0f9dc2b3c1d9c7e825583fc471a6fe42f7b7e579484bc7f7a",
+     "duration_sec": 151.86,
+     "resolution": {
+      "width": 870,
+      "height": 1920,
+      "short_edge": 870
+     },
+     "source_url": "https://m.weibo.cn/detail/5234122991864603"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配544/914，总帧数1848；身份匹配但人脸短边不足96px的帧数48"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"你就拿泰熙，我就拿到死。\", \"suspect_quote\": \"泰熙\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似专名识别污染，'泰熙'非已知公司或人名，且与后文'我就拿到死'语义不通，需核实原音是否为特定名称（如'太西'、'泰熙'等）或误听。\"}, {\"sentence_id\": 5, \"quote\": \"一三年投资的这个企业，我当时预估啊，就是他每年就是未来十年每，最高分红就按两毛钱来分红，因为它的股价只有四块多。\", \"suspect_quote\": \"一三年\", \"kin"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配507/645，总帧数686；身份匹配但人脸短边不足96px的帧数49"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49634511363,
+    "artifact_id": 16926951529,
+    "name": "production-reject-ly-1215-7085fb",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配544/914，总帧数1848；身份匹配但人脸短边不足96px的帧数48",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5070985390195917",
@@ -198573,7 +198614,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-08-24T19:56:34+08:00"
+   "publish_time": "2024-08-24T19:56:34+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-4c41f6",
+    "run_id": 49636418503,
+    "artifact_id": 16926636917,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3f2e55534054ea60ce0a00a29b5d0862ef8e3bc897d5ec4ad5cf52a5add8d224",
+     "duration_sec": 92.03,
+     "resolution": {
+      "width": 1280,
+      "height": 620,
+      "short_edge": 620
+     },
+     "source_url": "https://m.weibo.cn/detail/5070985390195917"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 35.13s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 17.17s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 40.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49636418503,
+    "artifact_id": 16926636917,
+    "name": "production-reject-ly-1215-4c41f6",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 35.13s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5095063474669083",
@@ -344704,6 +344786,20 @@
    "video_id": "https://f.video.weibocdn.com/XiNenQHhlx07PrPmQSEw01041200pvvm0E010.mp4",
    "ts": 1797365937,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1087/1605，总帧数2586；身份匹配但人脸短边不足96px的帧数518"
+  },
+  {
+   "slug": "ly-1215-4c41f6",
+   "key": "weibo_search:5070985390195917",
+   "video_id": "https://f.video.weibocdn.com/o0/fq5wDvk3lx08htBAit1u01041200mQEW0E010.mp4",
+   "ts": 1797366987,
+   "error": "整段取景预检：源 35.13s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1215-7085fb",
+   "key": "weibo_search:5234122991864603",
+   "video_id": "https://f.video.weibocdn.com/u0/uxXHTxHYgx08t3DAJZDq01041200Cb1Y0E010.mp4",
+   "ts": 1797366988,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配544/914，总帧数1848；身份匹配但人脸短边不足96px的帧数48"
   }
  ],
  "reviewed_third_video_0910": {
