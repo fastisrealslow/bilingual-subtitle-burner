@@ -191602,8 +191602,8 @@
    "publish_time": "2021-01-05T15:05:08+08:00",
    "production_failure_summary": {
     "slug": "ly-1029-0a6617",
-    "run_id": 41000860902,
-    "artifact_id": 12953287107,
+    "run_id": 49495415125,
+    "artifact_id": 16859527707,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -191618,20 +191618,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配344/553，总帧数1043；身份匹配但人脸短边不足96px的帧数205"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配829/1107，总帧数1388；身份匹配但人脸短边不足96px的帧数278"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/112，总帧数558；身份匹配但人脸短边不足96px的帧数112"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41000860902,
-    "artifact_id": 12953287107,
+    "run_id": 49495415125,
+    "artifact_id": 16859527707,
     "name": "production-reject-ly-1029-0a6617",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配344/553，总帧数1043；身份匹配但人脸短边不足96px的帧数205",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -191856,7 +191864,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-03T00:33:01+00:00"
+   "publish_time": "2024-09-03T00:33:01+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-ea4237",
+    "run_id": 49497519298,
+    "artifact_id": 16858108913,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5bf0ceca6d7b7ef3f579ae3c50c57912a649ec2879549e6bd786c17f9bd94f62",
+     "duration_sec": 58.83,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1bHHHe9Ehe"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49497519298,
+    "artifact_id": 16858108913,
+    "name": "production-reject-ly-1215-ea4237",
+    "retained": true
+   },
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV11A411G7MQ",
@@ -191935,7 +191976,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 82%（BV1xhUAzbEoK）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4848804392084183",
@@ -337207,6 +337249,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/87w5ye5Ngx07WvQoSpJC01041200dehO0E010.mp4",
    "ts": 1797323752,
    "error": "与已发布内容文字指纹重复：转写片段重合 82%（BV1xhUAzbEoK）"
+  },
+  {
+   "slug": "ly-1215-ea4237",
+   "key": "bilibili_search:BV1bHHHe9Ehe",
+   "video_id": "BV1bHHHe9Ehe",
+   "ts": 1797324229,
+   "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
   }
  ],
  "reviewed_third_video_0910": {
