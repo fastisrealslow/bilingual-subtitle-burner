@@ -198963,7 +198963,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-09T23:43:08+08:00"
+   "publish_time": "2026-03-09T23:43:08+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-87b79a",
+    "run_id": 49643582910,
+    "artifact_id": 16930780346,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a57662f0dfcebaa3c59c74d24d0715fa912dc2e0ea989501a7bedc509c7c7e12",
+     "duration_sec": 88.05,
+     "resolution": {
+      "width": 1130,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5274704386458410"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49643582910,
+    "artifact_id": 16930780346,
+    "name": "production-reject-ly-1215-87b79a",
+    "retained": true
+   },
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5292695154065460",
@@ -344988,6 +345021,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/AFQokaSHlx08j8Measbe01041200odbZ0E010.mp4",
    "ts": 1797367522,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1215-87b79a",
+   "key": "weibo_search:5274704386458410",
+   "video_id": "https://f.video.weibocdn.com/o0/i0aJwxhclx08vW3mRRUY01041200aDXX0E010.mp4",
+   "ts": 1797368604,
+   "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
   }
  ],
  "reviewed_third_video_0910": {
