@@ -188820,7 +188820,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/342，总帧数1705；身份匹配但人脸短边不足96px的帧数283",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5376009669181551",
@@ -188866,7 +188867,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-17T06:36:57+08:00"
+   "publish_time": "2026-07-17T06:36:57+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-30c10a",
+    "run_id": 49450188157,
+    "artifact_id": 16838915847,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "027620c1b2fa7e2862702e534591bfce8ae711787d061af69c9e9a482ad883d8",
+     "duration_sec": 67.45,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5321556563854223"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.745253164556962, 0.14468085106382977, 0.939873417721519, 0.17446808510638298), (0.7436708860759493, 0.17659574468085107, 0.9382911392405063, 0.2127659574468085)]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.7436708860759493, 0.12978723404255318, 0.9414556962025317, 0.16595744680851063), (0.7420886075949367, 0.16382978723404254, 0.9382911392405063, 0.20425531914893616)]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 80%（BV1vepj6eE1V）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49450188157,
+    "artifact_id": 16838915847,
+    "name": "production-reject-ly-1215-30c10a",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有稳定来源角标：[(0.745253164556962, 0.14468085106382977, 0.939873417721519, 0.17446808510638298), (0.7436708860759493, 0.17659574468085107, 0.9382911392405063, 0.2127659574468085)]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5083946983621501",
@@ -333486,6 +333528,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/bAprRgGfgx08ap9lP53y01041200tfAl0E010.mp4",
    "ts": 1797303480,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/342，总帧数1705；身份匹配但人脸短边不足96px的帧数283"
+  },
+  {
+   "slug": "ly-1215-30c10a",
+   "key": "weibo_search:5321556563854223",
+   "video_id": "https://f.video.weibocdn.com/u0/K4HbiaRjgx08zfGUxrvO01041200gFCb0E010.mp4",
+   "ts": 1797303949,
+   "error": "真人动态区仍有稳定来源角标：[(0.745253164556962, 0.14468085106382977, 0.939873417721519, 0.17446808510638298), (0.7436708860759493, 0.17659574468085107, 0.9382911392405063, 0.2127659574468085)]"
   }
  ],
  "reviewed_third_video_0910": {
