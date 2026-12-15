@@ -187063,7 +187063,51 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-03T05:50:43+08:00"
+   "publish_time": "2025-09-03T05:50:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1214-e5bd9d",
+    "run_id": 49420188164,
+    "artifact_id": 16829218821,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c11ed7196a0dba90e02ec170e706a09d9a8185541788fb9a5e21e4af83a684d8",
+     "duration_sec": 2409.12,
+     "resolution": {
+      "width": 828,
+      "height": 716,
+      "short_edge": 716
+     },
+     "source_url": "https://m.weibo.cn/detail/5206667974411074"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "观点审核服务未提供可对照的实际原文证据：本地文本推理未完成：qwen3.5:9b，耗时600.1秒，预算600秒，TimeoutError: timed out；保留ASR并重试，不判素材不合格"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "source_check_report_id": 16829218821,
+   "source_check_run_id": 49420188164,
+   "last_error": "观点审核服务未提供可对照的实际原文证据：本地文本推理未完成：qwen3.5:9b，耗时600.1秒，预算600秒，TimeoutError: timed out；保留ASR并重试，不判素材不合格",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797297190
   },
   {
    "key": "weibo_search:5206680608178456",
