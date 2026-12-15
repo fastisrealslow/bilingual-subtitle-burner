@@ -191000,8 +191000,8 @@
    "publish_time": "2025-06-17T10:57:17+08:00",
    "production_failure_summary": {
     "slug": "ly-1030-e1268c",
-    "run_id": 41018993010,
-    "artifact_id": 12961641313,
+    "run_id": 49486593453,
+    "artifact_id": 16856960247,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -191016,20 +191016,32 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 32.93s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 129.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段中所有陈述（如'身价由几千蚊增长到几十亿'、'宣布退出股坛'）均为主持人转述的传闻或背景信息，并非林园本人的观点表达；结尾句'讲下佢系咪真系放下自在'是主持人的采访邀约，而非嘉宾的回答。因此，该片段无法构成包含嘉宾独立判断的完整表达，属于典型的‘无嘉宾观点’的纯串场/引入段落。；原文问题：[]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41018993010,
-    "artifact_id": 12961641313,
+    "run_id": 49486593453,
+    "artifact_id": 16856960247,
     "name": "production-reject-ly-1030-e1268c",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 32.93s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
