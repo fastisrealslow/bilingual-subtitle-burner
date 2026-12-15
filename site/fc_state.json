@@ -193697,8 +193697,8 @@
    "publish_time": "2023-12-08T16:42:59+08:00",
    "production_failure_summary": {
     "slug": "ly-1215-abaa3b",
-    "run_id": 49524896891,
-    "artifact_id": 16870493961,
+    "run_id": 49532950014,
+    "artifact_id": 16877226233,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -193718,11 +193718,13 @@
      }
     ]
    },
-   "source_check_report_id": 16870493961,
-   "source_check_run_id": 49524896891,
+   "source_check_report_id": 16877226233,
+   "source_check_run_id": 49532950014,
    "last_error": "ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段",
    "failure_stage": "asr-density",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5120924884405185",
@@ -193745,7 +193747,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-01-09T15:18:17+08:00"
+   "publish_time": "2025-01-09T15:18:17+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49532985862,
+    "artifact_id": 16877011015,
+    "name": "source-reject-ly-1215-fbef8b",
+    "retained": true
+   },
+   "last_error": "原始素材短边 360 < 480（360x640），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5085084128381490",
@@ -339215,6 +339227,13 @@
    "video_id": "BV13wrSB8EfR",
    "ts": 1797335201,
    "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1215-fbef8b",
+   "key": "weibo_search:5120924884405185",
+   "video_id": "https://f.video.weibocdn.com/u0/J846Aew4gx08l1pjVQbK0104120074fR0E010.mp4",
+   "ts": 1797335805,
+   "error": "原始素材短边 360 < 480（360x640），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
