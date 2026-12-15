@@ -197377,7 +197377,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配9/462，总帧数2260；身份匹配但人脸短边不足96px的帧数366",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5320309003519315",
@@ -197400,7 +197401,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-13T19:59:36+08:00"
+   "publish_time": "2026-07-13T19:59:36+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-6dbcdb",
+    "run_id": 49616709971,
+    "artifact_id": 16916457312,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9ef0749a219d4f9740fad17acb9ff4bfb2973606072169b2b101bb348bc2f82c",
+     "duration_sec": 60.17,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/5320309003519315"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 71%（BV1SGxD64Exs）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 71%（BV1SGxD64Exs）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49616709971,
+    "artifact_id": 16916457312,
+    "name": "production-reject-ly-1215-6dbcdb",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 71%（BV1SGxD64Exs）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4988947475729796",
@@ -343294,6 +343332,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/8RufN3zNlx08xd6o4W4E01041200aD190E010.mp4",
    "ts": 1797360161,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配9/462，总帧数2260；身份匹配但人脸短边不足96px的帧数366"
+  },
+  {
+   "slug": "ly-1215-6dbcdb",
+   "key": "weibo_search:5320309003519315",
+   "video_id": "https://f.video.weibocdn.com/o0/05KH1XIdlx08zaYyxaOs010412006Pgc0E010.mp4",
+   "ts": 1797360649,
+   "error": "与已发布内容文字指纹重复：转写片段重合 71%（BV1SGxD64Exs）"
   }
  ],
  "reviewed_third_video_0910": {
