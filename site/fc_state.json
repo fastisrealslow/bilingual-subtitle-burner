@@ -191536,12 +191536,12 @@
    "publish_time": "2023-09-14T10:06:54+00:00",
    "production_failure_summary": {
     "slug": "ly-1025-a96092",
-    "run_id": 41007023215,
-    "artifact_id": 12956635326,
+    "run_id": 49491909299,
+    "artifact_id": 16857592134,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "5add617549d17c0d80f76dc46a0f3fc915b28218d375eb508dd0cdd94031e689",
+     "source_sha256": "2af4145f1770f16a6383b58417d3add4c3955b7c261a6717e84a296215f782d4",
      "duration_sec": 68.07,
      "resolution": {
       "width": 1920,
@@ -191552,20 +191552,24 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"啊，你他刚才装修房子，我装修房子，可能前些年我用的还多，现现在今天我一个平方就一千块钱，是吧？\", \"suspect_quote\": \"啊，你他刚才装修房子\", \"kind\": \"unintelligible_term\", \"reason\": \"‘你他’疑似识别污染，无法确定是人名、称呼还是无意义粘连，需原音核实。\"}, {\"sentence_id\": 0, \"quote\": \"啊，你他刚才装修房子，我装修房子，可能前些年我用的还多，现现在今天我一个平方就一千块钱，是吧？\", \"suspect_quote\": \"现现在今天\", "
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/171，总帧数850；身份匹配但人脸短边不足96px的帧数171"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41007023215,
-    "artifact_id": 12956635326,
+    "run_id": 49491909299,
+    "artifact_id": 16857592134,
     "name": "production-reject-ly-1025-a96092",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"啊，你他刚才装修房子，我装修房子，可能前些年我用的还多，现现在今天我一个平方就一千块钱，是吧？\", \"suspect_quote\": \"啊，你他刚才装修房子\", \"kind\": \"unintelligible_term\", \"reason\": \"‘你他’疑似识别污染，无法确定是人名、称呼还是无意义粘连，需原音核实。\"}, {\"sentence_id\": 0, \"quote\": \"啊，你他刚才装修房子，我装修房子，可能前些年我用的还多，现现在今天我一个平方就一千块钱，是吧？\", \"suspect_quote\": \"现现在今天\", \"kind\": \"unintelligible_term\", \"reason\": \"‘现现在’疑似口语重复或识别错误，需原音确认实际表达的时间指代。\"}, {\"sentence_id\": 3, \"quote\": \"他就是老人越来越小气，老人不花钱，除了是他，他希望多活一点，多了一点工资，是不是？\", \"suspect_quote\": \"老人越来越小气\", \"kind\": \"unintelligible_term\", \"reason\": \"‘老人’在上下文中指代不明，可能为误识人名或特定称谓，需原音核实具体对象。\"}, {\"sentence_id\": 3, \"quote\": \"他就是老人越来越小气，老人不花钱，除了是他，他希望多活一点，多了一点工资，是不是？\", \"suspect_quote\": \"多了一点工资\", \"kind\": \"unintelligible_term\", \"reason\": \"‘一点工资’表述模糊，可能为误识金额或特定术语，需原音确认实际含义。\"}, {\"sentence_id\": 5, \"quote\": \"老，你看吃的少，用的少，我基本上衣服都多少年不换一个。\", \"suspect_quote\": \"多少年不换一个\", \"kind\": \"unintelligible_term\", \"reason\": \"‘多少年’为模糊数量，可能为误识具体年份或时长，需原音确认实际时间跨度。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
