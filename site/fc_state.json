@@ -192032,7 +192032,8 @@
    },
    "last_error": "整段取景预检：源 21.50s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1vX4y1E7FL",
@@ -192315,18 +192316,34 @@
    "publish_time": "2026-10-14T00:46:17+00:00",
    "production_failure_summary": {
     "slug": "ly-1014-ea50b0",
-    "run_id": 40036563959,
-    "artifact_id": 12537213441,
+    "run_id": 49509845446,
+    "artifact_id": 16865462657,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段以口语化叙述媒体供稿经历为主，虽提及‘牛股全在来北京’，但随后立即中断于‘你看到现在是，差不多二十'，缺乏对‘现在’状态的完整陈述或后续逻辑推导，属于必要论述被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段缺乏明确的独立投资判断或核心观点（如具体的买卖建议、对某类资产的评价等）。嘉宾所述内容多为背景介绍和过往行为描述（供稿经历），最后一句虽包含‘牛股全在来北京’的表述，但结合上下文看，这更像是对其过去股评内容的回顾性陈述，而非针对当前市场状况做出的独立判断或结论。因此，该片段无法构成一个完整的、可独立成片的观点表达。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
      }
     ],
     "source_context": {
      "passed": true,
-     "source_sha256": "f038bcbf1f8a60749c612b2c08dbbd2e261751a90c1814d93e12d8835ba1d31c",
+     "source_sha256": "ab2b7469d8c2b3abc01ad023739e642546aa98b1748b1f0d956bebfb9346730a",
      "duration_sec": 104.8,
      "resolution": {
       "width": 1080,
@@ -192336,15 +192353,15 @@
      "source_url": "https://www.bilibili.com/video/BV1Uepk6bEWR"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40036563959,
-    "artifact_id": 12537213441,
+    "run_id": 49509845446,
+    "artifact_id": 16865462657,
     "name": "production-reject-ly-1014-ea50b0",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：片段以口语化叙述媒体供稿经历为主，虽提及‘牛股全在来北京’，但随后立即中断于‘你看到现在是，差不多二十'，缺乏对‘现在’状态的完整陈述或后续逻辑推导，属于必要论述被切断。；原文问题：[]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
