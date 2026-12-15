@@ -199187,7 +199187,8 @@
    },
    "last_error": "完整观点验收未通过：standalone_opening；完整性理由：片段以‘还有一批些小的东西’开头，缺乏对前文背景（如具体指代哪些小东西、为何要讨论这些）的铺垫，导致观点出现突兀；结尾落在‘这个就核心就是它有没有垄断性’，虽为判断但缺少后续展开或明确结论句，属于自然收束而非切断，但因起始突兀影响独立成片完整性。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5232607745018557",
@@ -199210,7 +199211,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-13T19:46:06+08:00"
+   "publish_time": "2025-11-13T19:46:06+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-2a52c3",
+    "run_id": 49648917921,
+    "artifact_id": 16932116940,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3d2c62ac4de94d1dd869e550364682cec64da37ce127d4de897a3f654476bdc3",
+     "duration_sec": 67.06,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5232607745018557"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49648917921,
+    "artifact_id": 16932116940,
+    "name": "production-reject-ly-1215-2a52c3",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4634511977221604",
@@ -199290,7 +199332,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-12-17T08:13:46+08:00"
+   "publish_time": "2021-12-17T08:13:46+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-0e1075",
+    "run_id": 49650704393,
+    "artifact_id": 16931264566,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8b76be67d307bcfebfe5d3c14762bc54e4320f9305ae2f6ff198c6b213b1331c",
+     "duration_sec": 60.93,
+     "resolution": {
+      "width": 720,
+      "height": 776,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4715306033348914"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/154，总帧数767；身份匹配但人脸短边不足96px的帧数154"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49650704393,
+    "artifact_id": 16931264566,
+    "name": "production-reject-ly-1215-0e1075",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/154，总帧数767；身份匹配但人脸短边不足96px的帧数154",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5375626099034979",
@@ -199313,7 +199388,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-13T11:29:59+08:00"
+   "publish_time": "2026-12-13T11:29:59+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-6ccbba",
+    "run_id": 49650744864,
+    "artifact_id": 16933526314,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d07210678a014c11bfe465466415d7c3a6f611e3cefaa5a70eb3a12dd66237a8",
+     "duration_sec": 154.13,
+     "resolution": {
+      "width": 590,
+      "height": 1280,
+      "short_edge": 590
+     },
+     "source_url": "https://m.weibo.cn/detail/5375626099034979"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配298/528，总帧数1147；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配519/723，总帧数1018；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配539/755，总帧数1079；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 56%（BV1SGxD64Exs）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49650744864,
+    "artifact_id": 16933526314,
+    "name": "production-reject-ly-1215-6ccbba",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配298/528，总帧数1147；身份匹配但人脸短边不足96px的帧数0",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5095063474669083",
@@ -345361,6 +345481,27 @@
    "video_id": "https://f.video.weibocdn.com/u0/8LYovlcJgx08eFsvwfnO01041200b2nr0E010.mp4",
    "ts": 1797370209,
    "error": "完整观点验收未通过：standalone_opening；完整性理由：片段以‘还有一批些小的东西’开头，缺乏对前文背景（如具体指代哪些小东西、为何要讨论这些）的铺垫，导致观点出现突兀；结尾落在‘这个就核心就是它有没有垄断性’，虽为判断但缺少后续展开或明确结论句，属于自然收束而非切断，但因起始突兀影响独立成片完整性。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1215-6ccbba",
+   "key": "weibo_search:5375626099034979",
+   "video_id": "https://f.video.weibocdn.com/o0/50nOY8drlx08D6rPtNji01041200lYdh0E010.mp4",
+   "ts": 1797370718,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配298/528，总帧数1147；身份匹配但人脸短边不足96px的帧数0"
+  },
+  {
+   "slug": "ly-1215-0e1075",
+   "key": "weibo_search:4715306033348914",
+   "video_id": "https://f.video.weibocdn.com/u0/K7NsIWepgx07Se7APNdu01041200d9WX0E010.mp4",
+   "ts": 1797370719,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/154，总帧数767；身份匹配但人脸短边不足96px的帧数154"
+  },
+  {
+   "slug": "ly-1215-2a52c3",
+   "key": "weibo_search:5232607745018557",
+   "video_id": "https://f.video.weibocdn.com/o0/2iF4l2Cjlx08sWPU6Nfi01041200kTAX0E010.mp4",
+   "ts": 1797370720,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
