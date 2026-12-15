@@ -197930,7 +197930,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/153，总帧数764；身份匹配但人脸短边不足96px的帧数153",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5255070939874480",
@@ -198021,7 +198022,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-17T21:10:00+08:00"
+   "publish_time": "2026-03-17T21:10:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-19996c",
+    "run_id": 49627029332,
+    "artifact_id": 16921503293,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "64297e15a4ad752e65b6580b3c33cf7c3e865c8b7fe918e532a7992e2bd45136",
+     "duration_sec": 66.15,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5277564952123715"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 87%（BV1o3YL6dEoa）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49627029332,
+    "artifact_id": 16921503293,
+    "name": "production-reject-ly-1215-19996c",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 87%（BV1o3YL6dEoa）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5242315616554032",
@@ -198067,7 +198101,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-10-24T05:31:35+08:00"
+   "publish_time": "2025-10-24T05:31:35+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-0f8aa9",
+    "run_id": 49627113625,
+    "artifact_id": 16921923329,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a8f49b8ec7b8399a4210807d4ff57ad8ee7ff9ae4d479461c7036ca6fcf1db23",
+     "duration_sec": 429.43,
+     "resolution": {
+      "width": 860,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/5225144941281787"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 37.67s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 93%（BV19zWw6oEeT）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 162.60s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：虽然嘉宾描述了历史事件和市场反应，但并未形成对当前或未来某个具体投资判断的明确结论性陈述。话语在描述完'他们的刺激那几年直接涨'后戛然而止，没有给出基于此经历得出的独立观点（如'所以我现在不投'或'因此我看好/看空某类资产'等）。根据审核标准，缺少明确的嘉宾判断作为核心观点，且结尾处未回答新问题或进行有效收束，属于必要论述被切断或缺乏完整表达的情况。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49627113625,
+    "artifact_id": 16921923329,
+    "name": "production-reject-ly-1215-0f8aa9",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 37.67s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV12gB6BHEzY",
@@ -344069,6 +344148,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/ZrkxogAjlx08v3CTSdW801041200fMWI0E010.mp4",
    "ts": 1797363145,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/153，总帧数764；身份匹配但人脸短边不足96px的帧数153"
+  },
+  {
+   "slug": "ly-1215-0f8aa9",
+   "key": "weibo_search:5225144941281787",
+   "video_id": "https://f.video.weibocdn.com/o0/ByrwBrzElx08sq7BcjIc01041200CuFt0E010.mp4",
+   "ts": 1797364199,
+   "error": "整段取景预检：源 37.67s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1215-19996c",
+   "key": "weibo_search:5277564952123715",
+   "video_id": "https://f.video.weibocdn.com/o0/KtyCbDPFlx08w8NOSZrq01041200aXRM0E010.mp4",
+   "ts": 1797364200,
+   "error": "与已发布内容文字指纹重复：转写片段重合 87%（BV1o3YL6dEoa）"
   }
  ],
  "reviewed_third_video_0910": {
