@@ -193236,7 +193236,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-16T20:12:25+08:00"
+   "publish_time": "2026-08-16T20:12:25+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-518f5b",
+    "run_id": 49524979503,
+    "artifact_id": 16871208271,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9dff1c35d540bbe74a8d31751cb23018a97ff23553689026384100597bc1a435",
+     "duration_sec": 66.11,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5332633417680717"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49524979503,
+    "artifact_id": 16871208271,
+    "name": "production-reject-ly-1215-518f5b",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5331552477123548",
@@ -338714,6 +338747,13 @@
    "video_id": "BV19K411M7y1",
    "ts": 1797332441,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"我通过买它的可转债，买一烂一。\", \"suspect_quote\": \"买一烂一\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，无法确定具体含义\"}, {\"sentence_id\": 12, \"quote\": \"然后看到这些这些企业，如果发展的好，我就跟着它；，有发展不好，我也不怎么赔钱，反正就一百多一点买过来，赔也赔不了什么钱。\", \"suspect_quote\": \"一百多一点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额表述模糊，缺乏明确数值或单位\"}]"
+  },
+  {
+   "slug": "ly-1215-518f5b",
+   "key": "weibo_search:5332633417680717",
+   "video_id": "https://f.video.weibocdn.com/u0/ePg9SUbegx08A3dJg5Lq010412009oIP0E010.mp4",
+   "ts": 1797333530,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
