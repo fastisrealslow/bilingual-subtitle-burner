@@ -194422,7 +194422,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/183，总帧数911；身份匹配但人脸短边不足96px的帧数183",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1x5411p7ra",
@@ -194478,7 +194479,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 75%（BV1rDHV6wEfV）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4646590130948081",
@@ -194502,7 +194504,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-06-10T17:21:19+08:00"
+   "publish_time": "2021-06-10T17:21:19+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-e1568b",
+    "run_id": 49550947196,
+    "artifact_id": 16884099721,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7f1c7265e3175e607d827ade5605e19240e28d90db2d88901fddccf38090f0f3",
+     "duration_sec": 1962.16,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/4646590130948081"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 77%（BV1jqUPz5EuE）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 12, \"quote\": \"马上这个一月一号要胎压测试，这都是强制性的。\", \"suspect_quote\": \"一月一号要胎压测试\", \"kind\": \"unintelligible_term\", \"reason\": \"“胎压测试”语义不通，疑似将专有名词或行业术语识别错误（如应为“胎压监测”或其他特定事件），且无法仅凭上下文推断正确实体。\"}, {\"sentence_id\": 14, \"quote\": \"但是我们这个安可科技的国产替代肯定不能买那些涨得很高的了。\", \"suspect_quote\": \"安可科技\", \"kind\": \"unintell"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49550947196,
+    "artifact_id": 16884099721,
+    "name": "production-reject-ly-1215-e1568b",
+    "retained": true
+   },
+   "last_error": "与其他已验收库存的原片指纹及选段重复，跳过重复出片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1ru411P7t8",
@@ -194525,7 +194568,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-09-06T09:56:28+00:00"
+   "publish_time": "2023-09-06T09:56:28+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-428f35",
+    "run_id": 49550979521,
+    "artifact_id": 16885108563,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "22057400c1feccaf5479dea78d5e2fef39e62684d5877984f515f9fa5550fa35",
+     "duration_sec": 73.7,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1ru411P7t8"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 89%（BV1f4W16REeu）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49550979521,
+    "artifact_id": 16885108563,
+    "name": "production-reject-ly-1215-428f35",
+    "retained": true
+   },
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV19h4y127yf",
@@ -194548,7 +194628,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-08-31T09:32:22+00:00"
+   "publish_time": "2023-08-31T09:32:22+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-d936b8",
+    "run_id": 49551015240,
+    "artifact_id": 16883939684,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9801eceae763315cef8e98074249d096beb7637345dfaeaeb6b3e63131d30c28",
+     "duration_sec": 59.13,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV19h4y127yf"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 43.17s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49551015240,
+    "artifact_id": 16883939684,
+    "name": "production-reject-ly-1215-d936b8",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 43.17s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1bQ4y1L7iN",
@@ -340175,6 +340292,27 @@
    "video_id": "BV13X4y1K7DJ",
    "ts": 1797341746,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/183，总帧数911；身份匹配但人脸短边不足96px的帧数183"
+  },
+  {
+   "slug": "ly-1215-d936b8",
+   "key": "bilibili_search:BV19h4y127yf",
+   "video_id": "BV19h4y127yf",
+   "ts": 1797342472,
+   "error": "整段取景预检：源 43.17s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1215-428f35",
+   "key": "bilibili_search:BV1ru411P7t8",
+   "video_id": "BV1ru411P7t8",
+   "ts": 1797342472,
+   "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+  },
+  {
+   "slug": "ly-1215-e1568b",
+   "key": "weibo_search:4646590130948081",
+   "video_id": "https://f.video.weibocdn.com/1MOggNkulx07NlFZ098s0104120aKWOb0E040.mp4",
+   "ts": 1797342473,
+   "error": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
   }
  ],
  "reviewed_third_video_0910": {
