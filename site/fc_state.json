@@ -196190,7 +196190,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV17iBdBSEtp",
@@ -196236,7 +196237,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-25T20:26:47+00:00"
+   "publish_time": "2025-12-25T20:26:47+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-41ff74",
+    "run_id": 49591118711,
+    "artifact_id": 16904694006,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dd93fdf42486b30d1599d9f2bd4e1734fe2b9ec0b4130268007140a3dd337bd5",
+     "duration_sec": 69.8,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1naBdBpELY"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：开头两句存在严重语音识别错误（如'跳链子'、'片展房'、'几年之问'等），导致指代不明且无法理解真实含义；结尾句'没品'语义模糊，结合上下文应为对市场的负面评价但表述不清，属于因识别歧义妨碍理解的音频问题。；原文问题：[[\"我说：我给我了同学说，我说你可能就是要跳链子。\", \"'跳链子'疑似'跳涨'或'跳楼价'的误识，'我给我了同学说'语序混乱，无法还原真实对话逻辑。\"], [\"他是光看了几年房，他那年是跟我们有几。\", \"'跟我们有几'语义断裂，缺少关键信息（如'几年'、'几万'），导致无法判断时间或金额背景。\"], [\"我们那时候回来说的是片展房四十四十多块钱"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49591118711,
+    "artifact_id": 16904694006,
+    "name": "production-reject-ly-1215-41ff74",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1m2hF6fE9g",
@@ -196292,7 +196330,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1rXBoBoEFw",
@@ -342051,6 +342090,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/SCJrCALlgx07TAVKmRVu01041201clOe0E010.mp4",
    "ts": 1797353021,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1215-41ff74",
+   "key": "bilibili_search:BV1naBdBpELY",
+   "video_id": "BV1naBdBpELY",
+   "ts": 1797353558,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
