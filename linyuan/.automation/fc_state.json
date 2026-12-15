@@ -189389,7 +189389,8 @@
    },
    "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1gZCFz1ELp",
@@ -189445,7 +189446,8 @@
    },
    "last_error": "整段取景预检：源 0.23s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4821876397836378",
@@ -189475,7 +189477,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5375608081354040",
@@ -189498,7 +189501,40 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-12-13T10:18:23+08:00"
+   "publish_time": "2026-12-13T10:18:23+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-9c1896",
+    "run_id": 49461664613,
+    "artifact_id": 16844560831,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8f51aec8a398c1d74196288c6ee4794464bac396564509b4288bbaa8a49aeb8c",
+     "duration_sec": 76.77,
+     "resolution": {
+      "width": 720,
+      "height": 1080,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5375608081354040"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "字幕逐字时间倒退或重叠"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49461664613,
+    "artifact_id": 16844560831,
+    "name": "production-reject-ly-1215-9c1896",
+    "retained": true
+   },
+   "last_error": "字幕逐字时间倒退或重叠",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4585259540682983",
@@ -189634,7 +189670,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-10-21T18:14:41+08:00"
+   "publish_time": "2025-10-21T18:14:41+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-2caa63",
+    "run_id": 49462736218,
+    "artifact_id": 16844461910,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4c3e3ce55ab34217aa33e1a54464261aac17099e134ff8b4178084bef277aa98",
+     "duration_sec": 79.3,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5224249817040865"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 19.37s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49462736218,
+    "artifact_id": 16844461910,
+    "name": "production-reject-ly-1215-2caa63",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 0.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5107817927935267",
@@ -334354,6 +334431,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/Af5GhmX0gx08yaEShwpG01041200i2sG0E010.mp4",
    "ts": 1797308565,
    "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+  },
+  {
+   "slug": "ly-1215-2caa63",
+   "key": "weibo_search:5224249817040865",
+   "video_id": "https://f.video.weibocdn.com/u0/CDFYfyGVgx08smbmnWjm01041200ysAj0E010.mp4",
+   "ts": 1797309707,
+   "error": "整段取景预检：源 0.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1215-9c1896",
+   "key": "weibo_search:5375608081354040",
+   "video_id": "https://f.video.weibocdn.com/lWIpzd3Ulx07PeyfxzBm01041200gUYx0E010.mp4",
+   "ts": 1797309708,
+   "error": "字幕逐字时间倒退或重叠"
   }
  ],
  "reviewed_third_video_0910": {
