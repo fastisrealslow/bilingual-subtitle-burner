@@ -191705,7 +191705,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1WK4y1q7Pz",
@@ -191823,7 +191824,8 @@
     "name": "production-reject-ly-1215-17e109",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1bHHHe9Ehe",
@@ -191892,7 +191894,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-06-01T22:32:12+08:00"
+   "publish_time": "2022-06-01T22:32:12+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-d32751",
+    "run_id": 49497589151,
+    "artifact_id": 16859076705,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8ef35f59f1390e28efa289833a9b8446e6d16c8ef1deaa4484996bda4bbc812b",
+     "duration_sec": 57.84,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4775678446932377"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 82%（BV1xhUAzbEoK）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49497589151,
+    "artifact_id": 16859076705,
+    "name": "production-reject-ly-1215-d32751",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 82%（BV1xhUAzbEoK）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -337134,6 +337169,13 @@
    "video_id": "BV1NdxPeGELk",
    "ts": 1797323156,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/382，总帧数1907；身份匹配但人脸短边不足96px的帧数382"
+  },
+  {
+   "slug": "ly-1215-d32751",
+   "key": "weibo_search:4775678446932377",
+   "video_id": "https://f.video.weibocdn.com/u0/87w5ye5Ngx07WvQoSpJC01041200dehO0E010.mp4",
+   "ts": 1797323752,
+   "error": "与已发布内容文字指纹重复：转写片段重合 82%（BV1xhUAzbEoK）"
   }
  ],
  "reviewed_third_video_0910": {
