@@ -189477,7 +189477,8 @@
    },
    "last_error": "字幕逐字时间倒退或重叠",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4585259540682983",
@@ -189526,8 +189527,8 @@
    "publish_time": "2025-12-16T23:29:55+08:00",
    "production_failure_summary": {
     "slug": "ly-1101-cd7044",
-    "run_id": 41281066082,
-    "artifact_id": 13073069519,
+    "run_id": 49462689325,
+    "artifact_id": 16843792885,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -189542,20 +189543,36 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 25.30s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 138.80s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 65.83s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 82.33s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41281066082,
-    "artifact_id": 13073069519,
+    "run_id": 49462689325,
+    "artifact_id": 16843792885,
     "name": "production-reject-ly-1101-cd7044",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 25.30s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -189654,7 +189671,8 @@
    },
    "last_error": "整段取景预检：源 0.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5107817927935267",
@@ -189767,7 +189785,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-01T07:47:03+00:00"
+   "publish_time": "2026-07-01T07:47:03+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49465262703,
+    "artifact_id": 16845370045,
+    "name": "source-reject-ly-1215-8cfb6c",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[3, 5]，scan_same=[2]，scan_different=[1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.772，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1214, 2: 0.378, 3: 0.1499, 4: 0.076, 5: 0.1393, 6: 0.1633, 7: 0.1413, 8: 0.2066, 9: 0.1752, 10: 0.216, 11: 0.3217, 12: 0.2803, 13: 0.1668, 14: 0.1387, 15: 0.3121, 16: 0.0967, 17: 0.1217, 18: 0.0988}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5273239816244922",
@@ -334501,6 +334529,13 @@
    "video_id": "https://f.video.weibocdn.com/lWIpzd3Ulx07PeyfxzBm01041200gUYx0E010.mp4",
    "ts": 1797309708,
    "error": "字幕逐字时间倒退或重叠"
+  },
+  {
+   "slug": "ly-1215-8cfb6c",
+   "key": "bilibili_search:BV14FTi6eEEU",
+   "video_id": "BV14FTi6eEEU",
+   "ts": 1797310189,
+   "error": "人物不一致或无法确认：林园；initial_same=[3, 5]，scan_same=[2]，scan_different=[1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.772，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1214, 2: 0.378, 3: 0.1499, 4: 0.076, 5: 0.1393, 6: 0.1633, 7: 0.1413, 8: 0.2066, 9: 0.1752, 10: 0.216, 11: 0.3217, 12: 0.2803, 13: 0.1668, 14: 0.1387, 15: 0.3121, 16: 0.0967, 17: 0.1217, 18: 0.0988}"
   }
  ],
  "reviewed_third_video_0910": {
