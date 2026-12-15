@@ -163953,13 +163953,13 @@
    "publish_time": "2026-12-10T10:40:43+08:00",
    "production_failure_summary": {
     "slug": "ly-1210-9202db",
-    "run_id": 48978236455,
-    "artifact_id": 16619466369,
+    "run_id": 48518761911,
+    "artifact_id": 16392776411,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林园。\", \"suspect_quote\": \"林园\", \"kind\": \"unintelligible_term\", \"reason\": \"无法确认‘林园’是否为真实人物或正确姓名，需音频核实。\"}, {\"sentence_id\": 4, \"quote\": \"你看这个故是当时是两千万，到今年的三月二十一号是四千六百一十一万。\", \"suspect_quote\": \"两千万\", \"kind\": \"ambiguous_number_or_negation\", \"re"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"正在翻看行情的这位男士，就是经济半小时栏目曾经报道过的股市传奇人物林元。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾应为“林园”，识别为“林元”属专名错写。\"}, {\"sentence_id\": 3, \"quote\": \"在二零零六年五月播出的节目中，林元曾经春风得意的向记者展示了自己赚钱的速度。\", \"suspect_quote\": \"二零零六年五月\", \"kind\": \"unintelligible_term\", \"reaso"
      }
     ]
    },
@@ -165468,13 +165468,13 @@
    "publish_time": "2026-12-07T10:57:48+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-5a744d",
-    "run_id": 48978655466,
-    "artifact_id": 16618686545,
+    "run_id": 47781863126,
+    "artifact_id": 16043061718,
     "accepted": 0,
     "failures": [
      {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人\", \"kind\": \"unintelligible_term\", \"reason\": \"重复‘老年人’疑似识别污染，需核实是否为口误或特定表述。\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上\", \"kind\": \"unintelligible_term\", \"r"
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
      }
     ]
    },
@@ -171770,17 +171770,13 @@
    "publish_time": "2026-12-07T09:46:18+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-908382",
-    "run_id": 49081098110,
-    "artifact_id": 16662687994,
+    "run_id": 47783031347,
+    "artifact_id": 16044276153,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，'英国人给中国人买鸦片'不符合史实且语义不通，疑似将'英国人向中国卖鸦片'或'英国人禁止向中国卖鸦片'等表述识别污染。\"}]"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]"
      }
     ]
    },
@@ -343114,7 +343110,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 7,
+ "rule_recovery_page": 8,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -343447,5 +343443,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 105
+ "medium_history_cursor": 108
 }
