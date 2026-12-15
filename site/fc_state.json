@@ -192551,7 +192551,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-12-14T16:22:53+08:00"
+   "publish_time": "2024-12-14T16:22:53+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-f9ee39",
+    "run_id": 49511548630,
+    "artifact_id": 16865556179,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dcefe12545bd5dc5786fcb7d7c815f3772af8118de593d4198403b155bbcc172",
+     "duration_sec": 61.53,
+     "resolution": {
+      "width": 720,
+      "height": 1556,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5111519057283944"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "source_check_report_id": 16865556179,
+   "source_check_run_id": 49511548630,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797329884
   },
   {
    "key": "weibo_search:5084006846830553",
@@ -192574,7 +192606,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-29T18:19:11+08:00"
+   "publish_time": "2024-09-29T18:19:11+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-bdedbf",
+    "run_id": 49511587145,
+    "artifact_id": 16866302266,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b2f3d414a099793c54cb5bd9ea0ffe6f6f97fb8b963a4444d21297967829315a",
+     "duration_sec": 72.05,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/5084006846830553"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/333，总帧数1662；身份匹配但人脸短边不足96px的帧数333"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49511587145,
+    "artifact_id": 16866302266,
+    "name": "production-reject-ly-1215-bdedbf",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/333，总帧数1662；身份匹配但人脸短边不足96px的帧数333",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5285081989514617",
@@ -192597,7 +192662,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-04-07T15:00:01+08:00"
+   "publish_time": "2026-04-07T15:00:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-a2846a",
+    "run_id": 49511619415,
+    "artifact_id": 16863824790,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "48305530ddb46a9d73e212f57012ed50c6a6b5956038a33f3eaefb761dd2d2a7",
+     "duration_sec": 23.29,
+     "resolution": {
+      "width": 586,
+      "height": 1280,
+      "short_edge": 586
+     },
+     "source_url": "https://m.weibo.cn/detail/5285081989514617"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 9.47s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49511619415,
+    "artifact_id": 16863824790,
+    "name": "production-reject-ly-1215-a2846a",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 9.47s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -337902,6 +338000,20 @@
    "video_id": "BV1uF411C7fH",
    "ts": 1797328502,
    "error": "整段取景预检：源 21.50s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1215-a2846a",
+   "key": "weibo_search:5285081989514617",
+   "video_id": "https://f.video.weibocdn.com/o0/14mEDscMlx08wEw7djIY010412003s8I0E010.mp4",
+   "ts": 1797328982,
+   "error": "整段取景预检：源 9.47s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1215-bdedbf",
+   "key": "weibo_search:5084006846830553",
+   "video_id": "https://f.video.weibocdn.com/o0/wD4PylIrlx08ioUXF3NC010412008sk30E010.mp4",
+   "ts": 1797328983,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/333，总帧数1662；身份匹配但人脸短边不足96px的帧数333"
   }
  ],
  "reviewed_third_video_0910": {
