@@ -200166,7 +200166,43 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-07-29T09:15:52+08:00"
+   "publish_time": "2022-07-29T09:15:52+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-ad177d",
+    "run_id": 49666054026,
+    "artifact_id": 16941225554,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "cd30c2e9f10c415a697de6273dc82881c0e320a6827662952eca13b4416e3c27",
+     "duration_sec": 91.6,
+     "resolution": {
+      "width": 720,
+      "height": 798,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4796496539030847"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 23.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 33.30s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 70.83s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "source_check_report_id": 16941225554,
+   "source_check_run_id": 49666054026,
+   "last_error": "整段取景预检：源 23.13s，来源角标覆盖必须保留的人脸或头顶区域",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797376826
   },
   {
    "key": "weibo_search:4903827440669204",
@@ -200223,7 +200259,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-13T09:15:58+08:00"
+   "publish_time": "2025-09-13T09:15:58+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-2f7cb9",
+    "run_id": 49667502493,
+    "artifact_id": 16939802418,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "23fecf33317cae9957158608b26aa639ce53fd8fe001a606fa40783e5b9426c6",
+     "duration_sec": 74.7,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5210343506707752"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 88%（BV1SGxD64Exs）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49667502493,
+    "artifact_id": 16939802418,
+    "name": "production-reject-ly-1215-2f7cb9",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5271743809720267",
@@ -346358,6 +346431,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/lt7MnpNFgx08rmYK3h3O01041200dbhx0E010.mp4",
    "ts": 1797375452,
    "error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1Sh4G69Em6）"
+  },
+  {
+   "slug": "ly-1215-2f7cb9",
+   "key": "weibo_search:5210343506707752",
+   "video_id": "https://f.video.weibocdn.com/u0/zmtTOZlOgx08rmYuabS8010412009Xlq0E010.mp4",
+   "ts": 1797375925,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
