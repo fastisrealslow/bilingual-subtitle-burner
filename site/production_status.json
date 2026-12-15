@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797338221,
-  "inventory_updated_at": 1797337509,
+  "updated_at": 1797338512,
+  "inventory_updated_at": 1797338501,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8581,
-      "shortfall": 1419
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 268,
-    "active_or_recovering_sources": 3,
+    "active_or_recovering_sources": 2,
     "waiting_candidates": 750,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -632,7 +632,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797338218,
+    "updated_at": 1797338509,
     "records": 24631,
     "video_records": 21962,
     "initial_candidates": 995,
@@ -6675,11 +6675,10 @@
     "interrupted": 16,
     "excluded": 131,
     "experiment_fallback": 235,
-    "ready": 128,
+    "ready": 129,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "awaiting_validation": 1,
     "running": 1
   },
   "tasks": [
@@ -77547,8 +77546,8 @@
     },
     {
       "slug": "ly-1215-f86a7c",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1797335322,
         "failed": null,
@@ -116624,17 +116623,6 @@
       "run_number": 6510,
       "display_title": "中文源出片 · ly-1215-a95d88"
     },
-    "ly-1215-f578b9": {
-      "id": 49539884986,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-15T12:27:44Z",
-      "updated_at": "2026-12-15T12:27:49Z",
-      "run_started_at": "2026-12-15T12:27:44Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49539884986",
-      "run_number": 6511,
-      "display_title": "中文源出片 · ly-1215-f578b9"
-    },
     "ly-1215-83074b": {
       "id": 49538509219,
       "status": "completed",
@@ -116667,6 +116655,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49533019908",
       "run_number": 6505,
       "display_title": "中文源出片 · ly-1215-f86a7c"
+    },
+    "ly-1215-f578b9": {
+      "id": 49539884986,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-15T12:27:44Z",
+      "updated_at": "2026-12-15T12:27:49Z",
+      "run_started_at": "2026-12-15T12:27:44Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49539884986",
+      "run_number": 6511,
+      "display_title": "中文源出片 · ly-1215-f578b9"
     }
   }
 }
