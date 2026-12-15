@@ -195509,7 +195509,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-04T11:44:10+08:00"
+   "publish_time": "2024-01-04T11:44:10+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-69009f",
+    "run_id": 49569014194,
+    "artifact_id": 16895029118,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3c8b931fd38bcced9558fa522ad9cc1bcbcfbde7a80d183271770c5e5a38d56e",
+     "duration_sec": 90.23,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/4986425100994245"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "source_check_report_id": 16895029118,
+   "source_check_run_id": 49569014194,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797348500
   },
   {
    "key": "weibo_search:4973579389108477",
@@ -195555,7 +195587,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-01T14:00:00+00:00"
+   "publish_time": "2026-02-01T14:00:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-69d919",
+    "run_id": 49571403046,
+    "artifact_id": 16895958826,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3f4047ae68bbbb0f2c2097b8ba63818063e69b5390e0a4b2a9bba5bc1b079ca7",
+     "duration_sec": 79.83,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1FS6WBBE24"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 88%（BV1oMpL6aEbq）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49571403046,
+    "artifact_id": 16895958826,
+    "name": "production-reject-ly-1215-69d919",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1oMpL6aEbq）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -341161,6 +341226,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/Q8A3zUSWlx08rIuPYZO0010412006V8t0E010.mp4",
    "ts": 1797347098,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/216，总帧数1075；身份匹配但人脸短边不足96px的帧数216"
+  },
+  {
+   "slug": "ly-1215-69d919",
+   "key": "bilibili_search:BV1FS6WBBE24",
+   "video_id": "BV1FS6WBBE24",
+   "ts": 1797347599,
+   "error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1oMpL6aEbq）"
   }
  ],
  "reviewed_third_video_0910": {
