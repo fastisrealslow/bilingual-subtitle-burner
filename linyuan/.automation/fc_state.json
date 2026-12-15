@@ -190015,7 +190015,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 76%（BV1UVWm6GEFd）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5090707406848090",
@@ -190038,7 +190039,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-18T06:04:49+08:00"
+   "publish_time": "2024-10-18T06:04:49+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-d15491",
+    "run_id": 49467150319,
+    "artifact_id": 16846545896,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "90d792c1cad4c537d446177dcfc16cfdbfe2046ee0f13af96cda52ec1268a94d",
+     "duration_sec": 109.62,
+     "resolution": {
+      "width": 1920,
+      "height": 886,
+      "short_edge": 886
+     },
+     "source_url": "https://m.weibo.cn/detail/5090707406848090"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49467150319,
+    "artifact_id": 16846545896,
+    "name": "production-reject-ly-1215-d15491",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1C54y1w79r",
@@ -190061,7 +190095,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-02-22T09:16:00+00:00"
+   "publish_time": "2023-02-22T09:16:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-8bacfb",
+    "run_id": 49468135868,
+    "artifact_id": 16846306756,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1b8cd5ab2c7dad501eb5b0933267263d442d414317974f4e5eceecff076155c5",
+     "duration_sec": 65.76,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1C54y1w79r"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 79%（BV1tvsF61EPz）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49468135868,
+    "artifact_id": 16846306756,
+    "name": "production-reject-ly-1215-8bacfb",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 79%（BV1tvsF61EPz）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5184733319529866",
@@ -334779,6 +334846,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/JxkW8mVXlx08wFB14mAo01041200fu7a0E010.mp4",
    "ts": 1797311038,
    "error": "与已发布内容文字指纹重复：转写片段重合 76%（BV1UVWm6GEFd）"
+  },
+  {
+   "slug": "ly-1215-8bacfb",
+   "key": "bilibili_search:BV1C54y1w79r",
+   "video_id": "BV1C54y1w79r",
+   "ts": 1797311547,
+   "error": "与已发布内容文字指纹重复：转写片段重合 79%（BV1tvsF61EPz）"
+  },
+  {
+   "slug": "ly-1215-d15491",
+   "key": "weibo_search:5090707406848090",
+   "video_id": "https://f.video.weibocdn.com/u0/VGAfFebtgx08iR1CrdPi01041200iHoV0E010.mp4",
+   "ts": 1797311548,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
   }
  ],
  "reviewed_third_video_0910": {
