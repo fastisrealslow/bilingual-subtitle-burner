@@ -190754,7 +190754,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-22T12:21:13+00:00"
+   "publish_time": "2026-08-22T12:21:13+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-18c508",
+    "run_id": 49476716982,
+    "artifact_id": 16849669394,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6076c62effc08b8e46143e15adb8bbe6e6902453d6c3221703784874abbaa37c",
+     "duration_sec": 99.57,
+     "resolution": {
+      "width": 1920,
+      "height": 1078,
+      "short_edge": 1078
+     },
+     "source_url": "https://www.bilibili.com/video/BV1ZN8m6uEXi"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 47.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 58%（BV154b76SE9K）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49476716982,
+    "artifact_id": 16849669394,
+    "name": "production-reject-ly-1215-18c508",
+    "retained": true
+   },
+   "last_error": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1gYu26zEc6",
@@ -190777,7 +190818,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-09T12:27:55+00:00"
+   "publish_time": "2026-08-09T12:27:55+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-87f428",
+    "run_id": 49476742864,
+    "artifact_id": 16849284143,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b495a676454fc6e52c07d0daf768d83090c4ba8c3f1bc4b402bce02d2fbcd809",
+     "duration_sec": 100.97,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1gYu26zEc6"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 87%（BV1RCn76bE4M）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 88%（BV1RCn76bE4M）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49476742864,
+    "artifact_id": 16849284143,
+    "name": "production-reject-ly-1215-87f428",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 87%（BV1RCn76bE4M）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV11FuG6PENG",
@@ -335565,6 +335643,20 @@
    "video_id": "BV1tHHHe9E9k",
    "ts": 1797314832,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1215-87f428",
+   "key": "bilibili_search:BV1gYu26zEc6",
+   "video_id": "BV1gYu26zEc6",
+   "ts": 1797315798,
+   "error": "与已发布内容文字指纹重复：转写片段重合 87%（BV1RCn76bE4M）"
+  },
+  {
+   "slug": "ly-1215-18c508",
+   "key": "bilibili_search:BV1ZN8m6uEXi",
+   "video_id": "BV1ZN8m6uEXi",
+   "ts": 1797315799,
+   "error": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜"
   }
  ],
  "reviewed_third_video_0910": {
