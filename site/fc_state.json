@@ -198988,7 +198988,8 @@
    },
    "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5292695154065460",
@@ -199057,7 +199058,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-05T00:15:30+08:00"
+   "publish_time": "2026-03-05T00:15:30+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-873bb7",
+    "run_id": 49645393600,
+    "artifact_id": 16929163745,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "026cd799ff0353d2c8c70a82d8b5f0aae61f0cdbf1a9f5968d7ce4f37a009f89",
+     "duration_sec": 68.3,
+     "resolution": {
+      "width": 1080,
+      "height": 1440,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5272900599021849"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49645393600,
+    "artifact_id": 16929163745,
+    "name": "production-reject-ly-1215-873bb7",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5203087954286788",
@@ -345043,6 +345077,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/i0aJwxhclx08vW3mRRUY01041200aDXX0E010.mp4",
    "ts": 1797368604,
    "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+  },
+  {
+   "slug": "ly-1215-873bb7",
+   "key": "weibo_search:5272900599021849",
+   "video_id": "https://f.video.weibocdn.com/u0/dHnfYYVLgx08vOjt9HZK01041200eu3m0E010.mp4",
+   "ts": 1797369144,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
