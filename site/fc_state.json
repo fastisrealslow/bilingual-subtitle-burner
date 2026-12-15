@@ -165097,13 +165097,21 @@
    "publish_time": "2025-11-04T16:45:33+08:00",
    "production_failure_summary": {
     "slug": "ly-1126-40c39d",
-    "run_id": 45911170593,
-    "artifact_id": 15160162018,
+    "run_id": 49044561343,
+    "artifact_id": 16647625613,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"最早的这个新能源汽车，这贾跃亭干的最好，是吧？\", \"suspect_quote\": \"贾跃亭\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：‘贾跃亭’为人名，但结合上下文‘新能源汽车’及口语习惯，可能存在识别污染（如将‘李斌’、‘何小鹏’或其他人物误识，或‘贾跃亭’本身在特定语境下指代不明需核实），且该句存在反问语气‘是吧？’，需确认是否应保留或修正为明确主体。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.0, 0.8468085106382979, 0.0981012658227848, 0.9234042553191489)]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
      }
     ]
    },
@@ -165739,21 +165747,21 @@
    "publish_time": "2026-11-17T09:15:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1122-d49fff",
-    "run_id": 48987293343,
-    "artifact_id": 16623150879,
+    "run_id": 49048883493,
+    "artifact_id": 16649065795,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"我屁了。\", \"suspect_quote\": \"我屁了\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语语义不通，疑似语音识别将“我赔了”或类似表达误识为脏话/无意义词，属于无法确定的实际动作或含义不明的否定，需音频核验。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"我屁了。\", \"suspect_quote\": \"我屁了\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语语义不明，疑似识别污染或口误，无法确定具体含义。\"}]"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"你说不上什么时候是顶顶啊，但是我们从价值的角度上，黄金是没有价值，因为它没有利息啊，它没有价值。\", \"suspect_quote\": \"黄金是没有价值\", \"kind\": \"unintelligible_term\", \"reason\": \"将‘没有利息’误识别为‘没有价值’，导致语义矛盾（后文又提到‘从价值的角度上’），且‘没有价值’不符合金融常识，疑似语音转写错误。\"}, {\"sentence_id\": 3, \"quote\": \"因为过去比如说除了过去，比如说一百年黄金，大部分时间可能是百分之超过百分之六十的时间是下跌的。\""
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"你说不上什么时候是顶顶啊，但是我们从价值的角度上，黄金是没有价值，因为它没有利息啊，它没有价值。\", \"suspect_quote\": \"黄金是没有价值\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：‘没有价值’不符合金融常识，应为‘没有利息’或‘没有估值’，需核实原音。\"}, {\"sentence_id\": 4, \"quote\": \"那你你碰的这个是就是我们从价值的角度上，它是没有价但趋势的是，这是这个我们不好判断。\", \"suspect_quote\": \"它是没有价\", \""
      },
      {
       "stage": "part-quality",
-      "reason": "真人动态区检出跨帧变化的原素材字幕；中部字幕也须清理，不能叠加两套字幕"
+      "reason": "整段取景预检：源 77.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      }
     ]
    },
@@ -166328,13 +166336,17 @@
    "publish_time": "2026-12-07T10:57:48+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-5a744d",
-    "run_id": 47781863126,
-    "artifact_id": 16043061718,
+    "run_id": 49050552483,
+    "artifact_id": 16649731773,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人\", \"kind\": \"unintelligible_term\", \"reason\": \"重复‘老年人’疑似识别污染，需核实是否为口误或特定表述。\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上\", \"kind\": \"unintelligible_term\", \"r"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十七。\", \"suspect_quote\": \"家说我闭着眼睛明年一开始又是增长百分之十七\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘家说’疑似识别污染，结合上下文应为否定或特定称谓（如‘大家说’、‘贾说’等），此处含义不明；‘闭着眼睛’为口语比喻，但‘明年一开始又是增长百分之十七’中‘又是’与前后文逻辑矛盾（前句提人口红利，后句立即反驳人口下降），且‘家说’导致主体指\"}]"
      }
     ]
    },
@@ -334701,7 +334713,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 4,
+ "rule_recovery_page": 5,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -335034,5 +335046,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 185
+ "medium_history_cursor": 188
 }
