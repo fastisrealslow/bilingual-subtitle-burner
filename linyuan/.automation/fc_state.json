@@ -200023,7 +200023,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5217600328173675",
@@ -200109,7 +200110,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-13T09:19:52+08:00"
+   "publish_time": "2025-09-13T09:19:52+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-5bbad3",
+    "run_id": 49666017594,
+    "artifact_id": 16939666425,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f5e5fa498a6322e7bd747d171f4f14d44d601181fbdf2a63971ec328a3c3c2b5",
+     "duration_sec": 88.3,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5210344486076753"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 83%（BV1Sh4G69Em6）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49666017594,
+    "artifact_id": 16939666425,
+    "name": "production-reject-ly-1215-5bbad3",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1Sh4G69Em6）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4796496539030847",
@@ -200165,7 +200199,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0944, 2: 0.1867, 3: 0.0835, 4: 0.1532, 5: 0.1336, 6: 0.1834, 7: 0.1927, 8: 0.2075, 9: 0.1771, 10: 0.1741, 11: 0.11, 12: 0.1741, 13: 0.1197, 14: 0.1422, 15: 0.0808, 16: 0.1037, 17: 0.1903, 18: 0.1855}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5210343506707752",
@@ -346316,6 +346351,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/nOnIPuY3lx08uxb2NFG001041200cdqU0E010.mp4",
    "ts": 1797374955,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1215-5bbad3",
+   "key": "weibo_search:5210344486076753",
+   "video_id": "https://f.video.weibocdn.com/u0/lt7MnpNFgx08rmYK3h3O01041200dbhx0E010.mp4",
+   "ts": 1797375452,
+   "error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1Sh4G69Em6）"
   }
  ],
  "reviewed_third_video_0910": {
