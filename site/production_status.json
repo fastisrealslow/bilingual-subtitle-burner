@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797324688,
+  "updated_at": 1797324920,
   "inventory_updated_at": 1797324677,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8581,
+      "shortfall": 1419
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 261,
-    "active_or_recovering_sources": 5,
-    "waiting_candidates": 789,
+    "active_or_recovering_sources": 6,
+    "waiting_candidates": 788,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -632,18 +632,18 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797324685,
+    "updated_at": 1797324916,
     "records": 24631,
     "video_records": 21962,
-    "initial_candidates": 1034,
-    "duration_eligible_records": 811,
-    "candidate_count": 789,
-    "known_duration_candidates": 784,
+    "initial_candidates": 1033,
+    "duration_eligible_records": 810,
+    "candidate_count": 788,
+    "known_duration_candidates": 783,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12137,
       "no_video": 2669,
-      "already_attempted_or_cooling": 5448,
+      "already_attempted_or_cooling": 5449,
       "clip_title": 2082,
       "unrelated": 117,
       "reference_only": 1048,
@@ -2365,14 +2365,6 @@
         "author": "旺财学堂",
         "url": "https://www.bilibili.com/video/BV19K411M7y1",
         "duration_sec": 68.0
-      },
-      {
-        "key": "bilibili_search:BV1Si4y1w74p",
-        "title": "林园 P1 大佬林园：短期寻找弯腰捡钱机会，长期坚持三大病治疗中成药，坚守常识",
-        "source": "bilibili_collection",
-        "author": "旺财学堂",
-        "url": "https://www.bilibili.com/video/BV1Si4y1w74p",
-        "duration_sec": 80.0
       },
       {
         "key": "bilibili_search:BV13j4aeiEZ3",
@@ -6982,16 +6974,16 @@
   },
   "counts": {
     "complete": 248,
-    "failed": 3133,
+    "failed": 3134,
     "paused": 12,
-    "interrupted": 15,
+    "interrupted": 14,
     "excluded": 131,
     "experiment_fallback": 235,
     "ready": 120,
     "validation_failed": 2,
     "retry_queued": 2,
     "unknown": 2,
-    "running": 3
+    "running": 4
   },
   "tasks": [
     {
@@ -77192,11 +77184,11 @@
     },
     {
       "slug": "ly-1215-3a5ff8",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 2.77s，来源角标覆盖必须保留的人脸或头顶区域",
       "signature": {
         "ts": 1797323262,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -77279,6 +77271,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49500465553",
       "run_started_at": "2026-12-15T08:45:05Z",
       "run_updated_at": "2026-12-15T08:45:10Z"
+    },
+    {
+      "slug": "ly-1215-310a97",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797324865,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49502042102,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49502042102",
+      "run_started_at": "2026-12-15T08:54:25Z",
+      "run_updated_at": "2026-12-15T08:54:30Z"
     }
   ],
   "runs": {
@@ -115814,6 +115824,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49497556842",
       "run_number": 6455,
       "display_title": "中文源出片 · ly-1215-3a5ff8"
+    },
+    "ly-1215-310a97": {
+      "id": 49502042102,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-15T08:54:25Z",
+      "updated_at": "2026-12-15T08:54:30Z",
+      "run_started_at": "2026-12-15T08:54:25Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49502042102",
+      "run_number": 6460,
+      "display_title": "中文源出片 · ly-1215-310a97"
     },
     "ly-1215-d061a8": {
       "id": 49500465553,
