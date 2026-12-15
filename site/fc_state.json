@@ -191729,8 +191729,8 @@
    "publish_time": "2024-01-14T13:55:37+00:00",
    "production_failure_summary": {
     "slug": "ly-1215-1489fc",
-    "run_id": 49485233834,
-    "artifact_id": 16854641743,
+    "run_id": 49495466963,
+    "artifact_id": 16857527781,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -191758,11 +191758,12 @@
      }
     ]
    },
-   "source_check_report_id": 16854641743,
-   "source_check_run_id": 49485233834,
+   "source_check_report_id": 16857527781,
+   "source_check_run_id": 49495466963,
    "last_error": "与已发布内容文字指纹重复：转写片段重合 51%（BV1qBew69Eow）",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797324957
   },
   {
    "key": "bilibili_search:BV1NdxPeGELk",
@@ -191788,21 +191789,39 @@
    "publish_time": "2024-09-28T02:34:51+00:00",
    "production_failure_summary": {
     "slug": "ly-1215-17e109",
-    "run_id": 49490458187,
-    "artifact_id": 16855887910,
+    "run_id": 49495498817,
+    "artifact_id": 16857724743,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "506df14b2a3fbaf3f6e65d07d6eb881337f9fcda5a7dc4ee53eecee59547c948",
+     "duration_sec": 64.1,
+     "resolution": {
+      "width": 766,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1NdxPeGELk"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/382，总帧数1907；身份匹配但人脸短边不足96px的帧数382"
      }
     ]
    },
    "source_check_report_id": 16855887910,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
-   "failure_stage": "media-tools-runtime",
-   "source_check_attempts": 1
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/382，总帧数1907；身份匹配但人脸短边不足96px的帧数382",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49495498817,
+    "artifact_id": 16857724743,
+    "name": "production-reject-ly-1215-17e109",
+    "retained": true
+   },
+   "source_quality_rejected": true
   }
  ],
  "makeup_receipts": {
@@ -337037,6 +337056,13 @@
    "video_id": "BV1NdmuBXEQb",
    "ts": 1797320484,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1054/1383，总帧数1641；身份匹配但人脸短边不足96px的帧数262"
+  },
+  {
+   "slug": "ly-1215-17e109",
+   "key": "bilibili_search:BV1NdxPeGELk",
+   "video_id": "BV1NdxPeGELk",
+   "ts": 1797323156,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/382，总帧数1907；身份匹配但人脸短边不足96px的帧数382"
   }
  ],
  "reviewed_third_video_0910": {
