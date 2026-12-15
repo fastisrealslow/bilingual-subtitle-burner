@@ -188435,7 +188435,8 @@
    },
    "last_error": "成片动态窗口目标人物不足5/6帧：4/6",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4608230225347600",
@@ -188468,7 +188469,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 5, 6, 7, 9, 11, 12, 13, 14, 16, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0112, 2: 0.0884, 3: 0.0919, 5: 0.0263, 6: 0.0094, 7: 0.062, 9: 0.0472, 11: 0.0516, 12: 0.0838, 13: 0.0502, 14: 0.1474, 16: -0.0192, 18: 0.0768}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4755501520781392",
@@ -188514,7 +188516,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-01-15T22:52:50+08:00"
+   "publish_time": "2023-01-15T22:52:50+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-cfedcc",
+    "run_id": 49444164360,
+    "artifact_id": 16836660570,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "34430b766ba67134b588afb055d1f94c925ba15e2a6849c79d7fb97a3d2503e6",
+     "duration_sec": 57.57,
+     "resolution": {
+      "width": 1080,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4858308073370093"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 16.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 16.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49444164360,
+    "artifact_id": 16836660570,
+    "name": "production-reject-ly-1215-cfedcc",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4716787269110663",
@@ -333212,6 +333255,13 @@
    "video_id": "https://f.video.weibocdn.com/DAufzjmDlx07JU3wVboQ01041200ExxR0E010.mp4",
    "ts": 1797302037,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1215-cfedcc",
+   "key": "weibo_search:4858308073370093",
+   "video_id": "https://f.video.weibocdn.com/o0/Xwqb5NATlx082nwUpwic01041200mVNv0E010.mp4",
+   "ts": 1797302049,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
