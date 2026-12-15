@@ -188292,7 +188292,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5259437293177066",
@@ -188375,7 +188376,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1SGxD64Exs）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4588864935826125",
@@ -188398,7 +188400,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-01-02T10:22:00+08:00"
+   "publish_time": "2021-01-02T10:22:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-2edad9",
+    "run_id": 49442339986,
+    "artifact_id": 16834162237,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e0f0d4480216fbf7c81d4a15e05418cad77feb4199b4713f9dbd6af267204d8c",
+     "duration_sec": 82.13,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4588864935826125"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 88%（BV1E71pzFEQW）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49442339986,
+    "artifact_id": 16834162237,
+    "name": "production-reject-ly-1215-2edad9",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1E71pzFEQW）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4781638355782630",
@@ -332948,6 +332983,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/phbT4VG8gx08xeZL1hHW01041200ikM90E010.mp4",
    "ts": 1797300185,
    "error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1SGxD64Exs）"
+  },
+  {
+   "slug": "ly-1215-2edad9",
+   "key": "weibo_search:4588864935826125",
+   "video_id": "https://f.video.weibocdn.com/WLyv9T8Ylx07JfBBzSyQ01041202kF8D0E010.mp4",
+   "ts": 1797300384,
+   "error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1E71pzFEQW）"
   }
  ],
  "reviewed_third_video_0910": {
