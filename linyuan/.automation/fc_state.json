@@ -191049,7 +191049,8 @@
    },
    "last_error": "动态取景连续2.04秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1uSVV6WEV2",
@@ -191105,7 +191106,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 91%（BV1fN4b61EVy）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1mZwLz1Ej7",
@@ -191138,7 +191140,8 @@
    },
    "last_error": "取源未完成：ExclusivePreviewOnly: 当前账号仅有专属内容预览：19.97s，原分集 90.00s，不能用作完整母片",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1ZJ346eEME",
@@ -191224,7 +191227,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-24T10:57:42+08:00"
+   "publish_time": "2026-01-24T10:57:42+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49485138760,
+    "artifact_id": 16853970356,
+    "name": "source-reject-ly-1215-3914e8",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 4, 5, 7]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1044, 2: 0.0629, 4: 0.1378, 5: 0.0202, 7: 0.0701}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV174quBjE2f",
@@ -336181,6 +336194,13 @@
    "video_id": "BV17hVo6xE7s",
    "ts": 1797318375,
    "error": "动态取景连续2.04秒缺少人脸"
+  },
+  {
+   "slug": "ly-1215-3914e8",
+   "key": "weibo_search:5258566694864861",
+   "video_id": "https://f.video.weibocdn.com/u0/PsQ4XqmEgx08uE6yHTVu01041200mbvl0E010.mp4",
+   "ts": 1797318957,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 4, 5, 7]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1044, 2: 0.0629, 4: 0.1378, 5: 0.0202, 7: 0.0701}"
   }
  ],
  "reviewed_third_video_0910": {
