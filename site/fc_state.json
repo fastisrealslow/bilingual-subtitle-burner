@@ -191375,8 +191375,8 @@
    "publish_time": "2026-09-25T15:20:46+08:00",
    "production_failure_summary": {
     "slug": "ly-1026-6f1624",
-    "run_id": 41004570661,
-    "artifact_id": 12954642822,
+    "run_id": 49491935412,
+    "artifact_id": 16856043004,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -191391,21 +191391,21 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 4.20s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 41004570661,
     "artifact_id": 12954642822,
     "name": "production-reject-ly-1026-6f1624",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "整段取景预检：源 4.20s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 40249745265,
@@ -191418,10 +191418,11 @@
      "ts": 1797321059
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 41004570661,
-   "source_check_run_id": 41004570661,
-   "source_check_attempts": 2
+   "source_check_run_id": 49491935412,
+   "source_check_attempts": 2,
+   "source_check_report_id": 16856043004
   },
   {
    "key": "weibo_search:4590023351736683",
