@@ -189652,7 +189652,8 @@
    },
    "last_error": "整段取景预检：源 20.37s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5224249817040865",
@@ -189743,8 +189744,8 @@
    "publish_time": "2024-12-04T11:15:55+08:00",
    "production_failure_summary": {
     "slug": "ly-1101-1a3f2f",
-    "run_id": 41275371416,
-    "artifact_id": 13070614152,
+    "run_id": 49465202554,
+    "artifact_id": 16844064754,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -189759,20 +189760,28 @@
     },
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 7.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/143，总帧数712；身份匹配但人脸短边不足96px的帧数106"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配53/261，总帧数1039；身份匹配但人脸短边不足96px的帧数101"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41275371416,
-    "artifact_id": 13070614152,
+    "run_id": 49465202554,
+    "artifact_id": 16844064754,
     "name": "production-reject-ly-1101-1a3f2f",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "整段取景预检：源 7.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
@@ -189840,7 +189849,8 @@
    },
    "last_error": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾表达被大量无意义口语填充和逻辑断裂打断，核心观点（关于自私、智商或能力比较）未能形成完整判断，结尾‘你一定弄不过我’虽似结论但前文铺垫混乱且指代不清，属于必要论述被切断及真正不明的指代。；原文问题：[[\"你如果是一个非常自私或者我什么都想去弄的人，他已经什么为什么能发财了，我就别人真也，是吧？\", \"语义断裂：‘他已经什么为什么能发财了’中‘什么’与‘为什么’连用导致逻辑不通，且‘他’指代不明，影响理解。\"], [\"我没有脸，我比，我比别人都小，是啊，我的智商。\", \"无意义填充与指代不清：‘我比，我比别人都小’存在口吃式重复，‘小’在此处语义模糊（年龄？资历？），且与前文‘没有脸’逻辑跳跃。\"], [\"哎，你看我不没没过功夫，是吧？\", \"严重指代不明：‘我不没没过功夫’疑似听音错误或表达混乱，‘功夫’在此语境下含义不清，无法判断是字面意思还是比喻，且‘哎，你看’为无效填充。\"], [\"我也不爱看什么什么，我我没有看的。\", \"无效填充：‘我也不爱看什么什么，我我没有看的’中‘什么什么’为模糊指代，‘没有看的’语法不完整，属于无实质信息的口语重复。\"], [\"是吧？\", \"无效填充：单字‘是吧？’无独立语义，仅为语气词，若单独成句则切断表达连贯性。\"], [\"但是们看你，你弄不过我，是吧？\", \"指代不明与逻辑跳跃：‘但是们看你’中‘们’字疑似口误（应为‘你’或‘我们’），导致主语混乱；‘弄不过我’缺乏前文具体行为参照，指代不清。\"], [\"我我要再做奶奶，你一定弄不过我。\", \"指代不明：‘再做奶奶’疑似严重听音错误或口误（可能为‘再干’、‘再来’或其他词），导致结论无法成立；‘你一定弄不过我’因前文铺垫混乱，其比较对象和依据不明确。\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV14FTi6eEEU",
@@ -189964,7 +189974,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-04-07T10:00:25+08:00"
+   "publish_time": "2026-04-07T10:00:25+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-36b5d1",
+    "run_id": 49466280661,
+    "artifact_id": 16844364351,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ab9725f5b1f956e153d5941ee27f5eb3bb6507a4227797c0c82c8c4064f08f15",
+     "duration_sec": 89.7,
+     "resolution": {
+      "width": 540,
+      "height": 1172,
+      "short_edge": 540
+     },
+     "source_url": "https://m.weibo.cn/detail/5285006597685268"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 76%（BV1UVWm6GEFd）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 72%（BV1UVWm6GEFd）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 76%（BV1UVWm6GEFd）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49466280661,
+    "artifact_id": 16844364351,
+    "name": "production-reject-ly-1215-36b5d1",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 76%（BV1UVWm6GEFd）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5090707406848090",
@@ -334675,6 +334726,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/c5BQ1SVSgx08zsqyt2BW01041200iiht0E010.mp4",
    "ts": 1797310606,
    "error": "整段取景预检：源 20.37s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1215-36b5d1",
+   "key": "weibo_search:5285006597685268",
+   "video_id": "https://f.video.weibocdn.com/o0/JxkW8mVXlx08wFB14mAo01041200fu7a0E010.mp4",
+   "ts": 1797311038,
+   "error": "与已发布内容文字指纹重复：转写片段重合 76%（BV1UVWm6GEFd）"
   }
  ],
  "reviewed_third_video_0910": {
