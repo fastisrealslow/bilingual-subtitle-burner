@@ -195992,7 +195992,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 75%（BV1tcHK6pEZq）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1cmEB68ERo",
@@ -196015,7 +196016,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-12T01:00:00+00:00"
+   "publish_time": "2026-06-12T01:00:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-d44644",
+    "run_id": 49581827697,
+    "artifact_id": 16902333146,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "58983625e2168123e6b0d88e3b0cbba8e580bfd66cba2d1cb6f12a6088077e7a",
+     "duration_sec": 60.33,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1cmEB68ERo"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 54.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 18.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 29.90s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49581827697,
+    "artifact_id": 16902333146,
+    "name": "production-reject-ly-1215-d44644",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 54.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4663770179437049",
@@ -196061,7 +196103,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-01-14T08:56:01+08:00"
+   "publish_time": "2022-01-14T08:56:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-58cbaa",
+    "run_id": 49581908079,
+    "artifact_id": 16901538765,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ef4a1fccf26d89a76528fcf00707da91b218db019b5a3abcb634b6d5f687435c",
+     "duration_sec": 389.19,
+     "resolution": {
+      "width": 720,
+      "height": 776,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4725463521429074"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1406，总帧数7027；身份匹配但人脸短边不足96px的帧数1406"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段中嘉宾的核心观点被大量口语杂音和未完成句式打断，且结尾处‘他他们就是对，嗯，啊，就是看我们怎么想了，是吧？’属于无实质内容的犹豫表达，未能形成清晰的独立判断或结论。最后一句‘而且你对的对的对的’仅为附和性话语，不构成有效论证。整体缺乏明确的观点陈述、理由支撑及完整结论，不符合独立成片所需的逻辑闭环。；原文问题：[[\"嗯，对，你这个就是后来就上那个，他他们就是对，嗯，啊，就是看我们怎么想了，是吧？\", \"句子中包含大量无意义口语填充词（‘嗯’、‘啊’）及疑似口误或中断的表述（‘他他们就是对’），导致语义模糊，影响对嘉宾真实意图的理解。\"], [\"而且你对的对的对"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49581908079,
+    "artifact_id": 16901538765,
+    "name": "production-reject-ly-1215-58cbaa",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1406，总帧数7027；身份匹配但人脸短边不足96px的帧数1406",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV11EJF6fEXH",
@@ -196087,21 +196166,39 @@
    "publish_time": "2026-06-14T05:02:22+00:00",
    "production_failure_summary": {
     "slug": "ly-1215-e16056",
-    "run_id": 49577860063,
-    "artifact_id": 16899497858,
+    "run_id": 49585292007,
+    "artifact_id": 16901024994,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8d1d98befc1f8713b20ed8d454ca2af1ac9f736727e67122e13c773c4fabbff4",
+     "duration_sec": 59.9,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV11EJF6fEXH"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 21.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      }
     ]
    },
    "source_check_report_id": 16899497858,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
-   "failure_stage": "media-tools-runtime",
-   "source_check_attempts": 1
+   "last_error": "整段取景预检：源 21.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49585292007,
+    "artifact_id": 16901024994,
+    "name": "production-reject-ly-1215-e16056",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "bilibili_search:BV1t4iLB2E46",
@@ -341796,6 +341893,27 @@
    "video_id": "BV1jwJL6dEfV",
    "ts": 1797350858,
    "error": "与已发布内容文字指纹重复：转写片段重合 75%（BV1tcHK6pEZq）"
+  },
+  {
+   "slug": "ly-1215-e16056",
+   "key": "bilibili_search:BV11EJF6fEXH",
+   "video_id": "BV11EJF6fEXH",
+   "ts": 1797352416,
+   "error": "整段取景预检：源 21.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1215-58cbaa",
+   "key": "weibo_search:4725463521429074",
+   "video_id": "https://f.video.weibocdn.com/o0/qXg7icvAlx07SWO6RP9K01041200Vizq0E010.mp4",
+   "ts": 1797352417,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1406，总帧数7027；身份匹配但人脸短边不足96px的帧数1406"
+  },
+  {
+   "slug": "ly-1215-d44644",
+   "key": "bilibili_search:BV1cmEB68ERo",
+   "video_id": "BV1cmEB68ERo",
+   "ts": 1797352418,
+   "error": "整段取景预检：源 54.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
