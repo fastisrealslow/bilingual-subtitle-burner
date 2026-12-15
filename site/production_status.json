@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797302420,
+  "updated_at": 1797302648,
   "inventory_updated_at": 1797302407,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8574,
+      "shortfall": 1426
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 251,
-    "active_or_recovering_sources": 5,
-    "waiting_candidates": 836,
+    "active_or_recovering_sources": 7,
+    "waiting_candidates": 834,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -632,26 +632,26 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797302417,
+    "updated_at": 1797302644,
     "records": 24581,
     "video_records": 21913,
-    "initial_candidates": 1089,
-    "duration_eligible_records": 866,
-    "candidate_count": 836,
-    "known_duration_candidates": 831,
+    "initial_candidates": 1085,
+    "duration_eligible_records": 862,
+    "candidate_count": 834,
+    "known_duration_candidates": 829,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12120,
       "clip_title": 2078,
+      "already_attempted_or_cooling": 5369,
       "unrelated": 117,
-      "already_attempted_or_cooling": 5365,
       "no_video": 2668,
       "reference_only": 1048,
       "noise": 57,
       "ai_content": 39,
       "too_short": 172,
       "over_limit": 51,
-      "duplicate_source": 30
+      "duplicate_source": 28
     },
     "candidates": [
       {
@@ -791,14 +791,6 @@
         "duration_sec": 286.0
       },
       {
-        "key": "weibo_search:5376009669181551",
-        "title": "林园：“能把自己管理好的人，都是有钱人。” 不要与别人交流投资行业和企业的问题，因为他不是你，你不是他。每个人的持仓不同",
-        "source": "weibo_search",
-        "author": "优秀企业投资",
-        "url": "https://m.weibo.cn/detail/5376009669181551",
-        "duration_sec": 96.0
-      },
-      {
         "key": "bilibili_search:BV1cxCDz6EUq",
         "title": "林园：好企业最重要的特征 #财经#经济#价值投资#林园",
         "source": "bilibili_collection",
@@ -909,14 +901,6 @@
         "author": "阿甘股市悟道",
         "url": "https://m.weibo.cn/detail/4976421908253855",
         "duration_sec": 167.0
-      },
-      {
-        "key": "weibo_search:4971374239024828",
-        "title": "今天私募圆桌会议：林园总认为当下是他这一生遇到的最大投资机会！ http://t.cn/A6Wd0YkN ​​​",
-        "source": "weibo_video",
-        "author": "阿甘股市悟道",
-        "url": "https://m.weibo.cn/detail/4971374239024828",
-        "duration_sec": 64.0
       },
       {
         "key": "weibo_search:4663770179437049",
@@ -7367,7 +7351,8 @@
     "validation_failed": 2,
     "retry_queued": 2,
     "unknown": 2,
-    "running": 3
+    "awaiting_validation": 1,
+    "running": 4
   },
   "tasks": [
     {
@@ -76506,8 +76491,8 @@
     },
     {
       "slug": "ly-1215-56f7cb",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "awaiting_validation",
+      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
       "signature": {
         "ts": 1797300969,
         "failed": null,
@@ -76520,7 +76505,7 @@
       "run_id": 49445313698,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49445313698",
       "run_started_at": "2026-12-15T02:16:09Z",
-      "run_updated_at": "2026-12-15T02:16:12Z"
+      "run_updated_at": "2026-12-15T02:40:16Z"
     },
     {
       "slug": "ly-1215-557695",
@@ -76557,6 +76542,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49448010110",
       "run_started_at": "2026-12-15T02:35:27Z",
       "run_updated_at": "2026-12-15T02:35:31Z"
+    },
+    {
+      "slug": "ly-1215-becb1f",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797302581,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49449054669,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49449054669",
+      "run_started_at": "2026-12-15T02:43:01Z",
+      "run_updated_at": "2026-12-15T02:43:05Z"
+    },
+    {
+      "slug": "ly-1215-242dad",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797302595,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49449086798,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49449086798",
+      "run_started_at": "2026-12-15T02:43:15Z",
+      "run_updated_at": "2026-12-15T02:43:19Z"
     }
   ],
   "runs": {
@@ -114422,6 +114443,28 @@
       "run_number": 6371,
       "display_title": "中文源出片 · ly-1215-2a99c5"
     },
+    "ly-1215-242dad": {
+      "id": 49449086798,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-15T02:43:15Z",
+      "updated_at": "2026-12-15T02:43:19Z",
+      "run_started_at": "2026-12-15T02:43:15Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49449086798",
+      "run_number": 6379,
+      "display_title": "中文源出片 · ly-1215-242dad"
+    },
+    "ly-1215-becb1f": {
+      "id": 49449054669,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-15T02:43:01Z",
+      "updated_at": "2026-12-15T02:43:05Z",
+      "run_started_at": "2026-12-15T02:43:01Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49449054669",
+      "run_number": 6378,
+      "display_title": "中文源出片 · ly-1215-becb1f"
+    },
     "ly-1215-ff4030": {
       "id": 49448010110,
       "status": "in_progress",
@@ -114446,10 +114489,10 @@
     },
     "ly-1215-56f7cb": {
       "id": 49445313698,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-15T02:16:09Z",
-      "updated_at": "2026-12-15T02:16:12Z",
+      "updated_at": "2026-12-15T02:40:16Z",
       "run_started_at": "2026-12-15T02:16:09Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49445313698",
       "run_number": 6375,
