@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797375381,
+  "updated_at": 1797375585,
   "inventory_updated_at": 1797375362,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8585,
+      "shortfall": 1415
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 285,
-    "active_or_recovering_sources": 7,
+    "active_or_recovering_sources": 6,
     "waiting_candidates": 635,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -632,7 +632,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797375377,
+    "updated_at": 1797375581,
     "records": 24640,
     "video_records": 21971,
     "initial_candidates": 874,
@@ -1679,6 +1679,14 @@
         "duration_sec": 57.0
       },
       {
+        "key": "bilibili_search:BV1GoER6tE2j",
+        "title": "林园 P1 mmexport1781096527936",
+        "source": "bilibili_collection",
+        "author": "刘钊泽",
+        "url": "https://www.bilibili.com/video/BV1GoER6tE2j",
+        "duration_sec": 365.0
+      },
+      {
         "key": "bilibili_search:BV1aSSDBREox",
         "title": "林园 P1 林园：高点还有高点，我不卖！我的钱就是满仓睡觉来的",
         "source": "bilibili_collection",
@@ -1741,14 +1749,6 @@
         "author": "唐晶晶的价值观",
         "url": "https://www.bilibili.com/video/BV1UTEv6FEKm",
         "duration_sec": 168.0
-      },
-      {
-        "key": "bilibili_search:BV1GoER6tE2j",
-        "title": "林园 P1 mmexport1781096527936",
-        "source": "bilibili_collection",
-        "author": "刘钊泽",
-        "url": "https://www.bilibili.com/video/BV1GoER6tE2j",
-        "duration_sec": 365.0
       },
       {
         "key": "bilibili_search:BV1soEA6iEva",
@@ -2439,6 +2439,14 @@
         "duration_sec": 47.0
       },
       {
+        "key": "bilibili_search:BV1s9AKzHEko",
+        "title": "林园 P1 mmexport1774137099715",
+        "source": "bilibili_collection",
+        "author": "刘钊泽",
+        "url": "https://www.bilibili.com/video/BV1s9AKzHEko",
+        "duration_sec": 59.0
+      },
+      {
         "key": "bilibili_search:BV1NvNMzFEL1",
         "title": "林园 P1 林园：当成本足够低，就应该坚定持有，克服频繁交易的诱惑",
         "source": "bilibili_collection",
@@ -2485,14 +2493,6 @@
         "author": "复利财务自由",
         "url": "https://www.bilibili.com/video/BV1TpuP67EEe",
         "duration_sec": 112.0
-      },
-      {
-        "key": "bilibili_search:BV1s9AKzHEko",
-        "title": "林园 P1 mmexport1774137099715",
-        "source": "bilibili_collection",
-        "author": "刘钊泽",
-        "url": "https://www.bilibili.com/video/BV1s9AKzHEko",
-        "duration_sec": 59.0
       },
       {
         "key": "weibo_search:5085278347986190",
@@ -5750,7 +5750,7 @@
   },
   "counts": {
     "complete": 248,
-    "failed": 3263,
+    "failed": 3264,
     "paused": 12,
     "interrupted": 15,
     "excluded": 131,
@@ -5759,7 +5759,7 @@
     "validation_failed": 2,
     "retry_queued": 3,
     "unknown": 2,
-    "running": 4
+    "running": 3
   },
   "tasks": [
     {
@@ -78822,11 +78822,11 @@
     },
     {
       "slug": "ly-1215-5bbad3",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "与已发布内容文字指纹重复：转写片段重合 83%（BV1Sh4G69Em6）",
       "signature": {
         "ts": 1797374548,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -78876,8 +78876,8 @@
     },
     {
       "slug": "ly-1215-2f7cb9",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797375042,
         "failed": null,
@@ -78890,7 +78890,7 @@
       "run_id": 49667502493,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49667502493",
       "run_started_at": "2026-12-15T22:50:42Z",
-      "run_updated_at": "2026-12-15T22:50:46Z"
+      "run_updated_at": "2026-12-15T22:58:29Z"
     },
     {
       "slug": "ly-1215-46f9aa",
@@ -119236,10 +119236,10 @@
     },
     "ly-1215-2f7cb9": {
       "id": 49667502493,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-15T22:50:42Z",
-      "updated_at": "2026-12-15T22:50:46Z",
+      "updated_at": "2026-12-15T22:58:29Z",
       "run_started_at": "2026-12-15T22:50:42Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49667502493",
       "run_number": 6652,
