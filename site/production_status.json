@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797337523,
+  "updated_at": 1797337716,
   "inventory_updated_at": 1797337509,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8581,
+      "shortfall": 1419
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 12,
     "verified_daily_stock": 268,
     "active_or_recovering_sources": 5,
-    "waiting_candidates": 751,
+    "waiting_candidates": 750,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -632,18 +632,18 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797337519,
+    "updated_at": 1797337712,
     "records": 24631,
     "video_records": 21962,
-    "initial_candidates": 996,
-    "duration_eligible_records": 773,
-    "candidate_count": 751,
-    "known_duration_candidates": 746,
+    "initial_candidates": 995,
+    "duration_eligible_records": 772,
+    "candidate_count": 750,
+    "known_duration_candidates": 745,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12136,
       "no_video": 2669,
-      "already_attempted_or_cooling": 5487,
+      "already_attempted_or_cooling": 5488,
       "clip_title": 2082,
       "unrelated": 117,
       "reference_only": 1048,
@@ -2757,14 +2757,6 @@
         "author": "林园门下走狗",
         "url": "https://www.bilibili.com/video/BV1Pj411y7Te",
         "duration_sec": 113.0
-      },
-      {
-        "key": "bilibili_search:BV1JP41187wA",
-        "title": "林园 P1 2023-03林园聊嘴巴：要稳当的赚钱，不会出现这样那样的问题。",
-        "source": "bilibili_collection",
-        "author": "林园门下走狗",
-        "url": "https://www.bilibili.com/video/BV1JP41187wA",
-        "duration_sec": 106.0
       },
       {
         "key": "bilibili_search:BV1N8411B7qb",
@@ -6678,7 +6670,7 @@
   },
   "counts": {
     "complete": 248,
-    "failed": 3164,
+    "failed": 3165,
     "paused": 12,
     "interrupted": 14,
     "excluded": 131,
@@ -77644,11 +77636,11 @@
     },
     {
       "slug": "ly-1215-a95d88",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原始素材短边 360 < 480（640x360），画质不达标",
       "signature": {
         "ts": 1797337217,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -77658,7 +77650,25 @@
       "run_id": 49538544765,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49538544765",
       "run_started_at": "2026-12-15T12:20:17Z",
-      "run_updated_at": "2026-12-15T12:20:22Z"
+      "run_updated_at": "2026-12-15T12:23:07Z"
+    },
+    {
+      "slug": "ly-1215-f578b9",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797337665,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49539884986,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49539884986",
+      "run_started_at": "2026-12-15T12:27:44Z",
+      "run_updated_at": "2026-12-15T12:27:49Z"
     }
   ],
   "runs": {
@@ -116602,12 +116612,23 @@
       "run_number": 6502,
       "display_title": "中文源出片 · ly-1215-6413fe"
     },
-    "ly-1215-a95d88": {
-      "id": 49538544765,
+    "ly-1215-f578b9": {
+      "id": 49539884986,
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-15T12:27:44Z",
+      "updated_at": "2026-12-15T12:27:49Z",
+      "run_started_at": "2026-12-15T12:27:44Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49539884986",
+      "run_number": 6511,
+      "display_title": "中文源出片 · ly-1215-f578b9"
+    },
+    "ly-1215-a95d88": {
+      "id": 49538544765,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-15T12:20:17Z",
-      "updated_at": "2026-12-15T12:20:22Z",
+      "updated_at": "2026-12-15T12:23:07Z",
       "run_started_at": "2026-12-15T12:20:17Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49538544765",
       "run_number": 6510,
