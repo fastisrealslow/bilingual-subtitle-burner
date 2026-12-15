@@ -193921,7 +193921,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-09-15T09:55:19+00:00"
+   "publish_time": "2023-09-15T09:55:19+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-ccaaab",
+    "run_id": 49538470780,
+    "artifact_id": 16880550769,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a7971bc1ae230fde9c5996b9c19121030baaa33f5423bfedcd67d8175b89e178",
+     "duration_sec": 99.97,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1UV411w7b6"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中未形成清晰的观点陈述或结论性判断。虽然提到了‘价值投资理念’和‘滚雪球’，但这些表述更多是口语中的模糊指代，而非对特定问题（如是否认同某观点、如何操作等）的直接回应。结尾句‘不允许失败’虽具断言性质，但缺乏前文支撑的完整逻辑链条，且整段话被大量语气词打断，无法构成独立成片的完整表达。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配189/372，总帧数911；身份匹配但人脸短边不足96px的帧数183"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配404/629，总帧数1121；身份匹配但人脸短边不足96px的帧数225"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49538470780,
+    "artifact_id": 16880550769,
+    "name": "production-reject-ly-1215-ccaaab",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中未形成清晰的观点陈述或结论性判断。虽然提到了‘价值投资理念’和‘滚雪球’，但这些表述更多是口语中的模糊指代，而非对特定问题（如是否认同某观点、如何操作等）的直接回应。结尾句‘不允许失败’虽具断言性质，但缺乏前文支撑的完整逻辑链条，且整段话被大量语气词打断，无法构成独立成片的完整表达。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1uj411y7Ve",
@@ -193944,7 +193985,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-09-12T08:43:34+00:00"
+   "publish_time": "2023-09-12T08:43:34+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-83074b",
+    "run_id": 49538509219,
+    "artifact_id": 16880346900,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "755ddd043c780a46903f132114556455e310de428064632ea19b75c0def8414f",
+     "duration_sec": 64.67,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1uj411y7Ve"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配7/246，总帧数1192；身份匹配但人脸短边不足96px的帧数216"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49538509219,
+    "artifact_id": 16880346900,
+    "name": "production-reject-ly-1215-83074b",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配7/246，总帧数1192；身份匹配但人脸短边不足96px的帧数216",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4800483061925727",
@@ -193977,7 +194051,8 @@
    },
    "last_error": "原始素材短边 360 < 480（640x360），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1JP41187wA",
@@ -339452,6 +339527,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/eCzY6HaLlx07Yh1evnck01041200M5Te0E010.mp4",
    "ts": 1797337581,
    "error": "原始素材短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1215-83074b",
+   "key": "bilibili_search:BV1uj411y7Ve",
+   "video_id": "BV1uj411y7Ve",
+   "ts": 1797338571,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配7/246，总帧数1192；身份匹配但人脸短边不足96px的帧数216"
+  },
+  {
+   "slug": "ly-1215-ccaaab",
+   "key": "bilibili_search:BV1UV411w7b6",
+   "video_id": "BV1UV411w7b6",
+   "ts": 1797338571,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中未形成清晰的观点陈述或结论性判断。虽然提到了‘价值投资理念’和‘滚雪球’，但这些表述更多是口语中的模糊指代，而非对特定问题（如是否认同某观点、如何操作等）的直接回应。结尾句‘不允许失败’虽具断言性质，但缺乏前文支撑的完整逻辑链条，且整段话被大量语气词打断，无法构成独立成片的完整表达。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
