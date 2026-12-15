@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797322051,
-  "inventory_updated_at": 1797321953,
+  "updated_at": 1797322351,
+  "inventory_updated_at": 1797322338,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8581,
-      "shortfall": 1419
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 261,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 795,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -632,7 +632,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797322046,
+    "updated_at": 1797322347,
     "records": 24631,
     "video_records": 21962,
     "initial_candidates": 1041,
@@ -1549,14 +1549,6 @@
         "author": "青云说理财",
         "url": "https://www.bilibili.com/video/BV1f5S4BhEgJ",
         "duration_sec": 163.0
-      },
-      {
-        "key": "weibo_search:5232865994605584",
-        "title": "林园：资本市场几十年，就是我们的判断，你这个到底泡沫有多大，那标准就是个硬性指标PE ，你没有PE怎么弄？那怎么回本……",
-        "source": "weibo_search",
-        "author": "用户7010019442",
-        "url": "https://m.weibo.cn/detail/5232865994605584",
-        "duration_sec": 274.0
       },
       {
         "key": "weibo_search:5202774809384670",
@@ -2653,6 +2645,14 @@
         "author": "复利财务自由",
         "url": "https://www.bilibili.com/video/BV19r2UBrEYu",
         "duration_sec": 170.0
+      },
+      {
+        "key": "weibo_search:5232865994605584",
+        "title": "林园：资本市场几十年，就是我们的判断，你这个到底泡沫有多大，那标准就是个硬性指标PE ，你没有PE怎么弄？那怎么回本……",
+        "source": "weibo_search",
+        "author": "用户7010019442",
+        "url": "https://m.weibo.cn/detail/5232865994605584",
+        "duration_sec": 274.0
       },
       {
         "key": "bilibili_search:BV1FH4y1X7Dk",
@@ -7030,16 +7030,15 @@
   },
   "counts": {
     "complete": 247,
-    "failed": 3124,
+    "failed": 3125,
     "paused": 12,
-    "interrupted": 16,
+    "interrupted": 15,
     "excluded": 131,
     "experiment_fallback": 235,
-    "ready": 119,
+    "ready": 120,
     "validation_failed": 2,
     "retry_queued": 5,
     "unknown": 2,
-    "awaiting_validation": 1,
     "running": 3
   },
   "tasks": [
@@ -77007,8 +77006,8 @@
     },
     {
       "slug": "ly-1215-4eb89b",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1797318462,
         "failed": null,
@@ -77169,11 +77168,11 @@
     },
     {
       "slug": "ly-1026-6f1624",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 4.20s，来源角标覆盖必须保留的人脸或头顶区域",
       "signature": {
         "ts": 1797321150,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -115668,6 +115667,28 @@
       "run_number": 6448,
       "display_title": "中文源出片 · ly-1026-6f1624"
     },
+    "ly-1215-2fd5f8": {
+      "id": 49490435889,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T07:42:47Z",
+      "updated_at": "2026-12-15T08:03:16Z",
+      "run_started_at": "2026-12-15T07:42:47Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49490435889",
+      "run_number": 6445,
+      "display_title": "中文源出片 · ly-1215-2fd5f8"
+    },
+    "ly-1215-4eb89b": {
+      "id": 49485201109,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T07:07:42Z",
+      "updated_at": "2026-12-15T08:06:03Z",
+      "run_started_at": "2026-12-15T07:07:42Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49485201109",
+      "run_number": 6439,
+      "display_title": "中文源出片 · ly-1215-4eb89b"
+    },
     "ly-1026-943f88": {
       "id": 49493195873,
       "status": "in_progress",
@@ -115690,17 +115711,6 @@
       "run_number": 6447,
       "display_title": "中文源出片 · ly-1025-a96092"
     },
-    "ly-1215-2fd5f8": {
-      "id": 49490435889,
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-15T07:42:47Z",
-      "updated_at": "2026-12-15T08:03:16Z",
-      "run_started_at": "2026-12-15T07:42:47Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49490435889",
-      "run_number": 6445,
-      "display_title": "中文源出片 · ly-1215-2fd5f8"
-    },
     "ly-1025-7436a8": {
       "id": 49490406092,
       "status": "in_progress",
@@ -115711,17 +115721,6 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49490406092",
       "run_number": 6444,
       "display_title": "中文源出片 · ly-1025-7436a8"
-    },
-    "ly-1215-4eb89b": {
-      "id": 49485201109,
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-15T07:07:42Z",
-      "updated_at": "2026-12-15T08:06:03Z",
-      "run_started_at": "2026-12-15T07:07:42Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49485201109",
-      "run_number": 6439,
-      "display_title": "中文源出片 · ly-1215-4eb89b"
     }
   }
 }
