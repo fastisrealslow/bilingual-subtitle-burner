@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797357124,
+  "updated_at": 1797357344,
   "inventory_updated_at": 1797357106,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8585,
+      "shortfall": 1415
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 12,
     "verified_daily_stock": 275,
     "active_or_recovering_sources": 7,
-    "waiting_candidates": 699,
+    "waiting_candidates": 698,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -632,17 +632,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797357119,
+    "updated_at": 1797357340,
     "records": 24640,
     "video_records": 21971,
-    "initial_candidates": 938,
-    "duration_eligible_records": 715,
-    "candidate_count": 699,
-    "known_duration_candidates": 694,
+    "initial_candidates": 937,
+    "duration_eligible_records": 714,
+    "candidate_count": 698,
+    "known_duration_candidates": 693,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12140,
-      "already_attempted_or_cooling": 5552,
+      "already_attempted_or_cooling": 5553,
       "no_video": 2669,
       "clip_title": 2080,
       "unrelated": 117,
@@ -3551,12 +3551,12 @@
         "duration_sec": 119.0
       },
       {
-        "key": "weibo_search:4971924943278977",
-        "title": "2023年11月23日，私募董事长圆桌论坛，\n林园：这次机会前所未有\n\n#林园# http://t.cn/A6Weqau",
-        "source": "weibo_search",
+        "key": "weibo_search:4969034955620789",
+        "title": "2023年11月4日，\n林园在重庆大学演讲：\n在关键的时候抓住机会，今天这个位置，人生抓住一次就够了。 http://t",
+        "source": "weibo_video",
         "author": "财俊玩股",
-        "url": "https://m.weibo.cn/detail/4971924943278977",
-        "duration_sec": 61.0
+        "url": "https://m.weibo.cn/detail/4969034955620789",
+        "duration_sec": 70.0
       },
       {
         "key": "weibo_search:5218138942606882",
@@ -3797,14 +3797,6 @@
         "author": "价值投资和科技股投资",
         "url": "https://m.weibo.cn/detail/5321614046791127",
         "duration_sec": 137.0
-      },
-      {
-        "key": "weibo_search:4969034955620789",
-        "title": "2023年11月4日，\n林园在重庆大学演讲：\n在关键的时候抓住机会，今天这个位置，人生抓住一次就够了。 http://t",
-        "source": "weibo_video",
-        "author": "财俊玩股",
-        "url": "https://m.weibo.cn/detail/4969034955620789",
-        "duration_sec": 70.0
       },
       {
         "key": "weibo_search:5089363060589885",
@@ -6264,14 +6256,15 @@
     "complete": 248,
     "failed": 3211,
     "paused": 12,
-    "interrupted": 14,
+    "interrupted": 15,
     "excluded": 131,
     "experiment_fallback": 235,
     "ready": 137,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 6
+    "running": 5,
+    "awaiting_validation": 1
   },
   "tasks": [
     {
@@ -78236,8 +78229,8 @@
     },
     {
       "slug": "ly-1215-f10819",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "awaiting_validation",
+      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
       "signature": {
         "ts": 1797356093,
         "failed": null,
@@ -78250,12 +78243,12 @@
       "run_id": 49604147474,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49604147474",
       "run_started_at": "2026-12-15T17:34:53Z",
-      "run_updated_at": "2026-12-15T17:35:06Z"
+      "run_updated_at": "2026-12-15T17:55:04Z"
     },
     {
       "slug": "ly-1215-7283d6",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797356762,
         "failed": null,
@@ -78268,7 +78261,7 @@
       "run_id": 49606484136,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49606484136",
       "run_started_at": "2026-12-15T17:46:02Z",
-      "run_updated_at": "2026-12-15T17:46:06Z"
+      "run_updated_at": "2026-12-15T17:52:57Z"
     },
     {
       "slug": "ly-1215-33a55d",
@@ -78287,6 +78280,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49606521673",
       "run_started_at": "2026-12-15T17:46:14Z",
       "run_updated_at": "2026-12-15T17:46:18Z"
+    },
+    {
+      "slug": "ly-1215-fd4193",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797357276,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49608262082,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49608262082",
+      "run_started_at": "2026-12-15T17:54:36Z",
+      "run_updated_at": "2026-12-15T17:54:42Z"
     }
   ],
   "runs": {
@@ -117846,6 +117857,17 @@
       "run_number": 6578,
       "display_title": "中文源出片 · ly-1215-fd5da0"
     },
+    "ly-1215-fd4193": {
+      "id": 49608262082,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-15T17:54:36Z",
+      "updated_at": "2026-12-15T17:54:42Z",
+      "run_started_at": "2026-12-15T17:54:36Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49608262082",
+      "run_number": 6582,
+      "display_title": "中文源出片 · ly-1215-fd4193"
+    },
     "ly-1215-33a55d": {
       "id": 49606521673,
       "status": "in_progress",
@@ -117859,10 +117881,10 @@
     },
     "ly-1215-7283d6": {
       "id": 49606484136,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-15T17:46:02Z",
-      "updated_at": "2026-12-15T17:46:06Z",
+      "updated_at": "2026-12-15T17:52:57Z",
       "run_started_at": "2026-12-15T17:46:02Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49606484136",
       "run_number": 6580,
@@ -117870,10 +117892,10 @@
     },
     "ly-1215-f10819": {
       "id": 49604147474,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-15T17:34:53Z",
-      "updated_at": "2026-12-15T17:35:06Z",
+      "updated_at": "2026-12-15T17:55:04Z",
       "run_started_at": "2026-12-15T17:34:53Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49604147474",
       "run_number": 6579,
