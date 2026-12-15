@@ -198979,7 +198979,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-05-28T15:40:20+00:00"
+   "publish_time": "2023-05-28T15:40:20+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-e456a8",
+    "run_id": 49643666135,
+    "artifact_id": 16929787937,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "95ffe083ce3daeafdd4be62ae6b307e31613af32a3d60397bad99ef19c090d6a",
+     "duration_sec": 388.37,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1oc411G7Ta"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49643666135,
+    "artifact_id": 16929787937,
+    "name": "production-reject-ly-1215-e456a8",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5272900599021849",
@@ -199035,7 +199072,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5203087954286788",
@@ -345203,6 +345241,13 @@
    "video_id": "https://f.video.weibocdn.com/46Z11o0ulx07Muw1FJs4010412027s5u0E010.mp4",
    "ts": 1797369663,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1215-e456a8",
+   "key": "bilibili_search:BV1oc411G7Ta",
+   "video_id": "BV1oc411G7Ta",
+   "ts": 1797369691,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
