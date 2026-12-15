@@ -190739,7 +190739,8 @@
    },
    "last_error": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1gYu26zEc6",
@@ -190799,7 +190800,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 87%（BV1RCn76bE4M）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV11FuG6PENG",
@@ -190822,7 +190824,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-08T11:33:06+00:00"
+   "publish_time": "2026-08-08T11:33:06+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-6b8694",
+    "run_id": 49477857255,
+    "artifact_id": 16851120258,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "048ba53c7b275c49cd4bddd207e913b0a43e2750703f7d28fb87e1c9064548e0",
+     "duration_sec": 72.56,
+     "resolution": {
+      "width": 720,
+      "height": 1202,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV11FuG6PENG"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 83%（BV1J3Y76vEXY）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49477857255,
+    "artifact_id": 16851120258,
+    "name": "production-reject-ly-1215-6b8694",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1J3Y76vEXY）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5376018900848020",
@@ -335704,6 +335739,13 @@
    "video_id": "BV1ZN8m6uEXi",
    "ts": 1797315799,
    "error": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜"
+  },
+  {
+   "slug": "ly-1215-6b8694",
+   "key": "bilibili_search:BV11FuG6PENG",
+   "video_id": "BV11FuG6PENG",
+   "ts": 1797316310,
+   "error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1J3Y76vEXY）"
   }
  ],
  "reviewed_third_video_0910": {
