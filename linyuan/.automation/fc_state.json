@@ -199084,8 +199084,8 @@
    "publish_time": "2021-11-09T08:32:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1215-09b7a1",
-    "run_id": 49639883856,
-    "artifact_id": 16925539235,
+    "run_id": 49648844780,
+    "artifact_id": 16929943764,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -199109,11 +199109,13 @@
      }
     ]
    },
-   "source_check_report_id": 16925539235,
-   "source_check_run_id": 49639883856,
+   "source_check_report_id": 16929943764,
+   "source_check_run_id": 49648844780,
    "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5031419160040276",
@@ -199182,7 +199184,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-05-08T09:27:03+08:00"
+   "publish_time": "2021-05-08T09:27:03+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49648960505,
+    "artifact_id": 16930618168,
+    "name": "source-reject-ly-1215-29b980",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -345152,6 +345164,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/dHnfYYVLgx08vOjt9HZK01041200eu3m0E010.mp4",
    "ts": 1797369144,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1215-29b980",
+   "key": "weibo_search:4634511977221604",
+   "video_id": "https://f.video.weibocdn.com/46Z11o0ulx07Muw1FJs4010412027s5u0E010.mp4",
+   "ts": 1797369663,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
   }
  ],
  "reviewed_third_video_0910": {
