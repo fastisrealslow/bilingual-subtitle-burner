@@ -194118,7 +194118,8 @@
    },
    "last_error": "整段取景预检：源 21.83s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV19R4y1u7KM",
@@ -194141,7 +194142,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-01-07T15:01:01+00:00"
+   "publish_time": "2022-01-07T15:01:01+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-2cf59f",
+    "run_id": 49542865644,
+    "artifact_id": 16883150187,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b63549f37ef9d3e7c6299c64325ae88d196c69836557ab950a021962254b2b9d",
+     "duration_sec": 93.13,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV19R4y1u7KM"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 65.97s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2.93s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段内容为节日问候与常规致辞，缺失嘉宾针对具体议题的投资观点、判断或论证，不符合‘保留完整表达’的核心标准。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49542865644,
+    "artifact_id": 16883150187,
+    "name": "production-reject-ly-1215-2cf59f",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 65.97s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4667328148800033",
@@ -339683,6 +339725,13 @@
    "video_id": "BV1JP41187wA",
    "ts": 1797339066,
    "error": "整段取景预检：源 21.83s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1215-2cf59f",
+   "key": "bilibili_search:BV19R4y1u7KM",
+   "video_id": "BV19R4y1u7KM",
+   "ts": 1797339598,
+   "error": "整段取景预检：源 65.97s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
