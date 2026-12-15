@@ -199016,7 +199016,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5272900599021849",
@@ -199185,7 +199186,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5031419160040276",
@@ -199208,7 +199210,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-05-07T15:34:30+08:00"
+   "publish_time": "2024-05-07T15:34:30+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-217a20",
+    "run_id": 49648881208,
+    "artifact_id": 16931996435,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a475c3ff792e8ad43b1aa5f6beee45f6ea80d1b26730560d17295abc4fa198e5",
+     "duration_sec": 76.32,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5031419160040276"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段以‘还有一批些小的东西’开头，缺乏对前文背景（如具体指代哪些小东西、为何要讨论这些）的铺垫，导致观点出现突兀；结尾落在‘这个就核心就是它有没有垄断性’，虽为判断但缺少后续展开或明确结论句，属于自然收束而非切断，但因起始突兀影响独立成片完整性。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49648881208,
+    "artifact_id": 16931996435,
+    "name": "production-reject-ly-1215-217a20",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：片段以‘还有一批些小的东西’开头，缺乏对前文背景（如具体指代哪些小东西、为何要讨论这些）的铺垫，导致观点出现突兀；结尾落在‘这个就核心就是它有没有垄断性’，虽为判断但缺少后续展开或明确结论句，属于自然收束而非切断，但因起始突兀影响独立成片完整性。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5232607745018557",
@@ -199264,7 +199299,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5285038199407390",
@@ -345317,6 +345353,13 @@
    "video_id": "BV1oc411G7Ta",
    "ts": 1797369691,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1215-217a20",
+   "key": "weibo_search:5031419160040276",
+   "video_id": "https://f.video.weibocdn.com/u0/8LYovlcJgx08eFsvwfnO01041200b2nr0E010.mp4",
+   "ts": 1797370209,
+   "error": "完整观点验收未通过：standalone_opening；完整性理由：片段以‘还有一批些小的东西’开头，缺乏对前文背景（如具体指代哪些小东西、为何要讨论这些）的铺垫，导致观点出现突兀；结尾落在‘这个就核心就是它有没有垄断性’，虽为判断但缺少后续展开或明确结论句，属于自然收束而非切断，但因起始突兀影响独立成片完整性。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
