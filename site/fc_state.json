@@ -194183,7 +194183,8 @@
    },
    "last_error": "整段取景预检：源 65.97s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4667328148800033",
@@ -194252,7 +194253,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-01-06T07:02:43+00:00"
+   "publish_time": "2021-01-06T07:02:43+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-8bf49e",
+    "run_id": 49544368988,
+    "artifact_id": 16882291874,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6fa8301c0f4c52f37ee08b3d028bb9bca994a4b1782da47eac9eaacf8d2ac4e5",
+     "duration_sec": 103.3,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Sa4y1n7ak"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 72%（BV1mGew6rEdE）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49544368988,
+    "artifact_id": 16882291874,
+    "name": "production-reject-ly-1215-8bf49e",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 72%（BV1mGew6rEdE）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1qA411W78f",
@@ -339778,6 +339812,13 @@
    "video_id": "BV19R4y1u7KM",
    "ts": 1797339598,
    "error": "整段取景预检：源 65.97s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1215-8bf49e",
+   "key": "bilibili_search:BV1Sa4y1n7ak",
+   "video_id": "BV1Sa4y1n7ak",
+   "ts": 1797340112,
+   "error": "与已发布内容文字指纹重复：转写片段重合 72%（BV1mGew6rEdE）"
   }
  ],
  "reviewed_third_video_0910": {
