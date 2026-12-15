@@ -187427,7 +187427,68 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-02-13T00:29:40+08:00"
+   "publish_time": "2023-02-13T00:29:40+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-dabb9f",
+    "run_id": 49432681436,
+    "artifact_id": 16833017320,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ca0cb640b48d14377a942ec2d99b97c7c4eec41950cb0fae38b6c5271911e0a5",
+     "duration_sec": 1130.67,
+     "resolution": {
+      "width": 1280,
+      "height": 620,
+      "short_edge": 620
+     },
+     "source_url": "https://m.weibo.cn/detail/4868479302504920"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配967/1296，总帧数1644；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 95%（BV1AZxv6rEpG）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1472/2228，总帧数3778；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无切断或未完成论述，结尾自然收束于方法论解释。；原文问题：[[\"我们的一个基本判断就是：你买了股票，它它不会出大问题，都是赚钱的，是吧？\", \"重复字‘它它’及口误‘最我说的是’属口语冗余/修正，未影响核心判断理解，无需改写，但需保留原貌以符合逐字摘录原则。\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 71%（BV1SGxD64Exs）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 462.04s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配508/878，总帧数1849；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 75%（BV1yxxX6xEAU）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49432681436,
+    "artifact_id": 16833017320,
+    "name": "production-reject-ly-1215-dabb9f",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配967/1296，总帧数1644；身份匹配但人脸短边不足96px的帧数0",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4971954918659888",
@@ -187652,7 +187713,8 @@
     "name": "production-reject-ly-1214-aa0440",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5206667974411074",
@@ -187728,7 +187790,8 @@
     "name": "production-reject-ly-1214-e5bd9d",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4991453560048367",
@@ -331902,6 +331965,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/kYQFph8zlx08ribcBgqA01041203Hzx10E020.mp4",
    "ts": 1797298735,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1215-dabb9f",
+   "key": "weibo_search:4868479302504920",
+   "video_id": "https://f.video.weibocdn.com/u0/C2Q5xOAYgx0836itb4bK01041203IJZ70E020.mp4",
+   "ts": 1797299176,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配967/1296，总帧数1644；身份匹配但人脸短边不足96px的帧数0"
   }
  ],
  "reviewed_third_video_0910": {
