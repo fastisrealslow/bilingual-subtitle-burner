@@ -191987,7 +191987,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-08-21T08:52:16+00:00"
+   "publish_time": "2023-08-21T08:52:16+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-4ce8ed",
+    "run_id": 49506412793,
+    "artifact_id": 16864975731,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0673d664c05e6b44173748d7d57f253c43f6df26056b6e511a559e7ea06dbf45",
+     "duration_sec": 68.77,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1uF411C7fH"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 21.50s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 26.03s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 26.27s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 46.23s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49506412793,
+    "artifact_id": 16864975731,
+    "name": "production-reject-ly-1215-4ce8ed",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 21.50s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1vX4y1E7FL",
@@ -192055,7 +192100,8 @@
    },
    "last_error": "整段取景预检：源 50.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1VniQBtE6E",
@@ -192148,7 +192194,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 68%（BV1UVWm6GEFd）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1Vh4y177Sm",
@@ -337848,6 +337895,13 @@
    "video_id": "BV1vX4y1E7FL",
    "ts": 1797327979,
    "error": "整段取景预检：源 50.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1215-4ce8ed",
+   "key": "bilibili_search:BV1uF411C7fH",
+   "video_id": "BV1uF411C7fH",
+   "ts": 1797328502,
+   "error": "整段取景预检：源 21.50s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
