@@ -192785,7 +192785,8 @@
    },
    "last_error": "整段取景预检：源 109.28s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1VniQBtE6E",
@@ -192931,7 +192932,8 @@
    },
    "last_error": "整段取景预检：源 7.96s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5111519057283944",
@@ -193010,7 +193012,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-01-04T02:10:51+00:00"
+   "publish_time": "2021-01-04T02:10:51+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-46a272",
+    "run_id": 49518248897,
+    "artifact_id": 16868952296,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7632c54279d3de3aecb6776d03ff3381807a1516b5a07b9d1c74184b9bc75e59",
+     "duration_sec": 98.07,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Ti4y1c7Xx"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49518248897,
+    "artifact_id": 16868952296,
+    "name": "production-reject-ly-1215-46a272",
+    "retained": true
+   },
+   "last_error": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV19K411M7y1",
@@ -338412,6 +338447,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/HGRxz7WDlx07VQORiBOo01041200lZzq0E010.mp4",
    "ts": 1797330821,
    "error": "整段取景预检：源 109.28s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1215-46a272",
+   "key": "bilibili_search:BV1Ti4y1c7Xx",
+   "video_id": "BV1Ti4y1c7Xx",
+   "ts": 1797331390,
+   "error": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜"
   }
  ],
  "reviewed_third_video_0910": {
