@@ -188013,8 +188013,8 @@
    "publish_time": "2025-09-03T06:40:55+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-9506bf",
-    "run_id": 49434147818,
-    "artifact_id": 16830827319,
+    "run_id": 49441255567,
+    "artifact_id": 16835086064,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -188046,11 +188046,13 @@
      }
     ]
    },
-   "source_check_report_id": 16830827319,
-   "source_check_run_id": 49434147818,
+   "source_check_report_id": 16835086064,
+   "source_check_run_id": 49441255567,
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5259437293177066",
@@ -188096,7 +188098,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-04-29T14:38:59+08:00"
+   "publish_time": "2026-04-29T14:38:59+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-5e3fa0",
+    "run_id": 49441308325,
+    "artifact_id": 16834396611,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7c08f5087f894bfee9c1de1456d5fc0e49ca80c640e1cd0ac1365af63beec42e",
+     "duration_sec": 61.88,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5293049229869960"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 88%（BV1SGxD64Exs）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配112/274，总帧数809；身份匹配但人脸短边不足96px的帧数0"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49441308325,
+    "artifact_id": 16834396611,
+    "name": "production-reject-ly-1215-5e3fa0",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1SGxD64Exs）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4588864935826125",
@@ -332220,6 +332259,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/AR0MqAnwgx08bPyrDxS801041202pk8M0E010.mp4",
    "ts": 1797299622,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1215-5e3fa0",
+   "key": "weibo_search:5293049229869960",
+   "video_id": "https://f.video.weibocdn.com/u0/phbT4VG8gx08xeZL1hHW01041200ikM90E010.mp4",
+   "ts": 1797300185,
+   "error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1SGxD64Exs）"
   }
  ],
  "reviewed_third_video_0910": {
