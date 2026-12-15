@@ -198374,7 +198374,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4725457931731347",
@@ -198430,7 +198431,8 @@
    },
    "last_error": "整段取景预检：源 13.47s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5266548128484163",
@@ -198542,7 +198544,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-08-31T08:02:03+08:00"
+   "publish_time": "2021-08-31T08:02:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-51f223",
+    "run_id": 49634469313,
+    "artifact_id": 16926122204,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0a0a42f5f65566ee67ae6a8b0c4521a7803428e1601174807e97e52077442fa4",
+     "duration_sec": 110.32,
+     "resolution": {
+      "width": 720,
+      "height": 1080,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4676165191601191"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1087/1605，总帧数2586；身份匹配但人脸短边不足96px的帧数518"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段中缺乏嘉宾林园的实质性观点表达、理由阐述或结论性陈述。所有内容均为主持人的提问、背景铺垫及确认性话语，未包含嘉宾对当前投资逻辑、市场看法或具体策略的独立判断，因此无法构成完整的嘉宾观点表达。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49634469313,
+    "artifact_id": 16926122204,
+    "name": "production-reject-ly-1215-51f223",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1087/1605，总帧数2586；身份匹配但人脸短边不足96px的帧数518",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5234122991864603",
@@ -344532,6 +344571,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/K9C8Op9Klx08xnp1ffwY01041200HUrU0E010.mp4",
    "ts": 1797365393,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1215-51f223",
+   "key": "weibo_search:4676165191601191",
+   "video_id": "https://f.video.weibocdn.com/XiNenQHhlx07PrPmQSEw01041200pvvm0E010.mp4",
+   "ts": 1797365937,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1087/1605，总帧数2586；身份匹配但人脸短边不足96px的帧数518"
   }
  ],
  "reviewed_third_video_0910": {
