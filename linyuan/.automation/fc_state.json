@@ -188540,8 +188540,8 @@
    "publish_time": "2021-12-21T10:19:41+08:00",
    "production_failure_summary": {
     "slug": "ly-1215-3ecd5b",
-    "run_id": 49434180305,
-    "artifact_id": 16833154385,
+    "run_id": 49445258667,
+    "artifact_id": 16837055603,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -188573,11 +188573,12 @@
      }
     ]
    },
-   "source_check_report_id": 16833154385,
-   "source_check_run_id": 49434180305,
+   "source_check_report_id": 16837055603,
+   "source_check_run_id": 49445258667,
    "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797303838
   },
   {
    "key": "weibo_search:4598055317539965",
@@ -188600,7 +188601,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-01-27T19:01:17+08:00"
+   "publish_time": "2021-01-27T19:01:17+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-ff56e8",
+    "run_id": 49445286950,
+    "artifact_id": 16835698182,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9b30bcc04a55da94883d76b5379c3656f3c3526eb621f663ed7f73420f3db6cb",
+     "duration_sec": 89.68,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4598055317539965"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49445286950,
+    "artifact_id": 16835698182,
+    "name": "production-reject-ly-1215-ff56e8",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4708140145182074",
@@ -333171,6 +333205,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/tMEnBSd3gx07WW4LcJTG01041200gwLE0E010.mp4",
    "ts": 1797300873,
    "error": "成片动态窗口目标人物不足5/6帧：4/6"
+  },
+  {
+   "slug": "ly-1215-ff56e8",
+   "key": "weibo_search:4598055317539965",
+   "video_id": "https://f.video.weibocdn.com/DAufzjmDlx07JU3wVboQ01041200ExxR0E010.mp4",
+   "ts": 1797302037,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
