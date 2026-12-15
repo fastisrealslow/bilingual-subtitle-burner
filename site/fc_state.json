@@ -187599,8 +187599,8 @@
    "publish_time": "2025-09-10T09:06:30+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-aa0440",
-    "run_id": 49422823756,
-    "artifact_id": 16828294115,
+    "run_id": 49436747161,
+    "artifact_id": 16832627152,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -187643,8 +187643,16 @@
    "source_check_report_id": 16828294115,
    "source_check_run_id": 49422823756,
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49436747161,
+    "artifact_id": 16832627152,
+    "name": "production-reject-ly-1214-aa0440",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5206667974411074",
@@ -187671,8 +187679,8 @@
    "publish_time": "2025-09-03T05:50:43+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-e5bd9d",
-    "run_id": 49420188164,
-    "artifact_id": 16829218821,
+    "run_id": 49436773996,
+    "artifact_id": 16833046076,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -187688,7 +187696,7 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "观点审核服务未提供可对照的实际原文证据：本地文本推理未完成：qwen3.5:9b，耗时600.1秒，预算600秒，TimeoutError: timed out；保留ASR并重试，不判素材不合格"
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      },
      {
       "stage": "part-quality",
@@ -187710,9 +187718,17 @@
    },
    "source_check_report_id": 16829218821,
    "source_check_run_id": 49420188164,
-   "last_error": "观点审核服务未提供可对照的实际原文证据：本地文本推理未完成：qwen3.5:9b，耗时600.1秒，预算600秒，TimeoutError: timed out；保留ASR并重试，不判素材不合格",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49436773996,
+    "artifact_id": 16833046076,
+    "name": "production-reject-ly-1214-e5bd9d",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:4991453560048367",
@@ -187786,16 +187802,16 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 41998007094,
-    "artifact_id": 13402177124,
-    "name": "production-reject-ly-1105-63618c",
+    "run_id": 49439133268,
+    "artifact_id": 16832283099,
+    "name": "source-reject-ly-1105-63618c",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 41998007094,
@@ -331872,6 +331888,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/EgVqo9qzlx08qvK4WfoI010412079xnd0E030.mp4",
    "ts": 1797297811,
    "error": "整段取景预检：源 612.00s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1214-e5bd9d",
+   "key": "weibo_search:5206667974411074",
+   "video_id": "https://f.video.weibocdn.com/u0/nQgmrA7vgx08r6NuUuzu01041203EGfE0E020.mp4",
+   "ts": 1797298735,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1214-aa0440",
+   "key": "weibo_search:5209253958911874",
+   "video_id": "https://f.video.weibocdn.com/o0/kYQFph8zlx08ribcBgqA01041203Hzx10E020.mp4",
+   "ts": 1797298735,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
