@@ -195689,7 +195689,35 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-26T01:44:28+00:00"
+   "publish_time": "2025-12-26T01:44:28+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-905fe5",
+    "run_id": 49573387412,
+    "artifact_id": 16897811441,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a80b4b948ececd0d95e88c661b3a9515c32dc99e74219c210b9acf06590ff232",
+     "duration_sec": 67.33,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1rXBoBoEFw"
+    },
+    "failures": [
+     {
+      "stage": "asr-density",
+      "reason": "ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段"
+     }
+    ]
+   },
+   "source_check_report_id": 16897811441,
+   "source_check_run_id": 49573387412,
+   "last_error": "ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段",
+   "failure_stage": "asr-density",
+   "source_check_retry_after": 1797349725
   },
   {
    "key": "bilibili_search:BV1X3JL6UEki",
@@ -195745,7 +195773,8 @@
    },
    "last_error": "原始素材短边 426 < 480（690x426），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1AbEr6gECX",
@@ -195791,7 +195820,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-01T00:42:12+00:00"
+   "publish_time": "2026-01-01T00:42:12+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49575552697,
+    "artifact_id": 16898691221,
+    "name": "source-reject-ly-1215-b10ed1",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 438 < 480（854x438），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -341418,6 +341457,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/ARt3xV9Lgx08aySPE9bq01041200cYZy0E010.mp4",
    "ts": 1797348208,
    "error": "与已发布内容文字指纹重复：转写片段重合 71%（BV19xpy6kER3）"
+  },
+  {
+   "slug": "ly-1215-b10ed1",
+   "key": "bilibili_search:BV1x8iLByEYa",
+   "video_id": "BV1x8iLByEYa",
+   "ts": 1797348824,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 438 < 480（854x438），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
