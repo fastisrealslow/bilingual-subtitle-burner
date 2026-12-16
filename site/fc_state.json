@@ -202023,8 +202023,8 @@
    "publish_time": "2025-10-19T11:42:53+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-fb35df",
-    "run_id": 49694356222,
-    "artifact_id": 16953555653,
+    "run_id": 49699075693,
+    "artifact_id": 16953374703,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -202044,11 +202044,12 @@
      }
     ]
    },
-   "source_check_report_id": 16953555653,
-   "source_check_run_id": 49694356222,
+   "source_check_report_id": 16953374703,
+   "source_check_run_id": 49699075693,
    "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797389798
   },
   {
    "key": "weibo_search:4679773971023268",
@@ -202071,7 +202072,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-09-10T07:02:03+08:00"
+   "publish_time": "2021-09-10T07:02:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-43b8be",
+    "run_id": 49699107542,
+    "artifact_id": 16953999449,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c0890a027c529b68893ce0a54de07f5fbe9668f1f9aa546024cc11ec37ab96b5",
+     "duration_sec": 99.29,
+     "resolution": {
+      "width": 720,
+      "height": 1080,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4679773971023268"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49699107542,
+    "artifact_id": 16953999449,
+    "name": "production-reject-ly-1216-43b8be",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4790752506283624",
@@ -202131,7 +202165,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1yxCXz7EbU）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1tXFHz4Ev7",
@@ -202164,7 +202199,8 @@
    },
    "last_error": "取源未完成：ExclusivePreviewOnly: 当前账号仅有专属内容预览：30.30s，原分集 422.00s，不能用作完整母片",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1U6FPzrELn",
@@ -348921,6 +348957,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/u6hqRTzygx07XAbUbNzq01041200bAuV0E010.mp4",
    "ts": 1797387468,
    "error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1yxCXz7EbU）"
+  },
+  {
+   "slug": "ly-1216-43b8be",
+   "key": "weibo_search:4679773971023268",
+   "video_id": "https://f.video.weibocdn.com/7tMVk7D0lx07PHHQXMMo01041200lzgm0E010.mp4",
+   "ts": 1797387997,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
   }
  ],
  "reviewed_third_video_0910": {
