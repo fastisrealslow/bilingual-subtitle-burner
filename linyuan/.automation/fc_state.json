@@ -165467,13 +165467,17 @@
    "publish_time": "2026-12-07T10:57:48+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-5a744d",
-    "run_id": 48966201489,
-    "artifact_id": 16613621414,
+    "run_id": 49050552483,
+    "artifact_id": 16649731773,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人\", \"kind\": \"unintelligible_term\", \"reason\": \"重复‘老年人’疑似识别污染，需核实是否为口误或特定表述。\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上\", \"kind\": \"unintelligible_term\", \"r"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"这就根据我跟跟着我们当时那个人口红利，那些企业说：家说我闭着眼睛明年一开始又是增长百分之十七。\", \"suspect_quote\": \"家说我闭着眼睛明年一开始又是增长百分之十七\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘家说’疑似识别污染，结合上下文应为否定或特定称谓（如‘大家说’、‘贾说’等），此处含义不明；‘闭着眼睛’为口语比喻，但‘明年一开始又是增长百分之十七’中‘又是’与前后文逻辑矛盾（前句提人口红利，后句立即反驳人口下降），且‘家说’导致主体指\"}]"
      }
     ]
    },
@@ -171769,17 +171773,17 @@
    "publish_time": "2026-12-07T09:46:18+08:00",
    "production_failure_summary": {
     "slug": "ly-1207-908382",
-    "run_id": 49104075830,
-    "artifact_id": 16672137695,
+    "run_id": 49081098110,
+    "artifact_id": 16662687994,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，疑似将‘英国人向中国卖鸦片’误识别为‘给中国人买鸦片’，属严重语义污染。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让抽鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片\", \"kind\": \"unintelligible_term\", \"reason\": \"历史事实与语境矛盾，'英国人给中国人买鸦片'不符合史实且语义不通，疑似将'英国人向中国卖鸦片'或'英国人禁止向中国卖鸦片'等表述识别污染。\"}]"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"没办法，我也干着急，尽干些无聊的事啊，连我自己都是半夜睡觉睡不着，我翻着看看红果短句，我不敢看眼睛看坏了，就踢。\", \"suspect_quote\": \"红果短句\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“红果”（应用名）与“短剧/小说”等词误识别为“红果短句”，且后文“踢”字语义不明，存在截断或错写。\"}, {\"sentence_id\": 0, \"quote\": \"没办法，我也干着急，尽干些无聊的事啊，连我自己都是半夜睡觉睡不着，我翻着看看红果短句，我不敢看眼睛看坏了，就踢"
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
      }
     ]
    },
@@ -172053,8 +172057,8 @@
    "publish_time": "2026-12-06T01:24:45+00:00",
    "production_failure_summary": {
     "slug": "ly-1206-7ca2cd",
-    "run_id": 49105681439,
-    "artifact_id": 16673186198,
+    "run_id": 49089358997,
+    "artifact_id": 16666730634,
     "accepted": 0,
     "failures": [
      {
@@ -350554,7 +350558,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 6,
+ "rule_recovery_page": 7,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -350887,5 +350891,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 312
+ "medium_history_cursor": 315
 }
