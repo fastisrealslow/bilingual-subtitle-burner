@@ -207510,8 +207510,8 @@
    "publish_time": "2020-08-06T16:38:28+08:00",
    "production_failure_summary": {
     "slug": "ly-1103-ea2f72",
-    "run_id": 49100174917,
-    "artifact_id": 16671781056,
+    "run_id": 49856703230,
+    "artifact_id": 17032390875,
     "accepted": 0,
     "failures": [
      {
@@ -207526,17 +207526,28 @@
       "stage": "part-quality",
       "reason": "成片存在持续黑色填充边"
      }
-    ]
+    ],
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ea2e95280b4af052f7472d507bdd29bf8c2fa6375a7633aa6ad313f94f846fb3",
+     "duration_sec": 174.48,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/4534963887935791"
+    }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49100174917,
-    "artifact_id": 16671382396,
+    "run_id": 49856703230,
+    "artifact_id": 17032390875,
     "name": "production-reject-ly-1103-ea2f72",
     "retained": true
    },
    "last_error": "成片存在持续黑色填充边",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -207621,7 +207632,8 @@
    },
    "last_error": "整段取景预检：源 88.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1kDFfzpExK",
@@ -207644,7 +207656,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-08T11:55:05+00:00"
+   "publish_time": "2026-02-08T11:55:05+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-598967",
+    "run_id": 49858845949,
+    "artifact_id": 17030347566,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0f63d3a91baa9b4dd6b66c909911fe406ff982f18d6528da8e03d843f52b788f",
+     "duration_sec": 246.17,
+     "resolution": {
+      "width": 960,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1kDFfzpExK"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 13.37s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/418，总帧数2088；身份匹配但人脸短边不足96px的帧数418"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 124.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49858845949,
+    "artifact_id": 17030347566,
+    "name": "production-reject-ly-1216-598967",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 13.37s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1LSFzzpEy9",
@@ -355916,6 +355969,13 @@
    "video_id": "BV1QFFhz9EkM",
    "ts": 1797443923,
    "error": "与已发布内容文字指纹重复：转写片段重合 79%（BV1UVWm6GEFd）"
+  },
+  {
+   "slug": "ly-1216-598967",
+   "key": "bilibili_search:BV1kDFfzpExK",
+   "video_id": "BV1kDFfzpExK",
+   "ts": 1797443942,
+   "error": "整段取景预检：源 13.37s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
