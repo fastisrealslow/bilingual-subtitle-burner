@@ -1,0 +1,39 @@
+name: Correct misattributed panel excerpt in place
+on:
+  push:
+    branches: [codex/verified-panel-1216]
+    paths: ['.github/workflows/verified-panel-1216.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency: verified-panel-1216
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore the accepted source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/14371544379/zip" > /tmp/source.zip
+          unzip -j /tmp/source.zip final_4.mp4 meta.json -d /tmp/source
+          echo "27a644307bfd0fd2bd0abfe68622473cc11941eac0371c8364821fee0af9cafe  /tmp/source/final_4.mp4" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q --only-binary=biliup,stream-gears biliup==0.4.91 jieba requests
+          ffmpeg -nostdin -y -loglevel error -ss 9.84 -i /tmp/source/final_4.mp4 -i verified/top.png -filter_complex '[0:v][1:v]overlay=0:150:eof_action=repeat[v]' -map '[v]' -map 0:a -t 53.2 -af 'afade=t=in:d=0.04,afade=t=out:st=52.9:d=0.3' -c:v libx264 -crf 16 -preset fast -c:a aac -b:a 160k -movflags +faststart /tmp/fixed.mp4
+          python verified/verify.py
+      - name: Update original single-part archive and verify
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONPATH: linyuan:linyuan/fc
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: python -u verified/edit.py
