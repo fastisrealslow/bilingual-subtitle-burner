@@ -205835,7 +205835,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/891，总帧数4453；身份匹配但人脸短边不足96px的帧数891",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5027077272900756",
@@ -205983,7 +205984,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0496, 2: 0.0556, 3: 0.0484, 4: 0.0212, 5: 0.0899, 6: 0.101, 7: 0.0582, 8: 0.1006, 9: 0.066, 10: 0.0825, 11: 0.067, 12: 0.0593, 13: 0.0434, 14: 0.0581, 15: 0.1004, 16: 0.0535, 17: 0.0845, 18: 0.025}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4497370572380786",
@@ -206016,7 +206018,8 @@
    },
    "last_error": "原始素材短边 368 < 480（368x640），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5143806223582316",
@@ -206039,7 +206042,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-03-13T18:40:34+08:00"
+   "publish_time": "2025-03-13T18:40:34+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-ab0664",
+    "run_id": 49808670825,
+    "artifact_id": 17005402646,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f7ca14f119230c862995fa06a0822c1f3f2a5403d713774cdf4c72a4c16a8fcc",
+     "duration_sec": 243.76,
+     "resolution": {
+      "width": 1256,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5143806223582316"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 76%（BV1hmYt6SEJd）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49808670825,
+    "artifact_id": 17005402646,
+    "name": "production-reject-ly-1216-ab0664",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 76%（BV1hmYt6SEJd）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4445011515374142",
@@ -206062,7 +206098,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2019-12-02T11:19:52+08:00"
+   "publish_time": "2019-12-02T11:19:52+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-343add",
+    "run_id": 49808710732,
+    "artifact_id": 17004669810,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "48a0b19bcd398d1343470cf067f25d5df8cb8cc279092472c6ebb6360fc3bb26",
+     "duration_sec": 21.62,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4445011515374142"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49808710732,
+    "artifact_id": 17004669810,
+    "name": "production-reject-ly-1216-343add",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1Ma4y1H7bV",
@@ -353796,6 +353865,20 @@
    "video_id": "https://f.video.weibocdn.com/aiUDqqXtlx07NmP968sw01041200yYAa0E010.mp4",
    "ts": 1797428410,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/891，总帧数4453；身份匹配但人脸短边不足96px的帧数891"
+  },
+  {
+   "slug": "ly-1216-343add",
+   "key": "weibo_search:4445011515374142",
+   "video_id": "https://f.video.weibocdn.com/004drATIlx07z2rY4mg801041200eVcy0E010.mp4",
+   "ts": 1797428981,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1216-ab0664",
+   "key": "weibo_search:5143806223582316",
+   "video_id": "https://f.video.weibocdn.com/o0/3W0VDLK1lx08mE7nT5lC01041200z2RK0E010.mp4",
+   "ts": 1797428982,
+   "error": "与已发布内容文字指纹重复：转写片段重合 76%（BV1hmYt6SEJd）"
   }
  ],
  "reviewed_third_video_0910": {
