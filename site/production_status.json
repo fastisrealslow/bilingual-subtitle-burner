@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797423743,
+  "updated_at": 1797423989,
   "inventory_updated_at": 1797423725,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8590,
+      "shortfall": 1410
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 299,
-    "active_or_recovering_sources": 5,
-    "waiting_candidates": 550,
+    "active_or_recovering_sources": 6,
+    "waiting_candidates": 549,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -640,17 +640,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797423739,
+    "updated_at": 1797423985,
     "records": 24646,
     "video_records": 21976,
-    "initial_candidates": 789,
-    "duration_eligible_records": 566,
-    "candidate_count": 550,
-    "known_duration_candidates": 545,
+    "initial_candidates": 788,
+    "duration_eligible_records": 565,
+    "candidate_count": 549,
+    "known_duration_candidates": 544,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12139,
-      "already_attempted_or_cooling": 5706,
+      "already_attempted_or_cooling": 5707,
       "no_video": 2670,
       "clip_title": 2080,
       "unrelated": 117,
@@ -733,22 +733,6 @@
         "author": "罗白酱",
         "url": "https://m.weibo.cn/detail/5084216159895978",
         "duration_sec": 20.0
-      },
-      {
-        "key": "weibo_search:5127446792505968",
-        "title": "林园：上涨的时间只有5%，下跌的时间有95%，就等这5%。\n\n这个5%是怎么算的？像茅台这种股，涨了七八年，可不能说上涨",
-        "source": "weibo_video",
-        "author": "柴孝伟_做个顶级股权企业家",
-        "url": "https://m.weibo.cn/detail/5127446792505968",
-        "duration_sec": 24.0
-      },
-      {
-        "key": "weibo_search:5105014034402162",
-        "title": "#每天学一点生意模式# 林园：在中国投资，我们思考最重要的因素是有超过十三亿的华人，世界第一的人口大国，有十三亿张嘴巴，",
-        "source": "weibo_video",
-        "author": "柴孝伟_做个顶级股权企业家",
-        "url": "https://m.weibo.cn/detail/5105014034402162",
-        "duration_sec": 35.0
       },
       {
         "key": "weibo_search:5095629078923167",
@@ -2453,6 +2437,14 @@
         "author": "南都湾财社",
         "url": "https://m.weibo.cn/detail/5121350813359041",
         "duration_sec": 58.0
+      },
+      {
+        "key": "weibo_search:5105014034402162",
+        "title": "#每天学一点生意模式# 林园：在中国投资，我们思考最重要的因素是有超过十三亿的华人，世界第一的人口大国，有十三亿张嘴巴，",
+        "source": "weibo_video",
+        "author": "柴孝伟_做个顶级股权企业家",
+        "url": "https://m.weibo.cn/detail/5105014034402162",
+        "duration_sec": 35.0
       },
       {
         "key": "weibo_search:4800900654170254",
@@ -5078,16 +5070,16 @@
   },
   "counts": {
     "complete": 250,
-    "failed": 3333,
+    "failed": 3334,
     "paused": 12,
-    "interrupted": 16,
+    "interrupted": 15,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 165,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 4
+    "running": 5
   },
   "tasks": [
     {
@@ -79806,11 +79798,11 @@
     },
     {
       "slug": "ly-1216-b3a44b",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"比如刚才我说的，茅台，大家现在看看的都是不喝酒。\", \"suspect_quote\": \"茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文为口语举例，‘茅台’作为具体品牌名在转写中可能因发音不清被误识别，需核对原音确认是否为泛指或特定指代。\"}, {\"sentence_id\": 2, \"quote\": \"随着你人对什么都不感兴趣的时候，你又又回到酒吧。\", \"suspect_quote\": \"你人\", \"kind\": \"unintelligible_term\", \"reason\": \"'你人'不符合汉语语法及语义，疑似‘有人’或‘人们’的识别污染，需核对原音。\"}, {\"sentence_id\": 4, \"quote\": \"汽车给你个东西，汽车，腕表，这老王给我的腕表，是吧？\", \"suspect_quote\": \"汽车给你个东西，汽车\", \"kind\": \"unintelligible_term\", \"reason\": \"'汽车给你个东西'语义不通，疑似‘比如’或‘像’等词的识别污染，且重复‘汽车’不符合口语逻辑，需核对原音。\"}]",
       "signature": {
         "ts": 1797422624,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -79875,6 +79867,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49794490801",
       "run_started_at": "2026-12-16T12:16:44Z",
       "run_updated_at": "2026-12-16T12:16:48Z"
+    },
+    {
+      "slug": "ly-1216-d3e880",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797423935,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49796112810,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49796112810",
+      "run_started_at": "2026-12-16T12:25:35Z",
+      "run_updated_at": "2026-12-16T12:25:40Z"
     }
   ],
   "runs": {
@@ -121149,6 +121159,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49784654437",
       "run_number": 6753,
       "display_title": "中文源出片 · ly-1216-911b35"
+    },
+    "ly-1216-d3e880": {
+      "id": 49796112810,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-16T12:25:35Z",
+      "updated_at": "2026-12-16T12:25:40Z",
+      "run_started_at": "2026-12-16T12:25:35Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49796112810",
+      "run_number": 6766,
+      "display_title": "中文源出片 · ly-1216-d3e880"
     },
     "ly-1216-282fb0": {
       "id": 49794490801,
