@@ -203338,7 +203338,8 @@
    },
    "last_error": "整段取景预检：源 51.50s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5069207169926589",
@@ -203384,7 +203385,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-15T12:20:18+08:00"
+   "publish_time": "2025-09-15T12:20:18+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-32106c",
+    "run_id": 49748034862,
+    "artifact_id": 16977132344,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c7fd370901a7ebab9a0a57c23e4ea1417142d1941f19679fafd5dce5d892c4fb",
+     "duration_sec": 445.7,
+     "resolution": {
+      "width": 590,
+      "height": 1280,
+      "short_edge": 590
+     },
+     "source_url": "https://m.weibo.cn/detail/5211114669344371"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/2665，总帧数13324；身份匹配但人脸短边不足96px的帧数2665"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49748034862,
+    "artifact_id": 16977132344,
+    "name": "production-reject-ly-1216-32106c",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/2665，总帧数13324；身份匹配但人脸短边不足96px的帧数2665",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4800851681479176",
@@ -350898,6 +350932,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/qpwM7Sd5lx08ucWoRuHu01041201b4r90E010.mp4",
    "ts": 1797408655,
    "error": "整段取景预检：源 51.50s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1216-32106c",
+   "key": "weibo_search:5211114669344371",
+   "video_id": "https://f.video.weibocdn.com/o0/q5a7y7l8lx08rqmWfQaY01041200OstJ0E010.mp4",
+   "ts": 1797409278,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/2665，总帧数13324；身份匹配但人脸短边不足96px的帧数2665"
   }
  ],
  "reviewed_third_video_0910": {
