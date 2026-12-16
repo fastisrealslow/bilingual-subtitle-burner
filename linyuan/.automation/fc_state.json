@@ -204614,7 +204614,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-29T10:43:01+08:00"
+   "publish_time": "2025-12-29T10:43:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-abf6a0",
+    "run_id": 49784619452,
+    "artifact_id": 16995224128,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8f50eed7bd72f88dae7a8321ed52bc398a53206a43c30d152d8c0777e3c4b805",
+     "duration_sec": 646.17,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5249140915176314"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 435.00s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段中嘉宾未对任何具体投资标的做出明确的买入、卖出或持有判断。内容混杂了模糊指代、客套回应、重复抱怨及对他人的评价，缺乏构成独立观点的核心论断（如‘我认为应持有’或‘该股票已见底’）。结尾的‘嗯嗯’仅为语气词，无实质结论。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49784619452,
+    "artifact_id": 16995224128,
+    "name": "production-reject-ly-1216-abf6a0",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 435.00s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5229304457466045",
@@ -204697,7 +204746,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1b79aBzEiU",
@@ -204723,12 +204773,12 @@
    "publish_time": "2026-04-30T11:19:03+00:00",
    "production_failure_summary": {
     "slug": "ly-1025-57f426",
-    "run_id": 40181422555,
-    "artifact_id": 12594932860,
+    "run_id": 49786748756,
+    "artifact_id": 16996191340,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "f4b0b90dd1b0aecdc1f0e1edb3346f38882916741dbd60868a596f9b67c4b94d",
+     "source_sha256": "ef2767ec410f58086d829cd855ee3447198e6ca58f523ff4f042a2c09cfd0a62",
      "duration_sec": 327.17,
      "resolution": {
       "width": 1916,
@@ -204744,15 +204794,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40181422555,
-    "artifact_id": 12594932860,
+    "run_id": 49786748756,
+    "artifact_id": 16996191340,
     "name": "production-reject-ly-1025-57f426",
     "retained": true
    },
    "last_error": "字幕逐字时间倒退或重叠",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "caption-shared-end-clock-v1": {
@@ -204935,18 +204985,22 @@
    "publish_time": "2025-11-13T02:51:21+00:00",
    "production_failure_summary": {
     "slug": "ly-1014-6e307c",
-    "run_id": 40036217329,
-    "artifact_id": 12537676150,
+    "run_id": 49788520053,
+    "artifact_id": 16996201579,
     "accepted": 0,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配54/655，总帧数3001；身份匹配但人脸短边不足96px的帧数559"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/195，总帧数974；身份匹配但人脸短边不足96px的帧数145"
      }
     ],
     "source_context": {
      "passed": true,
-     "source_sha256": "0a2c91dd071bc946d369bf5ab06b73843cf99d78caca586b3a78b3e0bc0c2fda",
+     "source_sha256": "72b682d42f862936450debc1310f8d7433da64d789e9df3b1cbd3eadb179c1fd",
      "duration_sec": 147.21,
      "resolution": {
       "width": 1280,
@@ -204956,15 +205010,15 @@
      "source_url": "https://www.bilibili.com/video/BV159CsBvEMi"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40036217329,
-    "artifact_id": 12537676150,
+    "run_id": 49788520053,
+    "artifact_id": 16996201579,
     "name": "production-reject-ly-1014-6e307c",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配54/655，总帧数3001；身份匹配但人脸短边不足96px的帧数559",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -352650,6 +352704,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/NEBi3L3clx08w27jRjk401041200eCWj0E010.mp4",
    "ts": 1797421295,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1216-abf6a0",
+   "key": "weibo_search:5249140915176314",
+   "video_id": "https://f.video.weibocdn.com/o0/7eKPtc9elx08u70vS6oE01041202VfNg0E020.mp4",
+   "ts": 1797422506,
+   "error": "整段取景预检：源 435.00s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
