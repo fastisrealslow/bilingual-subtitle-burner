@@ -200944,7 +200944,8 @@
    },
    "last_error": "整段取景预检：源 0.07s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5195136960564377",
@@ -200990,7 +200991,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-09T14:52:21+08:00"
+   "publish_time": "2024-01-09T14:52:21+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-9b1291",
+    "run_id": 49683494950,
+    "artifact_id": 16947803442,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d6bafe08d663e638e909f0026bc63dd9c09e94801497d4f10e1ff6c710487f68",
+     "duration_sec": 63.93,
+     "resolution": {
+      "width": 720,
+      "height": 922,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4988284398995618"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/381，总帧数1904；身份匹配但人脸短边不足96px的帧数381"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49683494950,
+    "artifact_id": 16947803442,
+    "name": "production-reject-ly-1216-9b1291",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/381，总帧数1904；身份匹配但人脸短边不足96px的帧数381",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4679057616404755",
@@ -201036,7 +201070,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-02T09:36:51+08:00"
+   "publish_time": "2024-01-02T09:36:51+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49684898588,
+    "artifact_id": 16948095671,
+    "name": "source-reject-ly-1216-a5488a",
+    "retained": true
+   },
+   "last_error": "原始素材短边 404 < 480（830x404），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -347188,6 +347232,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/8Fd3NsAMlx08rlwLSqJy01041200lVS70E010.mp4",
    "ts": 1797381250,
    "error": "整段取景预检：源 0.07s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1216-a5488a",
+   "key": "weibo_search:4985668285497869",
+   "video_id": "https://f.video.weibocdn.com/o0/QVE5dUNYlx08bq5b10K4010412007kOB0E010.mp4",
+   "ts": 1797381863,
+   "error": "原始素材短边 404 < 480（830x404），画质不达标"
+  },
+  {
+   "slug": "ly-1216-9b1291",
+   "key": "weibo_search:4988284398995618",
+   "video_id": "https://f.video.weibocdn.com/o0/SYUpHPjulx08bBA504ti010412008yjN0E010.mp4",
+   "ts": 1797381864,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/381，总帧数1904；身份匹配但人脸短边不足96px的帧数381"
   }
  ],
  "reviewed_third_video_0910": {
