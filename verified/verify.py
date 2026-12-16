@@ -15,6 +15,6 @@ if __name__=='__main__':
     meta=json.load(open('/tmp/source/meta.json'))
     if isinstance(meta,list):meta=meta[0]
     assert meta['final']=='final_4.mp4' and meta['fingerprints']['sha256']==expected['original']
-    info=json.loads(subprocess.check_output(['ffprobe','-loglevel','error','-show_streams','-of','json','/tmp/fixed.mp4']))
-    assert {v['codec_type']for v in info['streams']}=={'video','audio'}
-    assert all(abs(float(v['duration'])-53.2)<.12 for v in info['streams'])
+    report=subprocess.run(['ffmpeg','-nostdin','-xerror','-i','/tmp/fixed.mp4','-map','0:a','-map','0:v','-f','null','-'],check=True,capture_output=True,text=True).stderr
+    assert 'Audio: aac' in report and 'Video: h264' in report and '720x1280' in report
+    assert 'Duration: 00:00:53.2' in report
