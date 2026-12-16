@@ -62,9 +62,11 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                 raise ValueError('Wrong delivery identity')
             if not target or sha in published:
                 continue
+            retry_real = bool(row.get('final') and not (fc.retained_person_cover(row)
+                              and fc.final_person_verified(row,delivery=True)))
             if (target['index'] != index or row.get('speaker')!='林园'
-                    or (row.get('cover_proof') or {}).get('automatic_cover_policy')
-                    or ((row.get('cover_proof') or {}).get('stock_cover_replay') or {}).get('policy')==POLICY):
+                    or (not retry_real and ((row.get('cover_proof') or {}).get('automatic_cover_policy')
+                    or ((row.get('cover_proof') or {}).get('stock_cover_replay') or {}).get('policy')==POLICY))):
                 raise ValueError('Unmatched, non-target or already upgraded part')
             segments=[(v['start'],v['end']) for v in row.get('segments',[])]
             if (target['segments']!=row.get('segments') or not segments
@@ -77,6 +79,18 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
             old_cover=directory/name
             if old_cover.is_symlink() or hashlib.sha256(old_cover.read_bytes()).hexdigest()!=old_proof.get('sha256'):
                 raise ValueError('原交付封面指纹不一致')
+            if retry_real:
+                video=directory/row['final']
+                if video.parent!=directory or video.is_symlink() or producer._file_sha256(video)!=sha:
+                    raise ValueError('库存 MP4 指纹不一致')
+                from live_motion import window_for_meta
+                res=row['resolution']
+                rect=(window_for_meta(row) if row.get('render_mode')=='live_video_card' else
+                      dict(x=0,y=0,width=res['width'],height=int(res['height']*.8)))
+                if row.get('render_mode')=='stage_context':
+                    raise ValueError('舞台画面需要重新核验实际演讲者区域')
+                row['final_live_identity']=producer.verify_final_live_identity(video,work,'林园',None,
+                    suffix=str(index),live_region=rect,target_times=(row.get('interview_context') or {}).get('target_sample_times'))
             out=work/name
             result=dict(video_sha256=sha, old_style=old_proof.get('style'))
             try:
@@ -84,9 +98,10 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                     row['speaker'],out,reference_path=reference,
                     clean_filter=(row.get('native_context_proof') or {}).get('video_filter',''),
                     preferred_time=(row.get('visual_identity') or {}).get('best_cover_time'),
-                    source_duration=duration,source_url=request.get('source_url'),
+                    source_duration=duration,source_url=request.get('source_url'),retained_only=True,
                     allow_editorial_fallback=old_proof.get('style') in ('dark','light'))
             except producer.VisualQualityError as exc:
+                if retry_real:raise
                 if re.search(r'超时|timeout|不可用|未安装|下载失败|缺少依赖|Traceback',str(exc),re.I):
                     raise
                 proof=dict(old_proof)
@@ -105,6 +120,7 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                     if (directory/asset.name).is_symlink():
                         raise ValueError('Unsafe cover destination')
                     shutil.copyfile(asset,directory/asset.name)
+                proof.pop('automatic_cover_policy',None)
                 row['cover_style']=style
                 row['cover_person_image_source']='verified_source_frame'
                 row['cover_person_image_verified']=True

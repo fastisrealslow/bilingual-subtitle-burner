@@ -438,7 +438,7 @@ def _local_face_models():
     return result
 
 
-def _local_identity_verdict(reference,frames,speaker):
+def _local_identity_verdict(reference,frames,speaker, *, primary=False):
     """Compare every detected face with the authority portrait using CPU SFace."""
     import cv2
     detector_path,recognizer_path=_local_face_models()
@@ -453,6 +453,13 @@ def _local_identity_verdict(reference,frames,speaker):
         _ok,found=detector.detect(image)
         if found is None:return []
         rows=sorted(found,key=lambda x:float(x[2]*x[3]),reverse=True)
+        if primary and path != reference and rows:
+            # Do not count a small co-panelist or a background portrait.
+            if len(rows)>1 and rows[1][2]*rows[1][3] >= .65*rows[0][2]*rows[0][3]:
+                return []
+            if min(rows[0][2:4]) < 48:
+                return []
+            rows=rows[:1]
         result=[]
         for face in rows:
             try:
@@ -473,7 +480,7 @@ def _local_identity_verdict(reference,frames,speaker):
         score=max(float(recognizer.match(reference_feature,x,cv2.FaceRecognizerSF_FR_COSINE))
                   for x in candidates)
         scores[index]=round(score,4)
-        (same if score>=LOCAL_FACE_COSINE_THRESHOLD else different).append(index)
+        (same if score>=(max(.45,LOCAL_FACE_COSINE_THRESHOLD) if primary else LOCAL_FACE_COSINE_THRESHOLD) else different).append(index)
     best=max(same,key=lambda i:scores[i]) if same else None
     decisive=[scores[i] for i in same]
     confidence=(min(.99,.75+max(0,(sum(decisive)/len(decisive)-LOCAL_FACE_COSINE_THRESHOLD))*1.5)
@@ -482,7 +489,7 @@ def _local_identity_verdict(reference,frames,speaker):
                 uncertain_frames=uncertain,best_cover_frame=best,
                 confidence=round(confidence,3),watermark_texts=[],
                 confidence_scope='matched_frames_only',match_fraction=len(same)/max(1,len(frames)),
-                reason=f'CPU SFace逐帧比对；匹配{len(same)}/{len(frames)}帧；confidence仅针对匹配帧，并非整段身份概率；阈值{LOCAL_FACE_COSINE_THRESHOLD}；分数{scores}',
+                reason=f'CPU SFace逐帧比对；匹配{len(same)}/{len(frames)}帧；confidence仅针对匹配帧，并非整段身份概率；阈值{max(.45,LOCAL_FACE_COSINE_THRESHOLD) if primary else LOCAL_FACE_COSINE_THRESHOLD}；分数{scores}',
                 engine='opencv_yunet_sface_cpu')
 
 
@@ -4266,7 +4273,7 @@ def make_live_clip_cover(src, tracked, start, end, title, speaker, out_path, *,
 def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                          clean_filter='', preferred_time=None, reference_path=None,
                          style='scene', automatic=True, allow_editorial_fallback=True,
-                         source_duration=None, source_url=None):
+                         source_duration=None, source_url=None, retained_only=False):
     """Search retained intervals, then adjacent original frames before adding text."""
     start,end=intervals[0]
     options=dict(clean_filter=clean_filter,preferred_time=preferred_time,
@@ -4295,7 +4302,7 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 return 'scene',None
             except VisualQualityError as exc:
                 errors.append(str(exc))
-    if source_duration:
+    if source_duration and not retained_only:
         import signal
         ordered=sorted(distinct_intervals)
         neighbors=[]
@@ -4558,7 +4565,7 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
             'sharpness_floor_unchanged':60}
     if style=='editorial':
         identity_proof={**identity_proof,'source_second':frame_times[best_frame]}
-        if 40 <= identity_proof.get('sharpness',0) < 60:
+        if 20 <= identity_proof.get('sharpness',0) < 60:
             import cv2
             from cover_face_quality import measure
             x,y,fw,fh=best_face
@@ -4568,6 +4575,10 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 identity_proof['inset_detail']=measure(pixels[y:y+fh,x:x+fw])
                 identity_proof.pop('sharpness_floor_unchanged',None)
                 identity_proof['editorial_inset_floor']=40
+                if identity_proof['sharpness']<40 and min(fw,fh)>=144:
+                    small=cv2.resize(pixels[y:y+fh,x:x+fw],(96,round(fh*96/fw)),interpolation=cv2.INTER_AREA)
+                    identity_proof['inset_detail']['detail_at_96']=float(cv2.Laplacian(
+                        cv2.cvtColor(small,cv2.COLOR_BGR2GRAY),cv2.CV_64F).var())
     if ignored_preferred_time is not None:
         identity_proof={**identity_proof,'ignored_out_of_segment_time':ignored_preferred_time}
     Path(str(out_path)+'.identity.json').write_text(
@@ -4587,6 +4598,7 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
             try:
                 save_scene_cover(Image.open(current_frame).convert('RGB'),out_path,current_face,
                     {**current_identity,'scene_candidates_tried':len(scene_attempts)+1,
+                     'source_second':frame_times.get(current_frame,scene_crops.get(str(current_frame),{}).get('source_second')),
                      **(dict(source_frame_crop=scene_crops[str(current_frame)]) if str(current_frame) in scene_crops else {})})
             except ValueError as exc:
                 scene_attempts.append(dict(frame=current_frame.name,error=str(exc)))
@@ -6049,9 +6061,10 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
             check=True,timeout=45)
         frames.append(path)
     reference=_download_speaker_reference(speaker,Path(work))
-    verdict=_local_identity_verdict(reference,frames,speaker)
+    verdict=_local_identity_verdict(reference,frames,speaker,primary=True)
     same={i for i in verdict.get('same_person_frames',[]) if type(i) is int and 1<=i<=6}
     proof={**verdict,'version':1,'speaker':speaker,'sample_count':6,
+           'primary_face':True,'media_sha256':_file_sha256(final),
            'sampling_scope':'verified_guest_turns' if target_times is not None else 'whole_timeline',
            'sample_times':times}
     (directory/'verification.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2))
@@ -6209,7 +6222,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 clean_filter=cover_filter,
                 preferred_time=(visual_report or {}).get('best_cover_time'),
                 reference_path=_download_speaker_reference(speaker,work),
-                style='scene',allow_editorial_fallback=False,
+                style='scene',allow_editorial_fallback=False,retained_only=True,
                 source_url=os.environ.get('SOURCE_ORIGIN_URL'),
                 source_duration=(source_report or {}).get('duration_sec'))
         except Exception as exc:
@@ -6718,6 +6731,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         external_logos = detect_external_logos_after_render(
             final, strategy, final_w, final_h)
         if strategy!='audio_card' and not external_logos:
+            live_checks['final_live_identity']=verify_final_live_identity(
+                final,work,speaker,api_key,suffix,
+                live_region=dict(x=0,y=0,width=final_w,height=int(final_h*.8)))
             live_checks['corner_review']=dict(version=2026091301,passed=True,sampled_frames=6,
                 media_sha256=_file_sha256(final),policy='platform_or_persistent_text')
     if external_logos:
@@ -6741,38 +6757,17 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     or _file_sha256(cover)!=prepared_scene_cover_sha):
                 raise VisualQualityError('现场封面预检文件或指纹发生变化，禁止复用')
             cover_person_image_source='verified_source_frame'
-        elif selected_cover_style not in {"photo", "scene", "editorial"}:
-            if audio_card_portrait is None:
-                audio_card_portrait = extract_audio_card_portrait(
-                    work / "speaker_reference.jpg", work / f"cover_portrait{suffix}.png")
-            make_audio_card(cover, speaker, cw["cover_title"],
-                            width=1280, height=720,
-                            portrait_path=audio_card_portrait,
-                            require_portrait=True, cover_style=selected_cover_style)
-            cover_person_image_source = "authority_reference"
         else:
-            try:
-                selected_cover_style,cover_fallback_reason=make_new_video_cover(
-                    src,prepared_live[1][0] if use_live_video else None,
-                    cover_intervals,cw["cover_title"],speaker,cover,clean_filter=clean_vf,
-                    preferred_time=(visual_report or {}).get("best_cover_time"),
-                    reference_path=work / "speaker_reference.jpg",style=selected_cover_style,
-                    automatic=not story_treatment and requested_cover=='auto',
-                    source_url=os.environ.get('SOURCE_ORIGIN_URL'),
-                    source_duration=source_report.get('duration_sec'))
-                cover_person_image_source = "verified_source_frame"
-            except Exception as exc:
-                if story_treatment or os.environ.get('COVER_STYLE','auto') in {'photo','scene','editorial'}:raise
-                cover_fallback_reason=f'{type(exc).__name__}: {exc}'
-                selected_cover_style=select_cover_style(False,cw['title'])
-                if audio_card_portrait is None:
-                    audio_card_portrait=extract_audio_card_portrait(
-                        work / 'speaker_reference.jpg',work / f'cover_portrait{suffix}.png')
-                make_audio_card(cover,speaker,cw['cover_title'],width=1280,height=720,
-                                portrait_path=audio_card_portrait,require_portrait=True,
-                                cover_style=selected_cover_style)
-                cover_person_image_source='authority_reference'
-                print('[封面] 现场帧不可用，已改用核验人物卡：'+cover_fallback_reason,flush=True)
+            if selected_cover_style not in {'scene','editorial'}:
+                raise VisualQualityError('仅允许本段实拍封面')
+            selected_cover_style,cover_fallback_reason=make_new_video_cover(
+                src,None,cover_intervals,cw["cover_title"],speaker,cover,clean_filter=clean_vf,
+                preferred_time=(visual_report or {}).get("best_cover_time"),
+                reference_path=work / "speaker_reference.jpg",style=selected_cover_style,
+                automatic=not story_treatment and requested_cover=='auto',retained_only=True,
+                source_url=os.environ.get('SOURCE_ORIGIN_URL'),
+                source_duration=source_report.get('duration_sec'))
+            cover_person_image_source = "verified_source_frame"
     except Exception as e:
         raise VisualQualityError(f"封面生成/人物/角标复检失败：{e}") from e
     subtitle_files = []

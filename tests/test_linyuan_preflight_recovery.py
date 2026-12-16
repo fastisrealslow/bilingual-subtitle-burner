@@ -304,7 +304,9 @@ def test_newer_success_prevents_old_failure_from_reentering_retry_queue(monkeypa
     assert 'source_check_retry_after' not in entry
 
 
-def test_weekly_reserved_clips_do_not_masquerade_as_daily_inventory():
+def test_weekly_reserved_clips_do_not_masquerade_as_daily_inventory(monkeypatch):
+    # Isolate the weekly quota from the independently tested media contract.
+    monkeypatch.setattr(fc,'automatic_cover_policy_current',lambda part,now:True)
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'linyuan'))
     import source_supply
     parts = [dict(index=0, status='verified', render_mode='live_video_card'),

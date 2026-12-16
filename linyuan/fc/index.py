@@ -2391,8 +2391,63 @@ def verified_editorial_replay(proof, segments):
         return False
 
 
+# 2026-12-16 Beijing. Keep historical replay dates reproducible.
+REAL_CLIP_SINCE = 1797350400
+
+
+def retained_person_cover(meta):
+    """Only an identified face from the published source intervals, never a library card."""
+    try:
+        proof = meta.get('cover_proof') or {}
+        face = proof.get('source_identity') or {}
+        crop = face.get('source_frame_crop') or {}
+        second = face.get('source_second', crop.get('source_second'))
+        style = proof.get('style')
+        alt = proof.get('public_rendition')
+        return (meta.get('cover_person_image_source') == 'verified_source_frame'
+                and meta.get('cover_person_image_verified') is True
+                and proof.get('source_kind') == 'verified_source_frame'
+                and style in ('scene','editorial') and meta.get('cover_style',style)==style
+                and proof.get('face_fully_visible') is True and proof.get('feed_safe_face') is True
+                and face.get('engine')=='opencv_yunet_sface_cpu'
+                and face.get('cosine_score',0)>=max(.45,face.get('threshold',1))
+                and type(second) in (int,float) and not crop.get('adjacent_to_retained_interval')
+                and crop.get('source_second',second)==second
+                and (not alt or (alt['mother_sha256']==meta['source_sha256'] and alt['source_second']==second))
+                and any(a['start']<=second<a['end'] for a in meta['segments'])
+                and (style!='editorial' or verified_editorial_replay(proof,meta['segments'])))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
+def final_person_verified(meta, *, delivery=False):
+    """Check the selected MP4 independently of both source and cover identity."""
+    try:
+        live = meta.get('render_mode')=='live_video_card'
+        proof=meta.get('final_live_identity') or {}
+        if not proof and not delivery:
+            # Older inventory projections only persisted motion after the full
+            # 5/6 live-window validation. Recheck the actual proof before upload.
+            return (live and meta.get('status')=='verified'
+                    and (meta.get('motion') or {}).get('passed') is True)
+        sha=(meta.get('fingerprints') or {}).get('sha256')
+        if not live or 'media_sha256' in proof:
+            if (proof.get('primary_face') is not True or not sha or proof.get('media_sha256')!=sha
+                    or meta.get('sha256',sha)!=sha):
+                return False
+        if not live and proof.get('sampling_scope')!='whole_timeline':
+            return False
+        return (proof.get('engine')=='opencv_yunet_sface_cpu'
+                and (proof.get('motion') or {}).get('passed') is True
+                and not final_live_identity_error(dict(meta,render_mode='live_video_card')))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return False
+
+
 def automatic_cover_policy_current(meta, now):
     """Require the new selection policy for automatic slots after the cutover."""
+    if now >= REAL_CLIP_SINCE and not (retained_person_cover(meta) and final_person_verified(meta)):
+        return False
     if now < 1797042600:  # 2026-12-12 10:30:00 Asia/Shanghai
         return True
     proof=meta.get('cover_proof') or {}
@@ -2665,6 +2720,11 @@ def source_inventory(st, payload=None, *, ready_parts=None):
                 if (e.get('weekly_full_week') and part.get('content_type') != 'full_interview'
                         and experiment.actual_profile(part)!=experiment.TREATMENT):continue
                 if inventory_publication_error(part,e,st):continue
+                if time.time()>=REAL_CLIP_SINCE and not automatic_cover_policy_current(part,time.time()):
+                    # Keep repair candidates separate from the release reserve.
+                    if ready_parts is not None:
+                        ready_parts.add((record['artifact_id'],part['index'],part.get('sha256')))
+                    continue
                 digest=part.get('sha256')
                 source=part.get('source_sha256') or editorial.source_key(e.get('source_url'))
                 spans=editorial.intervals(part.get('segments')) or []
@@ -5884,6 +5944,9 @@ def publish_handler(event=None, context=None):
             cover_source_rank(parts[i])))
         k = usable[0] if publication_plan else k if k in usable else usable[0]
     part = parts[k]
+    if now >= REAL_CLIP_SINCE and not (retained_person_cover(part) and final_person_verified(part,delivery=True)):
+        return _continue_after_rejection(event, context, slug,
+            {'published': 0, 'missing_final_person_or_retained_cover': 1}, tmp)
     if publication_plan and not automatic_cover_policy_current(part,now):
         return _continue_after_rejection(event, context, slug,
             {'published': 0, 'cover_policy_pending': 1}, tmp)

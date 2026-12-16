@@ -203,21 +203,14 @@ def render(src,start,duration,out,work,captions,cw,source_report,stage,suffix=''
     preview,sheet=P.make_review_assets(final,out,suffix,duration)
     cover=out/f'cover{suffix}.jpg'
     reference=P._download_speaker_reference('林园',work)
-    cover_source='authority_reference'
+    checks['final_live_identity']=P.verify_final_live_identity(
+        final,work,'林园',None,suffix,live_region=actor_window)
+    cover_source='verified_source_frame'
     cover_fallback_reason=None
-    if os.environ.get('COVER_STYLE','auto')=='auto':
-        try:
-            P.make_new_video_cover(src,None,[(start,start+duration)],cw['cover_title'],'林园',cover,
-                reference_path=reference,allow_editorial_fallback=False,
-                source_url=os.environ.get('SOURCE_ORIGIN_URL'),
-                source_duration=source_report.get('duration_sec'))
-            cover_source='verified_source_frame'
-        except Exception as exc:
-            cover_fallback_reason=f'{type(exc).__name__}: {exc}'
-            print('[舞台封面] 现场帧不可用，使用原核验人物卡：'+cover_fallback_reason,flush=True)
-    if cover_source=='authority_reference':
-        portrait=P.extract_audio_card_portrait(reference,work/'portrait.png')
-        P.make_audio_card(cover,'林园',cw['cover_title'],width=1280,height=720,portrait_path=portrait,require_portrait=True,cover_style='light')
+    P.make_new_video_cover(src,None,[(start,start+duration)],cw['cover_title'],'林园',cover,
+        reference_path=reference,allow_editorial_fallback=False,retained_only=True,
+        source_url=os.environ.get('SOURCE_ORIGIN_URL'),
+        source_duration=source_report.get('duration_sec'))
     meta=dict(cw,final=final.name,cover=cover.name,preview_30s=preview,contact_sheet_6=sheet,
         speaker='林园',source_sha256=source_report['source_sha256'],stage_context=stage,
         segments=[dict(start=start,end=start+duration,reason='保留同一段原声与舞台全景')],

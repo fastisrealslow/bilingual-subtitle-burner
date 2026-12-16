@@ -428,11 +428,15 @@ def editorial_detail_ok(identity):
     secondary = identity.get('inset_detail') or {}
     box = identity.get('face_box') or []
     measured = secondary.get('measured_size') or []
-    return (40 <= detail < 60 and identity.get('cosine_score',0) >= .55
+    # A real, large native face can look soft at full size but retain detail
+    # at feed size. Require stronger identity and a separate downsample test.
+    small = (20 <= detail < 40 and len(box)==4 and min(box[2:])>=144
+             and identity.get('cosine_score',0)>=.60 and secondary.get('detail_at_96',0)>=50)
+    return ((small or 40 <= detail < 60) and identity.get('cosine_score',0) >= .55
             and len(box)==4 and min(box[2:])>=96 and len(measured)==2
-            and secondary.get('native_value',0) >= 40
+            and secondary.get('native_value',0) >= (20 if small else 40)
             and round(secondary['native_value'],2) == detail
-            and secondary.get('value',0) >= 40
+            and secondary.get('value',0) >= (25 if small else 40)
             and secondary.get('metric') == 'face_laplacian_downsample_only_128_v1'
             and secondary.get('downsample_only') is True
             and secondary.get('native_size') == box[2:]
