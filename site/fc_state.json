@@ -210215,7 +210215,43 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-12-06T08:25:09+08:00"
+   "publish_time": "2024-12-06T08:25:09+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-771549",
+    "run_id": 49917725345,
+    "artifact_id": 17055208648,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4a4226f5e4c51253afdfa6fdae3d61040aff1f3b78715c88b696bffc6d18249c",
+     "duration_sec": 75.79,
+     "resolution": {
+      "width": 960,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5108499728566759"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 35.88s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 48.24s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 54.84s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "source_check_report_id": 17055208648,
+   "source_check_run_id": 49917725345,
+   "last_error": "整段取景预检：源 35.88s，来源角标覆盖必须保留的人脸或头顶区域",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797461235
   },
   {
    "key": "bilibili_search:BV1cfEJ6gEAA",
