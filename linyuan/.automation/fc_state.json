@@ -209179,7 +209179,8 @@
    },
    "last_error": "整段取景预检：源 62.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5091899247428286",
@@ -209202,7 +209203,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-21T13:00:46+08:00"
+   "publish_time": "2024-10-21T13:00:46+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-0f5ca7",
+    "run_id": 49892161052,
+    "artifact_id": 17047952233,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "539319ffd5a3adb34c70441f179a8d1690c3d8267e42ac97ba5a7a769d16cfcd",
+     "duration_sec": 328.26,
+     "resolution": {
+      "width": 988,
+      "height": 1920,
+      "short_edge": 988
+     },
+     "source_url": "https://m.weibo.cn/detail/5091899247428286"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区上沿有持续横条，须重新取景复检"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为 [-1,-1] 是因为嘉宾并未在连续原句中给出一个独立的、可被验证的投资判断或核心观点。第 0 句是主持人提问（程序已识别），第 8 句是否定‘任性是看家本领’的结论，但中间缺乏支撑该结论的具体理由或例子（如具体仓位调整、市场数据等）。因此，无法构成‘观点 + 理由 + 结论’的完整表达结构。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49892161052,
+    "artifact_id": 17047952233,
+    "name": "production-reject-ly-1216-0f5ca7",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5267038631102645",
@@ -209274,7 +209324,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/314，总帧数1565；身份匹配但人脸短边不足96px的帧数314",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5278123734335608",
@@ -209300,21 +209351,39 @@
    "publish_time": "2026-03-19T10:10:23+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-6f4202",
-    "run_id": 49887747972,
-    "artifact_id": 17043265042,
+    "run_id": 49896277945,
+    "artifact_id": 17047497836,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c8331ee2cdc2ae92f6323ce0a1f0d24891ad45ee8e3b4a627e5b8373fd8d8a9b",
+     "duration_sec": 655.29,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5278123734335608"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
      }
     ]
    },
    "source_check_report_id": 17043265042,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
-   "failure_stage": "media-tools-runtime",
-   "source_check_attempts": 1
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49896277945,
+    "artifact_id": 17047497836,
+    "name": "production-reject-ly-1216-6f4202",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5144863156211119",
@@ -209372,7 +209441,8 @@
     "name": "production-reject-ly-1216-7446bf",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5287282443289743",
@@ -357579,6 +357649,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/soVUHhd8lx08vq646yg801041201cQJr0E010.mp4",
    "ts": 1797454245,
    "error": "整段取景预检：源 62.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1216-6f4202",
+   "key": "weibo_search:5278123734335608",
+   "video_id": "https://f.video.weibocdn.com/o0/djoLox3clx08wbiMYQys01041204bkeW0E020.mp4",
+   "ts": 1797454852,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1216-0f5ca7",
+   "key": "weibo_search:5091899247428286",
+   "video_id": "https://f.video.weibocdn.com/u0/QsGnsBURgx08iXEH2KDu010412018Mrn0E010.mp4",
+   "ts": 1797454854,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
