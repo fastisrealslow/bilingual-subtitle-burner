@@ -205084,8 +205084,8 @@
    "publish_time": "2024-02-19T06:40:12+00:00",
    "production_failure_summary": {
     "slug": "ly-1216-08337d",
-    "run_id": 49776437355,
-    "artifact_id": 16990855489,
+    "run_id": 49792060495,
+    "artifact_id": 16998053248,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -205121,11 +205121,13 @@
      }
     ]
    },
-   "source_check_report_id": 16990855489,
-   "source_check_run_id": 49776437355,
+   "source_check_report_id": 16998053248,
+   "source_check_run_id": 49792060495,
    "last_error": "标题文案待重试：未提炼出有原文支撑的完整观点标题；保留素材和转写，等待标题重试",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5233669297406703",
@@ -205238,7 +205240,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"比如刚才我说的，茅台，大家现在看看的都是不喝酒。\", \"suspect_quote\": \"茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文为口语举例，‘茅台’作为具体品牌名在转写中可能因发音不清被误识别，需核对原音确认是否为泛指或特定指代。\"}, {\"sentence_id\": 2, \"quote\": \"随着你人对什么都不感兴趣的时候，你又又回到酒吧。\", \"suspect_quote\": \"你人\", \"kind\": \"unintelligible_term\", \"reason\": \"'你人'不符合汉语语法及语义，疑似‘有人’或‘人们’的识别污染，需核对原音。\"}, {\"sentence_id\": 4, \"quote\": \"汽车给你个东西，汽车，腕表，这老王给我的腕表，是吧？\", \"suspect_quote\": \"汽车给你个东西，汽车\", \"kind\": \"unintelligible_term\", \"reason\": \"'汽车给你个东西'语义不通，疑似‘比如’或‘像’等词的识别污染，且重复‘汽车’不符合口语逻辑，需核对原音。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5169853163899698",
@@ -205295,7 +205298,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-04-24T17:36:13+08:00"
+   "publish_time": "2025-04-24T17:36:13+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-07202c",
+    "run_id": 49794454498,
+    "artifact_id": 16996459846,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1d1a47cf0f8917c8c9cd5bbad808bafd71a4db63d089c5980b5d3f7a52748e59",
+     "duration_sec": 24.68,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5159010320781355"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 7.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49794454498,
+    "artifact_id": 16996459846,
+    "name": "production-reject-ly-1216-07202c",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 7.13s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5087162502219934",
@@ -205318,7 +205354,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-08T11:18:38+08:00"
+   "publish_time": "2024-10-08T11:18:38+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-282fb0",
+    "run_id": 49794490801,
+    "artifact_id": 16997913424,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "71fe860caf7e59464ca8208b30b32c8c0c17f8df751ef23e5ab11028dc30c38a",
+     "duration_sec": 52.73,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5087162502219934"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49794490801,
+    "artifact_id": 16997913424,
+    "name": "production-reject-ly-1216-282fb0",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5127446792505968",
@@ -352952,6 +353021,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/WbV8hAolgx08sYOBYAWI010412008kXJ0E010.mp4",
    "ts": 1797423838,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"比如刚才我说的，茅台，大家现在看看的都是不喝酒。\", \"suspect_quote\": \"茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文为口语举例，‘茅台’作为具体品牌名在转写中可能因发音不清被误识别，需核对原音确认是否为泛指或特定指代。\"}, {\"sentence_id\": 2, \"quote\": \"随着你人对什么都不感兴趣的时候，你又又回到酒吧。\", \"suspect_quote\": \"你人\", \"kind\": \"unintelligible_term\", \"reason\": \"'你人'不符合汉语语法及语义，疑似‘有人’或‘人们’的识别污染，需核对原音。\"}, {\"sentence_id\": 4, \"quote\": \"汽车给你个东西，汽车，腕表，这老王给我的腕表，是吧？\", \"suspect_quote\": \"汽车给你个东西，汽车\", \"kind\": \"unintelligible_term\", \"reason\": \"'汽车给你个东西'语义不通，疑似‘比如’或‘像’等词的识别污染，且重复‘汽车’不符合口语逻辑，需核对原音。\"}]"
+  },
+  {
+   "slug": "ly-1216-282fb0",
+   "key": "weibo_search:5087162502219934",
+   "video_id": "https://f.video.weibocdn.com/o0/6QV8rEDFlx08iCO7JB9e01041200aQIq0E010.mp4",
+   "ts": 1797424673,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1216-07202c",
+   "key": "weibo_search:5159010320781355",
+   "video_id": "https://f.video.weibocdn.com/o0/cuVmhxnVlx08nJ1IQuRi010412008HBa0E010.mp4",
+   "ts": 1797424674,
+   "error": "整段取景预检：源 7.13s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
