@@ -210338,8 +210338,8 @@
    "publish_time": "2021-10-16T21:40:10+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-dea1eb",
-    "run_id": 49913945994,
-    "artifact_id": 17051574778,
+    "run_id": 49923716145,
+    "artifact_id": 17058390858,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -210375,11 +210375,13 @@
      }
     ]
    },
-   "source_check_report_id": 17051574778,
-   "source_check_run_id": 49913945994,
+   "source_check_report_id": 17058390858,
+   "source_check_run_id": 49923716145,
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/378，总帧数1889；身份匹配但人脸短边不足96px的帧数378",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5087659121444041",
@@ -210402,7 +210404,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-09T20:12:01+08:00"
+   "publish_time": "2024-10-09T20:12:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-4fd13f",
+    "run_id": 49923764280,
+    "artifact_id": 17057971645,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a557537c97eabe069db3577f8b42e01c95cb674b059b6fef12795313fb760ceb",
+     "duration_sec": 22.73,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5087659121444041"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49923764280,
+    "artifact_id": 17057971645,
+    "name": "production-reject-ly-1216-4fd13f",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 0.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5317446930006085",
@@ -358813,6 +358848,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/OZFhPKxblx08dABPdDmU01041200opY00E010.mp4",
    "ts": 1797461466,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1216-4fd13f",
+   "key": "weibo_search:5087659121444041",
+   "video_id": "https://f.video.weibocdn.com/o0/mS16TM3mlx08iEQN1NOo010412008RcE0E010.mp4",
+   "ts": 1797462047,
+   "error": "整段取景预检：源 0.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
