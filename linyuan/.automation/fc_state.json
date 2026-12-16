@@ -204781,12 +204781,12 @@
    "publish_time": "2026-02-15T04:48:32+00:00",
    "production_failure_summary": {
     "slug": "ly-1025-be215e",
-    "run_id": 40157355384,
-    "artifact_id": 12586273072,
+    "run_id": 49786780688,
+    "artifact_id": 17002162430,
     "accepted": 0,
     "source_context": {
      "passed": true,
-     "source_sha256": "7ee395489886c1ef61b7940b04785c5fd5a3095abcbf021a151074ac8d95e11e",
+     "source_sha256": "d1643d4951daf756fd192712824e36c1c61ab5e1629b6f7731f9f80e9062cd24",
      "duration_sec": 2996.44,
      "resolution": {
       "width": 1280,
@@ -204814,15 +204814,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 40157355384,
-    "artifact_id": 12586273072,
+    "run_id": 49786780688,
+    "artifact_id": 17002162430,
     "name": "production-reject-ly-1025-be215e",
     "retained": true
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"刚才我们说的一些增加循环的，比如说我们这个呃呃，治疗这个新的临床观察的首选药是硝酸甘油。\", \"suspect_quote\": \"增加循环的\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语识别污染，无法确认具体含义。\"}, {\"sentence_id\": 7, \"quote\": \"那我们现在看的这个硝酸甘油啊，一年的这个中国的消费量、销售金额，这前几年啊，像最近像甘油素是涨了多少倍？\", \"suspect_quote\": \"甘油素\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“硝酸甘油”误识别为不存在的实体或名称，存在专名错写。\"}, {\"sentence_id\": 13, \"quote\": \"用下医院这个，这个家属包括医医这个病人本身，又没给我用药了，他觉得你没给他治。\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"重复字导致语义不明，疑似识别污染。\"}, {\"sentence_id\": 25, \"quote\": \"康美药还是白还是中国的白马过来的康美的吧。\", \"suspect_quote\": \"白还是中国的白马过来的康美的吧\", \"kind\": \"unintelligible_term\", \"reason\": \"句子结构混乱，存在大量口语填充和识别错误，无法确定实际含义。\"}, {\"sentence_id\": 42, \"quote\": \"是抗美事件发生了以后，我才知道它是个丑陋的企业。\", \"suspect_quote\": \"抗美事件\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“康美”误识别为“抗美”，存在专名错写。\"}, {\"sentence_id\": 43, \"quote\": \"以前在歌舞厅，反正就是唱歌，又是抗美。\", \"suspect_quote\": \"又是抗美\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“康美”误识别为“抗美”，存在专名错写。\"}]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -205534,7 +205534,8 @@
    },
    "last_error": "整段取景预检：源 7.53s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5100362096709155",
@@ -205642,7 +205643,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-05-03T11:33:01+08:00"
+   "publish_time": "2024-05-03T11:33:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-9f49e7",
+    "run_id": 49800927116,
+    "artifact_id": 17004070122,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "fe18eb08e1a83c79c39c4196ffac9c8bbc266b2566188dbbbcc4fe65d5479793",
+     "duration_sec": 100.57,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5029908840187722"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 88%（BV1sm1ezMEsD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾的回答在句 3 中突然提出“我敢跟任...任何一个财务教科书的教授都绝对合格”这一核心观点，但该观点前缺少必要的过渡或解释，导致其独立表达不完整。此外，句 2“嗯。”为语气填充词，无实质信息；而句 0 为主持人提问，不属于嘉宾观点。因此，整个片段无法构成一个逻辑自洽、可独立成片的完整表达，属于‘必要论述被切断’的情况。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49800927116,
+    "artifact_id": 17004070122,
+    "name": "production-reject-ly-1216-9f49e7",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1sm1ezMEsD）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4707366450234079",
@@ -353380,6 +353418,13 @@
    "video_id": "BV1NV4y1Y75X",
    "ts": 1797426056,
    "error": "整段取景预检：源 7.53s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1216-9f49e7",
+   "key": "weibo_search:5029908840187722",
+   "video_id": "https://f.video.weibocdn.com/o0/BM3G0kVflx08eumnKyg001041200m2tJ0E010.mp4",
+   "ts": 1797426690,
+   "error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1sm1ezMEsD）"
   }
  ],
  "reviewed_third_video_0910": {
