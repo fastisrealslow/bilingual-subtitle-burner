@@ -208289,7 +208289,60 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-22T15:43:03+08:00"
+   "publish_time": "2025-12-22T15:43:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-3e1e93",
+    "run_id": 49870502110,
+    "artifact_id": 17038289002,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3736972b61bad581d516dc818998ffbf7e5eff67257a265579ed064a2acc36d3",
+     "duration_sec": 194.19,
+     "resolution": {
+      "width": 988,
+      "height": 1920,
+      "short_edge": 988
+     },
+     "source_url": "https://m.weibo.cn/detail/5246679705456900"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 63.23s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 149.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3.53s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 89.90s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49870502110,
+    "artifact_id": 17038289002,
+    "name": "production-reject-ly-1216-3e1e93",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 63.23s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1f5S4BhEgJ",
@@ -208774,7 +208827,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-05-27T20:38:42+00:00"
+   "publish_time": "2021-05-27T20:38:42+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-e63414",
+    "run_id": 49883334418,
+    "artifact_id": 17039243693,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3cf4b8e129612e9a944954b9f80dd3706f5a284010e240f0e1cfbbef16ab5d96",
+     "duration_sec": 133.36,
+     "resolution": {
+      "width": 960,
+      "height": 540,
+      "short_edge": 540
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Po4y127vD"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 16.48s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 121.16s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"一定知道，就像这个这个人要出了个门，他他必须走那个门。\", \"suspect_quote\": \"这个这个人\", \"kind\": \"unintelligible_term\", \"reason\": \"重复人名或指代词导致语义混乱，无法确定具体身份。\"}, {\"sentence_id\": 0, \"quote\": \"一定知道，就像这个这个人要出了个门，他他必须走那个门。\", \"suspect_quote\": \"那个门\", \"kind\": \"unintelligible_term\", \"reason\": \"比喻性表达中“那个门”指代不明，"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49883334418,
+    "artifact_id": 17039243693,
+    "name": "production-reject-ly-1216-e63414",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 16.48s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5287158169733878",
@@ -356842,6 +356936,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/QE5itzHFlx085QcUxUjm01041200Oizj0E010.mp4",
    "ts": 1797448768,
    "error": "整段取景预检：源 97.83s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1216-e63414",
+   "key": "bilibili_search:BV1Po4y127vD",
+   "video_id": "BV1Po4y127vD",
+   "ts": 1797450050,
+   "error": "整段取景预检：源 16.48s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1216-3e1e93",
+   "key": "weibo_search:5246679705456900",
+   "video_id": "https://f.video.weibocdn.com/o0/pv3pdpmalx08tWUaXuRW01041200Db9w0E010.mp4",
+   "ts": 1797450064,
+   "error": "整段取景预检：源 63.23s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
