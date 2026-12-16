@@ -209622,7 +209622,51 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-10-16T21:40:10+08:00"
+   "publish_time": "2021-10-16T21:40:10+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-dea1eb",
+    "run_id": 49902190587,
+    "artifact_id": 17048668511,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2ea003cbebe359d341dc5bb682737566c70ce27a09f75ffb3c33d9368b33d64c",
+     "duration_sec": 453.58,
+     "resolution": {
+      "width": 720,
+      "height": 776,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4693040918693650"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/378，总帧数1889；身份匹配但人脸短边不足96px的帧数378"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/154，总帧数768；身份匹配但人脸短边不足96px的帧数154"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/244，总帧数1217；身份匹配但人脸短边不足96px的帧数244"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少嘉宾对核心问题（如茅台是否值得买）的直接回答或结论性判断，属于未回答的新问题结尾；且‘下跌空间有限’作为开场前提，在后续对话中未被展开为针对具体板块或个股的有效论证，导致表达不完整。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/426，总帧数2126；身份匹配但人脸短边不足96px的帧数426"
+     }
+    ]
+   },
+   "source_check_report_id": 17048668511,
+   "source_check_run_id": 49902190587,
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/378，总帧数1889；身份匹配但人脸短边不足96px的帧数378",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797457594
   },
   {
    "key": "weibo_search:4983578196969441",
