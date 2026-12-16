@@ -210826,7 +210826,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1JPcfzUEpN",
@@ -211053,7 +211054,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4620754786713817",
@@ -211110,7 +211112,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-12T04:06:53+00:00"
+   "publish_time": "2025-12-12T04:06:53+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-051c0a",
+    "run_id": 49931947038,
+    "artifact_id": 17060273248,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "026805752ccafdb8000883773edc613d84108ee2cc334e185b5143ac89b8fb3f",
+     "duration_sec": 28.2,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1QvmjBJEWE"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"五粮液呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“呃”为口语填充词，非行业术语或实体名，属识别污染；需核实此处是否为口误、停顿或特定称谓。\"}]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49931947038,
+    "artifact_id": 17060273248,
+    "name": "production-reject-ly-1216-051c0a",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"五粮液呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“呃”为口语填充词，非行业术语或实体名，属识别污染；需核实此处是否为口误、停顿或特定称谓。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1VDUYBMEna",
@@ -211133,7 +211168,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-26T10:01:30+00:00"
+   "publish_time": "2025-11-26T10:01:30+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-018e97",
+    "run_id": 49931976985,
+    "artifact_id": 17061434166,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a738069b872abbab5d12df77dc207653e081d086b456d02c9964cda3dfc4e342",
+     "duration_sec": 42.37,
+     "resolution": {
+      "width": 960,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1VDUYBMEna"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49931976985,
+    "artifact_id": 17061434166,
+    "name": "production-reject-ly-1216-018e97",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5211096665559955",
@@ -211166,7 +211234,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5108499728566759",
@@ -359556,6 +359625,20 @@
    "video_id": "BV11icBzKEgk",
    "ts": 1797464227,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1216-018e97",
+   "key": "bilibili_search:BV1VDUYBMEna",
+   "video_id": "BV1VDUYBMEna",
+   "ts": 1797464814,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1216-051c0a",
+   "key": "bilibili_search:BV1QvmjBJEWE",
+   "video_id": "BV1QvmjBJEWE",
+   "ts": 1797464815,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"五粮液呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“呃”为口语填充词，非行业术语或实体名，属识别污染；需核实此处是否为口误、停顿或特定称谓。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
