@@ -200579,8 +200579,8 @@
    "publish_time": "2024-09-02T16:08:59+08:00",
    "production_failure_summary": {
     "slug": "ly-1215-e56cfd",
-    "run_id": 49667557396,
-    "artifact_id": 16942538043,
+    "run_id": 49678023661,
+    "artifact_id": 16946960120,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -200608,19 +200608,31 @@
      },
      {
       "stage": "part-quality",
-      "reason": "完整观点验收未通过：standalone_opening；完整性理由：原话中‘我我可以出二十家来’语义模糊且无具体对象或背景支撑，前文提到的‘方便面’、‘公共事业’等数据与结论之间逻辑断裂，属于必要论述被切断；同时全段无任何明确的观点陈述或最终结论，不符合独立成片要求。；原文问题：[]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"结果他给我点了，每次点是五百块钱，一零年，给我点的点。\", \"suspect_quote\": \"一零年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份'一零年'（2010）与口语中常见的'二零年'（2020）或'一零几年’存在识别歧义，需原音确认具体年份；且'每次点是五百块钱'后接'一零年'语序松散，疑似将时间状语误植或听错数字。\"}]"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"就是有些功能，它发器官都能让你。\", \"suspect_quote\": \"发器官\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，'发器官'语义不通且非有效专名，无法确定原意。\"}, {\"sentence_id\": 5, \"quote\": \"后来我给这个空军医院的医生我说：你看我这个这个不对。\", \"suspect_quote\": \"这个不对\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'这个'指代不明，结合上下文"
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段仅包含主持人的提问（句子 0-4），没有任何嘉宾林园的回答、观点或结论。主持人询问了‘哪一类赛道更看好’及‘哪一类资产短期更有机会’，但林园未作任何回应，导致表达不完整，属于典型的问答中断或未录制回答的情况。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配769/1000，总帧数1154；身份匹配但人脸短边不足96px的帧数26"
      }
     ]
    },
    "source_check_report_id": 16942538043,
    "source_check_run_id": 49667557396,
    "last_error": "整段取景预检：源 167.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49678023661,
+    "artifact_id": 16946960120,
+    "name": "production-reject-ly-1215-e56cfd",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5272900179593526",
@@ -200699,7 +200711,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/621，总帧数3104；身份匹配但人脸短边不足96px的帧数602",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4982132013795092",
@@ -346974,6 +346987,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/j2gfuRpFlx08sWCJ9Npe01041200cpn70E010.mp4",
    "ts": 1797379669,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/621，总帧数3104；身份匹配但人脸短边不足96px的帧数602"
+  },
+  {
+   "slug": "ly-1215-e56cfd",
+   "key": "weibo_search:5074189609079268",
+   "video_id": "https://f.video.weibocdn.com/o0/crKoNM7dlx08hHHYhNqg01041200TRWG0E010.mp4",
+   "ts": 1797380234,
+   "error": "整段取景预检：源 167.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
