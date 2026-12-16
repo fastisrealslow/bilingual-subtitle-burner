@@ -206781,21 +206781,47 @@
    "publish_time": "2025-12-16T12:43:28+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-945afd",
-    "run_id": 49814209062,
-    "artifact_id": 17008956578,
+    "run_id": 49822915700,
+    "artifact_id": 17014500337,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2141c4a4e488bc6da914caeaa468dd3080309b72747722bf5aa8818efd783f02",
+     "duration_sec": 183.5,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5244460184111976"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 133.40s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配302/430，总帧数636；身份匹配但人脸短边不足96px的帧数127"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：回答被切断：嘉宾在提出‘大多数企业跟这个同等工业生产也是一样的’这一判断后，话语戛然而止（‘它没有去没有这个’），未给出完整的结论或解释，属于必要论述被切断。；原文问题：[]"
      }
     ]
    },
    "source_check_report_id": 17008956578,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
-   "failure_stage": "media-tools-runtime",
-   "source_check_attempts": 1
+   "last_error": "整段取景预检：源 133.40s，来源角标覆盖必须保留的人脸或头顶区域",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49822915700,
+    "artifact_id": 17014500337,
+    "name": "production-reject-ly-1216-945afd",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5018381962973528",
@@ -206964,7 +206990,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1tcHK6pEZq）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5040719716680296",
@@ -207024,7 +207051,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/793，总帧数3964；身份匹配但人脸短边不足96px的帧数793",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5159050867118973",
@@ -354972,6 +355000,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/IcU67TGulx08sZ9z279C0104120133rt0E010.mp4",
    "ts": 1797433788,
    "error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1tcHK6pEZq）"
+  },
+  {
+   "slug": "ly-1216-945afd",
+   "key": "weibo_search:5244460184111976",
+   "video_id": "https://f.video.weibocdn.com/o0/7hLHaHzxlx08tN8uem3601041202rZS00E010.mp4",
+   "ts": 1797434382,
+   "error": "整段取景预检：源 133.40s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
