@@ -207167,7 +207167,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1k8GV6VEdq",
@@ -207190,7 +207191,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-01T10:42:07+00:00"
+   "publish_time": "2026-08-01T10:42:07+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-3ae110",
+    "run_id": 49844752878,
+    "artifact_id": 17021454685,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "03579a34c4224e2addf330b8c19a91d9f77dc187a45124b27e59e38bcceec3c8",
+     "duration_sec": 269.56,
+     "resolution": {
+      "width": 1280,
+      "height": 640,
+      "short_edge": 640
+     },
+     "source_url": "https://www.bilibili.com/video/BV1k8GV6VEdq"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配327/1301，总帧数4867；身份匹配但人脸短边不足96px的帧数941"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾全程在复述他人观点或描述市场现象，未形成针对特定标的的买入/卖出判断、估值结论或策略建议。第一句是互动回应，第二句是背景铺垫，第三句是举例说明关注对象，缺乏‘我认为...应该...'或'因此决定...'等实质性判断语句，无法构成独立成片所需的完整表达逻辑。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配24/147，总帧数614；身份匹配但人脸短边不足96px的帧数123"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49844752878,
+    "artifact_id": 17021454685,
+    "name": "production-reject-ly-1216-3ae110",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配327/1301，总帧数4867；身份匹配但人脸短边不足96px的帧数941",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV19CLz6gEVL",
@@ -355488,6 +355530,13 @@
    "video_id": "BV1GU816cEdd",
    "ts": 1797439121,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1216-3ae110",
+   "key": "bilibili_search:BV1k8GV6VEdq",
+   "video_id": "BV1k8GV6VEdq",
+   "ts": 1797439818,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配327/1301，总帧数4867；身份匹配但人脸短边不足96px的帧数941"
   }
  ],
  "reviewed_third_video_0910": {
