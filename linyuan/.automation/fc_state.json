@@ -209097,7 +209097,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-25T19:16:21+08:00"
+   "publish_time": "2026-02-25T19:16:21+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-d7c509",
+    "run_id": 49892083411,
+    "artifact_id": 17045137417,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c50b62b4da7eaeaf0ccd649b44744cce378924a7ca0f45da8c63bc115cbe6622",
+     "duration_sec": 200.6,
+     "resolution": {
+      "width": 1280,
+      "height": 716,
+      "short_edge": 716
+     },
+     "source_url": "https://m.weibo.cn/detail/5270288595684634"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 157.31s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 61.86s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 7.76s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 29.97s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 109.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49892083411,
+    "artifact_id": 17045137417,
+    "name": "production-reject-ly-1216-d7c509",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 157.31s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5267398664128660",
@@ -357315,6 +357364,13 @@
    "video_id": "https://f.video.weibocdn.com/c5g8xkdPlx07O2BWoYwU01041200kzjp0E010.mp4",
    "ts": 1797451910,
    "error": "动态取景连续2.04秒缺少人脸"
+  },
+  {
+   "slug": "ly-1216-d7c509",
+   "key": "weibo_search:5270288595684634",
+   "video_id": "https://f.video.weibocdn.com/o0/6QRcRwJ2lx08vCOGv5aw01041200GDSG0E010.mp4",
+   "ts": 1797453154,
+   "error": "整段取景预检：源 157.31s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
