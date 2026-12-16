@@ -200736,7 +200736,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-12-23T15:24:58+08:00"
+   "publish_time": "2023-12-23T15:24:58+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1215-e6203a",
+    "run_id": 49678108691,
+    "artifact_id": 16947278784,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e9f3a2780ea3ef311e674774bf824c736b69b6f2d18ffc1c864b4117e884ffb4",
+     "duration_sec": 694.97,
+     "resolution": {
+      "width": 888,
+      "height": 494,
+      "short_edge": 494
+     },
+     "source_url": "https://m.weibo.cn/detail/4982132013795092"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 459.31s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 568.12s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "source_check_report_id": 16947278784,
+   "source_check_run_id": 49678108691,
+   "last_error": "整段取景预检：源 459.31s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797382157
   },
   {
    "key": "weibo_search:5291952745743676",
@@ -200875,7 +200907,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-12T11:29:23+08:00"
+   "publish_time": "2025-09-12T11:29:23+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-9af8cc",
+    "run_id": 49682128942,
+    "artifact_id": 16947537375,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "656c0e266aa5c7b538d2c93e21eab0a343d93257975dd22edefd841b12fcbe42",
+     "duration_sec": 73.7,
+     "resolution": {
+      "width": 816,
+      "height": 494,
+      "short_edge": 494
+     },
+     "source_url": "https://m.weibo.cn/detail/5210014693721828"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.07s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段中未包含嘉宾针对特定话题的实质性判断、理由或结论。所有句子均为过渡性语言、口误或无意义的寒暄，无法构成独立成片的完整表达。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49682128942,
+    "artifact_id": 16947537375,
+    "name": "production-reject-ly-1216-9af8cc",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 0.07s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5195136960564377",
@@ -347089,6 +347158,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/crKoNM7dlx08hHHYhNqg01041200TRWG0E010.mp4",
    "ts": 1797380234,
    "error": "整段取景预检：源 167.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1216-9af8cc",
+   "key": "weibo_search:5210014693721828",
+   "video_id": "https://f.video.weibocdn.com/o0/8Fd3NsAMlx08rlwLSqJy01041200lVS70E010.mp4",
+   "ts": 1797381250,
+   "error": "整段取景预检：源 0.07s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
