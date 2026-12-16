@@ -207116,7 +207116,47 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-19T13:03:32+00:00"
+   "publish_time": "2026-05-19T13:03:32+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-e72626",
+    "run_id": 49846740365,
+    "artifact_id": 17026078367,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c19bb83f96a74215825c5331aeef542ac3a68a8911b20db0bf1be8ee4b1334ab",
+     "duration_sec": 220.24,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV19CLz6gEVL"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 32.41s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 93%（BV1efknzrEv7）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 95%（BV1efknzrEv7）"
+     }
+    ]
+   },
+   "source_check_report_id": 17026078367,
+   "source_check_run_id": 49846740365,
+   "last_error": "整段取景预检：源 32.41s，来源角标覆盖必须保留的人脸或头顶区域",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797442147
   },
   {
    "key": "bilibili_search:BV19B5M6JESw",
@@ -207192,7 +207232,8 @@
    },
    "last_error": "整段取景预检：源 169.95s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5320834123301940",
