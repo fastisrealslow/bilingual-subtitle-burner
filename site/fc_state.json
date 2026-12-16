@@ -205011,10 +205011,14 @@
    "publish_time": "2025-11-14T07:43:56+00:00",
    "production_failure_summary": {
     "slug": "ly-1014-83ee23",
-    "run_id": 40035905368,
-    "artifact_id": 12537277014,
+    "run_id": 49788548612,
+    "artifact_id": 16995438037,
     "accepted": 0,
     "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
      {
       "stage": "editorial-selection",
       "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
@@ -205022,7 +205026,7 @@
     ],
     "source_context": {
      "passed": true,
-     "source_sha256": "832fb592a56b555ce3d4545cebd81c0e67bc53e8649945519c06f675fb80d3a8",
+     "source_sha256": "fcc6454c836a21ee7b41e6d3d19800da2c1f80f2debb7c3ad8a46cea5376decb",
      "duration_sec": 252.77,
      "resolution": {
       "width": 1280,
@@ -205032,16 +205036,16 @@
      "source_url": "https://www.bilibili.com/video/BV1jjCMBdEZu"
     }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 40035905368,
     "artifact_id": 12537277014,
     "name": "production-reject-ly-1014-83ee23",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 38585033357,
@@ -205059,10 +205063,11 @@
      "ts": 1797421243
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 40035905368,
-   "source_check_run_id": 40035905368,
-   "source_check_attempts": 3
+   "source_check_run_id": 49788548612,
+   "source_check_attempts": 3,
+   "source_check_report_id": 16995438037
   }
  ],
  "makeup_receipts": {
