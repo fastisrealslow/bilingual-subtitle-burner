@@ -203904,7 +203904,8 @@
     "name": "production-reject-ly-1216-e93b08",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4800851681479176",
@@ -204171,7 +204172,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-08-18T01:42:07+08:00"
+   "publish_time": "2024-08-18T01:42:07+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-097e31",
+    "run_id": 49762721978,
+    "artifact_id": 16982815680,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a6994992ce610ee839ae63147677242702cf2bebff2a15a2e86d29542327771c",
+     "duration_sec": 232.9,
+     "resolution": {
+      "width": 1080,
+      "height": 1440,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5068535636427190"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 73%（BV1uFxY6kE7K）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49762721978,
+    "artifact_id": 16982815680,
+    "name": "production-reject-ly-1216-097e31",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 73%（BV1uFxY6kE7K）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV11r421W7Ni",
@@ -351723,6 +351757,13 @@
    "video_id": "BV1zhCDzKEHV",
    "ts": 1797413271,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"对于消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人这个赛道\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“老年人”疑似识别污染，需核实是否为口误或专有名词\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上的人\", \"kind\": \"unintelligible_term\", \"reason\": \"数字“七十八”在人口统计语境下极不寻常，疑似识别错误\"}, {\"sentence_id\": 2, \"quote\": \"二十五年以后，这个数量达能达到现在的十倍，三亿多。\", \"suspect_quote\": \"二十五年以后\", \"kind\": \"unintelligible_term\", \"reason\": \"时间跨度“二十五年”与上下文逻辑需核实，疑似识别污染\"}]"
+  },
+  {
+   "slug": "ly-1216-097e31",
+   "key": "weibo_search:5068535636427190",
+   "video_id": "https://f.video.weibocdn.com/u0/rstVgkC0gx08hiP5ENYY01041201o7740E010.mp4",
+   "ts": 1797414193,
+   "error": "与已发布内容文字指纹重复：转写片段重合 73%（BV1uFxY6kE7K）"
   }
  ],
  "reviewed_third_video_0910": {
