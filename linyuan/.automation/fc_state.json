@@ -207693,8 +207693,8 @@
    "publish_time": "2026-05-19T13:03:32+00:00",
    "production_failure_summary": {
     "slug": "ly-1216-e72626",
-    "run_id": 49846740365,
-    "artifact_id": 17026078367,
+    "run_id": 49860718257,
+    "artifact_id": 17029587951,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -207726,11 +207726,12 @@
      }
     ]
    },
-   "source_check_report_id": 17026078367,
-   "source_check_run_id": 49846740365,
+   "source_check_report_id": 17029587951,
+   "source_check_run_id": 49860718257,
    "last_error": "整段取景预检：源 32.41s，来源角标覆盖必须保留的人脸或头顶区域",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797445724
   },
   {
    "key": "bilibili_search:BV11r421W7Ni",
@@ -207831,7 +207832,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-05T06:55:54+00:00"
+   "publish_time": "2026-02-05T06:55:54+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-f6e5eb",
+    "run_id": 49863663269,
+    "artifact_id": 17031635654,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "251fdb896b8cd4c0cef6b163fa450ad7103283d247c709bcd185c8210a09517d",
+     "duration_sec": 193.13,
+     "resolution": {
+      "width": 720,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1QFFhz9EkM"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 79%（BV1UVWm6GEFd）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49863663269,
+    "artifact_id": 17031635654,
+    "name": "production-reject-ly-1216-f6e5eb",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 79%（BV1UVWm6GEFd）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5261622533692961",
@@ -355857,6 +355891,13 @@
    "video_id": "BV17cwQzhEi3",
    "ts": 1797443162,
    "error": "整段取景预检：源 88.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1216-f6e5eb",
+   "key": "bilibili_search:BV1QFFhz9EkM",
+   "video_id": "BV1QFFhz9EkM",
+   "ts": 1797443923,
+   "error": "与已发布内容文字指纹重复：转写片段重合 79%（BV1UVWm6GEFd）"
   }
  ],
  "reviewed_third_video_0910": {
