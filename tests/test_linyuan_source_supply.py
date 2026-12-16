@@ -53,10 +53,26 @@ def test_source_yield_counts_actual_unused_files_and_preserves_failure_stages():
     assert 'terminal_quality-service' not in group
 
 
+def verified_live_parts(parts):
+    """Dedup/mix fixtures need retained cover evidence as well as motion."""
+    for row in parts:
+        if row['render_mode'] != 'live_video_card':
+            continue
+        start = row['index'] * 150
+        spans = row.setdefault('segments', [dict(start=start,end=start+120)])
+        face = dict(engine='opencv_yunet_sface_cpu', cosine_score=.65, threshold=.363,
+                    source_second=spans[0]['start']+10)
+        row.update(cover_person_image_source='verified_source_frame',cover_person_image_verified=True,
+                   motion=dict(passed=True),cover_proof=dict(source_kind='verified_source_frame',
+                   source_identity=face,style='scene',face_fully_visible=True,feed_safe_face=True,
+                   automatic_cover_policy=2026121201))
+    return parts
+
+
 def payload(parts):
     return dict(quality_gate_version=fc.QUALITY_GATE_VERSION,
                 editorial_policy_version=fc.editorial.VERSION,updated_at=time.time(),
-                artifacts=[dict(slug='mother',parts=parts)])
+                artifacts=[dict(slug='mother',parts=verified_live_parts(parts))])
 
 
 def test_jobs_and_unknown_links_are_not_ready_stock():
@@ -133,11 +149,13 @@ def test_two_layouts_of_one_argument_cannot_inflate_ready_stock(monkeypatch):
                            for s in ('portrait','wide')],published={})
     records=[dict(slug=s,parts=[dict(index=0,status='verified',source_sha256='mother',
         sha256=s,segments=[dict(start=0,end=130)],render_mode='live_video_card')]) for s in ('portrait','wide')]
+    for record in records:verified_live_parts(record['parts'])
     assert source_supply.inventory_counts(records,state)['verified_live']==1
     state['published']['other']=dict(source_url=state['dispatched'][0]['source_url'],parts=[
         dict(bvid='BVposted',source_sha256='mother',source_segments=[dict(start=0,end=130)])])
     assert source_supply.inventory_counts(records,state)['verified_live']==0
     records[1]['parts'][0]['segments']=[dict(start=150,end=280)]
+    for record in records:verified_live_parts(record['parts'])
     assert source_supply.inventory_counts(records,state)['verified_live']==1
 
 
