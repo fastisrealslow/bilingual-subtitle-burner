@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1797406579,
-  "inventory_updated_at": 1797406287,
+  "updated_at": 1797406931,
+  "inventory_updated_at": 1797406913,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 294,
-      "shortfall": 606,
+      "verified": 295,
+      "shortfall": 605,
       "by_layout": {
         "portrait": 74,
-        "landscape": 220
+        "landscape": 221
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8585,
-      "shortfall": 1415
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,8 +38,8 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 294,
-    "active_or_recovering_sources": 7,
+    "verified_daily_stock": 295,
+    "active_or_recovering_sources": 6,
     "waiting_candidates": 587,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 294,
+      "verified_stock_snapshot": 295,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 74,
-        "landscape": 220
+        "landscape": 221
       },
       "full_schedule_days": 24,
       "required_week_shortfall": 0,
@@ -640,7 +640,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797406576,
+    "updated_at": 1797406926,
     "records": 24640,
     "video_records": 21971,
     "initial_candidates": 826,
@@ -5361,14 +5361,14 @@
     ]
   },
   "inventory": {
-    "verified_live": 294,
+    "verified_live": 295,
     "verified_audio_card": 0,
-    "verified_landscape": 220,
+    "verified_landscape": 221,
     "verified_portrait": 74,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 294,
+    "daily_mix_usable": 295,
     "target_reserve": 12,
     "publishable_now": 0
   },
@@ -5379,11 +5379,10 @@
     "interrupted": 14,
     "excluded": 131,
     "experiment_fallback": 237,
-    "ready": 157,
+    "ready": 158,
     "validation_failed": 2,
     "retry_queued": 2,
     "unknown": 2,
-    "awaiting_validation": 1,
     "running": 4
   },
   "tasks": [
@@ -79311,8 +79310,8 @@
     },
     {
       "slug": "ly-1216-688b20",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1797404993,
         "failed": null,
@@ -120247,6 +120246,17 @@
       "run_number": 6708,
       "display_title": "中文源出片 · ly-1216-3e36ae"
     },
+    "ly-1216-688b20": {
+      "id": 49741208924,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-16T07:09:53Z",
+      "updated_at": "2026-12-16T07:31:38Z",
+      "run_started_at": "2026-12-16T07:09:53Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49741208924",
+      "run_number": 6706,
+      "display_title": "中文源出片 · ly-1216-688b20"
+    },
     "ly-1216-61041f": {
       "id": 49745116735,
       "status": "in_progress",
@@ -120290,17 +120300,6 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49745019321",
       "run_number": 6709,
       "display_title": "中文源出片 · ly-1216-eed7a0"
-    },
-    "ly-1216-688b20": {
-      "id": 49741208924,
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-16T07:09:53Z",
-      "updated_at": "2026-12-16T07:31:38Z",
-      "run_started_at": "2026-12-16T07:09:53Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49741208924",
-      "run_number": 6706,
-      "display_title": "中文源出片 · ly-1216-688b20"
     }
   }
 }
