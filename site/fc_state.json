@@ -205680,7 +205680,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1sm1ezMEsD）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4707366450234079",
@@ -205726,7 +205727,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-12-09T16:19:43+08:00"
+   "publish_time": "2021-12-09T16:19:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-6ff309",
+    "run_id": 49802942626,
+    "artifact_id": 17001894036,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "75cdd8e379822fc64090c662d601a314c04f78e367339d19e8cbea8e8937ab31",
+     "duration_sec": 73.1,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4712529224008461"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"又比如说我们医医这个医药公司，它如果说是营业额，又比如说我们它销售额有一百亿，是吧？\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“医药”误识别为“医医”，属于专名错写，需核实原音确认是否为特定公司简称或口误。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"那么我们如果把把这些无效的的东西都剔除了，就扣费后的那个GGROE就非常高了。\", \"suspect_quote\": \"扣费后的那个GGROE\", \"kind\": \"unintelligible_term\", \"reason\": \"“扣费”应为“扣非”，\", \"reported_suspect_quote\": \"扣费后的那个 GGROE\", \"quote_binding\": \"unique_contiguous_cjk_latin_layout_space\"}, {\"sentence_id\": 3, \"quote\": \"那么我们"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49802942626,
+    "artifact_id": 17001894036,
+    "name": "production-reject-ly-1216-6ff309",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"又比如说我们医医这个医药公司，它如果说是营业额，又比如说我们它销售额有一百亿，是吧？\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“医药”误识别为“医医”，属于专名错写，需核实原音确认是否为特定公司简称或口误。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一药\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"疑似将“一种”或某具体药品名误识别为“一药”，属于专名错写，需核实原音确认是否为行业术语或口误。\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一期些\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"疑似将“一些”误识别为“一期些”，属于普通通用词识别污染，需核实原音确认是否为口误或特定术语。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5050168913955137",
@@ -205749,7 +205787,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-06-28T09:19:19+08:00"
+   "publish_time": "2024-06-28T09:19:19+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-ec5693",
+    "run_id": 49802982050,
+    "artifact_id": 17001593609,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "299d6e992b5f85a5ddc26e9e4ac62fb9accaf3a7a50e092a07c3b0ebddd3d05c",
+     "duration_sec": 69.89,
+     "resolution": {
+      "width": 720,
+      "height": 1556,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5050168913955137"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49802982050,
+    "artifact_id": 17001593609,
+    "name": "production-reject-ly-1216-ec5693",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4646850894239043",
@@ -353425,6 +353496,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/BM3G0kVflx08eumnKyg001041200m2tJ0E010.mp4",
    "ts": 1797426690,
    "error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1sm1ezMEsD）"
+  },
+  {
+   "slug": "ly-1216-ec5693",
+   "key": "weibo_search:5050168913955137",
+   "video_id": "https://f.video.weibocdn.com/o0/1W6ZTJfOlx08fZZ3xexO01041200aYXl0E010.mp4",
+   "ts": 1797427212,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1216-6ff309",
+   "key": "weibo_search:4712529224008461",
+   "video_id": "https://f.video.weibocdn.com/o0/yo0e9tUYlx07S1TQSMLS01041200qt0Z0E010.mp4",
+   "ts": 1797427213,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"又比如说我们医医这个医药公司，它如果说是营业额，又比如说我们它销售额有一百亿，是吧？\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“医药”误识别为“医医”，属于专名错写，需核实原音确认是否为特定公司简称或口误。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一药\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"疑似将“一种”或某具体药品名误识别为“一药”，属于专名错写，需核实原音确认是否为行业术语或口误。\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一期些\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"疑似将“一些”误识别为“一期些”，属于普通通用词识别污染，需核实原音确认是否为口误或特定术语。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
