@@ -205770,7 +205770,8 @@
    },
    "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4646850894239043",
@@ -205793,7 +205794,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-06-11T10:37:30+08:00"
+   "publish_time": "2021-06-11T10:37:30+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-4fe419",
+    "run_id": 49803024715,
+    "artifact_id": 17003328709,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2481c9ee7bdb36f877f20d09a7bab80271ac91b42218d8131b085a014e1d3614",
+     "duration_sec": 302.88,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/4646850894239043"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/891，总帧数4453；身份匹配但人脸短边不足96px的帧数891"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/403，总帧数2010；身份匹配但人脸短边不足96px的帧数403"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/131，总帧数650；身份匹配但人脸短边不足96px的帧数131"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49803024715,
+    "artifact_id": 17003328709,
+    "name": "production-reject-ly-1216-4fe419",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/891，总帧数4453；身份匹配但人脸短边不足96px的帧数891",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5027077272900756",
@@ -353724,6 +353766,13 @@
    "video_id": "https://f.video.weibocdn.com/qm0aTWhrlx07OTkTQayc0104120151M20E010.mp4",
    "ts": 1797428376,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0496, 2: 0.0556, 3: 0.0484, 4: 0.0212, 5: 0.0899, 6: 0.101, 7: 0.0582, 8: 0.1006, 9: 0.066, 10: 0.0825, 11: 0.067, 12: 0.0593, 13: 0.0434, 14: 0.0581, 15: 0.1004, 16: 0.0535, 17: 0.0845, 18: 0.025}"
+  },
+  {
+   "slug": "ly-1216-4fe419",
+   "key": "weibo_search:4646850894239043",
+   "video_id": "https://f.video.weibocdn.com/aiUDqqXtlx07NmP968sw01041200yYAa0E010.mp4",
+   "ts": 1797428410,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/891，总帧数4453；身份匹配但人脸短边不足96px的帧数891"
   }
  ],
  "reviewed_third_video_0910": {
