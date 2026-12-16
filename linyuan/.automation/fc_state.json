@@ -205454,7 +205454,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 59%（BV1SGxD64Exs）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4704484717233904",
@@ -205500,7 +205501,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-08-12T01:48:08+00:00"
+   "publish_time": "2023-08-12T01:48:08+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-18f1dd",
+    "run_id": 49798704309,
+    "artifact_id": 17000878506,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d63f4583711a5a539071306db981ab019c4cdc7c8f80ffcdc69eeee108adc8eb",
+     "duration_sec": 63.9,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1NV4y1Y75X"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 7.53s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 17.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49798704309,
+    "artifact_id": 17000878506,
+    "name": "production-reject-ly-1216-18f1dd",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 7.53s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5100362096709155",
@@ -205533,7 +205571,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[2, 3, 4, 5, 6, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{2: 0.1809, 3: 0.174, 4: 0.0044, 5: -0.0815, 6: -0.0478, 16: 0.1897, 17: 0.134, 18: 0.1428}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5027077272900756",
@@ -353269,6 +353308,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/RbbeOrZUlx08lu6x6qlO010412003VYR0E010.mp4",
    "ts": 1797425417,
    "error": "与已发布内容文字指纹重复：转写片段重合 59%（BV1SGxD64Exs）"
+  },
+  {
+   "slug": "ly-1216-18f1dd",
+   "key": "bilibili_search:BV1NV4y1Y75X",
+   "video_id": "BV1NV4y1Y75X",
+   "ts": 1797426056,
+   "error": "整段取景预检：源 7.53s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
