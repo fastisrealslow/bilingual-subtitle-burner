@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797456588,
+  "updated_at": 1797456841,
   "inventory_updated_at": 1797456574,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8606,
+      "shortfall": 1394
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 50,
-    "active_or_recovering_sources": 5,
+    "active_or_recovering_sources": 6,
     "waiting_candidates": 490,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -640,7 +640,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797456585,
+    "updated_at": 1797456838,
     "records": 24681,
     "video_records": 22011,
     "initial_candidates": 729,
@@ -4600,12 +4600,12 @@
     "complete": 251,
     "failed": 3405,
     "paused": 12,
-    "interrupted": 16,
+    "interrupted": 15,
     "excluded": 131,
     "experiment_fallback": 236,
     "ready": 176,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2,
     "running": 4
   },
@@ -80802,14 +80802,14 @@
     },
     {
       "slug": "ly-1216-dea1eb",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1797454377,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1797457594,
         "weekly_full_week": ""
       },
       "history_count": 1,
