@@ -207126,7 +207126,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4624110645415592",
@@ -207294,8 +207295,8 @@
    "publish_time": "2026-02-06T17:22:07+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-07198b",
-    "run_id": 49812435211,
-    "artifact_id": 17009000099,
+    "run_id": 49844664505,
+    "artifact_id": 17022841929,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -207315,15 +207316,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49812435211,
-    "artifact_id": 17009000099,
+    "run_id": 49844664505,
+    "artifact_id": 17022841929,
     "name": "production-reject-ly-1216-07198b",
     "retained": true
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "visual-preflight-v2": {
@@ -207358,7 +207359,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-22T08:19:06+00:00"
+   "publish_time": "2026-08-22T08:19:06+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49844715297,
+    "artifact_id": 17023590866,
+    "name": "source-reject-ly-1216-2a33ba",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1k8GV6VEdq",
@@ -355416,6 +355427,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/z5DAIs6Llx08yUKIA1G001041200uE9W0E010.mp4",
    "ts": 1797437861,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配426/625，总帧数994；身份匹配但人脸短边不足96px的帧数0"
+  },
+  {
+   "slug": "ly-1216-2a33ba",
+   "key": "bilibili_search:BV1GU816cEdd",
+   "video_id": "BV1GU816cEdd",
+   "ts": 1797439121,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
   }
  ],
  "reviewed_third_video_0910": {
