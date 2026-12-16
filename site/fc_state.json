@@ -202797,7 +202797,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-03-06T16:44:44+08:00"
+   "publish_time": "2024-03-06T16:44:44+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-eed7a0",
+    "run_id": 49745019321,
+    "artifact_id": 16973719544,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "351af7ebd7f66c565fe09bfcadca82ae396a6a64deda08e7393c2cfcf281dc50",
+     "duration_sec": 82.47,
+     "resolution": {
+      "width": 720,
+      "height": 756,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5008968787431225"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49745019321,
+    "artifact_id": 16973719544,
+    "name": "production-reject-ly-1216-eed7a0",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4800851681479176",
@@ -349756,6 +349797,13 @@
    "video_id": "https://fb.video.weibocdn.com/o8/OQXpxaE1lx08sJoxvzDq0104120076AH0E018.mp4",
    "ts": 1797407545,
    "error": "与已发布内容文字指纹重复：转写片段重合 92%（BV1SGxD64Exs）"
+  },
+  {
+   "slug": "ly-1216-eed7a0",
+   "key": "weibo_search:5008968787431225",
+   "video_id": "https://f.video.weibocdn.com/o0/VCwq2M4Zlx08d4Dwf7cY01041200jkRy0E010.mp4",
+   "ts": 1797407556,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
