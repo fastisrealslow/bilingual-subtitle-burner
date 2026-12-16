@@ -211074,11 +211074,12 @@
     "basis": "unknown"
    },
    "publish_time": "2021-03-31T10:20:52+08:00",
-   "source_check_report_id": 17057473461,
-   "source_check_run_id": 49927205552,
+   "source_check_report_id": 17059684537,
+   "source_check_run_id": 49931909453,
    "last_error": "微博下载器未能取得媒体",
    "failure_stage": "source-fetch",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797466010
   },
   {
    "key": "bilibili_search:BV1QvmjBJEWE",
@@ -211147,7 +211148,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-15T11:08:45+08:00"
+   "publish_time": "2025-09-15T11:08:45+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49932006814,
+    "artifact_id": 17061418276,
+    "name": "source-reject-ly-1216-14b923",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -359409,6 +359420,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/QAxsIiOLgx08c45ikLpS010412009PQX0E010.mp4",
    "ts": 1797463653,
    "error": "整段取景预检：源 41.30s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1216-14b923",
+   "key": "weibo_search:5211096665559955",
+   "video_id": "https://f.video.weibocdn.com/o0/n8paK9tPlx08rqi0ZDn20104120047GQ0E010.mp4",
+   "ts": 1797464209,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
   }
  ],
  "reviewed_third_video_0910": {
