@@ -205177,7 +205177,8 @@
    },
    "last_error": "整段取景预检：源 11.73s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5233027347384254",
@@ -205200,7 +205201,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-14T23:33:27+08:00"
+   "publish_time": "2025-11-14T23:33:27+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-b3a44b",
+    "run_id": 49792143192,
+    "artifact_id": 16997501914,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2f40cb58a194719a0985767907f411b26d21e45806317462cccb3428ca9c0978",
+     "duration_sec": 41.63,
+     "resolution": {
+      "width": 870,
+      "height": 1920,
+      "short_edge": 870
+     },
+     "source_url": "https://m.weibo.cn/detail/5233027347384254"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"比如刚才我说的，茅台，大家现在看看的都是不喝酒。\", \"suspect_quote\": \"茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文为口语举例，‘茅台’作为具体品牌名在转写中可能因发音不清被误识别，需核对原音确认是否为泛指或特定指代。\"}, {\"sentence_id\": 2, \"quote\": \"随着你人对什么都不感兴趣的时候，你又又回到酒吧。\", \"suspect_quote\": \"你人\", \"kind\": \"unintelligible_term\", \"reason"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49792143192,
+    "artifact_id": 16997501914,
+    "name": "production-reject-ly-1216-b3a44b",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"比如刚才我说的，茅台，大家现在看看的都是不喝酒。\", \"suspect_quote\": \"茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文为口语举例，‘茅台’作为具体品牌名在转写中可能因发音不清被误识别，需核对原音确认是否为泛指或特定指代。\"}, {\"sentence_id\": 2, \"quote\": \"随着你人对什么都不感兴趣的时候，你又又回到酒吧。\", \"suspect_quote\": \"你人\", \"kind\": \"unintelligible_term\", \"reason\": \"'你人'不符合汉语语法及语义，疑似‘有人’或‘人们’的识别污染，需核对原音。\"}, {\"sentence_id\": 4, \"quote\": \"汽车给你个东西，汽车，腕表，这老王给我的腕表，是吧？\", \"suspect_quote\": \"汽车给你个东西，汽车\", \"kind\": \"unintelligible_term\", \"reason\": \"'汽车给你个东西'语义不通，疑似‘比如’或‘像’等词的识别污染，且重复‘汽车’不符合口语逻辑，需核对原音。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5169853163899698",
@@ -205233,7 +205267,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 4]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: -0.0137, 2: -0.0314, 4: -0.0672}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5159010320781355",
@@ -352883,6 +352918,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/UesfPmcClx08t1DMY01G010412004X8x0E010.mp4",
    "ts": 1797423296,
    "error": "整段取景预检：源 11.73s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1216-b3a44b",
+   "key": "weibo_search:5233027347384254",
+   "video_id": "https://f.video.weibocdn.com/u0/WbV8hAolgx08sYOBYAWI010412008kXJ0E010.mp4",
+   "ts": 1797423838,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"比如刚才我说的，茅台，大家现在看看的都是不喝酒。\", \"suspect_quote\": \"茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文为口语举例，‘茅台’作为具体品牌名在转写中可能因发音不清被误识别，需核对原音确认是否为泛指或特定指代。\"}, {\"sentence_id\": 2, \"quote\": \"随着你人对什么都不感兴趣的时候，你又又回到酒吧。\", \"suspect_quote\": \"你人\", \"kind\": \"unintelligible_term\", \"reason\": \"'你人'不符合汉语语法及语义，疑似‘有人’或‘人们’的识别污染，需核对原音。\"}, {\"sentence_id\": 4, \"quote\": \"汽车给你个东西，汽车，腕表，这老王给我的腕表，是吧？\", \"suspect_quote\": \"汽车给你个东西，汽车\", \"kind\": \"unintelligible_term\", \"reason\": \"'汽车给你个东西'语义不通，疑似‘比如’或‘像’等词的识别污染，且重复‘汽车’不符合口语逻辑，需核对原音。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
