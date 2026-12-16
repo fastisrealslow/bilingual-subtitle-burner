@@ -202113,7 +202113,8 @@
    },
    "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4790752506283624",
@@ -202231,7 +202232,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-02T03:31:42+00:00"
+   "publish_time": "2026-02-02T03:31:42+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-b3a14e",
+    "run_id": 49699194194,
+    "artifact_id": 16955239227,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d54ed0983365ef823fdf69106971f2ea8a461075f3951893c5832b24e7249222",
+     "duration_sec": 356.4,
+     "resolution": {
+      "width": 960,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1U6FPzrELn"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 10, \"quote\": \"到今年，派了一次息，就是一块二毛八。\", \"suspect_quote\": \"一块二毛八\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 11, \"quote\": \"最近还要再派派一次，美股啊，还要派两块四毛五。\", \"suspect_quote\": \"两块四毛五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\""
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 84%（BV1o3YL6dEoa）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49699194194,
+    "artifact_id": 16955239227,
+    "name": "production-reject-ly-1216-b3a14e",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 10, \"quote\": \"到今年，派了一次息，就是一块二毛八。\", \"suspect_quote\": \"一块二毛八\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 11, \"quote\": \"最近还要再派派一次，美股啊，还要派两块四毛五。\", \"suspect_quote\": \"两块四毛五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 12, \"quote\": \"就是我今年一年的派息，一块二毛八加两块四毛五，就差不多我当年的本钱都派回来。\", \"suspect_quote\": \"一块二毛八加两块四毛五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 13, \"quote\": \"而且过去几年都是派的一块二毛八。\", \"suspect_quote\": \"一块二毛八\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5302794761277706",
@@ -202277,7 +202327,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-13T21:35:22+08:00"
+   "publish_time": "2026-02-13T21:35:22+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49701753621,
+    "artifact_id": 16955671198,
+    "name": "source-reject-ly-1216-ebb33b",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5257908636884549",
@@ -349018,6 +349078,20 @@
    "video_id": "https://f.video.weibocdn.com/7tMVk7D0lx07PHHQXMMo01041200lzgm0E010.mp4",
    "ts": 1797387997,
    "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1216-ebb33b",
+   "key": "weibo_search:5265974925198029",
+   "video_id": "https://f.video.weibocdn.com/o0/fo3BLBxLlx08vjDgeR4c01041200fL0Z0E010.mp4",
+   "ts": 1797388524,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1216-b3a14e",
+   "key": "bilibili_search:BV1U6FPzrELn",
+   "video_id": "BV1U6FPzrELn",
+   "ts": 1797388524,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 10, \"quote\": \"到今年，派了一次息，就是一块二毛八。\", \"suspect_quote\": \"一块二毛八\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 11, \"quote\": \"最近还要再派派一次，美股啊，还要派两块四毛五。\", \"suspect_quote\": \"两块四毛五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 12, \"quote\": \"就是我今年一年的派息，一块二毛八加两块四毛五，就差不多我当年的本钱都派回来。\", \"suspect_quote\": \"一块二毛八加两块四毛五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 13, \"quote\": \"而且过去几年都是派的一块二毛八。\", \"suspect_quote\": \"一块二毛八\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}]"
   }
  ],
  "reviewed_third_video_0910": {
