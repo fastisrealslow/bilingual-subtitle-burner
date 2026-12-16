@@ -202820,7 +202820,43 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-08-10T09:41:39+08:00"
+   "publish_time": "2022-08-10T09:41:39+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-bb78a0",
+    "run_id": 49745045092,
+    "artifact_id": 16975240813,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e2ccf7b62145010cf065c264e416864cb4cdb941462a9ce509ef828f395271b6",
+     "duration_sec": 81.34,
+     "resolution": {
+      "width": 1080,
+      "height": 1302,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4800851681479176"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 7.27s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 57.33s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 10.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "source_check_report_id": 16975240813,
+   "source_check_run_id": 49745045092,
+   "last_error": "整段取景预检：源 7.27s，来源角标覆盖必须保留的人脸或头顶区域",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797408446
   },
   {
    "key": "weibo_search:5229523773686728",
@@ -202843,7 +202879,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-05T07:31:30+08:00"
+   "publish_time": "2025-11-05T07:31:30+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-4bfd82",
+    "run_id": 49745078701,
+    "artifact_id": 16973548817,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a20fe5d5acfc54e2246e117c9b915ab21d67fb41d09945da591e24e91af8b1f6",
+     "duration_sec": 33.62,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5229523773686728"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 92%（BV1SGxD64Exs）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49745078701,
+    "artifact_id": 16973548817,
+    "name": "production-reject-ly-1216-4bfd82",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 92%（BV1SGxD64Exs）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5262980487054058",
@@ -202889,7 +202958,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-06-13T10:20:44+08:00"
+   "publish_time": "2024-06-13T10:20:44+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49746534591,
+    "artifact_id": 16974678428,
+    "name": "source-reject-ly-1216-c597f9",
+    "retained": true
+   },
+   "last_error": "清理后预计短边 392 < 480",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -349663,6 +349742,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/YLB15fd5lx08ltIzKLVe01041200oLkx0E010.mp4",
    "ts": 1797406380,
    "error": "与已发布内容文字指纹重复：转写片段重合 93%（BV154ytzeEaK）"
+  },
+  {
+   "slug": "ly-1216-c597f9",
+   "key": "weibo_search:5044748551718346",
+   "video_id": "https://f.video.weibocdn.com/o0/iWTIdJLolx08fC7UI34Y01041200d1250E010.mp4",
+   "ts": 1797407544,
+   "error": "清理后预计短边 392 < 480"
+  },
+  {
+   "slug": "ly-1216-4bfd82",
+   "key": "weibo_search:5229523773686728",
+   "video_id": "https://fb.video.weibocdn.com/o8/OQXpxaE1lx08sJoxvzDq0104120076AH0E018.mp4",
+   "ts": 1797407545,
+   "error": "与已发布内容文字指纹重复：转写片段重合 92%（BV1SGxD64Exs）"
   }
  ],
  "reviewed_third_video_0910": {
