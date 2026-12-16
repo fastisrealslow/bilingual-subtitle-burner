@@ -202094,7 +202094,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-07-13T12:51:08+08:00"
+   "publish_time": "2022-07-13T12:51:08+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-5444af",
+    "run_id": 49699136967,
+    "artifact_id": 16953109831,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4825d61618fa3ef0c900a1cfb0cea2c1c590cfbbfbc32385d3bf3dbd5431e650",
+     "duration_sec": 64.39,
+     "resolution": {
+      "width": 770,
+      "height": 566,
+      "short_edge": 566
+     },
+     "source_url": "https://m.weibo.cn/detail/4790752506283624"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1yxCXz7EbU）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 97%（BV1yxCXz7EbU）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49699136967,
+    "artifact_id": 16953109831,
+    "name": "production-reject-ly-1216-5444af",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1yxCXz7EbU）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1tXFHz4Ev7",
@@ -202117,7 +202154,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-07T08:32:09+00:00"
+   "publish_time": "2026-02-07T08:32:09+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49699171104,
+    "artifact_id": 16954316442,
+    "name": "source-reject-ly-1216-abce6c",
+    "retained": true
+   },
+   "last_error": "取源未完成：ExclusivePreviewOnly: 当前账号仅有专属内容预览：30.30s，原分集 422.00s，不能用作完整母片",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1U6FPzrELn",
@@ -348837,6 +348884,20 @@
    "video_id": "https://f.video.weibocdn.com/n4CIOdt9lx07PW5DipkY01041200g1bD0E010.mp4",
    "ts": 1797386766,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1216-abce6c",
+   "key": "bilibili_search:BV1tXFHz4Ev7",
+   "video_id": "BV1tXFHz4Ev7",
+   "ts": 1797387467,
+   "error": "取源未完成：ExclusivePreviewOnly: 当前账号仅有专属内容预览：30.30s，原分集 422.00s，不能用作完整母片"
+  },
+  {
+   "slug": "ly-1216-5444af",
+   "key": "weibo_search:4790752506283624",
+   "video_id": "https://f.video.weibocdn.com/u0/u6hqRTzygx07XAbUbNzq01041200bAuV0E010.mp4",
+   "ts": 1797387468,
+   "error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1yxCXz7EbU）"
   }
  ],
  "reviewed_third_video_0910": {
