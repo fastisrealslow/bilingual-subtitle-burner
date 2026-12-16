@@ -209802,7 +209802,60 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-11-17T08:54:06+08:00"
+   "publish_time": "2021-11-17T08:54:06+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-490e5d",
+    "run_id": 49908186430,
+    "artifact_id": 17054060431,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "cd8a411b7260f21d610bda952ce4015ab30861623aa14954f5828839cc83674e",
+     "duration_sec": 486.25,
+     "resolution": {
+      "width": 838,
+      "height": 492,
+      "short_edge": 492
+     },
+     "source_url": "https://m.weibo.cn/detail/4704444542879263"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配741/1242，总帧数2504；身份匹配但人脸短边不足96px的帧数379"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_quote 缺失：原话中主持人连续提问（句 0-1），嘉宾未形成明确的观点陈述或结论性判断，后续内容多为对整体市场的描述、对听众的劝诫及情绪化表达，缺乏可提取的‘实际判断’作为 claim_quote。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配376/703，总帧数1634；身份匹配但人脸短边不足96px的帧数16"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段中虽有叙事和对话，但缺乏明确的观点陈述（claim）及支撑该观点的理由（reasoning），不符合‘独立成片’所需的完整表达结构。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 175.27s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 368.30s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49908186430,
+    "artifact_id": 17054060431,
+    "name": "production-reject-ly-1216-490e5d",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配741/1242，总帧数2504；身份匹配但人脸短边不足96px的帧数379",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4969443146860549",
@@ -209928,7 +209981,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-21T11:07:26+08:00"
+   "publish_time": "2026-02-21T11:07:26+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-9e7300",
+    "run_id": 49912263328,
+    "artifact_id": 17051949010,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a7f4035007a2223bd853c7cc82cbd8255634856776cdb0dd94485fff9edc39d3",
+     "duration_sec": 46.07,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5268716002477552"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49912263328,
+    "artifact_id": 17051949010,
+    "name": "production-reject-ly-1216-9e7300",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4693040918693650",
@@ -358152,6 +358238,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/YWf4Ke4mlx08bgTmQlAs010412017PYL0E010.mp4",
    "ts": 1797457295,
    "error": "整段取景预检：源 171.31s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1216-9e7300",
+   "key": "weibo_search:5268716002477552",
+   "video_id": "https://f.video.weibocdn.com/o0/BKNeJ8oxlx08vvLke00w01041200a6qm0E010.mp4",
+   "ts": 1797458389,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1216-490e5d",
+   "key": "weibo_search:4704444542879263",
+   "video_id": "https://f.video.weibocdn.com/u0/TPQaJYVPgx07RsjEr9F6010412019BRK0E010.mp4",
+   "ts": 1797458390,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配741/1242，总帧数2504；身份匹配但人脸短边不足96px的帧数379"
   }
  ],
  "reviewed_third_video_0910": {
