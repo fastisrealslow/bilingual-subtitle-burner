@@ -205890,7 +205890,24 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-04-18T08:46:58+08:00"
+   "publish_time": "2024-04-18T08:46:58+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-722492",
+    "run_id": 49806731793,
+    "artifact_id": 17005790501,
+    "accepted": 0,
+    "source_context": null,
+    "failures": [
+     {
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
+     }
+    ]
+   },
+   "source_check_report_id": 17005790501,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
+   "failure_stage": "media-tools-runtime",
+   "source_check_retry_after": 1797429281
   },
   {
    "key": "weibo_search:4668324107256244",
@@ -205913,7 +205930,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-08-09T16:44:22+08:00"
+   "publish_time": "2021-08-09T16:44:22+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49806766057,
+    "artifact_id": 17004986139,
+    "name": "source-reject-ly-1216-966e97",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0496, 2: 0.0556, 3: 0.0484, 4: 0.0212, 5: 0.0899, 6: 0.101, 7: 0.0582, 8: 0.1006, 9: 0.066, 10: 0.0825, 11: 0.067, 12: 0.0593, 13: 0.0434, 14: 0.0581, 15: 0.1004, 16: 0.0535, 17: 0.0845, 18: 0.025}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:4497370572380786",
@@ -205936,7 +205963,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-04-24T22:56:04+08:00"
+   "publish_time": "2020-04-24T22:56:04+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49808631712,
+    "artifact_id": 17005518037,
+    "name": "source-reject-ly-1216-26c9fb",
+    "retained": true
+   },
+   "last_error": "原始素材短边 368 < 480（368x640），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5143806223582316",
@@ -353672,6 +353709,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/yo0e9tUYlx07S1TQSMLS01041200qt0Z0E010.mp4",
    "ts": 1797427213,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"又比如说我们医医这个医药公司，它如果说是营业额，又比如说我们它销售额有一百亿，是吧？\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“医药”误识别为“医医”，属于专名错写，需核实原音确认是否为特定公司简称或口误。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一药\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"疑似将“一种”或某具体药品名误识别为“一药”，属于专名错写，需核实原音确认是否为行业术语或口误。\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一期些\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"疑似将“一些”误识别为“一期些”，属于普通通用词识别污染，需核实原音确认是否为口误或特定术语。\"}]"
+  },
+  {
+   "slug": "ly-1216-26c9fb",
+   "key": "weibo_search:4497370572380786",
+   "video_id": "https://f.video.weibocdn.com/8KTdY92hlx07CKOyGkRW010412002pgg0E010.mp4",
+   "ts": 1797428375,
+   "error": "原始素材短边 368 < 480（368x640），画质不达标"
+  },
+  {
+   "slug": "ly-1216-966e97",
+   "key": "weibo_search:4668324107256244",
+   "video_id": "https://f.video.weibocdn.com/qm0aTWhrlx07OTkTQayc0104120151M20E010.mp4",
+   "ts": 1797428376,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0496, 2: 0.0556, 3: 0.0484, 4: 0.0212, 5: 0.0899, 6: 0.101, 7: 0.0582, 8: 0.1006, 9: 0.066, 10: 0.0825, 11: 0.067, 12: 0.0593, 13: 0.0434, 14: 0.0581, 15: 0.1004, 16: 0.0535, 17: 0.0845, 18: 0.025}"
   }
  ],
  "reviewed_third_video_0910": {
