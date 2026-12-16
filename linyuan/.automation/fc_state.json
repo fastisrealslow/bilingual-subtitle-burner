@@ -207243,7 +207243,8 @@
    },
    "last_error": "整段取景预检：源 126.37s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4618595689305211",
@@ -207629,7 +207630,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-17T05:05:55+00:00"
+   "publish_time": "2026-03-17T05:05:55+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-fe2190",
+    "run_id": 49856770594,
+    "artifact_id": 17029757232,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "972d9dea569ccbe2eec38b68c10a1d44781cd6a232cf213e08cb7e2633cad07f",
+     "duration_sec": 148.35,
+     "resolution": {
+      "width": 1280,
+      "height": 640,
+      "short_edge": 640
+     },
+     "source_url": "https://www.bilibili.com/video/BV17cwQzhEi3"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 88.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配338/594，总帧数1276；身份匹配但人脸短边不足96px的帧数256"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 112.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 119.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49856770594,
+    "artifact_id": 17029757232,
+    "name": "production-reject-ly-1216-fe2190",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 88.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1kDFfzpExK",
@@ -355750,6 +355796,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/cNDXra2elx08weVxZ5dS01041203PnMh0E020.mp4",
    "ts": 1797442365,
    "error": "整段取景预检：源 126.37s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1216-fe2190",
+   "key": "bilibili_search:BV17cwQzhEi3",
+   "video_id": "BV17cwQzhEi3",
+   "ts": 1797443162,
+   "error": "整段取景预检：源 88.27s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
