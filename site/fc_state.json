@@ -210829,7 +210829,8 @@
     "name": "production-reject-ly-1216-bc4975",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV11icBzKEgk",
@@ -210852,7 +210853,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-12T02:28:39+00:00"
+   "publish_time": "2026-03-12T02:28:39+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-c77ad6",
+    "run_id": 49928918303,
+    "artifact_id": 17061185497,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3491765aac2e2da93d265751596b0db46dd3351f536c906bbdc28605c14c3e61",
+     "duration_sec": 33.13,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV11icBzKEgk"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49928918303,
+    "artifact_id": 17061185497,
+    "name": "production-reject-ly-1216-c77ad6",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1JPcfzUEpN",
@@ -210965,7 +210999,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 5, \"quote\": \"但是嘴巴关于嘴巴的快速消费品的话，它占了整个这个工业利润的百分之七十。\", \"suspect_quote\": \"嘴巴关于嘴巴\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将‘快消品’或具体品类误识别为无意义的重复词组，导致语义不通。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5270676035605786",
@@ -211045,7 +211080,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-02T09:53:36+00:00"
+   "publish_time": "2026-02-02T09:53:36+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-e9e8ca",
+    "run_id": 49930647659,
+    "artifact_id": 17061478104,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b3fd63ae34fb5d6e14874b0767f4706759d0e3af8dee39fed13dc70a5e618762",
+     "duration_sec": 39.1,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1VGFNzSE3v"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49930647659,
+    "artifact_id": 17061478104,
+    "name": "production-reject-ly-1216-e9e8ca",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4620754786713817",
@@ -359427,6 +359495,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/n8paK9tPlx08rqi0ZDn20104120047GQ0E010.mp4",
    "ts": 1797464209,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1216-e9e8ca",
+   "key": "bilibili_search:BV1VGFNzSE3v",
+   "video_id": "BV1VGFNzSE3v",
+   "ts": 1797464222,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1216-c77ad6",
+   "key": "bilibili_search:BV11icBzKEgk",
+   "video_id": "BV11icBzKEgk",
+   "ts": 1797464227,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
