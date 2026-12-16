@@ -211262,7 +211262,35 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-05-19T10:47:48+08:00"
+   "publish_time": "2025-05-19T10:47:48+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-9b709d",
+    "run_id": 49933576345,
+    "artifact_id": 17062267269,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b5e05d2198f41f52bcafcd0edbd097a2eaf969904d5f3f1fb926e75ff02388d7",
+     "duration_sec": 31.16,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5167967236786757"
+    },
+    "failures": [
+     {
+      "stage": "asr-density",
+      "reason": "ASR 质量不合格：条内语速 1.43（阈值 3.0）且整段密度 0.35（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片"
+     }
+    ]
+   },
+   "source_check_report_id": 17062267269,
+   "source_check_run_id": 49933576345,
+   "last_error": "ASR 质量不合格：条内语速 1.43（阈值 3.0）且整段密度 0.35（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片",
+   "failure_stage": "asr-density",
+   "source_check_retry_after": 1797466275
   },
   {
    "key": "weibo_search:5146392121838508",
@@ -211368,7 +211396,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-04-14T15:39:01+08:00"
+   "publish_time": "2025-04-14T15:39:01+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49935215804,
+    "artifact_id": 17060549246,
+    "name": "source-reject-ly-1216-00311f",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[2]，scan_same=[1, 5]，scan_different=[6, 7, 8]，confidence=0.81，reason=CPU SFace逐帧比对；匹配2/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.4128, 5: 0.393, 6: 0.2592, 7: 0.2727, 8: 0.3218}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5087590818513046",
@@ -359688,6 +359726,13 @@
    "video_id": "BV1QvmjBJEWE",
    "ts": 1797464815,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"五粮液呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“呃”为口语填充词，非行业术语或实体名，属识别污染；需核实此处是否为口误、停顿或特定称谓。\"}]"
+  },
+  {
+   "slug": "ly-1216-00311f",
+   "key": "weibo_search:5155356946989481",
+   "video_id": "https://f.video.weibocdn.com/o0/iaZxj3s7lx08nsXq6MZq010412005Un60E010.mp4",
+   "ts": 1797465374,
+   "error": "人物不一致或无法确认：林园；initial_same=[2]，scan_same=[1, 5]，scan_different=[6, 7, 8]，confidence=0.81，reason=CPU SFace逐帧比对；匹配2/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.4128, 5: 0.393, 6: 0.2592, 7: 0.2727, 8: 0.3218}"
   }
  ],
  "reviewed_third_video_0910": {
