@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797413193,
+  "updated_at": 1797413378,
   "inventory_updated_at": 1797413179,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8590,
+      "shortfall": 1410
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -640,7 +640,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797413190,
+    "updated_at": 1797413375,
     "records": 24646,
     "video_records": 21976,
     "initial_candidates": 808,
@@ -5230,9 +5230,9 @@
   },
   "counts": {
     "complete": 250,
-    "failed": 3319,
+    "failed": 3320,
     "paused": 12,
-    "interrupted": 16,
+    "interrupted": 15,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 160,
@@ -79508,11 +79508,11 @@
     },
     {
       "slug": "ly-1216-e93b08",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"对于消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人这个赛道\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“老年人”疑似识别污染，需核实是否为口误或专有名词\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上的人\", \"kind\": \"unintelligible_term\", \"reason\": \"数字“七十八”在人口统计语境下极不寻常，疑似识别错误\"}, {\"sentence_id\": 2, \"quote\": \"二十五年以后，这个数量达能达到现在的十倍，三亿多。\", \"suspect_quote\": \"二十五年以后\", \"kind\": \"unintelligible_term\", \"reason\": \"时间跨度“二十五年”与上下文逻辑需核实，疑似识别污染\"}]",
       "signature": {
         "ts": 1797411625,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
