@@ -206915,7 +206915,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-15T04:38:39+08:00"
+   "publish_time": "2025-11-15T04:38:39+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-c02760",
+    "run_id": 49823082263,
+    "artifact_id": 17014975444,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "930d941d48c93310118eab468f47b1391f6a3b117d4ae549a2cd18af2cb9179f",
+     "duration_sec": 271.37,
+     "resolution": {
+      "width": 720,
+      "height": 960,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5233104152690723"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 74%（BV1tcHK6pEZq）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 42.10s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 224.70s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配231/572，总帧数1704；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 85%（BV1LxC9zTEvo）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49823082263,
+    "artifact_id": 17014975444,
+    "name": "production-reject-ly-1216-c02760",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1tcHK6pEZq）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5040719716680296",
@@ -206938,7 +206987,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-06-02T07:31:35+08:00"
+   "publish_time": "2024-06-02T07:31:35+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-af9650",
+    "run_id": 49825028625,
+    "artifact_id": 17015416366,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0776bd560b88b82f3ce8254c5433dd0a59bc1f1ec97700571cfc42d6d4437abb",
+     "duration_sec": 154.2,
+     "resolution": {
+      "width": 576,
+      "height": 640,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/5040719716680296"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/793，总帧数3964；身份匹配但人脸短边不足96px的帧数793"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/122，总帧数605；身份匹配但人脸短边不足96px的帧数122"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49825028625,
+    "artifact_id": 17015416366,
+    "name": "production-reject-ly-1216-af9650",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/793，总帧数3964；身份匹配但人脸短边不足96px的帧数793",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5159050867118973",
@@ -354780,6 +354866,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/lpebNqTWlx08yL7QP8KA01041202Ze4b0E020.mp4",
    "ts": 1797432649,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0431, 2: 0.0785, 4: 0.1762, 5: 0.1485, 6: 0.2216, 7: 0.1845, 8: 0.095, 9: 0.1425, 10: 0.146, 11: 0.1083, 12: -0.0882, 13: 0.0293, 14: 0.0932, 15: 0.1382, 16: 0.0877, 17: 0.0885, 18: 0.1903}"
+  },
+  {
+   "slug": "ly-1216-af9650",
+   "key": "weibo_search:5040719716680296",
+   "video_id": "https://f.video.weibocdn.com/o0/dsmlVlWolx08fkokvsus01041200pOex0E010.mp4",
+   "ts": 1797433788,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/793，总帧数3964；身份匹配但人脸短边不足96px的帧数793"
+  },
+  {
+   "slug": "ly-1216-c02760",
+   "key": "weibo_search:5233104152690723",
+   "video_id": "https://f.video.weibocdn.com/o0/IcU67TGulx08sZ9z279C0104120133rt0E010.mp4",
+   "ts": 1797433788,
+   "error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1tcHK6pEZq）"
   }
  ],
  "reviewed_third_video_0910": {
