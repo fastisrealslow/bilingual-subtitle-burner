@@ -207625,57 +207625,27 @@
    "publish_time": "2023-03-02T06:36:31+00:00",
    "production_failure_summary": {
     "slug": "ly-1110-29c43b",
-    "run_id": 49103458345,
-    "artifact_id": 16672002992,
+    "run_id": 49854299238,
+    "artifact_id": 17027910405,
     "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "e51fedc439b8a718178f48ccddcb678b3b6abebe726014592952e202d621e09f",
-     "duration_sec": 434.83,
-     "resolution": {
-      "width": 1920,
-      "height": 1080,
-      "short_edge": 1080
-     },
-     "source_url": "https://www.bilibili.com/video/BV1354y137Qa"
-    },
+    "source_context": null,
     "failures": [
      {
-      "stage": "part-quality",
-      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/494，总帧数2467；身份匹配但人脸短边不足96px的帧数494"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "整段取景预检：源 45.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "整段取景预检：源 373.70s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/295，总帧数1471；身份匹配但人脸短边不足96px的帧数295"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/187，总帧数934；身份匹配但人脸短边不足96px的帧数187"
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 42773573078,
     "artifact_id": 13743148534,
     "name": "production-reject-ly-1110-29c43b",
     "retained": true
    },
-   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
+   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
    "source_quality_rejected": false,
-   "failure_stage": "quality-service",
+   "failure_stage": "media-tools-runtime",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 42773573078,
@@ -207688,11 +207658,11 @@
      "ts": 1797440493
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 49103458345,
    "source_check_run_id": 49103458345,
    "source_check_attempts": 3,
-   "source_check_report_id": 16672002992
+   "source_check_report_id": 17027910405
   }
  ],
  "makeup_receipts": {
