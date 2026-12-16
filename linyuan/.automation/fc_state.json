@@ -209968,7 +209968,67 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-03-20T21:56:00+08:00"
+   "publish_time": "2025-03-20T21:56:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-a48e06",
+    "run_id": 49912225921,
+    "artifact_id": 17053829086,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5886123c1d0a1da41dd34a9eb959b26f1d9bcc476733e5fd245a737d29714e7b",
+     "duration_sec": 624.85,
+     "resolution": {
+      "width": 1280,
+      "height": 640,
+      "short_edge": 640
+     },
+     "source_url": "https://m.weibo.cn/detail/5146392121838508"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾内容属于对个人经历和早期决策背景的叙述，缺乏针对具体资产或策略的独立判断结论，无法构成可独立成片的观点表达。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 81%（BV1pNnt6KE1o）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 315.80s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1zAkDzaEsi）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 91%（BV1bGnb6JE7s）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 275.27s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+     }
+    ]
+   },
+   "source_check_report_id": 17053829086,
+   "source_check_run_id": 49912225921,
+   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797461248
   },
   {
    "key": "weibo_search:5268716002477552",
@@ -210192,7 +210252,8 @@
    },
    "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5108499728566759",
