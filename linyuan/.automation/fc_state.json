@@ -204385,7 +204385,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV13vJ26eEuz）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5092647230769583",
@@ -204506,7 +204507,8 @@
    },
    "last_error": "整段取景预检：源 15.50s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1h5411X7gU",
@@ -204529,7 +204531,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-05-25T12:04:00+00:00"
+   "publish_time": "2022-05-25T12:04:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-95fcd2",
+    "run_id": 49770230862,
+    "artifact_id": 16986948365,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f897fc5e266c8bc87f8c647ef7d6b0b3dc2c5a15346270475327f0f88195b33d",
+     "duration_sec": 163.5,
+     "resolution": {
+      "width": 1274,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1h5411X7gU"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1400/1906，总帧数2527；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49770230862,
+    "artifact_id": 16986948365,
+    "name": "production-reject-ly-1216-95fcd2",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1400/1906，总帧数2527；身份匹配但人脸短边不足96px的帧数0",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4971913940047052",
@@ -204593,7 +204632,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-02-28T21:13:43+08:00"
+   "publish_time": "2022-02-28T21:13:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-0c5c12",
+    "run_id": 49772095535,
+    "artifact_id": 16986661428,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "41f3569ce260dfdfccfb059239288d7411da28d8fd8a2eb85e688c9a32922696",
+     "duration_sec": 38.8,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4741956624451436"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配497/689，总帧数956；身份匹配但人脸短边不足96px的帧数0"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49772095535,
+    "artifact_id": 16986661428,
+    "name": "production-reject-ly-1216-0c5c12",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配497/689，总帧数956；身份匹配但人脸短边不足96px的帧数0",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1Eg411L7MA",
@@ -204639,7 +204711,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-05-09T10:15:37+00:00"
+   "publish_time": "2021-05-09T10:15:37+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49774424747,
+    "artifact_id": 16987371776,
+    "name": "source-reject-ly-1216-3ffc49",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 312 < 480（640x312），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -352173,6 +352255,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/b5EX5u8ylx08bjL0aUdy01041202Uuy30E020.mp4",
    "ts": 1797416542,
    "error": "与已发布内容文字指纹重复：转写片段重合 100%（BV13vJ26eEuz）"
+  },
+  {
+   "slug": "ly-1216-3ffc49",
+   "key": "bilibili_search:BV1Y64y1C75M",
+   "video_id": "BV1Y64y1C75M",
+   "ts": 1797417210,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 312 < 480（640x312），画质不达标"
+  },
+  {
+   "slug": "ly-1216-0c5c12",
+   "key": "weibo_search:4741956624451436",
+   "video_id": "https://f.video.weibocdn.com/u0/jv5AjUxogx07U7qaAjPW01041200cyAW0E010.mp4",
+   "ts": 1797417211,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配497/689，总帧数956；身份匹配但人脸短边不足96px的帧数0"
+  },
+  {
+   "slug": "ly-1216-95fcd2",
+   "key": "bilibili_search:BV1h5411X7gU",
+   "video_id": "BV1h5411X7gU",
+   "ts": 1797417212,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1400/1906，总帧数2527；身份匹配但人脸短边不足96px的帧数0"
   }
  ],
  "reviewed_third_video_0910": {
