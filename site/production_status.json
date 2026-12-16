@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797387923,
+  "updated_at": 1797388145,
   "inventory_updated_at": 1797387911,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8585,
+      "shortfall": 1415
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 292,
-    "active_or_recovering_sources": 3,
-    "waiting_candidates": 601,
+    "active_or_recovering_sources": 6,
+    "waiting_candidates": 599,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -640,17 +640,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797387920,
+    "updated_at": 1797388142,
     "records": 24640,
     "video_records": 21971,
-    "initial_candidates": 840,
-    "duration_eligible_records": 617,
-    "candidate_count": 601,
-    "known_duration_candidates": 596,
+    "initial_candidates": 838,
+    "duration_eligible_records": 615,
+    "candidate_count": 599,
+    "known_duration_candidates": 594,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12136,
-      "already_attempted_or_cooling": 5653,
+      "already_attempted_or_cooling": 5655,
       "no_video": 2669,
       "clip_title": 2080,
       "unrelated": 117,
@@ -4951,20 +4951,12 @@
         "duration_sec": 181.0
       },
       {
-        "key": "weibo_search:5265974925198029",
-        "title": "现在是投资的好时机吗？林园认为，当市场严重亏损，人人悲观时，正是年轻人应该放大胆子的时候。他鼓励大家用闲钱投资，保持平常",
+        "key": "weibo_search:5189879677060883",
+        "title": "知识科普｜林园：三本书的逻辑讲一下！#微博超有用视频大赛##微博视频广告共享计划##中长视频流量扶持计划# http:/",
         "source": "weibo_video",
         "author": "圣叹财经",
-        "url": "https://m.weibo.cn/detail/5265974925198029",
-        "duration_sec": 61.0
-      },
-      {
-        "key": "weibo_search:5257908636884549",
-        "title": "投资大佬林园霸气发言：“我们对行业的宏观（判断），我认为我是全球第一！”他表示这不是吹牛，因为自己很谨慎，但过往的判断最",
-        "source": "weibo_video",
-        "author": "圣叹财经",
-        "url": "https://m.weibo.cn/detail/5257908636884549",
-        "duration_sec": 64.0
+        "url": "https://m.weibo.cn/detail/5189879677060883",
+        "duration_sec": 180.0
       },
       {
         "key": "weibo_search:4942538319594174",
@@ -4997,14 +4989,6 @@
         "author": "大川成长价值投资",
         "url": "https://m.weibo.cn/detail/5222684963376107",
         "duration_sec": 58.0
-      },
-      {
-        "key": "weibo_search:5189879677060883",
-        "title": "知识科普｜林园：三本书的逻辑讲一下！#微博超有用视频大赛##微博视频广告共享计划##中长视频流量扶持计划# http:/",
-        "source": "weibo_video",
-        "author": "圣叹财经",
-        "url": "https://m.weibo.cn/detail/5189879677060883",
-        "duration_sec": 180.0
       },
       {
         "key": "weibo_search:4971206102487117",
@@ -5486,16 +5470,16 @@
   },
   "counts": {
     "complete": 249,
-    "failed": 3291,
+    "failed": 3292,
     "paused": 12,
-    "interrupted": 16,
+    "interrupted": 14,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 154,
     "validation_failed": 2,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2,
-    "running": 2
+    "running": 4
   },
   "tasks": [
     {
@@ -79170,14 +79154,14 @@
     },
     {
       "slug": "ly-1216-fb35df",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1797387004,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1797389798,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -79188,11 +79172,11 @@
     },
     {
       "slug": "ly-1216-43b8be",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "真人动态区检出来源二维码（含裁切残留定位图案）",
       "signature": {
         "ts": 1797387017,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -79275,6 +79259,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49700455562",
       "run_started_at": "2026-12-16T02:19:16Z",
       "run_updated_at": "2026-12-16T02:19:19Z"
+    },
+    {
+      "slug": "ly-1216-ebb33b",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797388080,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49701753621,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49701753621",
+      "run_started_at": "2026-12-16T02:28:00Z",
+      "run_updated_at": "2026-12-16T02:28:04Z"
+    },
+    {
+      "slug": "ly-1216-8d1316",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797388090,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49701780407,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49701780407",
+      "run_started_at": "2026-12-16T02:28:10Z",
+      "run_updated_at": "2026-12-16T02:28:14Z"
     }
   ],
   "runs": {
@@ -119945,6 +119965,39 @@
       "run_number": 6691,
       "display_title": "中文源出片 · ly-1216-fb35df"
     },
+    "ly-1216-43b8be": {
+      "id": 49699107542,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-16T02:10:17Z",
+      "updated_at": "2026-12-16T02:20:34Z",
+      "run_started_at": "2026-12-16T02:10:17Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49699107542",
+      "run_number": 6692,
+      "display_title": "中文源出片 · ly-1216-43b8be"
+    },
+    "ly-1216-8d1316": {
+      "id": 49701780407,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-16T02:28:10Z",
+      "updated_at": "2026-12-16T02:28:14Z",
+      "run_started_at": "2026-12-16T02:28:10Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49701780407",
+      "run_number": 6698,
+      "display_title": "中文源出片 · ly-1216-8d1316"
+    },
+    "ly-1216-ebb33b": {
+      "id": 49701753621,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-16T02:28:00Z",
+      "updated_at": "2026-12-16T02:28:04Z",
+      "run_started_at": "2026-12-16T02:28:00Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49701753621",
+      "run_number": 6697,
+      "display_title": "中文源出片 · ly-1216-ebb33b"
+    },
     "ly-1216-5bda72": {
       "id": 49700455562,
       "status": "in_progress",
@@ -119966,17 +120019,6 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49699194194",
       "run_number": 6695,
       "display_title": "中文源出片 · ly-1216-b3a14e"
-    },
-    "ly-1216-43b8be": {
-      "id": 49699107542,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-16T02:10:17Z",
-      "updated_at": "2026-12-16T02:20:34Z",
-      "run_started_at": "2026-12-16T02:10:17Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49699107542",
-      "run_number": 6692,
-      "display_title": "中文源出片 · ly-1216-43b8be"
     }
   }
 }
