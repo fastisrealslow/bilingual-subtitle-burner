@@ -203524,7 +203524,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-14T05:30:22+00:00"
+   "publish_time": "2026-12-14T05:30:22+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-e93b08",
+    "run_id": 49750970883,
+    "artifact_id": 16978170844,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8914bbbd388772485212286d291f6624715483c16113f960fe59dd198cf28047",
+     "duration_sec": 87.93,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1zhCDzKEHV"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"对于消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人这个赛道\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“老年人”疑似识别污染，需核实是否为口误或专有名词\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上的人\", \"kind\": \"unintelligible_t"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"对于消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人这个赛道\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“老年人”疑似识别污染，需核实是否为口误或特定术语。\"}, {\"sentence_id\": 2, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"研究七十八岁以上的人\", \"kind\": \"unintelligibl"
+     }
+    ]
+   },
+   "source_check_report_id": 16978170844,
+   "source_check_run_id": 49750970883,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"对于消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人这个赛道\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“老年人”疑似识别污染，需核实是否为口误或专有名词\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上的人\", \"kind\": \"unintelligible_term\", \"reason\": \"数字“七十八”在人口统计语境下极不寻常，疑似识别错误\"}, {\"sentence_id\": 2, \"quote\": \"二十五年以后，这个数量达能达到现在的十倍，三亿多。\", \"suspect_quote\": \"二十五年以后\", \"kind\": \"unintelligible_term\", \"reason\": \"时间跨度“二十五年”与上下文逻辑需核实，疑似识别污染\"}]",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797410755
   },
   {
    "key": "weibo_search:5375809953205387",
@@ -203547,7 +203579,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-13T23:40:33+08:00"
+   "publish_time": "2026-12-13T23:40:33+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-089456",
+    "run_id": 49752667739,
+    "artifact_id": 16977057236,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b6432f450c7b9c639f6a459e5ebf878b5d2a305605cd3427caf00e3234b11c87",
+     "duration_sec": 82.9,
+     "resolution": {
+      "width": 1452,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5375809953205387"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 95%（BV1oWsV6hENS）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49752667739,
+    "artifact_id": 16977057236,
+    "name": "production-reject-ly-1216-089456",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 95%（BV1oWsV6hENS）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4691217562730670",
@@ -203570,7 +203635,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-10-11T20:54:47+08:00"
+   "publish_time": "2021-10-11T20:54:47+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49752697728,
+    "artifact_id": 16976444624,
+    "name": "source-reject-ly-1216-5ed5c8",
+    "retained": true
+   },
+   "last_error": "原始素材短边 404 < 480（888x404），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5376700051621961",
@@ -203593,7 +203668,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-16T10:37:29+08:00"
+   "publish_time": "2026-12-16T10:37:29+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-645612",
+    "run_id": 49752726964,
+    "artifact_id": 16978085646,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0654948ed782455d897e814cab23635098705c8acdb1fd1446033f5ebf919707",
+     "duration_sec": 49.85,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5376700051621961"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49752726964,
+    "artifact_id": 16978085646,
+    "name": "production-reject-ly-1216-645612",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -351008,6 +351116,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/q5a7y7l8lx08rqmWfQaY01041200OstJ0E010.mp4",
    "ts": 1797409278,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/2665，总帧数13324；身份匹配但人脸短边不足96px的帧数2665"
+  },
+  {
+   "slug": "ly-1216-645612",
+   "key": "weibo_search:5376700051621961",
+   "video_id": "http://f.video.weibocdn.com/o0/ZwHae248lx08Da0Ns0hy01041200mFrI0E010.mp4",
+   "ts": 1797409852,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1216-5ed5c8",
+   "key": "weibo_search:4691217562730670",
+   "video_id": "https://f.video.weibocdn.com/u0/wXRNKf9Ogx07Qw6c0zB6010412007HsR0E010.mp4",
+   "ts": 1797409853,
+   "error": "原始素材短边 404 < 480（888x404），画质不达标"
+  },
+  {
+   "slug": "ly-1216-089456",
+   "key": "weibo_search:5375809953205387",
+   "video_id": "http://f.video.weibocdn.com/o0/QQuaY9OGlx08D7fSIFDW01041200gjjO0E010.mp4",
+   "ts": 1797409854,
+   "error": "与已发布内容文字指纹重复：转写片段重合 95%（BV1oWsV6hENS）"
   }
  ],
  "reviewed_third_video_0910": {
