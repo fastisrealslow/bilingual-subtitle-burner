@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797379618,
+  "updated_at": 1797379770,
   "inventory_updated_at": 1797379608,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8585,
+      "shortfall": 1415
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -632,7 +632,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797379615,
+    "updated_at": 1797379768,
     "records": 24640,
     "video_records": 21971,
     "initial_candidates": 865,
@@ -1559,6 +1559,14 @@
         "duration_sec": 49.0
       },
       {
+        "key": "bilibili_search:BV1bX4y1M7Z4",
+        "title": "林园 P1 林园说股市就是要炒泡沫，有泡沫才挣钱，怕",
+        "source": "bilibili_collection",
+        "author": "杨yangser",
+        "url": "https://www.bilibili.com/video/BV1bX4y1M7Z4",
+        "duration_sec": 24.0
+      },
+      {
         "key": "weibo_search:4756692514115894",
         "title": "林园：在牛市初期主流板块是不会高估的，牛市初期很多股票还要继续探底的，医药是未来30年的主线，目前医药的需求在爆发，另一",
         "source": "weibo_video",
@@ -1573,14 +1581,6 @@
         "author": "大川成长价值投资",
         "url": "https://m.weibo.cn/detail/5144863156211119",
         "duration_sec": 53.0
-      },
-      {
-        "key": "bilibili_search:BV1bX4y1M7Z4",
-        "title": "林园 P1 林园说股市就是要炒泡沫，有泡沫才挣钱，怕",
-        "source": "bilibili_collection",
-        "author": "杨yangser",
-        "url": "https://www.bilibili.com/video/BV1bX4y1M7Z4",
-        "duration_sec": 24.0
       },
       {
         "key": "weibo_search:4693040918693650",
@@ -5678,16 +5678,16 @@
   },
   "counts": {
     "complete": 248,
-    "failed": 3271,
+    "failed": 3272,
     "paused": 12,
-    "interrupted": 15,
+    "interrupted": 14,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 147,
     "validation_failed": 2,
-    "retry_queued": 2,
+    "retry_queued": 1,
     "unknown": 2,
-    "running": 5
+    "running": 6
   },
   "tasks": [
     {
@@ -78839,24 +78839,6 @@
       "run_updated_at": "2026-12-15T23:17:10Z"
     },
     {
-      "slug": "ly-1215-ad177d",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1797377105,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1797379383,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 49673517292,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49673517292",
-      "run_started_at": "2026-12-15T23:25:04Z",
-      "run_updated_at": "2026-12-15T23:32:12Z"
-    },
-    {
       "slug": "ly-1215-18cfb0",
       "status": "failed",
       "detail": "整段取景预检：源 18.33s，来源角标覆盖必须保留的人脸或头顶区域",
@@ -78966,11 +78948,11 @@
     },
     {
       "slug": "ly-1215-6daf2d",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/621，总帧数3104；身份匹配但人脸短边不足96px的帧数602",
       "signature": {
         "ts": 1797378779,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -79017,6 +78999,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49679453830",
       "run_started_at": "2026-12-16T00:01:41Z",
       "run_updated_at": "2026-12-16T00:01:46Z"
+    },
+    {
+      "slug": "ly-1215-ad177d",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797379736,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49680623941,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49680623941",
+      "run_started_at": "2026-12-16T00:08:56Z",
+      "run_updated_at": "2026-12-16T00:09:00Z"
     }
   ],
   "runs": {
@@ -119325,14 +119325,14 @@
       "display_title": "中文源出片 · ly-1215-63b715"
     },
     "ly-1215-ad177d": {
-      "id": 49673517292,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-15T23:25:04Z",
-      "updated_at": "2026-12-15T23:32:12Z",
-      "run_started_at": "2026-12-15T23:25:04Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49673517292",
-      "run_number": 6659,
+      "id": 49680623941,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-16T00:08:56Z",
+      "updated_at": "2026-12-16T00:09:00Z",
+      "run_started_at": "2026-12-16T00:08:56Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49680623941",
+      "run_number": 6669,
       "display_title": "中文源出片 · ly-1215-ad177d"
     },
     "ly-1215-8765ce": {
