@@ -206307,7 +206307,24 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-16T12:43:28+08:00"
+   "publish_time": "2025-12-16T12:43:28+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-945afd",
+    "run_id": 49814209062,
+    "artifact_id": 17008956578,
+    "accepted": 0,
+    "source_context": null,
+    "failures": [
+     {
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
+     }
+    ]
+   },
+   "source_check_report_id": 17008956578,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
+   "failure_stage": "media-tools-runtime",
+   "source_check_retry_after": 1797431378
   },
   {
    "key": "weibo_search:5263673317657199",
@@ -206363,7 +206380,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 66%（BV1hrxW6XEim）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5198784284069060",
@@ -206396,7 +206414,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.092, 2: 0.1009, 3: 0.1998, 4: 0.1127, 5: 0.1954, 6: 0.1418, 7: 0.0959, 8: 0.1774, 9: 0.1582, 10: 0.1767, 11: 0.1648, 12: 0.1582, 13: 0.0842, 14: 0.1885, 15: 0.058, 16: 0.0452, 17: 0.0388, 18: 0.0587}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5027077272900756",
