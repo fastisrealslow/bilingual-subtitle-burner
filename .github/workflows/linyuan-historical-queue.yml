@@ -1,0 +1,30 @@
+name: 历史长母片补产队列
+on:
+  push:
+    branches: [main]
+    paths: ['linyuan/historical_queue.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: linyuan-historical-queue
+  cancel-in-progress: false
+jobs:
+  request:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q -r linyuan/fc/runtime-requirements.txt pytest
+      - run: python -m pytest -q tests/test_linyuan_historical_queue.py
+      - run: python -u linyuan/historical_queue.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

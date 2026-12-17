@@ -7156,6 +7156,8 @@ def main():
     from stock_upgrade_plan import source_ranges as stock_ranges
     stock=None if automatic_only() else stock_ranges(cues,source_report.get('source_sha256'),args.slug)
     if stock is not None:curated=stock
+    from historical_queue import task, exact
+    queued = task(args.slug)
     source_picks=[]
     keynote_review={}
     if (curated is None and args.split_highlights and not args.target_parts
@@ -7174,7 +7176,7 @@ def main():
         from keynote_proposals import eligible_duration
         from publishing_experiment import profile as requested_profile, TREATMENT as treatment_profile
         excluded=()
-        if (source_picks and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+        if (not queued and source_picks and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                 and eligible_duration(source_report.get('duration_sec'))
                 and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')
                 and requested_profile()!=treatment_profile):
@@ -7188,7 +7190,7 @@ def main():
                     if sections!=excluded:
                         diagnostics['published_full_candidates']=excluded
                         excluded=sections
-        if ((not source_picks or excluded) and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+        if (not queued and (not source_picks or excluded) and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                 and eligible_duration(source_report.get('duration_sec'))):
             from source_profile_feasibility import native_scene_unavailable
             if requested_profile()!=treatment_profile or native_scene_unavailable(W,H) is None:
@@ -7210,7 +7212,7 @@ def main():
                 source_picks=keynote_review['picks'] or source_picks
                 diagnostics['keynote_proposal_count']=len(source_picks)
                 diagnostics['keynote_proposals_completed']=keynote_review['selection_completed']
-        if (not source_picks and editorial.CONTENT_POLICY=='reference_v1'
+        if (not queued and not source_picks and editorial.CONTENT_POLICY=='reference_v1'
                 and os.environ.get('SOURCE_VISUAL_CHAPTERS')=='true'):
             from source_question_cards import propose, discover_topics
             source_picks=propose(src,cues,work/'visual-question-cards',_ocr(),
@@ -7224,7 +7226,7 @@ def main():
                     work/'visual-question-cards',source_report.get('source_sha256'),
                     min_seconds=editorial.MIN_SECONDS)
             diagnostics['visual_question_card_candidates']=len(source_picks)
-        if (prefer_complete and source_picks and not keynote_review and not args.dry_run
+        if (not queued and prefer_complete and source_picks and not keynote_review and not args.dry_run
                 and source_report.get('passed') is True and eligible_duration(source_report.get('duration_sec'))):
             from keynote_proposals import complete_gap_candidates
             def read_gap(prompt,schema):
@@ -7232,7 +7234,16 @@ def main():
                     max_tokens=256,budget_sec=text_budget(180),response_schema=schema,read_cache=True)
             extra=complete_gap_candidates(cues,source_picks,read_gap,diagnostics)
             source_picks=source_picks+extra
-        if prefer_complete and publication_state and not args.dry_run:
+        if queued:
+            if not prefer_complete or requested_profile()==treatment_profile:
+                raise VisualQualityError('历史补产只允许独立长段常规生产')
+            source_picks,issues = exact(cues,queued,source_report.get('source_sha256'),
+                os.environ.get('SOURCE_ORIGIN_URL',''),publication_state,
+                json.loads((BASE/'.automation'/'source_inventory.json').read_text()),
+                time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
+            diagnostics['historical_queue_rejected'] = issues
+            print('[历史补产]',json.dumps(dict(selected=len(source_picks),rejected=issues),ensure_ascii=False))
+        elif prefer_complete and publication_state and not args.dry_run:
             from historical_sections import historical, discover
             origin = os.environ.get('SOURCE_ORIGIN_URL', '')
             source_sha = source_report.get('source_sha256')
@@ -7270,6 +7281,9 @@ def main():
                 **rank_options)
         (work/'selection_diagnostics.json').write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2))
         (work/'source_question_answers.json').write_text(json.dumps(source_picks,ensure_ascii=False,indent=2))
+    if queued and (not source_picks or any(
+            p.get('selection_method')!='historical_argument_v1' for p in source_picks)):
+        raise VisualQualityError('历史补产没有通过复核的指定候选，禁止改用其他段落')
     from publishing_experiment import profile, TREATMENT, MIN_MOTHER_SECONDS, choose_stories
     initial_profile=profile()
     story_review={}
@@ -7552,7 +7566,7 @@ def main():
             rejected.append(failure)
             checkpoint()
             exhausted=()
-            if (ci+1==initial_work_count and source_picks and not metas and not selection_failures
+            if (not queued and ci+1==initial_work_count and source_picks and not metas and not selection_failures
                     and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                     and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
                     and args.require_live_video
