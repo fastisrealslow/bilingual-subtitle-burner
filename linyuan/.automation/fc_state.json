@@ -214676,7 +214676,8 @@
     "name": "production-reject-ly-1217-f165ae",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1miZyBUEkL",
@@ -214722,7 +214723,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-16T11:55:11+00:00"
+   "publish_time": "2026-02-16T11:55:11+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-704497",
+    "run_id": 49997155444,
+    "artifact_id": 17091920498,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "36b8ef5cabe2926a0686a4a83ee6a49f89d365485e93926553c32587ec46b290",
+     "duration_sec": 318.33,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1zaZuBvE7h"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1295；身份匹配但人脸短边不足96px的帧数260"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/189，总帧数943；身份匹配但人脸短边不足96px的帧数189"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 155.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 88.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 163.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49997155444,
+    "artifact_id": 17091920498,
+    "name": "production-reject-ly-1217-704497",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1295；身份匹配但人脸短边不足96px的帧数260",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4658780988244365",
@@ -364831,6 +364881,13 @@
    "video_id": "BV1BfNc6JExM",
    "ts": 1797496198,
    "error": "完整观点验收未通过：complete_argument；完整性理由：缺少具体的投资判断或明确的观点陈述；结尾处‘比如说’后无具体内容，属于论述被切断。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1217-704497",
+   "key": "bilibili_search:BV1zaZuBvE7h",
+   "video_id": "BV1zaZuBvE7h",
+   "ts": 1797496242,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1295；身份匹配但人脸短边不足96px的帧数260"
   }
  ],
  "reviewed_third_video_0910": {
