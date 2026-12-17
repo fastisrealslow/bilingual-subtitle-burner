@@ -216409,8 +216409,8 @@
    "publish_time": "2025-12-12T04:06:53+00:00",
    "production_failure_summary": {
     "slug": "ly-1216-051c0a",
-    "run_id": 49931947038,
-    "artifact_id": 17060273248,
+    "run_id": 50029885536,
+    "artifact_id": 17103817858,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216426,19 +216426,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"五粮液呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“呃”为口语填充词，非行业术语或实体名，属识别污染；需核实此处是否为口误、停顿或特定称谓。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"一千多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘一千多亿’为模糊概数，非精确数值；且前文语境（个人持有量）与五粮液千亿市值总量存在逻辑矛盾，需核实是否为‘一千多万’、‘一千多万股’或指代其他主体。\"}]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49931947038,
-    "artifact_id": 17060273248,
+    "run_id": 50029885536,
+    "artifact_id": 17103817858,
     "name": "production-reject-ly-1216-051c0a",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"五粮液呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“呃”为口语填充词，非行业术语或实体名，属识别污染；需核实此处是否为口误、停顿或特定称谓。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"一千多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘一千多亿’为模糊概数，非精确数值；且前文语境（个人持有量）与五粮液千亿市值总量存在逻辑矛盾，需核实是否为‘一千多万’、‘一千多万股’或指代其他主体。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -216476,8 +216476,8 @@
    "publish_time": "2026-02-06T17:51:31+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-3aa05c",
-    "run_id": 49928984882,
-    "artifact_id": 17061141515,
+    "run_id": 50029923918,
+    "artifact_id": 17104222466,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216497,15 +216497,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49928984882,
-    "artifact_id": 17061141515,
+    "run_id": 50029923918,
+    "artifact_id": 17104222466,
     "name": "production-reject-ly-1216-3aa05c",
     "retained": true
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 5, \"quote\": \"但是嘴巴关于嘴巴的快速消费品的话，它占了整个这个工业利润的百分之七十。\", \"suspect_quote\": \"嘴巴关于嘴巴\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将‘快消品’或具体品类误识别为无意义的重复词组，导致语义不通。\"}]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
