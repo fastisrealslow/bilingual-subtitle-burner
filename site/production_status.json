@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797512642,
+  "updated_at": 1797512926,
   "inventory_updated_at": 1797512630,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8659,
+      "shortfall": 1341
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 62,
-    "active_or_recovering_sources": 6,
-    "waiting_candidates": 453,
+    "active_or_recovering_sources": 7,
+    "waiting_candidates": 452,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -648,17 +648,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797512639,
+    "updated_at": 1797512923,
     "records": 24795,
     "video_records": 22125,
-    "initial_candidates": 680,
-    "duration_eligible_records": 457,
-    "candidate_count": 453,
-    "known_duration_candidates": 448,
+    "initial_candidates": 679,
+    "duration_eligible_records": 456,
+    "candidate_count": 452,
+    "known_duration_candidates": 447,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12171,
-      "already_attempted_or_cooling": 5914,
+      "already_attempted_or_cooling": 5915,
       "unrelated": 119,
       "no_video": 2670,
       "clip_title": 2098,
@@ -925,14 +925,6 @@
         "author": "一地基毛666",
         "url": "https://www.bilibili.com/video/BV1tEiCBdEBo",
         "duration_sec": 360.0
-      },
-      {
-        "key": "bilibili_search:BV1R8VR67EqA",
-        "title": "林园 P1 林园的投资智慧 林园不会越跌越买，用量来控制风险，仓位管理也很重要",
-        "source": "bilibili_collection",
-        "author": "投资就是滚雪球",
-        "url": "https://www.bilibili.com/video/BV1R8VR67EqA",
-        "duration_sec": 369.0
       },
       {
         "key": "weibo_search:5321385109097355",
@@ -4310,16 +4302,16 @@
   },
   "counts": {
     "complete": 253,
-    "failed": 3514,
+    "failed": 3515,
     "paused": 12,
-    "interrupted": 18,
+    "interrupted": 17,
     "excluded": 131,
     "experiment_fallback": 236,
     "ready": 187,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 5
+    "running": 6
   },
   "tasks": [
     {
@@ -82800,11 +82792,11 @@
     },
     {
       "slug": "ly-hist4-1121-9245a4",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"专名/时间识别污染：'一五'后接'一五年'，模型两次均命中'一五一五年'。根据上下文'一五，一五年之前'，说话人极可能是在口误或停顿中重复了年份，但转写将口语中的停顿和可能的自我修正（如'一五...一五年'）合并为单一实体'一五一五年'，这\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"否定对象识别污染：'一股都没有'在口语中通常指代'没有持有股票'或'股价归零/退市'，但在金融语境下需确认是指'持仓为零'还是'公司无股本'。结合后文'便宜卖了'，此处存在语义歧义，转写未明确区分是'持股数量为零'还是其他含义，且模型两次均\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值识别污染：'两百几十亿'是典型的口语约数，但转写将其作为精确数值处理。虽然模型两次均命中，但需核实原音中是否确为'两百多'、'两百几'还是'两百几十'的模糊表达，不能默认'几百'的具体数字已明确。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值识别污染：'六十亿左右'与后文'不会高于七十亿'存在逻辑上的约数重叠，需确认原音中是否确为'六十亿'还是'六十几亿'的模糊表达。\"}, {\"sentence_id\": 20, \"quote\": \"啊，就是我就给他举个这个例子，还有同期我买了一个，就中药企，大概都是这样。\", \"suspect_quote\": \"中药企\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：'中药企'是泛指一类企业还是特指某家具体公司（如'中药企业'的简称）？结合上下文'同期我买了一个，就中药企'，此处存在实体歧义，需确认是否为特定公司名称或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}]",
       "signature": {
         "ts": 1797511618,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -82851,6 +82843,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50058210835",
       "run_started_at": "2026-12-17T12:57:50Z",
       "run_updated_at": "2026-12-17T12:57:56Z"
+    },
+    {
+      "slug": "ly-1217-c6f30c",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797512864,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50060080449,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50060080449",
+      "run_started_at": "2026-12-17T13:07:44Z",
+      "run_updated_at": "2026-12-17T13:07:48Z"
     }
   ],
   "runs": {
@@ -126392,6 +126402,28 @@
       "run_number": 7074,
       "display_title": "中文源出片 · ly-hist2b-1201-bbbeca"
     },
+    "ly-hist4-1121-9245a4": {
+      "id": 50056287165,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-17T12:47:10Z",
+      "updated_at": "2026-12-17T12:59:44Z",
+      "run_started_at": "2026-12-17T12:47:10Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50056287165",
+      "run_number": 7081,
+      "display_title": "中文源出片 · ly-hist4-1121-9245a4"
+    },
+    "ly-1217-c6f30c": {
+      "id": 50060080449,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-17T13:07:44Z",
+      "updated_at": "2026-12-17T13:07:48Z",
+      "run_started_at": "2026-12-17T13:07:44Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50060080449",
+      "run_number": 7084,
+      "display_title": "中文源出片 · ly-1217-c6f30c"
+    },
     "ly-1217-d63de3": {
       "id": 50058210835,
       "status": "in_progress",
@@ -126413,17 +126445,6 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50056692740",
       "run_number": 7082,
       "display_title": "中文源出片 · ly-hist4-1201-bbbeca"
-    },
-    "ly-hist4-1121-9245a4": {
-      "id": 50056287165,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-17T12:47:10Z",
-      "updated_at": "2026-12-17T12:59:44Z",
-      "run_started_at": "2026-12-17T12:47:10Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50056287165",
-      "run_number": 7081,
-      "display_title": "中文源出片 · ly-hist4-1121-9245a4"
     },
     "ly-1103-ea2f72": {
       "id": 50051890611,
@@ -126458,5 +126479,22 @@
       "run_number": 7064,
       "display_title": "中文源出片 · ly-1217-b8478c"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 70,
+    "at_least_120s": 13,
+    "unknown_or_conflicting": 0,
+    "share": 0.18571428571428572,
+    "required_at_current_total": 42,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-10T13:08:46+00:00",
+      "end": "2026-12-17T13:08:46+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
