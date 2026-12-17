@@ -222753,7 +222753,8 @@
    },
    "last_error": "整段取景预检：源 76.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5006742133410432",
@@ -222776,7 +222777,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-02-29T13:16:48+08:00"
+   "publish_time": "2024-02-29T13:16:48+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-12e4d0",
+    "run_id": 50178823048,
+    "artifact_id": 17175770581,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "63b34052a535d0a3416386aa8b6e7d6ac135fe76bb4df0c81538f907255412ba",
+     "duration_sec": 172.11,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5006742133410432"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 7.37s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 35.00s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 86.67s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50178823048,
+    "artifact_id": 17175770581,
+    "name": "production-reject-ly-1217-12e4d0",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 7.37s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4604521361448977",
@@ -222799,7 +222841,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-02-14T15:15:03+08:00"
+   "publish_time": "2021-02-14T15:15:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-3fb9c4",
+    "run_id": 50180297129,
+    "artifact_id": 17176210127,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "cbc4345f2addf5b5efdb610cfba0ce762c6800b90c5b7d3ee0f51adf66f94a73",
+     "duration_sec": 80.69,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4604521361448977"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1cnU3zuESZ）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50180297129,
+    "artifact_id": 17176210127,
+    "name": "production-reject-ly-1217-3fb9c4",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1cnU3zuESZ）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4625448111702960",
@@ -373153,6 +373228,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/Qrt12Vvcgx08cb1pESqs01041201sWWE0E010.mp4",
    "ts": 1797549934,
    "error": "原始素材短边 460 < 480（976x460），画质不达标"
+  },
+  {
+   "slug": "ly-1217-3fb9c4",
+   "key": "weibo_search:4604521361448977",
+   "video_id": "https://f.video.weibocdn.com/XNGBRaMrlx07Kmw1iL9m01041200Quda0E010.mp4",
+   "ts": 1797549947,
+   "error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1cnU3zuESZ）"
+  },
+  {
+   "slug": "ly-1217-12e4d0",
+   "key": "weibo_search:5006742133410432",
+   "video_id": "https://f.video.weibocdn.com/o0/fWpB6KXRlx08cUQuddbO01041200Q6oj0E010.mp4",
+   "ts": 1797549948,
+   "error": "整段取景预检：源 7.37s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
