@@ -216050,8 +216050,8 @@
    "publish_time": "2021-08-06T19:37:46+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-58f3c4",
-    "run_id": 49974123039,
-    "artifact_id": 17081186523,
+    "run_id": 50025733759,
+    "artifact_id": 17106010748,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216067,23 +216067,23 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"就像说说，比如近五年，指数大概从两千二百点是吧，两千一二百点两，是吧？\", \"suspect_quote\": \"两千一二百点两\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字识别混乱，'两千一二百点两'语义不明，疑似将'2100-2200'或'2120'等数值错误转写为无逻辑的混合数字，且末尾'两'字多余，导致具体指数点位无法确认。\"}, {\"sentence_id\": 4, \"quote\": \"两千二百点到两千点之间，或者两千三百点这这之间，它现在又上了一个台阶，"
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
      },
      {
       "stage": "part-quality",
-      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_quote 仅有'牛市初期，这是我们一个判断'，未包含任何针对提问中‘当下市场有何判断’、‘未来展望’或‘投资建议’的理由或例子；reasoning_range 为空，因原话中无支撑该判断的论述内容。；原文问题：[]"
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：主持人提出了多个具体问题（如当下市场判断、未来展望、核心资产回撤后的建议、是否坚守嘴巴股），但嘉宾仅在最后一句重复了‘牛市初期’这一年初的判断，未针对新问题提供任何分析、理由或结论，属于必要论述被切断。；原文问题：[]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49974123039,
-    "artifact_id": 17081186523,
+    "run_id": 50025733759,
+    "artifact_id": 17106010748,
     "name": "production-reject-ly-1217-58f3c4",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"就像说说，比如近五年，指数大概从两千二百点是吧，两千一二百点两，是吧？\", \"suspect_quote\": \"两千一二百点两\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字识别混乱，'两千一二百点两'语义不明，疑似将'2100-2200'或'2120'等数值错误转写为无逻辑的混合数字，且末尾'两'字多余，导致具体指数点位无法确认。\"}, {\"sentence_id\": 4, \"quote\": \"两千二百点到两千点之间，或者两千三百点这这之间，它现在又上了一个台阶，大概到两千。\", \"suspect_quote\": \"两千\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文对比明显（前文提及'两千二百点'，后文说'上了一个台阶'），此处单独出现'大概到两千'与逻辑矛盾，疑似漏识别具体高位数值（如三千多），导致实际动作描述错误。\"}, {\"sentence_id\": 5, \"quote\": \"呃，五百点到，比如说到到，我们说说的上证指数啊，到这个三千三千多点，总是还是上着这台阶。\", \"suspect_quote\": \"三千三千多点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"重复'三千'疑似口语填充或识别冗余，但结合前句'两千二百点'到'两千三百点'的语境，此处若确指当前点位，需核实是否为'三千多'还是其他数值，避免将模糊重复当作精确点位。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "成片动态窗口目标人物不足5/6帧：0/6",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -216623,7 +216623,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://www.bilibili.com/video/BV1KT411T7AX",
@@ -216691,8 +216692,8 @@
    "publish_time": "2021-12-09T16:19:43+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-6ff309",
-    "run_id": 49802942626,
-    "artifact_id": 17001894036,
+    "run_id": 50031651817,
+    "artifact_id": 17106216512,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216708,23 +216709,23 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"又比如说我们医医这个医药公司，它如果说是营业额，又比如说我们它销售额有一百亿，是吧？\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“医药”误识别为“医医”，属于专名错写，需核实原音确认是否为特定公司简称或口误。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"又比如说我们医医这个医药公司，它如果说是营业额，又比如说我们它销售额有一百亿，是吧？\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“医药”误识别为“医医”，属专名错写，需核对原音确认是否为特定公司简称或口误。\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一药\", \"kind\": \""
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"那么我们如果把把这些无效的的东西都剔除了，就扣费后的那个GGROE就非常高了。\", \"suspect_quote\": \"扣费后的那个GGROE\", \"kind\": \"unintelligible_term\", \"reason\": \"“扣费”应为“扣非”，\", \"reported_suspect_quote\": \"扣费后的那个 GGROE\", \"quote_binding\": \"unique_contiguous_cjk_latin_layout_space\"}, {\"sentence_id\": 3, \"quote\": \"那么我们"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"那么我们如果把把这些无效的的东西都剔除了，就扣费后的那个GGROE就非常高了。\", \"suspect_quote\": \"扣费后的那个GGROE\", \"kind\": \"unintelligible_term\", \"reason\": \"“扣费”疑似应为“扣非”，\", \"reported_suspect_quote\": \"扣费后的那个 GGROE\", \"quote_binding\": \"unique_contiguous_cjk_latin_layout_space\"}]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49802942626,
-    "artifact_id": 17001894036,
+    "run_id": 50031651817,
+    "artifact_id": 17106216512,
     "name": "production-reject-ly-1216-6ff309",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"又比如说我们医医这个医药公司，它如果说是营业额，又比如说我们它销售额有一百亿，是吧？\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“医药”误识别为“医医”，属于专名错写，需核实原音确认是否为特定公司简称或口误。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一药\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"疑似将“一种”或某具体药品名误识别为“一药”，属于专名错写，需核实原音确认是否为行业术语或口误。\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一期些\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"疑似将“一些”误识别为“一期些”，属于普通通用词识别污染，需核实原音确认是否为口误或特定术语。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"又比如说我们医医这个医药公司，它如果说是营业额，又比如说我们它销售额有一百亿，是吧？\", \"suspect_quote\": \"医医\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“医药”误识别为“医医”，属专名错写，需核对原音确认是否为特定公司简称或口误。\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一药\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“一种”或某药品名误识别为“一药”，属专名错写，需核对原音确认是否为特定产品简称或口误。\"}, {\"sentence_id\": 6, \"quote\": \"啊，有的比如说一药这个销售，它占了八十亿或者九十亿，还有一期些小的东西，占了大概几千万，是吧？\", \"suspect_quote\": \"一期些\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“一些”误识别为“一期些”，属普通词错写，需核对原音确认是否为口误或识别污染。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -216762,8 +216763,8 @@
    "publish_time": "2025-11-14T23:33:27+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-b3a44b",
-    "run_id": 49792143192,
-    "artifact_id": 16997501914,
+    "run_id": 50033235133,
+    "artifact_id": 17106620985,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216783,15 +216784,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49792143192,
-    "artifact_id": 16997501914,
+    "run_id": 50033235133,
+    "artifact_id": 17106620985,
     "name": "production-reject-ly-1216-b3a44b",
     "retained": true
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"比如刚才我说的，茅台，大家现在看看的都是不喝酒。\", \"suspect_quote\": \"茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文为口语举例，‘茅台’作为具体品牌名在转写中可能因发音不清被误识别，需核对原音确认是否为泛指或特定指代。\"}, {\"sentence_id\": 2, \"quote\": \"随着你人对什么都不感兴趣的时候，你又又回到酒吧。\", \"suspect_quote\": \"你人\", \"kind\": \"unintelligible_term\", \"reason\": \"'你人'不符合汉语语法及语义，疑似‘有人’或‘人们’的识别污染，需核对原音。\"}, {\"sentence_id\": 4, \"quote\": \"汽车给你个东西，汽车，腕表，这老王给我的腕表，是吧？\", \"suspect_quote\": \"汽车给你个东西，汽车\", \"kind\": \"unintelligible_term\", \"reason\": \"'汽车给你个东西'语义不通，疑似‘比如’或‘像’等词的识别污染，且重复‘汽车’不符合口语逻辑，需核对原音。\"}]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
