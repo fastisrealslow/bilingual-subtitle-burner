@@ -215680,7 +215680,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-14T12:52:18+08:00"
+   "publish_time": "2025-11-14T12:52:18+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-f717ef",
+    "run_id": 50012147572,
+    "artifact_id": 17096989584,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d89e41f3ffec512e0979fe5fd39e9c629ddb811cbcfb0f91ef8feda10b8d9e07",
+     "duration_sec": 274.4,
+     "resolution": {
+      "width": 706,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/5232865994605584"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 13.20s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50012147572,
+    "artifact_id": 17096989584,
+    "name": "production-reject-ly-1217-f717ef",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 13.20s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "source_url": "https://m.weibo.cn/detail/4917147392543509",
@@ -215811,7 +215856,44 @@
    "historical_parent": "ly-1119-c69f37",
    "required_presentation_version": 2,
    "production_rules_version": 2026090604,
-   "recovery_origin_run_id": 44533049405
+   "recovery_origin_run_id": 44533049405,
+   "production_failure_summary": {
+    "slug": "ly-hist2-1119-c69f37",
+    "run_id": 50013334932,
+    "artifact_id": 17098096338,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2e38d5d88abf451358bfe617ad505ae95952bf924db1bc022448ef67bafd3783",
+     "duration_sec": 3596.83,
+     "resolution": {
+      "width": 1404,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5119785824944759"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 280.27s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 23, \"quote\": \"在二零零一年的时候，中国所有银行业的市值加起来还没有一个贵州银行这中国银行当时做的那盈利能力很差。\", \"suspect_quote\": \"贵州银行这中国银行\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：'贵州银行这中国银行'存在明显的实体粘连与错写。根据上下文（对比 2001 年中国银行业整体市值与中国银行），此处应为'一个中国银行'或'一家中国银行'，'贵州银行'为误识别的无关实体，且'这'字导致前后专有名词非法粘连，无法\", \"reported_kind\": \"a"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50013334932,
+    "artifact_id": 17098096338,
+    "name": "production-reject-ly-hist2-1119-c69f37",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 280.27s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "source_url": "https://www.bilibili.com/video/BV1KT411T7AX",
@@ -215985,8 +216067,8 @@
    "publish_time": "2021-01-04T02:01:09+00:00",
    "production_failure_summary": {
     "slug": "ly-1215-091005",
-    "run_id": 49518282356,
-    "artifact_id": 16868059867,
+    "run_id": 50013908277,
+    "artifact_id": 17097906510,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216002,27 +216084,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"我通过买它的可转债，买一烂一。\", \"suspect_quote\": \"买一烂一\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，无法确定具体含义\"}, {\"sentence_id\": 12, \"quote\": \"然后看到这些这些企业，如果发展的好，我就跟着它；，有发展不好，我也不怎么赔钱，反正就一百多一点买过来，赔也赔不了什么钱。\", \"suspect_quote\": \"一百多一点\", \"kind\": \"ambiguous_number_or_negation\", \"rea"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配453/655，总帧数1007；身份匹配但人脸短边不足96px的帧数202"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "舞台宽景仍有底部原字幕或顶部账号角标：[{'sample': 0, 'unwanted_text': []}, {'sample': 1, 'unwanted_text': ['我们什么事都不要于']}, {'sample': 2, 'unwanted_text': []}, {'sample': 3, 'unwanted_text': ['至工你要夫培一此']}, {'sample': 4, 'unwanted_text': []}, {'sample': 5, 'unwanted_text': []}]"
+      "reason": "成片动态窗口目标人物不足5/6帧：4/6"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49518282356,
-    "artifact_id": 16868059867,
+    "run_id": 50013908277,
+    "artifact_id": 17097906510,
     "name": "production-reject-ly-1215-091005",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"我通过买它的可转债，买一烂一。\", \"suspect_quote\": \"买一烂一\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，无法确定具体含义\"}, {\"sentence_id\": 12, \"quote\": \"然后看到这些这些企业，如果发展的好，我就跟着它；，有发展不好，我也不怎么赔钱，反正就一百多一点买过来，赔也赔不了什么钱。\", \"suspect_quote\": \"一百多一点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额表述模糊，缺乏明确数值或单位\"}]",
-   "source_quality_rejected": false,
+   "last_error": "成片动态窗口目标人物不足5/6帧：4/6",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -365962,6 +366036,20 @@
    "video_id": "BV1zaZuBvE7h",
    "ts": 1797496242,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1295；身份匹配但人脸短边不足96px的帧数260"
+  },
+  {
+   "slug": "ly-hist2-1119-c69f37",
+   "key": "ly-hist2-1119-c69f37",
+   "video_id": "https://f.video.weibocdn.com/u0/DBavEjckgx08kWoxbauk0104120dpThc0E050.mp4",
+   "ts": 1797498525,
+   "error": "整段取景预检：源 280.27s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1217-f717ef",
+   "key": "weibo_search:5232865994605584",
+   "video_id": "https://f.video.weibocdn.com/o0/tCfrnmwzlx08sL8vcMRa01041200vUHJ0E010.mp4",
+   "ts": 1797498531,
+   "error": "整段取景预检：源 13.20s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
