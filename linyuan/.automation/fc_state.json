@@ -221378,7 +221378,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4713506382810175",
@@ -221434,7 +221435,8 @@
    },
    "last_error": "整段取景预检：源 19.12s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1ky4y1b7sz",
@@ -221460,8 +221462,8 @@
    "publish_time": "2021-04-06T14:07:07+00:00",
    "production_failure_summary": {
     "slug": "ly-1108-9f351b",
-    "run_id": 49056213680,
-    "artifact_id": 16651983981,
+    "run_id": 50153750757,
+    "artifact_id": 17161594928,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -221477,27 +221479,27 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”无法对应任何已知公司名或行业术语，疑似识别污染。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"九的上涨\", \"kind\": \"unintelligible_ter"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”无法对应任何已知公司名或行业术语，疑似识别污染；结合上下文提及的工程机械、三一重工等基建相关领域，“九”极可能为误识，需音频核实。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_qu"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”非明确股票名称或行业指代，疑似识别污染；结合上下文“三一重工”等工程机械公司，此处可能为误识的特定标的（如“酒”或其他），但原文无法确认。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspec"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”无法对应任何已知公司名或行业术语，疑似识别污染；结合上下文提及三一重工等工程机械，此处可能为误识的专名或数字代号。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"看"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”非明确股票名称或行业术语，疑似识别污染，无法确认指代对象。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"看的九的上涨\", \"kind\": \"unintelligi"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'九'无法对应具体股票名称或行业术语，疑似听写错误。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"九的上涨\", \"kind\": \"unintelligib"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49056213680,
-    "artifact_id": 16651983981,
+    "run_id": 50153750757,
+    "artifact_id": 17161594928,
     "name": "production-reject-ly-1108-9f351b",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”无法对应任何已知公司名或行业术语，疑似识别污染。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"九的上涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”作为主体指代不明，无法确认具体标的。\"}, {\"sentence_id\": 2, \"quote\": \"没有没有什么这个太大的这个，收入的，啊，那么。\", \"suspect_quote\": \"没有没有什么\", \"kind\": \"unintelligible_term\", \"reason\": \"重复且语义混乱的否定词组，疑似识别错误导致语句不通顺。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"你看这个九的股票涨不涨，它最后和那些工程机械、挖土机、挖挖掘机啊，像三一重工啊这些几乎是同步的。\", \"suspect_quote\": \"九的股票\", \"kind\": \"unintelligible_term\", \"reason\": \"“九”无法对应任何已知公司名或行业术语，疑似识别污染；结合上下文提及的工程机械、三一重工等基建相关领域，“九”极可能为误识，需音频核实。\"}, {\"sentence_id\": 1, \"quote\": \"每一次我们看的九的上涨和这个，和这个大基建、房地产，这都是基本上是。\", \"suspect_quote\": \"看的九\", \"kind\": \"unintelligible_term\", \"reason\": \"“看的九”中“九”无明确指代，与前句“九的股票”一致，疑似同一实体识别错误，需音频确认。\"}, {\"sentence_id\": 2, \"quote\": \"没有没有什么这个太大的这个，收入的，啊，那么。\", \"suspect_quote\": \"没有没有什么\", \"kind\": \"unintelligible_term\", \"reason\": \"口语重复“没有没有什么”导致语义混乱，疑似识别污染或转录冗余，需音频核实实际表达。\"}, {\"sentence_id\": 3, \"quote\": \"这个可能就是这个行业是咱们这个到目前为止创造这个利润最多的行业啊，就基建地产，啊，那么他们相带动的一些这个商务活动啊，可能最主要的用酒还是这个。\", \"suspect_quote\": \"最主要的用酒还是这个\", \"kind\": \"unintelligible_term\", \"reason\": \"“用酒”在基建、地产行业语境下不合逻辑，疑似“用钢”或“用油”等词的识别错误，需音频核实。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
