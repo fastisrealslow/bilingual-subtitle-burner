@@ -117,6 +117,14 @@ def review(text, speaker, model, call, path, *, observations=None):
                          '补充识别记录为[原词,SenseVoice命中次数,Paraformer命中次数]，每种模型各识别原窗口和前后扩展两秒窗口。'
                          '四次均命中仅支持原词确实可能是口语重复或约数，不能证明事实或语义。出现分歧时仍需核查，不得猜改，'
                          '如有未解决的实体、数值、否定或语义歧义必须选needs_audio。记录：'+json.dumps(counts,ensure_ascii=False))
+        timed=[[r['cue_start'],r['quote'],r['sensevoice'],r['paraformer']]
+               for r in observations if 'cue_start' in r]
+        if timed:
+            instructions += ('以下逐处记录来自本次任务分别读取原音的两套额外识别器，第一列为对应字幕起点秒，'
+                             '其余为原词及两种模型各自两次识别的命中次数。重复出现的词逐处独立计数。'
+                             '判断转写是否存在具体污染。约数表达本身可被准确转写，不能要求把约数还原成说话人未提供的精确值。'
+                             '核对否定的对象和前后文，保留实际歧义和矛盾。只报告具体的转写问题，不审核说话人的事实准确性。'
+                             +json.dumps(timed,ensure_ascii=False))
     prompt=(instructions+
         '目标嘉宾：'+speaker+'。编号原句：'+json.dumps(dict(enumerate(units)),ensure_ascii=False))
     last = None

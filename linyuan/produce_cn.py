@@ -6259,6 +6259,10 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     original_text=''.join(cues[i]['text'] for i in sel)
                     notes=recognition_notes((source_report or {}).get('source_sha256'),
                         cues[sel[0]]['start'],cues[sel[-1]]['end'],original_text)
+                    timed=[r for r in (source_report or {}).get('timed_readbacks',[])
+                           if cues[sel[0]]['start']<=r['cue_start']<cues[sel[-1]]['end']]
+                    if timed:
+                        notes=[r for r in notes if not any(t['quote']==r['quote'] for t in timed)]+timed
                     audit=audit_transcript(original_text,speaker,LOCAL_LLM_MODEL,
                                            audit_call,work/f'transcript_audit{suffix}.json',
                                            **({'observations':notes} if notes else {}))
@@ -7133,8 +7137,19 @@ def main():
     # Keep cached ASR immutable. Only apply a correction confirmed on this source.
     from source_subtitle_repair import verify_source
     cues,subtitle_changes=verify_source(src,cues,_ocr)
-    from historical_queue import retry_batch
-    if any(r['child']==args.slug for r in retry_batch()):
+    from historical_queue import retry_batch, followup_batch
+    if any(r['child']==args.slug for r in retry_batch()+followup_batch()):
+        if os.environ.get('SUPPLEMENTARY_ASR_DIR'):
+            from number_readback import compare
+            from historical_queue import task
+            row=task(args.slug)
+            if row.get('number_recheck') and source_report.get('source_sha256')==row['source_sha256']:
+                lo,hi=row['ranges'][0]
+                readbacks=compare(src,[c for c in cues if c['start']>=lo and c['end']<=hi],
+                                  Path(os.environ['SUPPLEMENTARY_ASR_DIR']))
+                source_report['timed_readbacks']=readbacks
+                print('[原声复听] 逐处交叉核对',len(readbacks),'处，四次一致',
+                      sum(r['sensevoice']==r['paraformer']==2 for r in readbacks),flush=True)
         from replay_evidence import mark_paused_repeats
         cues,pauses=mark_paused_repeats(cues,source_report.get('source_sha256'))
         subtitle_changes.extend(pauses)

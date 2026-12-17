@@ -104,7 +104,6 @@ def render(image, path, face, headline, speaker, font, font_index=None):
     panel = (832, 68, 1152, 652)
     portrait = ImageOps.contain(image.convert('RGB').crop(crop), (320, 584), Image.Resampling.LANCZOS)
     portrait_xy = (panel[0]+(320-portrait.width)//2, panel[1]+(584-portrait.height)//2)
-    canvas.paste(portrait, portrait_xy)
     label = ImageFont.truetype(font, 36, index=font_index)
     small = ImageFont.truetype(font, 24, index=font_index)
     title_font = ImageFont.truetype(font, 112, index=font_index)
@@ -117,7 +116,6 @@ def render(image, path, face, headline, speaker, font, font_index=None):
         box = draw.textbbox(xy, line, font=title_font)
         if box[2] > 848:
             raise ValueError('封面文案超出信息流安全区；不能缩成小字或覆盖人脸')
-        draw.text(xy, line, font=title_font, fill='#f5f5f1' if i == 0 else '#efbd58')
         boxes.append(box)
     draw.line((176, 640, 248, 640), fill='#efbd58', width=4)
     draw.text((176, 666), speaker+' · 原声观点',
@@ -126,6 +124,25 @@ def render(image, path, face, headline, speaker, font, font_index=None):
     sx, sy = portrait.width/(crop[2]-crop[0]), portrait.height/(crop[3]-crop[1])
     mapped_face = [portrait_xy[0]+(x-crop[0])*sx, portrait_xy[1]+(y-crop[1])*sy,
                    portrait_xy[0]+(x+fw-crop[0])*sx, portrait_xy[1]+(y+fh-crop[1])*sy]
+    # Fit the original portrait between measured headline ink and the
+    # feed inset. Keep the full face and headline, never clip either.
+    from presentation import FEED_SAFE_INSET
+    right = FEED_WIDE_CROP[2]-FEED_SAFE_INSET
+    left = max(b[2] for b in boxes)+8
+    if mapped_face[2]>right or mapped_face[0]<left:
+        panel = (max(panel[0],left),panel[1],right,panel[3])
+        if panel[2]-panel[0]<240:
+            raise ValueError('封面人像可用宽度不足')
+        portrait = ImageOps.contain(image.crop(crop),(panel[2]-panel[0],584),Image.Resampling.LANCZOS)
+        portrait_xy = (panel[0]+(panel[2]-panel[0]-portrait.width)//2, panel[1]+(584-portrait.height)//2)
+        sx,sy = portrait.width/(crop[2]-crop[0]),portrait.height/(crop[3]-crop[1])
+        mapped_face = [portrait_xy[0]+(x-crop[0])*sx,portrait_xy[1]+(y-crop[1])*sy,
+                       portrait_xy[0]+(x+fw-crop[0])*sx,portrait_xy[1]+(y+fh-crop[1])*sy]
+    # Keep headline ink above the portrait's background on the original layout.
+    canvas.paste(portrait,portrait_xy)
+    for i,line in enumerate(lines):
+        xy = (176, 190+i*140) if len(lines)==3 else (176, 252+i*148)
+        draw.text(xy,line,font=title_font,fill='#f5f5f1' if i==0 else '#efbd58')
     canvas.save(path, quality=95)
     if any(not (box[2] <= mapped_face[0] or box[0] >= mapped_face[2]
                     or box[3] <= mapped_face[1] or box[1] >= mapped_face[3]) for box in boxes):
