@@ -212255,8 +212255,8 @@
    "publish_time": "2025-05-19T10:47:48+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-9b709d",
-    "run_id": 49940381018,
-    "artifact_id": 17065048422,
+    "run_id": 49947644890,
+    "artifact_id": 17067614646,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -212276,11 +212276,13 @@
      }
     ]
    },
-   "source_check_report_id": 17065048422,
-   "source_check_run_id": 49940381018,
+   "source_check_report_id": 17067614646,
+   "source_check_run_id": 49947644890,
    "last_error": "ASR 质量不合格：条内语速 1.43（阈值 3.0）且整段密度 0.35（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片",
    "failure_stage": "asr-density",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5085335836688624",
@@ -212326,7 +212328,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-25T19:44:25+08:00"
+   "publish_time": "2024-09-25T19:44:25+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-712a5e",
+    "run_id": 49947713130,
+    "artifact_id": 17068451693,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4fd8645f3bb91e72ab8eb2b422cbacf42fe789cdb35e658d39dab8857ea3ad7f",
+     "duration_sec": 20.06,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5082578745557573"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49947713130,
+    "artifact_id": 17068451693,
+    "name": "production-reject-ly-1217-712a5e",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -360721,6 +360756,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/CkSavrGVlx08aeYzcGOA010412008wSi0E010.mp4",
    "ts": 1797469517,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1217-712a5e",
+   "key": "weibo_search:5082578745557573",
+   "video_id": "https://f.video.weibocdn.com/o0/amZNoeGylx08iiDejpWg01041200aujg0E010.mp4",
+   "ts": 1797470127,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
