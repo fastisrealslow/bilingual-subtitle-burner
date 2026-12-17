@@ -110,7 +110,11 @@ def review(text, speaker, model, call, path, *, observations=None):
         '不猜替换词，不修改原文；explanation简短总结文字判断，不能代替原音核验。')
     if observations:
         counts = [[r['quote'],r['sensevoice'],r['paraformer']] for r in observations]
-        instructions += ('补充识别记录为[原词,SenseVoice命中次数,Paraformer命中次数]，每种模型各识别原窗口和前后扩展两秒窗口。'
+        instructions += ('先逐项比对原句与下列复听记录。动词短语按整句理解，带左右、几十的金额按口语约数理解，'
+                         '区分泛指一类企业和明确点名某家公司。用实际上下文判断有无矛盾。'
+                         '逗号隔开的相同两位数字接年份单位时，考虑说话人停顿后重说，不能直接拼成四位年份。'
+                         '仍有歧义须列出实际冲突。'
+                         '补充识别记录为[原词,SenseVoice命中次数,Paraformer命中次数]，每种模型各识别原窗口和前后扩展两秒窗口。'
                          '四次均命中仅支持原词确实可能是口语重复或约数，不能证明事实或语义。出现分歧时仍需核查，不得猜改，'
                          '如有未解决的实体、数值、否定或语义歧义必须选needs_audio。记录：'+json.dumps(counts,ensure_ascii=False))
     prompt=(instructions+

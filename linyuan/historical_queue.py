@@ -6,7 +6,22 @@ import time
 PLAN = json.loads(Path(__file__).with_name('historical_queue.json').read_text())
 
 
+def retry_batch():
+    rows = []
+    for parent in PLAN:
+        if 'retry' not in parent:
+            continue
+        retry = parent['retry']
+        if len(retry['ranges']) != 1 or retry['ranges'][0] not in parent['ranges']:
+            raise ValueError('历史重试必须限定一个原区间')
+        rows.append(dict(parent,child=retry['child'],ranges=retry['ranges']))
+    return rows
+
+
 def task(slug):
+    for row in retry_batch():
+        if row['child'] == slug:
+            return row
     return next((r for r in PLAN if slug and slug in (r['child'],r['previous_child'],r.get('preflight_child'))), None)
 
 
@@ -103,7 +118,8 @@ def request(row):
 
 def main():
     from fc import index as F
-    pending=list(PLAN)
+    pending=retry_batch()
+    if not pending:return
     for attempt in range(24):
         row=pending.pop(0)
         result=F.run_with_lease('dispatch',lambda:request(row))

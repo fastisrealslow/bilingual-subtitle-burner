@@ -4567,20 +4567,16 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
             'sharpness_floor_unchanged':60}
     if style=='editorial':
         identity_proof={**identity_proof,'source_second':frame_times[best_frame]}
-        if 20 <= identity_proof.get('sharpness',0) < 60:
-            import cv2
-            from cover_face_quality import measure
-            x,y,fw,fh=best_face
-            pixels=cv2.imread(str(best_frame))
-            if (pixels is not None and min(fw,fh)>=96 and x>=0 and y>=0
-                    and x+fw<=pixels.shape[1] and y+fh<=pixels.shape[0]):
-                identity_proof['inset_detail']=measure(pixels[y:y+fh,x:x+fw])
-                identity_proof.pop('sharpness_floor_unchanged',None)
-                identity_proof['editorial_inset_floor']=40
-                if identity_proof['sharpness']<40 and min(fw,fh)>=144:
-                    small=cv2.resize(pixels[y:y+fh,x:x+fw],(96,round(fh*96/fw)),interpolation=cv2.INTER_AREA)
-                    identity_proof['inset_detail']['detail_at_96']=float(cv2.Laplacian(
-                        cv2.cvtColor(small,cv2.COLOR_BGR2GRAY),cv2.CV_64F).var())
+        from replay_evidence import portrait_detail, retained_portraits
+        from presentation import editorial_detail_ok
+        identity_proof=portrait_detail(best_frame,best_face,identity_proof)
+        if (not editorial_detail_ok(identity_proof) and hi-lo>=119 and video_filter
+                and Path(src).is_file()):
+            alternate=retained_portraits(lo,hi,extract_frame,identify_cover,
+                                         detect_corner_logos_in_images,VisualQualityError)
+            if alternate:
+                best_frame,best_face,identity_proof=alternate
+                frame_times[best_frame]=identity_proof['source_second']
     if ignored_preferred_time is not None:
         identity_proof={**identity_proof,'ignored_out_of_segment_time':ignored_preferred_time}
     Path(str(out_path)+'.identity.json').write_text(
@@ -7137,6 +7133,11 @@ def main():
     # Keep cached ASR immutable. Only apply a correction confirmed on this source.
     from source_subtitle_repair import verify_source
     cues,subtitle_changes=verify_source(src,cues,_ocr)
+    from historical_queue import retry_batch
+    if any(r['child']==args.slug for r in retry_batch()):
+        from replay_evidence import mark_paused_repeats
+        cues,pauses=mark_paused_repeats(cues,source_report.get('source_sha256'))
+        subtitle_changes.extend(pauses)
     (work/'source_subtitle_repairs.json').write_text(json.dumps(
         dict(source_sha256=source_report.get('source_sha256'),changes=subtitle_changes),
         ensure_ascii=False,indent=2))
