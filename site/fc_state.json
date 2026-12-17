@@ -221620,7 +221620,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-01T10:13:44+00:00"
+   "publish_time": "2024-09-01T10:13:44+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-e79405",
+    "run_id": 50155627179,
+    "artifact_id": 17163044324,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "406e86e1181b7016af8d1502b8cdb108124bd47d6a7ac04b8dd960335eca31bb",
+     "duration_sec": 172.6,
+     "resolution": {
+      "width": 1920,
+      "height": 1072,
+      "short_edge": 1072
+     },
+     "source_url": "https://www.bilibili.com/video/BV1AXHae5E9h"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "ASR中的完整嘉宾称呼与目标姓名不一致，不能猜改或确认说话人：[{\"cue\": 0, \"addressee\": \"李李\", \"target\": false}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为空：主持人提问（句 0）后，嘉宾未形成明确的观点判断（如‘看好大消费是因为...'），而是转向泛论老龄化风险；结尾句（句 9）为消极结论（企业离去），非对原问题的正面回应，导致表达不完整。；原文问题：[]"
+     }
+    ]
+   },
+   "source_check_report_id": 17163044324,
+   "source_check_run_id": 50155627179,
+   "last_error": "ASR中的完整嘉宾称呼与目标姓名不一致，不能猜改或确认说话人：[{\"cue\": 0, \"addressee\": \"李李\", \"target\": false}]",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797543006
   },
   {
    "key": "bilibili_search:BV1KW4y1o7gr",
@@ -221643,7 +221675,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-07-20T05:27:59+00:00"
+   "publish_time": "2023-07-20T05:27:59+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-a56817",
+    "run_id": 50155675608,
+    "artifact_id": 17165430153,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4f6774c52d9867e872745e25e299cd9cc56eade9811d2dd7725d745592989c8e",
+     "duration_sec": 204.89,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1KW4y1o7gr"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1119，总帧数5592；身份匹配但人脸短边不足96px的帧数1109"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50155675608,
+    "artifact_id": 17165430153,
+    "name": "production-reject-ly-1217-a56817",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1119，总帧数5592；身份匹配但人脸短边不足96px的帧数1109",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4676971080713529",
@@ -221666,7 +221731,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-09-02T13:24:22+08:00"
+   "publish_time": "2021-09-02T13:24:22+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50157836790,
+    "artifact_id": 17162349524,
+    "name": "source-reject-ly-1217-d6b657",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5225544682834949",
@@ -371852,6 +371927,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/jxQKiA8alx07RsulGfH20104120087NB0E010.mp4",
    "ts": 1797540839,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1217-d6b657",
+   "key": "weibo_search:4676971080713529",
+   "video_id": "https://f.video.weibocdn.com/RLJHPRW6lx07Pvoyui3m01041202uwLd0E010.mp4",
+   "ts": 1797542104,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1217-a56817",
+   "key": "bilibili_search:BV1KW4y1o7gr",
+   "video_id": "BV1KW4y1o7gr",
+   "ts": 1797542105,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1119，总帧数5592；身份匹配但人脸短边不足96px的帧数1109"
   }
  ],
  "reviewed_third_video_0910": {
