@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797509412,
+  "updated_at": 1797509672,
   "inventory_updated_at": 1797509399,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8659,
+      "shortfall": 1341
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -648,7 +648,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797509409,
+    "updated_at": 1797509670,
     "records": 24795,
     "video_records": 22125,
     "initial_candidates": 682,
@@ -4326,16 +4326,16 @@
   },
   "counts": {
     "complete": 253,
-    "failed": 3506,
+    "failed": 3509,
     "paused": 12,
-    "interrupted": 20,
+    "interrupted": 17,
     "excluded": 131,
     "experiment_fallback": 236,
     "ready": 187,
     "validation_failed": 2,
-    "retry_queued": 3,
+    "retry_queued": 2,
     "unknown": 2,
-    "running": 5
+    "running": 6
   },
   "tasks": [
     {
@@ -82618,11 +82618,11 @@
     },
     {
       "slug": "ly-hist3-1213-b976be",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸",
       "signature": {
         "ts": 1797507245,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -82654,11 +82654,11 @@
     },
     {
       "slug": "ly-hist3-1201-bbbeca",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区",
       "signature": {
         "ts": 1797507449,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -82671,30 +82671,12 @@
       "run_updated_at": "2026-12-17T12:02:54Z"
     },
     {
-      "slug": "ly-1214-8933f1",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1797508266,
-        "failed": false,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1797508265,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50021340471,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50021340471",
-      "run_started_at": "2026-12-17T09:31:26Z",
-      "run_updated_at": "2026-12-17T11:35:44Z"
-    },
-    {
       "slug": "ly-1217-1566bc",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "独立文字识别疑点审核不可用：Text plausibility reviewer returned invalid evidence: 数字或否定疑点必须摘录实际的数字或否定字，不能把一般口语重复归入此类",
       "signature": {
         "ts": 1797508325,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -82795,6 +82777,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50048455156",
       "run_started_at": "2026-12-17T12:04:01Z",
       "run_updated_at": "2026-12-17T12:04:06Z"
+    },
+    {
+      "slug": "ly-1214-8933f1",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797509611,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50050179374,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50050179374",
+      "run_started_at": "2026-12-17T12:13:31Z",
+      "run_updated_at": "2026-12-17T12:13:35Z"
     }
   ],
   "runs": {
@@ -126227,14 +126227,14 @@
       "display_title": "中文源出片 · ly-1217-625330"
     },
     "ly-1214-8933f1": {
-      "id": 50021340471,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-17T09:31:26Z",
-      "updated_at": "2026-12-17T11:35:44Z",
-      "run_started_at": "2026-12-17T09:31:26Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50021340471",
-      "run_number": 7042,
+      "id": 50050179374,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-17T12:13:31Z",
+      "updated_at": "2026-12-17T12:13:35Z",
+      "run_started_at": "2026-12-17T12:13:31Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50050179374",
+      "run_number": 7077,
       "display_title": "中文源出片 · ly-1214-8933f1"
     },
     "ly-1217-913c8a": {
@@ -126292,6 +126292,17 @@
       "run_number": 7069,
       "display_title": "中文源出片 · ly-hist3-1213-b976be"
     },
+    "ly-1217-15ba13": {
+      "id": 50040594904,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-17T11:18:35Z",
+      "updated_at": "2026-12-17T12:06:52Z",
+      "run_started_at": "2026-12-17T11:18:35Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50040594904",
+      "run_number": 7065,
+      "display_title": "中文源出片 · ly-1217-15ba13"
+    },
     "ly-1217-50bec9": {
       "id": 50048455156,
       "status": "in_progress",
@@ -126336,17 +126347,6 @@
       "run_number": 7073,
       "display_title": "中文源出片 · ly-hist2-1201-bbbeca"
     },
-    "ly-1217-15ba13": {
-      "id": 50040594904,
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-17T11:18:35Z",
-      "updated_at": "2026-12-17T12:06:52Z",
-      "run_started_at": "2026-12-17T11:18:35Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50040594904",
-      "run_number": 7065,
-      "display_title": "中文源出片 · ly-1217-15ba13"
-    },
     "ly-1217-b8478c": {
       "id": 50040568479,
       "status": "in_progress",
@@ -126358,5 +126358,22 @@
       "run_number": 7064,
       "display_title": "中文源出片 · ly-1217-b8478c"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 70,
+    "at_least_120s": 13,
+    "unknown_or_conflicting": 0,
+    "share": 0.18571428571428572,
+    "required_at_current_total": 42,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-10T12:14:32+00:00",
+      "end": "2026-12-17T12:14:32+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
