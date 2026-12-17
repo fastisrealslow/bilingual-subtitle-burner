@@ -221929,7 +221929,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1qT4y1N7rv",
@@ -221985,7 +221986,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4608229403792508",
@@ -222108,7 +222110,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[18]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]，confidence=0.99，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0943, 2: 0.122, 3: 0.1915, 4: 0.1432, 5: 0.1336, 6: 0.1631, 7: 0.1976, 8: 0.2292, 9: 0.1624, 10: 0.1802, 11: 0.1529, 12: 0.2429, 13: 0.1427, 14: 0.2071, 15: 0.1878, 16: 0.1632, 17: 0.1401, 18: 0.6113}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4969814798107548",
@@ -222200,7 +222203,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-11-29T23:30:26+08:00"
+   "publish_time": "2022-11-29T23:30:26+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-cd7781",
+    "run_id": 50165872341,
+    "artifact_id": 17168688325,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9ff5445da23b885d45de10b6c23d1212ba9b2d6ebcfeca6ddc85cd04bcf0ded3",
+     "duration_sec": 43.8,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4841285304721125"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段中嘉宾未形成完整的观点表达。开头是时间背景介绍，中间夹杂大量语气词和模糊回忆（‘没印象’），结尾停留在推测性的口语描述（‘就快了是吧？’、‘都没用到’），没有给出确定的投资判断、结论或明确的解释。根据门禁规则，缺少真正不明的指代或必要论述被切断的情况，此处属于观点本身未形成完整表达，无法独立成片作为有效观点片段。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段缺乏明确的嘉宾观点（claim_quote）和完整的理由/结论（conclusion_quote），仅由时间描述和模糊的‘没印象’组成，无法构成独立表达。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50165872341,
+    "artifact_id": 17168688325,
+    "name": "production-reject-ly-1217-cd7781",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -372403,6 +372447,13 @@
    "video_id": "BV1qT4y1N7rv",
    "ts": 1797544041,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1217-cd7781",
+   "key": "weibo_search:4841285304721125",
+   "video_id": "https://f.video.weibocdn.com/o0/mTe70TuKlx081aBDJ74A01041200nilH0E010.mp4",
+   "ts": 1797545300,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
