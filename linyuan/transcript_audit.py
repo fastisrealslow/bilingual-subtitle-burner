@@ -54,10 +54,11 @@ def ordinary_disfluency(quote):
     return bool(jieba.get_FREQ(match[1]))
 
 
-def review(text, speaker, model, call, path):
+def review(text, speaker, model, call, path, *, observations=None):
     path = Path(path)
     identity = dict(version=VERSION, transcript_sha256=text_digest(text), speaker=speaker, model=model,
                     spoken_range_policy_version=SPOKEN_RANGE_POLICY_VERSION)
+    identity["extra_asr"] = observations or []
     # Actual speech about investment targets was transcribed as throwing.
     # Preserve the original quote and request recognition, never replace it.
     suspect=re.search(r'(?:重点|长期|集中|主要)投掷(?:这|那|医药|股票|企业|公司|行业|基金|银行)',text)
@@ -107,6 +108,11 @@ def review(text, speaker, model, call, path):
         'issues不是检查过程或逐句点评，不要列正常句、反例、已经否定的疑点或说明“不是错误”的条目。'
         '每项摘录原句编号和1到24字的最小疑词，理由只写具体污染；数字或否定类须摘录实际的数字或否定字。'
         '不猜替换词，不修改原文；explanation简短总结文字判断，不能代替原音核验。')
+    if observations:
+        counts = [[r['quote'],r['sensevoice'],r['paraformer']] for r in observations]
+        instructions += ('补充识别记录为[原词,SenseVoice命中次数,Paraformer命中次数]，每种模型各识别原窗口和前后扩展两秒窗口。'
+                         '四次均命中仅支持原词确实可能是口语重复或约数，不能证明事实或语义。出现分歧时仍需核查，不得猜改，'
+                         '如有未解决的实体、数值、否定或语义歧义必须选needs_audio。记录：'+json.dumps(counts,ensure_ascii=False))
     prompt=(instructions+
         '目标嘉宾：'+speaker+'。编号原句：'+json.dumps(dict(enumerate(units)),ensure_ascii=False))
     last = None

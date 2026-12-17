@@ -4393,6 +4393,8 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         # Always inspect the retained original excerpt as well as the
         # identity anchor. A close-up can follow a wide or captioned shot.
         sample_times.update(lo+(hi-lo)*p for p in (.09,.20,.32,.48,.62,.76,.90))
+    if style=='editorial' and video_filter.startswith('crop='):
+        sample_times.update(lo+(hi-lo)*i/12 for i in range(1,12))
     sample_times=sorted({round(t,3) for t in sample_times})
     def extract_frame(t, idx):
         fp = tmp.with_suffix(f".{idx}.png")
@@ -5282,6 +5284,8 @@ def selected_segment_exclusions(src,start,duration,directory,initial=(),source_t
                 source_text.extend(dict(row,frame=index) for row in evidence)
     finally:
         cap.release()
+    from replay_evidence import repeated_columns
+    marks.extend(repeated_columns(source_text or []))
     marks.extend(recurring(clocks))
     marks.extend(rect for rect in exclusion(panels) if rect not in marks)
     return marks
@@ -6043,7 +6047,7 @@ def make_review_assets(final, out, suffix, duration_sec):
     return preview.name, sheet.name
 
 
-def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None):
+def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None,identity_region=None):
     """Verify the actual moving window, excluding the template/reference portrait."""
     directory=Path(work)/f"final_identity{suffix}"
     directory.mkdir(exist_ok=True)
@@ -6053,6 +6057,9 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
     if len(times)!=6 or any(not 0<=t<duration for t in times):
         raise VisualQualityError('成片人物复检的实际时间点无效')
     rect=live_region or LIVE_REGION
+    # Native motion excludes caption movement. Identity needs the entire jaw.
+    motion_rect=rect
+    rect=identity_region or rect
     crop=f'crop={rect["width"]}:{rect["height"]}:{rect["x"]}:{rect["y"]}'
     for i,t in enumerate(times,1):
         path=directory/f"frame_{i}.jpg"
@@ -6066,14 +6073,14 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
     proof={**verdict,'version':1,'speaker':speaker,'sample_count':6,
            'primary_face':True,'media_sha256':_file_sha256(final),
            'sampling_scope':'verified_guest_turns' if target_times is not None else 'whole_timeline',
-           'sample_times':times}
+           'sample_times':times,'identity_region':rect}
     (directory/'verification.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2))
     if len(same)<5 or float(verdict.get('confidence') or 0)<.75:
         raise VisualQualityError(f'成片动态窗口目标人物不足5/6帧：{len(same)}/6')
     if verdict.get('watermark_texts'):
         raise VisualQualityError('成片动态窗口仍有外部台标/账号：'+str(verdict['watermark_texts']))
     from live_motion import verify_window
-    motion = verify_window(final, rect)
+    motion = verify_window(final, motion_rect)
     proof['motion'] = motion
     (directory/'verification.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2))
     if not motion['passed']:
@@ -6252,8 +6259,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     return llm([{'role':'user','content':prompt}],api_key,temperature=0,
                                max_tokens=1200,budget_sec=text_budget(180),response_schema=schema)
                 try:
-                    audit=audit_transcript(''.join(cues[i]['text'] for i in sel),speaker,LOCAL_LLM_MODEL,
-                                           audit_call,work/f'transcript_audit{suffix}.json')
+                    from replay_evidence import recognition_notes
+                    original_text=''.join(cues[i]['text'] for i in sel)
+                    notes=recognition_notes((source_report or {}).get('source_sha256'),
+                        cues[sel[0]]['start'],cues[sel[-1]]['end'],original_text)
+                    audit=audit_transcript(original_text,speaker,LOCAL_LLM_MODEL,
+                                           audit_call,work/f'transcript_audit{suffix}.json',observations=notes)
                 except (ValueError,TypeError) as exc:
                     raise EditorialReviewUnavailable('独立文字识别疑点审核不可用：'+str(exc)) from exc
                 if not audit['passed']:
@@ -6733,7 +6744,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         if strategy!='audio_card' and not external_logos:
             live_checks['final_live_identity']=verify_final_live_identity(
                 final,work,speaker,api_key,suffix,
-                live_region=dict(x=0,y=0,width=final_w,height=int(final_h*.8)))
+                live_region=dict(x=0,y=0,width=final_w,height=int(final_h*.8)),
+                identity_region=dict(x=0,y=0,width=final_w,height=final_h))
             live_checks['corner_review']=dict(version=2026091301,passed=True,sampled_frames=6,
                 media_sha256=_file_sha256(final),policy='platform_or_persistent_text')
     if external_logos:
@@ -6760,8 +6772,10 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         else:
             if selected_cover_style not in {'scene','editorial'}:
                 raise VisualQualityError('仅允许本段实拍封面')
+            from replay_evidence import still_crop
+            portrait_crop=still_crop(prepared_live,cover_intervals,W,H)
             selected_cover_style,cover_fallback_reason=make_new_video_cover(
-                src,None,cover_intervals,cw["cover_title"],speaker,cover,clean_filter=clean_vf,
+                src,None,cover_intervals,cw["cover_title"],speaker,cover,clean_filter=portrait_crop or clean_vf,
                 preferred_time=(visual_report or {}).get("best_cover_time"),
                 reference_path=work / "speaker_reference.jpg",style=selected_cover_style,
                 automatic=not story_treatment and requested_cover=='auto',retained_only=True,
