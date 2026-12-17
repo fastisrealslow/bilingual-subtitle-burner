@@ -220603,7 +220603,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-28T08:00:01+08:00"
+   "publish_time": "2025-08-28T08:00:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-6ff837",
+    "run_id": 50131073677,
+    "artifact_id": 17159246182,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3b394d42ed419ca5e50b3b29d0d2c584800d193ac8bfaafad480cc5cdd915d37",
+     "duration_sec": 391.03,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5204526186365693"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50131073677,
+    "artifact_id": 17159246182,
+    "name": "production-reject-ly-1217-6ff837",
+    "retained": true
+   },
+   "last_error": "真人动态区检出持续黑边/错误取景",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1SrsrepEsS",
@@ -220739,7 +220780,8 @@
    },
    "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4722737379803503",
@@ -220803,7 +220845,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/222，总帧数1106；身份匹配但人脸短边不足96px的帧数0",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1DB6qBpEwp",
@@ -370898,6 +370941,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/aVSdMOqJlx08nqZvyK1a01041200Fs9J0E010.mp4",
    "ts": 1797536965,
    "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1217-6ff837",
+   "key": "weibo_search:5204526186365693",
+   "video_id": "https://f.video.weibocdn.com/o0/FOweSqWTlx08qWx36vTa01041201MWO30E010.mp4",
+   "ts": 1797537678,
+   "error": "真人动态区检出持续黑边/错误取景"
   }
  ],
  "reviewed_third_video_0910": {
