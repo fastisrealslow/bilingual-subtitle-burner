@@ -216077,8 +216077,8 @@
    "publish_time": "2023-08-24T02:59:27+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-db8edc",
-    "run_id": 50012087697,
-    "artifact_id": 17099123075,
+    "run_id": 50023366783,
+    "artifact_id": 17102719642,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216118,11 +216118,11 @@
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"我那个司机现在身价两亿多，我们家的保姆今天身价也超过八亿。\", \"suspect_quote\": \"两亿多\", \"kind\": \"unintelligible_term\", \"reason\": \"司机身价‘两亿多’与保姆‘八亿’差距过大且不符合常理，疑似识别污染或数字错误。\"}, {\"sentence_id\": 0, \"quote\": \"我那个司机现在身价两亿多，我们家的保姆今天身价也超过八亿。\", \"suspect_quote\": \"八亿\", \"kind\": \"unintelligible_term\", \"reason\": \""
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配101/334，总帧数1162；身份匹配但人脸短边不足96px的帧数0"
      },
      {
       "stage": "part-quality",
-      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：全段为旁白式历史叙述，无嘉宾直接陈述的观点、理由或结论性话语；不存在可独立成片的完整表达单元。；原文问题：[]"
      }
     ]
    },
@@ -216135,7 +216135,7 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"之前林源在一次路演中，在面对媒体对自己公司让投资人受损的问题，发出质问的时候，喝了二两茅台酒的林源瞬间不高兴了，他说出了遭众人炮轰的一段话：志同道合，你就买我的产品，不买我的也从来不强迫，亏了就活该。\", \"suspect_quote\": \"林源\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，识别为“林源”属于专名错写，需音频核验。\"}, {\"sentence_id\": 0, \"quote\": \"之前林源在一次路演中，在面对媒体对自己公司让投资人受损的问题，发出质问的时候，喝了二两茅台酒的林源瞬间不高兴了，他说出了遭众人炮轰的一段话：志同道合，你就买我的产品，不买我的也从来不强迫，亏了就活该。\", \"suspect_quote\": \"二两\", \"kind\": \"unintelligible_term\", \"reason\": \"口语中“二两”可能为误识别，需音频确认实际饮用量表述。\"}, {\"sentence_id\": 0, \"quote\": \"之前林源在一次路演中，在面对媒体对自己公司让投资人受损的问题，发出质问的时候，喝了二两茅台酒的林源瞬间不高兴了，他说出了遭众人炮轰的一段话：志同道合，你就买我的产品，不买我的也从来不强迫，亏了就活该。\", \"suspect_quote\": \"活该\", \"kind\": \"unintelligible_term\", \"reason\": \"结合上下文语境，“亏了就活该”可能存在识别污染，需音频确认是否为原话或误转。\"}]",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
      "run_id": 50012087697,
@@ -216145,8 +216145,10 @@
    },
    "source_check_exhausted": false,
    "recovery_origin_run_id": 50012087697,
-   "source_check_run_id": 50012087697,
-   "source_check_attempts": 1
+   "source_check_run_id": 50023366783,
+   "source_check_attempts": 1,
+   "source_check_report_id": 17102719642,
+   "source_check_retry_after": 1797504364
   },
   {
    "key": "weibo_search:4584327050432694",
