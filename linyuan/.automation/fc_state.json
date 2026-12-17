@@ -216484,7 +216484,40 @@
    "historical_parent": "ly-1213-b976be",
    "required_presentation_version": 2,
    "production_rules_version": 2026090604,
-   "recovery_origin_run_id": 49128057227
+   "recovery_origin_run_id": 49128057227,
+   "production_failure_summary": {
+    "slug": "ly-hist3-1213-b976be",
+    "run_id": 50043321781,
+    "artifact_id": 17112846117,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "249e3534c1d6ff00e2c439a0611c1b82c756d16c666fdb56a0e6bed31e06f8c7",
+     "duration_sec": 2522.45,
+     "resolution": {
+      "width": 1368,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4917147392543509"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50043321781,
+    "artifact_id": 17112846117,
+    "name": "production-reject-ly-hist3-1213-b976be",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "source_url": "https://m.weibo.cn/detail/5143668157319443",
@@ -216541,7 +216574,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文指代年份，但识别为'一五'（可能为口语重复或误识），需核实是否为'2015'或其他具体年份。\"}, {\"sentence_id\": 7, \"quote\": \"我去了他内蒙古一个厂啊，当年的投入就是一百二十多亿那一个工厂。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值较大且含模糊量词'多'，需确认具体数字及单位是否准确。\"}, {\"sentence_id\": 8, \"quote\": \"但是就那一个工厂，就投了一百二十多亿啊，负债对，债务负担很重。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"同上句金额重复出现，需确认数值一致性。\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语化表达'两百几十亿'存在歧义，需核实确切金额。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"含模糊量词'左右'，需确认具体数值范围或精确数字。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"表达持股状态，但'一股都没有'需确认是口语省略还是确指零持股，避免误读。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://www.bilibili.com/video/BV1KT411T7AX",
@@ -216565,7 +216599,40 @@
    "historical_parent": "ly-1201-bbbeca",
    "required_presentation_version": 2,
    "production_rules_version": 2026090604,
-   "recovery_origin_run_id": 46590873033
+   "recovery_origin_run_id": 46590873033,
+   "production_failure_summary": {
+    "slug": "ly-hist3-1201-bbbeca",
+    "run_id": 50043911529,
+    "artifact_id": 17112727143,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "227ddc7f1ae6b1aa9b041360c325c7c3aca0ba89f4354d07b792d18e4b903d67",
+     "duration_sec": 2066.2,
+     "resolution": {
+      "width": 1334,
+      "height": 750,
+      "short_edge": 750
+     },
+     "source_url": "https://www.bilibili.com/video/BV1KT411T7AX"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50043911529,
+    "artifact_id": 17112727143,
+    "name": "production-reject-ly-hist3-1201-bbbeca",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1raLu6TEwj",
@@ -366839,6 +366906,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/aoPy4ApUlx08mDvHu1VS01041207o6sx0E030.mp4",
    "ts": 1797508880,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文指代年份，但识别为'一五'（可能为口语重复或误识），需核实是否为'2015'或其他具体年份。\"}, {\"sentence_id\": 7, \"quote\": \"我去了他内蒙古一个厂啊，当年的投入就是一百二十多亿那一个工厂。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值较大且含模糊量词'多'，需确认具体数字及单位是否准确。\"}, {\"sentence_id\": 8, \"quote\": \"但是就那一个工厂，就投了一百二十多亿啊，负债对，债务负担很重。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"同上句金额重复出现，需确认数值一致性。\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语化表达'两百几十亿'存在歧义，需核实确切金额。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"含模糊量词'左右'，需确认具体数值范围或精确数字。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"表达持股状态，但'一股都没有'需确认是口语省略还是确指零持股，避免误读。\"}]"
+  },
+  {
+   "slug": "ly-hist3-1201-bbbeca",
+   "key": "ly-hist3-1201-bbbeca",
+   "video_id": "BV1KT411T7AX",
+   "ts": 1797509492,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区"
+  },
+  {
+   "slug": "ly-hist3-1213-b976be",
+   "key": "ly-hist3-1213-b976be",
+   "video_id": "https://f.video.weibocdn.com/u0/m5KrEmDEgx086yvkgIiQ0104120avsB80E040.mp4",
+   "ts": 1797509497,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
   }
  ],
  "reviewed_third_video_0910": {
