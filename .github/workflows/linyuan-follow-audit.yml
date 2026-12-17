@@ -1,0 +1,100 @@
+name: 林园已发布稿件涨粉只读分析（加密）
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/linyuan-follow-audit.yml]
+permissions: {}
+jobs:
+  report:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - name: Encrypted creator analytics
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        shell: bash
+        run: |
+          cat > cert <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEDzCCAnegAwIBAgIUbGHcCJTHnqYXSjOdfz8PmER5LFcwDQYJKoZIhvcNAQEL
+          BQAwFzEVMBMGA1UEAwwMQ3JlYXRvckF1ZGl0MB4XDTI2MTIxNzA1MjExNloXDTI3
+          MTIxNzA1MjExNlowFzEVMBMGA1UEAwwMQ3JlYXRvckF1ZGl0MIIBojANBgkqhkiG
+          9w0BAQEFAAOCAY8AMIIBigKCAYEAr53L90P6Zv0LolPuvCeQiPqqPKejNPLPVTH5
+          gCvc9Y3ul97wYtlAjjgboWdBXNpqSWe+0mWZJnsjPOBxFy5fy6OTgGraLb1XKWZs
+          AxIsmh2+msVPpAwGlCGwuXWRiCYm6L85rYjwPm9nUSX7A+rlxcFRBjgRobe4ZVF4
+          UTKnf8FcvJLS8HOIZvLGZ9HOCklC0+NQ70hORznj8cCrPolOF4i4yNBw/AbA5JGT
+          3+IcMsDnn5PTFJoo5DONCm0TDZMc+WbvUPVWwYZBh/kh4uRnuSq9+KaJNwCiuAjn
+          Y6xxRWH4VnuK+QlnAHGEMa0GMPfVQK9XsRC2zkWRR/62MAD1OZX6dp+f0uRqzyad
+          1UOvcVdv69mytgVbt6782hu8vQRNSCCOQQZYRKT3eKPJ0loUed5oJOIc52RxVJm4
+          HtftaTRRIfZnELvTtL1NPDq7oNm2CxyHO7/25inNQ/cOVSU0IQowU+m9G5HTmEDM
+          1OU2toYgHLL7Bn8jrwx0EalCojsrAgMBAAGjUzBRMB0GA1UdDgQWBBQaKRaEifC9
+          2dgLkpUkQC6va9WBNTAfBgNVHSMEGDAWgBQaKRaEifC92dgLkpUkQC6va9WBNTAP
+          BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQBb00QvxGKCULtaYxID
+          oxadnj6xAw4ZUSdAzrjrUuXVWDUU2uX9HQIOSc3noS2rh7eguXSMgkk3gLfyBaXT
+          ak6n+rq3mSaO/RjzetWBa3c+5/oxkxMbjKHKIgxNCmXuDfWjsRFA2ok4HCZSppZS
+          DbYqsuSu8m/dFo7NomysXUotuxtd61jWv6d9gGxoho0rUO3qQ/GJhJrohqKIjKie
+          6LyNnCMyaVSnfMcZTQmoAMozZsq2n7RFbKrntpHBGtCoI5eQwQgl7l8D4R2IX47f
+          zdNBF/ld6fI/a1ykP8B+CYEw9+B16qWe/xHJ03sowpDzoRq31q1p50dT6DoyCPsO
+          a5V9lLqXGSf8KpU6CKSvqnzACpYPlrpfdOIDJdETFHkbU85Bv1T9/Ks8sjnWfGPA
+          Ldmc369NLYoxjXfizBSoUghZFuUDEUDqI5P1qb3XwRI+LF4PGx7B6VAYfeyfkppL
+          51aZRwpzMsfQrAx3XHIEouhooatbw+z3OIQGYDNDRjdOHLk=
+          -----END CERTIFICATE-----
+          CERT
+          python3 - <<'PY'
+          import os,json,base64,zlib,subprocess,urllib.request as u,time,re
+          class Stop(u.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  return None
+          opener=u.build_opener(Stop())
+          def get(path):
+              time.sleep(.45)
+              url='https://member.bilibili.com/x/web/'+path if path else 'https://api.bilibili.com/x/web-interface/nav'
+              req=u.Request(url,headers={'Cookie':cookie,'Referer':'https://member.bilibili.com/','User-Agent':'Mozilla/5.0'})
+              with opener.open(req,timeout=15) as r:
+                  obj=json.load(r)
+              if obj['code']!=0:
+                  return {'error':int(obj['code'])}
+              return obj['data']
+          def emit(obj):
+              binary=subprocess.check_output(['openssl','cms','-encrypt','-binary','-aes256','-outform','DER','cert'],input=zlib.compress(json.dumps(obj,ensure_ascii=False).encode()))
+              enc=base64.b64encode(binary).decode()
+              for i in range(0,len(enc),2400):
+                  print('LYENC'+str(i)+'='+enc[i:i+2400])
+          def run():
+              global cookie
+              raw=json.loads(os.environ.pop('BILIBILI_COOKIES').lstrip('\ufeff'))
+              cookie='; '.join(c['name']+'='+c['value'] for c in (raw.get('cookie_info') or raw)['cookies'] if c['name'] in ('SESSDATA','bili_jct','DedeUserID','DedeUserID__ckMd5'))
+              if str(get('').get('mid'))!='275211725':
+                  raise ValueError()
+              rows={}
+              meta={}
+              for pn in range(1,12):
+                  d=get('archives?status=pubed&pn=%d&ps=50&coop=1&interactive=1'%pn)
+                  batch=d.get('arc_audits') or []
+                  meta['page']=d.get('page',d.get('error'))
+                  for item in batch:
+                      a=item.get('Archive') or item.get('archive') or {}
+                      stat=item.get('stat') or item.get('Stat') or {}
+                      bv=a.get('bvid','')
+                      if str(a.get('mid'))!='275211725' or a.get('state')!=0 or a.get('is_only_self') or a.get('no_public') or not re.fullmatch('BV[a-zA-Z0-9]{10}',bv):
+                          continue
+                      meta['stat_keys']=list(stat)
+                      rows[bv]={k:a.get(k) for k in ['title','duration','pubdate','ptime','ctime']}
+                      rows[bv].update({k:stat.get(k) for k in ['view','like','favorite','coin','share','reply']})
+                  if len(batch)<50:break
+              d=get('data/archive_diagnose/compare?size=500')
+              meta['compare']=[len(d.get('list') or []),d.get('error')]
+              for x in d.get('list') or []:
+                  if x.get('bvid') in rows:
+                      rows[x['bvid']].update({k:x['stat'].get(k) for k in ['play','total_new_attention_cnt','tm_rate','full_play_ratio','crash_rate']})
+              if rows and len(rows)>meta['compare'][0]:
+                  x=get('data/archive?bvid='+next(iter(rows)))
+                  meta['single']={k:list(v) if isinstance(v,dict) else None for k,v in x.items()}
+              emit([meta,rows])
+          try:
+              run()
+          except Exception as e:
+              raise SystemExit(type(e).__name__) from None
+          PY
