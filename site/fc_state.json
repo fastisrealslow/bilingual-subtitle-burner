@@ -218893,7 +218893,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4706037314096606",
@@ -218984,7 +218985,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-10-04T21:32:15+08:00"
+   "publish_time": "2025-10-04T21:32:15+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-698999",
+    "run_id": 50096853183,
+    "artifact_id": 17135634957,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4496834b0eebf72bad452f5058b3c4d5058a93f40497e1196855da1cbd007d7b",
+     "duration_sec": 153.11,
+     "resolution": {
+      "width": 782,
+      "height": 492,
+      "short_edge": 492
+     },
+     "source_url": "https://m.weibo.cn/detail/5218138942606882"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 81.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/446，总帧数2228；身份匹配但人脸短边不足96px的帧数446"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 124.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50096853183,
+    "artifact_id": 17135634957,
+    "name": "production-reject-ly-1217-698999",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 81.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5089363060589885",
@@ -219040,7 +219082,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 69%（BV1jdyGzbExL）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4979242202830925",
@@ -368969,6 +369012,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/cBjcfcHrlx08b7iBFZq8010412005TSX0E010.mp4",
    "ts": 1797524345,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1217-698999",
+   "key": "weibo_search:5218138942606882",
+   "video_id": "https://f.video.weibocdn.com/o0/sOQGUrEYlx08rVhMr4iA01041200FuHF0E010.mp4",
+   "ts": 1797524897,
+   "error": "整段取景预检：源 81.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
