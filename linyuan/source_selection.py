@@ -596,7 +596,7 @@ def broken_timing_inside_sentence(unit,cues):
     return False
 
 
-def select(cues, limit=2, whole_source=False, diagnostics=None):
+def select(cues, limit=2, whole_source=False, diagnostics=None, *, prefer_complete=False):
     units=sentence_units(cues)
     # A host's closing narration is not the guest's final answer. It must not
     # turn a short farewell into a 120-second "guest" clip.
@@ -686,13 +686,13 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
         turn_ends.append(j)
     spans=[(i,turn_ends[k]) for k,i in enumerate(starts)]
     for k,i in enumerate(starts):
-        # A complete, independently long-enough answer is already a candidate.
-        # Sharing an industry keyword with the next question is not a reason
-        # to merge it again: overlapping copies crowd out later clean answers.
-        # Keep the existing same-topic recovery only for short source turns.
+        # Preserve the individual answers. For long interviews also offer a
+        # continuous answer + explicit follow-up, never an industry match alone.
         own_end=turn_ends[k]
         if own_end is None:continue
-        if cues[units[own_end]['end']]['end']-cues[units[i]['start']]['start']>=editorial.MIN_SECONDS:
+        own_seconds=cues[units[own_end]['end']]['end']-cues[units[i]['start']]['start']
+        standalone=own_seconds>=editorial.MIN_SECONDS
+        if standalone and (not prefer_complete or own_seconds>=120):
             continue
         anchor=''.join(u['text'] for u in units[i:question_starts[k]+1])
         for n in range(k+1,min(len(starts),k+5)):
@@ -704,9 +704,19 @@ def select(cues, limit=2, whole_source=False, diagnostics=None):
                 if re.match(r'^(?:那这个|那我们|那所以|但是我们|我们看|那林总)',units[t]['text']):
                     following=units[t]['text']+following
             if not same_topic_followup(anchor,following):break
+            if standalone:
+                # No skipped turns, introductions, abrupt cuts or a new subject.
+                if (n!=k+1 or q!=own_end+1 or
+                        not re.match(r'^(?:那|那么|刚才您|您刚才|您提到|您说的|再追问)',units[q]['text'])
+                        or topic_anchors(following)-topic_anchors(anchor)):
+                    break
             j=turn_ends[n]
             if j is None or any(i<t<=q for t in transitions):break
-            if cues[units[j]['end']]['end']-cues[units[i]['start']]['start']>330:break
+            seconds=cues[units[j]['end']]['end']-cues[units[i]['start']]['start']
+            if seconds>330:break
+            if standalone and (seconds<120 or
+                    cues[units[j]['end']]['end']-cues[units[q]['start']]['start']>=120):
+                break
             spans.append((i,j))
     for i,j in spans:
         if j is None:continue

@@ -7166,7 +7166,11 @@ def main():
             cues=before_platform_card(src,cues,source_report,work,editorial.MIN_SECONDS,_ocr)
             cues=selection_input(src,cues,source_report,work,editorial.MIN_SECONDS)
         diagnostics={}
-        source_picks=select(cues,whole_source=True,limit=None,diagnostics=diagnostics)
+        prefer_complete = bool(automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+            and not args.include_full and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')
+            and (source_report.get('duration_sec') or 0)>=900)
+        source_picks=select(cues,whole_source=True,limit=None,diagnostics=diagnostics,
+                            prefer_complete=prefer_complete)
         from keynote_proposals import eligible_duration
         from publishing_experiment import profile as requested_profile, TREATMENT as treatment_profile
         excluded=()
@@ -7220,17 +7224,39 @@ def main():
                     work/'visual-question-cards',source_report.get('source_sha256'),
                     min_seconds=editorial.MIN_SECONDS)
             diagnostics['visual_question_card_candidates']=len(source_picks)
+        if (prefer_complete and source_picks and not keynote_review and not args.dry_run
+                and source_report.get('passed') is True and eligible_duration(source_report.get('duration_sec'))):
+            from keynote_proposals import complete_gap_candidates
+            def read_gap(prompt,schema):
+                return llm([dict(role='user',content=prompt)],api_key,temperature=0,
+                    max_tokens=256,budget_sec=text_budget(180),response_schema=schema,read_cache=True)
+            extra=complete_gap_candidates(cues,source_picks,read_gap,diagnostics)
+            source_picks=source_picks+extra
         if (source_picks and automatic_only() and not args.include_full
                 and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')):
             from source_selection import prepare_question_openings
             cues,source_picks=prepare_question_openings(
                 cues,source_picks,diagnostics,
                 lambda at:quiet_question_cut(src,source_report.get('source_sha256'),at))
+        rank_options={}
+        if prefer_complete:
+            # Use the finite preview budget on complete arguments first.
+            # Keep shorter originals available after failed or duplicate takes.
+            def seconds(p):
+                return cues[p['end']]['end']-cues[p['start']]['start']
+            source_picks=sorted(source_picks,key=lambda p:seconds(p)<120)
+            n_complete=sum(seconds(p)>=120 for p in source_picks)
+            if 0<n_complete<len(source_picks):
+                rank_options['prefer_complete']=True
+            diagnostics['long_mother_mix']=dict(target=0.60,minimum_seconds=120,
+                complete_candidates=n_complete,
+                total_candidates=len(source_picks))
         if source_picks and args.require_live_video and not args.dry_run:
             from visual_selection import rank
             source_picks=rank(src,cues,source_picks,work/'visual-selection',
                 _download_speaker_reference(args.speaker,work),_local_face_models(),
-                _ocr(),verified_ocr_text_boxes,LOCAL_FACE_COSINE_THRESHOLD)
+                _ocr(),verified_ocr_text_boxes,LOCAL_FACE_COSINE_THRESHOLD,
+                **rank_options)
         (work/'selection_diagnostics.json').write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2))
         (work/'source_question_answers.json').write_text(json.dumps(source_picks,ensure_ascii=False,indent=2))
     from publishing_experiment import profile, TREATMENT, MIN_MOTHER_SECONDS, choose_stories

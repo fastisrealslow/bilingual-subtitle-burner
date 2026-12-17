@@ -29,23 +29,24 @@ def story_hint(cues,pick):
     return 0
 
 
-def candidate_order(picks, observations, story_priorities=None):
+def candidate_order(picks, observations, story_priorities=None, *, complete=None):
     """Unknown evidence remains eligible; bad previews cannot discard a source."""
     def key(index):
         rows=observations[index]
         hint=story_priorities[index] if story_priorities is not None else 0
         known=[r for r in rows if r.get('status') in ('possible','risk')]
-        if not known:return (1,0,-hint,0,picks[index].get('editorial_rank',index))
+        short = int(complete is not None and not complete[index])
+        if not known:return (1,0,short,-hint,0,picks[index].get('editorial_rank',index))
         risky=sum(r['status']=='risk' for r in known)
         # A complete clean sample set is preferable to an incomplete preview.
         group=0 if not risky and len(known)==len(rows) else 2 if risky else 1
-        return (group,risky/len(known),-hint,sum(r.get('text_rows',0) for r in known)/len(known),
+        return (group,risky/len(known),short,-hint,sum(r.get('text_rows',0) for r in known)/len(known),
                 picks[index].get('editorial_rank',index))
     return sorted(range(len(picks)),key=key)
 
 
 def rank(src,cues,picks,work,reference,models,engine,verify_boxes,threshold=.363,
-         sample_budget=120,seconds_budget=120):
+         sample_budget=120,seconds_budget=120,*,prefer_complete=False):
     import cv2
     from live_tracking import crop_box
     from scene_text import classify,rect
@@ -127,7 +128,8 @@ def rank(src,cues,picks,work,reference,models,engine,verify_boxes,threshold=.363
         if cap is not None:cap.release()
     from publishing_experiment import profile,TREATMENT
     priorities=[story_hint(cues,p) for p in picks] if profile()==TREATMENT else None
-    order=candidate_order(picks,observations,priorities)
+    complete = [cues[p['end']]['end']-cues[p['start']]['start']>=120 for p in picks] if prefer_complete else None
+    order=candidate_order(picks,observations,priorities,complete=complete)
     proof=dict(version=VERSION,final_quality_approved=False,sampled_frames=sampled,
         elapsed_sec=round(time.monotonic()-started,3),error=error,
         candidates=[dict(candidate=i+1,start=cues[p['start']]['start'],end=cues[p['end']]['end'],

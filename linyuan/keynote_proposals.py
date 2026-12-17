@@ -418,6 +418,43 @@ def validate_measured(cues,rows,schema,parsed):
     return validate(cues, rows, dict(picks=choices))
 
 
+def complete_gap_candidates(cues, picks, call, diagnostics):
+    """One optional read of a single unused passage. Never splice around a gap."""
+    occupied = [(p['start'], p['end']) for p in picks]
+    if not occupied or any(cues[b]['end']-cues[a]['start']>=120 for a,b in occupied):
+        return []
+    groups = remaining_windows(cues, occupied + list(quoted_speaker_conflicts(cues)))
+    def span(rows):
+        return cues[rows[-1]['end']]['end'] - cues[rows[0]['start']]['start']
+    for rows in sorted(groups, key=span, reverse=True):
+        if span(rows)<120:
+            break
+        query=request(rows)
+        if not query:
+            continue
+        prompt,schema=query
+        audit=diagnostics['complete_gap']=dict(first=rows[0]['start'],last=rows[-1]['end'])
+        try:
+            response=call('仅检查尚未选取的原文。若有独立完整的120至330秒论证，优先保留案例、理由和结论。'
+                          '没有这样的连续长段就返回空数组，不跨题、不凑时长。\n'+prompt,schema)
+            data=json.loads(response) if isinstance(response,str) else response
+            candidates,rejected=validate(cues,rows,data)
+        except Exception as exc:
+            # Existing complete short answers must survive a reader outage.
+            audit['error']=type(exc).__name__
+            return []
+        audit['rejected']=rejected
+        result=[]
+        for candidate in candidates:
+            a,b=candidate['start'],candidate['end']
+            if (cues[b]['end']-cues[a]['start']>=120 and
+                    not any(p['start']<=b and p['end']>=a for p in result)):
+                result.append(candidate)
+        audit['proposed']=len(result)
+        return result
+    return []
+
+
 def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_retry=False,audit_retry=False,picture_samples=()):
     path=Path(path)
     source_sha=source_report.get('source_sha256')
@@ -467,6 +504,10 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
         query=measured_request(cues,rows) if short else request(rows)
         if query is None:continue
         prompt,schema=query
+        if (duration>=900 and not short and editorial.CONTENT_POLICY=='reference_v1'
+                and cues[rows[-1]['end']]['end']-cues[rows[0]['start']]['start']>=120):
+            prompt=('优先寻找120至330秒的连续完整论证，先看能否保留同一观点的前提、案例、反例和结论。'
+                    '完整长段优先于其中的短摘句。没有合适长段时仍保留独立短观点，禁止跨题或补白凑时长。\n'+prompt)
         if preview:
             prompt=('这是从访谈中找到的一组连续原话，画面预览只帮助寻找候选。'
                     '不要为通过画面检查而省略观点的前提、否定或后续结论。'
