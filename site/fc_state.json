@@ -216550,37 +216550,27 @@
    "publish_time": "2021-06-26T10:34:04+00:00",
    "production_failure_summary": {
     "slug": "ly-1107-a8ada8",
-    "run_id": 49073260059,
-    "artifact_id": 16658469508,
+    "run_id": 50040539667,
+    "artifact_id": 17108268902,
     "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "3ec1400f1d6be5fb3dbe6cd8dae5fcbe64ad9992e50060838fc36816f949bcbb",
-     "duration_sec": 83.17,
-     "resolution": {
-      "width": 1280,
-      "height": 720,
-      "short_edge": 720
-     },
-     "source_url": "https://www.bilibili.com/video/BV12K4y1u7pQ"
-    },
+    "source_context": null,
     "failures": [
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 49073260059,
     "artifact_id": 16658469508,
     "name": "production-reject-ly-1107-a8ada8",
     "retained": true
    },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "media-tools-runtime",
    "automatic_rule_recoveries": {
     "medium-keynote-v1": {
      "run_id": 42422365796,
@@ -216593,10 +216583,11 @@
      "ts": 1797506162
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 49073260059,
    "source_check_run_id": 49073260059,
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "source_check_report_id": 17108268902
   },
   {
    "key": "weibo_search:4546865724656315",
@@ -216666,7 +216657,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-04-19T16:37:23+08:00"
+   "publish_time": "2024-04-19T16:37:23+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-912ec9",
+    "run_id": 50040621492,
+    "artifact_id": 17110691411,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "73a75d9f2320fcdce65443204980b89f288d5627c4635f90d501bf81fad5f922",
+     "duration_sec": 66.18,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5024912005663126"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.7151898734177216, 0.1723404255319149, 0.8971518987341772, 0.2425531914893617), (0.8591772151898734, 0.1702127659574468, 0.9984177215189873, 0.2425531914893617)]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 8.07s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区上沿有持续横条，须重新取景复检"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50040621492,
+    "artifact_id": 17110691411,
+    "name": "production-reject-ly-1217-912ec9",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有稳定来源角标：[(0.7151898734177216, 0.1723404255319149, 0.8971518987341772, 0.2425531914893617), (0.8591772151898734, 0.1702127659574468, 0.9984177215189873, 0.2425531914893617)]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5086856691320539",
@@ -216712,7 +216744,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-03-15T19:18:11+08:00"
+   "publish_time": "2024-03-15T19:18:11+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-625330",
+    "run_id": 50042350474,
+    "artifact_id": 17110556037,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a8252ece106b077df449826f6130e6969a23695f749df34df1f4868f73335792",
+     "duration_sec": 46.07,
+     "resolution": {
+      "width": 576,
+      "height": 768,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/5012268901990735"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.0, 0.8702127659574468, 0.1360759493670886, 0.9276595744680851)]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50042350474,
+    "artifact_id": 17110556037,
+    "name": "production-reject-ly-1217-625330",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有稳定来源角标：[(0.0, 0.8702127659574468, 0.1360759493670886, 0.9276595744680851)]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "source_url": "https://m.weibo.cn/detail/4917147392543509",
@@ -366731,6 +366796,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/0k5CVgz0gx089XtQzG7S01041201iZ5l0E010.mp4",
    "ts": 1797506227,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"的他他这个他观察了他七八年了，在他们身上，每年都是挣钱的。\", \"suspect_quote\": \"七八年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“七八年”为口语约数，非精确数值，但结合上下文“每年都是挣钱的”可能存在逻辑矛盾或需核实具体时长。\"}]"
+  },
+  {
+   "slug": "ly-1217-625330",
+   "key": "weibo_search:5012268901990735",
+   "video_id": "https://f.video.weibocdn.com/o0/ExEzk1MJlx08djaFksw0010412005trt0E010.mp4",
+   "ts": 1797507675,
+   "error": "真人动态区仍有稳定来源角标：[(0.0, 0.8702127659574468, 0.1360759493670886, 0.9276595744680851)]"
+  },
+  {
+   "slug": "ly-1217-912ec9",
+   "key": "weibo_search:5024912005663126",
+   "video_id": "https://f.video.weibocdn.com/o0/LUQVidDwlx08ecOK5zPa01041200aLSk0E010.mp4",
+   "ts": 1797507675,
+   "error": "真人动态区仍有稳定来源角标：[(0.7151898734177216, 0.1723404255319149, 0.8971518987341772, 0.2425531914893617), (0.8591772151898734, 0.1702127659574468, 0.9984177215189873, 0.2425531914893617)]"
   }
  ],
  "reviewed_third_video_0910": {
