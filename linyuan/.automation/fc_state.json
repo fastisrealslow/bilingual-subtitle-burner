@@ -220457,7 +220457,8 @@
    },
    "last_error": "真人动态区仍有稳定来源角标：[(0.7041139240506329, 0.010638297872340425, 0.9920886075949367, 0.06595744680851064)]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5245614938129448",
@@ -220544,7 +220545,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5209297635771673",
@@ -220577,7 +220579,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[6]，scan_same=[1, 11, 16]，scan_different=[7, 12, 15]，confidence=0.884，reason=CPU SFace逐帧比对；匹配3/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.4299, 7: 0.3625, 11: 0.4039, 12: 0.3397, 15: 0.3065, 16: 0.5224}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5204526186365693",
@@ -220623,7 +220626,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-25T08:48:17+00:00"
+   "publish_time": "2024-09-25T08:48:17+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-960427",
+    "run_id": 50133370444,
+    "artifact_id": 17155456089,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "70aab5256d7c56c0f82f8bafd00aa51487443c9d3f919d93f642ebf7871e65b5",
+     "duration_sec": 224.5,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1SrsrepEsS"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50133370444,
+    "artifact_id": 17155456089,
+    "name": "production-reject-ly-1217-960427",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1StHUeeE9P",
@@ -370674,6 +370710,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/8Bcy9thSlx08w3virfKM010412004wDZ0E010.mp4",
    "ts": 1797534074,
    "error": "真人动态区仍有稳定来源角标：[(0.7041139240506329, 0.010638297872340425, 0.9920886075949367, 0.06595744680851064)]"
+  },
+  {
+   "slug": "ly-1217-960427",
+   "key": "bilibili_search:BV1SrsrepEsS",
+   "video_id": "BV1SrsrepEsS",
+   "ts": 1797535299,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
