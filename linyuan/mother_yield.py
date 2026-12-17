@@ -90,6 +90,25 @@ def duration_evidence(items, seeds=(), exact_pages=()):
     return result
 
 
+def clip_mix(rows):
+    """Distinct accepted MP4s from attempted long mothers, including fallback."""
+    durations = defaultdict(set)
+    for row in rows:
+        for part in row['accepted_files']:
+            values = durations[part['sha256']]
+            seconds = positive(part.get('duration_sec'))
+            if seconds is not None:
+                values.add(seconds)
+    total = len(durations)
+    complete = sum(bool(v) and min(v)>=120 for v in durations.values())
+    unknown = sum(not v or min(v)<120<=max(v) for v in durations.values())
+    required = (3*total+4)//5
+    return dict(minimum_seconds=120, target_share=0.60, accepted=total,
+        at_least_120s=complete, unknown_or_conflicting=unknown,
+        share=complete/total if total else None, required_at_current_total=required,
+        achieved=bool(total and complete>=required))
+
+
 def summarize(state, inventory, snapshot, durations, *, days=7, long_seconds=900, as_of=None):
     end = float(snapshot['updated_at'] if as_of is None else as_of)
     start = end - days * 86400
@@ -132,7 +151,8 @@ def summarize(state, inventory, snapshot, durations, *, days=7, long_seconds=900
                         and first_dispatch <= when <= end and digest(sha)
                         and digest(part.get('source_sha256')) and mode in LIVE
                         and min(resolution.get('width', 0), resolution.get('height', 0)) >= 480):
-                    files[sha] = dict(sha256=sha, evidence='published_receipt', bvid=part['bvid'])
+                    files[sha] = dict(sha256=sha, evidence='published_receipt', bvid=part['bvid'],
+                                      duration_sec=positive(part.get('duration_sec')))
                     receipts.add(part['bvid'])
             for record in records[entry['slug']]:
                 if record.get('run_id') != task.get('run_id') or record['checked_at'] < first_dispatch:
@@ -143,7 +163,10 @@ def summarize(state, inventory, snapshot, durations, *, days=7, long_seconds=900
                     if (part.get('status') == 'verified' and digest(sha)
                             and digest(part.get('source_sha256')) and part.get('render_mode') in LIVE
                             and min(resolution.get('width', 0), resolution.get('height', 0)) >= 480):
-                        files.setdefault(sha, dict(sha256=sha, evidence='independent_media_inspection'))
+                        file = files.setdefault(sha, dict(sha256=sha, evidence='independent_media_inspection'))
+                        measured = positive(part.get('duration_sec'))
+                        if measured is not None:
+                            file['duration_sec'] = measured
         observed = durations.get(key) or {}
         lengths = observed.get('seconds') or []
         length_class = ('unknown' if not lengths else 'long' if min(lengths) >= long_seconds
@@ -193,6 +216,7 @@ def summarize(state, inventory, snapshot, durations, *, days=7, long_seconds=900
         possible_all_completed_rate_bounds=dict(lower=lower, upper=upper),
         conservative_attempted_fraction=dict(numerator=len(all_successes), denominator=attempted_denominator),
         conservative_attempted_success_rate=float(attempted_fraction) if attempted_fraction is not None else None,
+        long_mother_clip_mix=clip_mix(all_long),
         accepted_unique_clip_count=len(accepted),
         clips_per_successful_mother=len(accepted)/numerator if numerator else None,
         clips_per_completed_long_mother=len(accepted)/denominator if denominator else None,
@@ -271,6 +295,13 @@ def apply_frozen_goal(report, goal):
     return result
 
 
+def catalogue_durations(exact=()):
+    with sqlite3.connect((BASE/'monitor_v2.db').resolve().as_uri()+'?mode=ro', uri=True) as conn:
+        items = [dict(url=r[0], extra=r[1]) for r in conn.execute('SELECT url, extra FROM items')]
+    seeds = json.loads((BASE/'bilibili_seeds.json').read_text())['seeds']
+    return duration_evidence(items, seeds, exact)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--days', type=int, default=7)
@@ -283,13 +314,10 @@ def main():
     state = json.loads((BASE/'.automation/fc_state.json').read_text())
     inventory = json.loads((BASE/'.automation/source_inventory.json').read_text())
     snapshot = json.loads((BASE.parent/'site/production_status.json').read_text())
-    with sqlite3.connect((BASE/'monitor_v2.db').resolve().as_uri()+'?mode=ro', uri=True) as conn:
-        items = [dict(url=r[0], extra=r[1]) for r in conn.execute('SELECT url, extra FROM items')]
-    seeds = json.loads((BASE/'bilibili_seeds.json').read_text())['seeds']
     exact = json.loads(args.duration_evidence.read_text())['rows'] if args.duration_evidence else []
     if args.source_duration_evidence:
         exact += json.loads(args.source_duration_evidence.read_text())['rows']
-    result = summarize(state, inventory, snapshot, duration_evidence(items, seeds, exact), days=args.days)
+    result = summarize(state, inventory, snapshot, catalogue_durations(exact), days=args.days)
     if args.goal.exists():
         result = apply_frozen_goal(result, json.loads(args.goal.read_text()))
     print(json.dumps(result, ensure_ascii=False, indent=2))

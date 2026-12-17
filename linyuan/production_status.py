@@ -258,6 +258,16 @@ def main():
     inventory['source_admission'] = fc.source_admission_audit(items, state)
     from seed_campaign import census
     result = build(state, inventory, runs,seed_count=census()['total'])
+    # A read-only KPI, never a publication permission or an inventory count.
+    try:
+        from mother_yield import catalogue_durations, summarize
+        report = summarize(state, inventory, result, catalogue_durations())
+        result['long_mother_clip_mix_7d'] = dict(report['long_mother_clip_mix'],
+            window=report['window'], mother_min_seconds=report['long_threshold_seconds'],
+            unclassified_sources=report['cohort']['attempted_duration_unknown'])
+    except Exception as exc:
+        # Missing catalogue evidence must not erase the inventory snapshot.
+        result['long_mother_clip_mix_7d'] = dict(unavailable=type(exc).__name__)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     tmp = args.out.with_suffix('.tmp')
     tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
