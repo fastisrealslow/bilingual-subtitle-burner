@@ -216676,8 +216676,8 @@
    "recovery_origin_run_id": 50031620370,
    "production_failure_summary": {
     "slug": "ly-hist2-1201-bbbeca",
-    "run_id": 50031620370,
-    "artifact_id": 17106157147,
+    "run_id": 50048342667,
+    "artifact_id": 17117285725,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216693,27 +216693,27 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文显示说话人正在回应“胡总”的提问，此处“听总”极可能是“胡总”的识别污染或口误，且无其他语境支持该称呼。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"“负一下"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林总”误识别为“听总”，且后文出现“去去去去，去”等无意义填充词，导致语义不通。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语在上下文中含义不明，"
      },
      {
       "stage": "part-quality",
-      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区"
      }
     ]
    },
    "source_check_report_id": 17100342257,
    "source_check_run_id": 50031620370,
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文显示说话人正在回应“胡总”的提问，此处“听总”极可能是“胡总”的识别污染或口误，且无其他语境支持该称呼。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"“负一下年限”语义不通，结合后文“你就一下就明白了”，此处应为“看一下年限”或类似表达，“负”字为识别错误。\"}]",
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林总”误识别为“听总”，且后文出现“去去去去，去”等无意义填充词，导致语义不通。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语在上下文中含义不明，疑似“算一下年限”或类似表达的识别错误，无法确认为有效行业术语或口语习惯。\"}]",
    "failure_stage": "editorial-or-render",
    "source_check_attempts": 3,
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50031620370,
-    "artifact_id": 17106157147,
+    "run_id": 50048342667,
+    "artifact_id": 17117285725,
     "name": "production-reject-ly-hist2-1201-bbbeca",
     "retained": true
    },
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
      "run_id": 50031620370,
@@ -216903,8 +216903,8 @@
    "publish_time": "2026-06-04T14:00:21+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-50bec9",
-    "run_id": 50017672050,
-    "artifact_id": 17100346143,
+    "run_id": 50048455156,
+    "artifact_id": 17116990485,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216928,15 +216928,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50017672050,
-    "artifact_id": 17100346143,
+    "run_id": 50048455156,
+    "artifact_id": 17116990485,
     "name": "production-reject-ly-1217-50bec9",
     "retained": true
    },
    "last_error": "整段取景预检：源 94.20s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "scene-aware-selection-v1": {
