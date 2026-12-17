@@ -222822,7 +222822,25 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-04-13T09:10:29+08:00"
+   "publish_time": "2021-04-13T09:10:29+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-9fce4e",
+    "run_id": 50181734545,
+    "artifact_id": 17175391543,
+    "accepted": 0,
+    "source_context": null,
+    "failures": [
+     {
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：asr_prepare"
+     }
+    ]
+   },
+   "source_check_report_id": 17175391543,
+   "source_check_run_id": 50181734545,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：asr_prepare",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797550835
   },
   {
    "key": "weibo_search:4996330935550666",
@@ -222845,7 +222863,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-31T19:46:25+08:00"
+   "publish_time": "2024-01-31T19:46:25+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50181771970,
+    "artifact_id": 17175590878,
+    "name": "source-reject-ly-1217-0979e8",
+    "retained": true
+   },
+   "last_error": "原始素材短边 460 < 480（976x460），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -373118,6 +373146,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/pDtnKFi5gx08d6h5i3L201041200qiKp0E010.mp4",
    "ts": 1797549418,
    "error": "整段取景预检：源 76.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1217-0979e8",
+   "key": "weibo_search:4996330935550666",
+   "video_id": "https://f.video.weibocdn.com/u0/Qrt12Vvcgx08cb1pESqs01041201sWWE0E010.mp4",
+   "ts": 1797549934,
+   "error": "原始素材短边 460 < 480（976x460），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
