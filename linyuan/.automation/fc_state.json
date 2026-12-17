@@ -212213,7 +212213,43 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-11-06T14:11:55+08:00"
+   "publish_time": "2023-11-06T14:11:55+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-e1e92c",
+    "run_id": 49946042889,
+    "artifact_id": 17070512294,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "341e7523f767ea0487f4fce761195f72b493eb880e2e0118e4c76beda0417175",
+     "duration_sec": 600.86,
+     "resolution": {
+      "width": 576,
+      "height": 840,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/4965081398906915"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "独立文字识别疑点审核不可用：Text plausibility reviewer returned invalid evidence: Issue must identify an actual source sentence and reason"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们的杨明是我的这个这个从小在一个医院的。\", \"suspect_quote\": \"杨明\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，句中‘杨明’疑似将人名或机构名识别错误，且上下文未提供足够信息确认该实体，需音频核实。\"}, {\"sentence_id\": 4, \"quote\": \"啊，当时我多少年前，其实你要说就是应该在二零零零年之前都给他们说过股票，他就不炒，就不炒，也不会买。\", \"suspect_quote\": \"二零零零年\", \"kind\": \"uninte"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 15, \"quote\": \"啊，就不要就是这个马市这个事，不要就是我们的判断，千万不要以今天的这个这个这个现象去判断未来都是这样。\", \"suspect_quote\": \"马市\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语识别污染，无法确定具体指代对象。\"}, {\"sentence_id\": 19, \"quote\": \"这不是我们想象，它完全就是事实，它完全有可能，这种可能是存在的，那是马似的跑得快。\", \"suspect_quote\": \"马似\", \"kind\": \"unintelligible_te"
+     }
+    ]
+   },
+   "source_check_report_id": 17070512294,
+   "source_check_run_id": 49946042889,
+   "last_error": "独立文字识别疑点审核不可用：Text plausibility reviewer returned invalid evidence: Issue must identify an actual source sentence and reason",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797472687
   },
   {
    "key": "weibo_search:5167967236786757",
@@ -212442,7 +212478,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1Zg7E6FEBb",
@@ -212498,7 +212535,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1105，总帧数5524；身份匹配但人脸短边不足96px的帧数1105",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1pFrxBCEF7",
