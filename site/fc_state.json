@@ -222497,7 +222497,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1733, 2: 0.2059, 3: 0.2491, 4: 0.1054, 5: 0.1532, 6: 0.1406, 7: 0.1315, 8: 0.1577, 9: 0.135, 10: 0.1566, 11: 0.1958, 12: 0.2073, 13: 0.1272, 14: 0.223, 15: 0.2201, 16: 0.1926, 17: 0.1731, 18: 0.1678}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5031717507434350",
@@ -222543,7 +222544,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-12-05T07:33:29+08:00"
+   "publish_time": "2023-12-05T07:33:29+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-ea8f7a",
+    "run_id": 50173629648,
+    "artifact_id": 17172652389,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "bb9e3f8a1b90c59f3b02ad5f82defad7a59708366250bcadff3d3597b4b87a40",
+     "duration_sec": 414.87,
+     "resolution": {
+      "width": 576,
+      "height": 740,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/4975490383741047"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为 [-1,-1]，因为嘉宾在句子 3-6 仅表达模糊态度或过渡语，未形成明确判断；句子 7-8 虽包含具体经历描述，但结尾处‘就被’明显语句中断，缺乏完整结论，属于必要论述被切断。；原文问题：[[\"就是在高点的时候，看着看着基金经理过往的一些比较好的一些业绩，然后看着那个，看着看这个年化，哎，杨老师来了，买了基金之后就被。\", \"句子末尾‘买了基金之后就被’存在严重断句和同音疑点，‘被’字后缺失关键动词或宾语（如‘被套’、‘割肉’等），导致原意无法理解，必须依赖音频确认。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50173629648,
+    "artifact_id": 17172652389,
+    "name": "production-reject-ly-1217-ea8f7a",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为 [-1,-1]，因为嘉宾在句子 3-6 仅表达模糊态度或过渡语，未形成明确判断；句子 7-8 虽包含具体经历描述，但结尾处‘就被’明显语句中断，缺乏完整结论，属于必要论述被切断。；原文问题：[[\"就是在高点的时候，看着看着基金经理过往的一些比较好的一些业绩，然后看着那个，看着看这个年化，哎，杨老师来了，买了基金之后就被。\", \"句子末尾‘买了基金之后就被’存在严重断句和同音疑点，‘被’字后缺失关键动词或宾语（如‘被套’、‘割肉’等），导致原意无法理解，必须依赖音频确认。\"]]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5017292151194577",
@@ -372811,6 +372845,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/4CxdtrMLlx08ipSLg5vO01041200TuyV0E010.mp4",
    "ts": 1797547121,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1733, 2: 0.2059, 3: 0.2491, 4: 0.1054, 5: 0.1532, 6: 0.1406, 7: 0.1315, 8: 0.1577, 9: 0.135, 10: 0.1566, 11: 0.1958, 12: 0.2073, 13: 0.1272, 14: 0.223, 15: 0.2201, 16: 0.1926, 17: 0.1731, 18: 0.1678}"
+  },
+  {
+   "slug": "ly-1217-ea8f7a",
+   "key": "weibo_search:4975490383741047",
+   "video_id": "https://f.video.weibocdn.com/o0/w1iZQPvnlx08aHijzvDO010412015eOJ0E010.mp4",
+   "ts": 1797547854,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为 [-1,-1]，因为嘉宾在句子 3-6 仅表达模糊态度或过渡语，未形成明确判断；句子 7-8 虽包含具体经历描述，但结尾处‘就被’明显语句中断，缺乏完整结论，属于必要论述被切断。；原文问题：[[\"就是在高点的时候，看着看着基金经理过往的一些比较好的一些业绩，然后看着那个，看着看这个年化，哎，杨老师来了，买了基金之后就被。\", \"句子末尾‘买了基金之后就被’存在严重断句和同音疑点，‘被’字后缺失关键动词或宾语（如‘被套’、‘割肉’等），导致原意无法理解，必须依赖音频确认。\"]]"
   }
  ],
  "reviewed_third_video_0910": {
