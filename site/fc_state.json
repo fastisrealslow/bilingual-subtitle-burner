@@ -217429,7 +217429,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-02T03:55:00+00:00"
+   "publish_time": "2026-06-02T03:55:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-c6f30c",
+    "run_id": 50060080449,
+    "artifact_id": 17125585297,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b0a4d4d44c675d5c92a959a04a1dadaaf69559fcf7ae41fb5b685744194865d3",
+     "duration_sec": 368.6,
+     "resolution": {
+      "width": 684,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1R8VR67EqA"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "本地文本推理未完成：qwen3.5:9b，耗时600.1秒，预算600秒，TimeoutError: timed out；保留ASR并重试，不判素材不合格"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态窗口缺少持续局部动作：疑似照片/背景板，不能作为真人视频发布"
+     }
+    ]
+   },
+   "source_check_report_id": 17125585297,
+   "source_check_run_id": 50060080449,
+   "last_error": "本地文本推理未完成：qwen3.5:9b，耗时600.1秒，预算600秒，TimeoutError: timed out；保留ASR并重试，不判素材不合格",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797517741
   },
   {
    "key": "bilibili_search:BV1RhcAzQE1z",
@@ -217650,7 +217682,8 @@
    },
    "last_error": "整段取景预检：源 8.15s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1UKFMznEaW",
