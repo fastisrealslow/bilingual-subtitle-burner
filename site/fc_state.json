@@ -214715,7 +214715,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-04T14:00:21+00:00"
+   "publish_time": "2026-06-04T14:00:21+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-50bec9",
+    "run_id": 49988004675,
+    "artifact_id": 17089700105,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "91b213b82f4ea472c2a05c9957d4a77cb2da73d86c091e2dca385ed575249eed",
+     "duration_sec": 545.23,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1soEA6iEva"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 94.20s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "字幕逐字时间倒退或重叠"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49988004675,
+    "artifact_id": 17089700105,
+    "name": "production-reject-ly-1217-50bec9",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 94.20s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4974029882786899",
@@ -214768,7 +214805,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1UTEv6FEKm",
@@ -214794,21 +214832,39 @@
    "publish_time": "2026-06-11T08:59:05+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-40339a",
-    "run_id": 49986785082,
-    "artifact_id": 17084594577,
+    "run_id": 49993166950,
+    "artifact_id": 17088762426,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "05db4c8853dd01e7c3c0917989d583fedb8ba07ebf207a0d979d1cd2aa10f78e",
+     "duration_sec": 167.76,
+     "resolution": {
+      "width": 884,
+      "height": 1920,
+      "short_edge": 884
+     },
+     "source_url": "https://www.bilibili.com/video/BV1UTEv6FEKm"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
      }
     ]
    },
    "source_check_report_id": 17084594577,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
-   "failure_stage": "media-tools-runtime",
-   "source_check_attempts": 1
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49993166950,
+    "artifact_id": 17088762426,
+    "name": "production-reject-ly-1217-40339a",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5114829810177908",
@@ -214831,7 +214887,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-12-23T19:38:38+08:00"
+   "publish_time": "2024-12-23T19:38:38+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-e9dfa0",
+    "run_id": 49993201764,
+    "artifact_id": 17089721098,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c305d4b444f2175346675fbafe3c73a768fbf8e1522975b49e843621e612e806",
+     "duration_sec": 121.91,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5114829810177908"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"养猪的都可以，主人他也不会养，嘴巴它还是，相对于别的东西啊，你这个房产，那投进去建多了，还真是，还真出问题。\", \"suspect_quote\": \"主人他也不会养\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘主人’与‘养猪’语境不符，疑似将‘猪’误识别为‘主人’，需核实原音确认是否应为‘猪主’或‘人’。\"}, {\"sentence_id\": 6, \"quote\": \"啊，食品的保存期，呃，药品的保存期，两年。\", \"suspect_quote\": \"两年\", \"k"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49993201764,
+    "artifact_id": 17089721098,
+    "name": "production-reject-ly-1217-e9dfa0",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4977317583783430",
@@ -364174,6 +364267,27 @@
    "video_id": "BV1pzGQ6DE6q",
    "ts": 1797489202,
    "error": "整段取景预检：源 295.30s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1217-e9dfa0",
+   "key": "weibo_search:5114829810177908",
+   "video_id": "https://f.video.weibocdn.com/o0/tHkyKh2Nlx08kAahK6gE01041200LfFU0E010.mp4",
+   "ts": 1797490890,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1217-40339a",
+   "key": "bilibili_search:BV1UTEv6FEKm",
+   "video_id": "BV1UTEv6FEKm",
+   "ts": 1797490890,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1217-50bec9",
+   "key": "bilibili_search:BV1soEA6iEva",
+   "video_id": "BV1soEA6iEva",
+   "ts": 1797490896,
+   "error": "整段取景预检：源 94.20s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
