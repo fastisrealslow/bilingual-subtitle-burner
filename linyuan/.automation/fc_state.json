@@ -212402,8 +212402,8 @@
    "publish_time": "2025-09-14T11:58:52+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-b14fb7",
-    "run_id": 49941803266,
-    "artifact_id": 17066875144,
+    "run_id": 49949204231,
+    "artifact_id": 17069661143,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -212431,11 +212431,13 @@
      }
     ]
    },
-   "source_check_report_id": 17066875144,
-   "source_check_run_id": 49941803266,
+   "source_check_report_id": 17069661143,
+   "source_check_run_id": 49949204231,
    "last_error": "整段取景预检：源 93.50s，来源角标覆盖必须保留的人脸或头顶区域",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "bilibili_search:BV1Zg7E6FEBb",
@@ -212458,7 +212460,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-27T02:28:04+00:00"
+   "publish_time": "2026-06-27T02:28:04+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-2621f3",
+    "run_id": 49949244485,
+    "artifact_id": 17068677777,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3def2ee7401440888a5043994e2fd375b994748264eb15faba3d6b86e170f3e5",
+     "duration_sec": 184.9,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Zg7E6FEBb"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1105，总帧数5524；身份匹配但人脸短边不足96px的帧数1105"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49949244485,
+    "artifact_id": 17068677777,
+    "name": "production-reject-ly-1217-2621f3",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1105，总帧数5524；身份匹配但人脸短边不足96px的帧数1105",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1pFrxBCEF7",
@@ -360920,6 +360955,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/DkueDeFjlx08iuLzXEwo010412004N4O0E010.mp4",
    "ts": 1797470628,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1217-2621f3",
+   "key": "bilibili_search:BV1Zg7E6FEBb",
+   "video_id": "BV1Zg7E6FEBb",
+   "ts": 1797471187,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/1105，总帧数5524；身份匹配但人脸短边不足96px的帧数1105"
   }
  ],
  "reviewed_third_video_0910": {
