@@ -222126,7 +222126,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-11-19T15:40:45+08:00"
+   "publish_time": "2023-11-19T15:40:45+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-7e0887",
+    "run_id": 50163987282,
+    "artifact_id": 17169314915,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6db7d1971a8c70ff3d10b4b207a6d944f300c2aec8ee69c986566e1655b57dc5",
+     "duration_sec": 249.43,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4969814798107548"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50163987282,
+    "artifact_id": 17169314915,
+    "name": "production-reject-ly-1217-7e0887",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5068186510689566",
@@ -222236,7 +222277,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5086856851490045",
@@ -372469,6 +372511,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/mTe70TuKlx081aBDJ74A01041200nilH0E010.mp4",
    "ts": 1797545300,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1217-7e0887",
+   "key": "weibo_search:4969814798107548",
+   "video_id": "https://f.video.weibocdn.com/o0/ty7BLAiQlx08aijwI5SM01041201OmFI0E010.mp4",
+   "ts": 1797545933,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
   }
  ],
  "reviewed_third_video_0910": {
