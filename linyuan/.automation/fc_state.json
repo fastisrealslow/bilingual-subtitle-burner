@@ -217116,8 +217116,8 @@
    "publish_time": "2020-08-06T16:38:28+08:00",
    "production_failure_summary": {
     "slug": "ly-1103-ea2f72",
-    "run_id": 49034832129,
-    "artifact_id": 16644685042,
+    "run_id": 50051890611,
+    "artifact_id": 17119533736,
     "accepted": 0,
     "failures": [
      {
@@ -217132,17 +217132,28 @@
       "stage": "part-quality",
       "reason": "成片存在持续黑色填充边"
      }
-    ]
+    ],
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ea2e95280b4af052f7472d507bdd29bf8c2fa6375a7633aa6ad313f94f846fb3",
+     "duration_sec": 174.48,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/4534963887935791"
+    }
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49856703230,
-    "artifact_id": 17032390875,
+    "run_id": 50051890611,
+    "artifact_id": 17119533736,
     "name": "production-reject-ly-1103-ea2f72",
     "retained": true
    },
    "last_error": "成片存在持续黑色填充边",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -217324,7 +217335,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"专名/时间识别污染：'一五'后接'一五年'，模型两次均命中'一五一五年'。根据上下文'一五，一五年之前'，说话人极可能是在口误或停顿中重复了年份，但转写将口语中的停顿和可能的自我修正（如'一五...一五年'）合并为单一实体'一五一五年'，这\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"否定对象识别污染：'一股都没有'在口语中通常指代'没有持有股票'或'股价归零/退市'，但在金融语境下需确认是指'持仓为零'还是'公司无股本'。结合后文'便宜卖了'，此处存在语义歧义，转写未明确区分是'持股数量为零'还是其他含义，且模型两次均\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值识别污染：'两百几十亿'是典型的口语约数，但转写将其作为精确数值处理。虽然模型两次均命中，但需核实原音中是否确为'两百多'、'两百几'还是'两百几十'的模糊表达，不能默认'几百'的具体数字已明确。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值识别污染：'六十亿左右'与后文'不会高于七十亿'存在逻辑上的约数重叠，需确认原音中是否确为'六十亿'还是'六十几亿'的模糊表达。\"}, {\"sentence_id\": 20, \"quote\": \"啊，就是我就给他举个这个例子，还有同期我买了一个，就中药企，大概都是这样。\", \"suspect_quote\": \"中药企\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：'中药企'是泛指一类企业还是特指某家具体公司（如'中药企业'的简称）？结合上下文'同期我买了一个，就中药企'，此处存在实体歧义，需确认是否为特定公司名称或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://www.bilibili.com/video/BV1KT411T7AX",
@@ -217371,7 +217383,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-10-17T14:33:33+08:00"
+   "publish_time": "2025-10-17T14:33:33+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-d63de3",
+    "run_id": 50058210835,
+    "artifact_id": 17119478950,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3438fed227b903b7d3303fc2f9925dd464838fce4387c09588fe2ed7cd9be844",
+     "duration_sec": 48.43,
+     "resolution": {
+      "width": 986,
+      "height": 1920,
+      "short_edge": 986
+     },
+     "source_url": "https://m.weibo.cn/detail/5222744614766499"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50058210835,
+    "artifact_id": 17119478950,
+    "name": "production-reject-ly-1217-d63de3",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1R8VR67EqA",
@@ -367093,6 +367138,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/aoPy4ApUlx08mDvHu1VS01041207o6sx0E030.mp4",
    "ts": 1797512739,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"专名/时间识别污染：'一五'后接'一五年'，模型两次均命中'一五一五年'。根据上下文'一五，一五年之前'，说话人极可能是在口误或停顿中重复了年份，但转写将口语中的停顿和可能的自我修正（如'一五...一五年'）合并为单一实体'一五一五年'，这\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"否定对象识别污染：'一股都没有'在口语中通常指代'没有持有股票'或'股价归零/退市'，但在金融语境下需确认是指'持仓为零'还是'公司无股本'。结合后文'便宜卖了'，此处存在语义歧义，转写未明确区分是'持股数量为零'还是其他含义，且模型两次均\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值识别污染：'两百几十亿'是典型的口语约数，但转写将其作为精确数值处理。虽然模型两次均命中，但需核实原音中是否确为'两百多'、'两百几'还是'两百几十'的模糊表达，不能默认'几百'的具体数字已明确。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值识别污染：'六十亿左右'与后文'不会高于七十亿'存在逻辑上的约数重叠，需确认原音中是否确为'六十亿'还是'六十几亿'的模糊表达。\"}, {\"sentence_id\": 20, \"quote\": \"啊，就是我就给他举个这个例子，还有同期我买了一个，就中药企，大概都是这样。\", \"suspect_quote\": \"中药企\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：'中药企'是泛指一类企业还是特指某家具体公司（如'中药企业'的简称）？结合上下文'同期我买了一个，就中药企'，此处存在实体歧义，需确认是否为特定公司名称或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}]"
+  },
+  {
+   "slug": "ly-1217-d63de3",
+   "key": "weibo_search:5222744614766499",
+   "video_id": "https://f.video.weibocdn.com/o0/EIVxdpzKlx08sfywm0W40104120086BJ0E010.mp4",
+   "ts": 1797513471,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
