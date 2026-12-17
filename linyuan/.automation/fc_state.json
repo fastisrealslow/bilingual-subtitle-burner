@@ -214341,7 +214341,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-12-21T08:27:31+08:00"
+   "publish_time": "2020-12-21T08:27:31+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-b09d1b",
+    "run_id": 49978323764,
+    "artifact_id": 17082396960,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "27d7e0fed48544c9f527965e25bd21931c1b556a4d5301631ded4bf8a6a47acb",
+     "duration_sec": 110.06,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4584487470504179"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.04秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.04秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.04秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49978323764,
+    "artifact_id": 17082396960,
+    "name": "production-reject-ly-1217-b09d1b",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.04秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5315313065527329",
@@ -214420,7 +214465,8 @@
    },
    "last_error": "真人动态区上沿有持续横条，须重新取景复检",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5292611600648169",
@@ -214443,7 +214489,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-04-28T09:40:00+08:00"
+   "publish_time": "2026-04-28T09:40:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-24bb2f",
+    "run_id": 49978418442,
+    "artifact_id": 17082917060,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "17eb1ed7d4adafd82ae9895baa6aa62b94c18b3e1628160026c534009e5adde5",
+     "duration_sec": 35.13,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5292611600648169"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49978418442,
+    "artifact_id": 17082917060,
+    "name": "production-reject-ly-1217-24bb2f",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4821881565221850",
@@ -363528,6 +363611,20 @@
    "video_id": "http://f.video.weibocdn.com/o0/WxCs3Mjllx08D8aGfbRS010412005zvZ0E010.mp4",
    "ts": 1797483729,
    "error": "真人动态区上沿有持续横条，须重新取景复检"
+  },
+  {
+   "slug": "ly-1217-24bb2f",
+   "key": "weibo_search:5292611600648169",
+   "video_id": "https://f.video.weibocdn.com/o0/LUWFTATWlx08xc4LlRja01041200s9ef0E010.mp4",
+   "ts": 1797484411,
+   "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1217-b09d1b",
+   "key": "weibo_search:4584487470504179",
+   "video_id": "https://f.video.weibocdn.com/PI8duqSDlx07IVCJ8QGc01041204ECt40E020.mp4",
+   "ts": 1797484412,
+   "error": "动态取景连续2.04秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
