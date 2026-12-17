@@ -213347,7 +213347,8 @@
    },
    "last_error": "整段取景预检：源 53.57s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5062207584867334",
@@ -213415,7 +213416,8 @@
    },
    "last_error": "整段取景预检：源 9.60s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5201997011618872",
@@ -213529,7 +213531,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-22T11:40:52+08:00"
+   "publish_time": "2024-09-22T11:40:52+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-159ce1",
+    "run_id": 49965226768,
+    "artifact_id": 17076348021,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a282de04700f5b4eaa2a41a3ff525031381da66e9e068a136587759fbf23cd83",
+     "duration_sec": 61.49,
+     "resolution": {
+      "width": 720,
+      "height": 1556,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5081369889998267"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：reasoning_present；完整性理由：嘉宾的回答虽短，但针对主持人问题给出了明确的肯定态度（'当然就'），且前文已充分阐述相关理念，此处作为对核心问题的直接回应，语义完整，未出现指代不明或论述切断的情况。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49965226768,
+    "artifact_id": 17076348021,
+    "name": "production-reject-ly-1217-159ce1",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：reasoning_present；完整性理由：嘉宾的回答虽短，但针对主持人问题给出了明确的肯定态度（'当然就'），且前文已充分阐述相关理念，此处作为对核心问题的直接回应，语义完整，未出现指代不明或论述切断的情况。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5093021098445226",
@@ -213552,7 +213587,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-24T15:18:36+08:00"
+   "publish_time": "2024-10-24T15:18:36+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-5083e2",
+    "run_id": 49965252236,
+    "artifact_id": 17076386859,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "220ad80f685bfb2fb3ec58689a2da3e02036a15decddbf0f7b7ab863749c1f3d",
+     "duration_sec": 69.47,
+     "resolution": {
+      "width": 720,
+      "height": 1558,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5093021098445226"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有稳定来源角标：[(0.7816455696202531, 0.14042553191489363, 0.9984177215189873, 0.225531914893617)]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 93%（BV1D4ey6wE9z）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 90%（BV1D4ey6wE9z）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49965252236,
+    "artifact_id": 17076386859,
+    "name": "production-reject-ly-1217-5083e2",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有稳定来源角标：[(0.7816455696202531, 0.14042553191489363, 0.9984177215189873, 0.225531914893617)]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5090192809792921",
@@ -213598,7 +213674,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-30T08:54:32+08:00"
+   "publish_time": "2024-09-30T08:54:32+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49966675809,
+    "artifact_id": 17077195429,
+    "name": "source-reject-ly-1217-5c8d47",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[6]，scan_same=[16]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18]，confidence=0.934，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1511, 2: 0.0957, 3: 0.1611, 4: 0.1455, 5: 0.1768, 6: 0.158, 7: 0.154, 8: 0.1836, 9: 0.1508, 10: 0.14, 11: 0.1174, 12: 0.1994, 13: 0.1523, 14: 0.1636, 15: 0.1927, 16: 0.486, 17: 0.1427, 18: 0.1841}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5114775201907735",
@@ -362493,6 +362579,27 @@
    "video_id": "https://f.video.weibocdn.com/RNAAjLvGlx07Ln9e4f7O01041200R1is0E010.mp4",
    "ts": 1797477468,
    "error": "整段取景预检：源 53.57s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1217-5c8d47",
+   "key": "weibo_search:5084227135342744",
+   "video_id": "https://f.video.weibocdn.com/o0/ey6b0bNnlx08ipT4BJG801041200MNRs0E010.mp4",
+   "ts": 1797478048,
+   "error": "人物不一致或无法确认：林园；initial_same=[6]，scan_same=[16]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18]，confidence=0.934，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1511, 2: 0.0957, 3: 0.1611, 4: 0.1455, 5: 0.1768, 6: 0.158, 7: 0.154, 8: 0.1836, 9: 0.1508, 10: 0.14, 11: 0.1174, 12: 0.1994, 13: 0.1523, 14: 0.1636, 15: 0.1927, 16: 0.486, 17: 0.1427, 18: 0.1841}"
+  },
+  {
+   "slug": "ly-1217-5083e2",
+   "key": "weibo_search:5093021098445226",
+   "video_id": "https://f.video.weibocdn.com/u0/mJ8PXNHJgx08j2APfmFy01041200d8NO0E010.mp4",
+   "ts": 1797478048,
+   "error": "真人动态区仍有稳定来源角标：[(0.7816455696202531, 0.14042553191489363, 0.9984177215189873, 0.225531914893617)]"
+  },
+  {
+   "slug": "ly-1217-159ce1",
+   "key": "weibo_search:5081369889998267",
+   "video_id": "https://f.video.weibocdn.com/o0/Aat7J78Nlx08idjn6jyM01041200fgJt0E010.mp4",
+   "ts": 1797478049,
+   "error": "完整观点验收未通过：reasoning_present；完整性理由：嘉宾的回答虽短，但针对主持人问题给出了明确的肯定态度（'当然就'），且前文已充分阐述相关理念，此处作为对核心问题的直接回应，语义完整，未出现指代不明或论述切断的情况。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
