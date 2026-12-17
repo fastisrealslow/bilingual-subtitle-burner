@@ -216397,8 +216397,8 @@
    "publish_time": "2026-12-14T05:30:22+00:00",
    "production_failure_summary": {
     "slug": "ly-1216-e93b08",
-    "run_id": 49759055807,
-    "artifact_id": 16981007395,
+    "run_id": 50035295063,
+    "artifact_id": 17105124736,
     "accepted": 0,
     "failures": [
      {
@@ -216408,19 +216408,26 @@
      {
       "stage": "part-quality",
       "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"对于消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人这个赛道\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“老年人”疑似识别污染，需核实是否为口误或特定术语。\"}, {\"sentence_id\": 2, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"研究七十八岁以上的人\", \"kind\": \"unintelligibl"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"这就根据我跟跟着我们当时那个人口红利，那些企业刷家说：我闭着眼睛，明年一开始又是增长百分之十。\", \"suspect_quote\": \"刷家说\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，‘刷家说’无明确语义且不符合口语习惯，可能为‘刷脸说’、‘厂家说’或人名/机构名误识，需音频核验。\"}, {\"sentence_id\": 2, \"quote\": \"这就根据我跟跟着我们当时那个人口红利，那些企业刷家说：我闭着眼睛，明年一开始又是增长百分之十。\", \"suspect_quo"
      }
-    ]
+    ],
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8914bbbd388772485212286d291f6624715483c16113f960fe59dd198cf28047",
+     "duration_sec": 87.93,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1zhCDzKEHV"
+    }
    },
-   "source_check_report_id": 16978170844,
-   "source_check_run_id": 49759055807,
+   "source_check_report_id": 17105124736,
+   "source_check_run_id": 50035295063,
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"对于消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人这个赛道\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“老年人”疑似识别污染，需核实是否为口误或专有名词\"}, {\"sentence_id\": 1, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"七十八岁以上的人\", \"kind\": \"unintelligible_term\", \"reason\": \"数字“七十八”在人口统计语境下极不寻常，疑似识别错误\"}, {\"sentence_id\": 2, \"quote\": \"二十五年以后，这个数量达能达到现在的十倍，三亿多。\", \"suspect_quote\": \"二十五年以后\", \"kind\": \"unintelligible_term\", \"reason\": \"时间跨度“二十五年”与上下文逻辑需核实，疑似识别污染\"}]",
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "source_check_attempts": 2,
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 49759055807,
     "artifact_id": 16981007395,
@@ -216435,7 +216442,7 @@
      "ts": 1797502537
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 49759055807
   },
   {
@@ -216462,8 +216469,8 @@
    "publish_time": "2026-02-02T03:31:42+00:00",
    "production_failure_summary": {
     "slug": "ly-1216-b3a14e",
-    "run_id": 49699194194,
-    "artifact_id": 16955239227,
+    "run_id": 50035322537,
+    "artifact_id": 17107902010,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -216499,15 +216506,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 49699194194,
-    "artifact_id": 16955239227,
+    "run_id": 50035322537,
+    "artifact_id": 17107902010,
     "name": "production-reject-ly-1216-b3a14e",
     "retained": true
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 10, \"quote\": \"到今年，派了一次息，就是一块二毛八。\", \"suspect_quote\": \"一块二毛八\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 11, \"quote\": \"最近还要再派派一次，美股啊，还要派两块四毛五。\", \"suspect_quote\": \"两块四毛五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 12, \"quote\": \"就是我今年一年的派息，一块二毛八加两块四毛五，就差不多我当年的本钱都派回来。\", \"suspect_quote\": \"一块二毛八加两块四毛五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}, {\"sentence_id\": 13, \"quote\": \"而且过去几年都是派的一块二毛八。\", \"suspect_quote\": \"一块二毛八\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值模糊，无法确认具体数字\"}]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
