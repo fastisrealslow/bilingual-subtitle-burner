@@ -84,7 +84,7 @@ jobs:
                       rows[bv]={k:a.get(k) for k in ['title','duration','pubdate','ptime','ctime']}
                       rows[bv].update({k:stat.get(k) for k in ['view','like','favorite','coin','share','reply']})
                   if len(batch)<50:break
-              d=get('data/archive_diagnose/compare?size=500')
+              d=get('data/archive_diagnose/compare?size=50')
               meta['compare']=[len(d.get('list') or []),d.get('error')]
               for x in d.get('list') or []:
                   if x.get('bvid') in rows:
@@ -99,6 +99,10 @@ jobs:
                       bv=item.get('bvid')
                       if bv in rows:
                           stat=item.get('stat') or {}
+                          real=item.get('real_stat') or {}
+                          for metric in ['fans','play','full_play_ratio','likes']:
+                              rows[bv]['live_'+metric]=real.get(metric)
+                              rows[bv]['settled_'+metric]=stat.get(metric)
                           rows[bv]['indexfans']=stat.get('fans')
                           rows[bv]['indexplay']=stat.get('play')
                   if len(batch)*pn>=(page.get('pager') or {}).get('total',0):break
@@ -106,7 +110,7 @@ jobs:
                   x=get('data/archive_diagnose/overview?bvid='+bv)
                   stat=x.get('stat') or {}
                   meta['overview']=[list(x),list(stat),x.get('error')]
-                  rows[bv]['probe']={k:stat.get(k) for k in ['total_new_attention_cnt','play','fans','new_fans','attention']}
+                  rows[bv]['probe']={k:stat.get(k) for k in ['fan','play','unfollow']}
               emit([meta,rows])
           try:
               run()
