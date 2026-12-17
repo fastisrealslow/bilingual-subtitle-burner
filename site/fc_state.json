@@ -222475,7 +222475,8 @@
    },
    "last_error": "整段取景预检：源 761.37s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5096570882097384",
@@ -222566,7 +222567,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-05-08T11:20:01+08:00"
+   "publish_time": "2024-05-08T11:20:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-85a793",
+    "run_id": 50173599971,
+    "artifact_id": 17174851594,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dc9134e10d2535f8d4006c77ab5fe316564131ae9446561aec796d041a752d9b",
+     "duration_sec": 330.87,
+     "resolution": {
+      "width": 1144,
+      "height": 576,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/5031717507434350"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原文无法在保持词界和时间的前提下排成单行字幕：哈！哈！哈！哈！现在不是"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 9, \"quote\": \"他是深圳的一个医，我们汉东卫校毕业的。\", \"suspect_quote\": \"汉东卫校\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：‘汉东’为虚构或错误实体，无法对应真实院校名称，需音频复核。\"}, {\"sentence_id\": 15, \"quote\": \"他说：他要改善生活，一会儿要离婚。\", \"suspect_quote\": \"一会儿要离婚\", \"kind\": \"unintelligible_term\", \"reason\": \"实际动作识别污染：‘一会儿’与‘离婚"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我说：我们我们班的同学，人家那没钱，我我，说说比你王兴刚还晚日晚搞股票，大概十几亿，人家现在都几千万了。\", \"suspect_quote\": \"王兴刚\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，句中‘王兴刚’极可能是‘王兴’或他人名的误识别，且上下文‘比你...还晚’显示此处应为具体人名对比，该词无法确认为有效专名。\"}, {\"sentence_id\": 5, \"quote\": \"后来我旁边一个人，到他们那个廊廊叫什么，燕郊去吃饭，一百多块钱的面面条，我们去吃，到一"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50173599971,
+    "artifact_id": 17174851594,
+    "name": "production-reject-ly-1217-85a793",
+    "retained": true
+   },
+   "last_error": "原文无法在保持词界和时间的前提下排成单行字幕：哈！哈！哈！哈！现在不是",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4975490383741047",
@@ -372951,6 +372993,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/aWOll5BKgx08m2S1UQcE01041203IHXk0E020.mp4",
    "ts": 1797548369,
    "error": "整段取景预检：源 761.37s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1217-85a793",
+   "key": "weibo_search:5031717507434350",
+   "video_id": "https://f.video.weibocdn.com/u0/UsKqqoPYgx08eGLV8Cb601041200TNte0E010.mp4",
+   "ts": 1797548905,
+   "error": "原文无法在保持词界和时间的前提下排成单行字幕：哈！哈！哈！哈！现在不是"
   }
  ],
  "reviewed_third_video_0910": {
