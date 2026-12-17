@@ -212756,7 +212756,51 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-02T19:23:41+08:00"
+   "publish_time": "2026-02-02T19:23:41+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-ee4a24",
+    "run_id": 49951836473,
+    "artifact_id": 17071687441,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "550e9b98ff3224065b3ee743cf33bc658617fd08e84dcd3e3bcdeb2d9552b0df",
+     "duration_sec": 311.71,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5261955520007008"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 270.87s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 155.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     }
+    ]
+   },
+   "source_check_report_id": 17071687441,
+   "source_check_run_id": 49951836473,
+   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797474176
   },
   {
    "key": "weibo_search:5211414268479690",
@@ -212816,7 +212860,8 @@
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无；原文问题：[[\"当时他的发行量已经占到好像全球的不到百分之十几还是多少，就是一个基金经理是个犹太人。\", \"发行量已经占到好像全球的不到百分之十几还是多少\"], [\"我还记得记得在那个美国那个第五大道一个设计跟这差不多的办公室，反正工业化的啊。\", \"设计跟这差不多的办公室，反正工业化的啊\"], [\"所以这些人他盯的你，你给他说别的，或者他没有问我一个问题，大概说了就就不管从这个。\", \"所以这些人他盯的你，你给他说别的，或者他没有问我一个问题，大概说了就就不管从这个\"], [\"我觉得这个酒，它是一个好的赛道啊，它能够把人的这种情感具体。\", \"它能够把人的这种情感具体\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV185T56yEfv",
