@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797501052,
+  "updated_at": 1797501410,
   "inventory_updated_at": 1797501036,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8651,
+      "shortfall": 1349
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 60,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 11,
     "waiting_candidates": 435,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -648,7 +648,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797501048,
+    "updated_at": 1797501406,
     "records": 24750,
     "video_records": 22080,
     "initial_candidates": 662,
@@ -4166,14 +4166,14 @@
   },
   "counts": {
     "complete": 253,
-    "failed": 3502,
+    "failed": 3500,
     "paused": 12,
     "interrupted": 17,
     "excluded": 131,
     "experiment_fallback": 236,
     "ready": 185,
     "validation_failed": 2,
-    "retry_queued": 3,
+    "retry_queued": 5,
     "unknown": 2,
     "running": 6
   },
@@ -81305,24 +81305,6 @@
       "run_updated_at": "2026-12-17T03:08:10Z"
     },
     {
-      "slug": "ly-1217-e1e92c",
-      "status": "failed",
-      "detail": "独立文字识别疑点审核不可用：Text plausibility reviewer returned invalid evidence: Issue must identify an actual source sentence and reason",
-      "signature": {
-        "ts": 1797476406,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 49963902923,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49963902923",
-      "run_started_at": "2026-12-17T03:00:06Z",
-      "run_updated_at": "2026-12-17T03:06:04Z"
-    },
-    {
       "slug": "ly-1217-159ce1",
       "status": "failed",
       "detail": "完整观点验收未通过：reasoning_present；完整性理由：嘉宾的回答虽短，但针对主持人问题给出了明确的肯定态度（'当然就'），且前文已充分阐述相关理念，此处作为对核心问题的直接回应，语义完整，未出现指代不明或论述切断的情况。；原文问题：[]",
@@ -81521,24 +81503,6 @@
       "run_updated_at": "2026-12-17T03:45:43Z"
     },
     {
-      "slug": "ly-1217-1566bc",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"他叫达人堂。\", \"suspect_quote\": \"达人堂\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“达人堂”，属专名错写，无法确认为有效实体。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 4, \"quote\": \"啊，达人堂。\", \"suspect_quote\": \"达人堂\", \"kind\": \"unintelligible_term\", \"reason\": \"重复出现疑似人名“林园”被误识别为“达人堂”，属专名错写。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 11, \"quote\": \"你就把分红的钱，反正中心也不缺钱，都分了算了，是吧？\", \"suspect_quote\": \"中心\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“中心”，属专名错写，且与上下文“分红的钱”搭配不当。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 13, \"quote\": \"就是你这个新的股东进来，是买了那个集团的公司的，是吧？\", \"suspect_quote\": \"集团的公司的\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“集团的公司的”，属专名错写，语义混乱。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}]",
-      "signature": {
-        "ts": 1797479315,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 49970631603,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49970631603",
-      "run_started_at": "2026-12-17T03:48:34Z",
-      "run_updated_at": "2026-12-17T04:29:24Z"
-    },
-    {
       "slug": "ly-1217-ac7af7",
       "status": "failed",
       "detail": "动态取景剩余帧即使全部匹配也达不到80%：已匹配429/1439，总帧数5047；身份匹配但人脸短边不足96px的帧数1010",
@@ -81555,24 +81519,6 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49972877616",
       "run_started_at": "2026-12-17T04:05:38Z",
       "run_updated_at": "2026-12-17T04:28:12Z"
-    },
-    {
-      "slug": "ly-1217-58f3c4",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"就像说说，比如近五年，指数大概从两千二百点是吧，两千一二百点两，是吧？\", \"suspect_quote\": \"两千一二百点两\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字识别混乱，'两千一二百点两'语义不明，疑似将'2100-2200'或'2120'等数值错误转写为无逻辑的混合数字，且末尾'两'字多余，导致具体指数点位无法确认。\"}, {\"sentence_id\": 4, \"quote\": \"两千二百点到两千点之间，或者两千三百点这这之间，它现在又上了一个台阶，大概到两千。\", \"suspect_quote\": \"两千\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文对比明显（前文提及'两千二百点'，后文说'上了一个台阶'），此处单独出现'大概到两千'与逻辑矛盾，疑似漏识别具体高位数值（如三千多），导致实际动作描述错误。\"}, {\"sentence_id\": 5, \"quote\": \"呃，五百点到，比如说到到，我们说说的上证指数啊，到这个三千三千多点，总是还是上着这台阶。\", \"suspect_quote\": \"三千三千多点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"重复'三千'疑似口语填充或识别冗余，但结合前句'两千二百点'到'两千三百点'的语境，此处若确指当前点位，需核实是否为'三千多'还是其他数值，避免将模糊重复当作精确点位。\"}]",
-      "signature": {
-        "ts": 1797480887,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 49974123039,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49974123039",
-      "run_started_at": "2026-12-17T04:14:47Z",
-      "run_updated_at": "2026-12-17T04:33:07Z"
     },
     {
       "slug": "ly-1217-b09d1b",
@@ -82476,11 +82422,11 @@
     },
     {
       "slug": "ly-1217-8b749e",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "整段取景预检：源 14.12s，来源角标覆盖必须保留的人脸或头顶区域",
       "signature": {
         "ts": 1797500582,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -82490,7 +82436,61 @@
       "run_id": 50023407782,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50023407782",
       "run_started_at": "2026-12-17T09:43:01Z",
-      "run_updated_at": "2026-12-17T09:43:06Z"
+      "run_updated_at": "2026-12-17T09:50:41Z"
+    },
+    {
+      "slug": "ly-1217-1566bc",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797501191,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797501190,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49970631603,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49970631603",
+      "run_started_at": "2026-12-17T03:48:34Z",
+      "run_updated_at": "2026-12-17T04:29:24Z"
+    },
+    {
+      "slug": "ly-1217-e1e92c",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1797501205,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1797501204,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49963902923,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49963902923",
+      "run_started_at": "2026-12-17T03:00:06Z",
+      "run_updated_at": "2026-12-17T03:06:04Z"
+    },
+    {
+      "slug": "ly-1217-58f3c4",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797501348,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50025733759,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50025733759",
+      "run_started_at": "2026-12-17T09:55:47Z",
+      "run_updated_at": "2026-12-17T09:55:52Z"
     }
   ],
   "runs": {
@@ -125384,14 +125384,14 @@
       "display_title": "中文源出片 · ly-1217-1566bc"
     },
     "ly-1217-58f3c4": {
-      "id": 49974123039,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-17T04:14:47Z",
-      "updated_at": "2026-12-17T04:33:07Z",
-      "run_started_at": "2026-12-17T04:14:47Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49974123039",
-      "run_number": 6972,
+      "id": 50025733759,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-17T09:55:47Z",
+      "updated_at": "2026-12-17T09:55:52Z",
+      "run_started_at": "2026-12-17T09:55:47Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50025733759",
+      "run_number": 7047,
       "display_title": "中文源出片 · ly-1217-58f3c4"
     },
     "ly-1217-b65f77": {
@@ -125902,10 +125902,10 @@
     },
     "ly-1217-8b749e": {
       "id": 50023407782,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-17T09:43:01Z",
-      "updated_at": "2026-12-17T09:43:06Z",
+      "updated_at": "2026-12-17T09:50:41Z",
       "run_started_at": "2026-12-17T09:43:01Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50023407782",
       "run_number": 7046,
@@ -125966,5 +125966,22 @@
       "run_number": 7041,
       "display_title": "中文源出片 · ly-1025-a4cee4"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 69,
+    "at_least_120s": 13,
+    "unknown_or_conflicting": 0,
+    "share": 0.18840579710144928,
+    "required_at_current_total": 42,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-10T09:56:50+00:00",
+      "end": "2026-12-17T09:56:50+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
