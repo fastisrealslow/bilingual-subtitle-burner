@@ -217865,7 +217865,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-30T19:21:13+08:00"
+   "publish_time": "2026-01-30T19:21:13+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-a2b224",
+    "run_id": 50073320506,
+    "artifact_id": 17128250611,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f944a438740a5acf0ec7122daf0e74d81f710ce7e0e284a944d72a739fbd0533",
+     "duration_sec": 343.4,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5260867736176997"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 10.53s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50073320506,
+    "artifact_id": 17128250611,
+    "name": "production-reject-ly-1217-a2b224",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 10.53s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4996168044252246",
@@ -217921,7 +217958,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 4, 5, 7, 11, 13, 14, 15]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: -0.0065, 2: 0.0119, 4: -0.0052, 5: -0.0563, 7: -0.1008, 11: -0.0703, 13: -0.0432, 14: -0.0614, 15: -0.0263}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1zbvdBCEV7",
@@ -217944,7 +217982,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-15T05:24:00+00:00"
+   "publish_time": "2026-01-15T05:24:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-59a847",
+    "run_id": 50073478347,
+    "artifact_id": 17126637671,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8b51f411fdaad307fee0ad68f1085fade603cf058f55d76cd87d341bc1783536",
+     "duration_sec": 46.0,
+     "resolution": {
+      "width": 1280,
+      "height": 718,
+      "short_edge": 718
+     },
+     "source_url": "https://www.bilibili.com/video/BV1zbvdBCEV7"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50073478347,
+    "artifact_id": 17126637671,
+    "name": "production-reject-ly-1217-59a847",
+    "retained": true
+   },
+   "last_error": "真人动态区检出持续黑边/错误取景",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1ofJvztEQi",
@@ -367701,6 +367780,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/dRUgCgt0lx0837rCS1CM01041204zeiy0E020.mp4",
    "ts": 1797517577,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 4, 5, 7, 11, 13, 14, 15]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: -0.0065, 2: 0.0119, 4: -0.0052, 5: -0.0563, 7: -0.1008, 11: -0.0703, 13: -0.0432, 14: -0.0614, 15: -0.0263}"
+  },
+  {
+   "slug": "ly-1217-59a847",
+   "key": "bilibili_search:BV1zbvdBCEV7",
+   "video_id": "BV1zbvdBCEV7",
+   "ts": 1797518134,
+   "error": "真人动态区检出持续黑边/错误取景"
+  },
+  {
+   "slug": "ly-1217-a2b224",
+   "key": "weibo_search:5260867736176997",
+   "video_id": "https://f.video.weibocdn.com/o0/lrc6YJ3Tlx08uXlRvIKQ010412012MIq0E010.mp4",
+   "ts": 1797518135,
+   "error": "整段取景预检：源 10.53s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
