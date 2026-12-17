@@ -217486,7 +217486,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-15T20:22:21+08:00"
+   "publish_time": "2026-07-15T20:22:21+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-1bc4cc",
+    "run_id": 50062436397,
+    "artifact_id": 17120503596,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9003d576b6d41ea85e7353eef768d69d1843cfc933c57e0a092f3d05beb357eb",
+     "duration_sec": 131.38,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5321039506835317"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：结尾处句子被截断（'你说'后无后续内容），属于必要论述被切断，无法构成完整表达。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 77%（BV1vepj6eE1V）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50062436397,
+    "artifact_id": 17120503596,
+    "name": "production-reject-ly-1217-1bc4cc",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：结尾处句子被截断（'你说'后无后续内容），属于必要论述被切断，无法构成完整表达。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5298510723547813",
@@ -217542,7 +217579,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://www.bilibili.com/video/BV1KT411T7AX",
@@ -367302,6 +367340,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/LfiGsjJulx08xCX5f2yc01041200der20E010.mp4",
    "ts": 1797514417,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1217-1bc4cc",
+   "key": "weibo_search:5321039506835317",
+   "video_id": "https://f.video.weibocdn.com/o0/1smmUTFPlx08ze8Duqis01041200U3NS0E010.mp4",
+   "ts": 1797514972,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：结尾处句子被截断（'你说'后无后续内容），属于必要论述被切断，无法构成完整表达。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
