@@ -54,11 +54,24 @@ jobs:
               nav = read("/x/web-interface/nav", cookie)
               if not nav.get("isLogin") or str(nav.get("mid")) != "275211725":
                   raise SystemExit("Account check failed")
-              data = read("/studio/growup/web/up/wallet/summary", cookie)
-              fields = ("date", "day_income", "month_income", "total_income", "state")
-              result = {k: data[k] for k in fields if k in data and str(data[k]).lstrip("-").isdigit()}
+              data = read("/x/earnings/up/index/income", cookie)
+              def select(obj, keys):
+                  return {k: obj[k] for k in keys if type(obj.get(k)) in (int, float)
+                          or (isinstance(obj.get(k), str) and obj[k].lstrip("-").isdigit())}
+          
+              fields = ("state", "daily_amt", "thirty_days_amt", "annual_amt",
+                        "over_last_day_amt", "over_last_thirty_days_amt")
+              result = select(data.get("summary") or {}, fields)
+              result.update(select(data.get("date") or {}, ("datex", "yr_ago", "thirty_days_ago")))
               if not any(k in result for k in fields[1:4]):
                   raise SystemExit("Missing earnings fields")
+              seal(result)
+              for item in data.get("detail") or []:
+                  row = select(item, ("enum",) + fields[:4])
+                  if any(row.get(k) for k in fields[1:4]):
+                      seal(row)
+          
+          def seal(result):
               encoded = subprocess.check_output([
                   "openssl", "pkeyutl", "-encrypt", "-pubin", "-inkey", "recipient.pem",
                   "-pkeyopt", "rsa_padding_mode:oaep", "-pkeyopt", "rsa_oaep_md:sha256"],
