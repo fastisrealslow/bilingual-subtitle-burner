@@ -222608,7 +222608,8 @@
    },
    "last_error": "原文无法在保持词界和时间的前提下排成单行字幕：哈！哈！哈！哈！现在不是",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4975490383741047",
@@ -222711,7 +222712,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-03-07T17:15:04+08:00"
+   "publish_time": "2024-03-07T17:15:04+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-c88340",
+    "run_id": 50177392493,
+    "artifact_id": 17174482202,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3d686076acf02860551fee5400d939f748463a690b1a18ffc322ded36e650099",
+     "duration_sec": 179.68,
+     "resolution": {
+      "width": 720,
+      "height": 766,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5009338808667408"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 76.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 22.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 140.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50177392493,
+    "artifact_id": 17174482202,
+    "name": "production-reject-ly-1217-c88340",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 76.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5006742133410432",
@@ -373023,6 +373065,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/UsKqqoPYgx08eGLV8Cb601041200TNte0E010.mp4",
    "ts": 1797548905,
    "error": "原文无法在保持词界和时间的前提下排成单行字幕：哈！哈！哈！哈！现在不是"
+  },
+  {
+   "slug": "ly-1217-c88340",
+   "key": "weibo_search:5009338808667408",
+   "video_id": "https://f.video.weibocdn.com/u0/pDtnKFi5gx08d6h5i3L201041200qiKp0E010.mp4",
+   "ts": 1797549418,
+   "error": "整段取景预检：源 76.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
