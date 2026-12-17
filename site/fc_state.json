@@ -215969,21 +215969,39 @@
    "recovery_origin_run_id": 49128057227,
    "production_failure_summary": {
     "slug": "ly-hist2-1213-b976be",
-    "run_id": 50012719729,
-    "artifact_id": 17096587472,
+    "run_id": 50023288242,
+    "artifact_id": 17102497788,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "249e3534c1d6ff00e2c439a0611c1b82c756d16c666fdb56a0e6bed31e06f8c7",
+     "duration_sec": 2522.45,
+     "resolution": {
+      "width": 1368,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4917147392543509"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：media_setup"
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
      }
     ]
    },
    "source_check_report_id": 17096587472,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：media_setup",
-   "failure_stage": "media-tools-runtime",
-   "source_check_attempts": 1
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50023288242,
+    "artifact_id": 17102497788,
+    "name": "production-reject-ly-hist2-1213-b976be",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5301314699395699",
@@ -366404,6 +366422,13 @@
    "video_id": "https://f.video.weibocdn.com/6kXdzoS3lx07IVD5aJgI01041203acWO0E020.mp4",
    "ts": 1797501226,
    "error": "整段取景预检：源 14.12s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-hist2-1213-b976be",
+   "key": "ly-hist2-1213-b976be",
+   "video_id": "https://f.video.weibocdn.com/u0/m5KrEmDEgx086yvkgIiQ0104120avsB80E040.mp4",
+   "ts": 1797502588,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
   }
  ],
  "reviewed_third_video_0910": {
