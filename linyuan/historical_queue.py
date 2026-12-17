@@ -7,7 +7,7 @@ PLAN = json.loads(Path(__file__).with_name('historical_queue.json').read_text())
 
 
 def task(slug):
-    return next((r for r in PLAN if r['child']==slug), None)
+    return next((r for r in PLAN if slug in (r['child'],r['previous_child'])), None)
 
 
 def exact(cues, row, digest, url, state, inventory, now):
