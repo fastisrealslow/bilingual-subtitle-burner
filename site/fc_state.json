@@ -211380,7 +211380,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5155356946989481",
@@ -211478,7 +211479,8 @@
    },
    "last_error": "整段取景预检：源 29.36s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1pX2CYJEwg",
@@ -211501,7 +211503,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-11T00:23:38+00:00"
+   "publish_time": "2024-10-11T00:23:38+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-bb680c",
+    "run_id": 49936711048,
+    "artifact_id": 17064533113,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "14b57847858bbebe956eff82a4f76b394f9cdff648cc8e409f706ab9ffc38a0d",
+     "duration_sec": 55.7,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1pX2CYJEwg"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49936711048,
+    "artifact_id": 17064533113,
+    "name": "production-reject-ly-1216-bb680c",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1obW5eXEHr",
@@ -360013,6 +360064,13 @@
    "video_id": "BV1zE421A72T",
    "ts": 1797466692,
    "error": "与已发布内容文字指纹重复：转写片段重合 64%（BV1taWc6CELQ）"
+  },
+  {
+   "slug": "ly-1216-bb680c",
+   "key": "bilibili_search:BV1pX2CYJEwg",
+   "video_id": "BV1pX2CYJEwg",
+   "ts": 1797466732,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
