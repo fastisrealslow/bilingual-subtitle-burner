@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1797516199,
-  "inventory_updated_at": 1797515429,
+  "updated_at": 1797516741,
+  "inventory_updated_at": 1797516730,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 62,
-      "shortfall": 838,
+      "verified": 64,
+      "shortfall": 836,
       "by_layout": {
-        "portrait": 16,
-        "landscape": 46
+        "portrait": 17,
+        "landscape": 47
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8659,
-      "shortfall": 1341
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,8 +38,8 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 62,
-    "active_or_recovering_sources": 5,
+    "verified_daily_stock": 64,
+    "active_or_recovering_sources": 1,
     "waiting_candidates": 447,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 62,
+      "verified_stock_snapshot": 64,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -69,13 +69,13 @@
         "landscape": 1
       },
       "verified_by_layout": {
-        "portrait": 16,
-        "landscape": 46
+        "portrait": 17,
+        "landscape": 47
       },
       "full_schedule_days": 5,
-      "required_week_shortfall": 5,
+      "required_week_shortfall": 4,
       "required_week_shortfall_by_layout": {
-        "portrait": 5,
+        "portrait": 4,
         "landscape": 0
       },
       "reserve_targets_by_layout": {
@@ -648,7 +648,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797516195,
+    "updated_at": 1797516738,
     "records": 24795,
     "video_records": 22125,
     "initial_candidates": 674,
@@ -4249,14 +4249,14 @@
     ]
   },
   "inventory": {
-    "verified_live": 62,
+    "verified_live": 64,
     "verified_audio_card": 0,
-    "verified_landscape": 46,
-    "verified_portrait": 16,
+    "verified_landscape": 47,
+    "verified_portrait": 17,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 62,
+    "daily_mix_usable": 64,
     "target_reserve": 12,
     "publishable_now": 0
   },
@@ -4264,15 +4264,13 @@
     "complete": 253,
     "failed": 3521,
     "paused": 12,
-    "interrupted": 19,
+    "interrupted": 21,
     "excluded": 131,
     "experiment_fallback": 236,
-    "ready": 187,
+    "ready": 189,
     "validation_failed": 2,
     "retry_queued": 1,
-    "unknown": 2,
-    "running": 2,
-    "awaiting_validation": 2
+    "unknown": 2
   },
   "tasks": [
     {
@@ -82807,8 +82805,8 @@
     },
     {
       "slug": "ly-1217-c6f30c",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797512864,
         "failed": null,
@@ -82821,12 +82819,12 @@
       "run_id": 50060080449,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50060080449",
       "run_started_at": "2026-12-17T13:07:44Z",
-      "run_updated_at": "2026-12-17T13:07:48Z"
+      "run_updated_at": "2026-12-17T14:06:01Z"
     },
     {
       "slug": "ly-1217-8c5cf4",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1797513602,
         "failed": null,
@@ -82879,8 +82877,8 @@
     },
     {
       "slug": "ly-hist5-1201-bbbeca",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1797514195,
         "failed": null,
@@ -82915,8 +82913,8 @@
     },
     {
       "slug": "ly-1217-2c0479",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797515649,
         "failed": null,
@@ -82929,7 +82927,7 @@
       "run_id": 50068963995,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50068963995",
       "run_started_at": "2026-12-17T13:54:08Z",
-      "run_updated_at": "2026-12-17T13:54:14Z"
+      "run_updated_at": "2026-12-17T14:05:14Z"
     }
   ],
   "runs": {
@@ -126559,17 +126557,6 @@
       "run_number": 7089,
       "display_title": "中文源出片 · ly-1217-1e56b3"
     },
-    "ly-1217-2c0479": {
-      "id": 50068963995,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-17T13:54:08Z",
-      "updated_at": "2026-12-17T13:54:14Z",
-      "run_started_at": "2026-12-17T13:54:08Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50068963995",
-      "run_number": 7090,
-      "display_title": "中文源出片 · ly-1217-2c0479"
-    },
     "ly-hist5-1201-bbbeca": {
       "id": 50064295791,
       "status": "completed",
@@ -126592,17 +126579,6 @@
       "run_number": 7085,
       "display_title": "中文源出片 · ly-1217-8c5cf4"
     },
-    "ly-1217-c6f30c": {
-      "id": 50060080449,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-17T13:07:44Z",
-      "updated_at": "2026-12-17T13:07:48Z",
-      "run_started_at": "2026-12-17T13:07:44Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50060080449",
-      "run_number": 7084,
-      "display_title": "中文源出片 · ly-1217-c6f30c"
-    },
     "ly-1217-b8478c": {
       "id": 50040568479,
       "status": "completed",
@@ -126613,23 +126589,28 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50040568479",
       "run_number": 7064,
       "display_title": "中文源出片 · ly-1217-b8478c"
-    }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 70,
-    "at_least_120s": 13,
-    "unknown_or_conflicting": 0,
-    "share": 0.18571428571428572,
-    "required_at_current_total": 42,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-10T14:03:19+00:00",
-      "end": "2026-12-17T14:03:19+00:00",
-      "days": 7
     },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
+    "ly-1217-2c0479": {
+      "id": 50068963995,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-17T13:54:08Z",
+      "updated_at": "2026-12-17T14:05:14Z",
+      "run_started_at": "2026-12-17T13:54:08Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50068963995",
+      "run_number": 7090,
+      "display_title": "中文源出片 · ly-1217-2c0479"
+    },
+    "ly-1217-c6f30c": {
+      "id": 50060080449,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-17T13:07:44Z",
+      "updated_at": "2026-12-17T14:06:01Z",
+      "run_started_at": "2026-12-17T13:07:44Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50060080449",
+      "run_number": 7084,
+      "display_title": "中文源出片 · ly-1217-c6f30c"
+    }
   }
 }
