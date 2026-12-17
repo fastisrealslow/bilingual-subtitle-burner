@@ -213552,7 +213552,8 @@
    },
    "last_error": "完整观点验收未通过：reasoning_present；完整性理由：嘉宾的回答虽短，但针对主持人问题给出了明确的肯定态度（'当然就'），且前文已充分阐述相关理念，此处作为对核心问题的直接回应，语义完整，未出现指代不明或论述切断的情况。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5093021098445226",
@@ -213616,7 +213617,8 @@
    },
    "last_error": "真人动态区仍有稳定来源角标：[(0.7816455696202531, 0.14042553191489363, 0.9984177215189873, 0.225531914893617)]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5090192809792921",
@@ -213639,7 +213641,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-16T20:00:00+08:00"
+   "publish_time": "2024-10-16T20:00:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-f44455",
+    "run_id": 49966642672,
+    "artifact_id": 17076448990,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "85fa2724fee993174795c590f2276e45ca13cf995a20eac372ad00606b7286da",
+     "duration_sec": 55.45,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5090192809792921"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 10.16s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 19.96s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 58%（BV1t9sJ6NEcL）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49966642672,
+    "artifact_id": 17076448990,
+    "name": "production-reject-ly-1217-f44455",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 10.16s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5084227135342744",
@@ -213672,7 +213715,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[6]，scan_same=[16]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18]，confidence=0.934，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1511, 2: 0.0957, 3: 0.1611, 4: 0.1455, 5: 0.1768, 6: 0.158, 7: 0.154, 8: 0.1836, 9: 0.1508, 10: 0.14, 11: 0.1174, 12: 0.1994, 13: 0.1523, 14: 0.1636, 15: 0.1927, 16: 0.486, 17: 0.1427, 18: 0.1841}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5114775201907735",
@@ -213695,7 +213739,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-12-23T16:01:39+08:00"
+   "publish_time": "2024-12-23T16:01:39+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-179bb6",
+    "run_id": 49966701310,
+    "artifact_id": 17076687164,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4155711d0584b0dee5919a3c9c04ef5e3e69fd7051032d840836c337372dd9ba",
+     "duration_sec": 52.11,
+     "resolution": {
+      "width": 540,
+      "height": 960,
+      "short_edge": 540
+     },
+     "source_url": "https://m.weibo.cn/detail/5114775201907735"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/274，总帧数1367；身份匹配但人脸短边不足96px的帧数274"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49966701310,
+    "artifact_id": 17076687164,
+    "name": "production-reject-ly-1217-179bb6",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/274，总帧数1367；身份匹配但人脸短边不足96px的帧数274",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5136183157592681",
@@ -213741,7 +213818,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-10T13:06:48+00:00"
+   "publish_time": "2026-06-10T13:06:48+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49968010590,
+    "artifact_id": 17075599619,
+    "name": "source-reject-ly-1217-c6e32c",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（380x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -362634,6 +362721,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/Aat7J78Nlx08idjn6jyM01041200fgJt0E010.mp4",
    "ts": 1797478049,
    "error": "完整观点验收未通过：reasoning_present；完整性理由：嘉宾的回答虽短，但针对主持人问题给出了明确的肯定态度（'当然就'），且前文已充分阐述相关理念，此处作为对核心问题的直接回应，语义完整，未出现指代不明或论述切断的情况。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1217-c6e32c",
+   "key": "bilibili_search:BV1GoER6tE2j",
+   "video_id": "BV1GoER6tE2j",
+   "ts": 1797478594,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（380x360），画质不达标"
+  },
+  {
+   "slug": "ly-1217-179bb6",
+   "key": "weibo_search:5114775201907735",
+   "video_id": "https://f.video.weibocdn.com/u0/kqQK8VMvgx08kAldJshy010412004eQ10E010.mp4",
+   "ts": 1797478595,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/274，总帧数1367；身份匹配但人脸短边不足96px的帧数274"
+  },
+  {
+   "slug": "ly-1217-f44455",
+   "key": "weibo_search:5090192809792921",
+   "video_id": "https://f.video.weibocdn.com/u0/FgCuC5t5gx08iQ6PxVRu01041200hkvg0E010.mp4",
+   "ts": 1797478596,
+   "error": "整段取景预检：源 10.16s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
