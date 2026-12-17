@@ -220136,7 +220136,8 @@
    },
    "last_error": "整段取景预检：源 100.50s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV14qM66UE8o",
@@ -220303,7 +220304,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1HkK26QEHV",
@@ -220359,7 +220361,8 @@
    },
    "last_error": "整段取景预检：源 0.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1sGT76CEMt",
@@ -220382,7 +220385,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-02T07:05:20+00:00"
+   "publish_time": "2026-07-02T07:05:20+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-393bc4",
+    "run_id": 50127196259,
+    "artifact_id": 17149644240,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "90989f11917fbb41aeafdbdbbc3020affc265660e994390ecbbce0642e707854",
+     "duration_sec": 35.53,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1sGT76CEMt"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50127196259,
+    "artifact_id": 17149644240,
+    "name": "production-reject-ly-1217-393bc4",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5276352166497865",
@@ -370451,6 +370487,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/Yog15fVhlx08cAyvATxS01041200pRQF0E010.mp4",
    "ts": 1797532812,
    "error": "整段取景预检：源 100.50s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1217-393bc4",
+   "key": "bilibili_search:BV1sGT76CEMt",
+   "video_id": "BV1sGT76CEMt",
+   "ts": 1797533371,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
