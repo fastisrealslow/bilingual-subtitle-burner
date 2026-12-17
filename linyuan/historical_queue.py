@@ -26,6 +26,8 @@ def task(slug):
     for row in retry_batch()+followup_batch():
         if row['child'] == slug:
             return row
+        if slug and slug == row.get('previous_followup'):
+            return dict(row,child=slug)
     return next((r for r in PLAN if slug and slug in (r['child'],r['previous_child'],r.get('preflight_child'))), None)
 
 
@@ -122,7 +124,7 @@ def request(row):
 
 def main():
     from fc import index as F
-    pending=followup_batch()
+    pending=[r for r in followup_batch() if r.get('previous_followup')]
     if not pending:return
     for attempt in range(24):
         row=pending.pop(0)

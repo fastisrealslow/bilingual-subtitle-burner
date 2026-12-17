@@ -174,6 +174,22 @@ def read_captions(directory, names):
     return rows
 
 
+def delivery_motion(target, spec, identity):
+    """Apply the same subtitle-free measurement as validate_part before replacement."""
+    import live_motion
+    import produce_cn as producer
+    rect = live_motion.window_for_meta({'layout_proof':spec})
+    if rect == identity.get('motion',{}).get('window'):
+        return identity
+    try:
+        proof = live_motion.verify_window(target,rect)
+    except ValueError as exc:
+        raise producer.VisualQualityError('横版字幕外真人动作无法复检') from exc
+    if proof.get('passed') is not True:
+        raise producer.VisualQualityError('横版字幕外真人动作不足，不能替换原版')
+    return dict(identity, full_window_motion=identity.get('motion'), motion=proof)
+
+
 def optional_reframe(meta, directory, work, speaker='林园', api_key=None,
                      requested='auto'):
     """An optional format must not discard a byte-identical verified portrait.
@@ -349,6 +365,8 @@ def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top
                                                            live_region=region,**in_picture_checks))
     identity=producer.verify_final_live_identity(target,work,speaker,api_key,'-landscape',
                                                   target_times=times,live_region=region)
+    if meta.get('render_mode')=='live_video_card':
+        identity=delivery_motion(target,spec,identity)
     # Recognition-aware final-image inspection distinguishes our generated
     # brand from third-party source text; the old shape-only source detector
     # reports our own quiet-layout wordmark as an external logo.
