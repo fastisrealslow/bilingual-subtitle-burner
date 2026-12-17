@@ -213886,7 +213886,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4745104802452521",
@@ -213909,7 +213910,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-03-09T13:43:27+08:00"
+   "publish_time": "2022-03-09T13:43:27+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-3fff9f",
+    "run_id": 49969344222,
+    "artifact_id": 17078492856,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d055d731943d2e543834e96dc563d6f5b015bf87d5008b5d07bd2de9c7dbdb35",
+     "duration_sec": 59.72,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4745104802452521"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49969344222,
+    "artifact_id": 17078492856,
+    "name": "production-reject-ly-1217-3fff9f",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4709277665855740",
@@ -362987,6 +363037,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/XwGtpQcQlx08aAlp47Hi01041200wVuV0E010.mp4",
    "ts": 1797479791,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1217-3fff9f",
+   "key": "weibo_search:4745104802452521",
+   "video_id": "https://f.video.weibocdn.com/o0/13sd2GXTlx07Ulhi81Ti01041200C96J0E010.mp4",
+   "ts": 1797480265,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
