@@ -6264,7 +6264,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     notes=recognition_notes((source_report or {}).get('source_sha256'),
                         cues[sel[0]]['start'],cues[sel[-1]]['end'],original_text)
                     audit=audit_transcript(original_text,speaker,LOCAL_LLM_MODEL,
-                                           audit_call,work/f'transcript_audit{suffix}.json',observations=notes)
+                                           audit_call,work/f'transcript_audit{suffix}.json',
+                                           **({'observations':notes} if notes else {}))
                 except (ValueError,TypeError) as exc:
                     raise EditorialReviewUnavailable('独立文字识别疑点审核不可用：'+str(exc)) from exc
                 if not audit['passed']:
