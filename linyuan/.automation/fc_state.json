@@ -222279,7 +222279,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/633，总帧数3162；身份匹配但人脸短边不足96px的帧数597",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1AXHae5E9h",
@@ -222336,7 +222337,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5149530741539260",
@@ -222392,7 +222394,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 82%（BV1umYA6CE8L）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5135343536050128",
@@ -222448,7 +222451,8 @@
    },
    "last_error": "原始素材短边 360 < 480（360x544），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5084225991083394",
@@ -222471,7 +222475,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-30T08:49:59+08:00"
+   "publish_time": "2024-09-30T08:49:59+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50173569966,
+    "artifact_id": 17172032895,
+    "name": "source-reject-ly-1217-4654f9",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1733, 2: 0.2059, 3: 0.2491, 4: 0.1054, 5: 0.1532, 6: 0.1406, 7: 0.1315, 8: 0.1577, 9: 0.135, 10: 0.1566, 11: 0.1958, 12: 0.2073, 13: 0.1272, 14: 0.223, 15: 0.2201, 16: 0.1926, 17: 0.1731, 18: 0.1678}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5031717507434350",
@@ -372755,6 +372769,13 @@
    "video_id": "https://fb.video.weibocdn.com/o8/WGtlPzb9lx08iBsGEFrG01041200gtar0E018.mp4",
    "ts": 1797546551,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/633，总帧数3162；身份匹配但人脸短边不足96px的帧数597"
+  },
+  {
+   "slug": "ly-1217-4654f9",
+   "key": "weibo_search:5084225991083394",
+   "video_id": "https://f.video.weibocdn.com/o0/4CxdtrMLlx08ipSLg5vO01041200TuyV0E010.mp4",
+   "ts": 1797547121,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1733, 2: 0.2059, 3: 0.2491, 4: 0.1054, 5: 0.1532, 6: 0.1406, 7: 0.1315, 8: 0.1577, 9: 0.135, 10: 0.1566, 11: 0.1958, 12: 0.2073, 13: 0.1272, 14: 0.223, 15: 0.2201, 16: 0.1926, 17: 0.1731, 18: 0.1678}"
   }
  ],
  "reviewed_third_video_0910": {
