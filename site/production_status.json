@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797525370,
+  "updated_at": 1797525578,
   "inventory_updated_at": 1797525357,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8671,
+      "shortfall": 1329
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -648,7 +648,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797525366,
+    "updated_at": 1797525575,
     "records": 24799,
     "video_records": 22129,
     "initial_candidates": 654,
@@ -4111,7 +4111,8 @@
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 5
+    "running": 4,
+    "awaiting_validation": 1
   },
   "tasks": [
     {
@@ -83150,8 +83151,8 @@
     },
     {
       "slug": "ly-1217-5ad76a",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "awaiting_validation",
+      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
       "signature": {
         "ts": 1797523764,
         "failed": null,
@@ -83164,7 +83165,7 @@
       "run_id": 50097038993,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50097038993",
       "run_started_at": "2026-12-17T16:09:23Z",
-      "run_updated_at": "2026-12-17T16:09:31Z"
+      "run_updated_at": "2026-12-17T16:38:28Z"
     },
     {
       "slug": "ly-1217-20c729",
@@ -127158,10 +127159,10 @@
     },
     "ly-1217-5ad76a": {
       "id": 50097038993,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-17T16:09:23Z",
-      "updated_at": "2026-12-17T16:09:31Z",
+      "updated_at": "2026-12-17T16:38:28Z",
       "run_started_at": "2026-12-17T16:09:23Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50097038993",
       "run_number": 7118,
@@ -127178,5 +127179,22 @@
       "run_number": 7117,
       "display_title": "中文源出片 · ly-1217-2b0131"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 71,
+    "at_least_120s": 14,
+    "unknown_or_conflicting": 0,
+    "share": 0.19718309859154928,
+    "required_at_current_total": 43,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-10T16:39:38+00:00",
+      "end": "2026-12-17T16:39:38+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
