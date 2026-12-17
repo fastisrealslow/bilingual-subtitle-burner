@@ -215042,7 +215042,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1295；身份匹配但人脸短边不足96px的帧数260",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4658780988244365",
@@ -215635,7 +215636,8 @@
    },
    "last_error": "完整观点验收未通过：complete_argument；完整性理由：缺少具体的投资判断或明确的观点陈述；结尾处‘比如说’后无具体内容，属于论述被切断。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://m.weibo.cn/detail/4917147392543509",
@@ -215692,7 +215694,8 @@
    },
    "last_error": "成片动态窗口目标人物不足5/6帧：4/6",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://www.bilibili.com/video/BV1KT411T7AX",
@@ -215753,7 +215756,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林总”误识别为“听总”，属专名错写。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语或口语表达识别不清，含义不明。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://m.weibo.cn/detail/5143668157319443",
@@ -215814,7 +215818,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://m.weibo.cn/detail/5119785824944759",
@@ -215875,74 +215880,8 @@
    },
    "last_error": "整段取景预检：源 280.27s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
-  },
-  {
-   "key": "weibo_search:5084216159895978",
-   "video_id": "https://f.video.weibocdn.com/o0/ZCb3bIVflx08ipIuWFtS010412005Ioy0E010.mp4",
-   "required_presentation_version": 2,
-   "production_rules_version": 2026090604,
-   "weekly_full_week": "",
-   "output_layout": "auto",
-   "editorial_profile": "baseline",
-   "slug": "ly-1216-c233b4",
-   "ts": 1797496110,
-   "source_url": "https://m.weibo.cn/detail/5084216159895978",
-   "asset_url": "https://m.weibo.cn/detail/5084216159895978",
-   "title": "林园：政策要救经济、救股市，实际上就是让你买买买，让老百姓都来投资！http://t.cn/A6EMDC24 ​ ​​​",
-   "delay_hours": 0,
-   "source": "weibo_video",
-   "author": "罗白酱",
-   "speech_date_context": {
-    "date": null,
-    "verified": false,
-    "basis": "unknown"
-   },
-   "publish_time": "2024-09-30T08:10:55+08:00",
-   "production_failure_summary": {
-    "slug": "ly-1216-c233b4",
-    "run_id": 49816404452,
-    "artifact_id": 17009634147,
-    "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "b1312e3aff3435848ed52744ee039ed1475e2e2d88dd554d14d517f891f5255c",
-     "duration_sec": 20.29,
-     "resolution": {
-      "width": 720,
-      "height": 1280,
-      "short_edge": 720
-     },
-     "source_url": "https://m.weibo.cn/detail/5084216159895978"
-    },
-    "failures": [
-     {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
-     }
-    ]
-   },
-   "failed": false,
-   "failure_evidence": {
-    "run_id": 49816404452,
-    "artifact_id": 17009634147,
-    "name": "production-reject-ly-1216-c233b4",
-    "retained": true
-   },
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
    "failure_stage": "editorial-or-render",
-   "automatic_rule_recoveries": {
-    "automatic-source-context-v10": {
-     "run_id": 49816404452,
-     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-     "ts": 1797496110
-    }
-   },
-   "source_check_exhausted": false,
-   "source_check_retry_after": 1797496109,
-   "recovery_origin_run_id": 49816404452,
-   "source_check_run_id": 49816404452
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4445011515374142",
@@ -216077,6 +216016,73 @@
    "source_check_retry_after": 1797496165,
    "recovery_origin_run_id": 49759183098,
    "source_check_run_id": 49759183098
+  },
+  {
+   "key": "weibo_search:5084216159895978",
+   "video_id": "https://f.video.weibocdn.com/o0/ZCb3bIVflx08ipIuWFtS010412005Ioy0E010.mp4",
+   "required_presentation_version": 2,
+   "production_rules_version": 2026090604,
+   "weekly_full_week": "",
+   "output_layout": "auto",
+   "editorial_profile": "baseline",
+   "slug": "ly-1216-c233b4",
+   "ts": 1797496668,
+   "source_url": "https://m.weibo.cn/detail/5084216159895978",
+   "asset_url": "https://m.weibo.cn/detail/5084216159895978",
+   "title": "林园：政策要救经济、救股市，实际上就是让你买买买，让老百姓都来投资！http://t.cn/A6EMDC24 ​ ​​​",
+   "delay_hours": 0,
+   "source": "weibo_video",
+   "author": "罗白酱",
+   "speech_date_context": {
+    "date": null,
+    "verified": false,
+    "basis": "unknown"
+   },
+   "publish_time": "2024-09-30T08:10:55+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1216-c233b4",
+    "run_id": 49816404452,
+    "artifact_id": 17009634147,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b1312e3aff3435848ed52744ee039ed1475e2e2d88dd554d14d517f891f5255c",
+     "duration_sec": 20.29,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5084216159895978"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": false,
+   "failure_evidence": {
+    "run_id": 49816404452,
+    "artifact_id": 17009634147,
+    "name": "production-reject-ly-1216-c233b4",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": false,
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {
+    "automatic-source-context-v10": {
+     "run_id": 49816404452,
+     "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+     "ts": 1797496110
+    }
+   },
+   "source_check_exhausted": false,
+   "recovery_origin_run_id": 49816404452,
+   "source_check_run_id": 49816404452,
+   "source_check_attempts": 1
   }
  ],
  "makeup_receipts": {
