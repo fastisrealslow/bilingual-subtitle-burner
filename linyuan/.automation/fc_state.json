@@ -219849,7 +219849,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"哎，有他老有有，我们周业很多人，他老是。\", \"suspect_quote\": \"周业\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名或公司名识别为无意义词汇，无法确认实体。\"}, {\"sentence_id\": 5, \"quote\": \"都超过了二二十五年。\", \"suspect_quote\": \"二二十五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字表达冗余且模糊（“二二十”），非标准口语约数，需核实实际时长。\"}, {\"sentence_id\": 8, \"quote\": \"最近老有人我们的投资者或者是人给我提醒说：你看，一要用这政策，那政策。\", \"suspect_quote\": \"一要用这政策\", \"kind\": \"unintelligible_term\", \"reason\": \"句子结构混乱，“一要用”语义不明，疑似识别污染导致含义不清。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4646850193265081",
@@ -219872,7 +219873,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-06-11T10:34:43+08:00"
+   "publish_time": "2021-06-11T10:34:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-620f41",
+    "run_id": 50117663153,
+    "artifact_id": 17146917550,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a9144028dc0d18d80234a532197a735324bfb14064b818767d93a3d8b257883e",
+     "duration_sec": 116.26,
+     "resolution": {
+      "width": 852,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/4646850193265081"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 4.40s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 9.90s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50117663153,
+    "artifact_id": 17146917550,
+    "name": "production-reject-ly-1217-620f41",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 4.40s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5046273207963506",
@@ -219895,7 +219937,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-06-17T15:19:11+08:00"
+   "publish_time": "2024-06-17T15:19:11+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-4758d1",
+    "run_id": 50119610122,
+    "artifact_id": 17146833480,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "bf1b76f2154d132cf070e74cfea67932fc2a1adc95e3565274004b01a7899e3c",
+     "duration_sec": 31.93,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5046273207963506"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 24.07s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 23.73s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 7.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50119610122,
+    "artifact_id": 17146833480,
+    "name": "production-reject-ly-1217-4758d1",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 24.07s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4981342850252976",
@@ -219941,7 +220024,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-04-24T21:31:53+08:00"
+   "publish_time": "2020-04-24T21:31:53+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50121658499,
+    "artifact_id": 17146389948,
+    "name": "source-reject-ly-1217-40ece5",
+    "retained": true
+   },
+   "last_error": "原始素材短边 368 < 480（368x640），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -369878,6 +369971,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/GXWg7fWVlx07QFwl50fm01041200EYUl0E010.mp4",
    "ts": 1797530587,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"哎，有他老有有，我们周业很多人，他老是。\", \"suspect_quote\": \"周业\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名或公司名识别为无意义词汇，无法确认实体。\"}, {\"sentence_id\": 5, \"quote\": \"都超过了二二十五年。\", \"suspect_quote\": \"二二十五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字表达冗余且模糊（“二二十”），非标准口语约数，需核实实际时长。\"}, {\"sentence_id\": 8, \"quote\": \"最近老有人我们的投资者或者是人给我提醒说：你看，一要用这政策，那政策。\", \"suspect_quote\": \"一要用这政策\", \"kind\": \"unintelligible_term\", \"reason\": \"句子结构混乱，“一要用”语义不明，疑似识别污染导致含义不清。\"}]"
+  },
+  {
+   "slug": "ly-1217-40ece5",
+   "key": "weibo_search:4497349386297214",
+   "video_id": "https://f.video.weibocdn.com/3hAkGECVlx07CKOf70Xu010412002BTf0E010.mp4",
+   "ts": 1797531124,
+   "error": "原始素材短边 368 < 480（368x640），画质不达标"
+  },
+  {
+   "slug": "ly-1217-4758d1",
+   "key": "weibo_search:5046273207963506",
+   "video_id": "https://f.video.weibocdn.com/o0/vl5pig2Hlx08fIPSxTfy01041200b0eA0E010.mp4",
+   "ts": 1797531125,
+   "error": "整段取景预检：源 24.07s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1217-620f41",
+   "key": "weibo_search:4646850193265081",
+   "video_id": "https://f.video.weibocdn.com/5LJck3u1lx07NmOWKhji01041200itQt0E010.mp4",
+   "ts": 1797531126,
+   "error": "整段取景预检：源 4.40s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
