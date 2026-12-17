@@ -89,9 +89,24 @@ jobs:
               for x in d.get('list') or []:
                   if x.get('bvid') in rows:
                       rows[x['bvid']].update({k:x['stat'].get(k) for k in ['play','total_new_attention_cnt','tm_rate','full_play_ratio','crash_rate']})
-              if rows and len(rows)>meta['compare'][0]:
-                  x=get('data/archive?bvid='+next(iter(rows)))
-                  meta['single']={k:list(v) if isinstance(v,dict) else None for k,v in x.items()}
+              for pn in range(1,24):
+                  page=get('data/archive/index?pn=%d&ps=50'%pn)
+                  batch=page.get('list') or []
+                  meta['index']=[page.get('pager'),page.get('error')]
+                  if not batch:break
+                  meta['keys']=[list(batch[0]),list(batch[0].get('stat') or {})]
+                  for item in batch:
+                      bv=item.get('bvid')
+                      if bv in rows:
+                          stat=item.get('stat') or {}
+                          rows[bv]['indexfans']=stat.get('fans')
+                          rows[bv]['indexplay']=stat.get('play')
+                  if len(batch)*pn>=(page.get('pager') or {}).get('total',0):break
+              for bv in list(rows)[1:2]+list(rows)[80:81]:
+                  x=get('data/archive_diagnose/overview?bvid='+bv)
+                  stat=x.get('stat') or {}
+                  meta['overview']=[list(x),list(stat),x.get('error')]
+                  rows[bv]['probe']={k:stat.get(k) for k in ['total_new_attention_cnt','play','fans','new_fans','attention']}
               emit([meta,rows])
           try:
               run()
