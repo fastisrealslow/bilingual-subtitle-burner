@@ -217714,7 +217714,8 @@
    },
    "last_error": "整段取景预检：源 19.37s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4868739655016989",
@@ -217836,7 +217837,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-05-20T22:34:44+00:00"
+   "publish_time": "2025-05-20T22:34:44+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-e6f12c",
+    "run_id": 50075912694,
+    "artifact_id": 17128990049,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a3ac3c3fb4279baab59eaa47a61c25b13b04c7d517b881a0e9471ae09afd5bfc",
+     "duration_sec": 70.12,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1ofJvztEQi"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"举个简单的例子，应该这个时候是一零年还是一二年。\", \"suspect_quote\": \"一零年还是一二年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份识别存在歧义，无法确定是'2010 年’还是'2012 年’，需音频核实。\"}, {\"sentence_id\": 3, \"quote\": \"我我买了大概两万股股票，那个券商通知我们，为什么要买两万股？\", \"suspect_quote\": \"两万股\", \"kind\": \"ambiguous_number_or_ne"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50075912694,
+    "artifact_id": 17128990049,
+    "name": "production-reject-ly-1217-e6f12c",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"举个简单的例子，应该这个时候是一零年还是一二年。\", \"suspect_quote\": \"一零年还是一二年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份识别存在歧义，无法确定是'2010 年’还是'2012 年’，需音频核实。\"}, {\"sentence_id\": 3, \"quote\": \"我我买了大概两万股股票，那个券商通知我们，为什么要买两万股？\", \"suspect_quote\": \"两万股\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数量词'两万股’可能为口语重复或误识，需音频确认具体股数。\"}, {\"sentence_id\": 14, \"quote\": \"反正我们从来不。\", \"suspect_quote\": \"从来不\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"否定词'不’后内容缺失或截断，语义不完整，需音频核实完整表述。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1UKFMznEaW",
@@ -217918,8 +217952,8 @@
    "publish_time": "2026-06-02T03:55:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-c6f30c",
-    "run_id": 50060080449,
-    "artifact_id": 17125585297,
+    "run_id": 50077801617,
+    "artifact_id": 17130036566,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -217935,7 +217969,7 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "本地文本推理未完成：qwen3.5:9b，耗时600.1秒，预算600秒，TimeoutError: timed out；保留ASR并重试，不判素材不合格"
+      "reason": "动态窗口缺少持续局部动作：疑似照片/背景板，不能作为真人视频发布"
      },
      {
       "stage": "part-quality",
@@ -217945,9 +217979,17 @@
    },
    "source_check_report_id": 17125585297,
    "source_check_run_id": 50060080449,
-   "last_error": "本地文本推理未完成：qwen3.5:9b，耗时600.1秒，预算600秒，TimeoutError: timed out；保留ASR并重试，不判素材不合格",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "last_error": "动态窗口缺少持续局部动作：疑似照片/背景板，不能作为真人视频发布",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50077801617,
+    "artifact_id": 17130036566,
+    "name": "production-reject-ly-1217-c6f30c",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:4546865724656315",
@@ -367916,6 +367958,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/go0aR0VNlx08caiXONjy01041200Q7Kc0E010.mp4",
    "ts": 1797518694,
    "error": "整段取景预检：源 19.37s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1217-c6f30c",
+   "key": "bilibili_search:BV1R8VR67EqA",
+   "video_id": "BV1R8VR67EqA",
+   "ts": 1797519501,
+   "error": "动态窗口缺少持续局部动作：疑似照片/背景板，不能作为真人视频发布"
+  },
+  {
+   "slug": "ly-1217-e6f12c",
+   "key": "bilibili_search:BV1ofJvztEQi",
+   "video_id": "BV1ofJvztEQi",
+   "ts": 1797519502,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"举个简单的例子，应该这个时候是一零年还是一二年。\", \"suspect_quote\": \"一零年还是一二年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份识别存在歧义，无法确定是'2010 年’还是'2012 年’，需音频核实。\"}, {\"sentence_id\": 3, \"quote\": \"我我买了大概两万股股票，那个券商通知我们，为什么要买两万股？\", \"suspect_quote\": \"两万股\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数量词'两万股’可能为口语重复或误识，需音频确认具体股数。\"}, {\"sentence_id\": 14, \"quote\": \"反正我们从来不。\", \"suspect_quote\": \"从来不\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"否定词'不’后内容缺失或截断，语义不完整，需音频核实完整表述。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
