@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797510677,
+  "updated_at": 1797510944,
   "inventory_updated_at": 1797510664,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8659,
+      "shortfall": 1341
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 62,
-    "active_or_recovering_sources": 7,
+    "active_or_recovering_sources": 6,
     "waiting_candidates": 455,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -648,7 +648,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797510674,
+    "updated_at": 1797510941,
     "records": 24795,
     "video_records": 22125,
     "initial_candidates": 682,
@@ -4328,14 +4328,14 @@
     "complete": 253,
     "failed": 3509,
     "paused": 12,
-    "interrupted": 18,
+    "interrupted": 19,
     "excluded": 131,
     "experiment_fallback": 236,
     "ready": 187,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 6
+    "running": 5
   },
   "tasks": [
     {
@@ -82635,24 +82635,6 @@
       "run_updated_at": "2026-12-17T12:00:02Z"
     },
     {
-      "slug": "ly-hist3-1121-9245a4",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文指代年份，但识别为'一五'（可能为口语重复或误识），需核实是否为'2015'或其他具体年份。\"}, {\"sentence_id\": 7, \"quote\": \"我去了他内蒙古一个厂啊，当年的投入就是一百二十多亿那一个工厂。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额数值较大且含模糊量词'多'，需确认具体数字及单位是否准确。\"}, {\"sentence_id\": 8, \"quote\": \"但是就那一个工厂，就投了一百二十多亿啊，负债对，债务负担很重。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"同上句金额重复出现，需确认数值一致性。\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语化表达'两百几十亿'存在歧义，需核实确切金额。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"含模糊量词'左右'，需确认具体数值范围或精确数字。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"表达持股状态，但'一股都没有'需确认是口语省略还是确指零持股，避免误读。\"}]",
-      "signature": {
-        "ts": 1797507373,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": null
-      },
-      "history_count": 1,
-      "run_id": 50043693336,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50043693336",
-      "run_started_at": "2026-12-17T11:36:24Z",
-      "run_updated_at": "2026-12-17T11:55:47Z"
-    },
-    {
       "slug": "ly-hist3-1201-bbbeca",
       "status": "failed",
       "detail": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区",
@@ -82690,8 +82672,8 @@
     },
     {
       "slug": "ly-hist2-1201-bbbeca",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797509003,
         "failed": false,
@@ -82704,7 +82686,7 @@
       "run_id": 50048342667,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50048342667",
       "run_started_at": "2026-12-17T12:03:23Z",
-      "run_updated_at": "2026-12-17T12:03:27Z"
+      "run_updated_at": "2026-12-17T12:32:25Z"
     },
     {
       "slug": "ly-hist2b-1201-bbbeca",
@@ -82726,11 +82708,11 @@
     },
     {
       "slug": "ly-1217-ee4a24",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
       "signature": {
         "ts": 1797509028,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -82744,8 +82726,8 @@
     },
     {
       "slug": "ly-1217-50bec9",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797509041,
         "failed": false,
@@ -82758,7 +82740,7 @@
       "run_id": 50048455156,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50048455156",
       "run_started_at": "2026-12-17T12:04:01Z",
-      "run_updated_at": "2026-12-17T12:04:06Z"
+      "run_updated_at": "2026-12-17T12:34:23Z"
     },
     {
       "slug": "ly-1214-8933f1",
@@ -82795,6 +82777,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50051890611",
       "run_started_at": "2026-12-17T12:22:54Z",
       "run_updated_at": "2026-12-17T12:22:58Z"
+    },
+    {
+      "slug": "ly-hist3-1121-9245a4",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797510878,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 50054007406,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50054007406",
+      "run_started_at": "2026-12-17T12:34:38Z",
+      "run_updated_at": "2026-12-17T12:34:42Z"
     }
   ],
   "runs": {
@@ -126249,14 +126249,14 @@
       "display_title": "中文源出片 · ly-hist3-1201-bbbeca"
     },
     "ly-hist3-1121-9245a4": {
-      "id": 50043693336,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-17T11:36:24Z",
-      "updated_at": "2026-12-17T11:55:47Z",
-      "run_started_at": "2026-12-17T11:36:24Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50043693336",
-      "run_number": 7070,
+      "id": 50054007406,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-17T12:34:38Z",
+      "updated_at": "2026-12-17T12:34:42Z",
+      "run_started_at": "2026-12-17T12:34:38Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50054007406",
+      "run_number": 7079,
       "display_title": "中文源出片 · ly-hist3-1121-9245a4"
     },
     "ly-hist3-1213-b976be": {
@@ -126316,10 +126316,10 @@
     },
     "ly-1217-50bec9": {
       "id": 50048455156,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-17T12:04:01Z",
-      "updated_at": "2026-12-17T12:04:06Z",
+      "updated_at": "2026-12-17T12:34:23Z",
       "run_started_at": "2026-12-17T12:04:01Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50048455156",
       "run_number": 7076,
@@ -126338,10 +126338,10 @@
     },
     "ly-hist2-1201-bbbeca": {
       "id": 50048342667,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-17T12:03:23Z",
-      "updated_at": "2026-12-17T12:03:27Z",
+      "updated_at": "2026-12-17T12:32:25Z",
       "run_started_at": "2026-12-17T12:03:23Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50048342667",
       "run_number": 7073,
@@ -126358,5 +126358,22 @@
       "run_number": 7064,
       "display_title": "中文源出片 · ly-1217-b8478c"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 70,
+    "at_least_120s": 13,
+    "unknown_or_conflicting": 0,
+    "share": 0.18571428571428572,
+    "required_at_current_total": 42,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-10T12:35:44+00:00",
+      "end": "2026-12-17T12:35:44+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
