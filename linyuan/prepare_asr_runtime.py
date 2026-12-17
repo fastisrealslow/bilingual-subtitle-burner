@@ -199,6 +199,14 @@ def main():
             print('复用母片绑定的逐字对齐证据；实际PCM与覆盖率仍在出片前校验')
         return
     if args.mode=='select':
+        if os.environ.get('RUN_SLUG','').startswith('ly-hist4-'):
+            from historical_queue import task
+            from number_readback import prepare
+            row=task(os.environ['RUN_SLUG'])
+            if row and row.get('number_recheck'):
+                root=Path(os.environ['RUNNER_TEMP'])/'supplementary-asr'
+                prepare(root)
+                emit('SUPPLEMENTARY_ASR_DIR',str(root))
         emit('ASR_BACKEND',choice['backend'])
         emit('QWEN3_ASR_MODEL_ID',recognition_model(choice))
         # Cache recognition once per exact mother video, model and code. This

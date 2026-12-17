@@ -49,3 +49,27 @@ def test_extra_portraits_require_group_check(tmp_path):
         return paths[0],(50,30,150,200),dict(sharpness=80,cosine_score=.6)
     assert not retained_portraits(0,150,extract,identify,lambda paths:len(paths)>1,ValueError)
     assert retained_portraits(0,150,extract,identify,lambda paths:False,ValueError)[2]['source_second']<150
+
+
+def test_followup_uses_only_previously_selected_ranges():
+    from historical_queue import followup_batch
+    rows=followup_batch()
+    assert len(rows)==2
+    for r in rows:
+        assert task(r['child'])==r
+        assert r['ranges']==r['retry']['ranges']
+    assert sum(bool(r.get('number_recheck')) for r in rows)==1
+
+
+def test_portrait_full_face_survives_right_edge(tmp_path):
+    import editorial_cover as cover
+    from presentation import FEED_WIDE_CROP,feed_safe_box
+    import pytest
+    try:
+        font=cover.font_path()
+    except ValueError:
+        pytest.skip('Chinese font required')
+    proof=cover.render(Image.new('RGB',(318,236),'#977665'),tmp_path/'edge.jpg',
+                       [190,46,118,146],'别只看股价要看财务健全','林园',font)
+    assert feed_safe_box(proof['face_box'],crop=FEED_WIDE_CROP)
+    assert proof['face_fully_visible'] and not proof['text_face_overlap']
