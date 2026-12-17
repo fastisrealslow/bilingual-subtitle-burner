@@ -17,7 +17,9 @@ def iter_published_parts(state):
             seen.add(marker)
             yield slug,dict(bvid=marker[0],title=marker[1],
                 ts=part.get('ts') or info.get('ts') or 0,
-                fingerprints=part.get('fingerprints') or info.get('fingerprints') or {})
+                fingerprints=part.get('fingerprints') or (
+                    info.get('fingerprints') if marker[0] and marker[0]==info.get('bvid') else None
+                ) or {})
 
 
 def transcript_duplicate(current,previous):

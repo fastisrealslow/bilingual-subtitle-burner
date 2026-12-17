@@ -7232,6 +7232,17 @@ def main():
                     max_tokens=256,budget_sec=text_budget(180),response_schema=schema,read_cache=True)
             extra=complete_gap_candidates(cues,source_picks,read_gap,diagnostics)
             source_picks=source_picks+extra
+        if prefer_complete and publication_state and not args.dry_run:
+            from historical_sections import historical, discover
+            origin = os.environ.get('SOURCE_ORIGIN_URL', '')
+            source_sha = source_report.get('source_sha256')
+            inventory_file = BASE/'.automation'/'source_inventory.json'
+            if inventory_file.is_file() and historical(publication_state, origin, args.slug, source_sha):
+                extra = discover(cues, source_sha, origin, publication_state,
+                    json.loads(inventory_file.read_text()), source_picks,
+                    time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
+                diagnostics['historical_candidates'] = extra
+                source_picks = source_picks + extra
         if (source_picks and automatic_only() and not args.include_full
                 and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')):
             from source_selection import prepare_question_openings
