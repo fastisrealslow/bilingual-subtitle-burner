@@ -214082,7 +214082,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5094445171082092",
@@ -214105,7 +214106,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-28T13:37:21+08:00"
+   "publish_time": "2024-10-28T13:37:21+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-1566bc",
+    "run_id": 49970631603,
+    "artifact_id": 17079488915,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b8b5f5a36b577790cc28497149700188e964766816815ab1621947234507a592",
+     "duration_sec": 183.21,
+     "resolution": {
+      "width": 576,
+      "height": 880,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/5094445171082092"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"他叫达人堂。\", \"suspect_quote\": \"达人堂\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“达人堂”，属专名错写，无法确认为有效实体。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 4, \"quote\": \"啊，达人堂。\", \"su"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：2/6"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49970631603,
+    "artifact_id": 17079488915,
+    "name": "production-reject-ly-1217-1566bc",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"他叫达人堂。\", \"suspect_quote\": \"达人堂\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“达人堂”，属专名错写，无法确认为有效实体。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 4, \"quote\": \"啊，达人堂。\", \"suspect_quote\": \"达人堂\", \"kind\": \"unintelligible_term\", \"reason\": \"重复出现疑似人名“林园”被误识别为“达人堂”，属专名错写。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 11, \"quote\": \"你就把分红的钱，反正中心也不缺钱，都分了算了，是吧？\", \"suspect_quote\": \"中心\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“中心”，属专名错写，且与上下文“分红的钱”搭配不当。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 13, \"quote\": \"就是你这个新的股东进来，是买了那个集团的公司的，是吧？\", \"suspect_quote\": \"集团的公司的\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“集团的公司的”，属专名错写，语义混乱。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4751197694855278",
@@ -214128,7 +214170,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-03-26T09:14:26+08:00"
+   "publish_time": "2022-03-26T09:14:26+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-ac7af7",
+    "run_id": 49972877616,
+    "artifact_id": 17080787565,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c4f4590c3d1146fee8644e4e3deb3b279c6f5755356f84381bc7d350b257f3c4",
+     "duration_sec": 383.1,
+     "resolution": {
+      "width": 720,
+      "height": 776,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4751197694855278"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配429/1439，总帧数5047；身份匹配但人脸短边不足96px的帧数1010"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1603/2117，总帧数2566；身份匹配但人脸短边不足96px的帧数514"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配644/871，总帧数1133；身份匹配但人脸短边不足96px的帧数227"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49972877616,
+    "artifact_id": 17080787565,
+    "name": "production-reject-ly-1217-ac7af7",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配429/1439，总帧数5047；身份匹配但人脸短边不足96px的帧数1010",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4667280581460342",
@@ -214151,7 +214234,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-08-06T19:37:46+08:00"
+   "publish_time": "2021-08-06T19:37:46+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-58f3c4",
+    "run_id": 49974123039,
+    "artifact_id": 17081186523,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "19d960ac0044a029d458427cd2117a7649d1f3fe846c594a6e4cf6d0fab4ea02",
+     "duration_sec": 136.0,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4667280581460342"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"就像说说，比如近五年，指数大概从两千二百点是吧，两千一二百点两，是吧？\", \"suspect_quote\": \"两千一二百点两\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字识别混乱，'两千一二百点两'语义不明，疑似将'2100-2200'或'2120'等数值错误转写为无逻辑的混合数字，且末尾'两'字多余，导致具体指数点位无法确认。\"}, {\"sentence_id\": 4, \"quote\": \"两千二百点到两千点之间，或者两千三百点这这之间，它现在又上了一个台阶，"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_quote 仅有'牛市初期，这是我们一个判断'，未包含任何针对提问中‘当下市场有何判断’、‘未来展望’或‘投资建议’的理由或例子；reasoning_range 为空，因原话中无支撑该判断的论述内容。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 49974123039,
+    "artifact_id": 17081186523,
+    "name": "production-reject-ly-1217-58f3c4",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"就像说说，比如近五年，指数大概从两千二百点是吧，两千一二百点两，是吧？\", \"suspect_quote\": \"两千一二百点两\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字识别混乱，'两千一二百点两'语义不明，疑似将'2100-2200'或'2120'等数值错误转写为无逻辑的混合数字，且末尾'两'字多余，导致具体指数点位无法确认。\"}, {\"sentence_id\": 4, \"quote\": \"两千二百点到两千点之间，或者两千三百点这这之间，它现在又上了一个台阶，大概到两千。\", \"suspect_quote\": \"两千\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文对比明显（前文提及'两千二百点'，后文说'上了一个台阶'），此处单独出现'大概到两千'与逻辑矛盾，疑似漏识别具体高位数值（如三千多），导致实际动作描述错误。\"}, {\"sentence_id\": 5, \"quote\": \"呃，五百点到，比如说到到，我们说说的上证指数啊，到这个三千三千多点，总是还是上着这台阶。\", \"suspect_quote\": \"三千三千多点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"重复'三千'疑似口语填充或识别冗余，但结合前句'两千二百点'到'两千三百点'的语境，此处若确指当前点位，需核实是否为'三千多'还是其他数值，避免将模糊重复当作精确点位。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -363093,6 +363213,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/13sd2GXTlx07Ulhi81Ti01041200C96J0E010.mp4",
    "ts": 1797480265,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1217-58f3c4",
+   "key": "weibo_search:4667280581460342",
+   "video_id": "https://f.video.weibocdn.com/AnBr4nJnlx07OOK7EAOk01041200BrTX0E010.mp4",
+   "ts": 1797482076,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"就像说说，比如近五年，指数大概从两千二百点是吧，两千一二百点两，是吧？\", \"suspect_quote\": \"两千一二百点两\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字识别混乱，'两千一二百点两'语义不明，疑似将'2100-2200'或'2120'等数值错误转写为无逻辑的混合数字，且末尾'两'字多余，导致具体指数点位无法确认。\"}, {\"sentence_id\": 4, \"quote\": \"两千二百点到两千点之间，或者两千三百点这这之间，它现在又上了一个台阶，大概到两千。\", \"suspect_quote\": \"两千\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文对比明显（前文提及'两千二百点'，后文说'上了一个台阶'），此处单独出现'大概到两千'与逻辑矛盾，疑似漏识别具体高位数值（如三千多），导致实际动作描述错误。\"}, {\"sentence_id\": 5, \"quote\": \"呃，五百点到，比如说到到，我们说说的上证指数啊，到这个三千三千多点，总是还是上着这台阶。\", \"suspect_quote\": \"三千三千多点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"重复'三千'疑似口语填充或识别冗余，但结合前句'两千二百点'到'两千三百点'的语境，此处若确指当前点位，需核实是否为'三千多'还是其他数值，避免将模糊重复当作精确点位。\"}]"
+  },
+  {
+   "slug": "ly-1217-ac7af7",
+   "key": "weibo_search:4751197694855278",
+   "video_id": "https://f.video.weibocdn.com/o0/RbObCJxnlx07RJNwijn201041200XRJi0E010.mp4",
+   "ts": 1797482077,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配429/1439，总帧数5047；身份匹配但人脸短边不足96px的帧数1010"
+  },
+  {
+   "slug": "ly-1217-1566bc",
+   "key": "weibo_search:5094445171082092",
+   "video_id": "https://f.video.weibocdn.com/u0/QXumD2Sfgx08j8RpMUiY01041200SSfa0E010.mp4",
+   "ts": 1797482078,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"他叫达人堂。\", \"suspect_quote\": \"达人堂\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“达人堂”，属专名错写，无法确认为有效实体。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 4, \"quote\": \"啊，达人堂。\", \"suspect_quote\": \"达人堂\", \"kind\": \"unintelligible_term\", \"reason\": \"重复出现疑似人名“林园”被误识别为“达人堂”，属专名错写。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 11, \"quote\": \"你就把分红的钱，反正中心也不缺钱，都分了算了，是吧？\", \"suspect_quote\": \"中心\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“中心”，属专名错写，且与上下文“分红的钱”搭配不当。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 13, \"quote\": \"就是你这个新的股东进来，是买了那个集团的公司的，是吧？\", \"suspect_quote\": \"集团的公司的\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林园”误识别为“集团的公司的”，属专名错写，语义混乱。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}]"
   }
  ],
  "reviewed_third_video_0910": {
