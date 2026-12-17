@@ -449,6 +449,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     from stable_framing import StableFraming
     framing = StableFraming(fps, output_size)
     source_exclusions=list(exclusions)
+    from replay_evidence import guest_window
+    tight=None
+    steady=0
 
     def evidence(error=None):
         proof=dict(engine='yunet_sface_per_frame_cpu',source_start=start,duration=duration,
@@ -516,6 +519,10 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     saved,jpeg=cv2.imencode('.jpg',frame)
                     if saved:recent.append((n,jpeg.tobytes()))
                 height,width=frame.shape[:2]; candidates=[];other_candidates=[];role=None
+                if n==0:
+                    tight=guest_window(geometry.get('samples',[]),source_exclusions,width,height,output_size)
+                if framing.pending_cut:
+                    tight=None
                 detected=faces(frame);small_target=False
                 for face in detected:
                     try:
@@ -541,11 +548,27 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     score,face,primary=max(candidates,key=lambda row:row[0])
                     matched+=1;missing=0;blank_streak=0
                     last_target_time=(first_frame+n)/fps
-                    box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
+                    # A guest may lean into the camera during the opening.
+                    # Wait for a full second of fit before a single scale change.
+                    if tight is not None:
+                        try:
+                            fits=avoid_overlays(tight,face,width,height,source_exclusions)==tight
+                        except ValueError:
+                            fits=False
+                        steady=steady+1 if fits else 0
+                    if tight is not None and steady>=round(fps) and framing.box is not None:
+                        framing.geometry_reframes.append(dict(frame=n,previous=list(framing.box),
+                            replacement=list(tight),reason='stable guest between source columns'))
+                        framing.box=None
+                        box=framing.update(tight,face,width,height,n,exclusions=source_exclusions)
+                        tight=None
+                    else:
+                        box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
                     previous=box
                     role='guest';context_frames+=1
                     if primary>=threshold+.03:target_times.append((n+.5)/fps)
                 else:
+                    steady=0
                     missing+=1;longest_missing=max(longest_missing,missing)
                     unknown=bool(len(detected)) and context_crop is not None and not other_candidates
                     if unknown:
