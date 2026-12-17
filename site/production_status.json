@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797477945,
+  "updated_at": 1797478212,
   "inventory_updated_at": 1797477933,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8632,
+      "shortfall": 1368
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 56,
-    "active_or_recovering_sources": 6,
-    "waiting_candidates": 460,
+    "active_or_recovering_sources": 7,
+    "waiting_candidates": 458,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -648,16 +648,16 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797477942,
+    "updated_at": 1797478209,
     "records": 24746,
     "video_records": 22076,
-    "initial_candidates": 688,
-    "duration_eligible_records": 465,
-    "candidate_count": 460,
-    "known_duration_candidates": 455,
+    "initial_candidates": 686,
+    "duration_eligible_records": 463,
+    "candidate_count": 458,
+    "known_duration_candidates": 453,
     "unknown_duration_candidates": 5,
     "excluded": {
-      "already_attempted_or_cooling": 5878,
+      "already_attempted_or_cooling": 5880,
       "speaker_unconfirmed": 12152,
       "unrelated": 119,
       "no_video": 2670,
@@ -701,22 +701,6 @@
         "author": "腾讯新闻",
         "url": "https://news.qq.com/rain/a/20261212V0DXJA00",
         "duration_sec": 0
-      },
-      {
-        "key": "weibo_search:5136183157592681",
-        "title": "林园：股市赚钱不是靠炒作而是靠持有，不投AI是因为认知还不够 http://t.cn/A61M5ymf ​​​",
-        "source": "weibo_video",
-        "author": "钛媒体APP",
-        "url": "https://m.weibo.cn/detail/5136183157592681",
-        "duration_sec": 31.0
-      },
-      {
-        "key": "bilibili_search:BV1GoER6tE2j",
-        "title": "林园 P1 mmexport1781096527936",
-        "source": "bilibili_collection",
-        "author": "刘钊泽",
-        "url": "https://www.bilibili.com/video/BV1GoER6tE2j",
-        "duration_sec": 365.0
       },
       {
         "key": "weibo_search:4974029882786899",
@@ -4366,16 +4350,16 @@
   },
   "counts": {
     "complete": 252,
-    "failed": 3463,
+    "failed": 3466,
     "paused": 12,
-    "interrupted": 19,
+    "interrupted": 17,
     "excluded": 131,
     "experiment_fallback": 236,
     "ready": 181,
     "validation_failed": 2,
     "retry_queued": 3,
     "unknown": 2,
-    "running": 3
+    "running": 4
   },
   "tasks": [
     {
@@ -81794,11 +81778,11 @@
     },
     {
       "slug": "ly-1217-159ce1",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "完整观点验收未通过：reasoning_present；完整性理由：嘉宾的回答虽短，但针对主持人问题给出了明确的肯定态度（'当然就'），且前文已充分阐述相关理念，此处作为对核心问题的直接回应，语义完整，未出现指代不明或论述切断的情况。；原文问题：[]",
       "signature": {
         "ts": 1797476966,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -81812,11 +81796,11 @@
     },
     {
       "slug": "ly-1217-5083e2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "真人动态区仍有稳定来源角标：[(0.7816455696202531, 0.14042553191489363, 0.9984177215189873, 0.225531914893617)]",
       "signature": {
         "ts": 1797476977,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -81848,11 +81832,11 @@
     },
     {
       "slug": "ly-1217-5c8d47",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "人物不一致或无法确认：林园；initial_same=[6]，scan_same=[16]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18]，confidence=0.934，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1511, 2: 0.0957, 3: 0.1611, 4: 0.1455, 5: 0.1768, 6: 0.158, 7: 0.154, 8: 0.1836, 9: 0.1508, 10: 0.14, 11: 0.1174, 12: 0.1994, 13: 0.1523, 14: 0.1636, 15: 0.1927, 16: 0.486, 17: 0.1427, 18: 0.1841}",
       "signature": {
         "ts": 1797477580,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -81866,8 +81850,8 @@
     },
     {
       "slug": "ly-1217-179bb6",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797477591,
         "failed": null,
@@ -81880,7 +81864,43 @@
       "run_id": 49966701310,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49966701310",
       "run_started_at": "2026-12-17T03:19:51Z",
-      "run_updated_at": "2026-12-17T03:19:56Z"
+      "run_updated_at": "2026-12-17T03:29:11Z"
+    },
+    {
+      "slug": "ly-1217-6c2fcf",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797478137,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49967972288,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49967972288",
+      "run_started_at": "2026-12-17T03:28:56Z",
+      "run_updated_at": "2026-12-17T03:29:01Z"
+    },
+    {
+      "slug": "ly-1217-c6e32c",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797478154,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 49968010590,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49968010590",
+      "run_started_at": "2026-12-17T03:29:14Z",
+      "run_updated_at": "2026-12-17T03:29:23Z"
     }
   ],
   "runs": {
@@ -124806,17 +124826,6 @@
       "run_number": 6953,
       "display_title": "中文源出片 · ly-1217-483640"
     },
-    "ly-1217-179bb6": {
-      "id": 49966701310,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-17T03:19:51Z",
-      "updated_at": "2026-12-17T03:19:56Z",
-      "run_started_at": "2026-12-17T03:19:51Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49966701310",
-      "run_number": 6961,
-      "display_title": "中文源出片 · ly-1217-179bb6"
-    },
     "ly-1217-5c8d47": {
       "id": 49966675809,
       "status": "completed",
@@ -124828,17 +124837,6 @@
       "run_number": 6960,
       "display_title": "中文源出片 · ly-1217-5c8d47"
     },
-    "ly-1217-f44455": {
-      "id": 49966642672,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-17T03:19:25Z",
-      "updated_at": "2026-12-17T03:19:46Z",
-      "run_started_at": "2026-12-17T03:19:25Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49966642672",
-      "run_number": 6959,
-      "display_title": "中文源出片 · ly-1217-f44455"
-    },
     "ly-1217-5083e2": {
       "id": 49965252236,
       "status": "completed",
@@ -124849,6 +124847,50 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49965252236",
       "run_number": 6958,
       "display_title": "中文源出片 · ly-1217-5083e2"
+    },
+    "ly-1217-c6e32c": {
+      "id": 49968010590,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-17T03:29:14Z",
+      "updated_at": "2026-12-17T03:29:23Z",
+      "run_started_at": "2026-12-17T03:29:14Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49968010590",
+      "run_number": 6963,
+      "display_title": "中文源出片 · ly-1217-c6e32c"
+    },
+    "ly-1217-6c2fcf": {
+      "id": 49967972288,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-17T03:28:56Z",
+      "updated_at": "2026-12-17T03:29:01Z",
+      "run_started_at": "2026-12-17T03:28:56Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49967972288",
+      "run_number": 6962,
+      "display_title": "中文源出片 · ly-1217-6c2fcf"
+    },
+    "ly-1217-179bb6": {
+      "id": 49966701310,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-17T03:19:51Z",
+      "updated_at": "2026-12-17T03:29:11Z",
+      "run_started_at": "2026-12-17T03:19:51Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49966701310",
+      "run_number": 6961,
+      "display_title": "中文源出片 · ly-1217-179bb6"
+    },
+    "ly-1217-f44455": {
+      "id": 49966642672,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-17T03:19:25Z",
+      "updated_at": "2026-12-17T03:19:46Z",
+      "run_started_at": "2026-12-17T03:19:25Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/49966642672",
+      "run_number": 6959,
+      "display_title": "中文源出片 · ly-1217-f44455"
     },
     "ly-1217-b79214": {
       "id": 49961416735,
