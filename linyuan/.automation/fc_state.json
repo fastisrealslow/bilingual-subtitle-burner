@@ -219667,7 +219667,8 @@
    },
    "last_error": "整段取景预检：源 198.47s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5090148445064612",
@@ -219811,7 +219812,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-10-17T18:40:47+08:00"
+   "publish_time": "2021-10-17T18:40:47+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-ea11f5",
+    "run_id": 50117624812,
+    "artifact_id": 17146957196,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "42fa1b3122f167e86871e655264c230a760d8485bb3df3270f375a95f68a5b4a",
+     "duration_sec": 194.17,
+     "resolution": {
+      "width": 1024,
+      "height": 576,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/4693358163005991"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"哎，有他老有有，我们周业很多人，他老是。\", \"suspect_quote\": \"周业\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名或公司名识别为无意义词汇，无法确认实体。\"}, {\"sentence_id\": 5, \"quote\": \"都超过了二二十五年。\", \"suspect_quote\": \"二二十五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字表达冗余且模糊（“二二十”），非标准口语约数，需核实实际时"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 42.44s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50117624812,
+    "artifact_id": 17146957196,
+    "name": "production-reject-ly-1217-ea11f5",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"哎，有他老有有，我们周业很多人，他老是。\", \"suspect_quote\": \"周业\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名或公司名识别为无意义词汇，无法确认实体。\"}, {\"sentence_id\": 5, \"quote\": \"都超过了二二十五年。\", \"suspect_quote\": \"二二十五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字表达冗余且模糊（“二二十”），非标准口语约数，需核实实际时长。\"}, {\"sentence_id\": 8, \"quote\": \"最近老有人我们的投资者或者是人给我提醒说：你看，一要用这政策，那政策。\", \"suspect_quote\": \"一要用这政策\", \"kind\": \"unintelligible_term\", \"reason\": \"句子结构混乱，“一要用”语义不明，疑似识别污染导致含义不清。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4646850193265081",
@@ -369787,6 +369825,13 @@
    "video_id": "http://f.video.weibocdn.com/o0/ZFswsUrVlx08DdB7UEVy01041201I0iC0E010.mp4",
    "ts": 1797529996,
    "error": "整段取景预检：源 198.47s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1217-ea11f5",
+   "key": "weibo_search:4693358163005991",
+   "video_id": "https://f.video.weibocdn.com/o0/GXWg7fWVlx07QFwl50fm01041200EYUl0E010.mp4",
+   "ts": 1797530587,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"哎，有他老有有，我们周业很多人，他老是。\", \"suspect_quote\": \"周业\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名或公司名识别为无意义词汇，无法确认实体。\"}, {\"sentence_id\": 5, \"quote\": \"都超过了二二十五年。\", \"suspect_quote\": \"二二十五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字表达冗余且模糊（“二二十”），非标准口语约数，需核实实际时长。\"}, {\"sentence_id\": 8, \"quote\": \"最近老有人我们的投资者或者是人给我提醒说：你看，一要用这政策，那政策。\", \"suspect_quote\": \"一要用这政策\", \"kind\": \"unintelligible_term\", \"reason\": \"句子结构混乱，“一要用”语义不明，疑似识别污染导致含义不清。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
