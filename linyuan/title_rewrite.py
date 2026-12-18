@@ -11,8 +11,7 @@ CHECKS = ('source_supported', 'central_point', 'attribution_correct',
 ABSTRACT_ANCHORS = frozenset({'原因', '标准', '问题', '情况', '结果', '时候', '方面', '东西', '基本上'})
 
 # These are factual invariants, outside the replaceable style block.
-COPY_FACT_CONSTRAINTS = """停止关注不能推断清仓。区分本人持仓和他人卖出。不要把玩笑里的收益倍数写成真实目标，优先选其他完整观点。
-原话明确作出的判断也必须保留其语气，不能为了显得审慎而替嘉宾添加不确定性或观察建议。内容声明与嘉宾观点是两件事，不把编辑的态度写成嘉宾的话。
+COPY_FACT_CONSTRAINTS = """原话明确作出的判断也必须保留其语气，不能为了显得审慎而替嘉宾添加不确定性或观察建议。内容声明与嘉宾观点是两件事，不把编辑的态度写成嘉宾的话。
 标题和封面各自保留假设条件；“如果发生某事”不是“已经发生某事”。逐项核对谁做了什么：本人没买不等于国家或企业不买；不需要不等于没有购买。不能从不同分句拼接主体和行动。
 保留“再、追加、利润扩大”等范围：经营上不必追加投资，不等于企业赚钱不需成本，也不等于投资者不用本金。不能把企业生意的描述改成股价收益承诺。选方向“不会错”不能在封面压缩成“不亏、保本”；保留原话实际表达的判断。
 如果标题含“前提是”“条件是”，封面也必须保留该完整条件，不能仅留下结果；字数不足时可询问“有什么前提”，不把条件藏掉或换成其他条件。
@@ -2044,6 +2043,8 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
 例如原文说“利润涨了但货款收不回，暂时不买”，标题可以问“利润在增长，为什么还要先看回款？”
 这个例子只说明文风，不能套用它的事实。不得夸大收益、安全性、因果或删掉否定和不确定性。
 只输出JSON。__TITLE_SOURCE__'''
+    if re.search(r'(?:逗[他她你]|开玩笑|说笑)[^。！？]{0,24}?赚',transcript):
+        prompt = prompt.replace(COPY_FACT_CONSTRAINTS, '停止关注不能推断清仓。区分本人持仓和他人卖出。不要把玩笑里的收益倍数写成真实目标，优先选其他完整观点。\n'+COPY_FACT_CONSTRAINTS)
     last_error = ''
     repair_checks=set()
     structural_repairs=[]
