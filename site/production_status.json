@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797562033,
+  "updated_at": 1797562295,
   "inventory_updated_at": 1797562020,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8706,
+      "shortfall": 1294
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 73,
-    "active_or_recovering_sources": 5,
+    "active_or_recovering_sources": 7,
     "waiting_candidates": 377,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -656,7 +656,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797562030,
+    "updated_at": 1797562293,
     "records": 24947,
     "video_records": 22275,
     "initial_candidates": 602,
@@ -1271,22 +1271,6 @@
         "duration_sec": 45.0
       },
       {
-        "key": "weibo_search:5220475531166055",
-        "title": "林园：预测节后的未来走势！#秒懂热点就用智搜##圣叹财经# http://t.cn/AXz6PEmH ​​​",
-        "source": "weibo_video",
-        "author": "圣叹财经",
-        "url": "https://m.weibo.cn/detail/5220475531166055",
-        "duration_sec": 292.0
-      },
-      {
-        "key": "weibo_search:5211139769632861",
-        "title": "林园：上证指数在4200点到4500点这个区间以上，才能确定牛市的趋势！#圣叹财经# http://t.cn/AXhGk",
-        "source": "weibo_video",
-        "author": "圣叹财经",
-        "url": "https://m.weibo.cn/detail/5211139769632861",
-        "duration_sec": 154.0
-      },
-      {
         "key": "bilibili_search:BV1cuVD6jExz",
         "title": "林园 P1 林园最新 5月23日 回答问题牧原股份，谈生猪行业的投资",
         "source": "bilibili_collection",
@@ -1317,6 +1301,22 @@
         "author": "一地基毛666",
         "url": "https://www.bilibili.com/video/BV1KZqVBrEji",
         "duration_sec": 251.0
+      },
+      {
+        "key": "weibo_search:5220475531166055",
+        "title": "林园：预测节后的未来走势！#秒懂热点就用智搜##圣叹财经# http://t.cn/AXz6PEmH ​​​",
+        "source": "weibo_video",
+        "author": "圣叹财经",
+        "url": "https://m.weibo.cn/detail/5220475531166055",
+        "duration_sec": 292.0
+      },
+      {
+        "key": "weibo_search:5211139769632861",
+        "title": "林园：上证指数在4200点到4500点这个区间以上，才能确定牛市的趋势！#圣叹财经# http://t.cn/AXhGk",
+        "source": "weibo_video",
+        "author": "圣叹财经",
+        "url": "https://m.weibo.cn/detail/5211139769632861",
+        "duration_sec": 154.0
       },
       {
         "key": "bilibili_search:BV1TpuP67EEe",
@@ -3712,14 +3712,14 @@
     "complete": 254,
     "failed": 3641,
     "paused": 12,
-    "interrupted": 19,
+    "interrupted": 18,
     "excluded": 131,
     "experiment_fallback": 236,
     "ready": 200,
     "validation_failed": 2,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 4
+    "running": 6
   },
   "tasks": [
     {
@@ -84179,24 +84179,6 @@
       "run_updated_at": "2026-12-18T00:12:20Z"
     },
     {
-      "slug": "ly-1217-446ef1",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"这个时候，我认为医药股的这个不管是中药还是，呃，呃，这这这是那个现代制药是吧？\", \"suspect_quote\": \"这这这是那个现代制药是吧\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词与专名粘连导致实体识别不清，无法确认是否为具体公司名或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 13, \"quote\": \"啊，我们统计了一下，比如说五六十年代，这个这个这个三几年，三四十年代出生的，中国现在能够就是用用这用这个药药品的啊，相关药品的，那么大概是三千多万人。\", \"suspect_quote\": \"三几年，三四十年代\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表述混乱，前后矛盾（五六十年代 vs 三四十年代），需核实具体出生年份区间。\"}, {\"sentence_id\": 13, \"quote\": \"啊，我们统计了一下，比如说五六十年代，这个这个这个三几年，三四十年代出生的，中国现在能够就是用用这用这个药药品的啊，相关药品的，那么大概是三千多万人。\", \"suspect_quote\": \"三千多万人\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值单位模糊，需确认是“人”还是“万人”，避免数量级误读。\"}, {\"sentence_id\": 14, \"quote\": \"那么到二十年以后，这个年龄的段的人就，是大概是四亿，接近四亿。\", \"suspect_quote\": \"四亿，接近四亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值重复且无明确单位（是“人”还是“万人”），需核实人口基数具体量级。\"}, {\"sentence_id\": 18, \"quote\": \"这里我今天上午还跟一个，就是当初我们这个投资大概这个是在一一年，还到一五年。\", \"suspect_quote\": \"一一年，还到一五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份表述不规范（“一一年”），且时间跨度逻辑需结合上下文确认。\"}, {\"sentence_id\": 19, \"quote\": \"最早我们介入这个公司是一五年，我正好当时就一三年介入介入了一个，就是心脏病用药的，这是个中药企业。\", \"suspect_quote\": \"一三年介入介入了一个\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份与动词重复，需确认具体介入时间及动作对象。\"}]",
-      "signature": {
-        "ts": 1797551804,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50187771537,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50187771537",
-      "run_started_at": "2026-12-17T23:56:44Z",
-      "run_updated_at": "2026-12-18T00:31:04Z"
-    },
-    {
       "slug": "ly-1217-50939b",
       "status": "failed",
       "detail": "与已发布内容文字指纹重复：转写片段重合 63%（BV1CrHp6FEru）",
@@ -84738,11 +84720,11 @@
     },
     {
       "slug": "ly-1218-26a5fe",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "人物不一致或无法确认：林园；initial_same=[1, 4]，scan_same=[11]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18]，confidence=0.792，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.279, 2: 0.2976, 3: 0.2419, 4: 0.2132, 5: 0.2857, 6: 0.2998, 7: 0.3101, 8: 0.2625, 9: 0.3511, 10: 0.2944, 11: 0.3907, 12: 0.2542, 13: 0.3267, 14: 0.2593, 15: 0.1973, 16: 0.1568, 17: 0.2678, 18: 0.2935}",
       "signature": {
         "ts": 1797561667,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -84789,6 +84771,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50211362050",
       "run_started_at": "2026-12-18T02:41:30Z",
       "run_updated_at": "2026-12-18T02:41:51Z"
+    },
+    {
+      "slug": "ly-hist4-1121-9245a4-ctx",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797561937,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 50211914181,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50211914181",
+      "run_started_at": "2026-12-18T02:45:48Z",
+      "run_updated_at": "2026-12-18T02:45:57Z"
+    },
+    {
+      "slug": "ly-1217-446ef1",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797562233,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50212529496,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50212529496",
+      "run_started_at": "2026-12-18T02:50:33Z",
+      "run_updated_at": "2026-12-18T02:50:42Z"
     }
   ],
   "runs": {
@@ -129618,14 +129636,14 @@
       "display_title": "中文源出片 · ly-1030-280191"
     },
     "ly-1217-446ef1": {
-      "id": 50187771537,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-17T23:56:44Z",
-      "updated_at": "2026-12-18T00:31:04Z",
-      "run_started_at": "2026-12-17T23:56:44Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50187771537",
-      "run_number": 7209,
+      "id": 50212529496,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-18T02:50:33Z",
+      "updated_at": "2026-12-18T02:50:42Z",
+      "run_started_at": "2026-12-18T02:50:33Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50212529496",
+      "run_number": 7244,
       "display_title": "中文源出片 · ly-1217-446ef1"
     },
     "ly-1218-c42cfa": {
@@ -129892,6 +129910,28 @@
       "run_number": 7237,
       "display_title": "中文源出片 · ly-1218-d81b4e"
     },
+    "ly-1218-26a5fe": {
+      "id": 50211312304,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-18T02:41:07Z",
+      "updated_at": "2026-12-18T02:43:30Z",
+      "run_started_at": "2026-12-18T02:41:07Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50211312304",
+      "run_number": 7240,
+      "display_title": "中文源出片 · ly-1218-26a5fe"
+    },
+    "ly-hist4-1121-9245a4-ctx": {
+      "id": 50211914181,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-18T02:45:48Z",
+      "updated_at": "2026-12-18T02:45:57Z",
+      "run_started_at": "2026-12-18T02:45:48Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50211914181",
+      "run_number": 7243,
+      "display_title": "中文源出片 · ly-hist4-1121-9245a4-ctx"
+    },
     "ly-1218-51cf98": {
       "id": 50211362050,
       "status": "in_progress",
@@ -129913,17 +129953,6 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50211335482",
       "run_number": 7241,
       "display_title": "中文源出片 · ly-1218-b83cee"
-    },
-    "ly-1218-26a5fe": {
-      "id": 50211312304,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-18T02:41:07Z",
-      "updated_at": "2026-12-18T02:43:30Z",
-      "run_started_at": "2026-12-18T02:41:07Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50211312304",
-      "run_number": 7240,
-      "display_title": "中文源出片 · ly-1218-26a5fe"
     },
     "ly-1218-eff014": {
       "id": 50211280853,
@@ -129947,5 +129976,22 @@
       "run_number": 7234,
       "display_title": "中文源出片 · ly-1218-09425e"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 73,
+    "at_least_120s": 14,
+    "unknown_or_conflicting": 0,
+    "share": 0.1917808219178082,
+    "required_at_current_total": 44,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-11T02:51:35+00:00",
+      "end": "2026-12-18T02:51:35+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
