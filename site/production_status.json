@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797628407,
+  "updated_at": 1797628645,
   "inventory_updated_at": 1797628397,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8733,
+      "shortfall": 1267
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 78,
-    "active_or_recovering_sources": 6,
+    "active_or_recovering_sources": 7,
     "waiting_candidates": 276,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -656,7 +656,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797628405,
+    "updated_at": 1797628643,
     "records": 25070,
     "video_records": 22396,
     "initial_candidates": 498,
@@ -735,6 +735,22 @@
         "duration_sec": 37.0
       },
       {
+        "key": "weibo_search:5084225139642301",
+        "title": "林园：4500点才是牛市起点[心][心] http://t.cn/A6ExzzCb ​​​",
+        "source": "weibo_video",
+        "author": "乐游-杨生",
+        "url": "https://m.weibo.cn/detail/5084225139642301",
+        "duration_sec": 227.0
+      },
+      {
+        "key": "weibo_search:5038701386139983",
+        "title": "林园：牛市末期有哪些特征？提前要学懂！[威武] http://t.cn/A6H0qpEx ​​​",
+        "source": "weibo_video",
+        "author": "乐游-杨生",
+        "url": "https://m.weibo.cn/detail/5038701386139983",
+        "duration_sec": 225.0
+      },
+      {
         "key": "bilibili_search:BV1wX4y1i7Hv",
         "title": "林园 P1 studio_video_1688445272199.mp4",
         "source": "bilibili_collection",
@@ -765,22 +781,6 @@
         "author": "理财有我",
         "url": "https://www.bilibili.com/video/BV1W34y127Dx",
         "duration_sec": 47.0
-      },
-      {
-        "key": "weibo_search:5084225139642301",
-        "title": "林园：4500点才是牛市起点[心][心] http://t.cn/A6ExzzCb ​​​",
-        "source": "weibo_video",
-        "author": "乐游-杨生",
-        "url": "https://m.weibo.cn/detail/5084225139642301",
-        "duration_sec": 227.0
-      },
-      {
-        "key": "weibo_search:5038701386139983",
-        "title": "林园：牛市末期有哪些特征？提前要学懂！[威武] http://t.cn/A6H0qpEx ​​​",
-        "source": "weibo_video",
-        "author": "乐游-杨生",
-        "url": "https://m.weibo.cn/detail/5038701386139983",
-        "duration_sec": 225.0
       },
       {
         "key": "weibo_search:5292628625329419",
@@ -2902,16 +2902,17 @@
   },
   "counts": {
     "complete": 255,
-    "failed": 3790,
+    "failed": 3791,
     "paused": 12,
-    "interrupted": 21,
+    "interrupted": 19,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 207,
     "validation_failed": 5,
     "retry_queued": 2,
     "unknown": 2,
-    "running": 4
+    "running": 4,
+    "queued": 1
   },
   "tasks": [
     {
@@ -86719,24 +86720,6 @@
       "run_updated_at": "2026-12-18T20:50:32Z"
     },
     {
-      "slug": "ly-1218-b942c7",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1797626016,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1797628001,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50382829538,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50382829538",
-      "run_started_at": "2026-12-18T20:33:36Z",
-      "run_updated_at": "2026-12-18T20:43:27Z"
-    },
-    {
       "slug": "ly-1218-aaf9d6",
       "status": "failed",
       "detail": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
@@ -86810,14 +86793,14 @@
     },
     {
       "slug": "ly-1218-514705",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1797627234,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1797629376,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -86828,11 +86811,11 @@
     },
     {
       "slug": "ly-1218-5f262b",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 16.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
       "signature": {
         "ts": 1797627246,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -86933,6 +86916,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50388449389",
       "run_started_at": "2026-12-18T21:06:41Z",
       "run_updated_at": "2026-12-18T21:06:50Z"
+    },
+    {
+      "slug": "ly-1218-b942c7",
+      "status": "queued",
+      "detail": "Actions 排队中",
+      "signature": {
+        "ts": 1797628591,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50390109736,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50390109736",
+      "run_started_at": "2026-12-18T21:16:31Z",
+      "run_updated_at": "2026-12-18T21:16:31Z"
     }
   ],
   "runs": {
@@ -133764,14 +133765,14 @@
       "display_title": "中文源出片 · ly-1218-120ae8"
     },
     "ly-1218-b942c7": {
-      "id": 50382829538,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-18T20:33:36Z",
-      "updated_at": "2026-12-18T20:43:27Z",
-      "run_started_at": "2026-12-18T20:33:36Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50382829538",
-      "run_number": 7432,
+      "id": 50390109736,
+      "status": "queued",
+      "conclusion": null,
+      "created_at": "2026-12-18T21:16:31Z",
+      "updated_at": "2026-12-18T21:16:31Z",
+      "run_started_at": "2026-12-18T21:16:31Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50390109736",
+      "run_number": 7444,
       "display_title": "中文源出片 · ly-1218-b942c7"
     },
     "ly-1218-aaf9d6": {
@@ -133895,5 +133896,22 @@
       "run_number": 7440,
       "display_title": "中文源出片 · ly-1218-4200c1"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 76,
+    "at_least_120s": 17,
+    "unknown_or_conflicting": 0,
+    "share": 0.2236842105263158,
+    "required_at_current_total": 46,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-11T21:17:25+00:00",
+      "end": "2026-12-18T21:17:25+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
