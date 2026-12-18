@@ -228060,7 +228060,8 @@
    },
    "last_error": "整段取景预检：源 41.23s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4571135146468469",
@@ -228083,7 +228084,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-11-14T12:10:09+08:00"
+   "publish_time": "2020-11-14T12:10:09+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-db2ed3",
+    "run_id": 50262199581,
+    "artifact_id": 17211757540,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "850badfa0e6c91dff4bc7a8c1ea84bba0ae4321a60a943494e2cb7f5a7f2f038",
+     "duration_sec": 84.22,
+     "resolution": {
+      "width": 1280,
+      "height": 616,
+      "short_edge": 616
+     },
+     "source_url": "https://m.weibo.cn/detail/4571135146468469"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配672/863，总帧数950；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50262199581,
+    "artifact_id": 17211757540,
+    "name": "production-reject-ly-1218-db2ed3",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配672/863，总帧数950；身份匹配但人脸短边不足96px的帧数0",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1StHUeeE9P",
@@ -380212,6 +380250,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/ZXFvaih8lx07RIe7R98401041200oBCf0E010.mp4",
    "ts": 1797585050,
    "error": "整段取景预检：源 41.23s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1218-db2ed3",
+   "key": "weibo_search:4571135146468469",
+   "video_id": "https://f.video.weibocdn.com/wMkX1RWJlx07HZzmfxWE01041200n2nR0E010.mp4",
+   "ts": 1797585912,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配672/863，总帧数950；身份匹配但人脸短边不足96px的帧数0"
   }
  ],
  "reviewed_third_video_0910": {
