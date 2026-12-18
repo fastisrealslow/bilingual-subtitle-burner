@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797610243,
+  "updated_at": 1797610548,
   "inventory_updated_at": 1797610232,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8730,
+      "shortfall": 1270
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 77,
-    "active_or_recovering_sources": 4,
-    "waiting_candidates": 320,
+    "active_or_recovering_sources": 5,
+    "waiting_candidates": 318,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -656,16 +656,16 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797610241,
+    "updated_at": 1797610546,
     "records": 25017,
     "video_records": 22343,
-    "initial_candidates": 542,
-    "duration_eligible_records": 320,
-    "candidate_count": 320,
-    "known_duration_candidates": 315,
+    "initial_candidates": 540,
+    "duration_eligible_records": 318,
+    "candidate_count": 318,
+    "known_duration_candidates": 313,
     "unknown_duration_candidates": 5,
     "excluded": {
-      "already_attempted_or_cooling": 6187,
+      "already_attempted_or_cooling": 6189,
       "speaker_unconfirmed": 12200,
       "clip_title": 2150,
       "unrelated": 119,
@@ -869,14 +869,6 @@
         "author": "投资就是滚雪球",
         "url": "https://www.bilibili.com/video/BV1cuVD6jExz",
         "duration_sec": 33.0
-      },
-      {
-        "key": "weibo_search:5308908106941135",
-        "title": "红星资本局采访林园：茅台还是全球最好的公司，不是之一。\n\n林园：主要关注茅台卖不卖的出去？\n陈华董事长：也没想到市场会有",
-        "source": "weibo_video",
-        "author": "只只是个小朋友",
-        "url": "https://m.weibo.cn/detail/5308908106941135",
-        "duration_sec": 39.0
       },
       {
         "key": "yicai_video:102567407",
@@ -1165,14 +1157,6 @@
         "author": "林园门下走狗",
         "url": "https://www.bilibili.com/video/BV13h4y1c7gJ",
         "duration_sec": 52.0
-      },
-      {
-        "key": "bilibili_search:BV14SqFBzEke",
-        "title": "林园 P1 林园分享投资经验 当下估值3000点是个大机会；林园：我们今天情况相对分散；但是从钱怎么来的，集中持仓赚到9",
-        "source": "bilibili_collection",
-        "author": "投资就是滚雪球",
-        "url": "https://www.bilibili.com/video/BV14SqFBzEke",
-        "duration_sec": 112.0
       },
       {
         "key": "weibo_search:5204292646732426",
@@ -3254,16 +3238,16 @@
   },
   "counts": {
     "complete": 255,
-    "failed": 3740,
+    "failed": 3742,
     "paused": 12,
-    "interrupted": 20,
+    "interrupted": 19,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 206,
     "validation_failed": 5,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 3
+    "running": 4
   },
   "tasks": [
     {
@@ -86208,11 +86192,11 @@
     },
     {
       "slug": "ly-1218-f00ab7",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 43.77s，来源角标覆盖必须保留的人脸或头顶区域",
       "signature": {
         "ts": 1797608678,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -86226,11 +86210,11 @@
     },
     {
       "slug": "ly-1218-5e3f8d",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "与已发布内容文字指纹重复：转写片段重合 92%（BV1bGnb6JE7s）",
       "signature": {
         "ts": 1797609180,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -86298,8 +86282,8 @@
     },
     {
       "slug": "ly-1218-4d7039",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797609837,
         "failed": null,
@@ -86312,7 +86296,43 @@
       "run_id": 50333601015,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50333601015",
       "run_started_at": "2026-12-18T16:03:57Z",
-      "run_updated_at": "2026-12-18T16:04:06Z"
+      "run_updated_at": "2026-12-18T16:13:29Z"
+    },
+    {
+      "slug": "ly-1218-56e843",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797610477,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50335623630,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50335623630",
+      "run_started_at": "2026-12-18T16:14:37Z",
+      "run_updated_at": "2026-12-18T16:14:45Z"
+    },
+    {
+      "slug": "ly-1218-23fa0e",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797610491,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50335671159,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50335671159",
+      "run_started_at": "2026-12-18T16:14:51Z",
+      "run_updated_at": "2026-12-18T16:15:07Z"
     }
   ],
   "runs": {
@@ -132648,12 +132668,34 @@
       "run_number": 7375,
       "display_title": "中文源出片 · ly-1218-f00ab7"
     },
-    "ly-1218-4d7039": {
-      "id": 50333601015,
+    "ly-1218-23fa0e": {
+      "id": 50335671159,
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-18T16:14:51Z",
+      "updated_at": "2026-12-18T16:15:07Z",
+      "run_started_at": "2026-12-18T16:14:51Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50335671159",
+      "run_number": 7382,
+      "display_title": "中文源出片 · ly-1218-23fa0e"
+    },
+    "ly-1218-56e843": {
+      "id": 50335623630,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-18T16:14:37Z",
+      "updated_at": "2026-12-18T16:14:45Z",
+      "run_started_at": "2026-12-18T16:14:37Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50335623630",
+      "run_number": 7381,
+      "display_title": "中文源出片 · ly-1218-56e843"
+    },
+    "ly-1218-4d7039": {
+      "id": 50333601015,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-18T16:03:57Z",
-      "updated_at": "2026-12-18T16:04:06Z",
+      "updated_at": "2026-12-18T16:13:29Z",
       "run_started_at": "2026-12-18T16:03:57Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50333601015",
       "run_number": 7380,
@@ -132681,5 +132723,22 @@
       "run_number": 7378,
       "display_title": "中文源出片 · ly-1218-d03d6a"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 76,
+    "at_least_120s": 17,
+    "unknown_or_conflicting": 0,
+    "share": 0.2236842105263158,
+    "required_at_current_total": 46,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-11T16:15:48+00:00",
+      "end": "2026-12-18T16:15:48+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
