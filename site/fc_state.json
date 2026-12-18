@@ -226225,7 +226225,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1yXkbzmErk）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4605648870312879",
@@ -226252,8 +226253,8 @@
    "publish_time": "2021-02-17T17:55:22+08:00",
    "production_failure_summary": {
     "slug": "ly-1218-09425e",
-    "run_id": 50219355568,
-    "artifact_id": 17192652907,
+    "run_id": 50225436309,
+    "artifact_id": 17196267688,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -226278,14 +226279,30 @@
      {
       "stage": "part-quality",
       "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/671，总帧数3350；身份匹配但人脸短边不足96px的帧数671"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；带字原片封面：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代"
      }
     ]
    },
    "source_check_report_id": 17192652907,
    "source_check_run_id": 50219355568,
    "last_error": "与已发布内容文字指纹重复：转写片段重合 91%（BV1RCn76bE4M）",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50225436309,
+    "artifact_id": 17196267688,
+    "name": "production-reject-ly-1218-09425e",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:4546229515587744",
@@ -226340,8 +226357,8 @@
    "recovery_origin_run_id": 50221865840,
    "production_failure_summary": {
     "slug": "ly-hist4-1121-9245a4-clause",
-    "run_id": 50221865840,
-    "artifact_id": 17194012816,
+    "run_id": 50226799816,
+    "artifact_id": 17195903603,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -226357,19 +226374,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓）"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"u"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50221865840,
-    "artifact_id": 17194012816,
+    "run_id": 50226799816,
+    "artifact_id": 17195903603,
     "name": "production-reject-ly-hist4-1121-9245a4-clause",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓），还是被\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"unintelligible_term\", \"reason\": \"语义矛盾，上市公司不可能'一股都没有'，疑似将具体数值或状态误识别为固定短语。\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语约数'两百几十亿'缺乏精确度，结合上下文需确认是否指代特定市值或金额的具体数值。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'六十亿左右'为模糊数值，需确认是否指代平均成本或市值的具体范围。\"}, {\"sentence_id\": 20, \"quote\": \"啊，就是我就给他举个这个例子，还有同期我买了一个，就中药企，大概都是这样。\", \"suspect_quote\": \"中药企\", \"kind\": \"unintelligible_term\", \"reason\": \"'中药企'非标准公司名，疑似截断或误识，需核实是否为具体企业名称。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -226426,7 +226443,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-24T11:45:05+00:00"
+   "publish_time": "2026-05-24T11:45:05+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-4aa228",
+    "run_id": 50226859510,
+    "artifact_id": 17195698041,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7e6055d64eb21cbc15ddf263828288b45c0d0239e6747181804ac1fb3344d316",
+     "duration_sec": 42.66,
+     "resolution": {
+      "width": 878,
+      "height": 1920,
+      "short_edge": 878
+     },
+     "source_url": "https://www.bilibili.com/video/BV1CwGJ6dETV"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50226859510,
+    "artifact_id": 17195698041,
+    "name": "production-reject-ly-1218-4aa228",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1BFLa64Ewr",
@@ -226449,7 +226499,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-21T13:43:25+00:00"
+   "publish_time": "2026-05-21T13:43:25+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-dd114d",
+    "run_id": 50226886887,
+    "artifact_id": 17195742720,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "50f2e1452caa65d495c4f2451ea9bab60c80c32d56d848198065fa366361706b",
+     "duration_sec": 48.16,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1BFLa64Ewr"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "源视频比选段短0.250秒，须重新核对音视频边界"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50226886887,
+    "artifact_id": 17195742720,
+    "name": "production-reject-ly-1218-dd114d",
+    "retained": true
+   },
+   "last_error": "源视频比选段短0.250秒，须重新核对音视频边界",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1bsLw6fEE3",
@@ -226472,7 +226555,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-18T10:34:40+00:00"
+   "publish_time": "2026-05-18T10:34:40+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-46064b",
+    "run_id": 50226912415,
+    "artifact_id": 17196851620,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "866a5573c825b7ba49850b214cb310bb9eb4f7e65f56ff98c18e3bb9fc283887",
+     "duration_sec": 27.28,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1bsLw6fEE3"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50226912415,
+    "artifact_id": 17196851620,
+    "name": "production-reject-ly-1218-46064b",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "source_url": "https://m.weibo.cn/detail/5143668157319443",
@@ -377660,6 +377776,34 @@
    "video_id": "https://f.video.weibocdn.com/o0/fjtJe7yLlx08j15lp7ja01041200iLev0E010.mp4",
    "ts": 1797568900,
    "error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1yXkbzmErk）"
+  },
+  {
+   "slug": "ly-1218-46064b",
+   "key": "bilibili_search:BV1bsLw6fEE3",
+   "video_id": "BV1bsLw6fEE3",
+   "ts": 1797570019,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1218-dd114d",
+   "key": "bilibili_search:BV1BFLa64Ewr",
+   "video_id": "BV1BFLa64Ewr",
+   "ts": 1797570020,
+   "error": "源视频比选段短0.250秒，须重新核对音视频边界"
+  },
+  {
+   "slug": "ly-1218-4aa228",
+   "key": "bilibili_search:BV1CwGJ6dETV",
+   "video_id": "BV1CwGJ6dETV",
+   "ts": 1797570020,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1218-09425e",
+   "key": "weibo_search:4605648870312879",
+   "video_id": "https://f.video.weibocdn.com/0031Xt3Ygx07KrtGblD101041203t8se0E020.mp4",
+   "ts": 1797570021,
+   "error": "与已发布内容文字指纹重复：转写片段重合 91%（BV1RCn76bE4M）"
   }
  ],
  "reviewed_third_video_0910": {
