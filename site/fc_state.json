@@ -226824,7 +226824,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配164/297，总帧数660；身份匹配但人脸短边不足96px的帧数43",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5321614046791127",
@@ -226961,9 +226962,17 @@
    "publish_time": "2020-09-06T18:44:04+08:00",
    "source_check_report_id": 17196868460,
    "source_check_run_id": 50229063487,
-   "last_error": "微博下载器未能取得媒体",
-   "failure_stage": "source-fetch",
-   "source_check_attempts": 2
+   "last_error": "微博视频访问受限，停止下载",
+   "failure_stage": "source-quality",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50234103423,
+    "artifact_id": 17198009594,
+    "name": "source-reject-ly-1218-8f547b",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5269929448442419",
@@ -378243,6 +378252,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/re1XO7Valx08bMAEUPAs010412006K020E010.mp4",
    "ts": 1797572369,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配164/297，总帧数660；身份匹配但人脸短边不足96px的帧数43"
+  },
+  {
+   "slug": "ly-1218-8f547b",
+   "key": "weibo_search:4546229515587744",
+   "video_id": "https://f.video.weibocdn.com/002Eeaeygx07GdWYKgty01041204ruwB0E020.mp4",
+   "ts": 1797573021,
+   "error": "微博视频访问受限，停止下载"
   }
  ],
  "reviewed_third_video_0910": {
