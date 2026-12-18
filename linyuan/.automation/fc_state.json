@@ -226764,7 +226764,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5024043507386324",
@@ -226820,7 +226821,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 92%（BV1SGxD64Exs）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4990780010140330",
@@ -226843,7 +226845,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-16T12:09:01+08:00"
+   "publish_time": "2024-01-16T12:09:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-7fb6de",
+    "run_id": 50231374920,
+    "artifact_id": 17198561852,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "055de69de39493f594b37be11fa330209066a496b9ba8be2119e1c548858cfc6",
+     "duration_sec": 29.4,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4990780010140330"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配164/297，总帧数660；身份匹配但人脸短边不足96px的帧数43"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/131，总帧数653；身份匹配但人脸短边不足96px的帧数131"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/175，总帧数871；身份匹配但人脸短边不足96px的帧数131"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50231374920,
+    "artifact_id": 17198561852,
+    "name": "production-reject-ly-1218-7fb6de",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配164/297，总帧数660；身份匹配但人脸短边不足96px的帧数43",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5321614046791127",
@@ -226907,7 +226950,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 52%（BV1i4np61Ejf）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5310886715593370",
@@ -378180,6 +378224,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/jYyig1Wnlx08tWtv7K0M01041200eL0z0E010.mp4",
    "ts": 1797571754,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1218-7fb6de",
+   "key": "weibo_search:4990780010140330",
+   "video_id": "https://f.video.weibocdn.com/o0/re1XO7Valx08bMAEUPAs010412006K020E010.mp4",
+   "ts": 1797572369,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配164/297，总帧数660；身份匹配但人脸短边不足96px的帧数43"
   }
  ],
  "reviewed_third_video_0910": {
