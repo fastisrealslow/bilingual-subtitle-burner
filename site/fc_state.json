@@ -229182,8 +229182,8 @@
    "publish_time": "2026-01-04T20:31:40+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-3bc4b4",
-    "run_id": 50278880223,
-    "artifact_id": 17222331644,
+    "run_id": 50289786331,
+    "artifact_id": 17224942543,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -229215,11 +229215,12 @@
      }
     ]
    },
-   "source_check_report_id": 17222331644,
-   "source_check_run_id": 50278880223,
+   "source_check_report_id": 17224942543,
+   "source_check_run_id": 50289786331,
    "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797599119
   },
   {
    "key": "bilibili_search:BV1wBLm62Epm",
@@ -229242,7 +229243,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-20T11:03:57+00:00"
+   "publish_time": "2026-05-20T11:03:57+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-449972",
+    "run_id": 50289826617,
+    "artifact_id": 17223909164,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f5340031455c42f791de4013c5208e698600a300044520f766b1697948588090",
+     "duration_sec": 144.34,
+     "resolution": {
+      "width": 1920,
+      "height": 1066,
+      "short_edge": 1066
+     },
+     "source_url": "https://www.bilibili.com/video/BV1wBLm62Epm"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50289826617,
+    "artifact_id": 17223909164,
+    "name": "production-reject-ly-1218-449972",
+    "retained": true
+   },
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1VSSDBdEct",
@@ -229265,7 +229299,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-04-05T11:20:27+00:00"
+   "publish_time": "2026-04-05T11:20:27+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-9f9c1e",
+    "run_id": 50289856493,
+    "artifact_id": 17224038272,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "cc72c388f2805e3aacf711e4d605ac089346a42a043959a29a86d3d3e528008d",
+     "duration_sec": 46.73,
+     "resolution": {
+      "width": 480,
+      "height": 842,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1VSSDBdEct"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配126/273，总帧数730；身份匹配但人脸短边不足96px的帧数147"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配127/316，总帧数942；身份匹配但人脸短边不足96px的帧数189"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配129/358，总帧数1141；身份匹配但人脸短边不足96px的帧数229"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50289856493,
+    "artifact_id": 17224038272,
+    "name": "production-reject-ly-1218-9f9c1e",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配126/273，总帧数730；身份匹配但人脸短边不足96px的帧数147",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "source_url": "https://m.weibo.cn/detail/5143668157319443",
@@ -381128,6 +381203,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/re2Jeqdslx08D7iFzmKI01041200cQaV0E010.mp4",
    "ts": 1797594714,
    "error": "与已发布内容文字指纹重复：转写片段重合 100%（BV1dWhX6xEQt）"
+  },
+  {
+   "slug": "ly-1218-9f9c1e",
+   "key": "bilibili_search:BV1VSSDBdEct",
+   "video_id": "BV1VSSDBdEct",
+   "ts": 1797597317,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配126/273，总帧数730；身份匹配但人脸短边不足96px的帧数147"
+  },
+  {
+   "slug": "ly-1218-449972",
+   "key": "bilibili_search:BV1wBLm62Epm",
+   "video_id": "BV1wBLm62Epm",
+   "ts": 1797597318,
+   "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
   }
  ],
  "reviewed_third_video_0910": {
