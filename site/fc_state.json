@@ -225710,8 +225710,8 @@
    "publish_time": "2026-06-29T19:31:22+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-a927d7",
-    "run_id": 50186197969,
-    "artifact_id": 17179612370,
+    "run_id": 50221565864,
+    "artifact_id": 17195225630,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -225743,15 +225743,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50186197969,
-    "artifact_id": 17179612370,
+    "run_id": 50221565864,
+    "artifact_id": 17195225630,
     "name": "production-reject-ly-1217-a927d7",
     "retained": true
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"所以您认为就是偏债行现在的股价波动和业绩波动，它是一个短期的阵痛。\", \"suspect_quote\": \"偏债行\", \"kind\": \"unintelligible_term\", \"reason\": \"行业名称识别污染，无法确定具体指代对象。\"}, {\"sentence_id\": 7, \"quote\": \"所以呢，作为一个普通的消费者，还有作为普通的投资者来看的话，怎么样去平衡他的一个短期的正冲和长期的价值之间的一个关系？\", \"suspect_quote\": \"正冲\", \"kind\": \"unintelligible_term\", \"reason\": \"词汇识别错误，疑似“阵痛”或“波动”等词的误识。\"}, {\"sentence_id\": 12, \"quote\": \"你也曾多次在公开场合强调，就是片仔癀的，呃，国家保密配方，还有它的奢侈品属性，其实是一个护城河。\", \"suspect_quote\": \"片仔癀\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，需核实是否为正确公司或产品名。\"}]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -225823,7 +225823,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配456/812，总帧数1778；身份匹配但人脸短边不足96px的帧数0",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4650572135270391",
@@ -225881,7 +225882,40 @@
    "historical_parent": "ly-1121-9245a4",
    "required_presentation_version": 2,
    "production_rules_version": 2026090604,
-   "recovery_origin_run_id": 44927793712
+   "recovery_origin_run_id": 44927793712,
+   "production_failure_summary": {
+    "slug": "ly-hist4-1121-9245a4-clause",
+    "run_id": 50221865840,
+    "artifact_id": 17194012816,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "62a7f70626c47e67ee7b32391141a9725870729d61628b6d58d5f37ab0634df6",
+     "duration_sec": 3413.22,
+     "resolution": {
+      "width": 1006,
+      "height": 576,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/5143668157319443"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50221865840,
+    "artifact_id": 17194012816,
+    "name": "production-reject-ly-hist4-1121-9245a4-clause",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓），还是被\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4645499682161527",
@@ -226040,8 +226074,8 @@
    "publish_time": "2025-05-20T22:34:44+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-e6f12c",
-    "run_id": 50075912694,
-    "artifact_id": 17128990049,
+    "run_id": 50223043550,
+    "artifact_id": 17193608935,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -226061,15 +226095,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50075912694,
-    "artifact_id": 17128990049,
+    "run_id": 50223043550,
+    "artifact_id": 17193608935,
     "name": "production-reject-ly-1217-e6f12c",
     "retained": true
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"举个简单的例子，应该这个时候是一零年还是一二年。\", \"suspect_quote\": \"一零年还是一二年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份识别存在歧义，无法确定是'2010 年’还是'2012 年’，需音频核实。\"}, {\"sentence_id\": 3, \"quote\": \"我我买了大概两万股股票，那个券商通知我们，为什么要买两万股？\", \"suspect_quote\": \"两万股\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数量词'两万股’可能为口语重复或误识，需音频确认具体股数。\"}, {\"sentence_id\": 14, \"quote\": \"反正我们从来不。\", \"suspect_quote\": \"从来不\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"否定词'不’后内容缺失或截断，语义不完整，需音频核实完整表述。\"}]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -226238,7 +226272,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-07-14T14:39:53+08:00"
+   "publish_time": "2020-07-14T14:39:53+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50224300717,
+    "artifact_id": 17194767666,
+    "name": "source-reject-ly-1218-d4774c",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 3, 5, 10, 14]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0438, 3: 0.023, 5: 0.0201, 10: 0.0575, 14: 0.02}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5092679046136365",
@@ -377404,6 +377448,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/mENdvO96gx07R8bagsIE01041200JJzx0E010.mp4",
    "ts": 1797567700,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配456/812，总帧数1778；身份匹配但人脸短边不足96px的帧数0"
+  },
+  {
+   "slug": "ly-1218-d4774c",
+   "key": "weibo_search:4526599120683076",
+   "video_id": "https://f.video.weibocdn.com/YO1IO2ARlx07EPy5T9UI01041200WYdS0E010.mp4",
+   "ts": 1797568276,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 3, 5, 10, 14]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0438, 3: 0.023, 5: 0.0201, 10: 0.0575, 14: 0.02}"
+  },
+  {
+   "slug": "ly-hist4-1121-9245a4-clause",
+   "key": "ly-hist4-1121-9245a4-clause",
+   "video_id": "https://f.video.weibocdn.com/o0/aoPy4ApUlx08mDvHu1VS01041207o6sx0E030.mp4",
+   "ts": 1797568285,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓），还是被\"}]"
   }
  ],
  "reviewed_third_video_0910": {
