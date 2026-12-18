@@ -225213,7 +225213,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[1, 4]，scan_same=[11]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18]，confidence=0.792，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.279, 2: 0.2976, 3: 0.2419, 4: 0.2132, 5: 0.2857, 6: 0.2998, 7: 0.3101, 8: 0.2625, 9: 0.3511, 10: 0.2944, 11: 0.3907, 12: 0.2542, 13: 0.3267, 14: 0.2593, 15: 0.1973, 16: 0.1568, 17: 0.2678, 18: 0.2935}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1ZVVD6kEZh",
@@ -225236,7 +225237,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-01T09:55:00+00:00"
+   "publish_time": "2026-06-01T09:55:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-b83cee",
+    "run_id": 50211335482,
+    "artifact_id": 17189768988,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "bdadbc6cb77b3ac6003fc841687ed75436fd7d844ba3789cfd6f8954ea1b1b2e",
+     "duration_sec": 168.9,
+     "resolution": {
+      "width": 640,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1ZVVD6kEZh"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/360，总帧数1798；身份匹配但人脸短边不足96px的帧数360"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/587，总帧数2932；身份匹配但人脸短边不足96px的帧数587"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50211335482,
+    "artifact_id": 17189768988,
+    "name": "production-reject-ly-1218-b83cee",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/360，总帧数1798；身份匹配但人脸短边不足96px的帧数360",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV12yiGBqEWR",
@@ -225309,8 +225347,8 @@
    "publish_time": "2026-05-31T19:26:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-446ef1",
-    "run_id": 50187771537,
-    "artifact_id": 17181095954,
+    "run_id": 50212529496,
+    "artifact_id": 17188499800,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -225326,23 +225364,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"这个时候，我认为医药股的这个不管是中药还是，呃，呃，这这这是那个现代制药是吧？\", \"suspect_quote\": \"这这这是那个现代制药是吧\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词与专名粘连导致实体识别不清，无法确认是否为具体公司名或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"},"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+      "reason": "与已发布内容文字指纹重复：转写片段重合 89%（BV1ZcUhzXEmL）"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50187771537,
-    "artifact_id": 17181095954,
+    "run_id": 50212529496,
+    "artifact_id": 17188499800,
     "name": "production-reject-ly-1217-446ef1",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"这个时候，我认为医药股的这个不管是中药还是，呃，呃，这这这是那个现代制药是吧？\", \"suspect_quote\": \"这这这是那个现代制药是吧\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词与专名粘连导致实体识别不清，无法确认是否为具体公司名或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 13, \"quote\": \"啊，我们统计了一下，比如说五六十年代，这个这个这个三几年，三四十年代出生的，中国现在能够就是用用这用这个药药品的啊，相关药品的，那么大概是三千多万人。\", \"suspect_quote\": \"三几年，三四十年代\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表述混乱，前后矛盾（五六十年代 vs 三四十年代），需核实具体出生年份区间。\"}, {\"sentence_id\": 13, \"quote\": \"啊，我们统计了一下，比如说五六十年代，这个这个这个三几年，三四十年代出生的，中国现在能够就是用用这用这个药药品的啊，相关药品的，那么大概是三千多万人。\", \"suspect_quote\": \"三千多万人\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值单位模糊，需确认是“人”还是“万人”，避免数量级误读。\"}, {\"sentence_id\": 14, \"quote\": \"那么到二十年以后，这个年龄的段的人就，是大概是四亿，接近四亿。\", \"suspect_quote\": \"四亿，接近四亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值重复且无明确单位（是“人”还是“万人”），需核实人口基数具体量级。\"}, {\"sentence_id\": 18, \"quote\": \"这里我今天上午还跟一个，就是当初我们这个投资大概这个是在一一年，还到一五年。\", \"suspect_quote\": \"一一年，还到一五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份表述不规范（“一一年”），且时间跨度逻辑需结合上下文确认。\"}, {\"sentence_id\": 19, \"quote\": \"最早我们介入这个公司是一五年，我正好当时就一三年介入介入了一个，就是心脏病用药的，这是个中药企业。\", \"suspect_quote\": \"一三年介入介入了一个\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份与动词重复，需确认具体介入时间及动作对象。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 89%（BV1ZcUhzXEmL）",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -376399,6 +376433,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/y5r1n9IUlx08y6U6X2qc01041200sxJF0E010.mp4",
    "ts": 1797562111,
    "error": "人物不一致或无法确认：林园；initial_same=[1, 4]，scan_same=[11]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18]，confidence=0.792，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.279, 2: 0.2976, 3: 0.2419, 4: 0.2132, 5: 0.2857, 6: 0.2998, 7: 0.3101, 8: 0.2625, 9: 0.3511, 10: 0.2944, 11: 0.3907, 12: 0.2542, 13: 0.3267, 14: 0.2593, 15: 0.1973, 16: 0.1568, 17: 0.2678, 18: 0.2935}"
+  },
+  {
+   "slug": "ly-1218-b83cee",
+   "key": "bilibili_search:BV1ZVVD6kEZh",
+   "video_id": "BV1ZVVD6kEZh",
+   "ts": 1797562705,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/360，总帧数1798；身份匹配但人脸短边不足96px的帧数360"
   }
  ],
  "reviewed_third_video_0910": {
