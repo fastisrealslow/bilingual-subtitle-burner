@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797633098,
-  "inventory_updated_at": 1797632845,
+  "updated_at": 1797634358,
+  "inventory_updated_at": 1797634341,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8733,
-      "shortfall": 1267
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 78,
-    "active_or_recovering_sources": 5,
+    "active_or_recovering_sources": 3,
     "waiting_candidates": 265,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -656,7 +656,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797633094,
+    "updated_at": 1797634354,
     "records": 25070,
     "video_records": 22396,
     "initial_candidates": 487,
@@ -2816,14 +2816,14 @@
     "complete": 255,
     "failed": 3804,
     "paused": 12,
-    "interrupted": 19,
+    "interrupted": 21,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 207,
     "validation_failed": 5,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 4
+    "running": 2
   },
   "tasks": [
     {
@@ -86956,8 +86956,8 @@
     },
     {
       "slug": "ly-1218-47033b",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797630549,
         "failed": null,
@@ -86970,7 +86970,7 @@
       "run_id": 50395459662,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50395459662",
       "run_started_at": "2026-12-18T21:49:09Z",
-      "run_updated_at": "2026-12-18T21:49:17Z"
+      "run_updated_at": "2026-12-18T22:48:15Z"
     },
     {
       "slug": "ly-1218-7eebbc",
@@ -87028,8 +87028,8 @@
     },
     {
       "slug": "ly-1218-4aac7a",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797632531,
         "failed": null,
@@ -87042,7 +87042,7 @@
       "run_id": 50400804436,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50400804436",
       "run_started_at": "2026-12-18T22:22:11Z",
-      "run_updated_at": "2026-12-18T22:22:20Z"
+      "run_updated_at": "2026-12-18T22:47:37Z"
     }
   ],
   "runs": {
@@ -134084,10 +134084,10 @@
     },
     "ly-1218-4aac7a": {
       "id": 50400804436,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-18T22:22:11Z",
-      "updated_at": "2026-12-18T22:22:20Z",
+      "updated_at": "2026-12-18T22:47:37Z",
       "run_started_at": "2026-12-18T22:22:11Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50400804436",
       "run_number": 7457,
@@ -134117,31 +134117,14 @@
     },
     "ly-1218-47033b": {
       "id": 50395459662,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-18T21:49:09Z",
-      "updated_at": "2026-12-18T21:49:17Z",
+      "updated_at": "2026-12-18T22:48:15Z",
       "run_started_at": "2026-12-18T21:49:09Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50395459662",
       "run_number": 7453,
       "display_title": "中文源出片 · ly-1218-47033b"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 76,
-    "at_least_120s": 17,
-    "unknown_or_conflicting": 0,
-    "share": 0.2236842105263158,
-    "required_at_current_total": 46,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-11T22:31:38+00:00",
-      "end": "2026-12-18T22:31:38+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
