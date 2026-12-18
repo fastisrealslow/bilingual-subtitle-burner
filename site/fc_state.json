@@ -231727,7 +231727,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5084226502788326",
@@ -232118,7 +232119,8 @@
    },
    "last_error": "整段取景预检：源 20.60s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5321562364055068",
@@ -232174,7 +232176,8 @@
    },
    "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1YwrKB6EZS",
@@ -232197,7 +232200,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-09T11:14:24+00:00"
+   "publish_time": "2026-01-09T11:14:24+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-907688",
+    "run_id": 50341592143,
+    "artifact_id": 17245734961,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "75c5dc94b8b40d13614261165b2974a7a00b7bf25173f39c89492af2c24f97f5",
+     "duration_sec": 126.36,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1YwrKB6EZS"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 71%（BV1Lheu6kEfE）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50341592143,
+    "artifact_id": 17245734961,
+    "name": "production-reject-ly-1218-907688",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 71%（BV1Lheu6kEfE）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1iymLBsEiq",
@@ -232220,7 +232256,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-12T06:25:03+00:00"
+   "publish_time": "2025-12-12T06:25:03+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-ce0ded",
+    "run_id": 50341628957,
+    "artifact_id": 17247871313,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "50650a60302d93219744612774db22f51b7239da33212fb17f3ed4aaa43fe56e",
+     "duration_sec": 157.17,
+     "resolution": {
+      "width": 1920,
+      "height": 864,
+      "short_edge": 864
+     },
+     "source_url": "https://www.bilibili.com/video/BV1iymLBsEiq"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配149/417，总帧数1335；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.04秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50341628957,
+    "artifact_id": 17247871313,
+    "name": "production-reject-ly-1218-ce0ded",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配149/417，总帧数1335；身份匹配但人脸短边不足96px的帧数0",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV19r2UBrEYu",
@@ -384478,6 +384551,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/rmvarvPFgx08aEn86ZyE01041200HCf90E010.mp4",
    "ts": 1797612848,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1218-ce0ded",
+   "key": "bilibili_search:BV1iymLBsEiq",
+   "video_id": "BV1iymLBsEiq",
+   "ts": 1797613547,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配149/417，总帧数1335；身份匹配但人脸短边不足96px的帧数0"
+  },
+  {
+   "slug": "ly-1218-907688",
+   "key": "bilibili_search:BV1YwrKB6EZS",
+   "video_id": "BV1YwrKB6EZS",
+   "ts": 1797613548,
+   "error": "与已发布内容文字指纹重复：转写片段重合 71%（BV1Lheu6kEfE）"
   }
  ],
  "reviewed_third_video_0910": {
