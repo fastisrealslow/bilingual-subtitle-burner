@@ -225800,63 +225800,6 @@
    "automatic_rule_recoveries": {}
   },
   {
-   "source_url": "https://m.weibo.cn/detail/5143668157319443",
-   "source": "weibo_search",
-   "author": "琅琊榜首张大仙",
-   "title": "林园最新直播！ http://t.cn/A6BcZ7zR ​​​",
-   "video_id": "https://f.video.weibocdn.com/o0/aoPy4ApUlx08mDvHu1VS01041207o6sx0E030.mp4",
-   "speech_date_context": {
-    "date": null,
-    "verified": false,
-    "basis": "unknown"
-   },
-   "publish_time": "2025-03-13T09:31:56+08:00",
-   "slug": "ly-hist4-1121-9245a4-clause",
-   "key": "ly-hist4-1121-9245a4-clause",
-   "ts": 1797566650,
-   "delay_hours": 0,
-   "asset_url": "https://m.weibo.cn/detail/5143668157319443",
-   "editorial_profile": "baseline",
-   "output_layout": "auto",
-   "historical_parent": "ly-1121-9245a4",
-   "required_presentation_version": 2,
-   "production_rules_version": 2026090604,
-   "recovery_origin_run_id": 44927793712,
-   "production_failure_summary": {
-    "slug": "ly-hist4-1121-9245a4-clause",
-    "run_id": 50221865840,
-    "artifact_id": 17194012816,
-    "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "62a7f70626c47e67ee7b32391141a9725870729d61628b6d58d5f37ab0634df6",
-     "duration_sec": 3413.22,
-     "resolution": {
-      "width": 1006,
-      "height": 576,
-      "short_edge": 576
-     },
-     "source_url": "https://m.weibo.cn/detail/5143668157319443"
-    },
-    "failures": [
-     {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓）"
-     }
-    ]
-   },
-   "failed": true,
-   "failure_evidence": {
-    "run_id": 50221865840,
-    "artifact_id": 17194012816,
-    "name": "production-reject-ly-hist4-1121-9245a4-clause",
-    "retained": true
-   },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓），还是被\"}]",
-   "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
-  },
-  {
    "key": "weibo_search:4645499682161527",
    "video_id": "https://f.video.weibocdn.com/0015rWMMgx07NgSqdfRl01041200eYp50E010.mp4",
    "required_presentation_version": 2,
@@ -226081,8 +226024,8 @@
    "recovery_origin_run_id": 50056287165,
    "production_failure_summary": {
     "slug": "ly-hist4-1121-9245a4",
-    "run_id": 50056287165,
-    "artifact_id": 17117608996,
+    "run_id": 50224247897,
+    "artifact_id": 17195427754,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -226098,19 +226041,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"专名/时间识别污染：'一五'后接'一五年'，模型两次均命中'一五一五年'。根据上下文'一五，一五年之前'，说话人极可能是在口误或停顿中重复了年份，但转写将口语中的停顿和可能的自我修正（如'一五...一五年'）合并为单一实体'一五一五年'，这\"}, {\"sentence_id\": 11, \"quote\": \"哦，我"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"u"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50056287165,
-    "artifact_id": 17117608996,
+    "run_id": 50224247897,
+    "artifact_id": 17195427754,
     "name": "production-reject-ly-hist4-1121-9245a4",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"专名/时间识别污染：'一五'后接'一五年'，模型两次均命中'一五一五年'。根据上下文'一五，一五年之前'，说话人极可能是在口误或停顿中重复了年份，但转写将口语中的停顿和可能的自我修正（如'一五...一五年'）合并为单一实体'一五一五年'，这\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"否定对象识别污染：'一股都没有'在口语中通常指代'没有持有股票'或'股价归零/退市'，但在金融语境下需确认是指'持仓为零'还是'公司无股本'。结合后文'便宜卖了'，此处存在语义歧义，转写未明确区分是'持股数量为零'还是其他含义，且模型两次均\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值识别污染：'两百几十亿'是典型的口语约数，但转写将其作为精确数值处理。虽然模型两次均命中，但需核实原音中是否确为'两百多'、'两百几'还是'两百几十'的模糊表达，不能默认'几百'的具体数字已明确。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值识别污染：'六十亿左右'与后文'不会高于七十亿'存在逻辑上的约数重叠，需确认原音中是否确为'六十亿'还是'六十几亿'的模糊表达。\"}, {\"sentence_id\": 20, \"quote\": \"啊，就是我就给他举个这个例子，还有同期我买了一个，就中药企，大概都是这样。\", \"suspect_quote\": \"中药企\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：'中药企'是泛指一类企业还是特指某家具体公司（如'中药企业'的简称）？结合上下文'同期我买了一个，就中药企'，此处存在实体歧义，需确认是否为特定公司名称或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"unintelligible_term\", \"reason\": \"语义矛盾，上市公司不可能'一股都没有'，疑似将具体数值或状态误识别为固定短语。\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语约数'两百几十亿'缺乏精确度，结合上下文需确认是否指代特定市值或金额的具体数值。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'六十亿左右'为模糊数值，需确认是否指代平均成本或市值的具体范围。\"}, {\"sentence_id\": 20, \"quote\": \"啊，就是我就给他举个这个例子，还有同期我买了一个，就中药企，大概都是这样。\", \"suspect_quote\": \"中药企\", \"kind\": \"unintelligible_term\", \"reason\": \"'中药企'非标准公司名，疑似截断或误识，需核实是否为具体企业名称。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -226148,8 +226091,8 @@
    "recovery_origin_run_id": 50211914181,
    "production_failure_summary": {
     "slug": "ly-hist4-1121-9245a4-ctx",
-    "run_id": 50211914181,
-    "artifact_id": 17189109523,
+    "run_id": 50224273925,
+    "artifact_id": 17194599426,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -226165,19 +226108,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五，一五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"原文出现'一五，一五年'，存在明显的口语重复或停顿导致的数字冲突。需核对音频确认是'一五一年'（151 年？不合逻辑）还是'一五、一五年'（表述不清），亦或是'一五〇五年'等。根据上下文'最后一次买入'，年份应为具体历史时间，当前转写存在歧\"}, {\"sentence_id\": 7, \"quote\": \""
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"u"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50211914181,
-    "artifact_id": 17189109523,
+    "run_id": 50224273925,
+    "artifact_id": 17194599426,
     "name": "production-reject-ly-hist4-1121-9245a4-ctx",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五，一五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"原文出现'一五，一五年'，存在明显的口语重复或停顿导致的数字冲突。需核对音频确认是'一五一年'（151 年？不合逻辑）还是'一五、一五年'（表述不清），亦或是'一五〇五年'等。根据上下文'最后一次买入'，年份应为具体历史时间，当前转写存在歧\"}, {\"sentence_id\": 7, \"quote\": \"我去了他内蒙古一个厂啊，当年的投入就是一百二十多亿那一个工厂。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"需核对音频确认'一百二十多亿'是原话的确切数值，还是转写将口语中的约数（如'一百二十几个亿'）或停顿误读。\"}, {\"sentence_id\": 8, \"quote\": \"但是就那一个工厂，就投了一百二十多亿啊，负债对，债务负担很重。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"同句 7，需确认数值准确性及是否存在单位遗漏（如'亿'字是否完整）。\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'两百几十亿'表述模糊，是'两百多亿'还是'两百几十亿'？需结合音频确认具体数值范围及说话人意图。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'六十亿左右'中的'左右'是原话模糊表达还是转写添加？需核对音频确认具体数值界限。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"七十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'不会高于不会高于七十亿'存在明显的口语重复（'不会高于'重复），需确认原话是'不会高于七十亿'还是其他数值，避免误读。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"unintelligible_term\", \"reason\": \"语义矛盾，上市公司不可能'一股都没有'，疑似将具体数值或状态误识别为固定短语。\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语约数'两百几十亿'缺乏精确度，结合上下文需确认是否指代特定市值或金额的具体数值。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'六十亿左右'为模糊数值，需确认是否指代平均成本或市值的具体范围。\"}, {\"sentence_id\": 20, \"quote\": \"啊，就是我就给他举个这个例子，还有同期我买了一个，就中药企，大概都是这样。\", \"suspect_quote\": \"中药企\", \"kind\": \"unintelligible_term\", \"reason\": \"'中药企'非标准公司名，疑似截断或误识，需核实是否为具体企业名称。\"}]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -226221,7 +226164,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 3, 5, 10, 14]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0438, 3: 0.023, 5: 0.0201, 10: 0.0575, 14: 0.02}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5092679046136365",
@@ -226244,7 +226188,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-23T16:39:24+08:00"
+   "publish_time": "2024-10-23T16:39:24+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-afaadd",
+    "run_id": 50224323540,
+    "artifact_id": 17194912545,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b85b5bd5d12d2e8b5baff8dbc71bbbc16d7e2b0868b03fa0ac936f290788da71",
+     "duration_sec": 48.97,
+     "resolution": {
+      "width": 720,
+      "height": 960,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5092679046136365"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 74%（BV1yXkbzmErk）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 76%（BV1yXkbzmErk）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 74%（BV1yXkbzmErk）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50224323540,
+    "artifact_id": 17194912545,
+    "name": "production-reject-ly-1218-afaadd",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1yXkbzmErk）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4605648870312879",
@@ -226333,6 +226318,73 @@
    "last_error": "微博下载器未能取得媒体",
    "failure_stage": "source-fetch",
    "source_check_retry_after": 1797569789
+  },
+  {
+   "source_url": "https://m.weibo.cn/detail/5143668157319443",
+   "source": "weibo_search",
+   "author": "琅琊榜首张大仙",
+   "title": "林园最新直播！ http://t.cn/A6BcZ7zR ​​​",
+   "video_id": "https://f.video.weibocdn.com/o0/aoPy4ApUlx08mDvHu1VS01041207o6sx0E030.mp4",
+   "speech_date_context": {
+    "date": null,
+    "verified": false,
+    "basis": "unknown"
+   },
+   "publish_time": "2025-03-13T09:31:56+08:00",
+   "slug": "ly-hist4-1121-9245a4-clause",
+   "key": "ly-hist4-1121-9245a4-clause",
+   "ts": 1797568924,
+   "delay_hours": 0,
+   "asset_url": "https://m.weibo.cn/detail/5143668157319443",
+   "editorial_profile": "baseline",
+   "output_layout": "auto",
+   "historical_parent": "ly-1121-9245a4",
+   "required_presentation_version": 2,
+   "production_rules_version": 2026090604,
+   "recovery_origin_run_id": 50221865840,
+   "production_failure_summary": {
+    "slug": "ly-hist4-1121-9245a4-clause",
+    "run_id": 50221865840,
+    "artifact_id": 17194012816,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "62a7f70626c47e67ee7b32391141a9725870729d61628b6d58d5f37ab0634df6",
+     "duration_sec": 3413.22,
+     "resolution": {
+      "width": 1006,
+      "height": 576,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/5143668157319443"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓）"
+     }
+    ]
+   },
+   "failed": false,
+   "failure_evidence": {
+    "run_id": 50221865840,
+    "artifact_id": 17194012816,
+    "name": "production-reject-ly-hist4-1121-9245a4-clause",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓），还是被\"}]",
+   "source_quality_rejected": false,
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {
+    "transcript-review-model-v3": {
+     "run_id": 50221865840,
+     "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓），还是被\"}]",
+     "ts": 1797568924
+    }
+   },
+   "source_check_exhausted": false,
+   "source_check_retry_after": 1797568923,
+   "source_check_run_id": 50221865840
   }
  ],
  "makeup_receipts": {
@@ -377489,6 +377541,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/aoPy4ApUlx08mDvHu1VS01041207o6sx0E030.mp4",
    "ts": 1797568285,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"他我说你这个，他就给我说他现在一股都没有。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"共同字串为'他说他现在一股都没有'，但字幕显示'他我说你这个，他就给我说他现在一股都没有'。此处存在明显的冗余或错乱：'他我说你这个'与后文'他就给我说'语义重复且结构混乱。关键歧义在于'一股都没有'是原话（表示完全没有股票/持仓），还是被\"}]"
+  },
+  {
+   "slug": "ly-1218-afaadd",
+   "key": "weibo_search:5092679046136365",
+   "video_id": "https://f.video.weibocdn.com/o0/fjtJe7yLlx08j15lp7ja01041200iLev0E010.mp4",
+   "ts": 1797568900,
+   "error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1yXkbzmErk）"
   }
  ],
  "reviewed_third_video_0910": {
