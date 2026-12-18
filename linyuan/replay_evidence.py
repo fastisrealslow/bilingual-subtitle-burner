@@ -64,8 +64,24 @@ def recognition_notes(digest, start, end, text):
             and start <= row['window'][0]-2 and end >= row['window'][1]+2]
 
 
-def mark_paused_repeats(cues, digest):
-    """Punctuate only measured two-digit restarts. Preserve digits and word times."""
+def speech_restart(cue, nxt):
+    import re
+    text=cue['text']
+    match=re.fullmatch(r'([他她我你])([我你他她]说[你我他她](?:这个|那个))，',text)
+    chars=cue.get('caption_chars') or []
+    after=nxt.get('caption_chars') or []
+    if (not match or text[0]==text[1] or not nxt['text'].startswith(text[0])
+            or not after or after[0][0]!=text[0] or len(chars)!=len(text)
+            or ''.join(c[0] for c in chars)!=text):
+        return None
+    left=chars[1][1]-chars[0][2]
+    right=after[0][1]-chars[-2][2]
+    if .20<=left<=.8 and .8<=right<=2:
+        return match[2],[round(left*1000),round(right*1000)]
+
+
+def mark_paused_repeats(cues, digest, readings=()):
+    """Punctuate measured restarts with independent recognition support. Preserve digits and word times."""
     import re
     if not cues:
         return cues, []
@@ -92,6 +108,20 @@ def mark_paused_repeats(cues, digest):
                              caption_chars=chars[:k]+[['，',stop,stop]]+chars[k:])
             changes.append(dict(cue=n,before=word,after=word[:2]+'，'+word[2:],
                                 start=stop,end=resume,proofs=[r]))
+    for r in readings:
+        if (not r.get('restart_ms') or r['sensevoice']!=2 or r['paraformer']!=2
+                or r['quote'] not in r['agreement']):
+            continue
+        for n,c in enumerate(result[:-1]):
+            if (c['start']!=r['cue_start'] or
+                    speech_restart(c,result[n+1])!=(r['quote'],r['restart_ms'])):
+                continue
+            chars=c['caption_chars']
+            stop=chars[0][2]
+            text=c['text'][0]+'，'+c['text'][1:]
+            result[n]=dict(c,text=text,caption_chars=chars[:1]+[['，',stop,stop]]+chars[1:])
+            changes.append(dict(cue=n,before=c['text'],after=text,start=stop,
+                                end=chars[1][1],proofs=[r]))
     return result, changes
 
 

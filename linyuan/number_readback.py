@@ -48,6 +48,15 @@ def compare(src, cues, root):
         for index,cue in enumerate(cues):
             context=''.join(c['text'] for c in cues[max(0,index-1):index+2])
             context=re.sub(r'[^一-鿿0-9a-zA-Z]', '',context)
+            if index+1<len(cues):
+                from replay_evidence import speech_restart
+                nxt=cues[index+1]
+                restart=speech_restart(cue,nxt)
+                if restart and nxt['start']>=8 and nxt['start']-cue['start']<5:
+                    word,gaps=restart
+                    row=observe(wav,root/'sv',root/'para',int(nxt['start'])-6,
+                                int(nxt['end'])+6,word,context=context)
+                    results.append(dict(row,cue_start=cue['start'],restart_ms=gaps))
             # Also check short industry labels, without expanding them to named companies.
             terms=re.finditer(PHRASE.pattern+r'|[一-鿿]{1,3}(?:药企|车企|房企)(?=[，。；、]|$)',cue['text'])
             for m in terms:
