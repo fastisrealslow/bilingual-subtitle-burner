@@ -223375,7 +223375,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"这个时候，我认为医药股的这个不管是中药还是，呃，呃，这这这是那个现代制药是吧？\", \"suspect_quote\": \"这这这是那个现代制药是吧\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词与专名粘连导致实体识别不清，无法确认是否为具体公司名或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 13, \"quote\": \"啊，我们统计了一下，比如说五六十年代，这个这个这个三几年，三四十年代出生的，中国现在能够就是用用这用这个药药品的啊，相关药品的，那么大概是三千多万人。\", \"suspect_quote\": \"三几年，三四十年代\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表述混乱，前后矛盾（五六十年代 vs 三四十年代），需核实具体出生年份区间。\"}, {\"sentence_id\": 13, \"quote\": \"啊，我们统计了一下，比如说五六十年代，这个这个这个三几年，三四十年代出生的，中国现在能够就是用用这用这个药药品的啊，相关药品的，那么大概是三千多万人。\", \"suspect_quote\": \"三千多万人\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值单位模糊，需确认是“人”还是“万人”，避免数量级误读。\"}, {\"sentence_id\": 14, \"quote\": \"那么到二十年以后，这个年龄的段的人就，是大概是四亿，接近四亿。\", \"suspect_quote\": \"四亿，接近四亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值重复且无明确单位（是“人”还是“万人”），需核实人口基数具体量级。\"}, {\"sentence_id\": 18, \"quote\": \"这里我今天上午还跟一个，就是当初我们这个投资大概这个是在一一年，还到一五年。\", \"suspect_quote\": \"一一年，还到一五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份表述不规范（“一一年”），且时间跨度逻辑需结合上下文确认。\"}, {\"sentence_id\": 19, \"quote\": \"最早我们介入这个公司是一五年，我正好当时就一三年介入介入了一个，就是心脏病用药的，这是个中药企业。\", \"suspect_quote\": \"一三年介入介入了一个\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份与动词重复，需确认具体介入时间及动作对象。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5292397275382156",
@@ -223564,7 +223565,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配362/499，总帧数682；身份匹配但人脸短边不足96px的帧数137",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5282609304961283",
@@ -223620,7 +223622,8 @@
    },
    "last_error": "整段取景预检：源 25.47s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5293906457789215",
@@ -223643,7 +223646,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-01T23:25:18+08:00"
+   "publish_time": "2026-05-01T23:25:18+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-a6d7f4",
+    "run_id": 50191460844,
+    "artifact_id": 17180883777,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b7ea2ee7f8811e3cbc2c3b337ed998030c96defb72ca8405a3f26a6ca6d49b18",
+     "duration_sec": 154.11,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5293906457789215"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 135.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50191460844,
+    "artifact_id": 17180883777,
+    "name": "production-reject-ly-1218-a6d7f4",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 135.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5291539023530414",
@@ -223676,7 +223728,8 @@
    },
    "last_error": "原始素材短边 360 < 480（360x640），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5269218396212475",
@@ -223699,7 +223752,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-22T20:23:46+08:00"
+   "publish_time": "2026-02-22T20:23:46+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-428ef4",
+    "run_id": 50193005136,
+    "artifact_id": 17182190757,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7ec7cd1135763626342d0752e57fbe673c7d93756594443dfb51e1b33047b3f0",
+     "duration_sec": 381.69,
+     "resolution": {
+      "width": 1280,
+      "height": 716,
+      "short_edge": 716
+     },
+     "source_url": "https://m.weibo.cn/detail/5269218396212475"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 16.03s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾的回答由零散的列举组成，缺乏核心观点句和结论性解释。虽然提到了‘稳定股息率’和‘基础设施’，但这些都是名词性短语而非完整的投资判断陈述；整段话以开放式列举结束，没有给出‘因此应该关注哪些行业’或‘这些行业具有 XX 特征’这样的最终结论，属于未回答的新问题结尾（即观众/听众期待一个判断却只得到了一串名词）；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50193005136,
+    "artifact_id": 17182190757,
+    "name": "production-reject-ly-1218-428ef4",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 16.03s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5236470237103270",
@@ -374160,6 +374250,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/C70pI2Rnlx08y4lXCWLe01041200ODgN0E010.mp4",
    "ts": 1797554418,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"这个时候，我认为医药股的这个不管是中药还是，呃，呃，这这这是那个现代制药是吧？\", \"suspect_quote\": \"这这这是那个现代制药是吧\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词与专名粘连导致实体识别不清，无法确认是否为具体公司名或泛指。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 13, \"quote\": \"啊，我们统计了一下，比如说五六十年代，这个这个这个三几年，三四十年代出生的，中国现在能够就是用用这用这个药药品的啊，相关药品的，那么大概是三千多万人。\", \"suspect_quote\": \"三几年，三四十年代\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表述混乱，前后矛盾（五六十年代 vs 三四十年代），需核实具体出生年份区间。\"}, {\"sentence_id\": 13, \"quote\": \"啊，我们统计了一下，比如说五六十年代，这个这个这个三几年，三四十年代出生的，中国现在能够就是用用这用这个药药品的啊，相关药品的，那么大概是三千多万人。\", \"suspect_quote\": \"三千多万人\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值单位模糊，需确认是“人”还是“万人”，避免数量级误读。\"}, {\"sentence_id\": 14, \"quote\": \"那么到二十年以后，这个年龄的段的人就，是大概是四亿，接近四亿。\", \"suspect_quote\": \"四亿，接近四亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数值重复且无明确单位（是“人”还是“万人”），需核实人口基数具体量级。\"}, {\"sentence_id\": 18, \"quote\": \"这里我今天上午还跟一个，就是当初我们这个投资大概这个是在一一年，还到一五年。\", \"suspect_quote\": \"一一年，还到一五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份表述不规范（“一一年”），且时间跨度逻辑需结合上下文确认。\"}, {\"sentence_id\": 19, \"quote\": \"最早我们介入这个公司是一五年，我正好当时就一三年介入介入了一个，就是心脏病用药的，这是个中药企业。\", \"suspect_quote\": \"一三年介入介入了一个\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"年份与动词重复，需确认具体介入时间及动作对象。\"}]"
+  },
+  {
+   "slug": "ly-1218-428ef4",
+   "key": "weibo_search:5269218396212475",
+   "video_id": "https://f.video.weibocdn.com/o0/ArvsGRQylx08vy6DHCSA01041201jRxK0E010.mp4",
+   "ts": 1797554922,
+   "error": "整段取景预检：源 16.03s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1218-a6d7f4",
+   "key": "weibo_search:5293906457789215",
+   "video_id": "https://f.video.weibocdn.com/u0/nuEWUW9Fgx08xiLFkWuk01041200RdwQ0E010.mp4",
+   "ts": 1797554923,
+   "error": "整段取景预检：源 135.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
