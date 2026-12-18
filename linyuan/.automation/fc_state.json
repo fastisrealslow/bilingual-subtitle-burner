@@ -226913,7 +226913,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-17T19:58:47+08:00"
+   "publish_time": "2026-06-17T19:58:47+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-5e17a1",
+    "run_id": 50232870932,
+    "artifact_id": 17199157515,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b854403a1fe2adabbabe27c551249ff080398b1baf6eaf6abe8e9a07da9048af",
+     "duration_sec": 229.18,
+     "resolution": {
+      "width": 1920,
+      "height": 1072,
+      "short_edge": 1072
+     },
+     "source_url": "https://m.weibo.cn/detail/5310886715593370"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 136.88s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 38.29s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾回答中关键信息缺失且语句破碎：'它生生产的这个可以提'语义不通，'比那个还减肥效益'缺少明确比较对象（'那个'指代不明），'更这个效疗效'存在口吃和重复。虽然提到了具体数据'高百分之三十到四十'，但由于前半句逻辑链条断裂，无法构成一个完整、可独立理解的判断或结论。；原文问题：[[\"那么中国现在您一家企业，它生生产的这个可以提，比那个，虽然临床还没做完，但是已经就是发现，就它比那个还减肥效益或者是治疗糖尿病的效益，更这个效疗效，呃高百分之三十到四十。\", \"句子中包含严重口语化错误和指代不明：'生生产的这个可以提'疑似识别错误或口误导致语义不通；'比那个还减肥效"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50232870932,
+    "artifact_id": 17199157515,
+    "name": "production-reject-ly-1218-5e17a1",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 136.88s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5292032505679536",
@@ -227019,7 +227060,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-06T20:19:03+08:00"
+   "publish_time": "2026-06-06T20:19:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-c14f1d",
+    "run_id": 50234155882,
+    "artifact_id": 17199945885,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dcdc30ddd040e6a4933aa85f5c6ff4b7ed0d8907028087f214965fa54109c01a",
+     "duration_sec": 209.82,
+     "resolution": {
+      "width": 1920,
+      "height": 816,
+      "short_edge": 816
+     },
+     "source_url": "https://m.weibo.cn/detail/5306905549342369"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 15.25s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 64%（BV1ruev6XE4S）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 28.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50234155882,
+    "artifact_id": 17199945885,
+    "name": "production-reject-ly-1218-c14f1d",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 15.25s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5078408010925283",
@@ -378306,6 +378388,20 @@
    "video_id": "https://f.video.weibocdn.com/002Eeaeygx07GdWYKgty01041204ruwB0E020.mp4",
    "ts": 1797573021,
    "error": "微博视频访问受限，停止下载"
+  },
+  {
+   "slug": "ly-1218-c14f1d",
+   "key": "weibo_search:5306905549342369",
+   "video_id": "https://f.video.weibocdn.com/o0/HRPcTO1blx08ydYWMidG010412015Lfs0E010.mp4",
+   "ts": 1797573637,
+   "error": "整段取景预检：源 15.25s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1218-5e17a1",
+   "key": "weibo_search:5310886715593370",
+   "video_id": "https://f.video.weibocdn.com/o0/g7GmpCHRlx08yvvxzQKs01041201GrsV0E010.mp4",
+   "ts": 1797573638,
+   "error": "整段取景预检：源 136.88s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
