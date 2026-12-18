@@ -6444,13 +6444,13 @@
       "family": "simuwang_2026_10_15",
       "priority": 0,
       "status": "retry_wait",
-      "attempts": 55,
+      "attempts": 56,
       "family_status": "search_clue_not_verified",
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1797458035.9718602,
-      "next_retry_at": 1797544435.9718602,
+      "last_attempt_at": 1797554913.7067585,
+      "next_retry_at": 1797641313.7067585,
       "download_partial_bytes": 0
     },
     "5c2f622b708b2e66cb4d": {
@@ -6840,12 +6840,12 @@
       "family": "unresolved",
       "priority": 1,
       "status": "retry_wait",
-      "attempts": 43,
+      "attempts": 44,
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1797082525.3782148,
-      "next_retry_at": 1797168925.3782148,
+      "last_attempt_at": 1797554918.6638677,
+      "next_retry_at": 1797641318.6638677,
       "download_partial_bytes": 0
     },
     "e30a9b72bb23342e51e2": {
@@ -9424,13 +9424,13 @@
       "family": "simuwang_2026_10_15",
       "priority": 0,
       "status": "retry_wait",
-      "attempts": 30,
+      "attempts": 31,
       "family_status": "search_clue_not_verified",
       "fingerprint_cache_available": false,
       "cache_recovery_needed": false,
       "last_error": "CalledProcessError",
-      "last_attempt_at": 1797458038.199352,
-      "next_retry_at": 1797544438.199352,
+      "last_attempt_at": 1797554915.9850044,
+      "next_retry_at": 1797641315.9850044,
       "download_partial_bytes": 0
     },
     "6c13140a102fb9791d16": {
@@ -11453,18 +11453,24 @@
       "new_ids": []
     },
     "maotai_table_exchange|林园 茅台 晚宴 红衬衫": {
-      "status": "searched",
+      "status": "retry_wait",
       "checked_at": 1797235419.3128223,
-      "next_retry_at": 1797278619.3128223,
+      "next_retry_at": 1797576510.1324081,
       "found": 1,
-      "new_ids": []
+      "new_ids": [],
+      "attempts": 1,
+      "last_error": "RuntimeError",
+      "last_attempt_at": 1797554910.1324081
     },
     "fudan_2026_05|林园 复旦 2026 5月23 完整版": {
-      "status": "searched",
+      "status": "retry_wait",
       "checked_at": 1797311882.8628013,
-      "next_retry_at": 1797355082.8628013,
+      "next_retry_at": 1797576510.1324081,
       "found": 4,
-      "new_ids": []
+      "new_ids": [],
+      "attempts": 1,
+      "last_error": "RuntimeError",
+      "last_attempt_at": 1797554910.1324081
     },
     "gelong_conversation|格隆对话林园 完整版": {
       "status": "searched",
@@ -11543,11 +11549,14 @@
       "new_ids": []
     },
     "simuwang_2026_10_15|林园 私募排排网 2026 10月15日 完整版": {
-      "status": "searched",
+      "status": "retry_wait",
       "checked_at": 1797501623.6349878,
-      "next_retry_at": 1797544823.6349878,
+      "next_retry_at": 1797576510.1324081,
       "found": 4,
-      "new_ids": []
+      "new_ids": [],
+      "attempts": 1,
+      "last_error": "RuntimeError",
+      "last_attempt_at": 1797554910.1324081
     },
     "simuwang_2026_10_15|林园 看好AI大时代 但我不会投个股 完整版": {
       "status": "searched",
@@ -11558,20 +11567,51 @@
     }
   },
   "reference_refresh": {
-    "status": "searched",
+    "status": "retry_next_run",
+    "error": "RuntimeError",
     "new_bvids": [
-      "BV18gU4zcEyY",
-      "BV1idUxz6Ehh"
+      "BV1auUbzzEFk"
     ],
     "collections": {
       "account_feed_complete": false,
-      "collection_listing_complete": true,
+      "collection_listing_complete": false,
       "discovery": "public_collections_plus_existing_reference_catalog",
-      "errors": []
+      "errors": [
+        {
+          "stage": "collection_page",
+          "season_id": 6285434,
+          "page": 6,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 6334328,
+          "page": 1,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 6790738,
+          "page": 1,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 5016608,
+          "page": 1,
+          "error": "ValueError"
+        },
+        {
+          "stage": "collection_page",
+          "season_id": 6836119,
+          "page": 1,
+          "error": "ValueError"
+        }
+      ]
     }
   },
-  "search_cursor": 3,
-  "updated_at": 1797542560,
-  "last_run_id": "50159175016",
+  "search_cursor": 5,
+  "updated_at": 1797554918,
+  "last_run_id": "50194460056",
   "audio_match_candidates": []
 }
