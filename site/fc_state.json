@@ -235552,7 +235552,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-11-26T12:58:54+08:00"
+   "publish_time": "2023-11-26T12:58:54+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-82b8d4",
+    "run_id": 50408373130,
+    "artifact_id": 17275729799,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8dd238e587fe4b557decc9440162a1267d5f4d5851282adc29832e4c0f911c86",
+     "duration_sec": 269.79,
+     "resolution": {
+      "width": 720,
+      "height": 960,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4972310779926126"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 37.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾在提供的原话中完全没有回答主持人的问题，既没有给出是否坚守赛道的判断，也没有从人性角度进行分析，更无对粉丝请求的回应。片段以主持人提问和串场结束，属于未回答的新问题结尾，无法独立成片。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 213.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50408373130,
+    "artifact_id": 17275729799,
+    "name": "production-reject-ly-1218-82b8d4",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 37.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4953834327378195",
@@ -235608,7 +235649,8 @@
    },
    "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1BCQ9B5EXW",
@@ -235664,7 +235706,8 @@
    },
    "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾的回答偏离了主持人关于‘投资信仰’的核心提问，未形成针对该主题的完整判断或解释，属于话题转移而非无效回答。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1wX4y1i7Hv",
@@ -388419,6 +388462,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/I3B6Wgp8gx0899YFFsZi01041200yEF50E010.mp4",
    "ts": 1797636697,
    "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1218-82b8d4",
+   "key": "weibo_search:4972310779926126",
+   "video_id": "https://f.video.weibocdn.com/u0/449do1e8gx08atiE7gjS01041200TGWH0E010.mp4",
+   "ts": 1797637394,
+   "error": "整段取景预检：源 37.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
