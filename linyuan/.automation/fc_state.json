@@ -234186,7 +234186,8 @@
     "name": "production-reject-ly-1218-0896f0",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5227729916265304",
@@ -234297,7 +234298,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5314891393271180",
@@ -234353,7 +234355,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/130，总帧数648；身份匹配但人脸短边不足96px的帧数130",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5197675305632880",
@@ -234386,7 +234389,8 @@
    },
    "last_error": "原始素材短边 360 < 480（490x360），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5195619389673829",
@@ -234409,7 +234413,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-03T18:07:35+08:00"
+   "publish_time": "2025-08-03T18:07:35+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-49abe4",
+    "run_id": 50386247270,
+    "artifact_id": 17266177509,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7aed56c67f1320e9fd986bcb621426caa0dc71f24c0782702a0caf355be35e70",
+     "duration_sec": 53.78,
+     "resolution": {
+      "width": 888,
+      "height": 664,
+      "short_edge": 664
+     },
+     "source_url": "https://m.weibo.cn/detail/5195619389673829"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 74%（BV1jdyGzbExL）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50386247270,
+    "artifact_id": 17266177509,
+    "name": "production-reject-ly-1218-49abe4",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1jdyGzbExL）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5186125137183096",
@@ -234478,7 +234515,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-11-28T14:59:25+00:00"
+   "publish_time": "2023-11-28T14:59:25+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-6bf192",
+    "run_id": 50386345380,
+    "artifact_id": 17267560105,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5602916aa9ff1e5cb669a51d5801ae74e82f3e2feaa57de430f553c1bb6e0120",
+     "duration_sec": 21.0,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV17Q4y1t7PH"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50386345380,
+    "artifact_id": 17267560105,
+    "name": "production-reject-ly-1218-6bf192",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -386905,6 +386975,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/uLmqJdx5lx08uWOXjwCQ01041208xgl30E040.mp4",
    "ts": 1797627116,
    "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸"
+  },
+  {
+   "slug": "ly-1218-6bf192",
+   "key": "bilibili_search:BV17Q4y1t7PH",
+   "video_id": "BV17Q4y1t7PH",
+   "ts": 1797627825,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1218-49abe4",
+   "key": "weibo_search:5195619389673829",
+   "video_id": "https://f.video.weibocdn.com/o0/XNzHiRmllx08qkauB8YM01041200bQm70E010.mp4",
+   "ts": 1797627826,
+   "error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1jdyGzbExL）"
   }
  ],
  "reviewed_third_video_0910": {
