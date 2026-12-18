@@ -227087,7 +227087,8 @@
    },
    "last_error": "整段取景预检：源 153.90s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5306905549342369",
@@ -227216,7 +227217,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4699014727471445",
@@ -227272,7 +227274,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/611，总帧数3054；身份匹配但人脸短边不足96px的帧数554",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1Msg56UEmR",
@@ -227295,7 +227298,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-12T11:23:15+00:00"
+   "publish_time": "2026-08-12T11:23:15+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-dd758f",
+    "run_id": 50237921145,
+    "artifact_id": 17200654689,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "be67655c27ad8c943f9a18667e034d7fe855391bf52d47f46e14c7d05c2e339b",
+     "duration_sec": 143.82,
+     "resolution": {
+      "width": 1920,
+      "height": 1078,
+      "short_edge": 1078
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Msg56UEmR"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 88%（BV1fHn167EUf）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1mEnQ6CECw）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50237921145,
+    "artifact_id": 17200654689,
+    "name": "production-reject-ly-1218-dd758f",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1fHn167EUf）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1xUuz6LEaT",
@@ -227341,7 +227381,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-19T11:55:28+00:00"
+   "publish_time": "2026-06-19T11:55:28+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-3b2ab1",
+    "run_id": 50237962843,
+    "artifact_id": 17201935493,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ac10dd5f9be175305a434cc63181c22c870b1426eec3c2758cdb08b93808b561",
+     "duration_sec": 185.92,
+     "resolution": {
+      "width": 1920,
+      "height": 1072,
+      "short_edge": 1072
+     },
+     "source_url": "https://www.bilibili.com/video/BV16vjB6DE4S"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50237962843,
+    "artifact_id": 17201935493,
+    "name": "production-reject-ly-1218-3b2ab1",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1f8j36uEb8",
@@ -378640,6 +378717,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/sw4BLpPVgx08vBeG7X5m01041201iQgX0E010.mp4",
    "ts": 1797574680,
    "error": "整段取景预检：源 153.90s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1218-3b2ab1",
+   "key": "bilibili_search:BV16vjB6DE4S",
+   "video_id": "BV16vjB6DE4S",
+   "ts": 1797575267,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1218-dd758f",
+   "key": "bilibili_search:BV1Msg56UEmR",
+   "video_id": "BV1Msg56UEmR",
+   "ts": 1797575268,
+   "error": "与已发布内容文字指纹重复：转写片段重合 88%（BV1fHn167EUf）"
   }
  ],
  "reviewed_third_video_0910": {
