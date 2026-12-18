@@ -231380,7 +231380,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1ejWGzYEw8",
@@ -231525,7 +231526,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-02-22T21:39:19+08:00"
+   "publish_time": "2021-02-22T21:39:19+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-f00ab7",
+    "run_id": 50329928340,
+    "artifact_id": 17242849295,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3a47f845348ae732a0a97ea26b7132c3c6feeb7a6cf514a0dcf5afb7a80ce9e0",
+     "duration_sec": 143.64,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4607517167978815"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 43.77s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 28.00s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 84.33s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50329928340,
+    "artifact_id": 17242849295,
+    "name": "production-reject-ly-1218-f00ab7",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 43.77s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5026353669736719",
@@ -231548,7 +231590,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-04-23T16:06:03+08:00"
+   "publish_time": "2024-04-23T16:06:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-5e3f8d",
+    "run_id": 50331532846,
+    "artifact_id": 17242726447,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f75840ea8296dbaf985da5d45de44421c8c3adf3ca0ccdb92b9bdcc6b4001d0c",
+     "duration_sec": 128.07,
+     "resolution": {
+      "width": 1080,
+      "height": 1306,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5026353669736719"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 92%（BV1bGnb6JE7s）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50331532846,
+    "artifact_id": 17242726447,
+    "name": "production-reject-ly-1218-5e3f8d",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 92%（BV1bGnb6JE7s）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1YtHTeWEMh",
@@ -231581,7 +231656,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{9: 0.1974, 10: 0.1105, 11: 0.1214, 12: 0.0764, 13: 0.1171, 14: 0.1382, 15: 0.1104, 16: 0.1429, 17: 0.1318, 18: 0.1558}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4974826424369946",
@@ -383762,6 +383838,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/000k0WOdlx07TKcIN8OA01041200eTTj0E010.mp4",
    "ts": 1797609709,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1218-5e3f8d",
+   "key": "weibo_search:5026353669736719",
+   "video_id": "https://f.video.weibocdn.com/o0/Aw8sfcbjlx08ej9OuX0I01041200k7Xm0E010.mp4",
+   "ts": 1797610366,
+   "error": "与已发布内容文字指纹重复：转写片段重合 92%（BV1bGnb6JE7s）"
+  },
+  {
+   "slug": "ly-1218-f00ab7",
+   "key": "weibo_search:4607517167978815",
+   "video_id": "https://f.video.weibocdn.com/88vEQFqOlx07KzHz3l4A010412046t2W0E020.mp4",
+   "ts": 1797610367,
+   "error": "整段取景预检：源 43.77s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
