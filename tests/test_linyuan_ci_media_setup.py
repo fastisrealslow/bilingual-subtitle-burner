@@ -107,7 +107,7 @@ def test_inventory_uses_same_real_bounded_setup_before_validation():
     assert 'apt-get' not in steps[validation_index]['run']
     # An identity-code change rechecks every retained MP4; reserve enough
     # bounded time for that pass as well as the media-tool setup above.
-    assert doc['jobs']['inventory']['timeout-minutes'] == 60
+    assert doc['jobs']['inventory']['timeout-minutes'] == 120
     assert doc['concurrency'] == {'group': 'linyuan-source-inventory', 'cancel-in-progress': False}
 
 

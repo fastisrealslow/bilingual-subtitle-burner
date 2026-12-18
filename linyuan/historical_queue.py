@@ -43,7 +43,7 @@ def task(slug):
     for row in retry_batch()+followup_batch()+portrait_batch()+trim_batch():
         if row['child'] == slug:
             return row
-        if slug and slug in (row.get('previous_followup'),row.get('prior_readback'),row.get('previous_context'),row.get('previous_clause'),row.get('previous_speech'),row.get('previous_trim')):
+        if slug and slug in (row.get('previous_followup'),row.get('prior_readback'),row.get('previous_context'),row.get('previous_clause'),row.get('previous_speech'),row.get('previous_trim'),row.get('previous_copy')):
             return dict(row,child=slug)
     return next((r for r in PLAN if slug and slug in (r['child'],r['previous_child'],r.get('preflight_child'))), None)
 
@@ -85,8 +85,7 @@ def eligible(row,state,inventory,items,seeds,active):
     parent=entries.get(slug) or {}
     if child in entries or child in state.get('published',{}):
         return 'already_requested'
-    prior=row.get('previous_speech')
-    if prior:
+    for prior in filter(None,(row.get('previous_speech'),row.get('previous_copy'))):
         if prior in state.get('published',{}) or entries.get(prior,{}).get('uploading'):
             return 'restricted'
         if any(r.get('slug')==prior and any(p.get('status')=='verified' for p in r.get('parts',[]))

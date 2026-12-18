@@ -817,6 +817,15 @@ def quantity_range_error(title, cover, source):
 
 def reported_position_error(title,cover,transcript):
     """Keep a speaker's position separate from a reported sale or joke."""
+    pending=re.search(r'(?:要不要|需不需要|是否|考虑)[^。！？]{0,18}加仓',transcript)
+    decision=re.search(r'(?:决定|明确|我就|最后|放弃|不再)[^。！？]{0,6}加仓',transcript)
+    metrics=re.search(r'(?:门诊|就诊量|销售额)[^。！？]{0,18}(?:增加一倍|翻倍)',transcript)
+    for copy in (title,cover):
+        if pending and not decision and re.search(r'(?:放弃|决定|停止|不再|取消|拒绝)加仓|加仓.{0,3}工厂',copy):
+            return '考虑是否加仓不能写成决定，参观工厂不代表交易对象是工厂'
+        if metrics and not re.search(r'(?:药需|药物需求|用药量)[^。！？]{0,8}(?:增加一倍|翻倍)',transcript):
+            if re.search(r'(?:药需|药物需求|用药量|用药需求)[^。！？]{0,10}(?:翻倍|增加一倍)',copy):
+                return '不能将销售额、就诊量的变化归给药物需求'
     disengaged=re.search(r'(?:没(?:有)?|不再)关注.{0,70}?我(?:们)?(?:还(?:有|持有)|仍持有)',transcript,re.S)
     sale=re.search(r'(?:我|我们)(?:当时|就|已经|曾经|全部|后来|又|都|早就|把它|把股票){0,4}(?:清仓|退出|卖光|卖完|卖了|卖掉)',transcript)
     jokes=re.findall(r'(?:逗[他她你]|开玩笑|说笑)[^。！？]{0,24}?赚(?:到)?([零〇一二两三四五六七八九十百千万亿0-9]+倍)',transcript)
@@ -2113,6 +2122,10 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
                     source_heading+='原话明确未研究，并只转述别人说法。涉及这条转述的判断时，标题与封面各自保留“听说”；仅写“未研究”不等于保留转述。也可以只写本人明确的做法，不把转述写成已证实的结论。“没参与”是没有参加，不是先参加再“退出”，不可新增持仓经历。\n'
                 if relation_error('选择龙头','选择龙头',''.join(draft_source.values())):
                     source_heading+='原文明确说龙头尚未形成。写到龙头时，标题与封面必须保留“没有、尚未、未来、可能成为”等原有阶段；不能写成选定现成龙头，不能只添加限定词却保留相反做法。\n'
+                if re.search(r'(?:要不要|需不需要|是否|考虑)[^。！？]{0,18}加仓',transcript):
+                    source_heading+='只写文中明确表达的投资思路。考虑加仓不是决定买卖。不要写交易动作或收益倍数。优先引用嘉宾最后的理由和实际案例。\n'
+                if re.search(r'(?:门诊|就诊量|销售额)[^。！？]{0,18}(?:增加一倍|翻倍)',transcript):
+                    source_heading+='聚焦人口结构和医药开支之间的联系，保留历史时间。不要把就诊量、销售额当作用药需求量。不要写成现在的买入信号。\n'
                 draft_retry=(f'第{attempt+1}轮重新拟稿；上轮未通过原文或文案检查。只从下方嘉宾原话重新提炼判断，不延续上轮措辞。\n' if last_error else '')
                 # Preserve actionable failed checks, without injecting the old
                 # fabricated claim into factual drafting. Run169 discarded all
