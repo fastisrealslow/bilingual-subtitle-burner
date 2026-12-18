@@ -226302,7 +226302,8 @@
     "name": "production-reject-ly-1218-09425e",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://m.weibo.cn/detail/5143668157319443",
@@ -226392,7 +226393,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-29T12:32:35+00:00"
+   "publish_time": "2026-05-29T12:32:35+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-e5c40b",
+    "run_id": 50226832315,
+    "artifact_id": 17195583954,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b9ef38a991cd3fb8c4ffeb80ceec48383542fe134768e7e523837d3f55cb180d",
+     "duration_sec": 39.73,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV15VVY6SEwJ"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1.86s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 10.76s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 15.93s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50226832315,
+    "artifact_id": 17195583954,
+    "name": "production-reject-ly-1218-e5c40b",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1.86s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1CwGJ6dETV",
@@ -226448,7 +226490,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1BFLa64Ewr",
@@ -226504,7 +226547,8 @@
    },
    "last_error": "源视频比选段短0.250秒，须重新核对音视频边界",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1bsLw6fEE3",
@@ -226560,7 +226604,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://m.weibo.cn/detail/5143668157319443",
@@ -377851,6 +377896,13 @@
    "video_id": "https://f.video.weibocdn.com/0031Xt3Ygx07KrtGblD101041203t8se0E020.mp4",
    "ts": 1797570021,
    "error": "与已发布内容文字指纹重复：转写片段重合 91%（BV1RCn76bE4M）"
+  },
+  {
+   "slug": "ly-1218-e5c40b",
+   "key": "bilibili_search:BV15VVY6SEwJ",
+   "video_id": "BV15VVY6SEwJ",
+   "ts": 1797570557,
+   "error": "整段取景预检：源 1.86s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
