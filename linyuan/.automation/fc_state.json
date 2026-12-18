@@ -224089,7 +224089,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0264, 2: -0.0169, 3: 0.0144, 4: 0.0078, 5: -0.0562, 6: -0.055, 7: -0.0789, 8: 0.0327, 9: -0.0078, 10: -0.0047, 11: -0.0465, 12: -0.022, 13: 0.0198, 17: 0.0308, 18: -0.1075}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4871091497730357",
@@ -224112,7 +224113,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-02-20T05:29:36+08:00"
+   "publish_time": "2023-02-20T05:29:36+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-bae13c",
+    "run_id": 50199032529,
+    "artifact_id": 17184475190,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "159eb1eef2f9e116a8a3caf880b950857f0db4b490099987bb9727b732087dbc",
+     "duration_sec": 137.09,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4871091497730357"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50199032529,
+    "artifact_id": 17184475190,
+    "name": "production-reject-ly-1218-bae13c",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4870529032655889",
@@ -374577,6 +374611,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/jk0qKU0flx08pTMN72JO01041201d3Z50E010.mp4",
    "ts": 1797556755,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0264, 2: -0.0169, 3: 0.0144, 4: 0.0078, 5: -0.0562, 6: -0.055, 7: -0.0789, 8: 0.0327, 9: -0.0078, 10: -0.0047, 11: -0.0465, 12: -0.022, 13: 0.0198, 17: 0.0308, 18: -0.1075}"
+  },
+  {
+   "slug": "ly-1218-bae13c",
+   "key": "weibo_search:4871091497730357",
+   "video_id": "https://f.video.weibocdn.com/u0/CbPrHJwbgx083hNiKvna01041200v5VC0E010.mp4",
+   "ts": 1797557364,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
