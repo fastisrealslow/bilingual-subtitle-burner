@@ -26,11 +26,24 @@ def portrait_batch():
     return [dict(r,child=r['portrait_retry']) for r in retry_batch() if r.get('portrait_retry')]
 
 
+def trim_batch():
+    rows=[]
+    for parent in PLAN:
+        if 'trim' not in parent:
+            continue
+        trim=parent['trim']
+        (lo,hi),=trim['ranges']
+        if not (120<=hi-lo<=330 and any(a==lo and hi<b for a,b in parent['ranges'])):
+            raise ValueError('历史裁尾必须保留原开头并在原区间内结束')
+        rows.append(dict(parent,child=trim['child'],ranges=trim['ranges']))
+    return rows
+
+
 def task(slug):
-    for row in retry_batch()+followup_batch()+portrait_batch():
+    for row in retry_batch()+followup_batch()+portrait_batch()+trim_batch():
         if row['child'] == slug:
             return row
-        if slug and slug in (row.get('previous_followup'),row.get('prior_readback'),row.get('previous_context'),row.get('previous_clause')):
+        if slug and slug in (row.get('previous_followup'),row.get('prior_readback'),row.get('previous_context'),row.get('previous_clause'),row.get('previous_speech')):
             return dict(row,child=slug)
     return next((r for r in PLAN if slug and slug in (r['child'],r['previous_child'],r.get('preflight_child'))), None)
 
@@ -72,6 +85,13 @@ def eligible(row,state,inventory,items,seeds,active):
     parent=entries.get(slug) or {}
     if child in entries or child in state.get('published',{}):
         return 'already_requested'
+    prior=row.get('previous_speech')
+    if prior:
+        if prior in state.get('published',{}) or entries.get(prior,{}).get('uploading'):
+            return 'restricted'
+        if any(r.get('slug')==prior and any(p.get('status')=='verified' for p in r.get('parts',[]))
+               for r in inventory.get('artifacts',[])):
+            return 'busy'
     if slug in F.REVIEW_PAUSED_SLUGS or child in F.REVIEW_PAUSED_SLUGS or restriction(url,seeds):
         return 'restricted'
     if parent.get('failed') or parent.get('source_url')!=url or parent.get('uploading'):
@@ -128,7 +148,7 @@ def request(row):
 
 def main():
     from fc import index as F
-    pending=[r for r in followup_batch() if r.get('previous_clause')]
+    pending=trim_batch()+[r for r in followup_batch() if r.get('previous_speech')]
     if not pending:return
     for attempt in range(24):
         row=pending.pop(0)

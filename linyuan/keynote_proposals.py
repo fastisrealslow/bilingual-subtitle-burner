@@ -307,7 +307,7 @@ def retry_windows(cues,groups):
     return [ranked[0],max(ranked[1:],key=novel)]
 
 
-def request(rows):
+def request(rows, *, minimum=20):
     if sum(len(row['description'])+1 for row in rows)>MAX_WINDOW_CHARS:
         return None  # Never truncate or split an oversized source sentence.
     starts=[row['start'] for row in rows if opening_allowed(row['text'])]
@@ -320,7 +320,7 @@ def request(rows):
     prompt=('这是原始长篇讲话的一组完整原句，现有规则没有识别出问答/章节。'
         '只提出最多三个不同的连续片段供后续独立审核，不判断成片合格，不写标题或摘要。'
         '优先本人实际经历、选择及理由，或点名公司的具体事情；没有适合的片段可返回空数组。'
-        '每段20至330秒，按原声起止秒核算，不用固定时长切割、不拼接。'
+        f'每段{minimum}至330秒，按原声起止秒核算，不用固定时长切割、不拼接。'
         '开头必须独立交代主题，保留必要问题和前提；不能从“因为/所以/它/这个”这类依赖前文的句子开始。'
         '同一件事的理由、条件、否定和自然结尾都要保留，不能只留结论。'
         '不要跨入新话题，不要把下一问及其铺垫接在前一段后面，不用寒暄或片尾凑时长。'
@@ -419,21 +419,40 @@ def validate_measured(cues,rows,schema,parsed):
 
 
 def complete_gap_candidates(cues, picks, call, diagnostics):
-    """One optional read of a single unused passage. Never splice around a gap."""
+    """Read at most two independent unused passages, never joining them."""
     occupied = [(p['start'], p['end']) for p in picks]
     if not occupied or any(cues[b]['end']-cues[a]['start']>=120 for a,b in occupied):
         return []
     groups = remaining_windows(cues, occupied + list(quoted_speaker_conflicts(cues)))
     def span(rows):
         return cues[rows[-1]['end']]['end'] - cues[rows[0]['start']]['start']
+    attempts=[]
     for rows in sorted(groups, key=span, reverse=True):
         if span(rows)<120:
             break
-        query=request(rows)
+        lo,hi=rows[0]['start'],rows[-1]['end']
+        if any(lo<=r['last'] and hi>=r['first'] for r in attempts):
+            continue
+        query=request(rows,minimum=120)
         if not query:
             continue
         prompt,schema=query
-        audit=diagnostics['complete_gap']=dict(first=rows[0]['start'],last=rows[-1]['end'])
+        props=schema['properties']['picks']['items']['properties']
+        # Avoid spending the model budget on a passage with no legal endpoints.
+        starts,ends=set(),set()
+        for a in props['start']['enum']:
+            for b in props['end']['enum']:
+                if a<=b and 120<=cues[b]['end']-cues[a]['start']<=330:
+                    starts.add(a)
+                    ends.add(b)
+        if not starts:
+            continue
+        props['start']['enum']=sorted(starts)
+        props['end']['enum']=sorted(ends)
+        audit=dict(first=lo,last=hi)
+        attempts.append(audit)
+        diagnostics['complete_gap']=audit
+        diagnostics['complete_gap_attempts']=attempts
         try:
             response=call('仅检查尚未选取的原文。若有独立完整的120至330秒论证，优先保留案例、理由和结论。'
                           '没有这样的连续长段就返回空数组，不跨题、不凑时长。\n'+prompt,schema)
@@ -451,7 +470,8 @@ def complete_gap_candidates(cues, picks, call, diagnostics):
                     not any(p['start']<=b and p['end']>=a for p in result)):
                 result.append(candidate)
         audit['proposed']=len(result)
-        return result
+        if result or len(attempts)>=2:
+            return result
     return []
 
 
