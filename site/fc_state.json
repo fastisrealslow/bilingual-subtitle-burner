@@ -226000,8 +226000,8 @@
    "publish_time": "2021-06-07T17:08:16+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-42ca57",
-    "run_id": 50125415693,
-    "artifact_id": 17149028087,
+    "run_id": 50222987309,
+    "artifact_id": 17194057728,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -226021,13 +226021,13 @@
      }
     ]
    },
-   "source_check_report_id": 17149028087,
-   "source_check_run_id": 50125415693,
+   "source_check_report_id": 17194057728,
+   "source_check_run_id": 50222987309,
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"林元称：投资医药正是时候。\", \"suspect_quote\": \"林元\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，转写为“林元”属于专名错写。\"}, {\"sentence_id\": 19, \"quote\": \"啊，对，这个来讲，我觉得林东可能有经验啊。\", \"suspect_quote\": \"林东\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文指向目标嘉宾林园，转写为“林东”属于专名错写。\"}]",
    "failure_stage": "quality-service",
    "source_check_attempts": 3,
-   "failed": false,
-   "source_check_exhausted": false,
+   "failed": true,
+   "source_check_exhausted": true,
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
      "run_id": 50125415693,
@@ -226062,8 +226062,8 @@
    "publish_time": "2021-10-17T18:40:47+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-ea11f5",
-    "run_id": 50117624812,
-    "artifact_id": 17146957196,
+    "run_id": 50223012859,
+    "artifact_id": 17194427278,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -226087,15 +226087,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50117624812,
-    "artifact_id": 17146957196,
+    "run_id": 50223012859,
+    "artifact_id": 17194427278,
     "name": "production-reject-ly-1217-ea11f5",
     "retained": true
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"哎，有他老有有，我们周业很多人，他老是。\", \"suspect_quote\": \"周业\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名或公司名识别为无意义词汇，无法确认实体。\"}, {\"sentence_id\": 5, \"quote\": \"都超过了二二十五年。\", \"suspect_quote\": \"二二十五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"数字表达冗余且模糊（“二二十”），非标准口语约数，需核实实际时长。\"}, {\"sentence_id\": 8, \"quote\": \"最近老有人我们的投资者或者是人给我提醒说：你看，一要用这政策，那政策。\", \"suspect_quote\": \"一要用这政策\", \"kind\": \"unintelligible_term\", \"reason\": \"句子结构混乱，“一要用”语义不明，疑似识别污染导致含义不清。\"}]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
