@@ -22,8 +22,12 @@ def followup_batch():
     return [dict(r,child=r['followup']) for r in retry_batch() if r.get('followup')]
 
 
+def portrait_batch():
+    return [dict(r,child=r['portrait_retry']) for r in retry_batch() if r.get('portrait_retry')]
+
+
 def task(slug):
-    for row in retry_batch()+followup_batch():
+    for row in retry_batch()+followup_batch()+portrait_batch():
         if row['child'] == slug:
             return row
         if slug and slug in (row.get('previous_followup'),row.get('prior_readback')):
@@ -124,7 +128,7 @@ def request(row):
 
 def main():
     from fc import index as F
-    pending=[r for r in followup_batch() if r.get('prior_readback')]
+    pending=portrait_batch()
     if not pending:return
     for attempt in range(24):
         row=pending.pop(0)
