@@ -234574,7 +234574,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/190，总帧数949；身份匹配但人脸短边不足96px的帧数0",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5122443433742692",
@@ -234812,7 +234813,8 @@
     "name": "production-reject-ly-1218-b942c7",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5107907111420254",
@@ -234835,7 +234837,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-12-04T17:10:18+08:00"
+   "publish_time": "2024-12-04T17:10:18+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-b13573",
+    "run_id": 50391955063,
+    "artifact_id": 17268768048,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "bee1380e4efb017e7421d285e21dab37e72820d5d0922a1655eaa06edf04d46c",
+     "duration_sec": 36.29,
+     "resolution": {
+      "width": 888,
+      "height": 1152,
+      "short_edge": 888
+     },
+     "source_url": "https://m.weibo.cn/detail/5107907111420254"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 7, \"quote\": \"他说：实验室风险是一样的，同等。\", \"suspect_quote\": \"实验室\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论投资与风险，'实验室'为无意义识别污染，疑似应为'这'或'这个'等口语连接词。\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；现场封面未找到与林园参考照匹配的人脸；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50391955063,
+    "artifact_id": 17268768048,
+    "name": "production-reject-ly-1218-b13573",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 7, \"quote\": \"他说：实验室风险是一样的，同等。\", \"suspect_quote\": \"实验室\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论投资与风险，'实验室'为无意义识别污染，疑似应为'这'或'这个'等口语连接词。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5013644603555878",
@@ -234858,7 +234897,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-03-19T14:24:44+08:00"
+   "publish_time": "2024-03-19T14:24:44+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-dc8df3",
+    "run_id": 50391989875,
+    "artifact_id": 17269817648,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "109d104b05fd7807714f13734025299e693b9cadfaa91220cedfeea0ca2f2d17",
+     "duration_sec": 23.03,
+     "resolution": {
+      "width": 888,
+      "height": 578,
+      "short_edge": 578
+     },
+     "source_url": "https://m.weibo.cn/detail/5013644603555878"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 18.60s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50391989875,
+    "artifact_id": 17269817648,
+    "name": "production-reject-ly-1218-dc8df3",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 18.60s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5186125137183096",
@@ -234922,7 +234994,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-04-04T14:48:29+08:00"
+   "publish_time": "2022-04-04T14:48:29+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50393724383,
+    "artifact_id": 17268733279,
+    "name": "source-reject-ly-1218-2f751d",
+    "retained": true
+   },
+   "last_error": "原始素材短边 368 < 480（640x368），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5197309069231655",
@@ -234945,7 +235027,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-08T10:01:46+08:00"
+   "publish_time": "2025-08-08T10:01:46+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50393752803,
+    "artifact_id": 17270450652,
+    "name": "source-reject-ly-1218-4b26d8",
+    "retained": true
+   },
+   "last_error": "清理后预计短边 430 < 480",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -387421,6 +387513,34 @@
    "video_id": "https://f.video.weibocdn.com/o0/4e7KfXSxlx08pfbrWkTe010412013ogI0E010.mp4",
    "ts": 1797629778,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/190，总帧数949；身份匹配但人脸短边不足96px的帧数0"
+  },
+  {
+   "slug": "ly-1218-4b26d8",
+   "key": "weibo_search:5197309069231655",
+   "video_id": "https://f.video.weibocdn.com/o0/v6vy1meDlx08qrBz50Yo01041200uU5Y0E010.mp4",
+   "ts": 1797630405,
+   "error": "清理后预计短边 430 < 480"
+  },
+  {
+   "slug": "ly-1218-2f751d",
+   "key": "weibo_search:4754543252607139",
+   "video_id": "https://f.video.weibocdn.com/o0/C9dDSkRKlx07V0OTAx2g010412004fUN0E010.mp4",
+   "ts": 1797630406,
+   "error": "原始素材短边 368 < 480（640x368），画质不达标"
+  },
+  {
+   "slug": "ly-1218-dc8df3",
+   "key": "weibo_search:5013644603555878",
+   "video_id": "https://f.video.weibocdn.com/o0/hs5RF4IGlx08dpdUpoFa010412003itT0E010.mp4",
+   "ts": 1797630406,
+   "error": "整段取景预检：源 18.60s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1218-b13573",
+   "key": "weibo_search:5107907111420254",
+   "video_id": "https://f.video.weibocdn.com/o0/M8FlOdoxlx08k66Tz97O010412009ij40E010.mp4",
+   "ts": 1797630407,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 7, \"quote\": \"他说：实验室风险是一样的，同等。\", \"suspect_quote\": \"实验室\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论投资与风险，'实验室'为无意义识别污染，疑似应为'这'或'这个'等口语连接词。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
