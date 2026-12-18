@@ -45,14 +45,23 @@ def compare(src, cues, root):
         wav = Path(folder)/'input.wav'
         subprocess.run(['ffmpeg','-v','error','-i',str(src),'-vn','-ar','16000',
                         '-ac','1','-c:a','pcm_s16le',str(wav)],check=True,timeout=160)
-        for cue in cues:
-            for m in PHRASE.finditer(cue['text']):
+        for index,cue in enumerate(cues):
+            context=''.join(c['text'] for c in cues[max(0,index-1):index+2])
+            context=re.sub(r'[^一-鿿0-9a-zA-Z]', '',context)
+            # Also check short industry labels, without expanding them to named companies.
+            terms=re.finditer(PHRASE.pattern+r'|[一-鿿]{1,3}(?:药企|车企|房企)(?=[，。；、]|$)',cue['text'])
+            for m in terms:
                 if len(m[0])<3:
                     continue
                 a,b = int(cue['start'])-6,int(cue['end'])+6
                 if a<2:
                     continue
-                row = observe(wav,root/'sv',root/'para',a,b,m[0])
+                row = observe(wav,root/'sv',root/'para',a,b,m[0],context=context)
                 row['cue_start'] = cue['start']
+                chars=cue.get('caption_chars') or []
+                if len(chars)==len(cue['text']) and ''.join(c[0] for c in chars)==cue['text']:
+                    row['pauses_ms']=[(k-m.start(),round(1000*(chars[k][1]-chars[k-1][2])))
+                                      for k in range(m.start()+1,m.end())
+                                      if chars[k][1]-chars[k-1][2]>=.30]
                 results.append(row)
     return results

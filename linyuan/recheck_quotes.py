@@ -10,7 +10,20 @@ import sys
 import wave
 
 
-def observe(audio, sv, para, start, end, quote):
+def shared_context(context, quote, readings):
+    """Report only contiguous original wording present in all four windows."""
+    if not quote or len(readings)!=4 or context.count(quote)!=1:
+        return ''
+    if any(quote not in r for r in readings):
+        return ''
+    k=context.index(quote)
+    end=k+len(quote)
+    candidates=(context[i:j] for i in range(max(0,k-8),k+1)
+                for j in range(end,min(len(context),end+8)+1))
+    return max((s for s in candidates if all(s in r for r in readings)),key=len,default='')
+
+
+def observe(audio, sv, para, start, end, quote, *, context=None):
     import numpy as np
     from sherpa_onnx import OfflineRecognizer
     with wave.open(str(audio)) as f:
@@ -23,6 +36,7 @@ def observe(audio, sv, para, start, end, quote):
     samples = np.frombuffer(pcm,dtype='<i2').astype(np.float32)/32768
     result = dict(quote=quote,window=[start,end],
                   pcm16le_16k_padded_sha256=hashlib.sha256(pcm).hexdigest())
+    readings = []
     for name,model in (
         ('sensevoice',OfflineRecognizer.from_sense_voice(
             model=str(sv/'model.int8.onnx'),tokens=str(sv/'tokens.txt'),
@@ -34,7 +48,10 @@ def observe(audio, sv, para, start, end, quote):
             stream = model.create_stream()
             stream.accept_waveform(16000,window)
             model.decode_stream(stream)
+            readings.append(stream.result.text)
             result[name] += int(quote in stream.result.text)
+    if context is not None:
+        result['agreement'] = shared_context(context,quote,readings)
     return result
 
 
