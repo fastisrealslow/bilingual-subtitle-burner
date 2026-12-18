@@ -233449,7 +233449,8 @@
    },
    "last_error": "整段取景预检：源 12.37s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4734694723945633",
@@ -233505,7 +233506,8 @@
    },
    "last_error": "整段取景预检：源 11.40s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1KZqVBrEji",
@@ -233562,7 +233564,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "netease_video:VBDHQRANO",
@@ -233585,7 +233588,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-19T00:35"
+   "publish_time": "2026-12-19T00:35",
+   "production_failure_summary": {
+    "slug": "ly-1218-a0f490",
+    "run_id": 50374041743,
+    "artifact_id": 17262830420,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "10aea6efa9c505cbc87d7112f2917dc851af4d11ffd82cf5889af6f707b99019",
+     "duration_sec": 21.17,
+     "resolution": {
+      "width": 480,
+      "height": 680,
+      "short_edge": 480
+     },
+     "source_url": "https://www.163.com/v/video/VBDHQRANO.html"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50374041743,
+    "artifact_id": 17262830420,
+    "name": "production-reject-ly-1218-a0f490",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5126755421785204",
@@ -233641,7 +233677,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV154ytzeEaK）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV17A7A6SEGY",
@@ -386081,6 +386118,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/JFALM4S4lx08jTnz4yre01041200DKV20E010.mp4",
    "ts": 1797624036,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0742, 2: 0.0183, 3: 0.0473, 4: 0.0582, 5: 0.1437, 6: -0.0207, 7: 0.0422, 8: 0.0988, 10: 0.0627, 11: 0.066, 12: 0.0863, 13: 0.1005, 14: 0.1399, 15: 0.0889, 16: 0.0953, 17: 0.1929, 18: 0.1837}"
+  },
+  {
+   "slug": "ly-1218-a0f490",
+   "key": "netease_video:VBDHQRANO",
+   "video_id": "https://flv3.bn.netease.com/videolib1/2612/19/9cgsardqc4s/SD/9cgsardqc4s-mobile.mp4",
+   "ts": 1797624047,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
