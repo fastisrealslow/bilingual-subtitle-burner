@@ -234954,7 +234954,8 @@
     "name": "production-reject-ly-1218-514705",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4754543252607139",
@@ -235081,7 +235082,8 @@
     "name": "production-reject-ly-1218-767fb4",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5084225139642301",
@@ -235138,7 +235140,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-05-27T17:51:28+08:00"
+   "publish_time": "2024-05-27T17:51:28+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-b9b1de",
+    "run_id": 50395420456,
+    "artifact_id": 17272214124,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1eaf2fcbed4511b79f95d94b0c40ba01eb73a1c484852350ffcea1b5878f4e11",
+     "duration_sec": 225.09,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5038701386139983"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"啊，这个我都是都是有感觉的，它错误，到现在没错误。\", \"suspect_quote\": \"它错误\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论牛市特征与时间周期，'它错误'语义不通且无对应实体，疑似将人名或专有名词识别为通用词'错误'。\"}, {\"sentence_id\": 4, \"quote\": \"啊，所以一步错误，错误。\", \"suspect_quote\": \"一步错误\", \"kind\": \"unintelligible_term\", \"reason\": \"'一步错误'"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：封面组帧仍有无法安全逐帧排除的持久角标；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50395420456,
+    "artifact_id": 17272214124,
+    "name": "production-reject-ly-1218-b9b1de",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"啊，这个我都是都是有感觉的，它错误，到现在没错误。\", \"suspect_quote\": \"它错误\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论牛市特征与时间周期，'它错误'语义不通且无对应实体，疑似将人名或专有名词识别为通用词'错误'。\"}, {\"sentence_id\": 4, \"quote\": \"啊，所以一步错误，错误。\", \"suspect_quote\": \"一步错误\", \"kind\": \"unintelligible_term\", \"reason\": \"'一步错误'在语境中无逻辑关联，疑似专有名词或特定术语被误识别为通用词。\"}, {\"sentence_id\": 8, \"quote\": \"因为我们是华人，我相信不是那种亚洲人。\", \"suspect_quote\": \"华人\", \"kind\": \"unintelligible_term\", \"reason\": \"嘉宾林园为中国人，此处'华人'疑似将人名（如'华生'等）误识别为通用词'华人'。\"}, {\"sentence_id\": 9, \"quote\": \"我们赚钱太慢了，包括跳舞赚的快。\", \"suspect_quote\": \"跳舞赚的快\", \"kind\": \"unintelligible_term\", \"reason\": \"'跳舞'在投资语境下无意义，疑似将人名或行业术语误识别为通用词。\"}, {\"sentence_id\": 13, \"quote\": \"也前几年啊，我们看着香港楼市，套住的人啊，套住的是这眼前大白的不起。\", \"suspect_quote\": \"眼前大白的不起\", \"kind\": \"unintelligible_term\", \"reason\": \"'眼前大白的不起'语义混乱，疑似将人名或特定表达误识别为通用词。\"}, {\"sentence_id\": 15, \"quote\": \"但是，不知道也贵一块。\", \"suspect_quote\": \"贵一块\", \"kind\": \"unintelligible_term\", \"reason\": \"'贵一块'在语境中不完整，疑似将金额或特定表达误识别为通用词。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4724396381440654",
@@ -235217,7 +235260,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4976333249055186",
@@ -387795,6 +387839,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/oltJIt93lx08pEgbrUPm010412005Weg0E010.mp4",
    "ts": 1797631798,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+  },
+  {
+   "slug": "ly-1218-b9b1de",
+   "key": "weibo_search:5038701386139983",
+   "video_id": "https://f.video.weibocdn.com/u0/RafOGJekgx08fbvK4pqg01041201NOY90E010.mp4",
+   "ts": 1797632428,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"啊，这个我都是都是有感觉的，它错误，到现在没错误。\", \"suspect_quote\": \"它错误\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论牛市特征与时间周期，'它错误'语义不通且无对应实体，疑似将人名或专有名词识别为通用词'错误'。\"}, {\"sentence_id\": 4, \"quote\": \"啊，所以一步错误，错误。\", \"suspect_quote\": \"一步错误\", \"kind\": \"unintelligible_term\", \"reason\": \"'一步错误'在语境中无逻辑关联，疑似专有名词或特定术语被误识别为通用词。\"}, {\"sentence_id\": 8, \"quote\": \"因为我们是华人，我相信不是那种亚洲人。\", \"suspect_quote\": \"华人\", \"kind\": \"unintelligible_term\", \"reason\": \"嘉宾林园为中国人，此处'华人'疑似将人名（如'华生'等）误识别为通用词'华人'。\"}, {\"sentence_id\": 9, \"quote\": \"我们赚钱太慢了，包括跳舞赚的快。\", \"suspect_quote\": \"跳舞赚的快\", \"kind\": \"unintelligible_term\", \"reason\": \"'跳舞'在投资语境下无意义，疑似将人名或行业术语误识别为通用词。\"}, {\"sentence_id\": 13, \"quote\": \"也前几年啊，我们看着香港楼市，套住的人啊，套住的是这眼前大白的不起。\", \"suspect_quote\": \"眼前大白的不起\", \"kind\": \"unintelligible_term\", \"reason\": \"'眼前大白的不起'语义混乱，疑似将人名或特定表达误识别为通用词。\"}, {\"sentence_id\": 15, \"quote\": \"但是，不知道也贵一块。\", \"suspect_quote\": \"贵一块\", \"kind\": \"unintelligible_term\", \"reason\": \"'贵一块'在语境中不完整，疑似将金额或特定表达误识别为通用词。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
