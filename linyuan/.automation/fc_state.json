@@ -233257,7 +233257,51 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-30T11:21:54+08:00"
+   "publish_time": "2026-01-30T11:21:54+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-0896f0",
+    "run_id": 50370244228,
+    "artifact_id": 17263235678,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "414209882994332f9c367d4da2896392dd7f0fe3d2632da6c563580a0875d54b",
+     "duration_sec": 1583.46,
+     "resolution": {
+      "width": 960,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5260747111141288"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 910.53s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 972.47s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "source_check_report_id": 17263235678,
+   "source_check_run_id": 50370244228,
+   "last_error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面未找到与林园参考照匹配的人脸",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797625679
   },
   {
    "key": "weibo_search:5153982205135261",
@@ -233569,7 +233613,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5126755421785204",
@@ -233700,7 +233745,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0742, 2: 0.0183, 3: 0.0473, 4: 0.0582, 5: 0.1437, 6: -0.0207, 7: 0.0422, 8: 0.0988, 10: 0.0627, 11: 0.066, 12: 0.0863, 13: 0.1005, 14: 0.1399, 15: 0.0889, 16: 0.0953, 17: 0.1929, 18: 0.1837}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4800900654170254",
@@ -233723,7 +233769,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-08-10T12:56:14+08:00"
+   "publish_time": "2022-08-10T12:56:14+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-6bf7a4",
+    "run_id": 50376054356,
+    "artifact_id": 17262731441,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8323d36e47ec68b15543d1c3f45326d1ea9aa66221891092627d5b7053f08bfb",
+     "duration_sec": 58.67,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4800900654170254"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 59%（BV1SGxD64Exs）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50376054356,
+    "artifact_id": 17262731441,
+    "name": "production-reject-ly-1218-6bf7a4",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 59%（BV1SGxD64Exs）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5211139769632861",
@@ -386172,6 +386251,13 @@
    "video_id": "https://flv3.bn.netease.com/videolib1/2612/19/9cgsardqc4s/SD/9cgsardqc4s-mobile.mp4",
    "ts": 1797624047,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1218-6bf7a4",
+   "key": "weibo_search:4800900654170254",
+   "video_id": "https://f.video.weibocdn.com/u0/y0c0GJEagx07YiRbU9CM01041200g31Y0E010.mp4",
+   "ts": 1797624758,
+   "error": "与已发布内容文字指纹重复：转写片段重合 59%（BV1SGxD64Exs）"
   }
  ],
  "reviewed_third_video_0910": {
