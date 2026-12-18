@@ -43,7 +43,7 @@ def task(slug):
     for row in retry_batch()+followup_batch()+portrait_batch()+trim_batch():
         if row['child'] == slug:
             return row
-        if slug and slug in (row.get('previous_followup'),row.get('prior_readback'),row.get('previous_context'),row.get('previous_clause'),row.get('previous_speech'),row.get('previous_trim'),row.get('previous_copy')):
+        if slug and slug in (row.get('previous_followup'),row.get('prior_readback'),row.get('previous_context'),row.get('previous_clause'),row.get('previous_speech'),row.get('previous_trim'),row.get('previous_copy'),row.get('previous_view')):
             return dict(row,child=slug)
     return next((r for r in PLAN if slug and slug in (r['child'],r['previous_child'],r.get('preflight_child'))), None)
 
@@ -147,7 +147,7 @@ def request(row):
 
 def main():
     from fc import index as F
-    pending=trim_batch()+[r for r in followup_batch() if r.get('previous_speech')]
+    pending=[r for r in followup_batch() if r.get('previous_view')]
     if not pending:return
     for attempt in range(24):
         row=pending.pop(0)

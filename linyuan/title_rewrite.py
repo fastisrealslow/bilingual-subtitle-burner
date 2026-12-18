@@ -1782,6 +1782,15 @@ def _extractive(transcript, speaker, existing_titles, preferred=None, guest_pass
                     for old in existing_titles):
                 titles.append(title);added+=1
                 if added==3:break
+    if reviewer and not only_preferred:
+        from headline_policy import personal_dividend_receipt
+        for passage in passages:
+            for clause in re.split(r'[，。！？；]',passage):
+                if personal_dividend_receipt(clause):
+                    title=speaker+'：'+clause
+                    if not any(difflib.SequenceMatcher(None,compact(title),compact(old)).ratio()>=.84
+                               for old in existing_titles):
+                        titles=[title]+[t for t in titles if t!=title]
     if preferred and preferred not in titles:
         titles.append(preferred)
     if only_preferred:
@@ -1792,6 +1801,8 @@ def _extractive(transcript, speaker, existing_titles, preferred=None, guest_pass
                                   for old in existing_titles):
             continue
         quote = body(title, speaker)
+        if re.fullmatch(r'(?:就|只)?投了[一二三四五六七八九十百千万亿零两多余0-9]+(?:元)?[啊呀]?',quote):
+            continue
         if not complete(quote) or compact(quote) not in compact(transcript) or summary_heading(title):
             continue
         if not any(compact(quote) in compact(passage) for passage in passages):
@@ -2126,6 +2137,8 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
                     source_heading+='只写文中明确表达的投资思路。考虑加仓不是决定买卖。不要写交易动作或收益倍数。优先引用嘉宾最后的理由和实际案例。\n'
                 if re.search(r'(?:门诊|就诊量|销售额)[^。！？]{0,18}(?:增加一倍|翻倍)',transcript):
                     source_heading+='聚焦人口结构和医药开支之间的联系，保留历史时间。不要把就诊量、销售额当作用药需求量。不要写成现在的买入信号。\n'
+                if re.search(r'分红[^。！？]{0,6}(?:本钱|本金)[^。！？]{0,6}回来了',transcript):
+                    source_heading+='优先聚焦嘉宾举例的分红和本人实际回本经历，保留第一人称，不能推断未来收益。不要使用没有主语的投资金额片段。封面建议不超过12字。\n'
                 draft_retry=(f'第{attempt+1}轮重新拟稿；上轮未通过原文或文案检查。只从下方嘉宾原话重新提炼判断，不延续上轮措辞。\n' if last_error else '')
                 # Preserve actionable failed checks, without injecting the old
                 # fabricated claim into factual drafting. Run169 discarded all

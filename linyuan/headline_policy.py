@@ -70,6 +70,10 @@ def dangling_tail(text):
         r'(?:机会|社会|体会|参与)$|(?:最厉害|最便宜|最重要|最有价值|可以入场|值得持有)的$',text))
 
 
+def personal_dividend_receipt(text):
+    return bool(re.fullmatch(r'(?:分红|股息)[，,]?我(?:的)?(?:本钱|本金)(?:早就|已经|都|早已)?回来了',text))
+
+
 def complete(text):
     if verbal_fragment(text):
         return False
@@ -96,7 +100,7 @@ def complete(text):
         r'我(?:们|这个人)?(?:最|更|特别|很)?(?:喜欢|讨厌|害怕|担心|拒绝)(?!的|什么|哪个)[\u4e00-\u9fff]{2,}$',text)
     return bool(text and not QUESTION.search(text) and not dangling
         and not re.search(r'…|\.{3}|^(?:作为|关于|对于|至于|因为|所以|但是|那么|那个|这些|那些|就是|和|也看到|是因为)',text)
-        and (VERB.search(text) or personal_predicate))
+        and (VERB.search(text) or personal_predicate or personal_dividend_receipt(text)))
 
 
 def copy_length_ok(text, maximum=52):
