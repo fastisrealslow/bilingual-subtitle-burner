@@ -233299,8 +233299,8 @@
    "publish_time": "2025-12-09T05:17:16+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-89f1e6",
-    "run_id": 50361009708,
-    "artifact_id": 17256805008,
+    "run_id": 50370205892,
+    "artifact_id": 17260876681,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -233332,11 +233332,13 @@
      }
     ]
    },
-   "source_check_report_id": 17256805008,
-   "source_check_run_id": 50361009708,
+   "source_check_report_id": 17260876681,
+   "source_check_run_id": 50370205892,
    "last_error": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：每屏末词编号必须有效且严格递增，最后一项必须等于总词数（首项不必为1）。请重新按原文输出全部字幕。",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5260747111141288",
@@ -233406,7 +233408,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-18T12:55:24+00:00"
+   "publish_time": "2026-12-18T12:55:24+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-785e71",
+    "run_id": 50370315883,
+    "artifact_id": 17261096011,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "45908487382f1308623e6bcfc4d5ab6a67e1f079bde570754a7aa28c3679851a",
+     "duration_sec": 199.48,
+     "resolution": {
+      "width": 1040,
+      "height": 1920,
+      "short_edge": 1040
+     },
+     "source_url": "https://www.bilibili.com/video/BV1N3UezCE6h"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：句子 0 是主持人提问（程序已识别），不属于嘉宾观点；句子 4-7 为语气词、重复及未完成的比喻（‘一致的国际’语义不明且无后续解释），无法构成独立完整的表达，导致核心论点在结尾处断裂。；原文问题：[[\"香港股市是大家一致的国际。\", \"‘香港股市是大家一致的国际’存在明显语义不通和同音疑点（疑似‘国际化’识别错误），且缺乏上下文支撑，影响理解。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50370315883,
+    "artifact_id": 17261096011,
+    "name": "production-reject-ly-1218-785e71",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：句子 0 是主持人提问（程序已识别），不属于嘉宾观点；句子 4-7 为语气词、重复及未完成的比喻（‘一致的国际’语义不明且无后续解释），无法构成独立完整的表达，导致核心论点在结尾处断裂。；原文问题：[[\"香港股市是大家一致的国际。\", \"‘香港股市是大家一致的国际’存在明显语义不通和同音疑点（疑似‘国际化’识别错误），且缺乏上下文支撑，影响理解。\"]]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4729295900252405",
@@ -385760,6 +385795,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/OPHMAfccgx08mkkGWwKI010412006kQL0E010.mp4",
    "ts": 1797622131,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1218-785e71",
+   "key": "bilibili_search:BV1N3UezCE6h",
+   "video_id": "BV1N3UezCE6h",
+   "ts": 1797622693,
+   "error": "完整观点验收未通过：standalone_opening；完整性理由：句子 0 是主持人提问（程序已识别），不属于嘉宾观点；句子 4-7 为语气词、重复及未完成的比喻（‘一致的国际’语义不明且无后续解释），无法构成独立完整的表达，导致核心论点在结尾处断裂。；原文问题：[[\"香港股市是大家一致的国际。\", \"‘香港股市是大家一致的国际’存在明显语义不通和同音疑点（疑似‘国际化’识别错误），且缺乏上下文支撑，影响理解。\"]]"
   }
  ],
  "reviewed_third_video_0910": {
