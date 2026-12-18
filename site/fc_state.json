@@ -233000,8 +233000,8 @@
    "publish_time": "2025-12-17T13:17:36+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-da3f3e",
-    "run_id": 50357028731,
-    "artifact_id": 17255490694,
+    "run_id": 50364528530,
+    "artifact_id": 17257966039,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -233025,11 +233025,12 @@
      }
     ]
    },
-   "source_check_report_id": 17255490694,
-   "source_check_run_id": 50357028731,
+   "source_check_report_id": 17257966039,
+   "source_check_run_id": 50364528530,
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 12, \"quote\": \"我记得是应该是八九年的，八九年的八七八月份夏天的时候，就去看了以后就觉得对这个还是挺感兴趣的。\", \"suspect_quote\": \"八七八月\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表达混乱，‘八七八月’不符合常规日期格式。\"}, {\"sentence_id\": 18, \"quote\": \"因为当时供应量很小，在九零年的一二月份，过年前。\", \"suspect_quote\": \"一二月份\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表述模糊，‘一二月份’可能为误识别。\"}]",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797622745
   },
   {
    "key": "bilibili_search:BV1cuVD6jExz",
@@ -233052,7 +233053,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-01T06:25:00+00:00"
+   "publish_time": "2026-06-01T06:25:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-02470b",
+    "run_id": 50364576471,
+    "artifact_id": 17257918032,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3b6b6ccebe2289f62354da02ac9977d247e15c702a92d3620a54a5374e9c3f26",
+     "duration_sec": 32.55,
+     "resolution": {
+      "width": 640,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1cuVD6jExz"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾回答被主持人提问截断，且关键句中‘养猪的现在是杭州的’存在严重同音歧义，影响对投资逻辑的理解；结尾‘你好，边老师’属于主持人串场，非嘉宾结论。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50364576471,
+    "artifact_id": 17257918032,
+    "name": "production-reject-ly-1218-02470b",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾回答被主持人提问截断，且关键句中‘养猪的现在是杭州的’存在严重同音歧义，影响对投资逻辑的理解；结尾‘你好，边老师’属于主持人串场，非嘉宾结论。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5139312300002690",
@@ -233165,7 +233199,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-02-16T02:20:20+00:00"
+   "publish_time": "2025-02-16T02:20:20+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-cb475a",
+    "run_id": 50366364880,
+    "artifact_id": 17258582756,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e2d58cbbb6587a9fd7164347a4bfe961fe4e35bb42ba1084796fb3672ff3f835",
+     "duration_sec": 41.89,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1BjAGehE5L"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "源视频比选段短0.167秒，须重新核对音视频边界"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50366364880,
+    "artifact_id": 17258582756,
+    "name": "production-reject-ly-1218-cb475a",
+    "retained": true
+   },
+   "last_error": "源视频比选段短0.167秒，须重新核对音视频边界",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5121350813359041",
@@ -385461,6 +385528,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/MTHqrFPilx08s4oR2PXG010412047fHo0E020.mp4",
    "ts": 1797619606,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1218-cb475a",
+   "key": "bilibili_search:BV1BjAGehE5L",
+   "video_id": "BV1BjAGehE5L",
+   "ts": 1797620943,
+   "error": "源视频比选段短0.167秒，须重新核对音视频边界"
+  },
+  {
+   "slug": "ly-1218-02470b",
+   "key": "bilibili_search:BV1cuVD6jExz",
+   "video_id": "BV1cuVD6jExz",
+   "ts": 1797620944,
+   "error": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾回答被主持人提问截断，且关键句中‘养猪的现在是杭州的’存在严重同音歧义，影响对投资逻辑的理解；结尾‘你好，边老师’属于主持人串场，非嘉宾结论。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
