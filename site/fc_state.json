@@ -235606,8 +235606,8 @@
    "publish_time": "2022-01-11T10:15:35+08:00",
    "production_failure_summary": {
     "slug": "ly-1218-47033b",
-    "run_id": 50395459662,
-    "artifact_id": 17273719793,
+    "run_id": 50408338871,
+    "artifact_id": 17277625017,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -235635,11 +235635,12 @@
      }
     ]
    },
-   "source_check_report_id": 17273719793,
-   "source_check_run_id": 50395459662,
+   "source_check_report_id": 17277625017,
+   "source_check_run_id": 50408338871,
    "last_error": "独立文字识别疑点审核不可用：Text plausibility reviewer returned invalid evidence: Issue must identify an actual source sentence and reason",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797638498
   },
   {
    "key": "weibo_search:4972310779926126",
@@ -235685,7 +235686,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-10-06T13:20:04+08:00"
+   "publish_time": "2023-10-06T13:20:04+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-ab98ef",
+    "run_id": 50408410224,
+    "artifact_id": 17276263045,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "98567bc8ea06134ce0411d928da1e4af7c65667c688d68ffcd316900b6834e43",
+     "duration_sec": 175.17,
+     "resolution": {
+      "width": 1244,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4953834327378195"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50408410224,
+    "artifact_id": 17276263045,
+    "name": "production-reject-ly-1218-ab98ef",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1BCQ9B5EXW",
@@ -235708,7 +235742,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-23T03:09:49+00:00"
+   "publish_time": "2026-03-23T03:09:49+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-f84762",
+    "run_id": 50408441872,
+    "artifact_id": 17276686192,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7f70b1187f9a8a77f4a2e700790adf5feb922609e3a675720e986cff197b226c",
+     "duration_sec": 36.07,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1BCQ9B5EXW"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾的回答偏离了主持人关于‘投资信仰’的核心提问，未形成针对该主题的完整判断或解释，属于话题转移而非无效回答。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50408441872,
+    "artifact_id": 17276686192,
+    "name": "production-reject-ly-1218-f84762",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾的回答偏离了主持人关于‘投资信仰’的核心提问，未形成针对该主题的完整判断或解释，属于话题转移而非无效回答。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1wX4y1i7Hv",
@@ -388298,6 +388365,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/dq8N9Px4gx08iPCqLwa401041203O5km0E020.mp4",
    "ts": 1797635448,
    "error": "原始素材短边 360 < 480（648x360），画质不达标"
+  },
+  {
+   "slug": "ly-1218-f84762",
+   "key": "bilibili_search:BV1BCQ9B5EXW",
+   "video_id": "BV1BCQ9B5EXW",
+   "ts": 1797636696,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾的回答偏离了主持人关于‘投资信仰’的核心提问，未形成针对该主题的完整判断或解释，属于话题转移而非无效回答。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1218-ab98ef",
+   "key": "weibo_search:4953834327378195",
+   "video_id": "https://f.video.weibocdn.com/u0/I3B6Wgp8gx0899YFFsZi01041200yEF50E010.mp4",
+   "ts": 1797636697,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
   }
  ],
  "reviewed_third_video_0910": {
