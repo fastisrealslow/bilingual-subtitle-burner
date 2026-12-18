@@ -234570,7 +234570,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-06-22T18:13:01+08:00"
+   "publish_time": "2025-06-22T18:13:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-4200c1",
+    "run_id": 50388332464,
+    "artifact_id": 17268882094,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "df46ab015842342b3c522989d96559e4e8f3260956f8934594412311b17f834a",
+     "duration_sec": 220.2,
+     "resolution": {
+      "width": 888,
+      "height": 1128,
+      "short_edge": 888
+     },
+     "source_url": "https://m.weibo.cn/detail/5180400466135709"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/190，总帧数949；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"身负大了不代表风险就大啊，所以我们只要抓住公司的这种盈利状况，它是不是个能赚赚钱机器，就刚才我说的啊，这个非常重要。\", \"suspect_quote\": \"身负大了\", \"kind\": \"unintelligible_term\", \"reason\": \"“身负大了”语义不通，疑似将“市盈率大了”或“负债大了”等词误识别，且无法通过上下文确定具体含义。\"}, {\"sentence_id\": 1, \"quote\": \"你买了赚钱机器的股票，我们看这是公公司。\", \"suspect_quote\": \"公公司\", \"kind\": \"u"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 12.53s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1efknzrEv7）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50388332464,
+    "artifact_id": 17268882094,
+    "name": "production-reject-ly-1218-4200c1",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/190，总帧数949；身份匹配但人脸短边不足96px的帧数0",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5122443433742692",
@@ -234634,7 +234679,8 @@
    },
    "last_error": "整段取景预检：源 3.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV17oj26BEAH",
@@ -234694,7 +234740,8 @@
    },
    "last_error": "整段取景预检：源 3.40s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1vv5M6HEyn",
@@ -234761,8 +234808,8 @@
    "publish_time": "2025-10-31T08:43:21+08:00",
    "production_failure_summary": {
     "slug": "ly-1218-b942c7",
-    "run_id": 50382829538,
-    "artifact_id": 17264199373,
+    "run_id": 50390109736,
+    "artifact_id": 17269960744,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -234777,20 +234824,36 @@
     },
     "failures": [
      {
-      "stage": "editorial-service",
-      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/287，总帧数1434；身份匹配但人脸短边不足96px的帧数287"
      },
      {
-      "stage": "editorial-selection",
-      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/143，总帧数710；身份匹配但人脸短边不足96px的帧数143"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配2/261，总帧数1294；身份匹配但人脸短边不足96px的帧数259"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/131，总帧数650；身份匹配但人脸短边不足96px的帧数131"
      }
     ]
    },
    "source_check_report_id": 17264199373,
    "source_check_run_id": 50382829538,
-   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/287，总帧数1434；身份匹配但人脸短边不足96px的帧数287",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50390109736,
+    "artifact_id": 17269960744,
+    "name": "production-reject-ly-1218-b942c7",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5107907111420254",
@@ -387298,6 +387361,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/GBNCRDaolx08l85NdAdq01041200cO5E0E010.mp4",
    "ts": 1797629145,
    "error": "整段取景预检：源 3.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1218-b942c7",
+   "key": "weibo_search:5227729916265304",
+   "video_id": "https://f.video.weibocdn.com/o0/WKClEhk6lx08sBv16E6Y01041200klBA0E010.mp4",
+   "ts": 1797629769,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/287，总帧数1434；身份匹配但人脸短边不足96px的帧数287"
+  },
+  {
+   "slug": "ly-1218-4200c1",
+   "key": "weibo_search:5180400466135709",
+   "video_id": "https://f.video.weibocdn.com/o0/4e7KfXSxlx08pfbrWkTe010412013ogI0E010.mp4",
+   "ts": 1797629778,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/190，总帧数949；身份匹配但人脸短边不足96px的帧数0"
   }
  ],
  "reviewed_third_video_0910": {
