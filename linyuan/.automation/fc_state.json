@@ -232557,7 +232557,8 @@
    },
    "last_error": "整段取景预检：源 78.70s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1cxCDz6EUq",
@@ -232613,7 +232614,8 @@
    },
    "last_error": "真人动态区上沿有持续横条，须重新取景复检",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4979983531377273",
@@ -232682,7 +232684,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-11-09T09:42:33+08:00"
+   "publish_time": "2021-11-09T09:42:33+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50351332964,
+    "artifact_id": 17251331505,
+    "name": "source-reject-ly-1218-2f77dd",
+    "retained": true
+   },
+   "last_error": "原始素材短边 412 < 480（638x412），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -384920,6 +384932,13 @@
    "video_id": "BV1Vf4y1C7Ny",
    "ts": 1797615312,
    "error": "整段取景预检：源 78.70s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1218-2f77dd",
+   "key": "weibo_search:4701557634108232",
+   "video_id": "https://f.video.weibocdn.com/u0/m3D8i6k8gx07RfBRdSLu01041201oAiN0E010.mp4",
+   "ts": 1797615926,
+   "error": "原始素材短边 412 < 480（638x412），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
