@@ -234833,7 +234833,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 7, \"quote\": \"他说：实验室风险是一样的，同等。\", \"suspect_quote\": \"实验室\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论投资与风险，'实验室'为无意义识别污染，疑似应为'这'或'这个'等口语连接词。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5013644603555878",
@@ -234889,7 +234890,8 @@
    },
    "last_error": "整段取景预检：源 18.60s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5186125137183096",
@@ -234963,7 +234965,8 @@
    },
    "last_error": "原始素材短边 368 < 480（640x368），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5197309069231655",
@@ -234996,7 +234999,8 @@
    },
    "last_error": "清理后预计短边 430 < 480",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1vv5M6HEyn",
@@ -235060,7 +235064,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-30T08:46:36+08:00"
+   "publish_time": "2024-09-30T08:46:36+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50395392390,
+    "artifact_id": 17270418138,
+    "name": "source-reject-ly-1218-2b1546",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.2086, 2: 0.2004, 3: 0.1923, 4: 0.1179, 5: 0.1564, 6: 0.2008, 7: 0.1926, 8: 0.1578, 9: 0.0725, 10: 0.1438, 11: 0.1877, 12: 0.1142, 13: 0.1592, 14: 0.1883, 15: 0.2124, 16: 0.181, 17: 0.1607, 18: 0.1135}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5038701386139983",
@@ -387610,6 +387624,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/M8FlOdoxlx08k66Tz97O010412009ij40E010.mp4",
    "ts": 1797630407,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 7, \"quote\": \"他说：实验室风险是一样的，同等。\", \"suspect_quote\": \"实验室\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论投资与风险，'实验室'为无意义识别污染，疑似应为'这'或'这个'等口语连接词。\"}]"
+  },
+  {
+   "slug": "ly-1218-2b1546",
+   "key": "weibo_search:5084225139642301",
+   "video_id": "https://f.video.weibocdn.com/o0/3XfomB3Alx08ipSwUwc801041200rDIs0E010.mp4",
+   "ts": 1797630959,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.2086, 2: 0.2004, 3: 0.1923, 4: 0.1179, 5: 0.1564, 6: 0.2008, 7: 0.1926, 8: 0.1578, 9: 0.0725, 10: 0.1438, 11: 0.1877, 12: 0.1142, 13: 0.1592, 14: 0.1883, 15: 0.2124, 16: 0.181, 17: 0.1607, 18: 0.1135}"
   }
  ],
  "reviewed_third_video_0910": {
