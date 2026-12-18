@@ -225383,7 +225383,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配549/798，总帧数1242；身份匹配但人脸短边不足96px的帧数20",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "source_url": "https://m.weibo.cn/detail/5143668157319443",
@@ -225440,7 +225441,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五，一五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"原文出现'一五，一五年'，存在明显的口语重复或停顿导致的数字冲突。需核对音频确认是'一五一年'（151 年？不合逻辑）还是'一五、一五年'（表述不清），亦或是'一五〇五年'等。根据上下文'最后一次买入'，年份应为具体历史时间，当前转写存在歧\"}, {\"sentence_id\": 7, \"quote\": \"我去了他内蒙古一个厂啊，当年的投入就是一百二十多亿那一个工厂。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"需核对音频确认'一百二十多亿'是原话的确切数值，还是转写将口语中的约数（如'一百二十几个亿'）或停顿误读。\"}, {\"sentence_id\": 8, \"quote\": \"但是就那一个工厂，就投了一百二十多亿啊，负债对，债务负担很重。\", \"suspect_quote\": \"一百二十多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"同句 7，需确认数值准确性及是否存在单位遗漏（如'亿'字是否完整）。\"}, {\"sentence_id\": 14, \"quote\": \"那么你你认为现在，嗯，就是现在是两百几十亿啊，还不算这么多年的分红，分红我本钱早就回来了。\", \"suspect_quote\": \"两百几十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'两百几十亿'表述模糊，是'两百多亿'还是'两百几十亿'？需结合音频确认具体数值范围及说话人意图。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"六十亿左右\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'六十亿左右'中的'左右'是原话模糊表达还是转写添加？需核对音频确认具体数值界限。\"}, {\"sentence_id\": 15, \"quote\": \"我们的平均价就是平均我，它的就是是应该在六十亿左右买的，应该不会高于不会高于七十亿，是吧？\", \"suspect_quote\": \"七十亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"'不会高于不会高于七十亿'存在明显的口语重复（'不会高于'重复），需确认原话是'不会高于七十亿'还是其他数值，避免误读。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5304717869846735",
@@ -225563,7 +225565,8 @@
    },
    "last_error": "源视频比选段短0.167秒，须重新核对音视频边界",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1wGgp6ZEVE",
@@ -225655,7 +225658,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-22T14:30:16+00:00"
+   "publish_time": "2025-11-22T14:30:16+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50216267735,
+    "artifact_id": 17191865975,
+    "name": "source-reject-ly-1218-92b6d9",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 460 < 480（854x460），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -376728,6 +376741,13 @@
    "video_id": "BV12yiGBqEWR",
    "ts": 1797563824,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配549/798，总帧数1242；身份匹配但人脸短边不足96px的帧数20"
+  },
+  {
+   "slug": "ly-1218-92b6d9",
+   "key": "bilibili_search:BV1wpU4BAEzr",
+   "video_id": "BV1wpU4BAEzr",
+   "ts": 1797564423,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 460 < 480（854x460），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
