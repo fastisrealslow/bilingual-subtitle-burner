@@ -815,6 +815,19 @@ def quantity_range_error(title, cover, source):
     return None
 
 
+def reported_position_error(title,cover,transcript):
+    """Keep a speaker's position separate from a reported sale or joke."""
+    disengaged=re.search(r'(?:没(?:有)?|不再)关注.{0,70}?我(?:们)?(?:还(?:有|持有)|仍持有)',transcript,re.S)
+    sale=re.search(r'(?:我|我们)(?:当时|就|已经|曾经|全部|后来|又|都|早就|把它|把股票){0,4}(?:清仓|退出|卖光|卖完|卖了|卖掉)',transcript)
+    jokes=re.findall(r'(?:逗[他她你]|开玩笑|说笑)[^。！？]{0,24}?赚(?:到)?([零〇一二两三四五六七八九十百千万亿0-9]+倍)',transcript)
+    for line in (title,cover):
+        if (disengaged and not sale and re.search(r'退出|清仓|卖光|卖完',line)
+                and not re.search(r'(?:没有|没|未|并非|并不|是否)(?:全部|真的)?(?:退出|清仓|卖光|卖完)',line)):
+            return '原话停止关注后仍有持仓，不能推断本人退出或清仓'
+        if any(re.search(r'赚(?:到)?'+re.escape(n),line) for n in jokes) and not re.search(r'玩笑|逗[他她你]|说笑|打趣',line):
+            return '收益倍数出现在玩笑中，必须保留玩笑语气'
+
+
 def earnings_intent_error(title, cover, transcript):
     """Do not turn an explicit numerical earnings goal into a return claim.
 
@@ -1151,6 +1164,9 @@ def forecast_copy_error(title, cover, transcript):
     impression_issue = impression_error(title, cover, transcript)
     if impression_issue:
         return impression_issue
+    position_issue = reported_position_error(title, cover, transcript)
+    if position_issue:
+        return position_issue
     intent_issue = earnings_intent_error(title, cover, transcript)
     if intent_issue:
         return intent_issue
@@ -2027,6 +2043,8 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
 例如原文说“利润涨了但货款收不回，暂时不买”，标题可以问“利润在增长，为什么还要先看回款？”
 这个例子只说明文风，不能套用它的事实。不得夸大收益、安全性、因果或删掉否定和不确定性。
 只输出JSON。__TITLE_SOURCE__'''
+    if re.search(r'(?:逗[他她你]|开玩笑|说笑)[^。！？]{0,24}?赚',transcript):
+        prompt = prompt.replace(COPY_FACT_CONSTRAINTS, '停止关注不能推断清仓。区分本人持仓和他人卖出。不要把玩笑里的收益倍数写成真实目标，优先选其他完整观点。\n'+COPY_FACT_CONSTRAINTS)
     last_error = ''
     repair_checks=set()
     structural_repairs=[]
