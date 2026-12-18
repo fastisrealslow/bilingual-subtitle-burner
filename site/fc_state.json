@@ -227908,8 +227908,8 @@
    "publish_time": "2026-08-11T11:44:40+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-c5cf5e",
-    "run_id": 50237942740,
-    "artifact_id": 17201128137,
+    "run_id": 50257730956,
+    "artifact_id": 17210595860,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -227937,11 +227937,12 @@
      }
     ]
    },
-   "source_check_report_id": 17201128137,
-   "source_check_run_id": 50237942740,
+   "source_check_report_id": 17210595860,
+   "source_check_run_id": 50257730956,
    "last_error": "整段取景预检：源 31.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797585618
   },
   {
    "key": "weibo_search:5235747051277794",
@@ -227988,7 +227989,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-18T12:29:00+08:00"
+   "publish_time": "2026-12-18T12:29:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-5afdb7",
+    "run_id": 50257786890,
+    "artifact_id": 17208783779,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4567d19e1eb9706b0035d4a25dddaa49b438ce0bc1e67596d3a002d5aa1ac9f2",
+     "duration_sec": 61.07,
+     "resolution": {
+      "width": 1920,
+      "height": 1004,
+      "short_edge": 1004
+     },
+     "source_url": "https://m.weibo.cn/detail/5377452890656256"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50257786890,
+    "artifact_id": 17208783779,
+    "name": "production-reject-ly-1218-5afdb7",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5377467990675086",
@@ -228011,7 +228045,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-18T13:29:00+08:00"
+   "publish_time": "2026-12-18T13:29:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-5b3345",
+    "run_id": 50257815808,
+    "artifact_id": 17209636706,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "89fced4837a08e34b0b08c5408eb85c4d558b1c1cfccf65a7aa8093d567f3c33",
+     "duration_sec": 79.09,
+     "resolution": {
+      "width": 1920,
+      "height": 1004,
+      "short_edge": 1004
+     },
+     "source_url": "https://m.weibo.cn/detail/5377467990675086"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50257815808,
+    "artifact_id": 17209636706,
+    "name": "production-reject-ly-1218-5b3345",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1pB4y1u7qg",
@@ -228034,7 +228105,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-05-27T15:12:23+00:00"
+   "publish_time": "2021-05-27T15:12:23+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-fde1ce",
+    "run_id": 50257843946,
+    "artifact_id": 17209303783,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6c3736165298b0b2f17db947fae34b695fa455a4192397431ade13ca4e095f5b",
+     "duration_sec": 56.92,
+     "resolution": {
+      "width": 960,
+      "height": 540,
+      "short_edge": 540
+     },
+     "source_url": "https://www.bilibili.com/video/BV1pB4y1u7qg"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 8.96s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 20.72s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 18.24s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50257843946,
+    "artifact_id": 17209303783,
+    "name": "production-reject-ly-1218-fde1ce",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 8.96s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1mUydYXEeH",
@@ -228057,7 +228169,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-23T00:45:01+00:00"
+   "publish_time": "2024-10-23T00:45:01+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-d8d198",
+    "run_id": 50257870381,
+    "artifact_id": 17208649773,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "44067c2e77e1dde56dbe348ddfcbdba6981fc86069d6704232c7ad693dfb9a74",
+     "duration_sec": 48.4,
+     "resolution": {
+      "width": 742,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1mUydYXEeH"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"suspect_quote\": \"全全中国\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”疑似识别污染，应为“整个”或“全部”，属专名/量词错写。\"}, {\"sentence_id\": 2, \"quote\": \"对我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小。\", \"suspect_quote\": \"全全就全球\", \"kind\": \"unintelligible_term\", \"reason\""
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50257870381,
+    "artifact_id": 17208649773,
+    "name": "production-reject-ly-1218-d8d198",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"suspect_quote\": \"全全中国\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”疑似识别污染，应为“整个”或“全部”，属专名/量词错写。\"}, {\"sentence_id\": 2, \"quote\": \"对我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小。\", \"suspect_quote\": \"全全就全球\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”疑似识别污染，应为“整个”或“全部”，属专名/量词错写。\"}, {\"sentence_id\": 3, \"quote\": \"我急涨，我等他长大了，我找的很大老板。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“急涨”语义不通，疑似将“等它涨了”或类似表达误识，属实际动作错写。\"}, {\"sentence_id\": 4, \"quote\": \"我急涨，我就拿着。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“急涨”语义不通，疑似将“等它涨了”或类似表达误识，属实际动作错写。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "source_url": "https://m.weibo.cn/detail/5143668157319443",
@@ -379807,6 +379952,34 @@
    "key": "bilibili_search:BV1f8j36uEb8",
    "video_id": "BV1f8j36uEb8",
    "ts": 1797581035,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1218-d8d198",
+   "key": "bilibili_search:BV1mUydYXEeH",
+   "video_id": "BV1mUydYXEeH",
+   "ts": 1797583815,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"suspect_quote\": \"全全中国\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”疑似识别污染，应为“整个”或“全部”，属专名/量词错写。\"}, {\"sentence_id\": 2, \"quote\": \"对我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小。\", \"suspect_quote\": \"全全就全球\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”疑似识别污染，应为“整个”或“全部”，属专名/量词错写。\"}, {\"sentence_id\": 3, \"quote\": \"我急涨，我等他长大了，我找的很大老板。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“急涨”语义不通，疑似将“等它涨了”或类似表达误识，属实际动作错写。\"}, {\"sentence_id\": 4, \"quote\": \"我急涨，我就拿着。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“急涨”语义不通，疑似将“等它涨了”或类似表达误识，属实际动作错写。\"}]"
+  },
+  {
+   "slug": "ly-1218-fde1ce",
+   "key": "bilibili_search:BV1pB4y1u7qg",
+   "video_id": "BV1pB4y1u7qg",
+   "ts": 1797583816,
+   "error": "整段取景预检：源 8.96s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1218-5b3345",
+   "key": "weibo_search:5377467990675086",
+   "video_id": "http://f.video.weibocdn.com/o0/vz1uFxD8lx08Dd5wJQxi01041200gyQV0E010.mp4",
+   "ts": 1797583816,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1218-5afdb7",
+   "key": "weibo_search:5377452890656256",
+   "video_id": "http://f.video.weibocdn.com/o0/u9zW8MXXlx08Dd5wdQvu01041200dkqq0E010.mp4",
+   "ts": 1797583817,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
