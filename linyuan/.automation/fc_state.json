@@ -232374,7 +232374,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 88%（BV19xpy6kER3）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4623486313564187",
@@ -232430,7 +232431,8 @@
    },
    "last_error": "字幕逐字时间倒退或重叠",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1dp4y1B742",
@@ -232453,7 +232455,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-01-03T02:56:50+00:00"
+   "publish_time": "2021-01-03T02:56:50+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-048fdb",
+    "run_id": 50345857795,
+    "artifact_id": 17248703023,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "df2106d62cd6946b209dee4ff69e1c57fa13d955a5e7cfe724f982192d3e63a7",
+     "duration_sec": 46.47,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1dp4y1B742"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 35.37s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50345857795,
+    "artifact_id": 17248703023,
+    "name": "production-reject-ly-1218-048fdb",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 35.37s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1Vf4y1C7Ny",
@@ -384716,6 +384751,13 @@
    "video_id": "BV1FH4y1X7Dk",
    "ts": 1797614212,
    "error": "与已发布内容文字指纹重复：转写片段重合 88%（BV19xpy6kER3）"
+  },
+  {
+   "slug": "ly-1218-048fdb",
+   "key": "bilibili_search:BV1dp4y1B742",
+   "video_id": "BV1dp4y1B742",
+   "ts": 1797614803,
+   "error": "整段取景预检：源 35.37s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
