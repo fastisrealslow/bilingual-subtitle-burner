@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     # A validator-code update rechecks every retained actual MP4 once. The
     # larger reserve must fit that bounded full pass, including tool setup.
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
       GITHUB_TOKEN: ${{ github.token }}
