@@ -222953,7 +222953,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 90%（BV1fGpk6CEaV）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5086746951811414",
@@ -223135,22 +223136,40 @@
    "publish_time": "2021-04-13T09:10:29+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-9fce4e",
-    "run_id": 50181734545,
-    "artifact_id": 17175391543,
+    "run_id": 50186094508,
+    "artifact_id": 17176954923,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "18d30448d8b6e43fcf10f213ed35ca48169f814b0992f58a155a596b2cf7affb",
+     "duration_sec": 32.25,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4625448111702960"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：asr_prepare"
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
      }
     ]
    },
    "source_check_report_id": 17175391543,
    "source_check_run_id": 50181734545,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：asr_prepare",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50186094508,
+    "artifact_id": 17176954923,
+    "name": "production-reject-ly-1217-9fce4e",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:4811463690553598",
@@ -223183,7 +223202,8 @@
    },
    "last_error": "原始素材短边 352 < 480（640x352），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4702306019050764",
@@ -223216,7 +223236,8 @@
    },
    "last_error": "清理后预计短边 456 < 480",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5315228468511567",
@@ -223239,7 +223260,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-29T19:31:22+08:00"
+   "publish_time": "2026-06-29T19:31:22+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-a927d7",
+    "run_id": 50186197969,
+    "artifact_id": 17179612370,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a53e269f3d7ea74140b354695b3c22166673e65ee513df3f1441e0d5f03c5483",
+     "duration_sec": 192.1,
+     "resolution": {
+      "width": 1114,
+      "height": 886,
+      "short_edge": 886
+     },
+     "source_url": "https://m.weibo.cn/detail/5315228468511567"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"所以您认为就是偏债行现在的股价波动和业绩波动，它是一个短期的阵痛。\", \"suspect_quote\": \"偏债行\", \"kind\": \"unintelligible_term\", \"reason\": \"行业名称识别污染，无法确定具体指代对象。\"}, {\"sentence_id\": 7, \"quote\": \"所以呢，作为一个普通的消费者，还有作为普通的投资者来看的话，怎么样去平衡他的一个短期的正冲和长期的价值之间的一个关系？\", \"suspect_quote\": \"正冲\", \"kind\": \"unintelligible_ter"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"我们看到片仔癀在二零一四年的前后也遇到了一次类似的股价和业绩的波动。\", \"suspect_quote\": \"片仔癀\", \"kind\": \"unintelligible_term\", \"reason\": \"专名错写：'片片仔癀'应为'片仔癀'，存在字符识别污染。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}, {\"sentence_id\": 7, \""
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中缺少对提问核心（何时开始、原因是什么）的直接回应，仅有背景描述和他人评价，未形成完整的观点表达。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "字幕逐字时间倒退或重叠"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50186197969,
+    "artifact_id": 17179612370,
+    "name": "production-reject-ly-1217-a927d7",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"所以您认为就是偏债行现在的股价波动和业绩波动，它是一个短期的阵痛。\", \"suspect_quote\": \"偏债行\", \"kind\": \"unintelligible_term\", \"reason\": \"行业名称识别污染，无法确定具体指代对象。\"}, {\"sentence_id\": 7, \"quote\": \"所以呢，作为一个普通的消费者，还有作为普通的投资者来看的话，怎么样去平衡他的一个短期的正冲和长期的价值之间的一个关系？\", \"suspect_quote\": \"正冲\", \"kind\": \"unintelligible_term\", \"reason\": \"词汇识别错误，疑似“阵痛”或“波动”等词的误识。\"}, {\"sentence_id\": 12, \"quote\": \"你也曾多次在公开场合强调，就是片仔癀的，呃，国家保密配方，还有它的奢侈品属性，其实是一个护城河。\", \"suspect_quote\": \"片仔癀\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，需核实是否为正确公司或产品名。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5304717869846735",
@@ -223285,7 +223351,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-04-27T19:28:21+08:00"
+   "publish_time": "2026-04-27T19:28:21+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1217-50939b",
+    "run_id": 50187806720,
+    "artifact_id": 17179901504,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5639206cd72d31206d099ad79ffc07d3e6c2862ce3f1859f0c603d18dd5ad9be",
+     "duration_sec": 241.42,
+     "resolution": {
+      "width": 1916,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5292397275382156"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 63%（BV1CrHp6FEru）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 48.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50187806720,
+    "artifact_id": 17179901504,
+    "name": "production-reject-ly-1217-50939b",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 63%（BV1CrHp6FEru）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5291660070358685",
@@ -373701,6 +373804,27 @@
    "video_id": "https://f.video.weibocdn.com/u0/laPhDN7vgx08bloMqeoE01041200NndG0E010.mp4",
    "ts": 1797551713,
    "error": "与已发布内容文字指纹重复：转写片段重合 90%（BV1fGpk6CEaV）"
+  },
+  {
+   "slug": "ly-1217-50939b",
+   "key": "weibo_search:5292397275382156",
+   "video_id": "https://f.video.weibocdn.com/o0/Tp3EapJtlx08xc7Qqcis010412020IAw0E010.mp4",
+   "ts": 1797553126,
+   "error": "与已发布内容文字指纹重复：转写片段重合 63%（BV1CrHp6FEru）"
+  },
+  {
+   "slug": "ly-1217-a927d7",
+   "key": "weibo_search:5315228468511567",
+   "video_id": "https://f.video.weibocdn.com/u0/JDMVjRVvgx08sykbomZy010412015ySi0E010.mp4",
+   "ts": 1797553126,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"所以您认为就是偏债行现在的股价波动和业绩波动，它是一个短期的阵痛。\", \"suspect_quote\": \"偏债行\", \"kind\": \"unintelligible_term\", \"reason\": \"行业名称识别污染，无法确定具体指代对象。\"}, {\"sentence_id\": 7, \"quote\": \"所以呢，作为一个普通的消费者，还有作为普通的投资者来看的话，怎么样去平衡他的一个短期的正冲和长期的价值之间的一个关系？\", \"suspect_quote\": \"正冲\", \"kind\": \"unintelligible_term\", \"reason\": \"词汇识别错误，疑似“阵痛”或“波动”等词的误识。\"}, {\"sentence_id\": 12, \"quote\": \"你也曾多次在公开场合强调，就是片仔癀的，呃，国家保密配方，还有它的奢侈品属性，其实是一个护城河。\", \"suspect_quote\": \"片仔癀\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，需核实是否为正确公司或产品名。\"}]"
+  },
+  {
+   "slug": "ly-1217-9fce4e",
+   "key": "weibo_search:4625448111702960",
+   "video_id": "https://f.video.weibocdn.com/OOzQEbCDlx07LQCDDuiY01041200pA0z0E010.mp4",
+   "ts": 1797553127,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
