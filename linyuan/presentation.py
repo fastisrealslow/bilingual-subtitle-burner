@@ -257,11 +257,22 @@ def prepare_captions(entries, layout):
     return result
 
 
+def trim_display_overlap(screens):
+    """End the outgoing screen at the next onset for <=80ms ASR jitter."""
+    out=list(screens)
+    for i,(left,right) in enumerate(zip(screens,screens[1:])):
+        stop=float(right['start_sec'])
+        overlap=float(left['end_sec'])-stop
+        if 0<overlap<=.080001 and stop-float(left['start_sec'])>=.80:
+            out[i]=dict(left,end_sec=stop)
+    return out
+
+
 def write_ass(entries, path, layout, font_name):
     from caption_readability import ass_font_size
     if layout.get('subtitle_max_lines') == 1:
         from caption_lines import one_line_screens
-        prepared=one_line_screens(entries,layout)
+        prepared=trim_display_overlap(one_line_screens(entries,layout))
     else:
         prepared=prepare_captions(entries,layout)
     region=layout['subtitle_region']; font=layout['subtitle_font_px']

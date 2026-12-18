@@ -43,7 +43,7 @@ def task(slug):
     for row in retry_batch()+followup_batch()+portrait_batch()+trim_batch():
         if row['child'] == slug:
             return row
-        if slug and slug in (row.get('previous_followup'),row.get('prior_readback'),row.get('previous_context'),row.get('previous_clause'),row.get('previous_speech')):
+        if slug and slug in (row.get('previous_followup'),row.get('prior_readback'),row.get('previous_context'),row.get('previous_clause'),row.get('previous_speech'),row.get('previous_trim')):
             return dict(row,child=slug)
     return next((r for r in PLAN if slug and slug in (r['child'],r['previous_child'],r.get('preflight_child'))), None)
 
