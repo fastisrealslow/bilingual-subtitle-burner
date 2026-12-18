@@ -233086,7 +233086,8 @@
    },
    "last_error": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾回答被主持人提问截断，且关键句中‘养猪的现在是杭州的’存在严重同音歧义，影响对投资逻辑的理解；结尾‘你好，边老师’属于主持人串场，非嘉宾结论。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5139312300002690",
@@ -233232,7 +233233,8 @@
    },
    "last_error": "源视频比选段短0.167秒，须重新核对音视频边界",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5121350813359041",
@@ -233255,7 +233257,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-01-10T19:30:47+08:00"
+   "publish_time": "2025-01-10T19:30:47+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-cf6554",
+    "run_id": 50366402628,
+    "artifact_id": 17259147813,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f11e0a10c7e013d856dfe120cd4603d727a5d6815033a26520980893f710c439",
+     "duration_sec": 58.4,
+     "resolution": {
+      "width": 720,
+      "height": 1556,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5121350813359041"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 50.87s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 4.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50366402628,
+    "artifact_id": 17259147813,
+    "name": "production-reject-ly-1218-cf6554",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 50.87s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -385542,6 +385581,13 @@
    "video_id": "BV1cuVD6jExz",
    "ts": 1797620944,
    "error": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾回答被主持人提问截断，且关键句中‘养猪的现在是杭州的’存在严重同音歧义，影响对投资逻辑的理解；结尾‘你好，边老师’属于主持人串场，非嘉宾结论。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1218-cf6554",
+   "key": "weibo_search:5121350813359041",
+   "video_id": "https://f.video.weibocdn.com/u0/TxVzbp0Egx08l3hC4Y5W01041200eNll0E010.mp4",
+   "ts": 1797621512,
+   "error": "整段取景预检：源 50.87s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
