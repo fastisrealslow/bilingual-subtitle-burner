@@ -235344,7 +235344,47 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-12-01T13:11:44+08:00"
+   "publish_time": "2023-12-01T13:11:44+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-4a2374",
+    "run_id": 50399241426,
+    "artifact_id": 17275278767,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c5855822a2af50e348a075f11441ae4630d7782d012b7e19645e6e250b2d6308",
+     "duration_sec": 329.21,
+     "resolution": {
+      "width": 756,
+      "height": 494,
+      "short_edge": 494
+     },
+     "source_url": "https://m.weibo.cn/detail/4974125951749077"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态窗口缺少持续局部动作：疑似照片/背景板，不能作为真人视频发布"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态窗口缺少持续局部动作：疑似照片/背景板，不能作为真人视频发布"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：3/6"
+     }
+    ]
+   },
+   "source_check_report_id": 17275278767,
+   "source_check_run_id": 50399241426,
+   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797636354
   },
   {
    "key": "weibo_search:4973139230460279",
@@ -235416,7 +235456,8 @@
    },
    "last_error": "整段取景预检：源 7.43s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5090073385109821",
@@ -235440,7 +235481,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-16T12:05:27+08:00"
+   "publish_time": "2024-10-16T12:05:27+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50405909022,
+    "artifact_id": 17273789504,
+    "name": "source-reject-ly-1218-aa6f30",
+    "retained": true
+   },
+   "last_error": "原始素材短边 360 < 480（648x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5088192817005303",
@@ -235463,7 +235514,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-11T07:32:44+08:00"
+   "publish_time": "2024-10-11T07:32:44+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-6ddd51",
+    "run_id": 50405932587,
+    "artifact_id": 17276020595,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "44ba5e04526e34e6bff5a93dc51de5a60f5607051749770c4787066c1c48b781",
+     "duration_sec": 88.73,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5088192817005303"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 62.37s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 17.37s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 72.07s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50405932587,
+    "artifact_id": 17276020595,
+    "name": "production-reject-ly-1218-6ddd51",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 62.37s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5284778075226904",
@@ -388100,6 +388192,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/2LUXK4Jbgx08iZqtpMdW01041200yXkN0E010.mp4",
    "ts": 1797635435,
    "error": "原始素材短边 360 < 480（520x360），画质不达标"
+  },
+  {
+   "slug": "ly-1218-6ddd51",
+   "key": "weibo_search:5088192817005303",
+   "video_id": "https://f.video.weibocdn.com/u0/nENTZbu1gx08iG7PnV7201041200lqAX0E010.mp4",
+   "ts": 1797635447,
+   "error": "整段取景预检：源 62.37s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1218-aa6f30",
+   "key": "weibo_search:5090073385109821",
+   "video_id": "https://f.video.weibocdn.com/u0/dq8N9Px4gx08iPCqLwa401041203O5km0E020.mp4",
+   "ts": 1797635448,
+   "error": "原始素材短边 360 < 480（648x360），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
