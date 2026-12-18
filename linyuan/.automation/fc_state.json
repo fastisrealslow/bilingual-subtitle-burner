@@ -233324,7 +233324,60 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-04-10T20:36:17+08:00"
+   "publish_time": "2025-04-10T20:36:17+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-d8c381",
+    "run_id": 50370277949,
+    "artifact_id": 17262718838,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "bfc3516620066e7ae8a487d8be589dafd5c4fe03b82fc9f467a190535716b152",
+     "duration_sec": 1070.05,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5153982205135261"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面的人脸不在信息流中心安全区；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"外部冲击是有的，嗯，但是A股市场这个，比如说体现在股市上，因为人民币不能这个自由兑换的，实际上中国的钱，你说是钱也是钱，不是钱也不是是吧？\", \"suspect_quote\": \"人民币不能这个自由兑换的\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“不能”后接口语填充词“这个”，导致否定对象模糊，需核实是否指代“自由兑换”这一事实或存在其他否定意图。\"}, {\"sentence_id\": 1, \"quote\": \"外部冲击是有的，嗯，但是A股市场这个，比如说体现在股"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 10, \"quote\": \"那么作为我们一个投资者，我我们刚才说过了人口问题，嗯，人口只有老年人未来二十、二十五年的话，甚至十五年以上。\", \"suspect_quote\": \"人口只有老年人未来二十、二十五年的话，甚至十五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表述混乱且逻辑矛盾：‘只有老年人’与‘未来二十、二十五年的话’搭配不当；‘甚至十五’后缺失单位或语境，导致人口趋势（缩小/增长）含义不明。\"}, {\"sentence_id\": 12, \"quote\": \"这是从我们看今天的"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50370277949,
+    "artifact_id": 17262718838,
+    "name": "production-reject-ly-1218-d8c381",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面的人脸不在信息流中心安全区；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1N3UezCE6h",
@@ -233802,7 +233855,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 59%（BV1SGxD64Exs）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5211139769632861",
@@ -233855,7 +233909,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4705745109520550",
@@ -233901,7 +233956,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-27T16:32:01+08:00"
+   "publish_time": "2025-08-27T16:32:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-6e82c3",
+    "run_id": 50377698232,
+    "artifact_id": 17264020994,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3936759066a0938309a043102465b3267eb87f474c300b685767f6bffc5f9c27",
+     "duration_sec": 32.97,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5204292646732426"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 6.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 6.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50377698232,
+    "artifact_id": 17264020994,
+    "name": "production-reject-ly-1218-6e82c3",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 0.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4673266088677227",
@@ -386304,6 +386400,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/y0c0GJEagx07YiRbU9CM01041200g31Y0E010.mp4",
    "ts": 1797624758,
    "error": "与已发布内容文字指纹重复：转写片段重合 59%（BV1SGxD64Exs）"
+  },
+  {
+   "slug": "ly-1218-6e82c3",
+   "key": "weibo_search:5204292646732426",
+   "video_id": "https://f.video.weibocdn.com/o0/tbi9qJJ8lx08qWlhCcvC01041200bZTF0E010.mp4",
+   "ts": 1797625311,
+   "error": "整段取景预检：源 0.17s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1218-d8c381",
+   "key": "weibo_search:5153982205135261",
+   "video_id": "https://f.video.weibocdn.com/o0/YyS5Kdhblx08nmUlgunK01041205OOCZ0E030.mp4",
+   "ts": 1797625339,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面的人脸不在信息流中心安全区；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
