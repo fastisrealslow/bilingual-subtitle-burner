@@ -229785,8 +229785,8 @@
    "publish_time": "2026-01-31T16:07:20+08:00",
    "production_failure_summary": {
     "slug": "ly-1107-b961ca",
-    "run_id": 49854252637,
-    "artifact_id": 17027023211,
+    "run_id": 50302785669,
+    "artifact_id": 17229482566,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -229810,7 +229810,7 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 42390621398,
     "artifact_id": 13582125800,
@@ -229837,11 +229837,11 @@
      "ts": 1797599535
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 49854252637,
-   "source_check_run_id": 49854252637,
+   "source_check_run_id": 50302785669,
    "source_check_attempts": 4,
-   "source_check_report_id": 17027023211
+   "source_check_report_id": 17229482566
   },
   {
    "key": "weibo_search:4549339291059697",
@@ -229864,7 +229864,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-09-15T08:41:12+08:00"
+   "publish_time": "2020-09-15T08:41:12+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-0294a2",
+    "run_id": 50302823514,
+    "artifact_id": 17229813219,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "151180d322d420fad376431e662b51a1262770152cedfd33030179dd2c2ed826",
+     "duration_sec": 23.34,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4549339291059697"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1.07s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50302823514,
+    "artifact_id": 17229813219,
+    "name": "production-reject-ly-1218-0294a2",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1.07s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5112621701267585",
@@ -229887,7 +229920,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-12-17T17:24:23+08:00"
+   "publish_time": "2024-12-17T17:24:23+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-6e607e",
+    "run_id": 50302854160,
+    "artifact_id": 17230358464,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "61af4ed091b70396ec1a9c074af589150a79313fe2cedac0f48df24252d558ef",
+     "duration_sec": 141.02,
+     "resolution": {
+      "width": 720,
+      "height": 1400,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5112621701267585"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/645，总帧数3223；身份匹配但人脸短边不足96px的帧数645"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾在片段中仅复述了主持人关于‘嘴巴经济’和养老产业的提问，并未给出任何具体的投资判断、资产选择或性价比分析。主持人的问题以‘哪些相关资产它更有一个性价比’结尾，属于未回答的新问题，且嘉宾后续无实质性的观点陈述，导致表达不完整。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50302854160,
+    "artifact_id": 17230358464,
+    "name": "production-reject-ly-1218-6e607e",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/645，总帧数3223；身份匹配但人脸短边不足96px的帧数645",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1q8fiByELE",
@@ -229961,7 +230031,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-11T12:31:54+00:00"
+   "publish_time": "2026-05-11T12:31:54+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50304356898,
+    "artifact_id": 17230188224,
+    "name": "source-reject-ly-1218-a08ed4",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[4]，scan_same=[3, 6]，scan_different=[]，confidence=0.929，reason=CPU SFace逐帧比对；匹配2/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{3: 0.4865, 6: 0.4776}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1Yk9DBNEmz",
@@ -381900,6 +381980,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/98Yr0vx2lx08iuvUnh7y01041200ae5u0E010.mp4",
    "ts": 1797600141,
    "error": "整段取景预检：源 18.23s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1218-a08ed4",
+   "key": "bilibili_search:BV1jh5b61E3S",
+   "video_id": "BV1jh5b61E3S",
+   "ts": 1797600683,
+   "error": "人物不一致或无法确认：林园；initial_same=[4]，scan_same=[3, 6]，scan_different=[]，confidence=0.929，reason=CPU SFace逐帧比对；匹配2/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{3: 0.4865, 6: 0.4776}"
+  },
+  {
+   "slug": "ly-1218-6e607e",
+   "key": "weibo_search:5112621701267585",
+   "video_id": "https://f.video.weibocdn.com/o0/aa7ls1Y5lx08kqRv0YEg01041200iwlm0E010.mp4",
+   "ts": 1797600684,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/645，总帧数3223；身份匹配但人脸短边不足96px的帧数645"
+  },
+  {
+   "slug": "ly-1218-0294a2",
+   "key": "weibo_search:4549339291059697",
+   "video_id": "https://f.video.weibocdn.com/000RR2V2gx07GrDyE772010412005f2G0E010.mp4",
+   "ts": 1797600684,
+   "error": "整段取景预检：源 1.07s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
