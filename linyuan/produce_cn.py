@@ -4574,6 +4574,13 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 and Path(src).is_file()):
             alternate=retained_portraits(lo,hi,extract_frame,identify_cover,
                                          detect_corner_logos_in_images,VisualQualityError)
+            if alternate is None and os.environ.get('RUN_SLUG','').startswith('ly-hist6-'):
+                from historical_queue import portrait_batch
+                from native_portrait_search import search
+                if any(r['child']==os.environ['RUN_SLUG'] and r['ranges']==[[seg_start,seg_end]]
+                       for r in portrait_batch()):
+                    alternate=search(src,lo,hi,tmp,identify_cover,detect_corner_logos_in_images,
+                                     _ocr(),verified_ocr_text_boxes,VisualQualityError)
             if alternate:
                 best_frame,best_face,identity_proof=alternate
                 frame_times[best_frame]=identity_proof['source_second']
