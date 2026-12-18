@@ -228394,8 +228394,8 @@
    "publish_time": "2021-07-14T08:43:25+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-0a4064",
-    "run_id": 49998550250,
-    "artifact_id": 17090312259,
+    "run_id": 50266420707,
+    "artifact_id": 17214661869,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -228419,17 +228419,17 @@
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"就茅台在十。\", \"suspect_quote\": \"就茅台在十。\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“在十”语义不明，疑似截断数值或误识单位，无法确认是价格、比例还是其他含义。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"就茅台在十。\", \"suspect_quote\": \"就茅台在十\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“在十”语义不明，疑似截断数值或误识单位（如“在十亿”“在十年”），无法确定具体金额、时间或否定含义。\"}]"
      }
     ]
    },
-   "source_check_report_id": 17090312259,
-   "source_check_run_id": 49998550250,
+   "source_check_report_id": 17214661869,
+   "source_check_run_id": 50266420707,
    "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "failure_stage": "quality-service",
    "source_check_attempts": 4,
-   "failed": false,
-   "source_check_exhausted": false,
+   "failed": true,
+   "source_check_exhausted": true,
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 49994599184,
@@ -228466,7 +228466,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-07-03T17:57:42+08:00"
+   "publish_time": "2021-07-03T17:57:42+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-529767",
+    "run_id": 50268322128,
+    "artifact_id": 17213954126,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ed81fc594b5a9c53084544fd492351b4b3190f27f77a77d1676beccc27975c9d",
+     "duration_sec": 39.82,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4654934208023259"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50268322128,
+    "artifact_id": 17213954126,
+    "name": "production-reject-ly-1218-529767",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5320834123301940",
@@ -380412,6 +380449,13 @@
    "video_id": "BV1Yp4y1B7LR",
    "ts": 1797590472,
    "error": "整段取景预检：源 32.93s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1218-529767",
+   "key": "weibo_search:4654934208023259",
+   "video_id": "https://f.video.weibocdn.com/ET1doFjNlx07NWoYJeC401041200gnJM0E010.mp4",
+   "ts": 1797590484,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
