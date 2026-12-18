@@ -233459,8 +233459,8 @@
    "publish_time": "2025-12-17T13:17:36+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-da3f3e",
-    "run_id": 50364528530,
-    "artifact_id": 17257966039,
+    "run_id": 50373746888,
+    "artifact_id": 17260838071,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -233484,11 +233484,13 @@
      }
     ]
    },
-   "source_check_report_id": 17257966039,
-   "source_check_run_id": 50364528530,
+   "source_check_report_id": 17260838071,
+   "source_check_run_id": 50373746888,
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 12, \"quote\": \"我记得是应该是八九年的，八九年的八七八月份夏天的时候，就去看了以后就觉得对这个还是挺感兴趣的。\", \"suspect_quote\": \"八七八月\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表达混乱，‘八七八月’不符合常规日期格式。\"}, {\"sentence_id\": 18, \"quote\": \"因为当时供应量很小，在九零年的一二月份，过年前。\", \"suspect_quote\": \"一二月份\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"时间表述模糊，‘一二月份’可能为误识别。\"}]",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "netease_video:VBDHQRANO",
@@ -233534,7 +233536,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-01-25T17:26:46+08:00"
+   "publish_time": "2025-01-25T17:26:46+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-3b6b5b",
+    "run_id": 50374077099,
+    "artifact_id": 17260209664,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "622951278ea74ce42bccef7391b8380732381a916bbbf182a07af4fa26ba63d7",
+     "duration_sec": 39.06,
+     "resolution": {
+      "width": 1242,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5126755421785204"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV154ytzeEaK）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50374077099,
+    "artifact_id": 17260209664,
+    "name": "production-reject-ly-1218-3b6b5b",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 100%（BV154ytzeEaK）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -385849,6 +385884,13 @@
    "video_id": "BV1N3UezCE6h",
    "ts": 1797622693,
    "error": "完整观点验收未通过：standalone_opening；完整性理由：句子 0 是主持人提问（程序已识别），不属于嘉宾观点；句子 4-7 为语气词、重复及未完成的比喻（‘一致的国际’语义不明且无后续解释），无法构成独立完整的表达，导致核心论点在结尾处断裂。；原文问题：[[\"香港股市是大家一致的国际。\", \"‘香港股市是大家一致的国际’存在明显语义不通和同音疑点（疑似‘国际化’识别错误），且缺乏上下文支撑，影响理解。\"]]"
+  },
+  {
+   "slug": "ly-1218-3b6b5b",
+   "key": "weibo_search:5126755421785204",
+   "video_id": "https://f.video.weibocdn.com/o0/QnOJnPQwlx08lqzNB2zK01041200bPjd0E010.mp4",
+   "ts": 1797623458,
+   "error": "与已发布内容文字指纹重复：转写片段重合 100%（BV154ytzeEaK）"
   }
  ],
  "reviewed_third_video_0910": {
