@@ -231678,7 +231678,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-12-03T11:35:10+08:00"
+   "publish_time": "2023-12-03T11:35:10+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-d03d6a",
+    "run_id": 50333500014,
+    "artifact_id": 17247805573,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "13e87908d3a3894c035df73082f70f435ef117b5ba3818e8211d38b058d62681",
+     "duration_sec": 393.16,
+     "resolution": {
+      "width": 744,
+      "height": 494,
+      "short_edge": 494
+     },
+     "source_url": "https://m.weibo.cn/detail/4974826424369946"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾在回答第一个问题时，仅表达了文化认同和有效性的一般性看法，未给出是否‘继续看好’的明确结论；在第二个问题上，嘉宾表示‘不知道你说啥意思’，属于无法作答。因此，该片段缺乏完整的观点表达（claim）和结论（conclusion），不符合独立成片要求。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：1. 军工部分：嘉宾明确说‘军工我没看啊’，并解释‘并不是一个您的一个核心所覆盖的标的’，但随后以‘还是说是’中断，未给出最终定性（如‘所以不投’或‘未来会关注’），属于论述被切断。\n2. 中药部分：主持人提问后，嘉宾仅回应‘像您等您以前也是比较看好这个中药的行业’，这是对过去态度的陈述，并非对当前市场状况的独立判断或结论。且句子以‘行业’结尾，缺乏后续解释或行动建议，构成未回答的新问题结尾。\n3. 整体结构：从军工话题直接跳跃到中药话题，中间无过渡，且两个话题均未形成完整的‘观点 + 理由 +；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50333500014,
+    "artifact_id": 17247805573,
+    "name": "production-reject-ly-1218-d03d6a",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5084226502788326",
@@ -231955,7 +232000,8 @@
    },
    "last_error": "整段取景预检：源 8.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5270669346475984",
@@ -232035,7 +232081,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-06-28T07:20:29+08:00"
+   "publish_time": "2021-06-28T07:20:29+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-c210a1",
+    "run_id": 50339781824,
+    "artifact_id": 17247526026,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "72ee4692199058ce4a56e10227bb703ff0816f457cfa2e136f2a44d48f55a35c",
+     "duration_sec": 37.8,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4652961906559442"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 20.60s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50339781824,
+    "artifact_id": 17247526026,
+    "name": "production-reject-ly-1218-c210a1",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 20.60s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5321562364055068",
@@ -232058,7 +232137,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-17T07:00:00+08:00"
+   "publish_time": "2026-07-17T07:00:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-13007e",
+    "run_id": 50339832952,
+    "artifact_id": 17246574062,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b85ccca84a59264b4b714848daedd093d6a9f93a058dc9e20f19200375c47fd9",
+     "duration_sec": 31.88,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5321562364055068"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50339832952,
+    "artifact_id": 17246574062,
+    "name": "production-reject-ly-1218-13007e",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1YwrKB6EZS",
@@ -384272,6 +384384,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/eQRaBkEDlx08w0Be71G001041200g5q10E010.mp4",
    "ts": 1797612211,
    "error": "整段取景预检：源 8.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1218-13007e",
+   "key": "weibo_search:5321562364055068",
+   "video_id": "https://f.video.weibocdn.com/u0/JcIKgRoZgx08zfHms2Xe010412009ukv0E010.mp4",
+   "ts": 1797612828,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1218-c210a1",
+   "key": "weibo_search:4652961906559442",
+   "video_id": "https://f.video.weibocdn.com/w81PzXWTlx07NJcv48Ig01041200dhMZ0E010.mp4",
+   "ts": 1797612829,
+   "error": "整段取景预检：源 20.60s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1218-d03d6a",
+   "key": "weibo_search:4974826424369946",
+   "video_id": "https://f.video.weibocdn.com/u0/rmvarvPFgx08aEn86ZyE01041200HCf90E010.mp4",
+   "ts": 1797612848,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
