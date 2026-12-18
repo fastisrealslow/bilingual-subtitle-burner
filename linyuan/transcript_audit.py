@@ -61,7 +61,7 @@ def review(text, speaker, model, call, path, *, observations=None):
     identity["extra_asr"] = observations or []
     timed_rows=[r for r in observations or [] if 'agreement' in r and 'cue_start' in r]
     if timed_rows:
-        identity['clause_protocol']=1
+        identity['clause_protocol']=2
     # Actual speech about investment targets was transcribed as throwing.
     # Preserve the original quote and request recognition, never replace it.
     suspect=re.search(r'(?:重点|长期|集中|主要)投掷(?:这|那|医药|股票|企业|公司|行业|基金|银行)',text)
@@ -163,11 +163,14 @@ def review(text, speaker, model, call, path, *, observations=None):
             items[key]=dict(字幕词=quote,原声交叉识别共同字串=clause,
                             两模型命中次数=[row['sensevoice'],row['paraformer']],
                             停顿毫秒=row.get('pauses_ms',[]),原声秒=row['cue_start'])
+            if row.get('restart_ms'):
+                items[key]['转述前后停顿毫秒']=row['restart_ms']
         schema['properties']={**fields,**schema['properties']}
         schema['required']=list(schema['properties'])
         instructions=(
             '你是中文语音转写质检员。证据是原字幕和机器对同段原声的独立复听记录，你未直接听音频。'
             '先逐处比对clip字段：两个模型各识别两次。共同字串为四次识别逐字相同的原话片段，标点不参与比对。'
+            '共同字串仅覆盖局部，不代表完整句，不能根据字串起止推断外围有增删。转述中的中断和主语转换需结合停顿判断，仍须报告影响理解的错乱。'
             '原词在共同字串内且语境连贯为supported；有实质冲突为conflict；无法确认或有未解决的具体歧义为uncertain。'
             '判断的是原话有无被错转，不评价发言者的事实是否正确。口语保留约数、重复和省略。'
             '再通读全部字幕核对所有句子，包含没有复听记录的部分。检查专名、金额和单位、时间、动作、否定对象、词语是否错乱。'

@@ -7158,7 +7158,8 @@ def main():
                 print('[原声复听] 逐处交叉核对',len(readbacks),'处，四次一致',
                       sum(r['sensevoice']==r['paraformer']==2 for r in readbacks),flush=True)
         from replay_evidence import mark_paused_repeats
-        cues,pauses=mark_paused_repeats(cues,source_report.get('source_sha256'))
+        cues,pauses=mark_paused_repeats(cues,source_report.get('source_sha256'),
+                                          source_report.get('timed_readbacks',[]))
         subtitle_changes.extend(pauses)
     (work/'source_subtitle_repairs.json').write_text(json.dumps(
         dict(source_sha256=source_report.get('source_sha256'),changes=subtitle_changes),
