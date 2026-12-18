@@ -233866,7 +233866,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"马云那个阿里巴巴，一提这个，他一下就火了。\", \"suspect_quote\": \"马云那个阿里巴巴\", \"kind\": \"unintelligible_term\", \"reason\": \"将目标嘉宾“林园”误识别为“马云”，且后续内容描述的是其儿子及母亲（非林园本人）的亏损经历，人物身份与上下文逻辑严重冲突。\"}, {\"sentence_id\": 1, \"quote\": \"他说：他儿子的妈，阿里巴巴亏了七八千万，那是深圳的老股民啊，很有钱的人，是吧？\", \"suspect_quote\": \"他儿子的妈\", \"kind\": \"unintelligible_term\", \"reason\": \"在提及“阿里巴巴”亏损的语境下，突然出现“他儿子的妈”这一表述，与目标嘉宾林园（女性）的身份及常规口语逻辑不符，疑似识别污染。\"}, {\"sentence_id\": 1, \"quote\": \"他说：他儿子的妈，阿里巴巴亏了七八千万，那是深圳的老股民啊，很有钱的人，是吧？\", \"suspect_quote\": \"七八千万\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额“七八千万”为模糊概数，结合前文人物身份错误，该数值缺乏明确指代对象，需核实原音确认是否为具体亏损额或误听。\"}, {\"sentence_id\": 2, \"quote\": \"结果阿里巴巴上市以后，发行价就炒了一波上去了。\", \"suspect_quote\": \"发行价就炒了一波上去了\", \"kind\": \"unintelligible_term\", \"reason\": \"句子逻辑混乱，“炒了一波上去”表述口语化且指代不明，结合前文人物错误，疑似将林园的相关言论误转为他人与阿里巴巴的无关事件。\"}, {\"sentence_id\": 3, \"quote\": \"他买入的都是高，买的人都是高买。\", \"suspect_quote\": \"买的人都是高买\", \"kind\": \"unintelligible_term\", \"reason\": \"“高买”表述不规范，疑似将专业术语或具体动作误识别为口语化词汇，且与前文人物身份错误叠加，导致语义不通。\"}, {\"sentence_id\": 4, \"quote\": \"结果最后，阿里巴巴强制私有化，都是按这个发行价。\", \"suspect_quote\": \"强制私有化\", \"kind\": \"unintelligible_term\", \"reason\": \"阿里巴巴并未发生“强制私有化”事件，该专有名词与事实严重不符，疑似将林园关于其他公司或不同事件的言论误识别为阿里巴巴的私有化。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5204292646732426",
@@ -233987,7 +233988,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配588/1412，总帧数4115；身份匹配但人脸短边不足96px的帧数824",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4709135977547559",
@@ -234036,22 +234038,40 @@
    "publish_time": "2026-06-22T00:40:02+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-320dbd",
-    "run_id": 50375972543,
-    "artifact_id": 17261503555,
+    "run_id": 50381087927,
+    "artifact_id": 17264618233,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "527433a9fdc685532f77ab47996e55c59678a23508669b58c1f6131dd6d65dd7",
+     "duration_sec": 25.93,
+     "resolution": {
+      "width": 540,
+      "height": 960,
+      "short_edge": 540
+     },
+     "source_url": "https://www.bilibili.com/video/BV17A7A6SEGY"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 5.47s，来源角标覆盖必须保留的人脸或头顶区域"
      }
     ]
    },
    "source_check_report_id": 17261503555,
    "source_check_run_id": 50375972543,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "last_error": "整段取景预检：源 5.47s，来源角标覆盖必须保留的人脸或头顶区域",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50381087927,
+    "artifact_id": 17264618233,
+    "name": "production-reject-ly-1218-320dbd",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5245512908802453",
@@ -234084,7 +234104,8 @@
    },
    "last_error": "原始素材短边 442 < 480（766x442），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5260747111141288",
@@ -386613,6 +386634,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/ZJjIQ2Z9gx07R3coSedW01041200oh460E010.mp4",
    "ts": 1797625903,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"马云那个阿里巴巴，一提这个，他一下就火了。\", \"suspect_quote\": \"马云那个阿里巴巴\", \"kind\": \"unintelligible_term\", \"reason\": \"将目标嘉宾“林园”误识别为“马云”，且后续内容描述的是其儿子及母亲（非林园本人）的亏损经历，人物身份与上下文逻辑严重冲突。\"}, {\"sentence_id\": 1, \"quote\": \"他说：他儿子的妈，阿里巴巴亏了七八千万，那是深圳的老股民啊，很有钱的人，是吧？\", \"suspect_quote\": \"他儿子的妈\", \"kind\": \"unintelligible_term\", \"reason\": \"在提及“阿里巴巴”亏损的语境下，突然出现“他儿子的妈”这一表述，与目标嘉宾林园（女性）的身份及常规口语逻辑不符，疑似识别污染。\"}, {\"sentence_id\": 1, \"quote\": \"他说：他儿子的妈，阿里巴巴亏了七八千万，那是深圳的老股民啊，很有钱的人，是吧？\", \"suspect_quote\": \"七八千万\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"金额“七八千万”为模糊概数，结合前文人物身份错误，该数值缺乏明确指代对象，需核实原音确认是否为具体亏损额或误听。\"}, {\"sentence_id\": 2, \"quote\": \"结果阿里巴巴上市以后，发行价就炒了一波上去了。\", \"suspect_quote\": \"发行价就炒了一波上去了\", \"kind\": \"unintelligible_term\", \"reason\": \"句子逻辑混乱，“炒了一波上去”表述口语化且指代不明，结合前文人物错误，疑似将林园的相关言论误转为他人与阿里巴巴的无关事件。\"}, {\"sentence_id\": 3, \"quote\": \"他买入的都是高，买的人都是高买。\", \"suspect_quote\": \"买的人都是高买\", \"kind\": \"unintelligible_term\", \"reason\": \"“高买”表述不规范，疑似将专业术语或具体动作误识别为口语化词汇，且与前文人物身份错误叠加，导致语义不通。\"}, {\"sentence_id\": 4, \"quote\": \"结果最后，阿里巴巴强制私有化，都是按这个发行价。\", \"suspect_quote\": \"强制私有化\", \"kind\": \"unintelligible_term\", \"reason\": \"阿里巴巴并未发生“强制私有化”事件，该专有名词与事实严重不符，疑似将林园关于其他公司或不同事件的言论误识别为阿里巴巴的私有化。\"}]"
+  },
+  {
+   "slug": "ly-1218-320dbd",
+   "key": "bilibili_search:BV17A7A6SEGY",
+   "video_id": "BV17A7A6SEGY",
+   "ts": 1797626534,
+   "error": "整段取景预检：源 5.47s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
