@@ -228247,7 +228247,8 @@
    },
    "last_error": "与其他已验收库存的原片指纹及选段重复，跳过重复出片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4708059459618669",
@@ -228270,7 +228271,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-11-27T08:18:29+08:00"
+   "publish_time": "2021-11-27T08:18:29+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-6f8fd8",
+    "run_id": 50260699070,
+    "artifact_id": 17210933360,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "48460584aff0022a15fc9a2046a53984ba97ec7d857e83497587339bea69381c",
+     "duration_sec": 48.88,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4708059459618669"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 41.23s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50260699070,
+    "artifact_id": 17210933360,
+    "name": "production-reject-ly-1218-6f8fd8",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 41.23s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4571135146468469",
@@ -380126,6 +380168,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/yXClOM15gx08aFOJujvW01041200feW30E010.mp4",
    "ts": 1797584417,
    "error": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
+  },
+  {
+   "slug": "ly-1218-6f8fd8",
+   "key": "weibo_search:4708059459618669",
+   "video_id": "https://f.video.weibocdn.com/o0/ZXFvaih8lx07RIe7R98401041200oBCf0E010.mp4",
+   "ts": 1797585050,
+   "error": "整段取景预检：源 41.23s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
