@@ -232851,8 +232851,8 @@
    "publish_time": "2025-12-09T05:17:16+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-89f1e6",
-    "run_id": 50343499111,
-    "artifact_id": 17252352611,
+    "run_id": 50361009708,
+    "artifact_id": 17256805008,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -232884,11 +232884,12 @@
      }
     ]
    },
-   "source_check_report_id": 17252352611,
-   "source_check_run_id": 50343499111,
+   "source_check_report_id": 17256805008,
+   "source_check_run_id": 50361009708,
    "last_error": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：每屏末词编号必须有效且严格递增，最后一项必须等于总词数（首项不必为1）。请重新按原文输出全部字幕。",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797621407
   },
   {
    "key": "weibo_search:5220475531166055",
@@ -232911,7 +232912,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-10-11T08:17:01+08:00"
+   "publish_time": "2025-10-11T08:17:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-26d208",
+    "run_id": 50361063212,
+    "artifact_id": 17256972290,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "46cab11c3a2be144b3cddf9d8fba9e2829e84fca5cfa06f9e8e9d58546df658c",
+     "duration_sec": 292.92,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5220475531166055"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 55%（BV1cHeE66Euf）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 70%（BV1iRC4zaERC）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50361063212,
+    "artifact_id": 17256972290,
+    "name": "production-reject-ly-1218-26d208",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5213223496450536",
@@ -232934,7 +232976,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-21T08:00:01+08:00"
+   "publish_time": "2025-09-21T08:00:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-00ac8c",
+    "run_id": 50361110415,
+    "artifact_id": 17255268894,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2d6ccd71d6d4b830e29cc1f148366187e1f2352191487c9c384304b7af507ddb",
+     "duration_sec": 53.85,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5213223496450536"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 74%（BV1jdyGzbExL）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50361110415,
+    "artifact_id": 17255268894,
+    "name": "production-reject-ly-1218-00ac8c",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1jdyGzbExL）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5211139769632861",
@@ -232980,7 +233055,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-04-08T22:41:03+08:00"
+   "publish_time": "2025-04-08T22:41:03+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50362772362,
+    "artifact_id": 17257205565,
+    "name": "source-reject-ly-1218-53b5e7",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[4]，scan_different=[1, 2, 5, 6, 8, 10, 11, 14, 18]，confidence=0.99，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1423, 2: 0.175, 4: 0.6217, 5: 0.0652, 6: -0.0023, 8: 0.1695, 10: 0.1641, 11: 0.102, 14: -0.0124, 18: 0.1739}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -385232,6 +385317,27 @@
    "video_id": "BV1XWrzBeE5k",
    "ts": 1797618475,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"它指数一直是在往上走，中国的股市现在你离这个六千点还早着呢，哎，对呀，你这个有点就是和中国的经济啊，不相符的，嗯啊，所以现在我们认为中就是确实股民，你去调做一个调查，大部分股民是没有赚钱，嗯嗯啊，按照人数来说的，嗯啊，所以这个股市啊，确实我也很可怜这个，是吧？\", \"suspect_quote\": \"六千点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文提到“离这个六千点还早着呢”，结合林园一贯观点及 A 股历史，此处极可能为语音识别将“两千点”误作“六千点”，属于实际矛盾数字污染。\"}, {\"sentence_id\": 3, \"quote\": \"它指数一直是在往上走，中国的股市现在你离这个六千点还早着呢，哎，对呀，你这个有点就是和中国的经济啊，不相符的，嗯啊，所以现在我们认为中就是确实股民，你去调做一个调查，大部分股民是没有赚钱，嗯嗯啊，按照人数来说的，嗯啊，所以这个股市啊，确实我也很可怜这个，是吧？\", \"suspect_quote\": \"你去调做一个调查\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中应为“去做一个调查”或“去搞一个调查”，“调做”系识别污染，非有效动词搭配。\"}, {\"sentence_id\": 4, \"quote\": \"啊，觉得中国股市是有，我我心有余力不足啊，我希望来一个大牛，是长长期期的，比如说多少年，十几年或者几年，按照中国经济这么发展，那应该让股民也分享这个，这个这个经济发展的成果，那可股市应该转。\", \"suspect_quote\": \"那应该让股民也分享这个\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“分享这个”后接“经济发展的成果”，口语中“这个”为填充词，但连读时易与下一句“那可股市应该转”粘连，导致断句污染，需核验是否应为“分享经济发展成果，那股市应该涨”。\"}, {\"sentence_id\": 5, \"quote\": \"那么中国股市的正解在于，就是因为发行价太高，估值太高了，嗯啊，估值太高，都给了一级市场的人赚赚走了，是吧？\", \"suspect_quote\": \"都给了一级市场的人赚赚走了\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“赚赚走了”系口语重复填充，但自动转写未处理为正常口语冗余，且“一级市场的人”在语境中可能指代不明（是否含机构、个人？），需核验原音确认是否为“给一级市场的人赚走了”或“给一级市场都赚走了”。\"}]"
+  },
+  {
+   "slug": "ly-1218-53b5e7",
+   "key": "weibo_search:5153288829536706",
+   "video_id": "https://f.video.weibocdn.com/o0/5hUGSSJblx08njR4TF2o01041201swfa0E010.mp4",
+   "ts": 1797619603,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[4]，scan_different=[1, 2, 5, 6, 8, 10, 11, 14, 18]，confidence=0.99，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1423, 2: 0.175, 4: 0.6217, 5: 0.0652, 6: -0.0023, 8: 0.1695, 10: 0.1641, 11: 0.102, 14: -0.0124, 18: 0.1739}"
+  },
+  {
+   "slug": "ly-1218-00ac8c",
+   "key": "weibo_search:5213223496450536",
+   "video_id": "https://f.video.weibocdn.com/o0/vxWAm1Felx08ryhnuiH601041200xCfD0E010.mp4",
+   "ts": 1797619604,
+   "error": "与已发布内容文字指纹重复：转写片段重合 74%（BV1jdyGzbExL）"
+  },
+  {
+   "slug": "ly-1218-26d208",
+   "key": "weibo_search:5220475531166055",
+   "video_id": "https://f.video.weibocdn.com/o0/MTHqrFPilx08s4oR2PXG010412047fHo0E020.mp4",
+   "ts": 1797619606,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
