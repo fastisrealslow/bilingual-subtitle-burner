@@ -231742,7 +231742,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5164307102304425",
@@ -231855,7 +231856,8 @@
    },
    "last_error": "整段取景预检：源 39.70s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5308908106941135",
@@ -231912,7 +231914,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-12T17:07:20+08:00"
+   "publish_time": "2026-03-12T17:07:20+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-cad5ef",
+    "run_id": 50337652500,
+    "artifact_id": 17246146486,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "57194b8d2ea0deb1bb662b267dec387ce1b17808b229217365eaa398cc0f3bea",
+     "duration_sec": 41.75,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5275691945559585"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 8.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50337652500,
+    "artifact_id": 17246146486,
+    "name": "production-reject-ly-1218-cad5ef",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 8.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5270669346475984",
@@ -231968,7 +232011,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4652961906559442",
@@ -384175,6 +384219,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/o2P42M0Wlx08ipSTVyqk01041200tIwd0E010.mp4",
    "ts": 1797611656,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1218-cad5ef",
+   "key": "weibo_search:5275691945559585",
+   "video_id": "https://f.video.weibocdn.com/o0/eQRaBkEDlx08w0Be71G001041200g5q10E010.mp4",
+   "ts": 1797612211,
+   "error": "整段取景预检：源 8.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
