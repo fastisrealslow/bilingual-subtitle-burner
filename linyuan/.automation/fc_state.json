@@ -228493,8 +228493,8 @@
    "publish_time": "2026-07-15T06:46:14+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-e790bf",
-    "run_id": 49848988824,
-    "artifact_id": 17026321608,
+    "run_id": 50269800275,
+    "artifact_id": 17214777798,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -228518,7 +228518,7 @@
      },
      {
       "stage": "part-quality",
-      "reason": "与已发布内容文字指纹重复：转写片段重合 45%（BV1Vo4666EGM）"
+      "reason": "与已发布内容文字指纹重复：转写片段重合 45%（BV1L3tq6BEkj）"
      },
      {
       "stage": "part-quality",
@@ -228534,13 +228534,13 @@
      }
     ]
    },
-   "source_check_report_id": 17026321608,
-   "source_check_run_id": 49848988824,
+   "source_check_report_id": 17214777798,
+   "source_check_run_id": 50269800275,
    "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "failure_stage": "quality-service",
    "source_check_attempts": 4,
-   "failed": false,
-   "source_check_exhausted": false,
+   "failed": true,
+   "source_check_exhausted": true,
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 49411715299,
@@ -228577,7 +228577,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-01-01T06:08:51+00:00"
+   "publish_time": "2021-01-01T06:08:51+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-93064e",
+    "run_id": 50269833294,
+    "artifact_id": 17216980417,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "95067224c9cac29c3a7743ed6449d6b9df06d6ea1f5deef42ea8805d3083f053",
+     "duration_sec": 122.0,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Yp4y1B7LR"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 32.93s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 30.57s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 68.17s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50269833294,
+    "artifact_id": 17216980417,
+    "name": "production-reject-ly-1218-93064e",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 32.93s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -380360,6 +380405,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/zSVelPQ4lx08aWoIns5O01041200dU2V0E010.mp4",
    "ts": 1797586645,
    "error": "整段取景预检：源 14.50s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1218-93064e",
+   "key": "bilibili_search:BV1Yp4y1B7LR",
+   "video_id": "BV1Yp4y1B7LR",
+   "ts": 1797590472,
+   "error": "整段取景预检：源 32.93s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
