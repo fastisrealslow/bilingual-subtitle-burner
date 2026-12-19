@@ -239212,7 +239212,8 @@
    },
    "last_error": "整段取景预检：源 167.87s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5315651627653969",
@@ -239686,7 +239687,8 @@
    },
    "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 240 < 480（320x240），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5375622356666607",
@@ -239709,7 +239711,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-13T11:15:07+08:00"
+   "publish_time": "2026-12-13T11:15:07+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-017227",
+    "run_id": 50453379131,
+    "artifact_id": 17295977518,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "16ead295c5852e446930eceb5fb7050ab432fdc10d00224d4cfdc1c3f31cb8df",
+     "duration_sec": 28.77,
+     "resolution": {
+      "width": 590,
+      "height": 1280,
+      "short_edge": 590
+     },
+     "source_url": "https://m.weibo.cn/detail/5375622356666607"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50453379131,
+    "artifact_id": 17295977518,
+    "name": "production-reject-ly-1219-017227",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4659515382041610",
@@ -393075,6 +393110,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/tTwKkYKrgx08xIgfxI8o01041202KVbq0E010.mp4",
    "ts": 1797661473,
    "error": "整段取景预检：源 167.87s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-017227",
+   "key": "weibo_search:5375622356666607",
+   "video_id": "https://f.video.weibocdn.com/o0/Xi4WNPXSlx08D6qO8Ir6010412004DMg0E010.mp4",
+   "ts": 1797661984,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
   }
  ],
  "reviewed_third_video_0910": {
