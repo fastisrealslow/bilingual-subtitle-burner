@@ -249443,7 +249443,8 @@
    },
    "last_error": "整段取景预检：源 75.32s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1YxUjzgEwQ",
@@ -249685,7 +249686,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-11-16T12:09:48+08:00"
+   "publish_time": "2024-11-16T12:09:48+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-da31f8",
+    "run_id": 50550789078,
+    "artifact_id": 17335650617,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "082b406f4589a37b61c012fe971dbb672d6512f969c9f7e6c46af787cd8473ea",
+     "duration_sec": 48.83,
+     "resolution": {
+      "width": 1052,
+      "height": 1172,
+      "short_edge": 1052
+     },
+     "source_url": "https://m.weibo.cn/detail/5101308506276214"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50550789078,
+    "artifact_id": 17335650617,
+    "name": "production-reject-ly-1219-da31f8",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1vm421M7yD",
@@ -249718,7 +249752,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1678, 2: 0.2068, 3: 0.139, 4: 0.0735, 5: 0.1746, 6: 0.087, 7: 0.0681, 8: 0.1092, 9: 0.1337, 10: 0.2271, 11: 0.1886, 12: -0.0081, 13: 0.2323, 14: 0.2127, 15: 0.1708, 16: 0.1504, 17: 0.1407, 18: 0.2017}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4870573337347484",
@@ -249774,7 +249809,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5310884048012177",
@@ -249820,7 +249856,17 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2023-11-24T09:00:00+00:00"
+   "publish_time": "2023-11-24T09:00:00+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50551738162,
+    "artifact_id": 17335765726,
+    "name": "source-reject-ly-1219-7e6472",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[10]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 17, 18]，confidence=0.782，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1534, 2: 0.1018, 3: 0.0988, 4: 0.0761, 5: 0.1322, 6: 0.0992, 7: 0.1126, 8: 0.2399, 9: 0.1815, 10: 0.3841, 11: 0.1949, 12: 0.1332, 13: -0.0181, 14: 0.0595, 17: 0.1772, 18: 0.2685}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1Mt4y1W7QX",
@@ -404773,6 +404819,20 @@
    "video_id": "https://flv3.bn.netease.com/videolib1/2612/20/1aidrj2x5z9/SD/1aidrj2x5z9-mobile.mp4",
    "ts": 1797721542,
    "error": "整段取景预检：源 75.32s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-7e6472",
+   "key": "bilibili_search:BV1jC4y1P7tN",
+   "video_id": "BV1jC4y1P7tN",
+   "ts": 1797722184,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[10]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 17, 18]，confidence=0.782，reason=CPU SFace逐帧比对；匹配1/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1534, 2: 0.1018, 3: 0.0988, 4: 0.0761, 5: 0.1322, 6: 0.0992, 7: 0.1126, 8: 0.2399, 9: 0.1815, 10: 0.3841, 11: 0.1949, 12: 0.1332, 13: -0.0181, 14: 0.0595, 17: 0.1772, 18: 0.2685}"
+  },
+  {
+   "slug": "ly-1219-da31f8",
+   "key": "weibo_search:5101308506276214",
+   "video_id": "https://f.video.weibocdn.com/u0/Im9cd0uXgx08jD4lFzPa010412008IWr0E010.mp4",
+   "ts": 1797722189,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
