@@ -249425,7 +249425,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-19T17:18:29+00:00"
+   "publish_time": "2026-12-19T17:18:29+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-c3a477",
+    "run_id": 50548827713,
+    "artifact_id": 17334646915,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b1ff58f7d9269debe620ba21a3c5c8a6a9ac8192322f8a1163d0b537b99c379e",
+     "duration_sec": 207.12,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1YxUjzgEwQ"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "source_check_report_id": 17334646915,
+   "source_check_run_id": 50548827713,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797721860
   },
   {
    "key": "bilibili_search:BV1V4UEz7EQ6",
@@ -249448,7 +249480,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-19T20:26:41+00:00"
+   "publish_time": "2026-12-19T20:26:41+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-48ea0f",
+    "run_id": 50548846384,
+    "artifact_id": 17334548209,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d731a3a2fa9a83002c3a703e7d06b137ec3d420fe9d38c837c3168a71b218bf7",
+     "duration_sec": 231.57,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1V4UEz7EQ6"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 64.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50548846384,
+    "artifact_id": 17334548209,
+    "name": "production-reject-ly-1219-48ea0f",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 64.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1z1BDBMEoU",
@@ -249471,7 +249544,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-25T06:24:15+00:00"
+   "publish_time": "2025-12-25T06:24:15+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-a5d2b1",
+    "run_id": 50548862378,
+    "artifact_id": 17334976723,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1099113188dd09f49fcf8e93295110188f44b7fe1e9391e65a70b8f5dd0c0e6d",
+     "duration_sec": 222.8,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1z1BDBMEoU"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 172.48s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：内容仅为生活琐事叙述，缺乏独立的观点主张、理由支撑及结论性解释，无法构成完整表达。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50548862378,
+    "artifact_id": 17334976723,
+    "name": "production-reject-ly-1219-a5d2b1",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 172.48s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1q9yczcEU1",
@@ -249494,7 +249608,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-12T08:02:00+00:00"
+   "publish_time": "2026-12-12T08:02:00+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50549892728,
+    "artifact_id": 17333834345,
+    "name": "source-reject-ly-1219-42d567",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.3115, 2: 0.3115, 3: 0.3473, 4: 0.3473, 5: 0.3139, 6: 0.3139, 7: 0.2904, 8: 0.2905, 9: 0.314, 10: 0.314, 11: 0.2906, 12: 0.2903, 13: 0.3143, 14: 0.3135, 15: 0.2902, 16: 0.2902, 17: 0.3125, 18: 0.3136}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -404359,6 +404483,27 @@
    "video_id": "https://f.video.weibocdn.com/u0/R2WNHj0pgx08vbjuYXYs010412007LDx0E010.mp4",
    "ts": 1797719654,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+  },
+  {
+   "slug": "ly-1219-42d567",
+   "key": "bilibili_search:BV1q9yczcEU1",
+   "video_id": "BV1q9yczcEU1",
+   "ts": 1797720958,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.3115, 2: 0.3115, 3: 0.3473, 4: 0.3473, 5: 0.3139, 6: 0.3139, 7: 0.2904, 8: 0.2905, 9: 0.314, 10: 0.314, 11: 0.2906, 12: 0.2903, 13: 0.3143, 14: 0.3135, 15: 0.2902, 16: 0.2902, 17: 0.3125, 18: 0.3136}"
+  },
+  {
+   "slug": "ly-1219-a5d2b1",
+   "key": "bilibili_search:BV1z1BDBMEoU",
+   "video_id": "BV1z1BDBMEoU",
+   "ts": 1797720958,
+   "error": "整段取景预检：源 172.48s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-48ea0f",
+   "key": "bilibili_search:BV1V4UEz7EQ6",
+   "video_id": "BV1V4UEz7EQ6",
+   "ts": 1797720959,
+   "error": "整段取景预检：源 64.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
