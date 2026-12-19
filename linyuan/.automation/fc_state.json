@@ -243583,7 +243583,8 @@
    },
    "last_error": "整段取景预检：源 46.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5310152591018077",
@@ -243662,7 +243663,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 78%（BV1hmYt6SEJd）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5305078618784402",
@@ -243731,7 +243733,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-15T12:18:40+08:00"
+   "publish_time": "2025-12-15T12:18:40+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50492191672,
+    "artifact_id": 17311905523,
+    "name": "source-reject-ly-1219-228d8f",
+    "retained": true
+   },
+   "last_error": "原始素材短边 406 < 480（720x406），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -397966,6 +397978,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/5K18NTlPlx08zvHjSV9m01041201NtwL0E010.mp4",
    "ts": 1797686231,
    "error": "整段取景预检：源 46.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-228d8f",
+   "key": "weibo_search:5244091556433391",
+   "video_id": "https://f.video.weibocdn.com/o0/E9iKdI0Tlx08tLwoVwOk010412004Bg70E010.mp4",
+   "ts": 1797687049,
+   "error": "原始素材短边 406 < 480（720x406），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
