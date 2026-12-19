@@ -237870,7 +237870,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-26T01:41:50+00:00"
+   "publish_time": "2025-12-26T01:41:50+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-2de6da",
+    "run_id": 50433088167,
+    "artifact_id": 17287795749,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "949fd7d58dbc3e19514ee4add9df399334b9f89ef63c4b06329c4eef06ec20d2",
+     "duration_sec": 435.73,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1UiBoBBEzQ"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "source_check_report_id": 17287795749,
+   "source_check_run_id": 50433088167,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797650027
   },
   {
    "key": "bilibili_search:BV1oM1QYtEZS",
@@ -237940,7 +237972,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-24T21:33:15+00:00"
+   "publish_time": "2025-12-24T21:33:15+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50434039996,
+    "artifact_id": 17286709653,
+    "name": "source-reject-ly-1219-5b9fa7",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（626x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -391078,6 +391120,13 @@
    "video_id": "BV1qjUzzyEhN",
    "ts": 1797648532,
    "error": "整段取景预检：源 173.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-5b9fa7",
+   "key": "bilibili_search:BV17pBmB4EnA",
+   "video_id": "BV17pBmB4EnA",
+   "ts": 1797649127,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（626x360），画质不达标"
   }
  ],
  "reviewed_third_video_0910": {
