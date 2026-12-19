@@ -247381,7 +247381,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-12T12:34:36+08:00"
+   "publish_time": "2024-10-12T12:34:36+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-ba7e55",
+    "run_id": 50531084805,
+    "artifact_id": 17329157934,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3cfa00cf1fc000a77d494ade16d97fb1cd64d220742b2e0a91c26d69ee612b8a",
+     "duration_sec": 59.79,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5088631172369855"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"以后从那以后，我借鉴，我是没有。\", \"suspect_quote\": \"我是没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘没有’可能指代‘没有经验’或‘没有借鉴’，此处与上下文‘以后从那以后，我借鉴’逻辑矛盾，需核实原音确认是‘没有（做某事）’还是识别错误。\"}, {\"sentence_id\": 9, \"quote\": \"是因为奥运会的时候，我们有一个我妈的一个同学的女儿，他就拿了个苹果手机。\", \"suspect_quote\": \"我妈的一个同学的女儿"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50531084805,
+    "artifact_id": 17329157934,
+    "name": "production-reject-ly-1219-ba7e55",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"以后从那以后，我借鉴，我是没有。\", \"suspect_quote\": \"我是没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘没有’可能指代‘没有经验’或‘没有借鉴’，此处与上下文‘以后从那以后，我借鉴’逻辑矛盾，需核实原音确认是‘没有（做某事）’还是识别错误。\"}, {\"sentence_id\": 9, \"quote\": \"是因为奥运会的时候，我们有一个我妈的一个同学的女儿，他就拿了个苹果手机。\", \"suspect_quote\": \"我妈的一个同学的女儿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘我妈的一个同学的女儿’表述冗长且口语化，可能存在识别污染或省略，需核实原音确认具体人物关系及是否应为其他表达。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5083959589079443",
@@ -247749,7 +247790,8 @@
    },
    "last_error": "单人取景仍包含其他人物",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1U6iGBgEJZ",
@@ -247806,7 +247848,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-29T21:02:52+00:00"
+   "publish_time": "2025-12-29T21:02:52+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-57a61f",
+    "run_id": 50536098035,
+    "artifact_id": 17329697176,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6d32a1ee8989734411e1b5c37aca68249f89e433ddb8cdd34b4dc02ad15d4974",
+     "duration_sec": 179.73,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Fdv4BYEhp"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50536098035,
+    "artifact_id": 17329697176,
+    "name": "production-reject-ly-1219-57a61f",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1szBaB8Eeo",
@@ -247829,7 +247912,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-26T05:31:18+00:00"
+   "publish_time": "2025-12-26T05:31:18+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-02d24f",
+    "run_id": 50536119009,
+    "artifact_id": 17329885682,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "49b2cbd36b51cff7ecda990c0b447a08cfdd20606ea36709aad0113451aa9527",
+     "duration_sec": 137.53,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1szBaB8Eeo"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50536119009,
+    "artifact_id": 17329885682,
+    "name": "production-reject-ly-1219-02d24f",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5168439791984517",
@@ -402702,6 +402818,27 @@
    "video_id": "BV1Qky3zEEoD",
    "ts": 1797713278,
    "error": "与已发布内容文字指纹重复：转写内容重合 100%（BV1Cq4M6PEWR）"
+  },
+  {
+   "slug": "ly-1219-02d24f",
+   "key": "bilibili_search:BV1szBaB8Eeo",
+   "video_id": "BV1szBaB8Eeo",
+   "ts": 1797713289,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1219-57a61f",
+   "key": "bilibili_search:BV1Fdv4BYEhp",
+   "video_id": "BV1Fdv4BYEhp",
+   "ts": 1797713290,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1219-ba7e55",
+   "key": "weibo_search:5088631172369855",
+   "video_id": "https://f.video.weibocdn.com/u0/7YAxxQ35gx08iJgL9RGE01041200jUtv0E010.mp4",
+   "ts": 1797713296,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"以后从那以后，我借鉴，我是没有。\", \"suspect_quote\": \"我是没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘没有’可能指代‘没有经验’或‘没有借鉴’，此处与上下文‘以后从那以后，我借鉴’逻辑矛盾，需核实原音确认是‘没有（做某事）’还是识别错误。\"}, {\"sentence_id\": 9, \"quote\": \"是因为奥运会的时候，我们有一个我妈的一个同学的女儿，他就拿了个苹果手机。\", \"suspect_quote\": \"我妈的一个同学的女儿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘我妈的一个同学的女儿’表述冗长且口语化，可能存在识别污染或省略，需核实原音确认具体人物关系及是否应为其他表达。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
