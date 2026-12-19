@@ -248334,7 +248334,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-01T00:33:18+00:00"
+   "publish_time": "2026-01-01T00:33:18+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-baa31b",
+    "run_id": 50538037961,
+    "artifact_id": 17330800521,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3e145db3676bd394c92b5f39c08d9d44fe13fb6348a09ec7e698617659f55069",
+     "duration_sec": 112.43,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1t4iLB2EkV"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段中嘉宾未提出任何清晰的投资判断或核心观点。第一句‘谁知道发明胰岛素那个人一下子世界五百强了？’是反问且无后续论证；第二句‘胰岛素是吧？’仅为口语确认；第三句‘而是这个社会基础，他是老年人会让你活得更长，因为他爱看社会啊，这子女急的，就让你睁着眼睛就好，活着就好。’中‘而是’表明承接前文缺失，‘爱看社会’表述不清，‘子女急的’与‘活着就好’之间逻辑跳跃，整体无法构成独立完整的表达。；原文问题：[[\"谁知道发明胰岛素那个人一下子世界五百强了？\", \"反问句‘谁知道发明胰岛素那个人一下子世界五百强了？’缺乏上下文支撑，且‘世界五百强’与‘发明胰岛素’的关联在常识中不"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50538037961,
+    "artifact_id": 17330800521,
+    "name": "production-reject-ly-1219-baa31b",
+    "retained": true
+   },
+   "last_error": "真人动态区检出持续黑边/错误取景",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4681268819660076",
@@ -248394,7 +248431,8 @@
    },
    "last_error": "整段取景预检：源 94.67s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5273642680190787",
@@ -403239,6 +403277,13 @@
    "video_id": "https://f.video.weibocdn.com/8g5n6467lx07POhQ6e2401041200qVcP0E010.mp4",
    "ts": 1797714423,
    "error": "整段取景预检：源 94.67s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-baa31b",
+   "key": "bilibili_search:BV1t4iLB2EkV",
+   "video_id": "BV1t4iLB2EkV",
+   "ts": 1797714818,
+   "error": "真人动态区检出持续黑边/错误取景"
   }
  ],
  "reviewed_third_video_0910": {
