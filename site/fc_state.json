@@ -246377,7 +246377,8 @@
    },
    "last_error": "整段取景预检：源 0.23s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5060380441187565",
@@ -246433,7 +246434,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4925029940462627",
@@ -246497,7 +246499,8 @@
    },
    "last_error": "整段取景预检：源 116.87s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1FLNv6mEeQ",
@@ -246520,7 +246523,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-15T06:43:56+00:00"
+   "publish_time": "2026-07-15T06:43:56+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-728720",
+    "run_id": 50524800077,
+    "artifact_id": 17324648393,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "676f303184dfd40de7c03f7b5cbc8102e5aa3484af3725b82c4ff5c61e026dd8",
+     "duration_sec": 49.34,
+     "resolution": {
+      "width": 590,
+      "height": 1280,
+      "short_edge": 590
+     },
+     "source_url": "https://www.bilibili.com/video/BV1FLNv6mEeQ"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未直接回应'一定会重演'这一核心判断，且句子 2 存在明显语音识别错误（'一定租价过租会过是'），无法构成完整、清晰的独立观点表达。；原文问题：[[\"啊，租价高的时候，大家都去养租完了，一定租价过租会过是，这是经济规律。\", \"关键断言被严重误识，'一定租价过租会过是'明显应为'一定租金过高会过热，这是经济规律'或类似表述，当前文本无法理解其完整含义。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50524800077,
+    "artifact_id": 17324648393,
+    "name": "production-reject-ly-1219-728720",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未直接回应'一定会重演'这一核心判断，且句子 2 存在明显语音识别错误（'一定租价过租会过是'），无法构成完整、清晰的独立观点表达。；原文问题：[[\"啊，租价高的时候，大家都去养租完了，一定租价过租会过是，这是经济规律。\", \"关键断言被严重误识，'一定租价过租会过是'明显应为'一定租金过高会过热，这是经济规律'或类似表述，当前文本无法理解其完整含义。\"]]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV15K2rBWEar",
@@ -246566,7 +246602,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-01T19:56:40+08:00"
+   "publish_time": "2024-01-01T19:56:40+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-2f58d7",
+    "run_id": 50524838417,
+    "artifact_id": 17324659158,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f97f316c99365a744602c72358d1785e9ae30f100bdea9273f91cf284617ec0f",
+     "duration_sec": 33.27,
+     "resolution": {
+      "width": 720,
+      "height": 788,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4985461879607482"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 30.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 29.87s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50524838417,
+    "artifact_id": 17324659158,
+    "name": "production-reject-ly-1219-2f58d7",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 30.10s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4532446663543522",
@@ -246590,7 +246663,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-07-30T17:55:55+08:00"
+   "publish_time": "2020-07-30T17:55:55+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50525794024,
+    "artifact_id": 17325142456,
+    "name": "source-reject-ly-1219-9d62cf",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.2052, 3: 0.201, 4: 0.2458, 5: 0.2233, 6: 0.1807, 7: 0.237, 8: 0.1705, 10: 0.2388, 11: 0.1913, 12: 0.2465, 13: 0.1971, 14: 0.0873, 16: 0.2593, 17: 0.1879, 18: 0.2}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:4547649338876923",
@@ -401156,6 +401239,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/T5WCta06lx08gZh5To0w010412004RPO0E010.mp4",
    "ts": 1797706009,
    "error": "整段取景预检：源 0.23s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-9d62cf",
+   "key": "weibo_search:4532446663543522",
+   "video_id": "https://f.video.weibocdn.com/FrY58Mgilx07FdP45HTi0104120ctLT40E050.mp4",
+   "ts": 1797706627,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.2052, 3: 0.201, 4: 0.2458, 5: 0.2233, 6: 0.1807, 7: 0.237, 8: 0.1705, 10: 0.2388, 11: 0.1913, 12: 0.2465, 13: 0.1971, 14: 0.0873, 16: 0.2593, 17: 0.1879, 18: 0.2}"
+  },
+  {
+   "slug": "ly-1219-2f58d7",
+   "key": "weibo_search:4985461879607482",
+   "video_id": "https://f.video.weibocdn.com/o0/snSxNTf3lx08boYw0sk00104120066GH0E010.mp4",
+   "ts": 1797706628,
+   "error": "整段取景预检：源 30.10s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-728720",
+   "key": "bilibili_search:BV1FLNv6mEeQ",
+   "video_id": "BV1FLNv6mEeQ",
+   "ts": 1797706629,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未直接回应'一定会重演'这一核心判断，且句子 2 存在明显语音识别错误（'一定租价过租会过是'），无法构成完整、清晰的独立观点表达。；原文问题：[[\"啊，租价高的时候，大家都去养租完了，一定租价过租会过是，这是经济规律。\", \"关键断言被严重误识，'一定租价过租会过是'明显应为'一定租金过高会过热，这是经济规律'或类似表述，当前文本无法理解其完整含义。\"]]"
   }
  ],
  "reviewed_third_video_0910": {
