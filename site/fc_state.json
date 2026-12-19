@@ -236095,7 +236095,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-22T18:00:01+08:00"
+   "publish_time": "2025-08-22T18:00:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-9b4a09",
+    "run_id": 50415609550,
+    "artifact_id": 17280768800,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2e0f63e79d4f7c7540cddcf10cc213780a5a73ae75b16ed994979ba579b23e78",
+     "duration_sec": 220.27,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5202502858310025"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 34.33s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 51.73s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 80.50s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 80.80s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50415609550,
+    "artifact_id": 17280768800,
+    "name": "production-reject-ly-1219-9b4a09",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 34.33s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5219539614435322",
@@ -236307,7 +236356,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我我那个司机现在身价两亿多，我们家的保姆今天也超过八亿。\", \"suspect_quote\": \"身价两亿多\", \"kind\": \"unintelligible_term\", \"reason\": \"‘两亿多’疑似识别污染，结合上下文‘司机’与‘保姆’身份及口语习惯，该数值极不合理，需核实原音是否为‘两万’或其他单位/数字。\"}, {\"sentence_id\": 1, \"quote\": \"我我那个司机现在身价两亿多，我们家的保姆今天也超过八亿。\", \"suspect_quote\": \"超过八亿\", \"kind\": \"unintelligible_term\", \"reason\": \"‘八亿’作为保姆身价在口语语境中高度异常，疑似数字识别错误（如‘八千’‘八百’或单位混淆），需原音确认。\"}, {\"sentence_id\": 2, \"quote\": \"那没有办法，我说我比马云有钱，连你都不相信我比马云有钱，那还得了？\", \"suspect_quote\": \"比马云有钱\", \"kind\": \"unintelligible_term\", \"reason\": \"‘马云’为明确专名，但结合前句‘我说我比马云有钱’及后文‘他马云那时候还在打工’，该表述逻辑矛盾且不符合常理，疑似将他人姓名误识为‘马云’，需核实原音中真实人物名称。\"}, {\"sentence_id\": 4, \"quote\": \"我什么时候都，因为我这个人二十多岁，我都是全国最有钱。\", \"suspect_quote\": \"二十多岁\", \"kind\": \"unintelligible_term\", \"reason\": \"‘二十多岁’与后文‘全国最有钱’搭配产生逻辑矛盾（林园实际年龄远大于此），疑似时间词识别错误，需核实原音是否为其他年龄表述。\"}, {\"sentence_id\": 5, \"quote\": \"比如说，这是我的搭档，当时做的账，最有钱的三十个人，五十个人。\", \"suspect_quote\": \"三十个人\", \"kind\": \"unintelligible_term\", \"reason\": \"‘三十个人’在口语中可能为‘三十亿’或‘三千万’等数值误识，结合‘最有钱’语境，疑似数字单位缺失或错写，需原音确认。\"}, {\"sentence_id\": 5, \"quote\": \"比如说，这是我的搭档，当时做的账，最有钱的三十个人，五十个人。\", \"suspect_quote\": \"五十个人\", \"kind\": \"unintelligible_term\", \"reason\": \"‘五十个人’同样存在数值单位不明问题，疑似应为‘五十亿’或其他金额表述，需原音核验。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4974125951749077",
@@ -389147,6 +389197,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/lmCiEOallx08sgYAyRi0010412006Uff0E010.mp4",
    "ts": 1797641122,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配111/401，总帧数1446；身份匹配但人脸短边不足96px的帧数290"
+  },
+  {
+   "slug": "ly-1219-9b4a09",
+   "key": "weibo_search:5202502858310025",
+   "video_id": "https://f.video.weibocdn.com/o0/P1oQzj1Vlx08qLCHIm9O01041201CwQr0E010.mp4",
+   "ts": 1797641147,
+   "error": "整段取景预检：源 34.33s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
