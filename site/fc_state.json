@@ -246996,7 +246996,8 @@
    },
    "last_error": "单人取景可能裁切林园",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4679765304542184",
@@ -247052,7 +247053,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4676504930484922",
@@ -247132,7 +247134,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-10-08T13:41:03+08:00"
+   "publish_time": "2023-10-08T13:41:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-3c770c",
+    "run_id": 50528993199,
+    "artifact_id": 17326426971,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7ab6b04c0e3b5fcf5185a5ec5f7f40bd4b4e74009cba985e686193291e80e525",
+     "duration_sec": 29.47,
+     "resolution": {
+      "width": 1080,
+      "height": 1126,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4954564383998691"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50528993199,
+    "artifact_id": 17326426971,
+    "name": "production-reject-ly-1219-3c770c",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4796933031597566",
@@ -247155,7 +247190,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-07-30T14:10:20+08:00"
+   "publish_time": "2022-07-30T14:10:20+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-467eab",
+    "run_id": 50529012666,
+    "artifact_id": 17326567112,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "934dd2defbfedad4587d9102f67024fcd74b1db37b01a992c39aa121bc55410b",
+     "duration_sec": 23.52,
+     "resolution": {
+      "width": 1422,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4796933031597566"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50529012666,
+    "artifact_id": 17326567112,
+    "name": "production-reject-ly-1219-467eab",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4761391481226467",
@@ -247178,7 +247246,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-04-23T12:20:54+08:00"
+   "publish_time": "2022-04-23T12:20:54+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50529920615,
+    "artifact_id": 17326726593,
+    "name": "source-reject-ly-1219-163f88",
+    "retained": true
+   },
+   "last_error": "原始素材短边 414 < 480（750x414），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5375800874373108",
@@ -401872,6 +401950,27 @@
    "video_id": "https://f.video.weibocdn.com/IQ6EZDLYlx07Jl6SYPKg01041203oFQO0E020.mp4",
    "ts": 1797708437,
    "error": "单人取景可能裁切林园"
+  },
+  {
+   "slug": "ly-1219-163f88",
+   "key": "weibo_search:4761391481226467",
+   "video_id": "https://f.video.weibocdn.com/o0/VuEzny8Klx07VuXGjT0Q010412005tmz0E010.mp4",
+   "ts": 1797709106,
+   "error": "原始素材短边 414 < 480（750x414），画质不达标"
+  },
+  {
+   "slug": "ly-1219-467eab",
+   "key": "weibo_search:4796933031597566",
+   "video_id": "https://f.video.weibocdn.com/o0/XeSYHsF7lx07Y1ovizrq010412009p7F0E010.mp4",
+   "ts": 1797709107,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1219-3c770c",
+   "key": "weibo_search:4954564383998691",
+   "video_id": "https://f.video.weibocdn.com/o0/l9SjgrPelx089daBJw4w01041200962Y0E010.mp4",
+   "ts": 1797709107,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
