@@ -244565,7 +244565,35 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-08-30T09:22:34+08:00"
+   "publish_time": "2021-08-30T09:22:34+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-bca7a5",
+    "run_id": 50505149264,
+    "artifact_id": 17317480518,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "307bfbd2b89628fb7a604aa09bd94efc60be56f2d0f988efeb627de45f807ad7",
+     "duration_sec": 122.35,
+     "resolution": {
+      "width": 720,
+      "height": 1080,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4675823070609875"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1296；身份匹配但人脸短边不足96px的帧数260"
+     }
+    ]
+   },
+   "source_check_report_id": 17317480518,
+   "source_check_run_id": 50505149264,
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1296；身份匹配但人脸短边不足96px的帧数260",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797696160
   },
   {
    "key": "weibo_search:5271783156225682",
