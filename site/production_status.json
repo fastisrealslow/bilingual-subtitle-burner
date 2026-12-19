@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797649593,
+  "updated_at": 1797649803,
   "inventory_updated_at": 1797649580,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8758,
+      "shortfall": 1242
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -664,7 +664,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797649590,
+    "updated_at": 1797649801,
     "records": 25090,
     "video_records": 22416,
     "initial_candidates": 446,
@@ -2494,9 +2494,9 @@
   },
   "counts": {
     "complete": 256,
-    "failed": 3843,
+    "failed": 3844,
     "paused": 12,
-    "interrupted": 20,
+    "interrupted": 19,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 214,
@@ -87518,11 +87518,11 @@
     },
     {
       "slug": "ly-1219-95237a",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 16.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
       "signature": {
         "ts": 1797648629,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -135256,5 +135256,22 @@
       "run_number": 7514,
       "display_title": "中文源出片 · ly-1219-0e49e9"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 76,
+    "at_least_120s": 17,
+    "unknown_or_conflicting": 0,
+    "share": 0.2236842105263158,
+    "required_at_current_total": 46,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-12T03:10:03+00:00",
+      "end": "2026-12-19T03:10:03+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
