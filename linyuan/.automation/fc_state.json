@@ -225786,8 +225786,8 @@
    "publish_time": "2021-10-17T18:40:47+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-ea11f5",
-    "run_id": 50117624812,
-    "artifact_id": 17147536679,
+    "run_id": 50223012859,
+    "artifact_id": 17194636902,
     "accepted": 0,
     "failures": [
      {
@@ -225846,8 +225846,8 @@
    "publish_time": "2025-05-20T22:34:44+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-e6f12c",
-    "run_id": 50075912694,
-    "artifact_id": 17128990049,
+    "run_id": 50223043550,
+    "artifact_id": 17193608935,
     "accepted": 0,
     "failures": [
      {
@@ -225903,13 +225903,13 @@
    "recovery_origin_run_id": 50056287165,
    "production_failure_summary": {
     "slug": "ly-hist4-1121-9245a4",
-    "run_id": 50056287165,
-    "artifact_id": 17117608996,
+    "run_id": 50224247897,
+    "artifact_id": 17196175266,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"专名/时间识别污染：'一五'后接'一五年'，模型两次均命中'一五一五年'。根据上下文'一五，一五年之前'，说话人极可能是在口误或停顿中重复了年份，但转写将口语中的停顿和可能的自我修正（如'一五...一五年'）合并为单一实体'一五一五年'，这\"}, {\"sentence_id\": 11, \"quote\": \"哦，我"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"u"
      }
     ]
    },
@@ -394593,7 +394593,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 3,
+ "rule_recovery_page": 4,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -394926,5 +394926,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 159
+ "medium_history_cursor": 162
 }
