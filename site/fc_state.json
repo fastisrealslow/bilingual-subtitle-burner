@@ -241072,7 +241072,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5292622130446949",
@@ -241132,7 +241133,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 71%（BV1o3YL6dEoa）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1Ss3F6LEM3",
@@ -241188,7 +241190,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 92%（BV1UVWm6GEFd）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1rb1oYJEG9",
@@ -241221,7 +241224,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV11P4y1P7zv",
@@ -241244,7 +241248,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-01-26T12:31:01+00:00"
+   "publish_time": "2022-01-26T12:31:01+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-98e46f",
+    "run_id": 50465362326,
+    "artifact_id": 17300339538,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "06d4416395722b73b9e4576b2fbe4b29e44186936c2e6901a9c2000a764525f2",
+     "duration_sec": 38.83,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV11P4y1P7zv"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50465362326,
+    "artifact_id": 17300339538,
+    "name": "production-reject-ly-1219-98e46f",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5376663195488762",
@@ -395298,6 +395335,13 @@
    "video_id": "http://f.video.weibocdn.com/o0/w073uMcUlx08DgimNCSA010412007yk20E010.mp4",
    "ts": 1797669396,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1219-98e46f",
+   "key": "bilibili_search:BV11P4y1P7zv",
+   "video_id": "BV11P4y1P7zv",
+   "ts": 1797669953,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
