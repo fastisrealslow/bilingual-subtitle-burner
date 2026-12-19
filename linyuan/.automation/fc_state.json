@@ -247224,7 +247224,35 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-05-20T18:05:34+08:00"
+   "publish_time": "2025-05-20T18:05:34+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-3ddd65",
+    "run_id": 50529951445,
+    "artifact_id": 17326851555,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c40f6c096e2c41daa701c26cf5e46f28d0acae2f2aa5690af8a4b3a877cca8e4",
+     "duration_sec": 21.99,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5168439791984517"
+    },
+    "failures": [
+     {
+      "stage": "asr-density",
+      "reason": "ASR 质量不合格：条内语速 2.87（阈值 3.0）且整段密度 1.55（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片"
+     }
+    ]
+   },
+   "source_check_report_id": 17326851555,
+   "source_check_run_id": 50529951445,
+   "last_error": "ASR 质量不合格：条内语速 2.87（阈值 3.0）且整段密度 1.55（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片",
+   "failure_stage": "asr-density",
+   "source_check_retry_after": 1797709996
   }
  ],
  "makeup_receipts": {
