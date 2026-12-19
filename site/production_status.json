@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1797684372,
-  "inventory_updated_at": 1797684013,
+  "updated_at": 1797684707,
+  "inventory_updated_at": 1797684696,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 94,
-      "shortfall": 806,
+      "verified": 95,
+      "shortfall": 805,
       "by_layout": {
         "portrait": 25,
-        "landscape": 69
+        "landscape": 70
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8775,
-      "shortfall": 1225
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,8 +38,8 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 94,
-    "active_or_recovering_sources": 5,
+    "verified_daily_stock": 95,
+    "active_or_recovering_sources": 4,
     "waiting_candidates": 137,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 94,
+      "verified_stock_snapshot": 95,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 25,
-        "landscape": 69
+        "landscape": 70
       },
       "full_schedule_days": 8,
       "required_week_shortfall": 0,
@@ -664,7 +664,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797684370,
+    "updated_at": 1797684705,
     "records": 25107,
     "video_records": 22433,
     "initial_candidates": 359,
@@ -1785,14 +1785,14 @@
     ]
   },
   "inventory": {
-    "verified_live": 94,
+    "verified_live": 95,
     "verified_audio_card": 0,
-    "verified_landscape": 69,
+    "verified_landscape": 70,
     "verified_portrait": 25,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 94,
+    "daily_mix_usable": 95,
     "target_reserve": 12,
     "publishable_now": 0
   },
@@ -1803,11 +1803,10 @@
     "interrupted": 20,
     "excluded": 131,
     "experiment_fallback": 237,
-    "ready": 225,
+    "ready": 226,
     "validation_failed": 5,
     "retry_queued": 1,
     "unknown": 2,
-    "awaiting_validation": 1,
     "running": 3
   },
   "tasks": [
@@ -88533,8 +88532,8 @@
     },
     {
       "slug": "ly-1219-813c67",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1797681788,
         "failed": null,
@@ -137301,6 +137300,17 @@
       "run_number": 7624,
       "display_title": "中文源出片 · ly-1219-be3bd3"
     },
+    "ly-1219-813c67": {
+      "id": 50484974865,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-19T12:03:08Z",
+      "updated_at": "2026-12-19T12:44:54Z",
+      "run_started_at": "2026-12-19T12:03:08Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50484974865",
+      "run_number": 7621,
+      "display_title": "中文源出片 · ly-1219-813c67"
+    },
     "ly-1219-865c60": {
       "id": 50488997954,
       "status": "in_progress",
@@ -137333,34 +137343,6 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50487904873",
       "run_number": 7625,
       "display_title": "中文源出片 · ly-1219-506a5e"
-    },
-    "ly-1219-813c67": {
-      "id": 50484974865,
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-19T12:03:08Z",
-      "updated_at": "2026-12-19T12:44:54Z",
-      "run_started_at": "2026-12-19T12:03:08Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50484974865",
-      "run_number": 7621,
-      "display_title": "中文源出片 · ly-1219-813c67"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 75,
-    "at_least_120s": 16,
-    "unknown_or_conflicting": 0,
-    "share": 0.21333333333333335,
-    "required_at_current_total": 45,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-12T12:46:12+00:00",
-      "end": "2026-12-19T12:46:12+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 4
   }
 }
