@@ -247494,7 +247494,8 @@
    },
    "last_error": "单人取景仍包含其他人物",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5314207207657895",
@@ -247637,7 +247638,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-08T03:09:00+00:00"
+   "publish_time": "2026-06-08T03:09:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-f99b80",
+    "run_id": 50532985815,
+    "artifact_id": 17328816435,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "638662d7891232e5725616a3d2288fe2fbd9f469dd5175e0a1c981acd4d89c47",
+     "duration_sec": 148.33,
+     "resolution": {
+      "width": 1080,
+      "height": 1904,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1wmEK6gED9"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：全篇未出现任何可识别的投资判断、事实陈述或逻辑结论；所谓‘观点’实为语音转写错误或无意义碎片，不符合‘嘉宾实际判断’的要求。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "单人取景仍包含其他人物"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾回答中核心概念（如‘达尔塔’）指代不清，且整段对话由多个碎片化短句组成，缺乏连贯的逻辑推导和明确的最终判断，属于必要论述被切断及真正不明的指代。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50532985815,
+    "artifact_id": 17328816435,
+    "name": "production-reject-ly-1219-f99b80",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：全篇未出现任何可识别的投资判断、事实陈述或逻辑结论；所谓‘观点’实为语音转写错误或无意义碎片，不符合‘嘉宾实际判断’的要求。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1toZwBNEfB",
@@ -247660,7 +247702,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-21T03:30:00+00:00"
+   "publish_time": "2026-02-21T03:30:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-3966bb",
+    "run_id": 50533993953,
+    "artifact_id": 17327804993,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3c77d8064e6dd79be4a1410894fd093dbe8190b22877913c57c975a77aaa8e7d",
+     "duration_sec": 139.93,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1toZwBNEfB"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 23.60s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 23.60s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50533993953,
+    "artifact_id": 17327804993,
+    "name": "production-reject-ly-1219-3966bb",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 3.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1ej69BkETD",
@@ -247706,7 +247789,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-01T00:19:30+00:00"
+   "publish_time": "2026-01-01T00:19:30+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50535195971,
+    "artifact_id": 17328362975,
+    "name": "source-reject-ly-1219-fc43f9",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -402389,6 +402482,27 @@
    "video_id": "https://f.video.weibocdn.com/u0/f1YNKWFqgx07RyMZqAhi01041201x7R70E010.mp4",
    "ts": 1797711559,
    "error": "单人取景仍包含其他人物"
+  },
+  {
+   "slug": "ly-1219-fc43f9",
+   "key": "bilibili_search:BV1U6iGBgEJZ",
+   "video_id": "BV1U6iGBgEJZ",
+   "ts": 1797712108,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1219-3966bb",
+   "key": "bilibili_search:BV1toZwBNEfB",
+   "video_id": "BV1toZwBNEfB",
+   "ts": 1797712109,
+   "error": "整段取景预检：源 3.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-f99b80",
+   "key": "bilibili_search:BV1wmEK6gED9",
+   "video_id": "BV1wmEK6gED9",
+   "ts": 1797712110,
+   "error": "完整观点验收未通过：standalone_opening；完整性理由：全篇未出现任何可识别的投资判断、事实陈述或逻辑结论；所谓‘观点’实为语音转写错误或无意义碎片，不符合‘嘉宾实际判断’的要求。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
