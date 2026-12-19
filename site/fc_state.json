@@ -240138,7 +240138,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-02-20T11:59:45+08:00"
+   "publish_time": "2021-02-20T11:59:45+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-b924de",
+    "run_id": 50457787840,
+    "artifact_id": 17298338534,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0dfeebc35a90a92834c68704dd539850fd372a1579563e3009fbadd410804084",
+     "duration_sec": 158.55,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4606646540831039"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 36.90s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 123.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾明确拒绝回答该问题，且未提供任何替代性判断或有效解释（如‘因为数据缺失所以无法判断’），仅以‘常识普及’和‘听我话’作为态度表达，缺乏构成完整观点所需的实质性内容。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50457787840,
+    "artifact_id": 17298338534,
+    "name": "production-reject-ly-1219-b924de",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 36.90s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4821881544770010",
@@ -240168,7 +240209,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4565509696391319",
@@ -240224,7 +240266,8 @@
    },
    "last_error": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为空：主持人提问（句 0）被排除，嘉宾回答中缺乏明确指向‘卖掉大市值龙头、换成优质小盘股’这一具体操作策略的判断句。句 1-2 仅表示‘可以’和‘按计划做’，属于模糊许可；句 4-5 强调时机依赖水平，未确认策略本身的有效性或必要性，导致无法构成完整观点证据。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1UoZwBNE44",
@@ -240280,7 +240323,8 @@
    },
    "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5236584175108392",
@@ -393709,6 +393753,13 @@
    "video_id": "https://f.video.weibocdn.com/000k1Uosgx07HAOh542Q01041200aT5j0E010.mp4",
    "ts": 1797665242,
    "error": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为空：主持人提问（句 0）被排除，嘉宾回答中缺乏明确指向‘卖掉大市值龙头、换成优质小盘股’这一具体操作策略的判断句。句 1-2 仅表示‘可以’和‘按计划做’，属于模糊许可；句 4-5 强调时机依赖水平，未确认策略本身的有效性或必要性，导致无法构成完整观点证据。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1219-b924de",
+   "key": "weibo_search:4606646540831039",
+   "video_id": "https://f.video.weibocdn.com/mnSlrDAElx07KvRZ9Rri01041204oJRT0E020.mp4",
+   "ts": 1797665823,
+   "error": "整段取景预检：源 36.90s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
