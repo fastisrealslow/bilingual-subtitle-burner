@@ -237146,7 +237146,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 85%（BV19xpy6kER3）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5286485991620745",
@@ -237169,7 +237170,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-04-11T11:59:00+08:00"
+   "publish_time": "2026-04-11T11:59:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-38c0cf",
+    "run_id": 50426592780,
+    "artifact_id": 17284887276,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ac5501dfe204795489710184ae81113738e433afcd73222dba812f8f0a00476a",
+     "duration_sec": 37.38,
+     "resolution": {
+      "width": 878,
+      "height": 1920,
+      "short_edge": 878
+     },
+     "source_url": "https://m.weibo.cn/detail/5286485991620745"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50426592780,
+    "artifact_id": 17284887276,
+    "name": "production-reject-ly-1219-38c0cf",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5167967236787737",
@@ -237244,7 +237278,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-09-13T09:11:21+00:00"
+   "publish_time": "2023-09-13T09:11:21+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-528b67",
+    "run_id": 50427639504,
+    "artifact_id": 17285576641,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1e09faff7c85518f6b70997353fd2907d17fb53209e6724b33bf29720aa440b9",
+     "duration_sec": 112.73,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Pj411y7Te"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配571/1220，总帧数3241；身份匹配但人脸短边不足96px的帧数649"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50427639504,
+    "artifact_id": 17285576641,
+    "name": "production-reject-ly-1219-528b67",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配571/1220，总帧数3241；身份匹配但人脸短边不足96px的帧数649",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1N8411B7qb",
@@ -237267,7 +237334,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-09-08T09:45:00+00:00"
+   "publish_time": "2023-09-08T09:45:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-5985f1",
+    "run_id": 50427659498,
+    "artifact_id": 17285285960,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "21d77df40f0cf818cc63909124285dcb0e3eb56c545548eb72ec93a3c37ffd4e",
+     "duration_sec": 51.83,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1N8411B7qb"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 26.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50427659498,
+    "artifact_id": 17285285960,
+    "name": "production-reject-ly-1219-5985f1",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 2.10s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1F94y147CE",
@@ -390004,6 +390108,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/mTgKYti1lx08xaz6OuGc01041200FmY40E010.mp4",
    "ts": 1797645529,
    "error": "与已发布内容文字指纹重复：转写片段重合 85%（BV19xpy6kER3）"
+  },
+  {
+   "slug": "ly-1219-5985f1",
+   "key": "bilibili_search:BV1N8411B7qb",
+   "video_id": "BV1N8411B7qb",
+   "ts": 1797646122,
+   "error": "整段取景预检：源 2.10s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-528b67",
+   "key": "bilibili_search:BV1Pj411y7Te",
+   "video_id": "BV1Pj411y7Te",
+   "ts": 1797646122,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配571/1220，总帧数3241；身份匹配但人脸短边不足96px的帧数649"
+  },
+  {
+   "slug": "ly-1219-38c0cf",
+   "key": "weibo_search:5286485991620745",
+   "video_id": "https://f.video.weibocdn.com/o0/rkaDNYSylx08wLZssguc010412008oe60E010.mp4",
+   "ts": 1797646123,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
   }
  ],
  "reviewed_third_video_0910": {
