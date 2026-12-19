@@ -244937,7 +244937,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4675823070609875",
@@ -244996,7 +244997,8 @@
     "name": "production-reject-ly-1219-bca7a5",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4663122432365169",
@@ -245052,7 +245054,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1CTCkzSEyp",
@@ -245075,7 +245078,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-13T14:11:00+00:00"
+   "publish_time": "2026-12-13T14:11:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-028a0a",
+    "run_id": 50512028097,
+    "artifact_id": 17319549138,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d51ebcf3752419d8945229c40c0c64f586078bf921287cac34ca78353f4f1757",
+     "duration_sec": 58.64,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1CTCkzSEyp"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 4.56s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：原话中第 2 句‘就是他什么时候最能涨？’为无主语的疑问句，结合上下文语境（前文讨论牛市发展、后文接操作策略），明显是嘉宾自问或口误导致的语句残缺，缺乏明确主语和完整逻辑连接，属于结构不完整。；原文问题：[[\"就是他什么时候最能涨？\", \"句子‘就是他什么时候最能涨？’缺少主语，且与前句‘人疯狂的激动’衔接生硬，疑似口误或录音识别错误导致语义断裂，影响对嘉宾真实意图的理解。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50512028097,
+    "artifact_id": 17319549138,
+    "name": "production-reject-ly-1219-028a0a",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 0.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1sjsJ68Eds",
@@ -245098,7 +245142,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-11-15T06:56:00+00:00"
+   "publish_time": "2026-11-15T06:56:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-e9df5d",
+    "run_id": 50512049602,
+    "artifact_id": 17320071948,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "df8822e975556cb23323af62c6cfdf948823965d11579f7059fac7b4d9d5fe33",
+     "duration_sec": 53.88,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1sjsJ68Eds"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50512049602,
+    "artifact_id": 17320071948,
+    "name": "production-reject-ly-1219-e9df5d",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1mzBoBiE2G",
@@ -399519,6 +399596,20 @@
    "video_id": "https://f.video.weibocdn.com/VCq4Os8Ulx07PqleIkow01041200rO8b0E010.mp4",
    "ts": 1797698987,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1219-e9df5d",
+   "key": "bilibili_search:BV1sjsJ68Eds",
+   "video_id": "BV1sjsJ68Eds",
+   "ts": 1797699515,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+  },
+  {
+   "slug": "ly-1219-028a0a",
+   "key": "bilibili_search:BV1CTCkzSEyp",
+   "video_id": "BV1CTCkzSEyp",
+   "ts": 1797699516,
+   "error": "整段取景预检：源 0.00s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
