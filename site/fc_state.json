@@ -215829,8 +215829,8 @@
    "publish_time": "2026-12-14T05:30:22+00:00",
    "production_failure_summary": {
     "slug": "ly-1216-e93b08",
-    "run_id": 49750970883,
-    "artifact_id": 16978170844,
+    "run_id": 49759055807,
+    "artifact_id": 16981007395,
     "accepted": 0,
     "failures": [
      {
@@ -215840,6 +215840,10 @@
      {
       "stage": "part-quality",
       "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"对于消费人群的这个积累，我们比如说，我们重点攻击的就是老年人老年人这个赛道。\", \"suspect_quote\": \"重点攻击的就是老年人老年人这个赛道\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“老年人”疑似识别污染，需核实是否为口误或特定术语。\"}, {\"sentence_id\": 2, \"quote\": \"我们研究七十八岁以上的人，现在占总人口的大概有三千多万。\", \"suspect_quote\": \"研究七十八岁以上的人\", \"kind\": \"unintelligibl"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"这就根据我跟跟着我们当时那个人口红利，那些企业刷家说：我闭着眼睛，明年一开始又是增长百分之十。\", \"suspect_quote\": \"刷家说\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似识别污染，‘刷家说’无明确语义且不符合口语习惯，可能为‘刷脸说’、‘厂家说’或人名/机构名误识，需音频核验。\"}, {\"sentence_id\": 2, \"quote\": \"这就根据我跟跟着我们当时那个人口红利，那些企业刷家说：我闭着眼睛，明年一开始又是增长百分之十。\", \"suspect_quo"
      }
     ]
    },
@@ -215962,17 +215966,17 @@
    "publish_time": "2025-07-13T10:02:26+08:00",
    "production_failure_summary": {
     "slug": "ly-1215-f6fc0f",
-    "run_id": 50035364349,
-    "artifact_id": 17108645237,
+    "run_id": 49661006848,
+    "artifact_id": 16937333968,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们别人不看好，我们也不看好治病的药，我们就要让你延缓生命的药，不要死，天天要吃。\", \"suspect_quote\": \"治病的药\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文对比“延缓生命的药”，此处“治病的药”极可能为语音识别错误（如将“治病”误识为与“延缓生命”对立的某种特定药物，或应为“治愈类的药”但被误转写），导致语义逻辑矛盾，需核对原音确认是否为专有名词或特定行业术语的误读。\"}, {\"sentence_id\": 7, \"quote\": \"心脑血管这个这个内分泌，之"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们别人不看好，我们也不看好治病的药，我们就要让你延缓生命的药，不要死，天天要吃。\", \"suspect_quote\": \"治病的药\", \"kind\": \"unintelligible_term\", \"reason\": \"结合上下文“延缓生命的药”，“治病的药”极可能是“治病救人的药”或特定术语的误转，且与后文“不要死”逻辑冲突，需核实原音。\"}, {\"sentence_id\": 7, \"quote\": \"心脑血管这个这个内分泌，之后还是吃上了你的高脂啊，你去做吃的。\", \"suspect_quote\": \"高脂啊\", \"kin"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我刚才说了，大部分病有主，吃不好。\", \"suspect_quote\": \"大部分病有主\", \"kind\": \"unintelligible_term\", \"reason\": \"‘有主’语义不通，疑似‘有主治’或‘有主治医生’被截断/误识，且与后文‘吃不好’逻辑断裂。\"}, {\"sentence_id\": 4, \"quote\": \"我们就要你听听我的意思，我们就要让你活着。\", \"suspect_quote\": \"我们就要你听听我的意思\", \"kind\": \"unintelligible_term\", \"reason\": \"‘我"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我刚才说了，大部分病有主，吃不好。\", \"suspect_quote\": \"大部分病有主\", \"kind\": \"unintelligible_term\", \"reason\": \"‘有主’语义不通，疑似‘有主治’、‘有主治医生’或特定术语识别污染，无法确定实体含义。\"}, {\"sentence_id\": 5, \"quote\": \"未来三十年，天天吃吃了，不吃就要有问题。\", \"suspect_quote\": \"天天吃吃了\", \"kind\": \"unintelligible_term\", \"reason\": \"‘吃吃了’口语重复且语"
      }
     ]
    },
@@ -392195,7 +392199,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 8,
+ "rule_recovery_page": 9,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -392528,5 +392532,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 84
+ "medium_history_cursor": 87
 }
