@@ -248548,8 +248548,8 @@
    "publish_time": "2021-01-15T07:37:12+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-26f688",
-    "run_id": 50526834257,
-    "artifact_id": 17329523783,
+    "run_id": 50541688129,
+    "artifact_id": 17331439152,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -248681,11 +248681,12 @@
      }
     ]
    },
-   "source_check_report_id": 17329523783,
-   "source_check_run_id": 50526834257,
+   "source_check_report_id": 17331439152,
+   "source_check_run_id": 50541688129,
    "last_error": "观点审核服务未提供可对照的实际原文证据：理由通过却没有原文理由证据",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797718304
   },
   {
    "key": "weibo_search:5244638484236689",
@@ -248708,7 +248709,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-17T00:31:58+08:00"
+   "publish_time": "2025-12-17T00:31:58+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-dab0ef",
+    "run_id": 50541710890,
+    "artifact_id": 17332000752,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8064bda8b9a91f21cc7023ac6b2b51d3287a6ccf6f885274bb9e162acf11a90e",
+     "duration_sec": 130.52,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5244638484236689"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 93.47s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50541710890,
+    "artifact_id": 17332000752,
+    "name": "production-reject-ly-1219-dab0ef",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 93.47s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5217269803649696",
@@ -248777,7 +248815,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-03T17:12:52+08:00"
+   "publish_time": "2026-05-03T17:12:52+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50542618396,
+    "artifact_id": 17331783484,
+    "name": "source-reject-ly-1219-779e7c",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -403565,6 +403613,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/EmPbcxdZgx08aWIGlGp2010412014uyL0E010.mp4",
    "ts": 1797716022,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1219-779e7c",
+   "key": "weibo_search:5294537506555110",
+   "video_id": "https://f.video.weibocdn.com/u0/UWUEFr5xgx08xlxSnHnG010412009Q6h0E010.mp4",
+   "ts": 1797716503,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1219-dab0ef",
+   "key": "weibo_search:5244638484236689",
+   "video_id": "https://f.video.weibocdn.com/u0/q1lmIOvsgx08tNV8cw0w01041200qJQD0E010.mp4",
+   "ts": 1797716503,
+   "error": "整段取景预检：源 93.47s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
