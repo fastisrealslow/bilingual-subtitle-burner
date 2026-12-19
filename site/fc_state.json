@@ -243097,7 +243097,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5272300422960080",
@@ -243120,7 +243121,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-03T08:30:38+08:00"
+   "publish_time": "2026-03-03T08:30:38+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-612be5",
+    "run_id": 50484959147,
+    "artifact_id": 17309590599,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c3b29f56c90a636fa5d339e1213b0bc012acc8ba93512a64ea69ad58fe7e35a6",
+     "duration_sec": 114.13,
+     "resolution": {
+      "width": 720,
+      "height": 1560,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5272300422960080"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "实际字幕含已确认的CPU ASR污染片段「你跟着里边肯定能赚钱不见得」，须听辨或更换选段"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"我是八几年，我实际上都接触芯片，当时的芯片老大是摩托罗拉，大概占芯片总额的就销售额的百分之七十，下来三星大概占百分之十，还有欧欧洲几个小企业，当时也是很大的，几乎瓜分了这个全球的这个芯片市场，因为那时候是家电需要芯片，到今天这些企业都不在了，但芯片行业是一直在发展，哪有什么英伟达，根本就没有。\", \"suspect_quote\": \"英伟达\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文描述的是 80 年代芯片市场格局（摩托罗拉、三星等），当时英伟达尚未成立且无市场份额，此处为明显"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50484959147,
+    "artifact_id": 17309590599,
+    "name": "production-reject-ly-1219-612be5",
+    "retained": true
+   },
+   "last_error": "实际字幕含已确认的CPU ASR污染片段「你跟着里边肯定能赚钱不见得」，须听辨或更换选段",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1nXBoBZEfV",
@@ -243207,7 +243245,8 @@
    },
    "last_error": "整段取景预检：源 14.73s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4708084578781963",
@@ -397482,6 +397521,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/HX2weCw8lx08eT9gzcJa0104120085sZ0E010.mp4",
    "ts": 1797682999,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1219-612be5",
+   "key": "weibo_search:5272300422960080",
+   "video_id": "https://f.video.weibocdn.com/o0/DZsWdFwBlx08vLFEO1Rm01041200uDWE0E010.mp4",
+   "ts": 1797683532,
+   "error": "实际字幕含已确认的CPU ASR污染片段「你跟着里边肯定能赚钱不见得」，须听辨或更换选段"
   }
  ],
  "reviewed_third_video_0910": {
