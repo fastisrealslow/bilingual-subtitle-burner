@@ -237575,7 +237575,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-19T00:33:21+00:00"
+   "publish_time": "2026-12-19T00:33:21+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-e38801",
+    "run_id": 50431076403,
+    "artifact_id": 17287320697,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "64bea5b230a2d7dce5139619ede9f20617c0cd634646b4d016a3a7d24a91fa83",
+     "duration_sec": 205.17,
+     "resolution": {
+      "width": 696,
+      "height": 1280,
+      "short_edge": 696
+     },
+     "source_url": "https://www.bilibili.com/video/BV1qjUzzyEhN"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 173.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 91.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 181.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50431076403,
+    "artifact_id": 17287320697,
+    "name": "production-reject-ly-1219-e38801",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 173.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV18u411N72Y",
@@ -237598,7 +237639,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-08-27T09:31:18+00:00"
+   "publish_time": "2023-08-27T09:31:18+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-04391a",
+    "run_id": 50431102413,
+    "artifact_id": 17286004809,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "22b705fa6ebb5bcc85bcbf4ed8e2b3362804319bfec386b0176fee046fd3beb1",
+     "duration_sec": 56.67,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV18u411N72Y"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50431102413,
+    "artifact_id": 17286004809,
+    "name": "production-reject-ly-1219-04391a",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV13h4y1c7gJ",
@@ -237662,7 +237736,8 @@
    },
    "last_error": "整段取景预检：源 2.13s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1pbZsBXED7",
@@ -237685,7 +237760,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-25T12:10:00+00:00"
+   "publish_time": "2026-02-25T12:10:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-558f43",
+    "run_id": 50431153741,
+    "artifact_id": 17286713571,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "12d8fcaf24cd9a9ee2e783e7b6d118e5d1b67aba0141c46bdf695c4018ccf476",
+     "duration_sec": 131.1,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1pbZsBXED7"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50431153741,
+    "artifact_id": 17286713571,
+    "name": "production-reject-ly-1219-558f43",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5167967236787737",
@@ -237738,7 +237846,8 @@
    "failure_stage": "asr-density",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1UiBoBBEzQ",
@@ -390878,6 +390987,27 @@
    "video_id": "BV13h4y1c7gJ",
    "ts": 1797647963,
    "error": "整段取景预检：源 2.13s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-558f43",
+   "key": "bilibili_search:BV1pbZsBXED7",
+   "video_id": "BV1pbZsBXED7",
+   "ts": 1797648527,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1219-04391a",
+   "key": "bilibili_search:BV18u411N72Y",
+   "video_id": "BV18u411N72Y",
+   "ts": 1797648532,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1219-e38801",
+   "key": "bilibili_search:BV1qjUzzyEhN",
+   "video_id": "BV1qjUzzyEhN",
+   "ts": 1797648532,
+   "error": "整段取景预检：源 173.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
