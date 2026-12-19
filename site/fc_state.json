@@ -243687,7 +243687,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-01T19:19:29+08:00"
+   "publish_time": "2026-06-01T19:19:29+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-4cb7e6",
+    "run_id": 50491546081,
+    "artifact_id": 17312420352,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "72bcbc3b0e37a4ab3c251ba9e83ea5dd828547d838cdb577567964f3f07c2b7f",
+     "duration_sec": 220.78,
+     "resolution": {
+      "width": 1920,
+      "height": 816,
+      "short_edge": 816
+     },
+     "source_url": "https://m.weibo.cn/detail/5305078618784402"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 77%（BV13ZCezCE7g）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 93.79s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50491546081,
+    "artifact_id": 17312420352,
+    "name": "production-reject-ly-1219-4cb7e6",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 77%（BV13ZCezCE7g）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5300800945656764",
@@ -243743,7 +243784,8 @@
    },
    "last_error": "原始素材短边 406 < 480（720x406），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4710649215321086",
@@ -398008,6 +398050,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/E9iKdI0Tlx08tLwoVwOk010412004Bg70E010.mp4",
    "ts": 1797687049,
    "error": "原始素材短边 406 < 480（720x406），画质不达标"
+  },
+  {
+   "slug": "ly-1219-4cb7e6",
+   "key": "weibo_search:5305078618784402",
+   "video_id": "https://f.video.weibocdn.com/o0/VSMDz9LVlx08y5WytKAo01041200Xkl50E010.mp4",
+   "ts": 1797687704,
+   "error": "与已发布内容文字指纹重复：转写片段重合 77%（BV13ZCezCE7g）"
   }
  ],
  "reviewed_third_video_0910": {
