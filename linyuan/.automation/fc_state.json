@@ -236758,7 +236758,8 @@
    },
    "last_error": "整段取景预检：源 88.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5291314045258960",
@@ -236827,7 +236828,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-11-13T08:45:53+08:00"
+   "publish_time": "2021-11-13T08:45:53+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-bda139",
+    "run_id": 50421860194,
+    "artifact_id": 17281824206,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1799ac58add0ac5904bc736c817177fe56ed6dd119ecfb21153c344091340212",
+     "duration_sec": 113.22,
+     "resolution": {
+      "width": 720,
+      "height": 776,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4702992927817882"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50421860194,
+    "artifact_id": 17281824206,
+    "name": "production-reject-ly-1219-bda139",
+    "retained": true
+   },
+   "last_error": "成片动态窗口目标人物不足5/6帧：0/6",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5295508442054909",
@@ -389529,6 +389563,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/k46MGD0dlx08rZeGfuRq01041200DoCp0E010.mp4",
    "ts": 1797642289,
    "error": "整段取景预检：源 88.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-bda139",
+   "key": "weibo_search:4702992927817882",
+   "video_id": "https://f.video.weibocdn.com/o0/hAvjwU8slx07RlVw2y3m01041200h6u90E010.mp4",
+   "ts": 1797642922,
+   "error": "成片动态窗口目标人物不足5/6帧：0/6"
   }
  ],
  "reviewed_third_video_0910": {
