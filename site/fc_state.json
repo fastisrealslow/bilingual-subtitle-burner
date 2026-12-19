@@ -236144,7 +236144,8 @@
    },
    "last_error": "整段取景预检：源 34.33s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5219539614435322",
@@ -236389,7 +236390,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1TnL36pEZ7",
@@ -236412,7 +236414,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-16T06:28:58+00:00"
+   "publish_time": "2026-05-16T06:28:58+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-c2f160",
+    "run_id": 50418049518,
+    "artifact_id": 17281168277,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2c6facb4b77ceaab997530012ab2287479a790198843cb6df85be20fe364fad8",
+     "duration_sec": 272.66,
+     "resolution": {
+      "width": 1080,
+      "height": 1428,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1TnL36pEZ7"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：缺少核心观点表达，仅存碎片化口语与无效互动；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段中缺乏明确的观点判断（Claim）。嘉宾的发言呈现为口语化的碎片（如“撇账便宜便宜钱的”、“四类药都不行”），随后立即转入无实质的填充语（“是吧？”）和未完成的比喻（“你一直在消化”），导致无法提取出完整的、有逻辑支撑的投资判断或结论。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人窗口完整人脸抽帧不足：4/6，拒绝裁头/裁下巴或空镜"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾话语中反复出现‘基数大了’等短语但缺乏具体的投资判断或逻辑推导，且存在明显的口误或无意义重复（如‘啊，一杯常倍’），导致语义断裂，无法提取有效的观点、理由及结论。；原文问题：[[\"啊，一杯常倍。\", \"句子内容‘啊，一杯常倍’为明显的口误或无意义重复，严重影响理解，需音频复核以确认是否为‘一倍增长’或其他表述的误识。\"], [\"啊，一杯常倍。\", \"句子内容与第 2 句完全重复，属于无效填充，破坏了表达的连贯性，需结合音频判断是否应保留或修正。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50418049518,
+    "artifact_id": 17281168277,
+    "name": "production-reject-ly-1219-c2f160",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：缺少核心观点表达，仅存碎片化口语与无效互动；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5223067082033605",
@@ -236468,7 +236515,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配111/401，总帧数1446；身份匹配但人脸短边不足96px的帧数290",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5279239831294672",
@@ -236520,7 +236568,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-10-12T09:23:08+08:00"
+   "publish_time": "2025-10-12T09:23:08+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-9807d9",
+    "run_id": 50419407356,
+    "artifact_id": 17282085983,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "20fc3dd58e678e8ab311effa68ddb901b96299c3ea505c1064bf97fb8338af2a",
+     "duration_sec": 29.9,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5220854556526611"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 15.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50419407356,
+    "artifact_id": 17282085983,
+    "name": "production-reject-ly-1219-9807d9",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4611035095106374",
@@ -389291,6 +389376,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/qWIphZ63lx08qE8fDzAA01041200a18q0E010.mp4",
    "ts": 1797641733,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1219-9807d9",
+   "key": "weibo_search:5220854556526611",
+   "video_id": "https://f.video.weibocdn.com/o0/8TSJybdBlx08s7eOXYt2010412005gbF0E010.mp4",
+   "ts": 1797641744,
+   "error": "整段取景预检：源 1.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-c2f160",
+   "key": "bilibili_search:BV1TnL36pEZ7",
+   "video_id": "BV1TnL36pEZ7",
+   "ts": 1797641745,
+   "error": "完整观点验收未通过：standalone_opening；完整性理由：缺少核心观点表达，仅存碎片化口语与无效互动；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
