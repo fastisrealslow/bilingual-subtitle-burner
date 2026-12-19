@@ -244152,7 +244152,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-13T04:23:41+00:00"
+   "publish_time": "2026-03-13T04:23:41+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-10de92",
+    "run_id": 50495577777,
+    "artifact_id": 17313863777,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "cda2d34e8229521383deac031599650850bcc57d5754768f08c0867f703ff7e3",
+     "duration_sec": 346.67,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV19ZNMz5E8R"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：完整词句无法放入三行；必须重新审核封面文案"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50495577777,
+    "artifact_id": 17313863777,
+    "name": "production-reject-ly-1219-10de92",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：完整词句无法放入三行；必须重新审核封面文案",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV14QqFBMETk",
@@ -244254,7 +244291,8 @@
    },
    "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1mriGBzEbs",
@@ -398651,6 +398689,13 @@
    "video_id": "BV1mCiGBMEP8",
    "ts": 1797690529,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1219-10de92",
+   "key": "bilibili_search:BV19ZNMz5E8R",
+   "video_id": "BV19ZNMz5E8R",
+   "ts": 1797691072,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：完整词句无法放入三行；必须重新审核封面文案"
   }
  ],
  "reviewed_third_video_0910": {
