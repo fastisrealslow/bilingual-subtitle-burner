@@ -244906,8 +244906,8 @@
    "publish_time": "2026-12-19T18:28:00+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-88c732",
-    "run_id": 50502936439,
-    "artifact_id": 17316006748,
+    "run_id": 50511940370,
+    "artifact_id": 17319423068,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -244931,11 +244931,13 @@
      }
     ]
    },
-   "source_check_report_id": 17316006748,
-   "source_check_run_id": 50502936439,
+   "source_check_report_id": 17319423068,
+   "source_check_run_id": 50511940370,
    "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:4675823070609875",
@@ -244961,8 +244963,8 @@
    "publish_time": "2021-08-30T09:22:34+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-bca7a5",
-    "run_id": 50505149264,
-    "artifact_id": 17317480518,
+    "run_id": 50511963197,
+    "artifact_id": 17319427812,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -244978,15 +244980,23 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1296；身份匹配但人脸短边不足96px的帧数260"
+      "reason": "该镜头未核实林园，不能切换到其他人"
      }
     ]
    },
    "source_check_report_id": 17317480518,
    "source_check_run_id": 50505149264,
-   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/260，总帧数1296；身份匹配但人脸短边不足96px的帧数260",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 1,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50511963197,
+    "artifact_id": 17319427812,
+    "name": "production-reject-ly-1219-bca7a5",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:4663122432365169",
@@ -245032,7 +245042,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-07-28T08:43:50+08:00"
+   "publish_time": "2021-07-28T08:43:50+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50512004138,
+    "artifact_id": 17319267455,
+    "name": "source-reject-ly-1219-698a23",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1CTCkzSEyp",
@@ -399439,6 +399459,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/4JSnkT27lx08paOH0cus01041201AGJq0E010.mp4",
    "ts": 1797695271,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"这这王光春以前就是在说：这五粮液就是印钞机。\", \"suspect_quote\": \"王光春\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：上下文讨论五粮液品牌与“印钞机”比喻，此处出现的人名“王光春”在白酒行业语境下极不合理（非知名高管或关联人物），疑似将“王明辉”或其他发音相近的姓名误识，需音频核实。\"}, {\"sentence_id\": 20, \"quote\": \"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"suspect_quote\": \"乔红\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：五粮液历史上并无名为“乔红”的知名高管或战略提出者，该名字在语境中（多卖酒策略）明显异常，疑似将“乔梁”、“刘元生”或其他发音相近的名字误识，需音频核实。\"}, {\"sentence_id\": 30, \"quote\": \"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"suspect_quote\": \"五亿币\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/单位识别污染：原文应为“五百亿”或类似金额，转写为“五亿币”，其中“币”字无意义且破坏数值逻辑，“五亿”与后文“存个五百亿”矛盾，需音频核实具体数字。\"}]"
+  },
+  {
+   "slug": "ly-1219-698a23",
+   "key": "weibo_search:4663854519027444",
+   "video_id": "https://f.video.weibocdn.com/WIz7fTgplx07OzFcg6ne010412007aII0E010.mp4",
+   "ts": 1797698986,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1219-bca7a5",
+   "key": "weibo_search:4675823070609875",
+   "video_id": "https://f.video.weibocdn.com/VCq4Os8Ulx07PqleIkow01041200rO8b0E010.mp4",
+   "ts": 1797698987,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
