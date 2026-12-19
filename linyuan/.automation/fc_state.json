@@ -215823,8 +215823,8 @@
    "publish_time": "2023-08-24T02:59:27+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-db8edc",
-    "run_id": 50036982624,
-    "artifact_id": 17108638816,
+    "run_id": 50023366783,
+    "artifact_id": 17102719642,
     "accepted": 0,
     "failures": [
      {
@@ -215853,11 +215853,11 @@
      },
      {
       "stage": "part-quality",
-      "reason": "完整观点验收未通过：standalone_opening；完整性理由：全段为旁白式历史叙述，无嘉宾直接陈述的观点、理由或结论性话语；不存在可独立成片的完整表达单元。；原文问题：[]"
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配101/334，总帧数1162；身份匹配但人脸短边不足96px的帧数0"
      },
      {
       "stage": "part-quality",
-      "reason": "动态取景连续2.03秒缺少人脸"
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：全段为旁白式历史叙述，无嘉宾直接陈述的观点、理由或结论性话语；不存在可独立成片的完整表达单元。；原文问题：[]"
      }
     ]
    },
@@ -216517,8 +216517,8 @@
    "recovery_origin_run_id": 50031620370,
    "production_failure_summary": {
     "slug": "ly-hist2-1201-bbbeca",
-    "run_id": 50012930756,
-    "artifact_id": 17096921226,
+    "run_id": 50021239592,
+    "artifact_id": 17100342257,
     "accepted": 0,
     "failures": [
      {
@@ -216715,8 +216715,8 @@
    "publish_time": "2026-05-19T03:54:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1214-8933f1",
-    "run_id": 49212042252,
-    "artifact_id": 16724822615,
+    "run_id": 50021340471,
+    "artifact_id": 17111180530,
     "accepted": 0,
     "failures": [
      {
@@ -216725,19 +216725,11 @@
      },
      {
       "stage": "part-quality",
-      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中未包含对‘创业板现在是何意价值’这一核心问题的实质性判断，仅提及供应量大增等市场现象，并以‘规避这些...可能会被边缘化的公司’作为结论，但未明确说明为何要规避或如何规避，导致表达不完整。；原文问题：[]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 16, \"quote\": \"呃，最最典型的例子就是那个科达，是吧？\", \"suspect_quote\": \"科达\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：'科达'疑似将'柯达'误识，且后文（句 17）明确提及'柯达'，此处存在实体名称不一致的识别错误。\", \"reported_kind\": \"ambiguous_number_or_negation\", \"kind_binding\": \"explicit_entity_contamination_negative_only\"}]"
      },
      {
       "stage": "part-quality",
-      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少对主持人关于‘如何比较基金、黄金和股市’这一核心问题的具体回答与理由阐述，导致观点孤立且论证不完整。；原文问题：[]"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "成片存在持续黑色填充边"
+      "reason": "整段取景预检：源 910.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
      },
      {
       "stage": "part-quality",
@@ -216757,6 +216749,26 @@
      },
      {
       "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾回答中未包含对‘创业板现在是何意价值’这一核心问题的实质性判断，仅提及供应量大增等市场现象，并以‘规避这些...可能会被边缘化的公司’作为结论，但未明确说明为何要规避或如何规避，导致表达不完整。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少对主持人关于‘如何比较基金、黄金和股市’这一核心问题的具体回答与理由阐述，导致观点孤立且论证不完整。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     },
+     {
+      "stage": "part-quality",
       "reason": "整段取景预检：源 2829.60s，来源角标覆盖必须保留的人脸或头顶区域"
      },
      {
@@ -216765,11 +216777,7 @@
      },
      {
       "stage": "part-quality",
-      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：原话中主持人提问部分（句 0-3）属于外部输入，不应纳入嘉宾观点证据；嘉宾回答从‘我们认为啊’开始（句 4），至‘我们已经做了布局了’（句 8）结束，中间虽有语气词和重复，但核心判断完整。句 7、9 为语气填充，不影响完整性。句 10 是主持人开启新话题，不属于本段回答。；原文问题：[[\"我们认为啊，现在的国产的用的量不是不是很大，大概百分之几。\", \"‘用的量不是不是很大’存在口吃重复（‘不是不是’），但不影响理解；‘百分之几’表述模糊，但结合上下文可推断为当前国产胰岛素市场份额较低，非关键歧义。\"], [\"但中国这个市场会会挤压这个，比如说一些国际巨头，若合瑞啊这些公司。"
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
      },
      {
       "stage": "part-quality",
@@ -390127,7 +390135,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 5,
+ "rule_recovery_page": 6,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -390460,5 +390468,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 45
+ "medium_history_cursor": 48
 }
