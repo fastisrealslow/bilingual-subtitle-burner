@@ -237863,7 +237863,47 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-05T03:08:48+00:00"
+   "publish_time": "2024-10-05T03:08:48+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-0e49e9",
+    "run_id": 50433995541,
+    "artifact_id": 17293377801,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dbfd7f2d53096fd153d506ecdb5206e93757325125d478978e96cc0111ee047c",
+     "duration_sec": 4243.83,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1oM1QYtEZS"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场封面黑边预检未通过：持续黑区超过安全裁边范围"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场封面黑边预检未通过：持续黑区超过安全裁边范围"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3583.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 34, \"quote\": \"张志新，对宏观经济认识，我看不清楚。\", \"suspect_quote\": \"张志新\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似人名识别污染，上下文无对应人物，且与林园发言内容不符。\"}, {\"sentence_id\": 30, \"quote\": \"也都是你不花的钱，大拉来花一票八钱。\", \"suspect_quote\": \"一票八钱\", \"kind\": \"unintelligible_term\", \"reason\": \"金额表述异常，疑似“一万亿”识别污染，无法确定实体。\"}"
+     }
+    ]
+   },
+   "source_check_report_id": 17293377801,
+   "source_check_run_id": 50433995541,
+   "last_error": "封面生成/人物/角标复检失败：现场封面黑边预检未通过：持续黑区超过安全裁边范围",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797659666
   },
   {
    "key": "bilibili_search:BV1Zv411w7fv",
@@ -238888,7 +238928,8 @@
    },
    "last_error": "整段取景预检：源 141.97s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4619383048242827",
@@ -239079,7 +239120,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/282，总帧数1408；身份匹配但人脸短边不足96px的帧数282",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5091897007409037",
@@ -239171,7 +239213,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-06-30T23:32:51+08:00"
+   "publish_time": "2026-06-30T23:32:51+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50449089889,
+    "artifact_id": 17294231155,
+    "name": "source-reject-ly-1219-1778e6",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[15]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{15: 0.0201}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -392428,6 +392480,13 @@
    "video_id": "https://f.video.weibocdn.com/002OYNKDgx07Krs0jqkg01041201EoBn0E010.mp4",
    "ts": 1797658023,
    "error": "整段取景预检：源 141.97s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-1778e6",
+   "key": "weibo_search:5315651627653969",
+   "video_id": "https://f.video.weibocdn.com/u0/BIwDbMzNgx08yQtDJ80w01041202G1Y50E010.mp4",
+   "ts": 1797658728,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[15]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{15: 0.0201}"
   }
  ],
  "reviewed_third_video_0910": {
