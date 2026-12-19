@@ -243276,8 +243276,8 @@
    "publish_time": "2021-11-27T09:58:18+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-6b5fd6",
-    "run_id": 50480446356,
-    "artifact_id": 17306659714,
+    "run_id": 50486040753,
+    "artifact_id": 17309467282,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -243305,11 +243305,13 @@
      }
     ]
    },
-   "source_check_report_id": 17306659714,
-   "source_check_run_id": 50480446356,
+   "source_check_report_id": 17309467282,
+   "source_check_run_id": 50486040753,
    "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5269294355058207",
@@ -243332,7 +243334,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-23T01:25:36+08:00"
+   "publish_time": "2026-02-23T01:25:36+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-be3bd3",
+    "run_id": 50486063202,
+    "artifact_id": 17308989397,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0c20d2f13951ad77fce3ae698f94d3b46b80e333bd50b33abd36ef5e1f6f5a5f",
+     "duration_sec": 34.06,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5269294355058207"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50486063202,
+    "artifact_id": 17308989397,
+    "name": "production-reject-ly-1219-be3bd3",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5193273045418103",
@@ -397555,6 +397590,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/DZsWdFwBlx08vLFEO1Rm01041200uDWE0E010.mp4",
    "ts": 1797683532,
    "error": "实际字幕含已确认的CPU ASR污染片段「你跟着里边肯定能赚钱不见得」，须听辨或更换选段"
+  },
+  {
+   "slug": "ly-1219-be3bd3",
+   "key": "weibo_search:5269294355058207",
+   "video_id": "https://f.video.weibocdn.com/o0/sYXhFoSNlx08vyngIQ8w010412005LWb0E010.mp4",
+   "ts": 1797684212,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
