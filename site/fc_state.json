@@ -249081,8 +249081,8 @@
    "publish_time": "2021-01-15T07:37:12+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-26f688",
-    "run_id": 50541688129,
-    "artifact_id": 17331439152,
+    "run_id": 50546464982,
+    "artifact_id": 17333771267,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -249214,11 +249214,13 @@
      }
     ]
    },
-   "source_check_report_id": 17331439152,
-   "source_check_run_id": 50541688129,
+   "source_check_report_id": 17333771267,
+   "source_check_run_id": 50546464982,
    "last_error": "观点审核服务未提供可对照的实际原文证据：理由通过却没有原文理由证据",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "bilibili_search:BV14D4y147Td",
@@ -249241,7 +249243,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-11-17T08:00:15+00:00"
+   "publish_time": "2022-11-17T08:00:15+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-bd866b",
+    "run_id": 50547379995,
+    "artifact_id": 17334440089,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2438cbc9efa6b007432db1199f8e946f19312e7e189b132c641d26c10ba6fb5b",
+     "duration_sec": 69.3,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV14D4y147Td"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 71%（BV1SGxD64Exs）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50547379995,
+    "artifact_id": 17334440089,
+    "name": "production-reject-ly-1219-bd866b",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1ngGY6ZEMR",
@@ -249264,7 +249303,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-22T23:28:11+00:00"
+   "publish_time": "2026-05-22T23:28:11+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-339e96",
+    "run_id": 50547396418,
+    "artifact_id": 17333662850,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "18a5a1671e4af5243023d9ec96412ea998440fa36bf6d1b5378cf87b141481dc",
+     "duration_sec": 36.66,
+     "resolution": {
+      "width": 1920,
+      "height": 864,
+      "short_edge": 864
+     },
+     "source_url": "https://www.bilibili.com/video/BV1ngGY6ZEMR"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1.56s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50547396418,
+    "artifact_id": 17333662850,
+    "name": "production-reject-ly-1219-339e96",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1.56s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -404108,6 +404180,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/p3KbAgm4gx08vOjukGvm010412018DTl0E010.mp4",
    "ts": 1797718883,
    "error": "整段取景预检：源 149.57s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1219-339e96",
+   "key": "bilibili_search:BV1ngGY6ZEMR",
+   "video_id": "BV1ngGY6ZEMR",
+   "ts": 1797719637,
+   "error": "整段取景预检：源 1.56s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1219-bd866b",
+   "key": "bilibili_search:BV14D4y147Td",
+   "video_id": "BV14D4y147Td",
+   "ts": 1797719638,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
