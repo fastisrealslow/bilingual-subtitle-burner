@@ -241707,7 +241707,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 5, \"quote\": \"我一本新手，就是对这个书的一个就是真地板。\", \"suspect_quote\": \"我一本新手\", \"kind\": \"unintelligible_term\", \"reason\": \"“一本新手”语义不通，疑似将口语中的“一本正经”或特定行业术语误识别为普通词汇，且无法通过上下文推断其真实含义。\"}, {\"sentence_id\": 9, \"quote\": \"我说你就要写未来，未来我们的方向一定要给这个读者啊，灌酸意毒，就说我们说了的，你再去检验看对不对。\", \"suspect_quote\": \"灌酸意毒\", \"kind\": \"unintelligible_term\", \"reason\": \"“灌酸意毒”为明显错别字或识别污染，疑似原音为“灌输意义”或类似表达，但当前文本无法确定具体实体词。\"}, {\"sentence_id\": 26, \"quote\": \"我叫股催，大家都能炒股，不炒股有什么用呢？\", \"suspect_quote\": \"我叫股催\", \"kind\": \"unintelligible_term\", \"reason\": \"“股催”非标准人名或行业术语，疑似将“股神”或其他称呼误识别，且无法确认是否为真实身份。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4818596003845368",
@@ -242008,7 +242009,56 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-12-20T20:05:46+08:00"
+   "publish_time": "2023-12-20T20:05:46+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-e12364",
+    "run_id": 50472217316,
+    "artifact_id": 17304613011,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7e1b45228b79466309931e8974a8c6d59364f5f64743e54544318ffcc52e00cb",
+     "duration_sec": 541.77,
+     "resolution": {
+      "width": 744,
+      "height": 482,
+      "short_edge": 482
+     },
+     "source_url": "https://m.weibo.cn/detail/4981115515568916"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配294/412，总帧数587；身份匹配但人脸短边不足96px的帧数118"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1292/1649，总帧数1780；身份匹配但人脸短边不足96px的帧数347"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1195/1593，总帧数1988；身份匹配但人脸短边不足96px的帧数398"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 355.88s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配696/1089，总帧数1961；身份匹配但人脸短边不足96px的帧数378"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50472217316,
+    "artifact_id": 17304613011,
+    "name": "production-reject-ly-1219-e12364",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配294/412，总帧数587；身份匹配但人脸短边不足96px的帧数118",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4972674012684290",
@@ -396137,6 +396187,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/CEuvgjLXlx08pwSOKHn201041200oe4k0E010.mp4",
    "ts": 1797675115,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 5, \"quote\": \"我一本新手，就是对这个书的一个就是真地板。\", \"suspect_quote\": \"我一本新手\", \"kind\": \"unintelligible_term\", \"reason\": \"“一本新手”语义不通，疑似将口语中的“一本正经”或特定行业术语误识别为普通词汇，且无法通过上下文推断其真实含义。\"}, {\"sentence_id\": 9, \"quote\": \"我说你就要写未来，未来我们的方向一定要给这个读者啊，灌酸意毒，就说我们说了的，你再去检验看对不对。\", \"suspect_quote\": \"灌酸意毒\", \"kind\": \"unintelligible_term\", \"reason\": \"“灌酸意毒”为明显错别字或识别污染，疑似原音为“灌输意义”或类似表达，但当前文本无法确定具体实体词。\"}, {\"sentence_id\": 26, \"quote\": \"我叫股催，大家都能炒股，不炒股有什么用呢？\", \"suspect_quote\": \"我叫股催\", \"kind\": \"unintelligible_term\", \"reason\": \"“股催”非标准人名或行业术语，疑似将“股神”或其他称呼误识别，且无法确认是否为真实身份。\"}]"
+  },
+  {
+   "slug": "ly-1219-e12364",
+   "key": "weibo_search:4981115515568916",
+   "video_id": "https://f.video.weibocdn.com/u0/fRpoPYQQgx08b63kPvO001041201jmLo0E010.mp4",
+   "ts": 1797676225,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配294/412，总帧数587；身份匹配但人脸短边不足96px的帧数118"
   }
  ],
  "reviewed_third_video_0910": {
