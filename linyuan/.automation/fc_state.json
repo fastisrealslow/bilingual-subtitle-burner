@@ -225841,8 +225841,8 @@
    "publish_time": "2026-06-29T19:31:22+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-a927d7",
-    "run_id": 50186197969,
-    "artifact_id": 17179612370,
+    "run_id": 50221565864,
+    "artifact_id": 17195225630,
     "accepted": 0,
     "failures": [
      {
@@ -226228,13 +226228,13 @@
    "recovery_origin_run_id": 50211914181,
    "production_failure_summary": {
     "slug": "ly-hist4-1121-9245a4-ctx",
-    "run_id": 50224273925,
-    "artifact_id": 17195575937,
+    "run_id": 50211914181,
+    "artifact_id": 17190477141,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"u"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五，一五年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"原文出现'一五，一五年'，存在明显的口语重复或停顿导致的数字冲突。需核对音频确认是'一五一年'（151 年？不合逻辑）还是'一五、一五年'（表述不清），亦或是'一五〇五年'等。根据上下文'最后一次买入'，年份应为具体历史时间，当前转写存在歧\"}, {\"sentence_id\": 7, \"quote\": \""
      }
     ]
    },
@@ -396691,7 +396691,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 4,
+ "rule_recovery_page": 5,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -397024,5 +397024,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 192
+ "medium_history_cursor": 195
 }
