@@ -237941,7 +237941,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-09-20T03:46:13+00:00"
+   "publish_time": "2021-09-20T03:46:13+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-95237a",
+    "run_id": 50434018324,
+    "artifact_id": 17287094276,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7b8e20d2ff32c3ab535c3dbf8dab5d2da140b68d5758afc8bdb2591e45dc2f91",
+     "duration_sec": 34.27,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Zv411w7fv"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 16.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50434018324,
+    "artifact_id": 17287094276,
+    "name": "production-reject-ly-1219-95237a",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 16.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV17pBmB4EnA",
@@ -237974,7 +238007,8 @@
    },
    "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（626x360），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5111169767964751",
@@ -391211,6 +391245,13 @@
    "video_id": "BV17pBmB4EnA",
    "ts": 1797649127,
    "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（626x360），画质不达标"
+  },
+  {
+   "slug": "ly-1219-95237a",
+   "key": "bilibili_search:BV1Zv411w7fv",
+   "video_id": "BV1Zv411w7fv",
+   "ts": 1797649682,
+   "error": "整段取景预检：源 16.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
