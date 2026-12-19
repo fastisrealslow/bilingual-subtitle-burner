@@ -240822,7 +240822,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-01T17:37:01+08:00"
+   "publish_time": "2025-11-01T17:37:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-8b06e2",
+    "run_id": 50462957847,
+    "artifact_id": 17300034046,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "da625dcd8087fbaad8439459c8bcd5425879e5a138b6fb125c891c869aace4aa",
+     "duration_sec": 33.95,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5228226603386397"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50462957847,
+    "artifact_id": 17300034046,
+    "name": "production-reject-ly-1219-8b06e2",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5226427894991597",
@@ -240878,7 +240911,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5324948119751828",
@@ -240901,7 +240935,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-26T15:13:47+08:00"
+   "publish_time": "2026-07-26T15:13:47+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-6fcc6e",
+    "run_id": 50462995243,
+    "artifact_id": 17300446337,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1db23c087c25430f8f2126221f3cd901a244d1f1cb12d360dca9255f420cc5ab",
+     "duration_sec": 158.8,
+     "resolution": {
+      "width": 1080,
+      "height": 1376,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5324948119751828"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"你学会的，学会了自己那种常态，不是因为天天都有，天天都有两批判，你老是想，实际上他是人品。\", \"suspect_quote\": \"天天都有两批判\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“两批判”疑似“两批判”或“两批判”的误识，导致语义不通；存在识别污染。\"}, {\"sentence_id\": 8, \"quote\": \"你你要去可能，那一定是过去，搞得你一个不过去，是吧？\", \"suspect_quote\": \"你你要去可能，那一定是过去\", \"kind\": "
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50462995243,
+    "artifact_id": 17300446337,
+    "name": "production-reject-ly-1219-6fcc6e",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"你学会的，学会了自己那种常态，不是因为天天都有，天天都有两批判，你老是想，实际上他是人品。\", \"suspect_quote\": \"天天都有两批判\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“两批判”疑似“两批判”或“两批判”的误识，导致语义不通；存在识别污染。\"}, {\"sentence_id\": 8, \"quote\": \"你你要去可能，那一定是过去，搞得你一个不过去，是吧？\", \"suspect_quote\": \"你你要去可能，那一定是过去\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“你你要”疑似“你若”或“你如果”的误识，导致语义不通；存在识别污染。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5236069764170408",
@@ -394901,6 +394972,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/vJwsm9kDgx08svLIrF3y01041200aEM30E010.mp4",
    "ts": 1797668193,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1219-6fcc6e",
+   "key": "weibo_search:5324948119751828",
+   "video_id": "https://f.video.weibocdn.com/o0/5OCVx2rAlx08zvozeY6I01041200Iigc0E010.mp4",
+   "ts": 1797668795,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"你学会的，学会了自己那种常态，不是因为天天都有，天天都有两批判，你老是想，实际上他是人品。\", \"suspect_quote\": \"天天都有两批判\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“两批判”疑似“两批判”或“两批判”的误识，导致语义不通；存在识别污染。\"}, {\"sentence_id\": 8, \"quote\": \"你你要去可能，那一定是过去，搞得你一个不过去，是吧？\", \"suspect_quote\": \"你你要去可能，那一定是过去\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“你你要”疑似“你若”或“你如果”的误识，导致语义不通；存在识别污染。\"}]"
+  },
+  {
+   "slug": "ly-1219-8b06e2",
+   "key": "weibo_search:5228226603386397",
+   "video_id": "https://f.video.weibocdn.com/u0/NuCsdLkAgx08sC9dq4GA010412007swj0E010.mp4",
+   "ts": 1797668800,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
