@@ -242128,7 +242128,43 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-11-27T09:58:18+08:00"
+   "publish_time": "2021-11-27T09:58:18+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-6b5fd6",
+    "run_id": 50474936797,
+    "artifact_id": 17305552903,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9edf1c7efbed56e9f1c6b043276f3f8079e9ba92bb75f5c297a3983e5261ee22",
+     "duration_sec": 542.14,
+     "resolution": {
+      "width": 720,
+      "height": 888,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4708084578781963"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 431.04s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 512.76s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "source_check_report_id": 17305552903,
+   "source_check_run_id": 50474936797,
+   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797678379
   },
   {
    "key": "bilibili_search:BV1Agxk6oExF",
@@ -242151,7 +242187,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-11-01T13:58:00+00:00"
+   "publish_time": "2026-11-01T13:58:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-588edd",
+    "run_id": 50476643905,
+    "artifact_id": 17305945719,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "be8ddb7b12401dfb209d92529b938af7801e0aa56bc211f1b032f010dbde81cd",
+     "duration_sec": 36.0,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Agxk6oExF"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50476643905,
+    "artifact_id": 17305945719,
+    "name": "production-reject-ly-1219-588edd",
+    "retained": true
+   },
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5197650880105546",
@@ -242220,7 +242289,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-14T21:27:54+08:00"
+   "publish_time": "2026-05-14T21:27:54+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50477481948,
+    "artifact_id": 17306180399,
+    "name": "source-reject-ly-1219-2b403e",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -396287,6 +396366,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/fRpoPYQQgx08b63kPvO001041201jmLo0E010.mp4",
    "ts": 1797676225,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配294/412，总帧数587；身份匹配但人脸短边不足96px的帧数118"
+  },
+  {
+   "slug": "ly-1219-2b403e",
+   "key": "weibo_search:5298587954580147",
+   "video_id": "https://f.video.weibocdn.com/o0/oMEifbxilx08xDj8bgJ201041200kFvU0E010.mp4",
+   "ts": 1797677477,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1219-588edd",
+   "key": "bilibili_search:BV1Agxk6oExF",
+   "video_id": "BV1Agxk6oExF",
+   "ts": 1797677478,
+   "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
   }
  ],
  "reviewed_third_video_0910": {
