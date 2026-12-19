@@ -240179,7 +240179,8 @@
    },
    "last_error": "整段取景预检：源 36.90s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4821881544770010",
@@ -240290,7 +240291,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-22T03:30:00+00:00"
+   "publish_time": "2026-02-22T03:30:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-1a1a79",
+    "run_id": 50458740878,
+    "artifact_id": 17299267090,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "faaf5674c05a2bc27740cc81b031433e0fbf6e41028ad38de914f8b5b81fe164",
+     "duration_sec": 125.7,
+     "resolution": {
+      "width": 480,
+      "height": 854,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1UoZwBNE44"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 117.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 23.13s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 23.13s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50458740878,
+    "artifact_id": 17299267090,
+    "name": "production-reject-ly-1219-1a1a79",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 117.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1VuipBGEjD",
@@ -240393,7 +240439,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-07-31T17:02:03+08:00"
+   "publish_time": "2021-07-31T17:02:03+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-e3bc1d",
+    "run_id": 50460832660,
+    "artifact_id": 17298829509,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "88d872bb52744c278abbcb66580ea98c76a5d3f0b044fcb2ab16ba5ceeab7a89",
+     "duration_sec": 161.03,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4665067062958174"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配827/1207，总帧数1896；身份匹配但人脸短边不足96px的帧数380"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配344/609，总帧数1321；身份匹配但人脸短边不足96px的帧数260"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配223/364，总帧数704；身份匹配但人脸短边不足96px的帧数141"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50460832660,
+    "artifact_id": 17298829509,
+    "name": "production-reject-ly-1219-e3bc1d",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配827/1207，总帧数1896；身份匹配但人脸短边不足96px的帧数380",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -393783,6 +393870,20 @@
    "video_id": "https://f.video.weibocdn.com/mnSlrDAElx07KvRZ9Rri01041204oJRT0E020.mp4",
    "ts": 1797665823,
    "error": "整段取景预检：源 36.90s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-e3bc1d",
+   "key": "weibo_search:4665067062958174",
+   "video_id": "https://f.video.weibocdn.com/UOt0EEOplx07OEZrCATS01041200HPIy0E010.mp4",
+   "ts": 1797667234,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配827/1207，总帧数1896；身份匹配但人脸短边不足96px的帧数380"
+  },
+  {
+   "slug": "ly-1219-1a1a79",
+   "key": "bilibili_search:BV1UoZwBNE44",
+   "video_id": "BV1UoZwBNE44",
+   "ts": 1797667236,
+   "error": "整段取景预检：源 117.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
