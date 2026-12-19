@@ -249402,7 +249402,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-20T03:14"
+   "publish_time": "2026-12-20T03:14",
+   "production_failure_summary": {
+    "slug": "ly-1219-9bd64c",
+    "run_id": 50548810205,
+    "artifact_id": 17334468213,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "27748b1771252eeeef6578181113206a6b9749e23b243abf45fc3aaee13052ce",
+     "duration_sec": 109.64,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.163.com/v/video/VODKMBG6K.html"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 75.32s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 11.93s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50548810205,
+    "artifact_id": 17334468213,
+    "name": "production-reject-ly-1219-9bd64c",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 75.32s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1YxUjzgEwQ",
@@ -249521,7 +249562,8 @@
    },
    "last_error": "整段取景预检：源 64.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1z1BDBMEoU",
@@ -249585,7 +249627,8 @@
    },
    "last_error": "整段取景预检：源 172.48s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1q9yczcEU1",
@@ -249618,7 +249661,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.3115, 2: 0.3115, 3: 0.3473, 4: 0.3473, 5: 0.3139, 6: 0.3139, 7: 0.2904, 8: 0.2905, 9: 0.314, 10: 0.314, 11: 0.2906, 12: 0.2903, 13: 0.3143, 14: 0.3135, 15: 0.2902, 16: 0.2902, 17: 0.3125, 18: 0.3136}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5101308506276214",
@@ -249664,7 +249708,17 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2024-05-23T08:56:43+00:00"
+   "publish_time": "2024-05-23T08:56:43+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50550804228,
+    "artifact_id": 17335152246,
+    "name": "source-reject-ly-1219-8c9dac",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1678, 2: 0.2068, 3: 0.139, 4: 0.0735, 5: 0.1746, 6: 0.087, 7: 0.0681, 8: 0.1092, 9: 0.1337, 10: 0.2271, 11: 0.1886, 12: -0.0081, 13: 0.2323, 14: 0.2127, 15: 0.1708, 16: 0.1504, 17: 0.1407, 18: 0.2017}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:4870573337347484",
@@ -249687,7 +249741,40 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2023-02-18T19:10:37+08:00"
+   "publish_time": "2023-02-18T19:10:37+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-a8a113",
+    "run_id": 50550819597,
+    "artifact_id": 17334778659,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6f293dbc3dd7e86a442e015691f88098318bbdea6ee8dab4f165c2d6a127e9ca",
+     "duration_sec": 20.8,
+     "resolution": {
+      "width": 1080,
+      "height": 1440,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4870573337347484"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50550819597,
+    "artifact_id": 17334778659,
+    "name": "production-reject-ly-1219-a8a113",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5310884048012177",
@@ -404596,6 +404683,27 @@
    "video_id": "BV1V4UEz7EQ6",
    "ts": 1797720959,
    "error": "整段取景预检：源 64.97s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-a8a113",
+   "key": "weibo_search:4870573337347484",
+   "video_id": "https://f.video.weibocdn.com/o0/eXjdYshclx083fvU2oHm010412003AXk0E010.mp4",
+   "ts": 1797721531,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1219-8c9dac",
+   "key": "bilibili_search:BV1vm421M7yD",
+   "video_id": "BV1vm421M7yD",
+   "ts": 1797721531,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1678, 2: 0.2068, 3: 0.139, 4: 0.0735, 5: 0.1746, 6: 0.087, 7: 0.0681, 8: 0.1092, 9: 0.1337, 10: 0.2271, 11: 0.1886, 12: -0.0081, 13: 0.2323, 14: 0.2127, 15: 0.1708, 16: 0.1504, 17: 0.1407, 18: 0.2017}"
+  },
+  {
+   "slug": "ly-1219-9bd64c",
+   "key": "netease_video:VODKMBG6K",
+   "video_id": "https://flv3.bn.netease.com/videolib1/2612/20/1aidrj2x5z9/SD/1aidrj2x5z9-mobile.mp4",
+   "ts": 1797721542,
+   "error": "整段取景预检：源 75.32s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
