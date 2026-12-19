@@ -216721,13 +216721,17 @@
    "recovery_origin_run_id": 50031620370,
    "production_failure_summary": {
     "slug": "ly-hist2-1201-bbbeca",
-    "run_id": 50021239592,
-    "artifact_id": 17100342257,
+    "run_id": 50048342667,
+    "artifact_id": 17117285725,
     "accepted": 0,
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：unreported_workflow_step"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林总”误识别为“听总”，且后文出现“去去去去，去”等无意义填充词，导致语义不通。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语在上下文中含义不明，"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区"
      }
     ]
    },
@@ -216919,8 +216923,8 @@
    "publish_time": "2026-05-19T03:54:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1214-8933f1",
-    "run_id": 50021340471,
-    "artifact_id": 17111180530,
+    "run_id": 50050179374,
+    "artifact_id": 17122352053,
     "accepted": 0,
     "failures": [
      {
@@ -217127,8 +217131,8 @@
    "recovery_origin_run_id": 50043693336,
    "production_failure_summary": {
     "slug": "ly-hist3-1121-9245a4",
-    "run_id": 50054007406,
-    "artifact_id": 17118316174,
+    "run_id": 50043693336,
+    "artifact_id": 17111347794,
     "accepted": 0,
     "failures": [
      {
@@ -398944,7 +398948,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 6,
+ "rule_recovery_page": 7,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -399277,5 +399281,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 258
+ "medium_history_cursor": 261
 }
