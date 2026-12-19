@@ -239684,7 +239684,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-07-16T09:21:39+08:00"
+   "publish_time": "2021-07-16T09:21:39+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-0e161f",
+    "run_id": 50454240380,
+    "artifact_id": 17297315236,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "38c83a9a8f6c0296d0eb7f7b8ef531ac14f26a198f8dc30d9c0caa201980f16f",
+     "duration_sec": 303.09,
+     "resolution": {
+      "width": 480,
+      "height": 856,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/4659515382041610"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50454240380,
+    "artifact_id": 17297315236,
+    "name": "production-reject-ly-1219-0e161f",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4676512478922286",
@@ -239873,7 +239914,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-13T19:44:33+08:00"
+   "publish_time": "2026-12-13T19:44:33+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-038dff",
+    "run_id": 50456024661,
+    "artifact_id": 17296513931,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a533d671078ff9ec1d30ad6a8e3832a77b66891043d7a78a56519eb087ed19f6",
+     "duration_sec": 158.08,
+     "resolution": {
+      "width": 1668,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5375750561596138"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50456024661,
+    "artifact_id": 17296513931,
+    "name": "production-reject-ly-1219-038dff",
+    "retained": true
+   },
+   "last_error": "与其他已验收库存的原片指纹及选段重复，跳过重复出片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -393200,6 +393278,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/Xi4WNPXSlx08D6qO8Ir6010412004DMg0E010.mp4",
    "ts": 1797661984,
    "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
+  },
+  {
+   "slug": "ly-1219-038dff",
+   "key": "weibo_search:5375750561596138",
+   "video_id": "https://f.video.weibocdn.com/o0/i4XbEaWOlx08D6ZQTsLu01041200FJZ10E010.mp4",
+   "ts": 1797663215,
+   "error": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
+  },
+  {
+   "slug": "ly-1219-0e161f",
+   "key": "weibo_search:4659515382041610",
+   "video_id": "https://f.video.weibocdn.com/lA1QzmOHlx07Ogz6EUGc01041200uIuc0E010.mp4",
+   "ts": 1797663216,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
