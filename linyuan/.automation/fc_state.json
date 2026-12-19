@@ -247461,7 +247461,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-11-21T10:18:10+08:00"
+   "publish_time": "2021-11-21T10:18:10+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-b68557",
+    "run_id": 50532020185,
+    "artifact_id": 17327479719,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "503f6b35b77984da839ef654d9f7f2288a90f6bc9cef85f5e5ae2fb685e08988",
+     "duration_sec": 439.03,
+     "resolution": {
+      "width": 1680,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4705915251720798"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "单人取景仍包含其他人物"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50532020185,
+    "artifact_id": 17327479719,
+    "name": "production-reject-ly-1219-b68557",
+    "retained": true
+   },
+   "last_error": "单人取景仍包含其他人物",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5314207207657895",
@@ -247580,7 +247613,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1918, 2: 0.2039, 3: 0.2039, 4: 0.3374, 5: 0.1976, 6: 0.1976, 7: 0.3374, 8: 0.3374, 9: 0.1976, 10: 0.3373, 11: 0.3374, 12: 0.1976, 13: 0.3353, 14: 0.3374, 15: 0.1976, 16: 0.1976, 17: 0.3374, 18: 0.1976}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1wmEK6gED9",
@@ -402302,6 +402336,13 @@
    "video_id": "BV1MdmRzgEJk",
    "ts": 1797710854,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1918, 2: 0.2039, 3: 0.2039, 4: 0.3374, 5: 0.1976, 6: 0.1976, 7: 0.3374, 8: 0.3374, 9: 0.1976, 10: 0.3373, 11: 0.3374, 12: 0.1976, 13: 0.3353, 14: 0.3374, 15: 0.1976, 16: 0.1976, 17: 0.3374, 18: 0.1976}"
+  },
+  {
+   "slug": "ly-1219-b68557",
+   "key": "weibo_search:4705915251720798",
+   "video_id": "https://f.video.weibocdn.com/u0/f1YNKWFqgx07RyMZqAhi01041201x7R70E010.mp4",
+   "ts": 1797711559,
+   "error": "单人取景仍包含其他人物"
   }
  ],
  "reviewed_third_video_0910": {
