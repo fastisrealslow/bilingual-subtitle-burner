@@ -236333,8 +236333,8 @@
    "publish_time": "2023-12-01T13:11:44+08:00",
    "production_failure_summary": {
     "slug": "ly-1218-4a2374",
-    "run_id": 50411262211,
-    "artifact_id": 17278350396,
+    "run_id": 50418017375,
+    "artifact_id": 17280629686,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -236366,11 +236366,13 @@
      }
     ]
    },
-   "source_check_report_id": 17278350396,
-   "source_check_run_id": 50411262211,
+   "source_check_report_id": 17280629686,
+   "source_check_run_id": 50418017375,
    "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "bilibili_search:BV1TnL36pEZ7",
@@ -236416,7 +236418,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-10-18T11:54:55+08:00"
+   "publish_time": "2025-10-18T11:54:55+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-caf6c6",
+    "run_id": 50418068596,
+    "artifact_id": 17280957055,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "116a1ed276c0d55816aaf188cef608d9dd84b97608ffe8216ff98ae6664f374a",
+     "duration_sec": 48.4,
+     "resolution": {
+      "width": 720,
+      "height": 1402,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5223067082033605"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配111/401，总帧数1446；身份匹配但人脸短边不足96px的帧数290"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50418068596,
+    "artifact_id": 17280957055,
+    "name": "production-reject-ly-1219-caf6c6",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配111/401，总帧数1446；身份匹配但人脸短边不足96px的帧数290",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5279239831294672",
@@ -389105,6 +389140,13 @@
    "video_id": "BV1S5uL6nEaT",
    "ts": 1797640509,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我我那个司机现在身价两亿多，我们家的保姆今天也超过八亿。\", \"suspect_quote\": \"身价两亿多\", \"kind\": \"unintelligible_term\", \"reason\": \"‘两亿多’疑似识别污染，结合上下文‘司机’与‘保姆’身份及口语习惯，该数值极不合理，需核实原音是否为‘两万’或其他单位/数字。\"}, {\"sentence_id\": 1, \"quote\": \"我我那个司机现在身价两亿多，我们家的保姆今天也超过八亿。\", \"suspect_quote\": \"超过八亿\", \"kind\": \"unintelligible_term\", \"reason\": \"‘八亿’作为保姆身价在口语语境中高度异常，疑似数字识别错误（如‘八千’‘八百’或单位混淆），需原音确认。\"}, {\"sentence_id\": 2, \"quote\": \"那没有办法，我说我比马云有钱，连你都不相信我比马云有钱，那还得了？\", \"suspect_quote\": \"比马云有钱\", \"kind\": \"unintelligible_term\", \"reason\": \"‘马云’为明确专名，但结合前句‘我说我比马云有钱’及后文‘他马云那时候还在打工’，该表述逻辑矛盾且不符合常理，疑似将他人姓名误识为‘马云’，需核实原音中真实人物名称。\"}, {\"sentence_id\": 4, \"quote\": \"我什么时候都，因为我这个人二十多岁，我都是全国最有钱。\", \"suspect_quote\": \"二十多岁\", \"kind\": \"unintelligible_term\", \"reason\": \"‘二十多岁’与后文‘全国最有钱’搭配产生逻辑矛盾（林园实际年龄远大于此），疑似时间词识别错误，需核实原音是否为其他年龄表述。\"}, {\"sentence_id\": 5, \"quote\": \"比如说，这是我的搭档，当时做的账，最有钱的三十个人，五十个人。\", \"suspect_quote\": \"三十个人\", \"kind\": \"unintelligible_term\", \"reason\": \"‘三十个人’在口语中可能为‘三十亿’或‘三千万’等数值误识，结合‘最有钱’语境，疑似数字单位缺失或错写，需原音确认。\"}, {\"sentence_id\": 5, \"quote\": \"比如说，这是我的搭档，当时做的账，最有钱的三十个人，五十个人。\", \"suspect_quote\": \"五十个人\", \"kind\": \"unintelligible_term\", \"reason\": \"‘五十个人’同样存在数值单位不明问题，疑似应为‘五十亿’或其他金额表述，需原音核验。\"}]"
+  },
+  {
+   "slug": "ly-1219-caf6c6",
+   "key": "weibo_search:5223067082033605",
+   "video_id": "https://f.video.weibocdn.com/o0/lmCiEOallx08sgYAyRi0010412006Uff0E010.mp4",
+   "ts": 1797641122,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配111/401，总帧数1446；身份匹配但人脸短边不足96px的帧数290"
   }
  ],
  "reviewed_third_video_0910": {
