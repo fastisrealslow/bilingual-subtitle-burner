@@ -239147,7 +239147,72 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-17T23:00:43+08:00"
+   "publish_time": "2026-05-17T23:00:43+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-8336cc",
+    "run_id": 50449071238,
+    "artifact_id": 17295283011,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5f07342fe7e2dc990deee6e8d58a2bc23013680a0ebe52f04bb96cdbb18173ac",
+     "duration_sec": 890.67,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5299698479924017"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 167.87s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 372.33s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 514.27s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 628.07s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 769.53s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 766.87s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 215.20s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 6.77s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 117.97s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50449071238,
+    "artifact_id": 17295283011,
+    "name": "production-reject-ly-1219-8336cc",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 167.87s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5315651627653969",
@@ -239381,7 +239446,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1oM1QYtEZS",
@@ -239529,7 +239595,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 52%（BV1Z2yJzmEjB）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4973394807752456",
@@ -239562,7 +239629,8 @@
    },
    "last_error": "原始素材短边 418 < 480（888x418），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV12yiGBqEuc",
@@ -239608,7 +239676,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-24T21:32:25+00:00"
+   "publish_time": "2025-12-24T21:32:25+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50453361352,
+    "artifact_id": 17296165175,
+    "name": "source-reject-ly-1219-1efc88",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 240 < 480（320x240），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5375622356666607",
@@ -392937,6 +393015,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/LIUvK7z5gx08dnMFffWM01041200mhw80E010.mp4",
    "ts": 1797660868,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1219-1efc88",
+   "key": "bilibili_search:BV1V8BmBQE3w",
+   "video_id": "BV1V8BmBQE3w",
+   "ts": 1797661470,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 240 < 480（320x240），画质不达标"
+  },
+  {
+   "slug": "ly-1219-8336cc",
+   "key": "weibo_search:5299698479924017",
+   "video_id": "https://f.video.weibocdn.com/u0/tTwKkYKrgx08xIgfxI8o01041202KVbq0E010.mp4",
+   "ts": 1797661473,
+   "error": "整段取景预检：源 167.87s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
