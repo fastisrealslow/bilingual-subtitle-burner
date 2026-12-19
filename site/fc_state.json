@@ -244576,7 +244576,8 @@
    },
    "last_error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5205613346294444",
@@ -244599,7 +244600,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-31T08:00:00+08:00"
+   "publish_time": "2025-08-31T08:00:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-df04b2",
+    "run_id": 50500922929,
+    "artifact_id": 17314914788,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1f82ac400cc7ed9cb1be7bc0d9c51a2d18bc0f8ce97d2903ef617f4a5063f585",
+     "duration_sec": 131.83,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5205613346294444"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 47.43s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 87.03s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 55.47s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50500922929,
+    "artifact_id": 17314914788,
+    "name": "production-reject-ly-1219-df04b2",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 47.43s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5179408110323005",
@@ -399008,6 +399054,13 @@
    "video_id": "BV1XcULzqEne",
    "ts": 1797692242,
    "error": "已知源页禁止转载；不得通过旧任务重试绕过准入限制"
+  },
+  {
+   "slug": "ly-1219-df04b2",
+   "key": "weibo_search:5205613346294444",
+   "video_id": "https://f.video.weibocdn.com/o0/PDlDyCF1lx08r07kpLzq01041200OHYn0E010.mp4",
+   "ts": 1797692792,
+   "error": "整段取景预检：源 47.43s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
