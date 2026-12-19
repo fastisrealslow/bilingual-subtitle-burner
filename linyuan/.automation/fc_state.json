@@ -238466,7 +238466,8 @@
    },
    "last_error": "完整观点验收未通过：standalone_opening；完整性理由：原话中未出现嘉宾对具体投资标的或策略的明确判断（如‘买/不买’、‘看好/看空’），缺乏支撑观点的理由链条，且结尾‘谁动了，他马上没有’属于语义中断而非结论，无法构成独立成片的完整表达。；原文问题：[[\"只要只要我让他，比如说我拿着货款，不让他卖，就怕他去，就怕他管不住自己，他就卖了这个。\", \"指代不明：‘他’、‘这个’无明确对象，影响理解\"], [\"可能不知道，可能会写好，写好以后的叫，以后的谨慎拿，谨慎不能卖。\", \"语义混乱：‘谨慎拿，谨慎不能卖’逻辑矛盾且表述不清\"], [\"谁动了，他马上没有。\", \"语句中断：‘他马上没有’缺乏宾语和语境，无法解读\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5083255812393476",
@@ -238512,7 +238513,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-07-24T09:24:37+08:00"
+   "publish_time": "2024-07-24T09:24:37+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-baedf1",
+    "run_id": 50439195095,
+    "artifact_id": 17290433753,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8b995afcbb4e89f00d953080b9b37fef7b5109c13a33e5034975789ab3f56b28",
+     "duration_sec": 150.26,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5059592331202810"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "成片存在持续黑色填充边"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50439195095,
+    "artifact_id": 17290433753,
+    "name": "production-reject-ly-1219-baedf1",
+    "retained": true
+   },
+   "last_error": "成片存在持续黑色填充边",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5057442973747339",
@@ -391759,6 +391793,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/3Ju29sGklx08z4glQHck010412019Hii0E010.mp4",
    "ts": 1797652856,
    "error": "完整观点验收未通过：standalone_opening；完整性理由：原话中未出现嘉宾对具体投资标的或策略的明确判断（如‘买/不买’、‘看好/看空’），缺乏支撑观点的理由链条，且结尾‘谁动了，他马上没有’属于语义中断而非结论，无法构成独立成片的完整表达。；原文问题：[[\"只要只要我让他，比如说我拿着货款，不让他卖，就怕他去，就怕他管不住自己，他就卖了这个。\", \"指代不明：‘他’、‘这个’无明确对象，影响理解\"], [\"可能不知道，可能会写好，写好以后的叫，以后的谨慎拿，谨慎不能卖。\", \"语义混乱：‘谨慎拿，谨慎不能卖’逻辑矛盾且表述不清\"], [\"谁动了，他马上没有。\", \"语句中断：‘他马上没有’缺乏宾语和语境，无法解读\"]]"
+  },
+  {
+   "slug": "ly-1219-baedf1",
+   "key": "weibo_search:5059592331202810",
+   "video_id": "https://f.video.weibocdn.com/o0/G7HxGpkllx08gFswzq9a01041200kpRz0E010.mp4",
+   "ts": 1797653420,
+   "error": "成片存在持续黑色填充边"
   }
  ],
  "reviewed_third_video_0910": {
