@@ -215091,17 +215091,17 @@
    "recovery_origin_run_id": 50003104156,
    "production_failure_summary": {
     "slug": "ly-hist-1201-bbbeca",
-    "run_id": 50003104156,
-    "artifact_id": 17094631184,
+    "run_id": 50017635060,
+    "artifact_id": 17098669470,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林总”误识别为“听总”，属专名错写。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语或口语表达识别不清，含义不明。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文显示说话人正在回应“胡总”，此处“听总”为无意义识别污染，非真实称呼。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语语义不通，疑似“看一下年限”或类似表"
      },
      {
       "stage": "part-quality",
-      "reason": "真人动态区仍有稳定来源角标：[(0.9462025316455697, 0.00425531914893617, 0.9873417721518988, 0.2680851063829787)]"
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
      }
     ]
    },
@@ -215150,8 +215150,8 @@
    "publish_time": "2023-09-14T10:06:54+00:00",
    "production_failure_summary": {
     "slug": "ly-1025-a96092",
-    "run_id": 49491909299,
-    "artifact_id": 16857911595,
+    "run_id": 50019377731,
+    "artifact_id": 17100420890,
     "accepted": 0,
     "failures": [
      {
@@ -216027,8 +216027,8 @@
    "publish_time": "2023-08-24T02:59:27+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-db8edc",
-    "run_id": 50036982624,
-    "artifact_id": 17108638816,
+    "run_id": 50023366783,
+    "artifact_id": 17102719642,
     "accepted": 0,
     "failures": [
      {
@@ -216057,11 +216057,11 @@
      },
      {
       "stage": "part-quality",
-      "reason": "完整观点验收未通过：standalone_opening；完整性理由：全段为旁白式历史叙述，无嘉宾直接陈述的观点、理由或结论性话语；不存在可独立成片的完整表达单元。；原文问题：[]"
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配101/334，总帧数1162；身份匹配但人脸短边不足96px的帧数0"
      },
      {
       "stage": "part-quality",
-      "reason": "动态取景连续2.03秒缺少人脸"
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：全段为旁白式历史叙述，无嘉宾直接陈述的观点、理由或结论性话语；不存在可独立成片的完整表达单元。；原文问题：[]"
      }
     ]
    },
@@ -396929,7 +396929,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 6,
+ "rule_recovery_page": 7,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -397262,5 +397262,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 198
+ "medium_history_cursor": 201
 }
