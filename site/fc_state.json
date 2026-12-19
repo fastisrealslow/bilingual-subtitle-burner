@@ -245365,8 +245365,8 @@
    "publish_time": "2025-02-01T21:19:25+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-039bb7",
-    "run_id": 50507109071,
-    "artifact_id": 17317018874,
+    "run_id": 50515319795,
+    "artifact_id": 17321096387,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -245386,11 +245386,13 @@
      }
     ]
    },
-   "source_check_report_id": 17317018874,
-   "source_check_run_id": 50507109071,
+   "source_check_report_id": 17321096387,
+   "source_check_run_id": 50515319795,
    "last_error": "整段取景预检：源 23.33s，原始画面不足以保留完整人脸及头顶余量",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5269954083687379",
@@ -245446,7 +245448,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1UVWm6GEFd）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5210341927814402",
@@ -245469,7 +245472,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-13T09:09:42+08:00"
+   "publish_time": "2025-09-13T09:09:42+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-6f31a0",
+    "run_id": 50515363018,
+    "artifact_id": 17320792492,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e8feb245a2d6422918de69ba2e31c4777c76bd96fc67cb8705cd5be03682eaa1",
+     "duration_sec": 49.12,
+     "resolution": {
+      "width": 720,
+      "height": 1400,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5210341927814402"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50515363018,
+    "artifact_id": 17320792492,
+    "name": "production-reject-ly-1219-6f31a0",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5204136435909740",
@@ -399909,6 +399945,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/QFmjoRL7lx08vBloRnHy010412006Txo0E010.mp4",
    "ts": 1797700546,
    "error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1UVWm6GEFd）"
+  },
+  {
+   "slug": "ly-1219-6f31a0",
+   "key": "weibo_search:5210341927814402",
+   "video_id": "https://f.video.weibocdn.com/u0/L3Ar73jSgx08rmY2xnwI010412007P4E0E010.mp4",
+   "ts": 1797701057,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
