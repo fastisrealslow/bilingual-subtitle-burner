@@ -24,7 +24,7 @@ from source_supply import api, fc, validate_part
 
 ROOT = Path(__file__).resolve().parent
 LARGE = presentation.PORTRAIT_LARGE_LIVE_REGION
-POLICY = 2026121202
+POLICY = 2026121901
 
 
 def pending(part):
@@ -34,7 +34,8 @@ def pending(part):
     # The inventory measures motion above the first caption row, not the
     # whole rendered window. A small window with captions inside still needs work.
     expected = live_motion.window_for_meta({'layout_proof': presentation.portrait_review_layout('contrast', LARGE)})
-    return (part.get('motion') or {}).get('window') != expected
+    return ((part.get('motion') or {}).get('window') != expected
+            or ('layout_proof' in part and not fc.portrait_release_ready(part)))
 
 
 def queue(state, stock, seeds):
@@ -238,7 +239,7 @@ def replay(directory, job):
         if (row['slug']!=job['slug'] or digest(row)!=part['sha256'] or row['source_sha256']!=part['source_sha256']
                 or row['subtitle_text_sha256']!=part['subtitle_sha256'] or row['segments']!=part['segments']):
             raise ValueError('库存和原始交付不一致')
-        result = dict(index=i, title=row['title'], video_sha256=digest(row))
+        result = dict(index=i, title=row['title'], video_sha256=digest(row), policy=POLICY)
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 updated = upgrade(row,directory,job,Path(tmp))
@@ -280,7 +281,7 @@ def recent_attempts(now, fetch_runs=api):
                 if report.is_symlink() or report.stat().st_size>512*1024:
                     continue
                 for item in json.loads(report.read_bytes()):
-                    if item.get('status')=='retained':
+                    if item.get('status')=='retained' and item.get('policy')==POLICY:
                         seen.add(item['video_sha256'])
     return seen
 

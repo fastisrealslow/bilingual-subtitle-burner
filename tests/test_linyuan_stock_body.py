@@ -135,7 +135,8 @@ def test_recheck_only_new_siblings_and_retry_after_seven_days(tmp_path,monkeypat
     def download(cmd,**kwargs):
         assert cmd[3]=='7'
         report=Path(cmd[-1])/'stock-body-report.json'
-        report.write_text(json.dumps([dict(status='retained',video_sha256='first'),
+        report.write_text(json.dumps([dict(status='retained',video_sha256='first',policy=body.POLICY),
+                                     dict(status='retained',video_sha256='legacy',policy=body.POLICY-1),
                                      dict(status='updated',video_sha256='other')]))
     monkeypatch.setattr(body.subprocess,'run',download)
     stamp='2026-12-12T10:00:00Z'
@@ -147,3 +148,28 @@ def test_recheck_only_new_siblings_and_retry_after_seven_days(tmp_path,monkeypat
     assert not body.fresh_parts(jobs,seen|{'second'})
     stamp='2026-12-05T13:00:00Z'
     assert not body.recent_attempts(now,fetch)
+
+
+@pytest.mark.parametrize('side',[0,1])
+def test_locked_pane_uses_later_anchors_without_assuming_a_guest_side(side):
+    import cv2
+    import numpy as np
+    import guest_panel
+    class Source:
+        def set(self, prop, pos):
+            self.pos=pos
+        def read(self):
+            frame=np.zeros((720,1280,3),np.uint8)
+            for start in (280,662):
+                frame[80:635,start:start+340]=150
+            return True,frame
+    cap=Source()
+    def people(image):
+        x1,x2=(380,760) if not side else (760,380)
+        # No useful identity in the opening. Later samples locate the panel.
+        return [(x1,330,140,180,.2 if cap.pos==12 else .62),(x2,300,145,182,.1)]
+    box=guest_panel.propose(cap,12,240,people,lambda _,f:f[4],.363)
+    assert cap.pos==12 and box and (box[0]>640)==bool(side)
+    assert guest_panel.propose(cap,12,240,people,lambda _,f:.21,.363) is None
+    assert guest_panel.propose(cap,12,240,people,lambda _,f:.61,.363) is None
+    assert cap.pos==12

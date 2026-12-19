@@ -417,6 +417,19 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     cap.set(cv2.CAP_PROP_POS_FRAMES,first_frame)
     output=Path(output); log=output.with_suffix('.ffmpeg.log')
     geometry={}
+    pane=None
+    if guest_only and context_crop is None and output_size==(680,752):
+        import guest_panel
+        def primary_score(frame,face):
+            feature=recognizer.feature(recognizer.alignCrop(frame,face))
+            return float(recognizer.match(identity,feature,cv2.FaceRecognizerSF_FR_COSINE))
+        try:
+            pane=guest_panel.propose(cap,first_frame,count,faces,primary_score,threshold)
+            if pane:
+                active=guest_panel.fit(pane,output_size)
+        except BaseException:
+            cap.release()
+            raise
     if context_crop is None:
         def matching_face(frame):
             matches=[]
@@ -466,6 +479,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
             passed=error is None and (context_frames/count>=.7 and len(target_times)>=6
                 if context_crop is not None else matched/count>=.8),matched_ratio=matched/count)
         proof['framing'] = framing.proof()
+        if pane:
+            proof['framing']['fixed_panel']=dict(crop=list(pane),active_size=list(active),
+                output_size=list(output_size),verified_frames=encoded,source_frames=count)
         proof['source_border_geometry']=geometry.get('source_border_geometry')
         proof['reference_gallery']=dict(primary_sha256=hashlib.sha256(Path(reference).read_bytes()).hexdigest(),
             feature_count=len(identities),samples=gallery_evidence,
@@ -519,6 +535,38 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     saved,jpeg=cv2.imencode('.jpg',frame)
                     if saved:recent.append((n,jpeg.tobytes()))
                 height,width=frame.shape[:2]; candidates=[];other_candidates=[];role=None
+                if pane:
+                    # Re-detect at native resolution, including the opening and every
+                    # frame before the first confident full-scene match. Never extrapolate.
+                    x,y,w,h=pane
+                    region=frame[y:y+h,x:x+w]
+                    people=faces(region)
+                    if len(people)!=1 or primary_score(region,people[0])<max(.45,threshold):
+                        raise ValueError(f'固定分屏第{n}帧无法独立确认林园')
+                    person=people[0].copy()
+                    if not complete_face(person,w,h) or person[1]+person[3] >= (output_height-124)*h/active[1]:
+                        raise ValueError(f'固定分屏第{n}帧人脸或字幕余量不足')
+                    person[0]+=x
+                    person[1]+=y
+                    if avoid_overlays(pane,person,width,height,source_exclusions)!=pane:
+                        raise ValueError('分屏与来源标记重叠')
+                    # The measured pane edges are also hard framing constraints.
+                    bounds=[(0,0,x/width,1),((x+w)/width,0,1,1)]
+                    if framing.update(pane,person,width,height,n,exclusions=source_exclusions+bounds)!=pane:
+                        raise ValueError('分屏窗口不能保持稳定')
+                    if min(person[2:4])>=96:
+                        matched+=1
+                        missing=0
+                    else:
+                        small_target_frames+=1
+                        missing+=1
+                        longest_missing=max(longest_missing,missing)
+                    largest_target_short_edge=max(largest_target_short_edge,float(min(person[2:4])))
+                    last_target_time=(first_frame+n)/fps
+                    proc.stdin.write(guest_panel.extend(region,active,output_size).tobytes())
+                    encoded+=1
+                    first=last=list(pane)
+                    continue
                 if n==0:
                     tight=guest_window(geometry.get('samples',[]),source_exclusions,width,height,output_size)
                 if framing.pending_cut:
@@ -542,7 +590,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         other_score=float(recognizer.match(participant,feature,cv2.FaceRecognizerSF_FR_COSINE))
                         if other_score>=threshold:other_candidates.append((other_score,face))
                 small_target_frames+=int(small_target and not candidates)
-                if guest_only and not candidates and len(detected):
+                if guest_only and len(candidates)!=1:
                     raise ValueError('该镜头未核实林园，不能切换到其他人')
                 if candidates:
                     score,face,primary=max(candidates,key=lambda row:row[0])
@@ -603,7 +651,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                 x,y,w,h=box
                 if role in {'guest','participant'} and (w < output_width/2 or h < output_height/2):
                     raise ValueError(f'真人取景源区域仅{w}x{h}像素，超过2倍放大上限，疑似远景小头像')
-                if guest_only and len(detected) > 1:
+                if guest_only:
                     check_guest_crop(box, face, detected)
                 elif output_size != (632, 470) and len(detected) > 1:
                     for fx, fy, fw, fh in (face[:4] for face in detected if min(face[2:4]) >= 96):

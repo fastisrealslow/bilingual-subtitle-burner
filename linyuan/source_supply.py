@@ -346,6 +346,7 @@ def main():
                         cover_person_image_source=m.get('cover_person_image_source'),
                         cover_person_image_verified=m.get('cover_person_image_verified'),
                         subtitle_sha256=m.get('subtitle_text_sha256'),
+                        layout_proof=m.get('layout_proof'),
                         final_live_identity=m.get('final_live_identity'),
                         interview_context=m.get('interview_context'),
                         motion=(m.get('final_live_identity') or {}).get('motion'),

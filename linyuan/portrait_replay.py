@@ -131,7 +131,8 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None):
             _, found = detector.detect(image)
             # Use the existing production minimum for a same-screen face.
             faces = [] if found is None else [f for f in found if min(f[2:4]) >= 96]
-            if crop is None and len(faces) != 1:
+            if (crop is None or (output['width'],output['height'])==(680,752)) and (
+                    len(faces)!=1 or sum(min(f[2:4])>=48 for f in found)!=1):
                 raise ValueError(f'第 {i + 1} 帧无法确认单一完整人物，保留原版')
             sampled.append([tuple(map(float, f[:4])) for f in faces])
     finally:

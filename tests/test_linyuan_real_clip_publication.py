@@ -20,7 +20,7 @@ def clip():
 
 @pytest.mark.parametrize('mode',['direct','crop','crop_delogo','delogo','stage_context','live_video_card'])
 def test_delivery_needs_actual_window_and_in_segment_face(mode):
-    p=dict(clip(),render_mode=mode)
+    p=portrait() if mode=='live_video_card' else dict(clip(),render_mode=mode)
     now=fc.REAL_CLIP_SINCE+1
     assert fc.automatic_cover_policy_current(p,now)
     assert not fc.automatic_cover_policy_current(dict(p,cover_person_image_source='authority_reference'),now)
@@ -45,3 +45,41 @@ def test_feed_size_only_for_large_confirmed_faces_with_measured_detail():
     assert editorial_detail_ok(proof)
     assert not editorial_detail_ok(dict(proof,cosine_score=.58))
     assert not editorial_detail_ok(dict(proof,inset_detail=dict(proof['inset_detail'],detail_at_96=39)))
+
+
+def portrait():
+    import presentation
+    p=clip()
+    area=presentation.PORTRAIT_LARGE_LIVE_REGION.copy()
+    layout=presentation.portrait_review_layout('contrast',area)
+    p.update(render_mode='live_video_card',resolution=layout['canvas'],layout_proof=layout)
+    proof=p['final_live_identity']
+    proof.update(identity_region=area)
+    proof['motion']['window']=dict(area,height=632)
+    return p
+
+
+@pytest.mark.parametrize('change', ['old','footer','small','host','motion','identity','sha','version','native'])
+def test_portrait_requires_actual_in_picture_layout_even_with_verified_cover(change):
+    p=portrait()
+    layout=p['layout_proof']
+    proof=p['final_live_identity']
+    if change=='old':p.pop('layout_proof')
+    elif change=='footer':layout['subtitle_position']='footer'
+    elif change=='small':layout['live_region']['height']=470
+    elif change=='host':p['interview_context']={'roles':['host']}
+    elif change=='motion':proof['motion']['window']['height']=752
+    elif change=='identity':proof['identity_region']={}
+    elif change=='sha':proof['media_sha256']='b'*64
+    elif change=='version':layout['template']='live-card-old'
+    elif change=='native':p['render_mode']='direct'
+    assert not fc.portrait_release_ready(p)
+    assert not fc.automatic_cover_policy_current(p,fc.REAL_CLIP_SINCE+1)
+
+
+def test_narrow_pane_uses_measured_active_pixels_only():
+    crop=[678,200,282,410]
+    data=dict(crop=crop,active_size=[440,640],output_size=[680,752],verified_frames=56,source_frames=56)
+    assert fc.fixed_panel_size_valid(dict(fixed_panel=data),crop)
+    for change in [dict(active_size=[680,752]),dict(verified_frames=55),dict(crop=[1,2,3,4])]:
+        assert not fc.fixed_panel_size_valid(dict(fixed_panel=dict(data,**change)),crop)

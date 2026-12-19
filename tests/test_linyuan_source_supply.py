@@ -62,8 +62,18 @@ def verified_live_parts(parts):
         spans = row.setdefault('segments', [dict(start=start,end=start+120)])
         face = dict(engine='opencv_yunet_sface_cpu', cosine_score=.65, threshold=.363,
                     source_second=spans[0]['start']+10)
+        import presentation
+        window=presentation.PORTRAIT_LARGE_LIVE_REGION
+        layout=presentation.portrait_review_layout('contrast',window)
+        sha=row.setdefault('sha256',f"clip-{row['index']}")
+        row.setdefault('fingerprints',dict(sha256=sha))
+        motion=dict(passed=True,window=dict(window,height=632))
         row.update(cover_person_image_source='verified_source_frame',cover_person_image_verified=True,
-                   motion=dict(passed=True),cover_proof=dict(source_kind='verified_source_frame',
+                   resolution=layout['canvas'], layout_proof=layout,
+                   final_live_identity=dict(engine=face['engine'],primary_face=True,media_sha256=sha,
+                      speaker='林园',same_person_frames=[1,2,3,4,5],sample_count=6,motion=motion,
+                      confidence=.9,sampling_scope='whole_timeline',identity_region=window),
+                   motion=motion,cover_proof=dict(source_kind='verified_source_frame',
                    source_identity=face,style='scene',face_fully_visible=True,feed_safe_face=True,
                    automatic_cover_policy=2026121201))
     return parts

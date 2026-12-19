@@ -6062,6 +6062,10 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
     rect=live_region or LIVE_REGION
     # Native motion excludes caption movement. Identity needs the entire jaw.
     motion_rect=rect
+    from presentation import PORTRAIT_LARGE_LIVE_REGION, portrait_review_layout
+    if rect == PORTRAIT_LARGE_LIVE_REGION and identity_region is None:
+        from live_motion import window_for_meta
+        motion_rect=window_for_meta(dict(layout_proof=portrait_review_layout('contrast',rect)))
     rect=identity_region or rect
     crop=f'crop={rect["width"]}:{rect["height"]}:{rect["x"]}:{rect["y"]}'
     for i,t in enumerate(times,1):
@@ -6464,8 +6468,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     prepared_live = {}
     portrait_release = (not layout_review and os.environ.get('LINYUAN_LAYOUT_RELEASE') == '1'
                         and not os.environ.get('REPAIR_BVID'))
-    portrait_in_picture = ((layout_review or portrait_release) and use_live_video and not interview_plan
-                           and os.environ.get('OUTPUT_LAYOUT') == 'portrait')
+    # Every live card actually encoded here is portrait, including auto recovery.
+    portrait_in_picture = use_live_video and not interview_plan and (
+        portrait_release or (layout_review and os.environ.get('OUTPUT_LAYOUT') == 'portrait'))
     live_region = LIVE_REGION
 
     class CaptionClearanceError(ValueError):
@@ -6494,6 +6499,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     context_crop=(interview_plan['native_context_proof']['crop_xywh'] if interview_plan else None),
                     participant_reference=participant_reference,
                     reference_samples=source_reference_samples(work,source_report),
+                    guest_only=bool(portrait_release and portrait_in_picture),
                     output_size=(region['width'], region['height']))
             from source_caption_reframe import clipped_caption
             tracking=render_window(tracked,source_marks)
@@ -6589,23 +6595,10 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
 
     if portrait_in_picture and portrait_release:
         from presentation import PORTRAIT_LARGE_LIVE_REGION
-        try:
-            prepared_live = prepare_live_windows(PORTRAIT_LARGE_LIVE_REGION, '-large-')
-            live_region = PORTRAIT_LARGE_LIVE_REGION
-        except (ValueError, VisualQualityError) as exc:
-            print('[竖版] 大画窗未通过取景复检，重新核验标准画窗：'+str(exc), flush=True)
-    if use_live_video and not prepared_live:
-        try:
-            prepared_live = prepare_live_windows(live_region)
-        except CaptionClearanceError as exc:
-            if not portrait_in_picture or not portrait_release:
-                raise
-            print('[竖版] 画内字幕空间不足，重新核验原有画窗与字幕位置：'+str(exc), flush=True)
-            portrait_in_picture = False
-            prepared_live = prepare_live_windows(live_region, '-standard-')
-            for n, (tracked, tracking) in prepared_live.items():
-                verify_review_tiled_source_marks(tracked, 0, tracking['duration'],
-                                                work/f'tiled-portrait{suffix}-standard-{n}.json')
+        live_region = PORTRAIT_LARGE_LIVE_REGION
+        prepared_live = prepare_live_windows(live_region, '-large-')
+    elif use_live_video:
+        prepared_live = prepare_live_windows(live_region)
     cw = get_copy()
 
     brand = brand_watermark_path()

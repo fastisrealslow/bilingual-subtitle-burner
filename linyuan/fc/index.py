@@ -2444,9 +2444,49 @@ def final_person_verified(meta, *, delivery=False):
         return False
 
 
+def fixed_panel_size_valid(framing, crop):
+    """The blurred margin is not part of the rescaled source picture."""
+    pane=framing.get('fixed_panel') or {}
+    try:
+        w,h=pane['active_size']
+        return (pane['crop']==crop and pane['output_size']==[680,752]
+                and pane['verified_frames']==pane['source_frames']>0
+                and crop[2]>=256 and crop[3]>=376 and 350<=w<=min(680,2*crop[2])
+                and 620<=h<=min(640,2*crop[3]) and abs(w/h-crop[2]/crop[3])<.01)
+    except (TypeError,ValueError,KeyError,IndexError):
+        return False
+
+
+def portrait_release_ready(meta):
+    """Use the encoded canvas, never the requested layout or the cover version."""
+    try:
+        size = meta.get('resolution') or {}
+        live = meta.get('render_mode') == 'live_video_card'
+        if not live and size.get('width',0) >= size.get('height',0):
+            return True
+        if not live or (size.get('width'),size.get('height')) != (720,1280):
+            return False
+        import presentation
+        expected = presentation.portrait_review_layout('contrast', presentation.PORTRAIT_LARGE_LIVE_REGION)
+        layout = meta.get('layout_proof') or {}
+        proof = meta.get('final_live_identity') or {}
+        motion = proof.get('motion') or {}
+        window = dict(expected['live_region'], height=expected['subtitle_region']['y']-expected['live_region']['y'])
+        sha = (meta.get('fingerprints') or {}).get('sha256')
+        return (all(layout.get(k)==expected[k] for k in ('canvas','template','live_region',
+                    'subtitle_position','subtitle_region','subtitle_max_lines'))
+                and not meta.get('interview_context')
+                and proof.get('primary_face') is True and proof.get('sampling_scope')=='whole_timeline'
+                and proof.get('identity_region')==expected['live_region']
+                and bool(sha) and proof.get('media_sha256')==sha
+                and motion.get('passed') is True and motion.get('window')==window)
+    except (TypeError,AttributeError,KeyError):
+        return False
+
+
 def automatic_cover_policy_current(meta, now):
     """Require the new selection policy for automatic slots after the cutover."""
-    if now >= REAL_CLIP_SINCE and not (retained_person_cover(meta) and final_person_verified(meta)):
+    if now >= REAL_CLIP_SINCE and not (portrait_release_ready(meta) and retained_person_cover(meta) and final_person_verified(meta)):
         return False
     if now < 1797042600:  # 2026-12-12 10:30:00 Asia/Shanghai
         return True
@@ -4417,7 +4457,8 @@ def artifact_quality_error(meta):
         for framing in meta.get('framing_proofs') or []:
             for sample in framing.get('crop_samples') or []:
                 crop = sample.get('crop') or []
-                if len(crop) != 4 or crop[2] < 316 or crop[3] < 235:
+                if (len(crop) != 4 or crop[3] < 235 or (crop[2] < 316 and not (
+                        portrait_release_ready(meta) and fixed_panel_size_valid(framing,crop)))):
                     return '真人取景源区域过小，不能放大背景板头像'
     if meta.get("subtitle_semantic_groups_verified") is not True:
         return "缺少完整意群字幕复检，旧碎句成片必须重做"
@@ -5925,6 +5966,21 @@ def publish_handler(event=None, context=None):
         log.info(f"{slug} 的 {parts_total} 条已全部投完")
         shutil.rmtree(tmp, ignore_errors=True)
         return {"published": 0}
+    # Rebind caption-free motion measurements before either selection path.
+    # Earlier large cards stored motion for the complete picture (including text).
+    for record in reserve_records:
+        if record.get('slug')!=slug or record.get('artifact_id')!=art_ids.get(slug):
+            continue
+        for measured in record.get('parts',[]):
+            i=measured.get('index')
+            if type(i) is not int or not 0<=i<len(parts):
+                continue
+            item=parts[i]
+            if item.get('render_mode')!='live_video_card' or portrait_release_ready(item):
+                continue
+            name=item.get('final') or 'final.mp4'
+            if isinstance(name,str) and Path(name).name==name and (tmp/slug/name).is_file():
+                restore_inventory_motion(item,tmp/slug/name,measured)
     if not batch_slug:
         inspected = next((r for r in reserve_records if r.get('slug') == slug
                           and r.get('artifact_id') == art_ids.get(slug)), None)
@@ -5944,6 +6000,9 @@ def publish_handler(event=None, context=None):
             cover_source_rank(parts[i])))
         k = usable[0] if publication_plan else k if k in usable else usable[0]
     part = parts[k]
+    if now >= REAL_CLIP_SINCE and not portrait_release_ready(part):
+        return _continue_after_rejection(event, context, slug,
+            {'published': 0, 'portrait_upgrade_pending': 1}, tmp)
     if now >= REAL_CLIP_SINCE and not (retained_person_cover(part) and final_person_verified(part,delivery=True)):
         return _continue_after_rejection(event, context, slug,
             {'published': 0, 'missing_final_person_or_retained_cover': 1}, tmp)
