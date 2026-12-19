@@ -244301,7 +244301,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-06-20T00:29:45+08:00"
+   "publish_time": "2025-06-20T00:29:45+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-4af4ba",
+    "run_id": 50500939217,
+    "artifact_id": 17317390696,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b83e3ed8d9697ac82bd5b03a4bed707e2a6ecfaa4eb0bd5a070daac3584fe8a6",
+     "duration_sec": 221.66,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5179408110323005"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"这这王光春以前就是在说：这五粮液就是印钞机。\", \"suspect_quote\": \"王光春\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：上下文讨论五粮液品牌与“印钞机”比喻，此处出现的人名“王光春”在白酒行业语境下极不合理（非知名高管或关联人物），疑似将“王明辉”或其他发音相近的姓名误识，需音频核实。\"}, {\"sentence_id\": 20, \"quote\": \"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"suspect_quote\": \""
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；现场封面未找到与林园参考照匹配的人脸；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"昨天跟跟董事长，大家都需要钱，是吧？\", \"suspect_quote\": \"跟跟董事长\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“跟”字导致身份指代不明，无法确认是“跟董事长”还是其他称呼。\"}, {\"sentence_id\": 2, \"quote\": \"咱们还是你你存个五百亿，存个一一千亿就够了，是吧？\", \"suspect_quote\": \"存个五百亿，存个一一千亿\", \"kind\": \"unintelligible_term\", \"reason\": \"金额表述混乱，“"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50500939217,
+    "artifact_id": 17317390696,
+    "name": "production-reject-ly-1219-4af4ba",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"这这王光春以前就是在说：这五粮液就是印钞机。\", \"suspect_quote\": \"王光春\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：上下文讨论五粮液品牌与“印钞机”比喻，此处出现的人名“王光春”在白酒行业语境下极不合理（非知名高管或关联人物），疑似将“王明辉”或其他发音相近的姓名误识，需音频核实。\"}, {\"sentence_id\": 20, \"quote\": \"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"suspect_quote\": \"乔红\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：五粮液历史上并无名为“乔红”的知名高管或战略提出者，该名字在语境中（多卖酒策略）明显异常，疑似将“乔梁”、“刘元生”或其他发音相近的名字误识，需音频核实。\"}, {\"sentence_id\": 30, \"quote\": \"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"suspect_quote\": \"五亿币\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/单位识别污染：原文应为“五百亿”或类似金额，转写为“五亿币”，其中“币”字无意义且破坏数值逻辑，“五亿”与后文“存个五百亿”矛盾，需音频核实具体数字。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1ZdqqBFEGQ",
@@ -399310,6 +399351,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/Xf5DnFmDlx08t0bbAmik01041201Ts7l0E010.mp4",
    "ts": 1797693507,
    "error": "与已发布内容文字指纹重复：转写片段重合 85%（BV1tcHK6pEZq）"
+  },
+  {
+   "slug": "ly-1219-4af4ba",
+   "key": "weibo_search:5179408110323005",
+   "video_id": "https://f.video.weibocdn.com/o0/4JSnkT27lx08paOH0cus01041201AGJq0E010.mp4",
+   "ts": 1797695271,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"这这王光春以前就是在说：这五粮液就是印钞机。\", \"suspect_quote\": \"王光春\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：上下文讨论五粮液品牌与“印钞机”比喻，此处出现的人名“王光春”在白酒行业语境下极不合理（非知名高管或关联人物），疑似将“王明辉”或其他发音相近的姓名误识，需音频核实。\"}, {\"sentence_id\": 20, \"quote\": \"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"suspect_quote\": \"乔红\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：五粮液历史上并无名为“乔红”的知名高管或战略提出者，该名字在语境中（多卖酒策略）明显异常，疑似将“乔梁”、“刘元生”或其他发音相近的名字误识，需音频核实。\"}, {\"sentence_id\": 30, \"quote\": \"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"suspect_quote\": \"五亿币\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/单位识别污染：原文应为“五百亿”或类似金额，转写为“五亿币”，其中“币”字无意义且破坏数值逻辑，“五亿”与后文“存个五百亿”矛盾，需音频核实具体数字。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
