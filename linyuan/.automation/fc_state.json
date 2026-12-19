@@ -248274,7 +248274,8 @@
    },
    "last_error": "第 52 帧无法确认单一完整人物，保留原版",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5154616589948079",
@@ -248338,7 +248339,8 @@
    },
    "last_error": "完整观点验收未通过：complete_argument；完整性理由：片段以'我们再说说科技股，是不是？'（句 9）及'科技股我是不然的'（句 10）结尾，属于开启新话题或未完成对上一观点的完整收束，导致关于'常识与基因决定成败'这一核心判断缺乏必要的上下文铺垫和自然结束，构成结构不完整。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4978995021745304",
@@ -248361,7 +248363,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-12-14T23:39:41+08:00"
+   "publish_time": "2023-12-14T23:39:41+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-fcdf4a",
+    "run_id": 50539933790,
+    "artifact_id": 17330548858,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8d1c6c37454088eb8d94151026a16c986123e8c41734285292f058839a604137",
+     "duration_sec": 313.19,
+     "resolution": {
+      "width": 720,
+      "height": 1488,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4978995021745304"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50539933790,
+    "artifact_id": 17330548858,
+    "name": "production-reject-ly-1219-fcdf4a",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5294624273864303",
@@ -248417,7 +248456,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1mzBoBiEwe",
@@ -403472,6 +403512,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/K3WgvkQCgx08vRzXMHNK01041200kQpv0E010.mp4",
    "ts": 1797715470,
    "error": "第 52 帧无法确认单一完整人物，保留原版"
+  },
+  {
+   "slug": "ly-1219-fcdf4a",
+   "key": "weibo_search:4978995021745304",
+   "video_id": "https://f.video.weibocdn.com/u0/EmPbcxdZgx08aWIGlGp2010412014uyL0E010.mp4",
+   "ts": 1797716022,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
