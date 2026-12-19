@@ -235841,7 +235841,8 @@
    },
    "last_error": "真人动态区仍有稳定来源角标：[(0.8433544303797469, 0.08936170212765958, 0.9984177215189873, 0.16808510638297872)]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5115427063860158",
@@ -235943,7 +235944,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1W34y127Dx",
@@ -235966,7 +235968,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-01-30T14:01:07+00:00"
+   "publish_time": "2022-01-30T14:01:07+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-f45273",
+    "run_id": 50413956574,
+    "artifact_id": 17278827042,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d3f65b9b3b9a8a4f4277979f18c92e436c6875d82118ce7a7927116861c6bf41",
+     "duration_sec": 46.5,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1W34y127Dx"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 13.63s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50413956574,
+    "artifact_id": 17278827042,
+    "name": "production-reject-ly-1218-f45273",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 13.63s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5292628625329419",
@@ -235989,7 +236028,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-04-28T10:47:39+08:00"
+   "publish_time": "2026-04-28T10:47:39+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1218-3ac407",
+    "run_id": 50413977880,
+    "artifact_id": 17279695353,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e03d28b541e881ad4f58cfbb5cbc43afebc6376c180d7dd3fe2342a8d511705e",
+     "duration_sec": 50.34,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5292628625329419"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"suspect_quote\": \"全全中国\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”为重复识别污染，应为“整个”或“全部”，非有效专名。\"}, {\"sentence_id\": 2, \"quote\": \"就我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小的。\", \"suspect_quote\": \"全全就全球\", \"kind\": \"unintelligible_term\", \"reason\":"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50413977880,
+    "artifact_id": 17279695353,
+    "name": "production-reject-ly-1218-3ac407",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"suspect_quote\": \"全全中国\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”为重复识别污染，应为“整个”或“全部”，非有效专名。\"}, {\"sentence_id\": 2, \"quote\": \"就我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小的。\", \"suspect_quote\": \"全全就全球\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全就”为异常字母/词堆积，语义不通，疑似“整个就”或“相对于”的误识。\"}, {\"sentence_id\": 3, \"quote\": \"我急涨，我等他长大了，我早不是大老板了。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“急涨”无实际动作含义，疑似“等它涨”或“着急涨”的误识，与上下文逻辑矛盾。\"}, {\"sentence_id\": 4, \"quote\": \"我急涨，我就拿着。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"同上，“急涨”为识别污染，非实际动作或合理表达。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4724396381440654",
@@ -388787,6 +388859,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/I2F6Ntq8lx08tWEfvag80104120051Wp0E010.mp4",
    "ts": 1797639321,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1218-3ac407",
+   "key": "weibo_search:5292628625329419",
+   "video_id": "https://f.video.weibocdn.com/o0/wVbVrUgrlx08xd8Y6z2E01041200bhdF0E010.mp4",
+   "ts": 1797639331,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"suspect_quote\": \"全全中国\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”为重复识别污染，应为“整个”或“全部”，非有效专名。\"}, {\"sentence_id\": 2, \"quote\": \"就我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小的。\", \"suspect_quote\": \"全全就全球\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全就”为异常字母/词堆积，语义不通，疑似“整个就”或“相对于”的误识。\"}, {\"sentence_id\": 3, \"quote\": \"我急涨，我等他长大了，我早不是大老板了。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“急涨”无实际动作含义，疑似“等它涨”或“着急涨”的误识，与上下文逻辑矛盾。\"}, {\"sentence_id\": 4, \"quote\": \"我急涨，我就拿着。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"同上，“急涨”为识别污染，非实际动作或合理表达。\"}]"
+  },
+  {
+   "slug": "ly-1218-f45273",
+   "key": "bilibili_search:BV1W34y127Dx",
+   "video_id": "BV1W34y127Dx",
+   "ts": 1797639332,
+   "error": "整段取景预检：源 13.63s，原始画面不足以保留完整人脸及头顶余量"
   }
  ],
  "reviewed_third_video_0910": {
