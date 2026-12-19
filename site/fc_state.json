@@ -246556,7 +246556,8 @@
    },
    "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未直接回应'一定会重演'这一核心判断，且句子 2 存在明显语音识别错误（'一定租价过租会过是'），无法构成完整、清晰的独立观点表达。；原文问题：[[\"啊，租价高的时候，大家都去养租完了，一定租价过租会过是，这是经济规律。\", \"关键断言被严重误识，'一定租价过租会过是'明显应为'一定租金过高会过热，这是经济规律'或类似表述，当前文本无法理解其完整含义。\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV15K2rBWEar",
@@ -246579,7 +246580,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-08T05:59:22+00:00"
+   "publish_time": "2025-12-08T05:59:22+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-95fe7b",
+    "run_id": 50524819502,
+    "artifact_id": 17325825081,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "55e81bb50229a9f0f85755d23224bfb7c416ceb33c56444a170c2466f2f32781",
+     "duration_sec": 128.66,
+     "resolution": {
+      "width": 1920,
+      "height": 864,
+      "short_edge": 864
+     },
+     "source_url": "https://www.bilibili.com/video/BV15K2rBWEar"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 15.92s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 67.33s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 87.08s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50524819502,
+    "artifact_id": 17325825081,
+    "name": "production-reject-ly-1219-95fe7b",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 15.92s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4985461879607482",
@@ -246639,7 +246681,8 @@
    },
    "last_error": "整段取景预检：源 30.10s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4532446663543522",
@@ -246673,7 +246716,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.2052, 3: 0.201, 4: 0.2458, 5: 0.2233, 6: 0.1807, 7: 0.237, 8: 0.1705, 10: 0.2388, 11: 0.1913, 12: 0.2465, 13: 0.1971, 14: 0.0873, 16: 0.2593, 17: 0.1879, 18: 0.2}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4547649338876923",
@@ -246696,7 +246740,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-09-10T16:45:56+08:00"
+   "publish_time": "2020-09-10T16:45:56+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-1b6926",
+    "run_id": 50525813463,
+    "artifact_id": 17325727060,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dd21a7502806c3f1f144e95fb5f304cc6edf0cbf4511aeb3a08fdaaa039ac008",
+     "duration_sec": 75.87,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4547649338876923"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50525813463,
+    "artifact_id": 17325727060,
+    "name": "production-reject-ly-1219-1b6926",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4593534503490966",
@@ -246743,7 +246824,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-12-27T10:32:48+08:00"
+   "publish_time": "2020-12-27T10:32:48+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50526854968,
+    "artifact_id": 17325462834,
+    "name": "source-reject-ly-1219-cbedf8",
+    "retained": true
+   },
+   "last_error": "原始素材短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1BW421P7J7",
@@ -401353,6 +401444,27 @@
    "video_id": "BV1FLNv6mEeQ",
    "ts": 1797706629,
    "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未直接回应'一定会重演'这一核心判断，且句子 2 存在明显语音识别错误（'一定租价过租会过是'），无法构成完整、清晰的独立观点表达。；原文问题：[[\"啊，租价高的时候，大家都去养租完了，一定租价过租会过是，这是经济规律。\", \"关键断言被严重误识，'一定租价过租会过是'明显应为'一定租金过高会过热，这是经济规律'或类似表述，当前文本无法理解其完整含义。\"]]"
+  },
+  {
+   "slug": "ly-1219-cbedf8",
+   "key": "weibo_search:4586693326276649",
+   "video_id": "https://f.video.weibocdn.com/IZ216Db4lx07J62Y2l7G01041200dFRz0E010.mp4",
+   "ts": 1797707250,
+   "error": "原始素材短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1219-1b6926",
+   "key": "weibo_search:4547649338876923",
+   "video_id": "https://f.video.weibocdn.com/bVlEqkewlx07Gam1pyVq01041200grsH0E010.mp4",
+   "ts": 1797707251,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1219-95fe7b",
+   "key": "bilibili_search:BV15K2rBWEar",
+   "video_id": "BV15K2rBWEar",
+   "ts": 1797707257,
+   "error": "整段取景预检：源 15.92s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
