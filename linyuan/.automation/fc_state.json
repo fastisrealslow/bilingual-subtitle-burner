@@ -244342,7 +244342,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"这这王光春以前就是在说：这五粮液就是印钞机。\", \"suspect_quote\": \"王光春\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：上下文讨论五粮液品牌与“印钞机”比喻，此处出现的人名“王光春”在白酒行业语境下极不合理（非知名高管或关联人物），疑似将“王明辉”或其他发音相近的姓名误识，需音频核实。\"}, {\"sentence_id\": 20, \"quote\": \"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"suspect_quote\": \"乔红\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：五粮液历史上并无名为“乔红”的知名高管或战略提出者，该名字在语境中（多卖酒策略）明显异常，疑似将“乔梁”、“刘元生”或其他发音相近的名字误识，需音频核实。\"}, {\"sentence_id\": 30, \"quote\": \"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"suspect_quote\": \"五亿币\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/单位识别污染：原文应为“五百亿”或类似金额，转写为“五亿币”，其中“币”字无意义且破坏数值逻辑，“五亿”与后文“存个五百亿”矛盾，需音频核实具体数字。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1ZdqqBFEGQ",
@@ -244609,8 +244610,8 @@
    "publish_time": "2025-12-26T05:53:16+00:00",
    "production_failure_summary": {
     "slug": "ly-1219-1b1e99",
-    "run_id": 50498075987,
-    "artifact_id": 17314641996,
+    "run_id": 50506439997,
+    "artifact_id": 17317257400,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -244626,27 +244627,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 36.20s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "动态取景连续2.03秒缺少人脸"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "整段取景预检：源 82.53s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+      "reason": "该镜头未核实林园，不能切换到其他人"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50498075987,
-    "artifact_id": 17314641996,
+    "run_id": 50506439997,
+    "artifact_id": 17317257400,
     "name": "production-reject-ly-1219-1b1e99",
     "retained": true
    },
-   "last_error": "整段取景预检：源 36.20s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
-   "source_quality_rejected": false,
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "live-geometry-v1": {
@@ -244684,8 +244677,8 @@
    "publish_time": "2026-01-01T00:17:26+00:00",
    "production_failure_summary": {
     "slug": "ly-1219-670561",
-    "run_id": 50498060836,
-    "artifact_id": 17314238414,
+    "run_id": 50506459456,
+    "artifact_id": 17317431569,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -244713,15 +244706,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50498060836,
-    "artifact_id": 17314238414,
+    "run_id": 50506459456,
+    "artifact_id": 17317431569,
     "name": "production-reject-ly-1219-670561",
     "retained": true
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "live-geometry-v1": {
@@ -244759,8 +244752,8 @@
    "publish_time": "2026-10-15T03:41:05+00:00",
    "production_failure_summary": {
     "slug": "ly-1219-aa0a84",
-    "run_id": 50495540567,
-    "artifact_id": 17313855930,
+    "run_id": 50506478116,
+    "artifact_id": 17316949642,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -244776,7 +244769,7 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+      "reason": "该镜头未核实林园，不能切换到其他人"
      },
      {
       "stage": "part-quality",
@@ -244784,15 +244777,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50495540567,
-    "artifact_id": 17313855930,
+    "run_id": 50506478116,
+    "artifact_id": 17316949642,
     "name": "production-reject-ly-1219-aa0a84",
     "retained": true
    },
-   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
-   "source_quality_rejected": false,
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "visual-preflight-v2": {
@@ -244830,8 +244823,8 @@
    "publish_time": "2026-03-01T22:15:12+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-6c38da",
-    "run_id": 50494562658,
-    "artifact_id": 17312612554,
+    "run_id": 50507075691,
+    "artifact_id": 17317960637,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -244847,19 +244840,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+      "reason": "单人取景可能裁切林园"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50494562658,
-    "artifact_id": 17312612554,
+    "run_id": 50507075691,
+    "artifact_id": 17317960637,
     "name": "production-reject-ly-1219-6c38da",
     "retained": true
    },
-   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
-   "source_quality_rejected": false,
+   "last_error": "单人取景可能裁切林园",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "visual-preflight-v2": {
@@ -244897,8 +244890,8 @@
    "publish_time": "2026-07-26T19:47:23+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-3d39cb",
-    "run_id": 50489824976,
-    "artifact_id": 17310872718,
+    "run_id": 50507092219,
+    "artifact_id": 17317423245,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -244914,27 +244907,23 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 46.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+      "reason": "该镜头未核实林园，不能切换到其他人"
      },
      {
       "stage": "part-quality",
       "reason": "与已发布内容文字指纹重复：转写片段重合 54%（BV1NiJ66zEwP）"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少嘉宾的回答内容（即 claim_quote），无法构成完整表达。；原文问题：[]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50489824976,
-    "artifact_id": 17310872718,
+    "run_id": 50507092219,
+    "artifact_id": 17317423245,
     "name": "production-reject-ly-1219-3d39cb",
     "retained": true
    },
-   "last_error": "整段取景预检：源 46.57s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
-   "source_quality_rejected": false,
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "live-geometry-v1": {
