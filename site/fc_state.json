@@ -237977,7 +237977,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-12-13T17:14:55+08:00"
+   "publish_time": "2024-12-13T17:14:55+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-4cdfb2",
+    "run_id": 50434973663,
+    "artifact_id": 17289181294,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d775a2b049f2c25e09db1b1cbf56437b53c2c7b0431018ca3444246f69215270",
+     "duration_sec": 58.58,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5111169767964751"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50434973663,
+    "artifact_id": 17289181294,
+    "name": "production-reject-ly-1219-4cdfb2",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5243716925393267",
@@ -238023,7 +238056,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-09-07T07:15:00+08:00"
+   "publish_time": "2025-09-07T07:15:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-480db6",
+    "run_id": 50435018420,
+    "artifact_id": 17287978268,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "74320a6dd3a9896e037b243da906d16c7b9205db5a91c845cc43085a3e41183b",
+     "duration_sec": 148.8,
+     "resolution": {
+      "width": 1080,
+      "height": 1912,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5208138735421133"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 123.37s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段以主持人打断（'哎，林总，我也问题啊'）结束，导致嘉宾关于‘放心药不能取代中药’的判断缺乏后续展开或完整结论支撑，属于必要论述被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 98.70s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50435018420,
+    "artifact_id": 17287978268,
+    "name": "production-reject-ly-1219-480db6",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 123.37s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5110311055526503",
@@ -238083,7 +238157,8 @@
    },
    "last_error": "动态取景连续2.03秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1UiBoBBEzQ",
@@ -391320,6 +391395,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/kaR8rxDJlx08kgGYeC3K010412006KPD0E010.mp4",
    "ts": 1797650375,
    "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1219-480db6",
+   "key": "weibo_search:5208138735421133",
+   "video_id": "https://f.video.weibocdn.com/o0/cb0Y8glXlx08rdg5C7tu01041201ig0p0E010.mp4",
+   "ts": 1797650914,
+   "error": "整段取景预检：源 123.37s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-4cdfb2",
+   "key": "weibo_search:5111169767964751",
+   "video_id": "https://f.video.weibocdn.com/o0/q1jlcy6Dlx08kktioSm40104120084o90E010.mp4",
+   "ts": 1797650915,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
