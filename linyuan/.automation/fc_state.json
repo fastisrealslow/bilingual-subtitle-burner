@@ -215759,17 +215759,17 @@
    "publish_time": "2025-07-13T10:02:26+08:00",
    "production_failure_summary": {
     "slug": "ly-1215-f6fc0f",
-    "run_id": 49661006848,
-    "artifact_id": 16937333968,
+    "run_id": 50035364349,
+    "artifact_id": 17108645237,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们别人不看好，我们也不看好治病的药，我们就要让你延缓生命的药，不要死，天天要吃。\", \"suspect_quote\": \"治病的药\", \"kind\": \"unintelligible_term\", \"reason\": \"结合上下文“延缓生命的药”，“治病的药”极可能是“治病救人的药”或特定术语的误转，且与后文“不要死”逻辑冲突，需核实原音。\"}, {\"sentence_id\": 7, \"quote\": \"心脑血管这个这个内分泌，之后还是吃上了你的高脂啊，你去做吃的。\", \"suspect_quote\": \"高脂啊\", \"kin"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们别人不看好，我们也不看好治病的药，我们就要让你延缓生命的药，不要死，天天要吃。\", \"suspect_quote\": \"治病的药\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文对比“延缓生命的药”，此处“治病的药”极可能为语音识别错误（如将“治病”误识为与“延缓生命”对立的某种特定药物，或应为“治愈类的药”但被误转写），导致语义逻辑矛盾，需核对原音确认是否为专有名词或特定行业术语的误读。\"}, {\"sentence_id\": 7, \"quote\": \"心脑血管这个这个内分泌，之"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我刚才说了，大部分病有主，吃不好。\", \"suspect_quote\": \"大部分病有主\", \"kind\": \"unintelligible_term\", \"reason\": \"‘有主’语义不通，疑似‘有主治’、‘有主治医生’或特定术语识别污染，无法确定实体含义。\"}, {\"sentence_id\": 5, \"quote\": \"未来三十年，天天吃吃了，不吃就要有问题。\", \"suspect_quote\": \"天天吃吃了\", \"kind\": \"unintelligible_term\", \"reason\": \"‘吃吃了’口语重复且语"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我刚才说了，大部分病有主，吃不好。\", \"suspect_quote\": \"大部分病有主\", \"kind\": \"unintelligible_term\", \"reason\": \"‘有主’语义不通，疑似‘有主治’或‘有主治医生’被截断/误识，且与后文‘吃不好’逻辑断裂。\"}, {\"sentence_id\": 4, \"quote\": \"我们就要你听听我的意思，我们就要让你活着。\", \"suspect_quote\": \"我们就要你听听我的意思\", \"kind\": \"unintelligible_term\", \"reason\": \"‘我"
      }
     ]
    },
@@ -215819,8 +215819,8 @@
    "publish_time": "2023-08-24T02:59:27+00:00",
    "production_failure_summary": {
     "slug": "ly-1217-db8edc",
-    "run_id": 50023366783,
-    "artifact_id": 17102719642,
+    "run_id": 50036982624,
+    "artifact_id": 17108638816,
     "accepted": 0,
     "failures": [
      {
@@ -215849,11 +215849,11 @@
      },
      {
       "stage": "part-quality",
-      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配101/334，总帧数1162；身份匹配但人脸短边不足96px的帧数0"
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：全段为旁白式历史叙述，无嘉宾直接陈述的观点、理由或结论性话语；不存在可独立成片的完整表达单元。；原文问题：[]"
      },
      {
       "stage": "part-quality",
-      "reason": "完整观点验收未通过：standalone_opening；完整性理由：全段为旁白式历史叙述，无嘉宾直接陈述的观点、理由或结论性话语；不存在可独立成片的完整表达单元。；原文问题：[]"
+      "reason": "动态取景连续2.03秒缺少人脸"
      }
     ]
    },
@@ -216919,8 +216919,8 @@
    "recovery_origin_run_id": 50043693336,
    "production_failure_summary": {
     "slug": "ly-hist3-1121-9245a4",
-    "run_id": 50054007406,
-    "artifact_id": 17118316174,
+    "run_id": 50043693336,
+    "artifact_id": 17111347794,
     "accepted": 0,
     "failures": [
      {
@@ -391354,7 +391354,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 5,
+ "rule_recovery_page": 6,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -391687,5 +391687,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 75
+ "medium_history_cursor": 78
 }
