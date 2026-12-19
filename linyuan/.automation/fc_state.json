@@ -216721,13 +216721,17 @@
    "recovery_origin_run_id": 50031620370,
    "production_failure_summary": {
     "slug": "ly-hist2-1201-bbbeca",
-    "run_id": 50012930756,
-    "artifact_id": 17096921226,
+    "run_id": 50048342667,
+    "artifact_id": 17117285725,
     "accepted": 0,
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：unreported_workflow_step"
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林总”误识别为“听总”，且后文出现“去去去去，去”等无意义填充词，导致语义不通。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语在上下文中含义不明，"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区"
      }
     ]
    },
@@ -217050,8 +217054,8 @@
    "publish_time": "2020-08-06T16:38:28+08:00",
    "production_failure_summary": {
     "slug": "ly-1103-ea2f72",
-    "run_id": 49856703230,
-    "artifact_id": 17032390875,
+    "run_id": 50051890611,
+    "artifact_id": 17121241406,
     "accepted": 0,
     "failures": [
      {
@@ -226172,13 +226176,13 @@
    "recovery_origin_run_id": 50056287165,
    "production_failure_summary": {
     "slug": "ly-hist4-1121-9245a4",
-    "run_id": 50224247897,
-    "artifact_id": 17196175266,
+    "run_id": 50056287165,
+    "artifact_id": 17117608996,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五一五年之前的。\", \"suspect_quote\": \"一五一五年\", \"kind\": \"unintelligible_term\", \"reason\": \"年份识别严重错误，'一五一五'不符合历史事实且无口语约数逻辑，需核实原音。\"}, {\"sentence_id\": 11, \"quote\": \"哦，我才把这个一翻，我我还有还这个这个还挺多的，我就打电话问这个，他我说你这个，他就给我说他现在一股都没有。\", \"suspect_quote\": \"一股都没有\", \"kind\": \"u"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我从从那个时候买了，应该是最后一次买入，应该是一五，一五年之前的。\", \"suspect_quote\": \"一五\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"专名/时间识别污染：'一五'后接'一五年'，模型两次均命中'一五一五年'。根据上下文'一五，一五年之前'，说话人极可能是在口误或停顿中重复了年份，但转写将口语中的停顿和可能的自我修正（如'一五...一五年'）合并为单一实体'一五一五年'，这\"}, {\"sentence_id\": 11, \"quote\": \"哦，我"
      }
     ]
    },
@@ -405067,7 +405071,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 7,
+ "rule_recovery_page": 8,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -405400,5 +405404,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 411
+ "medium_history_cursor": 414
 }
