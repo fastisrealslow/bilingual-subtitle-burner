@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797642225,
+  "updated_at": 1797642428,
   "inventory_updated_at": 1797642214,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8742,
+      "shortfall": 1258
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 83,
-    "active_or_recovering_sources": 6,
+    "active_or_recovering_sources": 7,
     "waiting_candidates": 242,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -656,16 +656,16 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797642223,
+    "updated_at": 1797642426,
     "records": 25079,
     "video_records": 22405,
-    "initial_candidates": 464,
-    "duration_eligible_records": 242,
+    "initial_candidates": 473,
+    "duration_eligible_records": 251,
     "candidate_count": 242,
     "known_duration_candidates": 237,
     "unknown_duration_candidates": 5,
     "excluded": {
-      "already_attempted_or_cooling": 6288,
+      "already_attempted_or_cooling": 6279,
       "speaker_unconfirmed": 12221,
       "clip_title": 2170,
       "unrelated": 119,
@@ -675,7 +675,7 @@
       "ai_content": 39,
       "too_short": 171,
       "over_limit": 51,
-      "duplicate_source": 0
+      "duplicate_source": 9
     },
     "candidates": [
       {
@@ -709,6 +709,14 @@
         "author": "腾讯新闻",
         "url": "https://news.qq.com/rain/a/20261212V0DXJA00",
         "duration_sec": 0
+      },
+      {
+        "key": "weibo_search:5167967236787737",
+        "title": "【#林园辟谣40元以上不加仓茅台#：最近还在买茅台股票】#林园称最近还在买茅台股票# 5月19日，日前，知名私募林园现身",
+        "source": "weibo_search",
+        "author": "车圈会客厅",
+        "url": "https://m.weibo.cn/detail/5167967236787737",
+        "duration_sec": 31.0
       },
       {
         "key": "yicai_video:102567407",
@@ -1799,20 +1807,20 @@
         "duration_sec": 285.0
       },
       {
-        "key": "weibo_search:5295508442054909",
-        "title": "有人判断茅台价格可能跌破1499元？林园：一切皆有可能，但不影响，茅台的需求远远大于供给量！ http://t.cn/A",
-        "source": "weibo_video",
-        "author": "凡哥观天下",
-        "url": "https://m.weibo.cn/detail/5295508442054909",
-        "duration_sec": 26.0
-      },
-      {
         "key": "weibo_search:5287903450106506",
         "title": "林园：很多人说我本事就是“买了不卖”，你也做做看，那也非常难，没两把刷子还能行！ http://t.cn/AXMnIFA",
         "source": "weibo_video",
         "author": "凡哥观天下",
         "url": "https://m.weibo.cn/detail/5287903450106506",
         "duration_sec": 33.0
+      },
+      {
+        "key": "weibo_search:5285439343690790",
+        "title": "白酒以后没人喝了？林园：没钱的人没那个体会，当然说没人喝，AI发展机器人都把人替代了，你说人干啥！ http://t.c",
+        "source": "weibo_video",
+        "author": "凡哥观天下",
+        "url": "https://m.weibo.cn/detail/5285439343690790",
+        "duration_sec": 41.0
       },
       {
         "key": "weibo_search:5197650880105546",
@@ -1949,14 +1957,6 @@
         "author": "价值成长的天空一追求复合增长",
         "url": "https://m.weibo.cn/detail/5204134032572708",
         "duration_sec": 46.0
-      },
-      {
-        "key": "weibo_search:5285439343690790",
-        "title": "白酒以后没人喝了？林园：没钱的人没那个体会，当然说没人喝，AI发展机器人都把人替代了，你说人干啥！ http://t.c",
-        "source": "weibo_video",
-        "author": "凡哥观天下",
-        "url": "https://m.weibo.cn/detail/5285439343690790",
-        "duration_sec": 41.0
       },
       {
         "key": "weibo_search:5298587954580147",
@@ -2630,16 +2630,16 @@
   },
   "counts": {
     "complete": 255,
-    "failed": 3826,
+    "failed": 3827,
     "paused": 12,
-    "interrupted": 20,
+    "interrupted": 19,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 211,
     "validation_failed": 5,
     "retry_queued": 3,
     "unknown": 2,
-    "running": 3
+    "running": 4
   },
   "tasks": [
     {
@@ -87294,11 +87294,11 @@
     },
     {
       "slug": "ly-1219-1edb4f",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 88.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
       "signature": {
         "ts": 1797641257,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -87363,6 +87363,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50421860194",
       "run_started_at": "2026-12-19T00:57:44Z",
       "run_updated_at": "2026-12-19T00:57:52Z"
+    },
+    {
+      "slug": "ly-1219-062396",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797642392,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50422915582,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50422915582",
+      "run_started_at": "2026-12-19T01:06:32Z",
+      "run_updated_at": "2026-12-19T01:06:39Z"
     }
   ],
   "runs": {
@@ -134710,6 +134728,28 @@
       "run_number": 7484,
       "display_title": "中文源出片 · ly-1219-c2f160"
     },
+    "ly-1219-1edb4f": {
+      "id": 50420669013,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-19T00:47:37Z",
+      "updated_at": "2026-12-19T00:58:03Z",
+      "run_started_at": "2026-12-19T00:47:37Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50420669013",
+      "run_number": 7490,
+      "display_title": "中文源出片 · ly-1219-1edb4f"
+    },
+    "ly-1219-062396": {
+      "id": 50422915582,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-19T01:06:32Z",
+      "updated_at": "2026-12-19T01:06:39Z",
+      "run_started_at": "2026-12-19T01:06:32Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50422915582",
+      "run_number": 7494,
+      "display_title": "中文源出片 · ly-1219-062396"
+    },
     "ly-1219-bda139": {
       "id": 50421860194,
       "status": "in_progress",
@@ -134742,17 +134782,23 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50421821149",
       "run_number": 7491,
       "display_title": "中文源出片 · ly-1219-8b7f9e"
-    },
-    "ly-1219-1edb4f": {
-      "id": 50420669013,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-19T00:47:37Z",
-      "updated_at": "2026-12-19T00:58:03Z",
-      "run_started_at": "2026-12-19T00:47:37Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50420669013",
-      "run_number": 7490,
-      "display_title": "中文源出片 · ly-1219-1edb4f"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 76,
+    "at_least_120s": 17,
+    "unknown_or_conflicting": 0,
+    "share": 0.2236842105263158,
+    "required_at_current_total": 46,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-12T01:07:08+00:00",
+      "end": "2026-12-19T01:07:08+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
