@@ -240158,11 +240158,13 @@
     "basis": "unknown"
    },
    "publish_time": "2022-10-07T10:26:48+08:00",
-   "source_check_report_id": 17295794697,
-   "source_check_run_id": 50455045504,
+   "source_check_report_id": 17297587245,
+   "source_check_run_id": 50458702682,
    "last_error": "微博下载器未能取得媒体",
    "failure_stage": "source-fetch",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:4565509696391319",
@@ -240185,7 +240187,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2020-10-29T23:36:37+08:00"
+   "publish_time": "2020-10-29T23:36:37+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-42de22",
+    "run_id": 50458724273,
+    "artifact_id": 17297593772,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c31d605253a27ec118ee192c87d862ad80b7ad2bf3347bd9abd42997a55da8ae",
+     "duration_sec": 37.11,
+     "resolution": {
+      "width": 1920,
+      "height": 1072,
+      "short_edge": 1072
+     },
+     "source_url": "https://m.weibo.cn/detail/4565509696391319"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为空：主持人提问（句 0）被排除，嘉宾回答中缺乏明确指向‘卖掉大市值龙头、换成优质小盘股’这一具体操作策略的判断句。句 1-2 仅表示‘可以’和‘按计划做’，属于模糊许可；句 4-5 强调时机依赖水平，未确认策略本身的有效性或必要性，导致无法构成完整观点证据。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50458724273,
+    "artifact_id": 17297593772,
+    "name": "production-reject-ly-1219-42de22",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为空：主持人提问（句 0）被排除，嘉宾回答中缺乏明确指向‘卖掉大市值龙头、换成优质小盘股’这一具体操作策略的判断句。句 1-2 仅表示‘可以’和‘按计划做’，属于模糊许可；句 4-5 强调时机依赖水平，未确认策略本身的有效性或必要性，导致无法构成完整观点证据。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1UoZwBNE44",
@@ -240231,7 +240266,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-04T20:35:54+00:00"
+   "publish_time": "2026-01-04T20:35:54+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50458760647,
+    "artifact_id": 17297444763,
+    "name": "source-reject-ly-1219-68e383",
+    "retained": true
+   },
+   "last_error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -393600,6 +393645,20 @@
    "video_id": "BV12yiGBqEuc",
    "ts": 1797664408,
    "error": "整段取景预检：源 242.10s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1219-68e383",
+   "key": "bilibili_search:BV1VuipBGEjD",
+   "video_id": "BV1VuipBGEjD",
+   "ts": 1797665241,
+   "error": "取源未完成：SourceResolutionUnavailable: 最高可用流短边 360 < 480（640x360），画质不达标"
+  },
+  {
+   "slug": "ly-1219-42de22",
+   "key": "weibo_search:4565509696391319",
+   "video_id": "https://f.video.weibocdn.com/000k1Uosgx07HAOh542Q01041200aT5j0E010.mp4",
+   "ts": 1797665242,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为空：主持人提问（句 0）被排除，嘉宾回答中缺乏明确指向‘卖掉大市值龙头、换成优质小盘股’这一具体操作策略的判断句。句 1-2 仅表示‘可以’和‘按计划做’，属于模糊许可；句 4-5 强调时机依赖水平，未确认策略本身的有效性或必要性，导致无法构成完整观点证据。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
