@@ -239122,7 +239122,8 @@
    },
    "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5084333719422505",
@@ -239186,7 +239187,8 @@
    },
    "last_error": "整段取景预检：源 6.57s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5299698479924017",
@@ -239344,7 +239346,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-09-13T21:00:49+08:00"
+   "publish_time": "2024-09-13T21:00:49+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-bcbd86",
+    "run_id": 50450894629,
+    "artifact_id": 17294702152,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ea1582a491c6a569d1422021c724bb4a44e2cf3ce7e9e78efd6c127164c41280",
+     "duration_sec": 54.34,
+     "resolution": {
+      "width": 720,
+      "height": 1556,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5078249317339203"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1075/1397，总帧数1609；身份匹配但人脸短边不足96px的帧数320"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50450894629,
+    "artifact_id": 17294702152,
+    "name": "production-reject-ly-1219-bcbd86",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1075/1397，总帧数1609；身份匹配但人脸短边不足96px的帧数320",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5013316872700640",
@@ -392645,6 +392680,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/AHDTX6E2gx08iXE4QgVO010412008FwV0E010.mp4",
    "ts": 1797659254,
    "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+  },
+  {
+   "slug": "ly-1219-bcbd86",
+   "key": "weibo_search:5078249317339203",
+   "video_id": "https://f.video.weibocdn.com/o0/ymgJJ3q2lx08hZzNJlnG01041200aZq40E010.mp4",
+   "ts": 1797660235,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配1075/1397，总帧数1609；身份匹配但人脸短边不足96px的帧数320"
   }
  ],
  "reviewed_third_video_0910": {
