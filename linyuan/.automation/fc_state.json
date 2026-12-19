@@ -247855,8 +247855,8 @@
    "publish_time": "2025-05-20T18:05:34+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-3ddd65",
-    "run_id": 50532941231,
-    "artifact_id": 17328160958,
+    "run_id": 50537076602,
+    "artifact_id": 17330125841,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -247876,11 +247876,13 @@
      }
     ]
    },
-   "source_check_report_id": 17328160958,
-   "source_check_run_id": 50532941231,
+   "source_check_report_id": 17330125841,
+   "source_check_run_id": 50537076602,
    "last_error": "ASR 质量不合格：条内语速 2.87（阈值 3.0）且整段密度 1.55（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片",
    "failure_stage": "asr-density",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "bilibili_search:BV1mzBoBiEwe",
@@ -247926,7 +247928,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-11-22T06:37:00+00:00"
+   "publish_time": "2026-11-22T06:37:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-8a6c4a",
+    "run_id": 50537119889,
+    "artifact_id": 17329642373,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e23f2c3dc675f65dca0af21368c69cad9251f68307e025bda041b2a0010c7ce8",
+     "duration_sec": 22.0,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Qky3zEEoD"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写内容重合 100%（BV1Cq4M6PEWR）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50537119889,
+    "artifact_id": 17329642373,
+    "name": "production-reject-ly-1219-8a6c4a",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写内容重合 100%（BV1Cq4M6PEWR）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1M2JT69Eg2",
@@ -402660,6 +402695,13 @@
    "video_id": "BV1ej69BkETD",
    "ts": 1797712688,
    "error": "单人取景仍包含其他人物"
+  },
+  {
+   "slug": "ly-1219-8a6c4a",
+   "key": "bilibili_search:BV1Qky3zEEoD",
+   "video_id": "BV1Qky3zEEoD",
+   "ts": 1797713278,
+   "error": "与已发布内容文字指纹重复：转写内容重合 100%（BV1Cq4M6PEWR）"
   }
  ],
  "reviewed_third_video_0910": {
