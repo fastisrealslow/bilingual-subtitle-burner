@@ -237621,7 +237621,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-08-11T09:08:53+00:00"
+   "publish_time": "2023-08-11T09:08:53+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-0f7180",
+    "run_id": 50431130768,
+    "artifact_id": 17287225400,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b4538b7e60593fbf1ba01bcf50e79efb189932b5aeba86f6813e7db0493ff873",
+     "duration_sec": 51.7,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV13h4y1c7gJ"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 9.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 6.13s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50431130768,
+    "artifact_id": 17287225400,
+    "name": "production-reject-ly-1219-0f7180",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 2.13s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1pbZsBXED7",
@@ -390807,6 +390848,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/rkaDNYSylx08wLZssguc010412008oe60E010.mp4",
    "ts": 1797646123,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+  },
+  {
+   "slug": "ly-1219-0f7180",
+   "key": "bilibili_search:BV13h4y1c7gJ",
+   "video_id": "BV13h4y1c7gJ",
+   "ts": 1797647963,
+   "error": "整段取景预检：源 2.13s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
