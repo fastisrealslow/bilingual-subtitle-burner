@@ -241666,7 +241666,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-07-03T20:32:18+08:00"
+   "publish_time": "2025-07-03T20:32:18+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-96c94e",
+    "run_id": 50469183398,
+    "artifact_id": 17303749421,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a4632f5bbe190e2811936a3caefa786ad427418110c3be4f6fd72a3a48f6db0e",
+     "duration_sec": 120.91,
+     "resolution": {
+      "width": 888,
+      "height": 1128,
+      "short_edge": 888
+     },
+     "source_url": "https://m.weibo.cn/detail/5184421784192095"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 5, \"quote\": \"我一本新手，就是对这个书的一个就是真地板。\", \"suspect_quote\": \"我一本新手\", \"kind\": \"unintelligible_term\", \"reason\": \"“一本新手”语义不通，疑似将口语中的“一本正经”或特定行业术语误识别为普通词汇，且无法通过上下文推断其真实含义。\"}, {\"sentence_id\": 9, \"quote\": \"我说你就要写未来，未来我们的方向一定要给这个读者啊，灌酸意毒，就说我们说了的，你再去检验看对不对。\", \"suspect_quote\": \"灌酸意毒\", \"kind\": \""
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50469183398,
+    "artifact_id": 17303749421,
+    "name": "production-reject-ly-1219-96c94e",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 5, \"quote\": \"我一本新手，就是对这个书的一个就是真地板。\", \"suspect_quote\": \"我一本新手\", \"kind\": \"unintelligible_term\", \"reason\": \"“一本新手”语义不通，疑似将口语中的“一本正经”或特定行业术语误识别为普通词汇，且无法通过上下文推断其真实含义。\"}, {\"sentence_id\": 9, \"quote\": \"我说你就要写未来，未来我们的方向一定要给这个读者啊，灌酸意毒，就说我们说了的，你再去检验看对不对。\", \"suspect_quote\": \"灌酸意毒\", \"kind\": \"unintelligible_term\", \"reason\": \"“灌酸意毒”为明显错别字或识别污染，疑似原音为“灌输意义”或类似表达，但当前文本无法确定具体实体词。\"}, {\"sentence_id\": 26, \"quote\": \"我叫股催，大家都能炒股，不炒股有什么用呢？\", \"suspect_quote\": \"我叫股催\", \"kind\": \"unintelligible_term\", \"reason\": \"“股催”非标准人名或行业术语，疑似将“股神”或其他称呼误识别，且无法确认是否为真实身份。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4818596003845368",
@@ -241943,7 +241984,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4981115515568916",
@@ -396065,6 +396107,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/oq1IhL7dlx08yUML8Bs4010412008Xlf0E010.mp4",
    "ts": 1797673832,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1219-96c94e",
+   "key": "weibo_search:5184421784192095",
+   "video_id": "https://f.video.weibocdn.com/o0/CEuvgjLXlx08pwSOKHn201041200oe4k0E010.mp4",
+   "ts": 1797675115,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 5, \"quote\": \"我一本新手，就是对这个书的一个就是真地板。\", \"suspect_quote\": \"我一本新手\", \"kind\": \"unintelligible_term\", \"reason\": \"“一本新手”语义不通，疑似将口语中的“一本正经”或特定行业术语误识别为普通词汇，且无法通过上下文推断其真实含义。\"}, {\"sentence_id\": 9, \"quote\": \"我说你就要写未来，未来我们的方向一定要给这个读者啊，灌酸意毒，就说我们说了的，你再去检验看对不对。\", \"suspect_quote\": \"灌酸意毒\", \"kind\": \"unintelligible_term\", \"reason\": \"“灌酸意毒”为明显错别字或识别污染，疑似原音为“灌输意义”或类似表达，但当前文本无法确定具体实体词。\"}, {\"sentence_id\": 26, \"quote\": \"我叫股催，大家都能炒股，不炒股有什么用呢？\", \"suspect_quote\": \"我叫股催\", \"kind\": \"unintelligible_term\", \"reason\": \"“股催”非标准人名或行业术语，疑似将“股神”或其他称呼误识别，且无法确认是否为真实身份。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
