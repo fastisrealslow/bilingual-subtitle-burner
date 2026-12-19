@@ -247518,8 +247518,8 @@
    "publish_time": "2025-05-20T18:05:34+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-3ddd65",
-    "run_id": 50529951445,
-    "artifact_id": 17326851555,
+    "run_id": 50532941231,
+    "artifact_id": 17328160958,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -247539,11 +247539,12 @@
      }
     ]
    },
-   "source_check_report_id": 17326851555,
-   "source_check_run_id": 50529951445,
+   "source_check_report_id": 17328160958,
+   "source_check_run_id": 50532941231,
    "last_error": "ASR 质量不合格：条内语速 2.87（阈值 3.0）且整段密度 1.55（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片",
    "failure_stage": "asr-density",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797712654
   },
   {
    "key": "bilibili_search:BV1MdmRzgEJk",
@@ -247566,7 +247567,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-17T07:45:00+00:00"
+   "publish_time": "2026-12-17T07:45:00+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50532970091,
+    "artifact_id": 17327524114,
+    "name": "source-reject-ly-1219-4176e7",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1918, 2: 0.2039, 3: 0.2039, 4: 0.3374, 5: 0.1976, 6: 0.1976, 7: 0.3374, 8: 0.3374, 9: 0.1976, 10: 0.3373, 11: 0.3374, 12: 0.1976, 13: 0.3353, 14: 0.3374, 15: 0.1976, 16: 0.1976, 17: 0.3374, 18: 0.1976}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "bilibili_search:BV1wmEK6gED9",
@@ -402258,6 +402269,13 @@
    "video_id": "http://f.video.weibocdn.com/o0/QWPIXSsmlx08D7dznEs001041201iq7V0E010.mp4",
    "ts": 1797710268,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1219-4176e7",
+   "key": "bilibili_search:BV1MdmRzgEJk",
+   "video_id": "BV1MdmRzgEJk",
+   "ts": 1797710854,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.1918, 2: 0.2039, 3: 0.2039, 4: 0.3374, 5: 0.1976, 6: 0.1976, 7: 0.3374, 8: 0.3374, 9: 0.1976, 10: 0.3373, 11: 0.3374, 12: 0.1976, 13: 0.3353, 14: 0.3374, 15: 0.1976, 16: 0.1976, 17: 0.3374, 18: 0.1976}"
   }
  ],
  "reviewed_third_video_0910": {
