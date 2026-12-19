@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797691003,
+  "updated_at": 1797691211,
   "inventory_updated_at": 1797690991,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8776,
+      "shortfall": 1224
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 98,
-    "active_or_recovering_sources": 5,
+    "active_or_recovering_sources": 4,
     "waiting_candidates": 121,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -664,7 +664,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797691001,
+    "updated_at": 1797691208,
     "records": 25120,
     "video_records": 22445,
     "initial_candidates": 343,
@@ -839,14 +839,6 @@
         "duration_sec": 41.0
       },
       {
-        "key": "bilibili_search:BV1sjsJ68Eds",
-        "title": "林园 P1 看一家公司只用看一个指标：林园：我们只需要观察最重要的财务指标，就是它毛利率的变化，毛利率的变化说明了一切",
-        "source": "bilibili_collection",
-        "author": "投资就是滚雪球",
-        "url": "https://www.bilibili.com/video/BV1sjsJ68Eds",
-        "duration_sec": 54.0
-      },
-      {
         "key": "weibo_search:5269954083687379",
         "title": "林园：自己的资产不涨就拿着 总会轮到的。 http://t.cn/AXcqgUxF ​​​",
         "source": "weibo_search",
@@ -861,6 +853,14 @@
         "author": "价值成长的天空一追求复合增长",
         "url": "https://m.weibo.cn/detail/5210341927814402",
         "duration_sec": 49.0
+      },
+      {
+        "key": "bilibili_search:BV1sjsJ68Eds",
+        "title": "林园 P1 看一家公司只用看一个指标：林园：我们只需要观察最重要的财务指标，就是它毛利率的变化，毛利率的变化说明了一切",
+        "source": "bilibili_collection",
+        "author": "投资就是滚雪球",
+        "url": "https://www.bilibili.com/video/BV1sjsJ68Eds",
+        "duration_sec": 54.0
       },
       {
         "key": "bilibili_search:BV1zMBaBDEfa",
@@ -1670,7 +1670,7 @@
   },
   "counts": {
     "complete": 257,
-    "failed": 3943,
+    "failed": 3944,
     "paused": 12,
     "interrupted": 21,
     "excluded": 131,
@@ -1679,7 +1679,7 @@
     "validation_failed": 5,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 4
+    "running": 3
   },
   "tasks": [
     {
@@ -88746,11 +88746,11 @@
     },
     {
       "slug": "ly-1219-10de92",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：完整词句无法放入三行；必须重新审核封面文案",
       "signature": {
         "ts": 1797688455,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -88818,8 +88818,8 @@
     },
     {
       "slug": "ly-1219-1b1e99",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797689969,
         "failed": null,
@@ -88832,7 +88832,7 @@
       "run_id": 50498075987,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50498075987",
       "run_started_at": "2026-12-19T14:19:29Z",
-      "run_updated_at": "2026-12-19T14:19:38Z"
+      "run_updated_at": "2026-12-19T14:39:03Z"
     },
     {
       "slug": "ly-1219-d921fc",
@@ -137747,10 +137747,10 @@
     },
     "ly-1219-1b1e99": {
       "id": 50498075987,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-19T14:19:29Z",
-      "updated_at": "2026-12-19T14:19:38Z",
+      "updated_at": "2026-12-19T14:39:03Z",
       "run_started_at": "2026-12-19T14:19:29Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50498075987",
       "run_number": 7644,
@@ -137767,5 +137767,22 @@
       "run_number": 7643,
       "display_title": "中文源出片 · ly-1219-670561"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 75,
+    "at_least_120s": 16,
+    "unknown_or_conflicting": 0,
+    "share": 0.21333333333333335,
+    "required_at_current_total": 45,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-12T14:40:11+00:00",
+      "end": "2026-12-19T14:40:11+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
