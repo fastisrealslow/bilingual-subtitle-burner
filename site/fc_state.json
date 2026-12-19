@@ -243728,7 +243728,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 77%（BV13ZCezCE7g）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5300800945656764",
@@ -243751,7 +243752,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-21T00:01:32+08:00"
+   "publish_time": "2026-05-21T00:01:32+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-b5d3f0",
+    "run_id": 50491570621,
+    "artifact_id": 17312212468,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e31820af15768c0779b55e832e26e618a61fb5e51af7878e4663a585877229bc",
+     "duration_sec": 186.29,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5300800945656764"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段以主持人提问（句 4）开始，随后嘉宾回答被切断在‘因为我的我我是做医生的，我知道我们全家都是医生出身’（句 7）。虽然给出了部分理由（医生出身），但缺乏对‘为什么提前布局’这一核心问题的完整结论或后续推导，属于必要论述被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50491570621,
+    "artifact_id": 17312212468,
+    "name": "production-reject-ly-1219-b5d3f0",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：片段以主持人提问（句 4）开始，随后嘉宾回答被切断在‘因为我的我我是做医生的，我知道我们全家都是医生出身’（句 7）。虽然给出了部分理由（医生出身），但缺乏对‘为什么提前布局’这一核心问题的完整结论或后续推导，属于必要论述被切断。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5244091556433391",
@@ -243808,7 +243854,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-12-04T11:49:15+08:00"
+   "publish_time": "2021-12-04T11:49:15+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-26cecf",
+    "run_id": 50493511438,
+    "artifact_id": 17312272792,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "128bfacb5c4a0d1c9e5dde6ca7f1336c61112fb10cad3efb0e57b9c178e50847",
+     "duration_sec": 154.37,
+     "resolution": {
+      "width": 720,
+      "height": 776,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4710649215321086"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/312，总帧数1555；身份匹配但人脸短边不足96px的帧数312"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为空，因为嘉宾在开场后反复强调‘没研究’（句 1-4），随后给出的观点（句 5-11）是基于‘没研究’前提下的个人印象或类比推理，而非针对主持人提问（句 0）的直接判断。根据规则，若缺乏明确的、针对问题的实质性判断作为 claim_quote，则 claim_range 应为 [-1,-1]。此处嘉宾的核心表达是‘保险算是正常，没有低估...需求刚刚开始...空间是有的’，但这部分内容紧接在‘我没研究’之后，且中间穿插了大量口语填充词和重复（如句 2,3,4），导致无法从；原文问题：[[\"哎呀，这些我都没研究。\", \"嘉宾明确声明未研究该领域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/237，总帧数1181；身份匹配但人脸短边不足96px的帧数237"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50493511438,
+    "artifact_id": 17312272792,
+    "name": "production-reject-ly-1219-26cecf",
+    "retained": true
+   },
+   "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/312，总帧数1555；身份匹配但人脸短边不足96px的帧数312",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5271783156225682",
@@ -243854,7 +243941,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-07-13T12:46:47+08:00"
+   "publish_time": "2022-07-13T12:46:47+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-8da261",
+    "run_id": 50494582285,
+    "artifact_id": 17312507733,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e1503c0be7bff6d72d1327e6fde9da825ac080d14ed24fd5e69e170f98e1391e",
+     "duration_sec": 24.03,
+     "resolution": {
+      "width": 764,
+      "height": 554,
+      "short_edge": 554
+     },
+     "source_url": "https://m.weibo.cn/detail/4790751416287240"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50494582285,
+    "artifact_id": 17312507733,
+    "name": "production-reject-ly-1219-8da261",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4698739191057906",
@@ -243877,7 +243997,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-11-01T15:03:04+08:00"
+   "publish_time": "2021-11-01T15:03:04+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50494600748,
+    "artifact_id": 17311838900,
+    "name": "source-reject-ly-1219-54cfc2",
+    "retained": true
+   },
+   "last_error": "原始素材短边 434 < 480（886x434），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -398126,6 +398256,34 @@
    "video_id": "https://f.video.weibocdn.com/o0/VSMDz9LVlx08y5WytKAo01041200Xkl50E010.mp4",
    "ts": 1797687704,
    "error": "与已发布内容文字指纹重复：转写片段重合 77%（BV13ZCezCE7g）"
+  },
+  {
+   "slug": "ly-1219-54cfc2",
+   "key": "weibo_search:4698739191057906",
+   "video_id": "https://f.video.weibocdn.com/u0/aLBToekugx07R3cK0Kdi01041200jexf0E010.mp4",
+   "ts": 1797688333,
+   "error": "原始素材短边 434 < 480（886x434），画质不达标"
+  },
+  {
+   "slug": "ly-1219-8da261",
+   "key": "weibo_search:4790751416287240",
+   "video_id": "https://f.video.weibocdn.com/u0/PdtjtBhggx07XAbByyju01041200474m0E010.mp4",
+   "ts": 1797688333,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1219-26cecf",
+   "key": "weibo_search:4710649215321086",
+   "video_id": "https://f.video.weibocdn.com/o0/I8OdAgOnlx07RTCO1GSc01041200o0A30E010.mp4",
+   "ts": 1797688334,
+   "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/312，总帧数1555；身份匹配但人脸短边不足96px的帧数312"
+  },
+  {
+   "slug": "ly-1219-b5d3f0",
+   "key": "weibo_search:5300800945656764",
+   "video_id": "https://f.video.weibocdn.com/o0/771MS6bjlx08xN75JEDC01041201g7xG0E010.mp4",
+   "ts": 1797688334,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：片段以主持人提问（句 4）开始，随后嘉宾回答被切断在‘因为我的我我是做医生的，我知道我们全家都是医生出身’（句 7）。虽然给出了部分理由（医生出身），但缺乏对‘为什么提前布局’这一核心问题的完整结论或后续推导，属于必要论述被切断。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
