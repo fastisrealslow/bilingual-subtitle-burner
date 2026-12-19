@@ -242918,7 +242918,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5049081131174678",
@@ -243063,7 +243064,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-05-16T05:35:34+08:00"
+   "publish_time": "2024-05-16T05:35:34+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-c6ac3a",
+    "run_id": 50484093517,
+    "artifact_id": 17308597592,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0b99d4baf2af194185f46bba83f45e07320539cf9626959a0a7701f4719c548e",
+     "duration_sec": 56.73,
+     "resolution": {
+      "width": 720,
+      "height": 960,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5034529924579911"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50484093517,
+    "artifact_id": 17308597592,
+    "name": "production-reject-ly-1219-c6ac3a",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5272300422960080",
@@ -243132,7 +243166,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-12-25T20:25:04+00:00"
+   "publish_time": "2025-12-25T20:25:04+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-bb1dbf",
+    "run_id": 50484990929,
+    "artifact_id": 17309128160,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "aeeb2386b09864f6a9f72e4588f0c98ea7dbcc22c96565b86ab07a03ec97f494",
+     "duration_sec": 249.93,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1naBdBpEP5"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 14.73s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 28.53s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 56.77s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50484990929,
+    "artifact_id": 17309128160,
+    "name": "production-reject-ly-1219-bb1dbf",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 14.73s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4708084578781963",
@@ -397393,6 +397468,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/rVrFkCchlx08g4SoMZnW01041200bMuA0E010.mp4",
    "ts": 1797682370,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1219-bb1dbf",
+   "key": "bilibili_search:BV1naBdBpEP5",
+   "video_id": "BV1naBdBpEP5",
+   "ts": 1797682998,
+   "error": "整段取景预检：源 14.73s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-c6ac3a",
+   "key": "weibo_search:5034529924579911",
+   "video_id": "https://f.video.weibocdn.com/o0/HX2weCw8lx08eT9gzcJa0104120085sZ0E010.mp4",
+   "ts": 1797682999,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
