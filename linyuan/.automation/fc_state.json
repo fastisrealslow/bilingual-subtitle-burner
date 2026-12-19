@@ -243953,7 +243953,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4790751416287240",
@@ -244067,7 +244068,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-10-15T03:41:05+00:00"
+   "publish_time": "2026-10-15T03:41:05+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-aa0a84",
+    "run_id": 50495540567,
+    "artifact_id": 17313855930,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "fc090a41d59ab574093337be2c5b0b620a2ff3cb200b0e29a58628e8d3e2916b",
+     "duration_sec": 153.8,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1DmJC6ZEhh"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50495540567,
+    "artifact_id": 17313855930,
+    "name": "production-reject-ly-1219-aa0a84",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1BVKU6JEKZ",
@@ -244136,7 +244174,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-06T05:50:36+00:00"
+   "publish_time": "2026-01-06T05:50:36+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-f21ba1",
+    "run_id": 50495595129,
+    "artifact_id": 17313731240,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d66b35c1dc3d27b4bbd573a40da94b14a19d87892b277cb0eea6914801a8893f",
+     "duration_sec": 154.57,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV14QqFBMETk"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 47.00s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 83.00s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_range 为空：主持人提问（句 0）后，嘉宾回答（句 1-2）未形成明确的投资判断、财富积累的具体描述或倍数说明；‘抓机遇’‘最后一次机会’属于修辞性表达而非可验证的结论，且无后续展开，导致观点缺失。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 86.50s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50495595129,
+    "artifact_id": 17313731240,
+    "name": "production-reject-ly-1219-f21ba1",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 47.00s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -398419,6 +398502,20 @@
    "key": "weibo_search:5271783156225682",
    "video_id": "https://f.video.weibocdn.com/o0/QGx9rNN4lx08vJlmPpOE010412007iFV0E010.mp4",
    "ts": 1797688914,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1219-f21ba1",
+   "key": "bilibili_search:BV14QqFBMETk",
+   "video_id": "BV14QqFBMETk",
+   "ts": 1797689869,
+   "error": "整段取景预检：源 47.00s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-aa0a84",
+   "key": "bilibili_search:BV1DmJC6ZEhh",
+   "video_id": "BV1DmJC6ZEhh",
+   "ts": 1797689870,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
