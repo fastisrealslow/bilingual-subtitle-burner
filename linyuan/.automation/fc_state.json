@@ -242220,7 +242220,8 @@
    },
    "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5197650880105546",
@@ -242243,7 +242244,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-08-09T08:40:00+08:00"
+   "publish_time": "2025-08-09T08:40:00+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-5c66a2",
+    "run_id": 50476659986,
+    "artifact_id": 17305674060,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5977f877bb848cc2c7cd56adb66dd84674e164b1459ba88e619f616e56acf575",
+     "duration_sec": 242.23,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5197650880105546"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"现在这个时候是就是这样的，所以我我说我这个周围的人啊，如果他不愿意生孩子的，我我们公司的人，我说你自动离职。\", \"suspect_quote\": \"我我们公司的人\", \"kind\": \"unintelligible_term\", \"reason\": \"口语中‘我’与‘我们’连读导致专名或主体身份识别污染，无法确定是‘我（林园）公司’还是其他指代，需原音核实。\"}, {\"sentence_id\": 12, \"quote\": \"你们不结婚不生孩子，没有责任心的。\", \"suspect_quote\": \"不结婚不生孩子\", \"kin"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50476659986,
+    "artifact_id": 17305674060,
+    "name": "production-reject-ly-1219-5c66a2",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5187327861458197",
@@ -242266,7 +242304,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-07-11T21:00:01+08:00"
+   "publish_time": "2025-07-11T21:00:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-61087f",
+    "run_id": 50477465183,
+    "artifact_id": 17305834337,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "778dfde4fd9a54c7cc9fc53159ea4a7198b2f72a04d9285c0cff3eba83fce25b",
+     "duration_sec": 123.95,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5187327861458197"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 5.30s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 44.50s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50477465183,
+    "artifact_id": 17305834337,
+    "name": "production-reject-ly-1219-61087f",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 5.30s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5298587954580147",
@@ -242299,7 +242374,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5047014273057864",
@@ -396449,6 +396525,20 @@
    "video_id": "BV1Agxk6oExF",
    "ts": 1797677478,
    "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+  },
+  {
+   "slug": "ly-1219-61087f",
+   "key": "weibo_search:5187327861458197",
+   "video_id": "https://f.video.weibocdn.com/o0/tsj8ZqZKlx08pI4emLba01041200ZSAQ0E010.mp4",
+   "ts": 1797678119,
+   "error": "整段取景预检：源 5.30s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1219-5c66a2",
+   "key": "weibo_search:5197650880105546",
+   "video_id": "https://f.video.weibocdn.com/o0/dUYWsehwlx08qryeIcm401041202dLQO0E010.mp4",
+   "ts": 1797678120,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
