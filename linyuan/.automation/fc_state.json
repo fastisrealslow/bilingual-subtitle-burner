@@ -240648,7 +240648,8 @@
    },
    "last_error": "整段取景预检：源 526.03s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5288377211422835",
@@ -240797,7 +240798,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5228226603386397",
@@ -240843,7 +240845,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-10-27T18:29:35+08:00"
+   "publish_time": "2025-10-27T18:29:35+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-28ab78",
+    "run_id": 50462975998,
+    "artifact_id": 17300525148,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "014d4af631ff353bc15ef00a7b643b25a3bcf68c94eb4e82a5820c5aed2f599d",
+     "duration_sec": 42.05,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5226427894991597"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50462975998,
+    "artifact_id": 17300525148,
+    "name": "production-reject-ly-1219-28ab78",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5324948119751828",
@@ -240899,7 +240934,8 @@
    },
    "last_error": "清理后预计短边 418 < 480",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   }
  ],
  "makeup_receipts": {
@@ -394812,6 +394848,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/jNThvCxblx08tdh6mHss010412036WBz0E020.mp4",
    "ts": 1797667920,
    "error": "整段取景预检：源 526.03s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1219-28ab78",
+   "key": "weibo_search:5226427894991597",
+   "video_id": "https://f.video.weibocdn.com/u0/vJwsm9kDgx08svLIrF3y01041200aEM30E010.mp4",
+   "ts": 1797668193,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
