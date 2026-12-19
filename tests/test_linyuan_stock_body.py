@@ -136,13 +136,14 @@ def test_recheck_only_new_siblings_and_retry_after_seven_days(tmp_path,monkeypat
         assert cmd[3]=='7'
         report=Path(cmd[-1])/'stock-body-report.json'
         report.write_text(json.dumps([dict(status='retained',video_sha256='first',policy=body.POLICY),
-                                     dict(status='retained',video_sha256='legacy',policy=body.POLICY-1),
+                                     dict(status='retained',video_sha256='legacy',policy=2026121901,reason='画内字幕在第 1 帧'),
+                                     dict(status='retained',video_sha256='blocked',policy=2026121901,reason='原片缺失'),
                                      dict(status='updated',video_sha256='other')]))
     monkeypatch.setattr(body.subprocess,'run',download)
     stamp='2026-12-12T10:00:00Z'
     seen=body.recent_attempts(now,fetch)
     jobs=[dict(slug='ly-test',parts=[dict(sha256='first'),dict(sha256='second')])]
-    assert seen=={'first'}
+    assert seen=={'first','blocked'}
     assert body.fresh_parts(jobs,seen)==[dict(slug='ly-test',parts=[dict(sha256='second')])]
     assert len(jobs[0]['parts'])==2
     assert not body.fresh_parts(jobs,seen|{'second'})
@@ -173,3 +174,19 @@ def test_locked_pane_uses_later_anchors_without_assuming_a_guest_side(side):
     assert guest_panel.propose(cap,12,240,people,lambda _,f:.21,.363) is None
     assert guest_panel.propose(cap,12,240,people,lambda _,f:.61,.363) is None
     assert cap.pos==12
+
+
+def test_archive_reduces_zoom_once_for_low_chin_without_reusing_old_caption():
+    live=body.producer.LIVE_REGION
+    boxes=[(145,60,230,240),(155,120,230,345)]
+    crop,area,sx,sy=portrait.archive_fit(boxes,live,body.LARGE,888)
+    assert crop[1]==0 and crop[3]==470 and 632<=area['height']<752
+    assert 1<sx<=2 and abs(sx-sy)<.015 and 256+465*sy+4<888
+    vf=portrait.archive_scale_filter(body.LARGE,dict(active_height=area['height']))
+    assert 'fillborders' in vf and 'gblur' in vf
+    assert 'gblur' not in portrait.archive_scale_filter(body.LARGE,None)
+    assert portrait.archive_fit(boxes[:1],live,body.LARGE,888)[1]==body.LARGE
+    with pytest.raises(ValueError):
+        portrait.archive_fit([(145,120,230,355)],live,body.LARGE,888)
+    with pytest.raises(ValueError):
+        portrait.archive_scale_filter(body.LARGE,dict(active_height=630))

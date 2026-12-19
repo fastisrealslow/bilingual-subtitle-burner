@@ -24,7 +24,7 @@ from source_supply import api, fc, validate_part
 
 ROOT = Path(__file__).resolve().parent
 LARGE = presentation.PORTRAIT_LARGE_LIVE_REGION
-POLICY = 2026121901
+POLICY = 2026121902
 
 
 def pending(part):
@@ -281,7 +281,12 @@ def recent_attempts(now, fetch_runs=api):
                 if report.is_symlink() or report.stat().st_size>512*1024:
                     continue
                 for item in json.loads(report.read_bytes()):
-                    if item.get('status')=='retained' and item.get('policy')==POLICY:
+                    # This revision affects only fixed panes limited by width or caption height.
+                    # Keep the existing cooldown for unrelated failures.
+                    same = item.get('policy')==POLICY
+                    unaffected = (item.get('policy')==2026121901 and bool(item.get('reason'))
+                                  and not item['reason'].startswith(('画内字幕在第','全片无固定取景')))
+                    if item.get('status')=='retained' and (same or unaffected):
                         seen.add(item['video_sha256'])
     return seen
 

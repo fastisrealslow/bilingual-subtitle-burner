@@ -102,6 +102,39 @@ def crop_scales(crop, live, output):
     return scale_x, scale_y
 
 
+def archive_fit(boxes, live, output, caption_top):
+    """Keep the widest required subject span and a single scale for the entire take."""
+    if not boxes:
+        raise ValueError('缺少整段人物定位')
+    minimum = (caption_top-output['y'] if caption_top is not None else output['height'])
+    for height in range(output['height'],max(632,minimum)-1,-4):
+        active=dict(output,height=height)
+        try:
+            crop=fixed_window(boxes,live,active)
+            sx,sy=crop_scales(crop,live,active)
+        except ValueError:
+            continue
+        if caption_top is None or output['y']+max(y+h for _,y,_,h in boxes)*sy+4 < caption_top:
+            return crop,active,sx,sy
+    raise ValueError('全片无同时保留完整人脸和画内字幕余量的固定取景')
+
+
+def archive_scale_filter(region, enlargement):
+    width,height=region['width'],region['height']
+    active=(enlargement or {}).get('active_height',height)
+    scale=f'scale={width}:{active}:flags=lanczos,setsar=1'
+    if active==height:
+        return scale
+    if active%2 or not 632<=active<height:
+        raise ValueError('真人画面下沿延展超过上限')
+    # Only extend the bottom row of the verified, caption-free moving picture.
+    # Do not reflect faces, stretch the subject or import any of the old subtitle band.
+    pad=height-active
+    return (scale+f',pad={width}:{height}:0:0,fillborders=bottom={pad}:mode=smear,'
+            f'split[sharp][edge];[edge]crop={width}:{pad}:0:{active},gblur=sigma=18[soft];'
+            f'[sharp][soft]overlay=0:{active}:shortest=1')
+
+
 def validate_enlargement(original, live, crop, output, *, caption_top=None):
     """Accept only a bounded uniform scale with headroom in the saved scene."""
     import cv2
@@ -139,8 +172,7 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None):
         cap.release()
     automatic = crop is None
     if automatic:
-        crop = fixed_window([faces[0] for faces in sampled], live, output)
-        scale_x, scale_y = crop_scales(crop, live, output)
+        crop,active,scale_x,scale_y=archive_fit([faces[0] for faces in sampled],live,output,caption_top)
     x, y, width, height = crop
     for i, faces in enumerate(sampled):
         if not faces or any(not complete_face((fx - x, fy - y, w, h), width, height)
@@ -151,7 +183,8 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None):
             raise ValueError(f'画内字幕在第 {i + 1} 个抽检帧可能遮住人物面部')
     proof = dict(sampled_frames=samples, archive_scale=round(max(scale_x, scale_y), 3))
     if automatic:
-        proof.update(crop_in_original_window=list(crop), framing_mode='fixed_guest')
+        proof.update(crop_in_original_window=list(crop), framing_mode='fixed_guest',
+                     active_height=active['height'], bottom_extension=output['height']-active['height'])
     return proof
 
 
@@ -561,7 +594,7 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
             live_theme=old_layout['live_card_theme'], live_region=region, **spec['canvas'])
         title_proof = json.loads(card.with_suffix('.png.title-proof.json').read_text())
         inputs += ['-loop', '1', '-framerate', '30', '-i', str(card)]
-        scale = f'scale={region["width"]}:{region["height"]}:flags=lanczos,setsar=1'
+        scale = archive_scale_filter(region,enlargement)
         if not single_guest:
             picture = f'{video_stream}{clock}{crop},{scale}[live];'
         elif not host_turns:
