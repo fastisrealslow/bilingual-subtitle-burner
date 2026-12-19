@@ -243797,7 +243797,8 @@
    },
    "last_error": "完整观点验收未通过：complete_argument；完整性理由：片段以主持人提问（句 4）开始，随后嘉宾回答被切断在‘因为我的我我是做医生的，我知道我们全家都是医生出身’（句 7）。虽然给出了部分理由（医生出身），但缺乏对‘为什么提前布局’这一核心问题的完整结论或后续推导，属于必要论述被切断。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5244091556433391",
@@ -243895,7 +243896,8 @@
    },
    "last_error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/312，总帧数1555；身份匹配但人脸短边不足96px的帧数312",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5271783156225682",
@@ -243918,7 +243920,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-01T22:15:12+08:00"
+   "publish_time": "2026-03-01T22:15:12+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-6c38da",
+    "run_id": 50494562658,
+    "artifact_id": 17312612554,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c61c4e18feb5c8f0b6fe8e017db0e83544578e244a87d570f6468d407ffb61ec",
+     "duration_sec": 37.36,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5271783156225682"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50494562658,
+    "artifact_id": 17312612554,
+    "name": "production-reject-ly-1219-6c38da",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4790751416287240",
@@ -243974,7 +244009,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4698739191057906",
@@ -244007,7 +244043,8 @@
    },
    "last_error": "原始素材短边 434 < 480（886x434），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1DmJC6ZEhh",
@@ -398376,6 +398413,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/771MS6bjlx08xN75JEDC01041201g7xG0E010.mp4",
    "ts": 1797688334,
    "error": "完整观点验收未通过：complete_argument；完整性理由：片段以主持人提问（句 4）开始，随后嘉宾回答被切断在‘因为我的我我是做医生的，我知道我们全家都是医生出身’（句 7）。虽然给出了部分理由（医生出身），但缺乏对‘为什么提前布局’这一核心问题的完整结论或后续推导，属于必要论述被切断。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1219-6c38da",
+   "key": "weibo_search:5271783156225682",
+   "video_id": "https://f.video.weibocdn.com/o0/QGx9rNN4lx08vJlmPpOE010412007iFV0E010.mp4",
+   "ts": 1797688914,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
