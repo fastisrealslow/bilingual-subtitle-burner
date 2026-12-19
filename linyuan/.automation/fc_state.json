@@ -238514,7 +238514,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-07-18T11:03:50+08:00"
+   "publish_time": "2024-07-18T11:03:50+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-e4ae7f",
+    "run_id": 50440950628,
+    "artifact_id": 17291268123,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "90d65e8163f959326300d51e8905978cbc64b687ff93997cf5d84f429becfdb5",
+     "duration_sec": 50.17,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5057442973747339"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50440950628,
+    "artifact_id": 17291268123,
+    "name": "production-reject-ly-1219-e4ae7f",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5039652756786396",
@@ -238594,7 +238627,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5025267070272529",
@@ -391848,6 +391882,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/G7HxGpkllx08gFswzq9a01041200kpRz0E010.mp4",
    "ts": 1797653420,
    "error": "成片存在持续黑色填充边"
+  },
+  {
+   "slug": "ly-1219-e4ae7f",
+   "key": "weibo_search:5057442973747339",
+   "video_id": "https://f.video.weibocdn.com/o0/2ELBfAsRlx08gvZZ5uww010412007guE0E010.mp4",
+   "ts": 1797654565,
+   "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
   }
  ],
  "reviewed_third_video_0910": {
