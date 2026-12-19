@@ -238843,7 +238843,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-02-18T10:22:31+08:00"
+   "publish_time": "2021-02-18T10:22:31+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-7a9aec",
+    "run_id": 50444517027,
+    "artifact_id": 17293127530,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "faa2b402ba58977072bcc4f2008af4a1d90eaaa6c1e67d422f1f6f5fa8873f4d",
+     "duration_sec": 245.44,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4605897295270616"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 141.97s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"你不胆子大，那是牛市里面你是个被人。\", \"suspect_quote\": \"被人\", \"kind\": \"unintelligible_term\", \"reason\": \"语义不通，疑似‘韭菜’或‘人傻’的识别污染\"}, {\"sentence_id\": 7, \"quote\": \"人家说我们这一行就是他妈十年不开张，开张持持持十年是吧？\", \"suspect_quote\": \"持持持\", \"kind\": \"unintelligible_term\", \"reason\": \"重复音节无实际含义，疑似‘十年不开张，开张吃三年’的识别污染"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出持续黑边/错误取景"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50444517027,
+    "artifact_id": 17293127530,
+    "name": "production-reject-ly-1219-7a9aec",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 141.97s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4619383048242827",
@@ -392284,6 +392329,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/f5tMRiZHgx08jI5hglqo010412005cQy0E010.mp4",
    "ts": 1797658008,
    "error": "动态取景剩余帧即使全部匹配也达不到80%：已匹配0/282，总帧数1408；身份匹配但人脸短边不足96px的帧数282"
+  },
+  {
+   "slug": "ly-1219-7a9aec",
+   "key": "weibo_search:4605897295270616",
+   "video_id": "https://f.video.weibocdn.com/002OYNKDgx07Krs0jqkg01041201EoBn0E010.mp4",
+   "ts": 1797658023,
+   "error": "整段取景预检：源 141.97s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
