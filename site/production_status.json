@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797689045,
-  "inventory_updated_at": 1797688769,
+  "updated_at": 1797689790,
+  "inventory_updated_at": 1797689781,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8775,
-      "shortfall": 1225
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 97,
-    "active_or_recovering_sources": 5,
+    "active_or_recovering_sources": 4,
     "waiting_candidates": 123,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -664,7 +664,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797689042,
+    "updated_at": 1797689788,
     "records": 25107,
     "video_records": 22433,
     "initial_candidates": 345,
@@ -687,22 +687,6 @@
     },
     "candidates": [
       {
-        "key": "netease_video:VDD18UM09",
-        "title": "林园：我这几年也是倒霉得很，都是亏损",
-        "source": "netease_video",
-        "author": "网易视频",
-        "url": "https://www.163.com/v/video/VDD18UM09.html",
-        "duration_sec": 343.96
-      },
-      {
-        "key": "netease_video:VOCD4NNRE",
-        "title": "林园：我买入就是永远持有，买入的时候我已经把这部分资产记作零了",
-        "source": "netease_video",
-        "author": "网易视频",
-        "url": "https://www.163.com/v/video/VOCD4NNRE.html",
-        "duration_sec": 27.28
-      },
-      {
         "key": "tencent_live:20261208V0DNB200",
         "title": "林园：投资离不开需求，游戏和短剧抑制了消费需求！",
         "source": "tencent_live",
@@ -717,6 +701,22 @@
         "author": "腾讯新闻",
         "url": "https://news.qq.com/rain/a/20261212V0DXJA00",
         "duration_sec": 0
+      },
+      {
+        "key": "netease_video:VDD18UM09",
+        "title": "林园：我这几年也是倒霉得很，都是亏损",
+        "source": "netease_video",
+        "author": "网易视频",
+        "url": "https://www.163.com/v/video/VDD18UM09.html",
+        "duration_sec": 343.96
+      },
+      {
+        "key": "netease_video:VOCD4NNRE",
+        "title": "林园：我买入就是永远持有，买入的时候我已经把这部分资产记作零了",
+        "source": "netease_video",
+        "author": "网易视频",
+        "url": "https://www.163.com/v/video/VOCD4NNRE.html",
+        "duration_sec": 27.28
       },
       {
         "key": "yicai_video:102567407",
@@ -1688,14 +1688,14 @@
     "complete": 257,
     "failed": 3940,
     "paused": 12,
-    "interrupted": 20,
+    "interrupted": 21,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 228,
     "validation_failed": 5,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 4
+    "running": 3
   },
   "tasks": [
     {
@@ -88780,8 +88780,8 @@
     },
     {
       "slug": "ly-1219-f21ba1",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797688467,
         "failed": null,
@@ -88794,7 +88794,7 @@
       "run_id": 50495595129,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50495595129",
       "run_started_at": "2026-12-19T13:54:27Z",
-      "run_updated_at": "2026-12-19T13:54:35Z"
+      "run_updated_at": "2026-12-19T14:11:48Z"
     }
   ],
   "runs": {
@@ -137596,10 +137596,10 @@
     },
     "ly-1219-f21ba1": {
       "id": 50495595129,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-19T13:54:27Z",
-      "updated_at": "2026-12-19T13:54:35Z",
+      "updated_at": "2026-12-19T14:11:48Z",
       "run_started_at": "2026-12-19T13:54:27Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50495595129",
       "run_number": 7641,
@@ -137638,22 +137638,5 @@
       "run_number": 7638,
       "display_title": "中文源出片 · ly-1219-aa0a84"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 75,
-    "at_least_120s": 16,
-    "unknown_or_conflicting": 0,
-    "share": 0.21333333333333335,
-    "required_at_current_total": 45,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-12T14:04:05+00:00",
-      "end": "2026-12-19T14:04:05+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 4
   }
 }
