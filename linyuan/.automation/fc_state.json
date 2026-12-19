@@ -244590,7 +244590,8 @@
    },
    "last_error": "整段取景预检：源 47.43s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5179408110323005",
@@ -244659,7 +244660,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-11-15T20:04:35+08:00"
+   "publish_time": "2025-11-15T20:04:35+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-d2827f",
+    "run_id": 50501977933,
+    "artifact_id": 17316375354,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "fb84d815c6dc14f9d1cfa8c1623f68fc16bfbf32c54f621031f712798e8ba1a4",
+     "duration_sec": 282.31,
+     "resolution": {
+      "width": 888,
+      "height": 1172,
+      "short_edge": 888
+     },
+     "source_url": "https://m.weibo.cn/detail/5233337176424586"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 85%（BV1tcHK6pEZq）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 0.07s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 234.83s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50501977933,
+    "artifact_id": 17316375354,
+    "name": "production-reject-ly-1219-d2827f",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 85%（BV1tcHK6pEZq）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5377905628807257",
@@ -399085,6 +399127,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/PDlDyCF1lx08r07kpLzq01041200OHYn0E010.mp4",
    "ts": 1797692792,
    "error": "整段取景预检：源 47.43s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-d2827f",
+   "key": "weibo_search:5233337176424586",
+   "video_id": "https://f.video.weibocdn.com/o0/Xf5DnFmDlx08t0bbAmik01041201Ts7l0E010.mp4",
+   "ts": 1797693507,
+   "error": "与已发布内容文字指纹重复：转写片段重合 85%（BV1tcHK6pEZq）"
   }
  ],
  "reviewed_third_video_0910": {
