@@ -238184,8 +238184,8 @@
    "publish_time": "2025-12-26T01:41:50+00:00",
    "production_failure_summary": {
     "slug": "ly-1219-2de6da",
-    "run_id": 50433088167,
-    "artifact_id": 17287795749,
+    "run_id": 50437052220,
+    "artifact_id": 17287884225,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -238209,11 +238209,12 @@
      }
     ]
    },
-   "source_check_report_id": 17287795749,
-   "source_check_run_id": 50433088167,
+   "source_check_report_id": 17287884225,
+   "source_check_run_id": 50437052220,
    "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797653462
   },
   {
    "key": "weibo_search:5092301349325282",
@@ -238236,7 +238237,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-22T15:38:35+08:00"
+   "publish_time": "2024-10-22T15:38:35+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-8452da",
+    "run_id": 50437078957,
+    "artifact_id": 17289285928,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b89c1ccb5e522da4d1020cbe424f190e4195e18a988402584e9121ab48b7c1f9",
+     "duration_sec": 20.46,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5092301349325282"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50437078957,
+    "artifact_id": 17289285928,
+    "name": "production-reject-ly-1219-8452da",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5086381943292891",
@@ -238259,7 +238293,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-06T07:36:58+08:00"
+   "publish_time": "2024-10-06T07:36:58+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-10da63",
+    "run_id": 50437912885,
+    "artifact_id": 17289721031,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "40038b96aa9f55539270ddcbf648ea91291c1f3a1e703fae322ee0619f10a154",
+     "duration_sec": 27.42,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5086381943292891"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 21.63s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50437912885,
+    "artifact_id": 17289721031,
+    "name": "production-reject-ly-1219-10da63",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 21.63s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5084711940522717",
@@ -391455,6 +391522,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/q1jlcy6Dlx08kktioSm40104120084o90E010.mp4",
    "ts": 1797650915,
    "error": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+  },
+  {
+   "slug": "ly-1219-10da63",
+   "key": "weibo_search:5086381943292891",
+   "video_id": "https://f.video.weibocdn.com/o0/m6D3rwyFlx08izn5j6XC010412006PvY0E010.mp4",
+   "ts": 1797651661,
+   "error": "整段取景预检：源 21.63s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1219-8452da",
+   "key": "weibo_search:5092301349325282",
+   "video_id": "https://f.video.weibocdn.com/o0/AbREaFCNlx08iZqpS9te010412005SH60E010.mp4",
+   "ts": 1797651661,
+   "error": "动态取景连续2.03秒缺少人脸"
   }
  ],
  "reviewed_third_video_0910": {
