@@ -241464,7 +241464,8 @@
    },
    "last_error": "动态取景连续2.04秒缺少人脸",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1MM4y1t7py",
@@ -241554,7 +241555,8 @@
    },
    "last_error": "原始素材短边 448 < 480（734x448），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5208715835736796",
@@ -241587,7 +241589,8 @@
    },
    "last_error": "原始素材短边 460 < 480（662x460），画质不达标",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4979226010190507",
@@ -241643,7 +241646,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 64%（BV1MEe46yE8F）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5184421784192095",
@@ -241712,7 +241716,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-11T20:52:12+08:00"
+   "publish_time": "2026-07-11T20:52:12+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-bbf0d3",
+    "run_id": 50469218975,
+    "artifact_id": 17302464029,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d1860d1912a9c2e718422443baf8fc446fe9ec118b6f90de8142f19640497458",
+     "duration_sec": 59.97,
+     "resolution": {
+      "width": 720,
+      "height": 736,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5319597467109972"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未对具体事物做出判断，仅解释‘常识’概念并举例，无独立成片所需的观点实体；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配289/438，总帧数743；身份匹配但人脸短边不足96px的帧数0"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配147/268，总帧数601；身份匹配但人脸短边不足96px的帧数0"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50469218975,
+    "artifact_id": 17302464029,
+    "name": "production-reject-ly-1219-bbf0d3",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未对具体事物做出判断，仅解释‘常识’概念并举例，无独立成片所需的观点实体；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5317775444414300",
@@ -241735,7 +241780,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-06T20:12:08+08:00"
+   "publish_time": "2026-07-06T20:12:08+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-64fa62",
+    "run_id": 50469239318,
+    "artifact_id": 17302863493,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "73a08c8a14ab8e54dd6c9aac7be0497aa5a39d93631a891ea34fa0aac315eb61",
+     "duration_sec": 114.43,
+     "resolution": {
+      "width": 720,
+      "height": 960,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5317775444414300"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "动态取景连续2.03秒缺少人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配305/522，总帧数1080；身份匹配但人脸短边不足96px的帧数217"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "动态取景剩余帧即使全部匹配也达不到80%：已匹配450/677，总帧数1132；身份匹配但人脸短边不足96px的帧数227"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50469239318,
+    "artifact_id": 17302863493,
+    "name": "production-reject-ly-1219-64fa62",
+    "retained": true
+   },
+   "last_error": "动态取景连续2.03秒缺少人脸",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -395753,6 +395839,20 @@
    "video_id": "BV1uMmRBpE6V",
    "ts": 1797671325,
    "error": "动态取景连续2.04秒缺少人脸"
+  },
+  {
+   "slug": "ly-1219-64fa62",
+   "key": "weibo_search:5317775444414300",
+   "video_id": "https://f.video.weibocdn.com/o0/2kGDW4jhlx08yZPbJVmw01041200slsD0E010.mp4",
+   "ts": 1797672764,
+   "error": "动态取景连续2.03秒缺少人脸"
+  },
+  {
+   "slug": "ly-1219-bbf0d3",
+   "key": "weibo_search:5319597467109972",
+   "video_id": "https://f.video.weibocdn.com/o0/ZLELBFBdlx08z7Qo4gCI010412008aXX0E010.mp4",
+   "ts": 1797672764,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未对具体事物做出判断，仅解释‘常识’概念并举例，无独立成片所需的观点实体；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
