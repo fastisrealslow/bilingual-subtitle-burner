@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797668684,
+  "updated_at": 1797668957,
   "inventory_updated_at": 1797668673,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8763,
+      "shortfall": 1237
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 89,
-    "active_or_recovering_sources": 4,
-    "waiting_candidates": 181,
+    "active_or_recovering_sources": 6,
+    "waiting_candidates": 178,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -664,16 +664,16 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797668682,
+    "updated_at": 1797668955,
     "records": 25105,
     "video_records": 22431,
-    "initial_candidates": 403,
-    "duration_eligible_records": 181,
-    "candidate_count": 181,
-    "known_duration_candidates": 176,
+    "initial_candidates": 400,
+    "duration_eligible_records": 178,
+    "candidate_count": 178,
+    "known_duration_candidates": 173,
     "unknown_duration_candidates": 5,
     "excluded": {
-      "already_attempted_or_cooling": 6359,
+      "already_attempted_or_cooling": 6362,
       "speaker_unconfirmed": 12239,
       "clip_title": 2168,
       "unrelated": 119,
@@ -719,22 +719,6 @@
         "duration_sec": 0
       },
       {
-        "key": "bilibili_search:BV1Ss3F6LEM3",
-        "title": "林园 P1 自己拿的资产不涨，没拿的资产使劲涨？怎么克服?林园：不要看了睡觉，然后守株待兔，总要轮到我#股票#价值投资#",
-        "source": "bilibili_collection",
-        "author": "价值投资和科技医药",
-        "url": "https://www.bilibili.com/video/BV1Ss3F6LEM3",
-        "duration_sec": 45.0
-      },
-      {
-        "key": "bilibili_search:BV1rb1oYJEG9",
-        "title": "林园 P1 studio_video_1728142539768.mp4",
-        "source": "bilibili_collection",
-        "author": "可爱的莫里",
-        "url": "https://www.bilibili.com/video/BV1rb1oYJEG9",
-        "duration_sec": 49.0
-      },
-      {
         "key": "yicai_video:102567407",
         "title": "私募大佬林园：市场风险基本释放 二季度看好快消品和新兴产业",
         "source": "yicai_video",
@@ -749,14 +733,6 @@
         "author": "第一财经",
         "url": "https://www.yicai.com/video/102401345.html",
         "duration_sec": 0
-      },
-      {
-        "key": "bilibili_search:BV11P4y1P7zv",
-        "title": "林园 P1 1643194647670.mp4",
-        "source": "bilibili_collection",
-        "author": "理财有我",
-        "url": "https://www.bilibili.com/video/BV11P4y1P7zv",
-        "duration_sec": 39.0
       },
       {
         "key": "bilibili_search:BV1jfy2zxEbz",
@@ -1119,20 +1095,20 @@
         "duration_sec": 40.0
       },
       {
-        "key": "weibo_search:5168439791984517",
-        "title": "私募大佬林园：茅台是稀缺资源，不会减仓只会加仓！\n\n林园、杨东、杜昌勇旗下百亿私募的可转债持仓>>http://t.cn",
-        "source": "weibo_search",
-        "author": "排排网",
-        "url": "https://m.weibo.cn/detail/5168439791984517",
-        "duration_sec": 21.0
-      },
-      {
         "key": "weibo_search:4925029940462627",
         "title": "【林园：人口出生率，这是一个重中之重的问题，这个问题不解决，所有的东西都不行。】\n\n主持人提问林园：低生育率人口增速放缓",
         "source": "weibo_video",
         "author": "桂哥猎手VIP777",
         "url": "https://m.weibo.cn/detail/4925029940462627",
         "duration_sec": 165.0
+      },
+      {
+        "key": "weibo_search:5168439791984517",
+        "title": "私募大佬林园：茅台是稀缺资源，不会减仓只会加仓！\n\n林园、杨东、杜昌勇旗下百亿私募的可转债持仓>>http://t.cn",
+        "source": "weibo_search",
+        "author": "排排网",
+        "url": "https://m.weibo.cn/detail/5168439791984517",
+        "duration_sec": 21.0
       },
       {
         "key": "weibo_search:5083959589079443",
@@ -2150,16 +2126,16 @@
   },
   "counts": {
     "complete": 257,
-    "failed": 3887,
+    "failed": 3889,
     "paused": 12,
-    "interrupted": 21,
+    "interrupted": 20,
     "excluded": 131,
     "experiment_fallback": 237,
     "ready": 220,
     "validation_failed": 5,
     "retry_queued": 1,
     "unknown": 2,
-    "running": 3
+    "running": 5
   },
   "tasks": [
     {
@@ -88056,11 +88032,11 @@
     },
     {
       "slug": "ly-1219-8b06e2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标",
       "signature": {
         "ts": 1797667342,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -88092,11 +88068,11 @@
     },
     {
       "slug": "ly-1219-6fcc6e",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"你学会的，学会了自己那种常态，不是因为天天都有，天天都有两批判，你老是想，实际上他是人品。\", \"suspect_quote\": \"天天都有两批判\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“两批判”疑似“两批判”或“两批判”的误识，导致语义不通；存在识别污染。\"}, {\"sentence_id\": 8, \"quote\": \"你你要去可能，那一定是过去，搞得你一个不过去，是吧？\", \"suspect_quote\": \"你你要去可能，那一定是过去\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“你你要”疑似“你若”或“你如果”的误识，导致语义不通；存在识别污染。\"}]",
       "signature": {
         "ts": 1797667365,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -88146,8 +88122,8 @@
     },
     {
       "slug": "ly-1219-ca61b9",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797668293,
         "failed": null,
@@ -88160,7 +88136,61 @@
       "run_id": 50464434863,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50464434863",
       "run_started_at": "2026-12-19T08:18:12Z",
-      "run_updated_at": "2026-12-19T08:18:21Z"
+      "run_updated_at": "2026-12-19T08:25:47Z"
+    },
+    {
+      "slug": "ly-1219-2d9e61",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797668882,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50465327185,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50465327185",
+      "run_started_at": "2026-12-19T08:28:02Z",
+      "run_updated_at": "2026-12-19T08:28:11Z"
+    },
+    {
+      "slug": "ly-1219-2b6bf1",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797668894,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50465345367,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50465345367",
+      "run_started_at": "2026-12-19T08:28:13Z",
+      "run_updated_at": "2026-12-19T08:28:21Z"
+    },
+    {
+      "slug": "ly-1219-98e46f",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797668905,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50465362326,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50465362326",
+      "run_started_at": "2026-12-19T08:28:25Z",
+      "run_updated_at": "2026-12-19T08:28:34Z"
     }
   ],
   "runs": {
@@ -136289,12 +136319,56 @@
       "run_number": 7574,
       "display_title": "中文源出片 · ly-1219-28ab78"
     },
-    "ly-1219-ca61b9": {
-      "id": 50464434863,
+    "ly-1219-8b06e2": {
+      "id": 50462957847,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-19T08:02:22Z",
+      "updated_at": "2026-12-19T08:20:52Z",
+      "run_started_at": "2026-12-19T08:02:22Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50462957847",
+      "run_number": 7573,
+      "display_title": "中文源出片 · ly-1219-8b06e2"
+    },
+    "ly-1219-98e46f": {
+      "id": 50465362326,
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-19T08:28:25Z",
+      "updated_at": "2026-12-19T08:28:34Z",
+      "run_started_at": "2026-12-19T08:28:25Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50465362326",
+      "run_number": 7581,
+      "display_title": "中文源出片 · ly-1219-98e46f"
+    },
+    "ly-1219-2b6bf1": {
+      "id": 50465345367,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-19T08:28:13Z",
+      "updated_at": "2026-12-19T08:28:21Z",
+      "run_started_at": "2026-12-19T08:28:13Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50465345367",
+      "run_number": 7580,
+      "display_title": "中文源出片 · ly-1219-2b6bf1"
+    },
+    "ly-1219-2d9e61": {
+      "id": 50465327185,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-19T08:28:02Z",
+      "updated_at": "2026-12-19T08:28:11Z",
+      "run_started_at": "2026-12-19T08:28:02Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50465327185",
+      "run_number": 7579,
+      "display_title": "中文源出片 · ly-1219-2d9e61"
+    },
+    "ly-1219-ca61b9": {
+      "id": 50464434863,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-19T08:18:12Z",
-      "updated_at": "2026-12-19T08:18:21Z",
+      "updated_at": "2026-12-19T08:25:47Z",
       "run_started_at": "2026-12-19T08:18:12Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50464434863",
       "run_number": 7578,
@@ -136311,17 +136385,6 @@
       "run_number": 7577,
       "display_title": "中文源出片 · ly-1219-889c5e"
     },
-    "ly-1219-8b06e2": {
-      "id": 50462957847,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-19T08:02:22Z",
-      "updated_at": "2026-12-19T08:20:52Z",
-      "run_started_at": "2026-12-19T08:02:22Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50462957847",
-      "run_number": 7573,
-      "display_title": "中文源出片 · ly-1219-8b06e2"
-    },
     "ly-1219-0e49e9": {
       "id": 50452343949,
       "status": "in_progress",
@@ -136333,5 +136396,22 @@
       "run_number": 7548,
       "display_title": "中文源出片 · ly-1219-0e49e9"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 76,
+    "at_least_120s": 17,
+    "unknown_or_conflicting": 0,
+    "share": 0.2236842105263158,
+    "required_at_current_total": 46,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-12T08:29:17+00:00",
+      "end": "2026-12-19T08:29:17+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 4
   }
 }
