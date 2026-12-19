@@ -248316,7 +248316,8 @@
    },
    "last_error": "真人动态区检出持续黑边/错误取景",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4681268819660076",
@@ -248400,7 +248401,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-03-07T01:24:17+08:00"
+   "publish_time": "2026-03-07T01:24:17+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-a6db7d",
+    "run_id": 50538955353,
+    "artifact_id": 17330528333,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "60430f1fcdad25fb1d3fc8bd01775f08e140964d99fe1c81c78ba1efb8f2d56f",
+     "duration_sec": 156.43,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5273642680190787"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "第 52 帧无法确认单一完整人物，保留原版"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50538955353,
+    "artifact_id": 17330528333,
+    "name": "production-reject-ly-1219-a6db7d",
+    "retained": true
+   },
+   "last_error": "第 52 帧无法确认单一完整人物，保留原版",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5154616589948079",
@@ -248423,7 +248461,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-04-12T14:37:06+08:00"
+   "publish_time": "2025-04-12T14:37:06+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-f93cab",
+    "run_id": 50538972955,
+    "artifact_id": 17331051874,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3da6394b2b17105b65290cae17913986f80307a1442688c5879425163bca299e",
+     "duration_sec": 233.04,
+     "resolution": {
+      "width": 1320,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5154616589948079"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段以'我们再说说科技股，是不是？'（句 9）及'科技股我是不然的'（句 10）结尾，属于开启新话题或未完成对上一观点的完整收束，导致关于'常识与基因决定成败'这一核心判断缺乏必要的上下文铺垫和自然结束，构成结构不完整。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 108.20s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 4.30s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50538972955,
+    "artifact_id": 17331051874,
+    "name": "production-reject-ly-1219-f93cab",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：片段以'我们再说说科技股，是不是？'（句 9）及'科技股我是不然的'（句 10）结尾，属于开启新话题或未完成对上一观点的完整收束，导致关于'常识与基因决定成败'这一核心判断缺乏必要的上下文铺垫和自然结束，构成结构不完整。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4978995021745304",
@@ -248469,7 +248548,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-05-03T22:57:39+08:00"
+   "publish_time": "2026-05-03T22:57:39+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-e00ee7",
+    "run_id": 50539951892,
+    "artifact_id": 17331405413,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a0bda0a610612a2b8a39412c3a6e167c179b6dd4598123a1b131f4951c575ab0",
+     "duration_sec": 167.56,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5294624273864303"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50539951892,
+    "artifact_id": 17331405413,
+    "name": "production-reject-ly-1219-e00ee7",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1mzBoBiEwe",
@@ -403284,6 +403396,27 @@
    "video_id": "BV1t4iLB2EkV",
    "ts": 1797714818,
    "error": "真人动态区检出持续黑边/错误取景"
+  },
+  {
+   "slug": "ly-1219-e00ee7",
+   "key": "weibo_search:5294624273864303",
+   "video_id": "https://f.video.weibocdn.com/u0/M8IiXuLCgx08xlVyFqHe01041200tFRV0E010.mp4",
+   "ts": 1797715468,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1219-f93cab",
+   "key": "weibo_search:5154616589948079",
+   "video_id": "https://f.video.weibocdn.com/u0/onKmXmPmgx08npHnP8Ew01041200MM4O0E010.mp4",
+   "ts": 1797715469,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：片段以'我们再说说科技股，是不是？'（句 9）及'科技股我是不然的'（句 10）结尾，属于开启新话题或未完成对上一观点的完整收束，导致关于'常识与基因决定成败'这一核心判断缺乏必要的上下文铺垫和自然结束，构成结构不完整。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1219-a6db7d",
+   "key": "weibo_search:5273642680190787",
+   "video_id": "https://f.video.weibocdn.com/u0/K3WgvkQCgx08vRzXMHNK01041200kQpv0E010.mp4",
+   "ts": 1797715470,
+   "error": "第 52 帧无法确认单一完整人物，保留原版"
   }
  ],
  "reviewed_third_video_0910": {
