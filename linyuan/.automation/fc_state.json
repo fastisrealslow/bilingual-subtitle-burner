@@ -254699,7 +254699,52 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-05-04T13:45:58+00:00"
+   "publish_time": "2025-05-04T13:45:58+00:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-a486a932c5b9bcac06094196",
+    "run_id": 50623944654,
+    "artifact_id": 17367337697,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "84d4916eac55761539d24768fae650e946f550b29512f6f20854c02ce05f5fb2",
+     "duration_sec": 639.8,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1nWVPz8EAf"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：2/6"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：2/6"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 21, \"quote\": \"现在通缩再印都印不，印不起了，不在。\", \"suspect_quote\": \"印不起了\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中“印不起”与“印不起了”语义不同，自动转写截断或添加“了”导致否定含义不明，需核实原音确认是否完成时态或仅为语气助词。\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50623944654,
+    "artifact_id": 17367337697,
+    "name": "production-reject-ly-recut-a486a932c5b9bcac06094196",
+    "retained": true
+   },
+   "last_error": "成片动态窗口目标人物不足5/6帧：2/6",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-b784c26a14264f7c7c89c770",
@@ -254933,7 +254978,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378287690058968",
@@ -254997,7 +255043,8 @@
    },
    "last_error": "整段取景预检：源 198.47s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378303244635612",
@@ -411833,6 +411880,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/zhxbgdUegx08AcZMP1Ac01041202QsrN0E020.mp4",
    "ts": 1797772257,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-recut-a486a932c5b9bcac06094196",
+   "key": "ly-recut-a486a932c5b9bcac06094196",
+   "video_id": "BV1nWVPz8EAf",
+   "ts": 1797772853,
+   "error": "成片动态窗口目标人物不足5/6帧：2/6"
   }
  ],
  "reviewed_third_video_0910": {
