@@ -4,8 +4,34 @@ import re
 import subprocess
 from pathlib import Path
 
+from presentation import VIDEO_BRAND_SCALE
+
 CANVAS = (1280, 720)
-BRAND_WIDTH = 180
+BRAND_WIDTH = round(180 * VIDEO_BRAND_SCALE)
+
+
+def brand_geometry(gutter, brand):
+    """Keep visible ink in the gutter, discounting only verified PNG padding."""
+    if gutter is None or gutter >= BRAND_WIDTH + 20:
+        return BRAND_WIDTH, 16
+    if gutter < 104:
+        return 180, 16  # existing full-bleed fallback
+    from PIL import Image
+    with Image.open(brand) as logo:
+        bounds = logo.convert("RGBA").getchannel("A").getbbox()
+        pad = min(bounds[0], logo.width - bounds[2]) / logo.width if bounds else 0
+    # Leave four pixels on each side plus space for the scaling filter.
+    cap = int((gutter - 10) / max(.5, 1 - 2 * pad))
+    width = min(BRAND_WIDTH, round(max(104, gutter - 16) * VIDEO_BRAND_SCALE), cap)
+    return width, (gutter - width) // 2
+
+
+def brand_filter(width, margin):
+    return ('format=rgba,colorchannelmixer=aa=0.68,'
+            f'scale={width}:-1[brand];'
+            f'[base][brand]overlay=W-w-({margin}):22:shortest=1[outv]')
+
+
 # Keep the 632:470 clean window's aspect ratio to within one encoded pixel.
 # Final source-text inspection scans the whole live window. V2 placed our
 # generated captions inside that window; all six cc5113b landscape attempts
@@ -305,7 +331,6 @@ def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top
                 f"x=(w-tw)/2:y=540:enable='{condition}'")
     scaled_picture = (f'[0:v]crop={window["width"]}:{window["height"]}:{window["x"]}:{window["y"]},'
                       f'scale={region["width"]}:{region["height"]}:flags=lanczos,setsar=1{card_footer}')
-    brand_width, brand_margin = BRAND_WIDTH, 16
     side_gutter = CANVAS[0] - (region['x'] + region['width'])
     inputs = ['-i', str(original)]
     if edge_blur:
@@ -323,14 +348,8 @@ def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top
         inputs += ['-loop', '1', '-framerate', rate, '-i', str(bg)]
         picture = (scaled_picture + '[v];'
                    f'[1:v][v]overlay={region["x"]}:{region["y"]}:shortest=1')
-    if in_picture and side_gutter >= 104:
-        # Keep our generated corner mark separate from the moving source.
-        # The complete source window can then keep its existing QR checks.
-        brand_width = min(BRAND_WIDTH, max(104, side_gutter-brand_margin))
-        brand_margin = min(brand_margin, side_gutter-brand_width)
-    brand_overlay = ('format=rgba,colorchannelmixer=aa=0.68,'
-                     f'scale={brand_width}:-1[brand];'
-                     f'[base][brand]overlay=W-w-{brand_margin}:22:shortest=1[outv]')
+    brand_width, brand_margin = brand_geometry(side_gutter if in_picture else None, brand)
+    brand_overlay = brand_filter(brand_width, brand_margin)
     ffmpeg=['ffmpeg','-y','-loglevel','error']
     brand_input=['-loop','1','-framerate',rate,'-i',str(brand)]
     video_encoding=['-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p']

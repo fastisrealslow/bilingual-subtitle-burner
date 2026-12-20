@@ -144,3 +144,20 @@ def test_default_quiet_keeps_readable_captions_and_classic_override(monkeypatch)
     assert L.layout()["subtitle_font_px"]==44
     monkeypatch.setenv("LINYUAN_LANDSCAPE_STYLE","classic")
     assert L.layout()==L.layout("classic")
+
+
+def test_video_brand_size_respects_real_alpha_padding_and_narrow_gutters(tmp_path):
+    image = pytest.importorskip("PIL.Image")
+    logo = Path(L.__file__).parent / 'assets/yuanlai-snowball-watermark.png'
+    assert L.brand_geometry(None, logo) == (216, 16)
+    assert L.brand_geometry(248, logo) == (216, 16)
+    assert L.brand_geometry(156, logo)[0] > 140
+    opaque = tmp_path / 'opaque.png'
+    image.new('RGB', (250, 100)).save(opaque)
+    for asset in (logo, opaque):
+        with image.open(asset) as im:
+            left, _, right, _ = im.convert('RGBA').getchannel('A').getbbox()
+            for gap in range(104, 271):
+                width, margin = L.brand_geometry(gap, asset)
+                assert margin + width * (1 - right / im.width) >= 4
+                assert margin + width * (1 - left / im.width) <= gap - 4

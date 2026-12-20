@@ -37,6 +37,7 @@ BASE = Path(__file__).parent
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 import editorial_policy as editorial
+from presentation import VIDEO_BRAND_SCALE
 PRESENTATION_RULES_VERSION = 4
 # 中文生产只允许本地 CPU 识别；不自动回退识别 API 或 large-v3。
 # legacy Whisper 函数保留供历史代码读取，不进入本生产入口。
@@ -107,8 +108,9 @@ SAFE_MARGIN = {"left": 38, "right": 38, "bottom": 64}
 # 参数可通过环境变量微调；默认宽度18%，保持半透明及边距，提升移动端辨识度。
 BRAND_WATERMARK = Path(os.environ.get("BRAND_WATERMARK") or
                        (BASE / "assets" / "yuanlai-snowball-watermark.png"))
-BRAND_WATERMARK_WIDTH_RATIO = float(
-    os.environ.get("BRAND_WATERMARK_WIDTH_RATIO") or 0.18)
+COVER_BRAND_RATIO = float(os.environ.get("BRAND_WATERMARK_WIDTH_RATIO") or 0.18)
+BRAND_WATERMARK_WIDTH_RATIO = min(0.25, max(0.08, float(
+    os.environ.get("BRAND_WATERMARK_WIDTH_RATIO") or (0.18 * VIDEO_BRAND_SCALE))))
 BRAND_WATERMARK_OPACITY = float(
     os.environ.get("BRAND_WATERMARK_OPACITY") or 0.68)
 BRAND_WATERMARK_MARGIN_RATIO = float(
@@ -6007,8 +6009,7 @@ def make_audio_card(out_path, speaker, topic, width=None, height=None,
                 portrait_path, topic, speaker, font_path, index, palette=selected_style)
 
     brand = Image.open(brand_watermark_path()).convert("RGBA")
-    brand_w = int(width * (0.18 if vertical
-                           else BRAND_WATERMARK_WIDTH_RATIO))
+    brand_w = round(width * BRAND_WATERMARK_WIDTH_RATIO) if vertical or live_video else int(width * COVER_BRAND_RATIO)
     brand_h = max(1, int(brand.height * brand_w / brand.width))
     brand = brand.resize((brand_w, brand_h), Image.LANCZOS)
     alpha = brand.getchannel("A").point(

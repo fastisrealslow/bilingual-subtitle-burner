@@ -592,6 +592,8 @@ def reframe(meta, directory, work, *, enlarged_crop=None, paired_source=None, pa
         producer.make_audio_card(card, meta['speaker'], meta['cover_title'],
             portrait_path=portrait, require_portrait=True, live_video=True,
             live_theme=old_layout['live_card_theme'], live_region=region, **spec['canvas'])
+        meta = {**meta, 'brand_watermark': {**(meta.get('brand_watermark') or {}),
+                                            'width_ratio': producer.BRAND_WATERMARK_WIDTH_RATIO}}
         title_proof = json.loads(card.with_suffix('.png.title-proof.json').read_text())
         inputs += ['-loop', '1', '-framerate', '30', '-i', str(card)]
         scale = archive_scale_filter(region,enlargement)

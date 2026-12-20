@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 VERSION = 4
+VIDEO_BRAND_SCALE = 1.20
 # Bilibili's two-column feed commonly displays a centre square crop of a 16:9
 # cover.  Treat that crop as a delivery surface, not merely a preview: headline
 # and face must survive it in full.  The extra pixels at either side are only

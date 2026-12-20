@@ -185,7 +185,7 @@ def render(src,start,duration,out,work,captions,cw,source_report,stage,suffix=''
     final=out/f'final{suffix}.mp4';brand=P.brand_watermark_path()
     vf=(f'[0:v]setpts=PTS-STARTPTS,crop={w}:{h}:{x}:{y},scale={rw}:{rh}:flags=lanczos,setsar=1[live];'
         f'[1:v][live]overlay={rx}:{ry}:shortest=1,ass={ass}[base];'
-        '[2:v]format=rgba,colorchannelmixer=aa=0.68,scale=120:-1[brand];'
+        f'[2:v]format=rgba,colorchannelmixer=aa=0.68,scale={round(120*V.VIDEO_BRAND_SCALE)}:-1[brand];'
         '[base][brand]overlay=W-w-24:18:shortest=1[outv]')
     subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',str(start),'-t',str(duration),'-i',str(src),
         '-loop','1','-framerate','30','-i',str(bgpath),'-loop','1','-framerate','30','-i',str(brand),
