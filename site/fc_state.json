@@ -215501,21 +215501,29 @@
    "publish_time": "2023-11-06T14:11:55+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-e1e92c",
-    "run_id": 49946042889,
-    "artifact_id": 17070512294,
+    "run_id": 50029849310,
+    "artifact_id": 17109295177,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "独立文字识别疑点审核不可用：Text plausibility reviewer returned invalid evidence: Issue must identify an actual source sentence and reason"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"的他他这个他观察了他七八年了，在他们身上，每年都是挣钱的。\", \"suspect_quote\": \"七八年\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“七八年”为口语约数，非精确数值，但结合上下文“每年都是挣钱的”可能存在逻辑矛盾或需核实具体时长。\"}]"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们的杨明是我的这个这个从小在一个医院的。\", \"suspect_quote\": \"杨明\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，句中‘杨明’疑似将人名或机构名识别错误，且上下文未提供足够信息确认该实体，需音频核实。\"}, {\"sentence_id\": 4, \"quote\": \"啊，当时我多少年前，其实你要说就是应该在二零零零年之前都给他们说过股票，他就不炒，就不炒，也不会买。\", \"suspect_quote\": \"二零零零年\", \"kind\": \"uninte"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"我们的杨明是我的这个这个从小在一个医院的。\", \"suspect_quote\": \"杨明\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，句中‘杨明’疑似将人名或机构名识别错误，且上下文‘从小在一个医院的’后接具体人名不符合常规口语逻辑，需核实原音是否为特定医院名称或人物。\"}, {\"sentence_id\": 4, \"quote\": \"啊，当时我多少年前，其实你要说就是应该在二零零零年之前都给他们说过股票，他就不炒，就不炒，也不会买。\", \"suspect_quote\":"
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 15, \"quote\": \"啊，就不要就是这个马市这个事，不要就是我们的判断，千万不要以今天的这个这个这个现象去判断未来都是这样。\", \"suspect_quote\": \"马市\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语识别污染，无法确定具体指代对象。\"}, {\"sentence_id\": 19, \"quote\": \"这不是我们想象，它完全就是事实，它完全有可能，这种可能是存在的，那是马似的跑得快。\", \"suspect_quote\": \"马似\", \"kind\": \"unintelligible_te"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 15, \"quote\": \"啊，就不要就是这个马市这个事，不要就是我们的判断，千万不要以今天的这个这个这个现象去判断未来都是这样。\", \"suspect_quote\": \"马市\", \"kind\": \"unintelligible_term\", \"reason\": \"行业术语或特定事件名称识别不清，无法确认具体指代对象。\"}, {\"sentence_id\": 19, \"quote\": \"这不是我们想象，它完全就是事实，它完全有可能，这种可能是存在的，那是马似的跑得快。\", \"suspect_quote\": \"马似的\", \"kind\": \"unintelli"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"因为那时候经历了这个白酒的这个说说话机，因为经历了好多这个反腐。\", \"suspect_quote\": \"说说话机\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“说唱机”或特定行业术语误识别为无意义的“说说话机”，且上下文“白酒的”与“说说话机”搭配不合逻辑，存在严重识别污染。\"}, {\"sentence_id\": 2, \"quote\": \"因为那时候经历了这个白酒的这个说说话机，因为经历了好多这个反腐。\", \"suspect_quote\": \"反腐\", \"kind\": \"uni"
      }
     ]
    },
@@ -215571,13 +215579,13 @@
    "publish_time": "2025-12-12T04:06:53+00:00",
    "production_failure_summary": {
     "slug": "ly-1216-051c0a",
-    "run_id": 49931947038,
-    "artifact_id": 17060273248,
+    "run_id": 50029885536,
+    "artifact_id": 17105080951,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"五粮液呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“呃”为口语填充词，非行业术语或实体名，属识别污染；需核实此处是否为口误、停顿或特定称谓。\"}]"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"今天我们跟五粮液呃吃饭，他说我这有一千多亿放在这里，能有啥问题？\", \"suspect_quote\": \"一千多亿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘一千多亿’为模糊概数，非精确数值；且前文语境（个人持有量）与五粮液千亿市值总量存在逻辑矛盾，需核实是否为‘一千多万’、‘一千多万股’或指代其他主体。\"}]"
      }
     ]
    },
@@ -215627,8 +215635,8 @@
    "publish_time": "2026-02-06T17:51:31+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-3aa05c",
-    "run_id": 49928984882,
-    "artifact_id": 17061181315,
+    "run_id": 50029923918,
+    "artifact_id": 17104222466,
     "accepted": 0,
     "failures": [
      {
@@ -410616,7 +410624,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1797228679,
- "rule_recovery_page": 8,
+ "rule_recovery_page": 9,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -410949,5 +410957,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 25
+ "medium_history_cursor": 28
 }
