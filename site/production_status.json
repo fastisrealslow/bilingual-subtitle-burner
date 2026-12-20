@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797790824,
+  "updated_at": 1797791088,
   "inventory_updated_at": 1797790811,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8857,
+      "shortfall": 1143
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 18,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 1,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -671,7 +671,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797790821,
+    "updated_at": 1797791086,
     "records": 25273,
     "video_records": 22590,
     "initial_candidates": 237,
@@ -782,16 +782,15 @@
   },
   "counts": {
     "complete": 260,
-    "failed": 4114,
+    "failed": 4116,
     "paused": 12,
-    "interrupted": 22,
+    "interrupted": 21,
     "excluded": 132,
     "experiment_fallback": 237,
     "ready": 236,
     "validation_failed": 5,
     "retry_queued": 1,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -91170,11 +91169,11 @@
     },
     {
       "slug": "ly-1220-ae687d",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "该镜头未核实林园，不能切换到其他人",
       "signature": {
         "ts": 1797789435,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -91188,11 +91187,11 @@
     },
     {
       "slug": "ly-1220-aefba4",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "单人取景仍包含其他人物",
       "signature": {
         "ts": 1797789447,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -91202,7 +91201,7 @@
       "run_id": 50659885133,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50659885133",
       "run_started_at": "2026-12-20T17:57:27Z",
-      "run_updated_at": "2026-12-20T17:57:34Z"
+      "run_updated_at": "2026-12-20T18:18:14Z"
     },
     {
       "slug": "ly-1220-c27487",
@@ -142090,14 +142089,31 @@
     },
     "ly-1220-aefba4": {
       "id": 50659885133,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-20T17:57:27Z",
-      "updated_at": "2026-12-20T17:57:34Z",
+      "updated_at": "2026-12-20T18:18:14Z",
       "run_started_at": "2026-12-20T17:57:27Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50659885133",
       "run_number": 7865,
       "display_title": "中文源出片 · ly-1220-aefba4"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 68,
+    "at_least_120s": 15,
+    "unknown_or_conflicting": 0,
+    "share": 0.22058823529411764,
+    "required_at_current_total": 41,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-13T18:24:48+00:00",
+      "end": "2026-12-20T18:24:48+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
