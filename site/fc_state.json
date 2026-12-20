@@ -251058,7 +251058,8 @@
    },
    "last_error": "整段取景预检：源 115.37s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV13Ku363EeM",
@@ -251137,7 +251138,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-08-16T09:08:31+00:00"
+   "publish_time": "2023-08-16T09:08:31+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-9448b2",
+    "run_id": 50563478745,
+    "artifact_id": 17340731976,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b4ce5791360b7d9492b971a2a7a60fda25b324c9769c452eeb00a74f76be7b8b",
+     "duration_sec": 48.1,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1yj411B789"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1.87s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 6.80s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 14.73s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50563478745,
+    "artifact_id": 17340731976,
+    "name": "production-reject-ly-1220-9448b2",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1.87s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5066647856219001",
@@ -251160,7 +251202,48 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2024-08-12T20:40:45+08:00"
+   "publish_time": "2024-08-12T20:40:45+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-6accd7",
+    "run_id": 50563496225,
+    "artifact_id": 17339958879,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f1996fdd66b4c72d92f631c9d622127aa8fb0b54c352256c6e241bc2cfa255f8",
+     "duration_sec": 46.07,
+     "resolution": {
+      "width": 888,
+      "height": 762,
+      "short_edge": 762
+     },
+     "source_url": "https://m.weibo.cn/detail/5066647856219001"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1.63s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 23.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 12.37s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50563496225,
+    "artifact_id": 17339958879,
+    "name": "production-reject-ly-1220-6accd7",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1.63s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5073359145272011",
@@ -251216,7 +251299,8 @@
    },
    "last_error": "整段取景预检：源 3.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1JVvfBHEAL",
@@ -251239,7 +251323,40 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-01-02T04:56:35+00:00"
+   "publish_time": "2026-01-02T04:56:35+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-0422f0",
+    "run_id": 50563540446,
+    "artifact_id": 17341055051,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c1564920f1a489146f148f4b1fb18c277062615704682e20c6a0b5c55f8beea0",
+     "duration_sec": 38.7,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1JVvfBHEAL"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50563540446,
+    "artifact_id": 17341055051,
+    "name": "production-reject-ly-1220-0422f0",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5247778621227951",
@@ -406370,6 +406487,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/i0Y5bOz4lx08ze7laIlW01041200eUc00E010.mp4",
    "ts": 1797729752,
    "error": "整段取景预检：源 115.37s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1220-0422f0",
+   "key": "bilibili_search:BV1JVvfBHEAL",
+   "video_id": "BV1JVvfBHEAL",
+   "ts": 1797730315,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1220-6accd7",
+   "key": "weibo_search:5066647856219001",
+   "video_id": "https://f.video.weibocdn.com/o0/umurVYlqlx08havTYSi4010412009KGb0E010.mp4",
+   "ts": 1797730320,
+   "error": "整段取景预检：源 1.63s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1220-9448b2",
+   "key": "bilibili_search:BV1yj411B789",
+   "video_id": "BV1yj411B789",
+   "ts": 1797730321,
+   "error": "整段取景预检：源 1.87s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
