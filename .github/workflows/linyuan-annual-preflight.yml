@@ -1,0 +1,46 @@
+name: 年度观察投稿条件只读核对
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/linyuan-annual-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q requests
+      - name: 核对官方话题、活动绑定及声明选项
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          PYTHONPATH=linyuan python - <<'PY'
+          import json,os
+          from platform_collections import Client, CollectionError
+          c=Client(os.environ['BILIBILI_COOKIES'])
+          c.identity()
+          result={}
+          for name, params in [('archive/pre',dict(lang='ch')), ('topic/info',dict(topic_id=1327208)), ('topic/type/check',dict(type_id=207,topic_id=1327208)), ('topic/mission/check',dict(topic_id=1327208)),('topic/search',dict(keywords='商业财经哔门会',page_size=10,offset=0))]:
+              try:
+                  d=c.call('/x/vupre/web/'+name,params=params)
+                  if name=='archive/pre':
+                      d=[(r['id'],r['content']) for r in (d.get('neutral_mark') or {}).get('mark_list',[])]
+                  result[name]=d
+              except CollectionError as e:
+                  result[name]=str(e)
+          for path in ['arena/v2/task/list','arena/v2/my/tasks','creative_challenge_activity/task_list','fri/task/list']:
+              try:
+                  data=c.call('/x/up-activity-interface/'+path, public=True)
+                  result[path]=any(k in str(data) for k in ('商业财经哔门会','商业财经年度观察'))
+              except CollectionError as e:result[path]=str(e)
+          open('/tmp/topic-report.json','w').write(json.dumps(result,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: annual-topic-preflight
+          path: /tmp/topic-report.json
+          retention-days: 1
