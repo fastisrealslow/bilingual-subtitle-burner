@@ -126,6 +126,10 @@ def one_line_screens(entries, layout):
         text, atoms = row['zh'], row['caption_chars']
         for match in re.finditer(r'但是|然而|可是|所以|比如说', text):
             cut = match.start()
+            # Example markers often interrupt the predicate mid-thought.
+            # Only split there if the source itself records a clause break.
+            if match.group() == '比如说' and offset+cut not in marks:
+                continue
             if (len(text) < 13 or cut < 5 or len(text)-cut < 6 or offset+cut not in bounds
                     or atoms[cut-1][2]-atoms[0][1] < 1.2
                     or atoms[-1][2]-atoms[cut][1] < 1.2

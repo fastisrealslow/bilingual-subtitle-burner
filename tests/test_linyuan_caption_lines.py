@@ -195,3 +195,9 @@ def test_particle_repair_never_bridges_silence():
     rows=[dict(zh='企业利润增长',start_sec=0,end_sec=2,semantic_group=True),
           dict(zh='了但是成本没有变',start_sec=5,end_sec=7,semantic_group=True)]
     assert [r['zh'] for r in C.one_line_screens(rows,V.live_card_layout())]==[r['zh'] for r in rows]
+
+
+def test_inserted_example_does_not_force_mid_sentence_cut():
+    text='我们经常说到比如说白酒行业'
+    rows=[dict(zh=text,start_sec=0,end_sec=4,semantic_group=True)]
+    assert [r['zh'] for r in C.one_line_screens(rows,V.layout_for(1280,720))]==[text]
