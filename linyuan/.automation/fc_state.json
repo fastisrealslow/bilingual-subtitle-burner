@@ -255768,7 +255768,80 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-09-26T15:53:09+08:00"
+   "publish_time": "2026-09-26T15:53:09+08:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-18a254358160914e7293e858",
+    "run_id": 50636238579,
+    "artifact_id": 17371910787,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ca77914d3e893b9595d2354865844af1059b3b5324b3250520f79df6d6995316",
+     "duration_sec": 750.23,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5347426077769994"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：整段对话为嘉宾对主持人问题的连续回应，缺乏独立的观点表达（如‘我认为’‘建议’‘结论是’等），所有语句均为事实描述或解释性内容，无法构成可独立成片的完整观点单元。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少明确的独立判断句作为观点核心，整段话为对认知过程的描述性阐述，未形成可独立成片的断言式结论。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_quote 为'比如说这个，比如说管理层的这个人的品质可能不像。'，该句仅为举例引入话题，未给出实际判断结论；且前文无对应完整论述支撑此断言，导致表达不完整。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：原话以主持人提问‘但是您怎么判断哪是真的，哪是假的呢？’开头，随后嘉宾进行举例说明（如糖尿病用药差异、急诊科信息获取方式等），但始终未形成针对‘如何判断真假’这一核心问题的明确结论或独立判断。结尾落在‘我的范围就相对来说小’，属于话题收束而非观点总结，且前文无实质性判断内容，故 claim_range 为空。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未形成完整表达：开头被主持人提问打断，中间无清晰判断，结尾转向新问题，属于必要论述被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 88%（BV1xuaB6YEmf）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50636238579,
+    "artifact_id": 17371910787,
+    "name": "production-reject-ly-recut-18a254358160914e7293e858",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：standalone_opening；完整性理由：整段对话为嘉宾对主持人问题的连续回应，缺乏独立的观点表达（如‘我认为’‘建议’‘结论是’等），所有语句均为事实描述或解释性内容，无法构成可独立成片的完整观点单元。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-4cb0664637a9e69d77818b56",
@@ -412609,6 +412682,13 @@
    "video_id": "BV1s48R6ME3c",
    "ts": 1797776085,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-recut-18a254358160914e7293e858",
+   "key": "ly-recut-18a254358160914e7293e858",
+   "video_id": "https://f.video.weibocdn.com/u0/opfvVE1ggx08B6kr0ei4010412037pQt0E020.mp4",
+   "ts": 1797778556,
+   "error": "完整观点验收未通过：standalone_opening；完整性理由：整段对话为嘉宾对主持人问题的连续回应，缺乏独立的观点表达（如‘我认为’‘建议’‘结论是’等），所有语句均为事实描述或解释性内容，无法构成可独立成片的完整观点单元。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
