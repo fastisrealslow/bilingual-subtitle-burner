@@ -1,0 +1,25 @@
+name: 财经分区活动发现只读验证
+on:
+  push:
+    branches: [main]
+    paths: [linyuan/activity_discovery.py, .github/workflows/linyuan-activity-discovery.yml]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q requests
+      - name: 仅读取分区和行业词话题
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: python linyuan/activity_discovery.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: topic-discovery
+          path: /tmp/discovery.json
+          retention-days: 1
