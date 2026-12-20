@@ -1,5 +1,7 @@
 name: 林园发布后章节核验
 on:
+  schedule:
+    - cron: '42 2,3,8,9,13,23 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -13,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -27,7 +30,7 @@ jobs:
       - name: 核验账号及播放器章节
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-        run: python linyuan/platform_chapters.py --verify-bvid BV1stmozTEux > "$RUNNER_TEMP/chapters.json"
+        run: python linyuan/platform_chapters.py --apply > "$RUNNER_TEMP/chapters.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

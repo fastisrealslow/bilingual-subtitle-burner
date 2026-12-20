@@ -77,3 +77,20 @@ def test_only_recent_matched_releases_and_no_duplicate_during_review():
     c.points = []
     assert C.run(c, state, 201000, True)[0]['status'] == 'pending_player'
     assert len(c.posts) == 1
+
+
+def test_preexisting_highlights_and_failed_submit_are_not_replaced():
+    c = Fake()
+    c.points = [dict(row, type=1) for row in C.plan(c.video('a')['desc'], 111)]
+    assert C.sync(c, 'a', True)['status'] == 'existing_player'
+    assert not c.posts
+    c.points = []
+    request = c.call
+    def uncertain(path, **kwargs):
+        if path.endswith('submit'):
+            c.posts.append(path)
+            raise C.CollectionError('transport_or_decode_error')
+        return request(path, **kwargs)
+    c.call = uncertain
+    assert C.sync(c, 'a', True)['status'] == 'unconfirmed'
+    assert len(c.posts) == 1

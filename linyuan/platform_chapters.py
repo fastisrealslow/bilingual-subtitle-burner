@@ -43,7 +43,7 @@ def plan(desc, duration):
 def matches(rows, cards):
     if not isinstance(rows, list) or len(rows) != len(cards):
         return False
-    return all(all(r.get(k) == c[k] for k in ('from', 'to', 'content')) for r, c in zip(rows, cards))
+    return all(r.get('type', 2) == 2 and all(r.get(k) == c[k] for k in ('from', 'to', 'content')) for r, c in zip(rows, cards))
 
 
 def sync(client, bvid, apply=False, expected_cid=None, receipt=None):
@@ -142,13 +142,24 @@ def run(client, state, now, apply=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--apply', action='store_true')
-    parser.add_argument('--verify-bvid')
     args = parser.parse_args()
     client = Client(os.environ['BILIBILI_COOKIES'])
     state = json.loads((Path(__file__).parent / '.automation/fc_state.json').read_text())
     rows = run(client, state, time.time(), apply=args.apply)
-    if args.verify_bvid:
-        rows.append(sync(client, args.verify_bvid, apply=False))
+    # Player propagation normally lags editor acceptance. All subsequent checks are read-only.
+    if any(row['status'] == 'accepted' for row in rows):
+        time.sleep(100)
+        for row in rows:
+            if row['status'] != 'accepted':
+                continue
+            try:
+                check = sync(client, row['bvid'], expected_cid=row['cid'])
+                if check['status'] == 'verified' and check['cards'] == row['cards']:
+                    row['status'] = 'verified'
+                else:
+                    row['recheck'] = check['status']
+            except CollectionError as exc:
+                row['read_error'] = str(exc)
     print(json.dumps(rows, ensure_ascii=False))
     if any(row['status'] in ('unconfirmed', 'read_failed') for row in rows):
         raise SystemExit(1)
