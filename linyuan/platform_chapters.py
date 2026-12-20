@@ -13,6 +13,11 @@ def plan(desc, duration):
     """Use only the initial, contiguous chapter list. Never infer a new investment claim."""
     if type(duration) is not int or duration <= 0:
         return []
+    # An official topic and its introduction may precede the chapter block.
+    blocks = (desc or '').replace('\r\n', '\n').strip().split('\n\n')
+    if (len(blocks) >= 2 and re.fullmatch(r'#[^#\n]{1,40}#(?:\n[^\n]{1,220})?', blocks[0])
+            and not re.search(r'\d+[:：]\d+', blocks[0]) and blocks[1].startswith('00:00 ')):
+        desc = '\n\n'.join(blocks[1:])
     marks = []
     for line in (desc or '').strip().splitlines():
         match = re.fullmatch(r'([0-9]{2}):([0-5][0-9]) +([一-龥a-zA-Z0-9]{1,16})', line.strip())

@@ -1,0 +1,36 @@
+name: 林园发稿后评论串联
+on:
+  schedule:
+    - cron: '27 2,3,6,7,8,9,13,14 * * *'
+  push:
+    branches: [main]
+    paths: [.github/workflows/linyuan-comments.yml, linyuan/platform_comments.py]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: linyuan-comments
+  cancel-in-progress: false
+jobs:
+  connect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          python -m pip install -q requests pytest
+          python -m pytest -q tests/test_linyuan_platform_comments.py tests/test_linyuan_platform_chapters.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: 核对公开稿、合集和已有评论后最多发一次
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          START_TS: '1797737982'
+          APPLY: 'yes'
+        run: python linyuan/platform_comments.py
