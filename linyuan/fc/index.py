@@ -6038,8 +6038,14 @@ def publish_handler(event=None, context=None):
     # 优先用当前 part 的 meta 文案 + 封面
     meta_info = part
     title = (part.get("title") or e.get("title") or slug)
-    from audience_copy import dated_description
-    desc = dated_description(clean_publish_desc(part.get("desc", "")), part, e)
+    from audience_copy import dated_description, publication_description
+    try:
+        publication_description(title + "\n" + (part.get("desc") or ""))
+        desc = dated_description(clean_publish_desc(part.get("desc", "")), part, e)
+    except ValueError:
+        log.warning("稿件声明需单独复核，暂停本次投稿 %s",slug)
+        shutil.rmtree(tmp,ignore_errors=True)
+        return {"published":0,"declaration_review_required":1}
 
     cover = None
     if part.get("cover") and (tmp / slug / part["cover"]).exists():
@@ -6207,6 +6213,9 @@ def publish_handler(event=None, context=None):
         log.warning('官方活动话题查询失败，按常规投稿: %s', type(exc).__name__)
     if topic:
         append_topic_argument(cmd, topic)
+        if '--topic-id' not in cmd:
+            topic = None
+    requested_copyright = 1 if topic else COPYRIGHT
     # 4) 落盘上传意图：万一上传后崩溃，下轮凭 uploading 标记走恢复逻辑而非重传
     e["uploading"] = True
     e["uploading_ts"] = int(time.time())
@@ -6227,7 +6236,7 @@ def publish_handler(event=None, context=None):
         editorial_profile=part.get('editorial_profile','baseline'),
         long_story_family=part.get('long_story_family'), render_mode=part.get('render_mode'),
         content_type=part.get('content_type'), resolution=part.get('resolution') or {},
-        copyright_requested=COPYRIGHT, tags=tags.split(','),
+        copyright_requested=requested_copyright, tags=tags.split(','),
         click_packaging_policy=(part.get('copy_identity') or meta_info.get('copy_identity') or {}).get('click_packaging_policy'),
         publishing_experiment=experiment.receipt(part,now,makeup_slot) if publication_plan else None,
         **({'scheduled_slot':publication_plan['slot']} if publication_plan else {}),
@@ -6349,7 +6358,7 @@ def publish_handler(event=None, context=None):
                           "editorial_profile": part.get('editorial_profile','baseline'),
                           "long_story_family": part.get('long_story_family'),
                           "duration_sec": part.get('duration_sec'),
-                          "copyright_requested": COPYRIGHT,
+                          "copyright_requested": requested_copyright,
                           **({'makeup_slot': makeup_slot} if makeup_slot else {}),
                           "part_index": k, "tags": tags.split(","),
                           "cover_style": part.get("cover_style") or (part.get("cover_proof") or {}).get("style"),
@@ -6375,7 +6384,7 @@ def publish_handler(event=None, context=None):
             "parts_total": parts_total,
             "ts": int(time.time()),
             "title": title,
-            "copyright_requested": COPYRIGHT,
+            "copyright_requested": requested_copyright,
             "source_platform": meta_info.get("source_platform") or platform_of(e.get("source", "")),
             "source_url": e.get("source_url", ""),
             "watermark_cropped": meta_info.get("watermark_cropped", True),

@@ -15,7 +15,6 @@
 """
 import argparse
 import json
-import re
 import subprocess
 import sys
 import time
@@ -56,16 +55,7 @@ def ensure_login():
 
 
 def build_desc(meta):
-    """简介：说明素材出处和处理方式，不夸大。"""
-    occasion = re.sub(r"https?://\S+|www\.\S+|t\.cn/\S+", "",
-                      meta.get("occasion", ""), flags=re.I).strip()
-    lines = []
-    if occasion:
-        lines.append(f"素材来源：{occasion}")
-    lines.append("字幕由语音识别生成后人工校对，中英双语。")
-    lines.append("")
-    lines.append("本视频仅作信息分享，不构成任何投资建议。")
-    return "\n".join(lines)
+    return "本视频仅作信息分享，不构成任何投资建议。"
 
 
 def publication_source_label(meta):

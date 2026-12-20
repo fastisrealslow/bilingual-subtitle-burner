@@ -41,13 +41,18 @@ def command_values(cmd):
     values={}
     allowed={'--title','--tid','--copyright','--source','--desc','--tag','--limit','--submit','--cover'}
     for flag,value in zip(tail[::2],tail[1::2]):
-        if flag not in allowed | {'--topic-id'} or flag in values:raise ValueError('Unexpected upload option')
+        if flag not in allowed | {'--topic-id','--original-sha256'} or flag in values:raise ValueError('Unexpected upload option')
         values[flag]=str(value)
-    if (set(values)-{'--topic-id'}!=allowed or values['--tid']!='207' or values['--copyright']!='3'
+    if (set(values)-{'--topic-id','--original-sha256'}!=allowed or values['--tid']!='207' or values['--copyright']!='3'
             or values['--submit']!='web' or values['--limit']!='1'):
         raise ValueError('Upload does not preserve the approved publication policy')
     if '--topic-id' in values and not re.fullmatch(r'[1-9][0-9]{0,15}', values['--topic-id']):
         raise ValueError('Invalid official topic ID')
+    if ('--topic-id' in values) != ('--original-sha256' in values):
+        raise ValueError('Activity requires file-specific original review')
+    from audience_copy import publication_description
+    publication_description(values['--title'])
+    values['--desc']=publication_description(values['--desc'])
     return video,cookie,values
 
 
@@ -77,6 +82,8 @@ def execute(cmd,expected_sha256,owner_mid,*,topic_closes_at=None):
         video,cookie_path,values=command_values(cmd)
         if not re.fullmatch('[a-f0-9]{64}',str(expected_sha256 or '')) or checksum(video)!=expected_sha256:
             raise ValueError('Actual video checksum differs from the reviewed delivery')
+        if '--topic-id' in values and values['--original-sha256'] != expected_sha256:
+            raise ValueError('Activity review does not match file')
         payload=json.loads(cookie_path.read_text())
         entries=(payload.get('cookie_info') or {}).get('cookies') or payload.get('cookies') or []
         cookies={c['name']:str(c['value']) for c in entries}
@@ -117,6 +124,11 @@ def execute(cmd,expected_sha256,owner_mid,*,topic_closes_at=None):
                 from dataclasses import asdict
                 submission = asdict(data)
                 submission['topic_id'] = int(values['--topic-id'])
+                submission['copyright'] = 1
+                submission.pop('source',None)
+                if submission.get('creation_statement'):
+                    raise ValueError('Unexpected SDK declaration')
+                submission.pop('creation_statement',None)
                 submission_entered = True
                 response = session.post('https://member.bilibili.com/x/vu/web/add',
                     params={'csrf': cookies['bili_jct']}, json=submission,

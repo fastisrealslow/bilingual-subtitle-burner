@@ -363,13 +363,15 @@ def test_official_topic_is_submitted_as_id_and_preserves_ordinary_tags(case, mon
             return cover(url, **kwargs)
         assert url == 'https://member.bilibili.com/x/vu/web/add'
         assert kwargs['json']['topic_id'] == 42
+        assert kwargs['json']['copyright'] == 1
+        assert 'creation_statement' not in kwargs['json'] and 'source' not in kwargs['json']
         assert kwargs['json']['tag'] == '林园,投资'
         assert kwargs['allow_redirects'] is False
         case.events.append('topic-submit')
         return NS(json=lambda: {'code': 0, 'data': {'bvid': 'BV1Xa4j6zEVQ'}})
 
     monkeypatch.setattr(session, 'post', post)
-    cmd = case.cmd + ['--topic-id', '42']
+    cmd = case.cmd + ['--topic-id', '42','--original-sha256',case.sha]
     result = upload.execute(cmd, case.sha, 275211725, topic_closes_at=4_102_444_800)
     assert result.stdout == 'BV1Xa4j6zEVQ'
     assert case.events.count('topic-submit') == 1 and 'submit' not in case.events
@@ -391,7 +393,16 @@ def test_official_topic_matches_exact_reviewed_file_and_reports_feed_evidence():
     def topic_info(*args, **kwargs):
         return {'top_details': {'topic_item': {'id': 42, 'name': '活动话题'}}}
 
+    assert resolve_topic([row], sha, 33, now, reader=topic_info) is None
+    for flag,synthetic,proof in [(False,False,'source'),(True,True,'source'),(True,False,''),(True,None,'proof')]:
+        row['original_reviews']={sha:dict(self_made=flag,synthetic_media=synthetic,evidence=proof)}
+        assert resolve_topic([row], sha, 33, now, reader=topic_info) is None
+    row['original_reviews']={sha:dict(self_made=True,synthetic_media=False,evidence='production record')}
     topic = resolve_topic([row], sha, 33, now, reader=topic_info)
+    from activity_topics import append_topic_argument
+    args=[]
+    append_topic_argument(args,topic,now)
+    assert args==['--topic-id','42','--original-sha256',sha]
     assert topic['topic_id'] == 42
     assert resolve_topic([row], 'b' * 64, 33, now, reader=topic_info) is None
     assert resolve_topic([row], sha, 29, now, reader=topic_info) is None
@@ -409,3 +420,27 @@ def test_official_topic_matches_exact_reviewed_file_and_reports_feed_evidence():
     assert reconcile_topics(state, now, reader=feed) == 1
     assert part['activity_topic_check']['status'] == 'listed_on_official_topic'
     assert reconcile_topics(state, now+1800, reader=feed) == 0
+
+
+def test_publication_policy(case):
+    from audience_copy import publication_description
+    from bili_upload import build_desc
+    assert '素材来源' not in build_desc({'occasion':'现场访谈'})
+    assert publication_description('00:00 经营\n素材来源：https://example.com\n00:20 成本')=='00:00 经营\n00:20 成本'
+    with pytest.raises(ValueError):
+        publication_description('访谈\n含 AI 生成内容')
+    with pytest.raises(upload.UploadNotSubmitted):
+        upload.execute(case.cmd+['--topic-id','42'],case.sha,275211725)
+    with pytest.raises(upload.UploadNotSubmitted):
+        upload.execute(case.cmd+['--topic-id','42','--original-sha256','0'*64],case.sha,275211725)
+    assert 'submit' not in case.events
+
+
+def test_locked_declaration_is_not_reused_on_replacement():
+    from fc.reviewed_updates import payload_for
+    archive=dict(aid=10,title='old',creation_statement={'id':1})
+    state=dict(archive=archive,videos=[dict(cid=4,filename='old')])
+    item=dict(bvid='BV1234567890',old_title='old',title='new')
+    assert 'creation_statement' not in payload_for(state,item,'cover')
+    with pytest.raises(ValueError):
+        payload_for(state,item,'cover','replacement')

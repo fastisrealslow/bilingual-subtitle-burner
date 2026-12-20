@@ -36,6 +36,12 @@ def resolve_topic(rows, sha256, duration_sec, now, *, reader=public_data):
         topic_id = row.get('topic_id')
         name = row.get('topic_name')
         approved = row.get('approved_video_sha256')
+        reviews = row.get('original_reviews')
+        review = reviews.get(sha256) if isinstance(reviews,dict) else None
+        if not (isinstance(review,dict) and review.get('self_made') is True
+                and review.get('synthetic_media') is False
+                and isinstance(review.get('evidence'),str) and review['evidence'].strip()):
+            continue
         times = (row.get('opens_at'), row.get('closes_at'), row.get('min_duration_sec'))
         if (rule.scheme != 'https' or rule.hostname != 'www.bilibili.com'
                 or type(topic_id) is not int or topic_id <= 0 or not isinstance(name, str)
@@ -49,7 +55,7 @@ def resolve_topic(rows, sha256, duration_sec, now, *, reader=public_data):
         topic = reader('app.bilibili.com', '/x/topic/web/details/top',
                        topic_id=topic_id, source='Web').get('top_details', {}).get('topic_item', {})
         if topic.get('id') == topic_id and topic.get('name') == name:
-            return dict(topic_id=topic_id, topic_name=name, rule_url=row['rule_url'],
+            return dict(original_sha256=sha256, copyright_requested=1, topic_id=topic_id, topic_name=name, rule_url=row['rule_url'],
                         opens_at=opens, closes_at=closes)
     return None
 
@@ -61,7 +67,9 @@ def select_topic(gh, sha256, duration_sec, now):
 
 def append_topic_argument(cmd, topic, now=None):
     if topic and (now if now is not None else time.time()) < topic['closes_at']:
-        cmd.extend(('--topic-id', str(topic['topic_id'])))
+        digest=topic.get('original_sha256')
+        if topic.get('copyright_requested')==1 and re.fullmatch(r'[a-f0-9]{64}',str(digest)):
+            cmd.extend(('--topic-id',str(topic['topic_id']),'--original-sha256',digest))
 
 
 def check_topic(bvid, topic, *, reader=public_data):

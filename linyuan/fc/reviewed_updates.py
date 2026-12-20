@@ -60,8 +60,9 @@ def payload_for(data, item, cover, filename=None):
         payload['desc_v2'] = copy.deepcopy(archive['desc_v2'])
     if archive.get('human_type2'):
         payload['human_type2'] = copy.deepcopy(archive['human_type2'])
-    if (archive.get('creation_statement') or {}).get('id', 0) > 0:
-        payload['creation_statement'] = {'id': archive['creation_statement']['id']}
+    # The editor locks declarations. Never attach the previous media's label.
+    if filename and (archive.get('creation_statement') or {}).get('id') == 1:
+        raise ValueError('Existing declaration locked to a different asset')
     # Creator reads expose the category as {id, name}; edit expects an integer.
     if isinstance(payload.get('human_type2'), dict):
         payload['human_type2'] = int(payload['human_type2'].get('id') or 0)

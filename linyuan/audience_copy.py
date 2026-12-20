@@ -54,7 +54,7 @@ def speech_date_evidence(item, now=None):
 
 def dated_description(value, part, entry=None):
     """Only verified speech dates belong in audience copy; no work-log footer."""
-    text = description(value)
+    text = publication_description(value)
     # Remove only our old generated suffix, not source credits or disclosures.
     marker = '\n\n【原始讲话信息】\n'
     text = text.split(marker, 1)[0].rstrip()
@@ -66,11 +66,22 @@ def dated_description(value, part, entry=None):
     return text+f'\n\n发言时间：{value.year}年{value.month}月{value.day}日。'
 
 
+def publication_description(value):
+    """Do not publish assets requiring disclosure through the interview route."""
+    text = description(value)
+    if re.search(r'(?:人工智能|A\s*I)\s*(?:辅助)?(?:生成|合成|制作|配音|绘制|创作|拟声)|生成式人工智能', str(value), re.I):
+        raise ValueError('Synthetic material requires separate review')
+    return text
+
+
 def description(value, speaker='林园'):
     text = str(value or '').strip()
     if _LEAD.match(text):
         text = _LEAD.sub(speaker + '：', text, count=1)
-    lines = text.splitlines()
+    lines = [line for line in text.splitlines()
+             if not re.fullmatch(r'\s*素材来源\s*[:：]\s*.*',line)]
+    while lines and not lines[-1].strip():
+        lines.pop()
     for i, line in enumerate(lines):
         match = _SERIES.fullmatch(line)
         if match and 1 <= int(match[1]) <= int(match[2]) <= 20:
