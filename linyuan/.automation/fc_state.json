@@ -255577,7 +255577,43 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-20T12:25:00+00:00"
+   "publish_time": "2026-12-20T12:25:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-91a614",
+    "run_id": 50635213149,
+    "artifact_id": 17370837552,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d6f282c1a2bc538bc2c2641df53a6ea93ea21e1be86d18e3d0ee89fd2d779086",
+     "duration_sec": 243.33,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1XXUJzEEpD"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 51.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "source_check_report_id": 17370837552,
+   "source_check_run_id": 50635213149,
+   "last_error": "整段取景预检：源 51.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1797778350
   },
   {
    "key": "ly-recut-af5392a1cbd29e51fe07708b",
@@ -255630,7 +255666,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-18a254358160914e7293e858",
