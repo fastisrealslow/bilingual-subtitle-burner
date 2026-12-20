@@ -254744,7 +254744,8 @@
    },
    "last_error": "成片动态窗口目标人物不足5/6帧：2/6",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-b784c26a14264f7c7c89c770",
@@ -255095,7 +255096,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-02-14T15:10:41+08:00"
+   "publish_time": "2021-02-14T15:10:41+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-c90968",
+    "run_id": 50629674146,
+    "artifact_id": 17367399990,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "76a539979504e59be29c53bf77173db682aa79a9ed9b7911a0bc7fc481aba0b8",
+     "duration_sec": 51.78,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4604520263320996"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 10.97s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "单人取景仍包含其他人物"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50629674146,
+    "artifact_id": 17367399990,
+    "name": "production-reject-ly-1220-c90968",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 10.97s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-972b30c4deea26ac07d6a1de",
@@ -411910,6 +411948,13 @@
    "video_id": "BV1nWVPz8EAf",
    "ts": 1797772853,
    "error": "成片动态窗口目标人物不足5/6帧：2/6"
+  },
+  {
+   "slug": "ly-1220-c90968",
+   "key": "weibo_search:4604520263320996",
+   "video_id": "https://f.video.weibocdn.com/mctnachclx07KmvItWTm01041200yp5J0E010.mp4",
+   "ts": 1797773483,
+   "error": "整段取景预检：源 10.97s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
