@@ -252607,7 +252607,8 @@
    },
    "last_error": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-c83c47ba320a9349bb8497be",
@@ -252631,7 +252632,72 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-10-04T07:59:26+08:00"
+   "publish_time": "2026-10-04T07:59:26+08:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-c83c47ba320a9349bb8497be",
+    "run_id": 50593861702,
+    "artifact_id": 17357024582,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "62f9244784d8e20af3148f6ccdc866239ffa0c84c2828a2793838ba5f6deb2f4",
+     "duration_sec": 5101.29,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5350205960487973"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"非常感谢林岩导师为我们呈现的压轴的大咖分享啊。\", \"suspect_quote\": \"林岩\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，ASR 识别为“林岩”属于专名错写，需核实原音。\"}, {\"sentence_id\": 1, \"quote\": \"那林岩导师，我们也申请一下，我们请呃申请几个名额，我们现场给您提一些问题，好不好？\", \"suspect_quote\": \"呃申请\", \"kind\": \"unintelligible_term\", \"reason\": "
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 63%（BV1hrxW6XEim）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "放大真人区在第 131 个抽检帧缺少完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"第一个问题就是：至于都是垄断，也都是吃喝玩乐的需求，至于投资价值理念的去选择，在于茅台和腾讯的，你是怎么选？\", \"suspect_quote\": \"至于都是垄断，也都是吃喝玩乐的需求，至于投资价值\", \"kind\": \"unintelligible_term\", \"reason\": \"‘至于’疑似识别污染，结合上下文应为‘虽然’或类似转折词，原句逻辑不通；‘吃喝玩乐’与‘投资价值理念’之间缺乏合理连接，存在语义断裂。\"}, {\"sentence_id\": 12, \"quote\": \"啊，腾讯和茅台，因为我对腾讯我不了解，我最讨"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"那我想问一下那个林老师：如果一个经历了，就是我们呃几十年的呃实证，以及是我们老老祖宗传下来的道家辟谷，加上温谷的话，您愿意尝试吗？\", \"suspect_quote\": \"温谷\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将“温补”或特定术语误识别为无意义的“温谷”，且与上下文“道家辟谷”搭配逻辑不通，无法确认是否为有效专名。\"}, {\"sentence_id\": 10, \"quote\": \"透析以后的病人啊，你的那个透析病，为这我都把几个医院我都经常去，我去他他会去仔细转转。\","
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已经发布的母片时间段重叠，保留其他完整观点"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"非常感谢林岩导师为我们呈现的压轴的大咖分享啊。\", \"suspect_quote\": \"林岩\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，ASR 识别为“林岩”属于专名错写，需核实原音。\"}, {\"sentence_id\": 1, \"quote\": \"那林岩导师，我们也申请一下，我们请呃申请几个名额，我们现场给您提一些问题，好不好？\", \"suspect_quote\": \"呃申请\", \"kind\": \"unintelligible_term\", \"reason\": "
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50593861702,
+    "artifact_id": 17357024582,
+    "name": "production-reject-ly-recut-c83c47ba320a9349bb8497be",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"非常感谢林岩导师为我们呈现的压轴的大咖分享啊。\", \"suspect_quote\": \"林岩\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，ASR 识别为“林岩”属于专名错写，需核实原音。\"}, {\"sentence_id\": 1, \"quote\": \"那林岩导师，我们也申请一下，我们请呃申请几个名额，我们现场给您提一些问题，好不好？\", \"suspect_quote\": \"呃申请\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词“呃”与动词“申请”粘连，需核实原音确认是否为口误或重复。\"}, {\"sentence_id\": 3, \"quote\": \"来，我这干巴巴的讲啊，他有个体会不一样，所以你就你们就把跟我讲的就是体会不一样的，你说出来，我都能给你解答。\", \"suspect_quote\": \"干巴巴的讲啊\", \"kind\": \"unintelligible_term\", \"reason\": \"口语表达松散，需核实原音确认具体措辞及语境。\"}, {\"sentence_id\": 4, \"quote\": \"好，我们现场互动起来，来举手，我们这位，韩，来，话筒递给韩总，韩总啊。\", \"suspect_quote\": \"韩总\", \"kind\": \"unintelligible_term\", \"reason\": \"仅识别出姓氏“韩”，未识别全名，需核实原音确认完整称呼。\"}, {\"sentence_id\": 8, \"quote\": \"因为以往老师讲的全部都是高科技，AR这个股票基金。\", \"suspect_quote\": \"AR这个股票基金\", \"kind\": \"unintelligible_term\", \"reason\": \"“高科技”与\", \"reported_suspect_quote\": \"AR 这个股票基金\", \"quote_binding\": \"unique_contiguous_cjk_latin_layout_space\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-efac26d77653a1f3b50402df",
@@ -252776,7 +252842,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 91%（BV1cz1AzVEJK）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4623486313564187",
@@ -409596,6 +409663,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/K73Y6sLdgx08zRvwuanK0104120cthii0E050.mp4",
    "ts": 1797756700,
    "error": "封面生成/人物/角标复检失败：现场原画封面人物身份或清晰度不足"
+  },
+  {
+   "slug": "ly-recut-c83c47ba320a9349bb8497be",
+   "key": "ly-recut-c83c47ba320a9349bb8497be",
+   "video_id": "https://f.video.weibocdn.com/o0/eZUfFQpZlx08BcDrNFvq0104120HSwbF0E0g0.mp4",
+   "ts": 1797758411,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"非常感谢林岩导师为我们呈现的压轴的大咖分享啊。\", \"suspect_quote\": \"林岩\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，ASR 识别为“林岩”属于专名错写，需核实原音。\"}, {\"sentence_id\": 1, \"quote\": \"那林岩导师，我们也申请一下，我们请呃申请几个名额，我们现场给您提一些问题，好不好？\", \"suspect_quote\": \"呃申请\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词“呃”与动词“申请”粘连，需核实原音确认是否为口误或重复。\"}, {\"sentence_id\": 3, \"quote\": \"来，我这干巴巴的讲啊，他有个体会不一样，所以你就你们就把跟我讲的就是体会不一样的，你说出来，我都能给你解答。\", \"suspect_quote\": \"干巴巴的讲啊\", \"kind\": \"unintelligible_term\", \"reason\": \"口语表达松散，需核实原音确认具体措辞及语境。\"}, {\"sentence_id\": 4, \"quote\": \"好，我们现场互动起来，来举手，我们这位，韩，来，话筒递给韩总，韩总啊。\", \"suspect_quote\": \"韩总\", \"kind\": \"unintelligible_term\", \"reason\": \"仅识别出姓氏“韩”，未识别全名，需核实原音确认完整称呼。\"}, {\"sentence_id\": 8, \"quote\": \"因为以往老师讲的全部都是高科技，AR这个股票基金。\", \"suspect_quote\": \"AR这个股票基金\", \"kind\": \"unintelligible_term\", \"reason\": \"“高科技”与\", \"reported_suspect_quote\": \"AR 这个股票基金\", \"quote_binding\": \"unique_contiguous_cjk_latin_layout_space\"}]"
   }
  ],
  "reviewed_third_video_0910": {
