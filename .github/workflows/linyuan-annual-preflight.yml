@@ -45,7 +45,7 @@ jobs:
               view=c.call('/x/vupre/web/archive/view',params=dict(aid=117816539744225))
               a=view.get('archive') or {}
               if a.get('bvid')==bvid or str(a.get('aid'))=='117816539744225':
-                  result['binding']={k:a.get(k) for k in ('bvid','title','mission_id','tid','topic_id','topic_name','tag','creation_statement','copyright','is_only_self','no_public')}
+                  result['binding']={k:a.get(k) for k in ('bvid','title','mission_id','tid','topic_id','topic_name','tag','creation_statement','copyright','is_only_self','no_public','source','state')}
               else:result['view_keys']=list(view)
           except CollectionError as e:result['view']=str(e)
           open('/tmp/topic-report.json','w').write(json.dumps(result,ensure_ascii=False))
