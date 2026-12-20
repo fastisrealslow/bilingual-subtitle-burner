@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797769399,
+  "updated_at": 1797769627,
   "inventory_updated_at": 1797769383,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8813,
+      "shortfall": 1187
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -671,7 +671,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797769396,
+    "updated_at": 1797769624,
     "records": 25231,
     "video_records": 22548,
     "initial_candidates": 247,
@@ -862,9 +862,9 @@
   },
   "counts": {
     "complete": 260,
-    "failed": 4090,
+    "failed": 4093,
     "paused": 12,
-    "interrupted": 24,
+    "interrupted": 21,
     "excluded": 132,
     "experiment_fallback": 237,
     "ready": 236,
@@ -90800,11 +90800,11 @@
     },
     {
       "slug": "ly-recut-c275ae5e89d0321508f3bb85",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
       "signature": {
         "ts": 1797766299,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -90872,11 +90872,11 @@
     },
     {
       "slug": "ly-recut-37e0608a8f57e7ff2d5877b2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "字幕分屏未完成，保留原始转写供重试；\n第3次输出未通过严格校验：意群以未完成的连接词结束：嗯哼资金推动是吧？他又不挣钱多少年不挣钱那么我们投资者确确实还是要就是。请重新按原文输出全部字幕。上次分屏文本：[\"那么我们分板块分行业来看的话呢您比较看好哪些行业\", \"我们因为就是投资消费行业还有医疗养老行业\", \"我们去看这长期的行业这些行业总是能够挣钱的不会错\", \"嗯热了半天最后这公司不在了或者不挣钱了那就是炒作\", \"嗯哼资金推动是吧他又不挣钱多少年不挣钱那么我们投资者确确实还是要就是\"]",
       "signature": {
         "ts": 1797768078,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -90890,11 +90890,11 @@
     },
     {
       "slug": "ly-recut-5dd62a68ab0b9669ff30bf85",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "完整观点验收未通过：standalone_opening；完整性理由：从第 0 句到第 42 句的内容存在大量语义断裂、无意义重复（如“毛菜”、“千根丝袜”）、逻辑混乱及无法理解的口语填充，导致前文无法构成连贯的论述或有效观点。虽然主持人已在第 0 句提问，但嘉宾的回答直到第 43 句才开始清晰表达核心判断。因此，若将第 0 至 42 句作为“嘉宾回答”的一部分进行剪辑，会因内容破碎、指代不明而破坏表达的完整性。只有从第 43 句开始，嘉宾才给出了明确、可独立理解的结论性观点。；原文问题：[]",
       "signature": {
         "ts": 1797768089,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -141628,5 +141628,22 @@
       "run_number": 7836,
       "display_title": "中文源出片 · ly-recut-8247cb0116a417b8880511a4"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 76,
+    "at_least_120s": 17,
+    "unknown_or_conflicting": 0,
+    "share": 0.2236842105263158,
+    "required_at_current_total": 46,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-13T12:27:07+00:00",
+      "end": "2026-12-20T12:27:07+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
