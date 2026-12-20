@@ -250815,7 +250815,8 @@
    },
    "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾明确否认了‘必须切换’的前提（句 1-2），并将话题转向普遍的市场规律（句 4-5），最终仅描述了一种假设性的市场现象作为信号（句 7），未形成针对原问题的实质性独立判断或结论性观点。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1KwsmzRE4k",
@@ -250931,7 +250932,8 @@
    },
    "last_error": "画内字幕在第 15 个抽检帧可能遮住人物面部",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1Wa4y1c7m8",
@@ -250987,7 +250989,8 @@
    },
    "last_error": "整段取景预检：源 4.93s，来源角标覆盖必须保留的人脸或头顶区域",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5321022825829739",
@@ -251010,7 +251013,52 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-07-15T19:16:04+08:00"
+   "publish_time": "2026-07-15T19:16:04+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-6d2069",
+    "run_id": 50561585561,
+    "artifact_id": 17340266068,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "def5d593d747a51e5d31fd48db9fa42686abd19a087666721dc1c274e45fa1a8",
+     "duration_sec": 153.1,
+     "resolution": {
+      "width": 868,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/5321022825829739"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 115.37s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 21.57s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：虽然包含一个关于‘卖出即不能参加新股回收’的事实判断，但缺乏针对该判断的独立分析、观点延伸或明确的结论性解释。整段话以口语化的重复和语气词为主，结尾落在‘在自己能承受的范围之内哈’这一模糊的宽泛陈述上，未形成针对特定投资逻辑的完整论证闭环。根据门禁规则，若缺少必要的论述支撑或明确的结论判断，且仅为事实陈述加模糊总结，则视为观点表达不完整（非听音错误），故判定为无法独立成片。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 38.30s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50561585561,
+    "artifact_id": 17340266068,
+    "name": "production-reject-ly-1220-6d2069",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 115.37s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV13Ku363EeM",
@@ -406245,6 +406293,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/eZUJyZQdlx08hD2UFrTW010412003big0E010.mp4",
    "ts": 1797729739,
    "error": "整段取景预检：源 3.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1220-6d2069",
+   "key": "weibo_search:5321022825829739",
+   "video_id": "https://f.video.weibocdn.com/o0/i0Y5bOz4lx08ze7laIlW01041200eUc00E010.mp4",
+   "ts": 1797729752,
+   "error": "整段取景预检：源 115.37s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
