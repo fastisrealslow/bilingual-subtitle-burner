@@ -254018,7 +254018,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-20ca735ba79b3bbe0f7bbb5d",
@@ -254106,7 +254107,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"啊，谢谢林云老师。\", \"suspect_quote\": \"林云\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，识别成“林云”属于专名错写，需复核原音。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-37e0608a8f57e7ff2d5877b2",
@@ -254263,7 +254265,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-20T02:15:39+00:00"
+   "publish_time": "2026-12-20T02:15:39+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-20c589",
+    "run_id": 50619551324,
+    "artifact_id": 17364570870,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ad8a8a0ed73411bff8204fd83e7c214ba573b01f23c504d7bc0b6e9e982a5980",
+     "duration_sec": 446.27,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1qCUJzsE6c"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50619551324,
+    "artifact_id": 17364570870,
+    "name": "production-reject-ly-1220-20c589",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-8247cb0116a417b8880511a4",
@@ -410955,6 +410990,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/7pA3shy5lx08AdzbWDIA01041202RFRq0E020.mp4",
    "ts": 1797766817,
    "error": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）"
+  },
+  {
+   "slug": "ly-1220-20c589",
+   "key": "bilibili_search:BV1qCUJzsE6c",
+   "video_id": "BV1qCUJzsE6c",
+   "ts": 1797767976,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
