@@ -3,7 +3,6 @@ import json
 import os
 import re
 import time
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from platform_collections import Client, CollectionError
@@ -11,7 +10,6 @@ from platform_collections import Client, CollectionError
 TID = 207
 WORDS = ('财经','商业','投资','消费','宏观经济','金融','理财','产业','股市','经济','企业','年度复盘')
 BASE = '/x/vupre/web/topic/'
-CST = timezone(timedelta(hours=8))
 TASKS = ('arena/v2/task/list','arena/v2/my/tasks','creative_challenge_activity/task_list',
          'fri/task/list','fri/task/waiting_info','fri/task/tab/show')
 FINANCE = re.compile('|'.join(WORDS)+r'|港股|可转债|基金|估值|白酒|医药|养老|制造业|股息|房地产|A股')
@@ -34,6 +32,8 @@ def candidates(feeds_data):
             mission=t.get('mission_id')
             if not (type(tid) is int and tid>0 and type(mission) is int and mission>0
                     and isinstance(name,str) and 0<len(name)<=80):
+                continue
+            if re.search(r'考研|考试|考证|招聘|招生|校园招聘',name):
                 continue
             if not FINANCE.search(name+' '+str(t.get('activity_description') or t.get('act_protocol') or '')):
                 continue

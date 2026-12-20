@@ -1,25 +1,38 @@
-name: 财经分区活动发现只读验证
+name: 财经活动自动发现与库存核对
 on:
+  workflow_dispatch:
   push:
     branches: [main]
-    paths: [linyuan/activity_discovery.py, .github/workflows/linyuan-activity-discovery.yml]
+    paths: [linyuan/activity_discovery.py, linyuan/activity_match.py, tests/test_linyuan_activity_discovery.py, .github/workflows/linyuan-activity-discovery.yml]
 permissions:
   contents: read
+concurrency:
+  group: finance-activity-scan
+  cancel-in-progress: false
 jobs:
   scan:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
-      - run: python -m pip install -q requests
-      - name: 仅读取分区和行业词话题
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -q pytest requests jieba numpy pyyaml 'opencv-python-headless<5'
+          python -m pytest -q tests/test_linyuan_activity_discovery.py tests/test_linyuan_ci_upload.py
+      - name: 盲扫投稿页、账号任务、公开征稿
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python linyuan/activity_discovery.py
+      - name: 按真实库存、活动规则和自制证据配对
+        run: python linyuan/activity_match.py
       - uses: actions/upload-artifact@v4
         with:
           name: topic-discovery
-          path: /tmp/discovery.json
-          retention-days: 1
+          path: site/activity_discovery.json
+          retention-days: 14
