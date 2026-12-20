@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797728166,
+  "updated_at": 1797728371,
   "inventory_updated_at": 1797728156,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8799,
+      "shortfall": 1201
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 12,
     "verified_daily_stock": 19,
     "active_or_recovering_sources": 7,
-    "waiting_candidates": 20,
+    "waiting_candidates": 21,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -664,13 +664,13 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797728164,
-    "records": 25197,
-    "video_records": 22514,
-    "initial_candidates": 247,
-    "duration_eligible_records": 20,
-    "candidate_count": 20,
-    "known_duration_candidates": 15,
+    "updated_at": 1797728369,
+    "records": 25198,
+    "video_records": 22515,
+    "initial_candidates": 248,
+    "duration_eligible_records": 21,
+    "candidate_count": 21,
+    "known_duration_candidates": 16,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12285,
@@ -717,6 +717,14 @@
         "author": "网易视频",
         "url": "https://www.163.com/v/video/VOCD4NNRE.html",
         "duration_sec": 27.28
+      },
+      {
+        "key": "bilibili_search:BV1yj411B789",
+        "title": "林园 P1 2023-05林园谈中药：个股需区别对待",
+        "source": "bilibili_collection",
+        "author": "林园门下走狗",
+        "url": "https://www.bilibili.com/video/BV1yj411B789",
+        "duration_sec": 49.0
       },
       {
         "key": "yicai_video:102567407",
@@ -869,9 +877,9 @@
     "experiment_fallback": 238,
     "ready": 237,
     "validation_failed": 5,
-    "retry_queued": 2,
+    "retry_queued": 3,
     "unknown": 2,
-    "running": 5
+    "running": 4
   },
   "tasks": [
     {
@@ -90098,14 +90106,14 @@
     },
     {
       "slug": "ly-1219-a12bf8",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1797727206,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1797730062,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -90134,8 +90142,8 @@
     },
     {
       "slug": "ly-1220-a04534",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797727231,
         "failed": null,
@@ -90148,7 +90156,7 @@
       "run_id": 50560603151,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50560603151",
       "run_started_at": "2026-12-20T00:40:30Z",
-      "run_updated_at": "2026-12-20T00:40:39Z"
+      "run_updated_at": "2026-12-20T00:56:51Z"
     },
     {
       "slug": "ly-1220-59a243",
@@ -140430,14 +140438,31 @@
     },
     "ly-1220-a04534": {
       "id": 50560603151,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-20T00:40:30Z",
-      "updated_at": "2026-12-20T00:40:39Z",
+      "updated_at": "2026-12-20T00:56:51Z",
       "run_started_at": "2026-12-20T00:40:30Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50560603151",
       "run_number": 7783,
       "display_title": "中文源出片 · ly-1220-a04534"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 74,
+    "at_least_120s": 16,
+    "unknown_or_conflicting": 0,
+    "share": 0.21621621621621623,
+    "required_at_current_total": 45,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-13T00:59:31+00:00",
+      "end": "2026-12-20T00:59:31+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
