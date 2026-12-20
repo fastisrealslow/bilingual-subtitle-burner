@@ -1,0 +1,27 @@
+name: 历史稿件分界核对
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/linyuan-archive-retirement.yml]
+permissions:
+  contents: read
+concurrency: legacy-archive-retirement
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -m pip install -q requests
+      - name: 核对账号和历史稿件
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: python linyuan/archive_retirement.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: private-audit
+          path: /tmp/archive.cms
+          retention-days: 1
