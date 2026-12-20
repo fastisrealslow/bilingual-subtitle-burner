@@ -112,6 +112,28 @@ def match(report,stock,catalog,previous):
     return report
 
 
+def reconcile_public(report, state, get, check):
+    """Only after discovery: reconcile recent posts, including unscheduled edits."""
+    from platform_collections import OWNER_MID
+    active={(r['mission_id'],r['name']):r for r in report['topics'] if r['status']=='active'}
+    recent={p['bvid']:p['ts'] for v in state.get('published',{}).values() for p in v.get('parts',[])
+            if p.get('status')=='published' and p.get('ts') and 0<=report['checked_at']-p['ts']<3*86400
+            and re.fullmatch('BV[A-Za-z0-9]{10}',p.get('bvid') or '')}
+    for b in sorted(recent,key=recent.get,reverse=True)[:16]:
+        try:
+            v=get('api.bilibili.com','/x/web-interface/view',bvid=b)
+            if (v.get('owner',{}).get('mid')!=OWNER_MID or v.get('state')!=0
+                    or v.get('bvid')!=b or not v.get('mission_id')):
+                continue
+            for name in set(re.findall(r'#([^#\n]+)#',v.get('desc') or '')):
+                row=active.get((v['mission_id'],name))
+                if row is None or any(p['bvid']==b for p in row['post_checks']):
+                    continue
+                row['post_checks'].append(dict(bvid=b,status=check(b,row)))
+        except (KeyError,OSError,TypeError,ValueError):
+            report['errors']['post_checks']='unavailable'
+
+
 if __name__=='__main__':
     report=json.loads(Path('/tmp/discovery.json').read_bytes())
     if not report['feeds'] or not any(k not in report['errors'] for k in ('search:财经','search:商业')):
@@ -119,6 +141,9 @@ if __name__=='__main__':
     catalog=json.loads(CATALOG.read_bytes())
     previous=json.loads(REPORT.read_bytes()) if REPORT.exists() else {}
     match(report,inventory(),catalog,previous)
+    from activity_topics import public_data,check_topic
+    state=json.loads((ROOT/'.automation/fc_state.json').read_bytes())
+    reconcile_public(report,state,public_data,check_topic)
     REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     if catalog!=json.loads(CATALOG.read_bytes()):
         CATALOG.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')

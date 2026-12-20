@@ -76,3 +76,17 @@ def test_search_recovers_from_missing_recommendations():
     result=d.scan(Client(),100,pause=lambda _:None)
     assert result['topics'][0]['task_matches']==1 and result['errors']
     assert result['active_finance_tasks']==1
+
+
+def test_post_checks_cannot_seed_discovery_or_cross_missions():
+    from platform_collections import OWNER_MID
+    bvid='BV1234567890'
+    state={'published':{'s':dict(parts=[dict(bvid=bvid,ts=80,status='published')])}}
+    report=dict(checked_at=100,topics=[dict(ROW,status='active',post_checks=[])])
+    v=dict(bvid=bvid,state=0,owner=dict(mid=OWNER_MID),desc='#投资实录# #投资观察#',mission_id=92)
+    m.reconcile_public(report,state,lambda *a,**kw:v,None)
+    assert report['topics'][0]['post_checks']==[]
+    v['mission_id']=91
+    m.reconcile_public(report,state,lambda *a,**kw:v,lambda *a:'listed_on_official_topic')
+    assert len(report['topics'])==1
+    assert report['topics'][0]['post_checks']==[dict(bvid=bvid,status='listed_on_official_topic')]

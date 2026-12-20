@@ -1,11 +1,14 @@
 name: 财经活动自动发现与库存核对
 on:
+  schedule:
+    # Beijing 02:17, 08:17, 14:17, 20:17. GitHub may delay a scheduled run.
+    - cron: '17 0,6,12,18 * * *'
   workflow_dispatch:
   push:
     branches: [main]
     paths: [linyuan/activity_discovery.py, linyuan/activity_match.py, tests/test_linyuan_activity_discovery.py, .github/workflows/linyuan-activity-discovery.yml]
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: finance-activity-scan
   cancel-in-progress: false
@@ -18,7 +21,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -36,3 +38,19 @@ jobs:
           name: topic-discovery
           path: site/activity_discovery.json
           retention-days: 14
+
+      - name: 仅更新活动快照和核验通过的配对
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f site/activity_discovery.json linyuan/activity_topics.json
+          git diff --cached --quiet && exit 0
+          git commit -m '更新财经活动发现结果和可用话题'
+          git fetch --depth=1 origin main
+          if ! git diff --quiet HEAD^ FETCH_HEAD -- linyuan/activity_discovery.py linyuan/activity_match.py linyuan/activity_topics.json site/activity_discovery.json .github/workflows/linyuan-activity-discovery.yml; then
+            echo '活动配置或扫描代码已变化，保留主线版本'
+            exit 1
+          fi
+          git rebase --onto FETCH_HEAD HEAD^
+          git push origin HEAD:main
