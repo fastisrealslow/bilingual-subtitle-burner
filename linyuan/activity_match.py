@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from activity_discovery import FINANCE
-from activity_topics import resolve_topic,auto_option,auto_matches,evidence,content_score
+from activity_topics import resolve_topic,auto_option,auto_matches,evidence,content_score,automatic_media_ok
 
 ROOT = Path('linyuan')
 REPORT = Path('site/activity_discovery.json')
@@ -65,6 +65,7 @@ def match(report,stock,catalog,previous):
     rules=catalog.get('verified_rules',{})
     campaigns=[c for c in catalog['campaigns'] if c.get('managed_by')!=MANAGED]
     report.update(inventory_fresh=fresh,stock_count=len(parts) if fresh else None,eligible_pairs=0)
+    parts={sha:p for sha,p in parts.items() if automatic_media_ok(p)} if fresh else {}
     options=[]
     report['original_count']=sum(bool(evidence(catalog,sha,p)) for sha,p in parts.items()) if fresh else None
     for row in report['topics']:
@@ -85,6 +86,9 @@ def match(report,stock,catalog,previous):
         if option:
             options.append(option)
         row['auto_topic']=bool(option)
+        if option and option.get('prior_reward'):
+            row['duration_floor']=option['min_duration_sec']
+            row['prior_reward']=True
         row['content_matches']=sum(bool(content_score(option['topic_name'],p)) for p in parts.values()) if fresh and option else 0
         row.pop('card',None)
         if not fresh:
@@ -125,7 +129,21 @@ def match(report,stock,catalog,previous):
     return report
 
 
-def reconcile_public(report, state, get, check):
+def verify_submission(archive,row,bvid):
+    if (archive.get('bvid')!=bvid or archive.get('topic_id')!=row['topic_id']
+            or archive.get('mission_id')!=row['mission_id'] or archive.get('tid')!=207
+            or archive.get('copyright')!=1 or archive.get('state')!=0
+            or archive.get('no_public')!=0 or archive.get('is_only_self')!=0
+            or archive.get('source') or (archive.get('tag') or '').split(',')[0]!=row['name']
+            or '素材来源：' in (archive.get('desc') or '')):
+        return 'fields_differ'
+    statement=archive.get('creation_statement')
+    if statement and not (isinstance(statement,dict) and statement.get('id')==-1):
+        return 'statement_present'
+    return 'verified'
+
+
+def reconcile_public(report, state, get, check, read_archive=None):
     """Only after discovery: reconcile recent posts, including unscheduled edits."""
     from platform_collections import OWNER_MID
     active={(r['mission_id'],r['name']):r for r in report['topics'] if r['status']=='active'}
@@ -138,6 +156,16 @@ def reconcile_public(report, state, get, check):
             if (v.get('owner',{}).get('mid')!=OWNER_MID or v.get('state')!=0
                     or v.get('bvid')!=b or not v.get('mission_id')):
                 continue
+            if read_archive and v.get('aid'):
+                try:
+                    archive=read_archive(v['aid'])
+                    for row in active.values():
+                        if row['mission_id']!=v['mission_id']:
+                            continue
+                        result=verify_submission(archive,row,b)
+                        row.setdefault('submission_checks',[]).append(dict(bvid=b,result=result))
+                except (KeyError,OSError,ValueError,TypeError,AttributeError):
+                    report['errors']['submission_checks']='unavailable'
             for name in set(re.findall(r'#([^#\n]+)#',v.get('desc') or '')):
                 row=active.get((v['mission_id'],name))
                 if row is None or any(p['bvid']==b for p in row['post_checks']):
@@ -176,7 +204,12 @@ if __name__=='__main__':
             return public_data(host,path,**params)
     def lookup(b,row):
         return check_topic(b,row,reader=read)
-    reconcile_public(report,state,read,lookup)
+    def read_archive(aid):
+        try:
+            return client.call('/x/vupre/web/archive/view',params=dict(aid=aid))['archive']
+        except CollectionError as exc:
+            raise ValueError('creator read failed') from exc
+    reconcile_public(report,state,read,lookup,read_archive)
     REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     if catalog!=json.loads(CATALOG.read_bytes()):
         CATALOG.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')

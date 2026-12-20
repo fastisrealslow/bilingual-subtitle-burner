@@ -460,6 +460,7 @@ def test_event_mission_and_tag_or_plain_submission(case,monkeypatch,changed):
     def post(url,**kw):
         if url.endswith('/cover/up'):return orig_post(url,**kw)
         body=kw['json']
+        assert body['desc'].count('#投资实录#')==1 and 'source' not in body
         assert body['tag']=='投资实录,林园,投资' and body['mission_id']==91
         assert body['topic_id']==body['topic_detail']['from_topic_id']==42
         assert body['copyright']==1 and 'creation_statement' not in body

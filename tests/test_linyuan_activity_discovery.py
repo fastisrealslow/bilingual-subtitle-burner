@@ -142,3 +142,29 @@ def test_fresh_stock_deduplicates_topic_choice():
     assert report['original_count']==1 and report['eligible_pairs']==2
     matches=a.auto_matches(catalog['auto_topics'],catalog,A,part,101)
     assert matches[0]['topic_name']=='投资理财必看'
+
+
+def test_previous_reward_requires_fresh_binding_duration_and_evidence(monkeypatch):
+    import activity_topics as a
+    row,data=cardrow('商业财经哔门会')
+    monkeypatch.setattr(a,'REWARDED',{(42,91,row['name']):(row['card']['rule_url'],60)})
+    option=a.auto_option(row,100)
+    assert option['prior_reward'] and not a.auto_option(dict(row,mission_id=92),100)
+    assert not a.auto_option(dict(row,card=dict(row['card'],rule_url='changed')),100)
+    part=dict(title='效率提高成本降，生产型企业照样能赚钱',duration_sec=170)
+    catalog={'campaigns':[],'original_reviews':{A:dict(self_made=True,synthetic_media=False,evidence='record')}}
+    assert not a.auto_matches([option],{},A,part,101)
+    assert not a.auto_matches([option],catalog,A,dict(part,duration_sec=59),101)
+    rows=a.auto_matches([option],catalog,A,part,101)
+    assert a.resolve_topic(rows,A,60,101,reader=lambda *x,**kw:data)['mission_id']==91
+    assert not a.resolve_topic(rows,A,59,101,reader=lambda *x,**kw:data)
+    for key in ('creation_statement','synthetic_media','ai_voice','ai_generated','synthetic_video'):
+        assert not a.select_topic(None,A,170,101,dict(part,**{key:True}))
+
+
+def test_archive_fields_separate_from_listing():
+    archive=dict(bvid='BVtest',topic_id=42,mission_id=91,tid=207,copyright=1,state=0,
+                 no_public=0,is_only_self=0,source='',tag=ROW['name']+',林园')
+    assert m.verify_submission(archive,ROW,'BVtest')=='verified'
+    assert m.verify_submission(dict(archive,creation_statement={'id':1}),ROW,'BVtest')=='statement_present'
+    assert m.verify_submission(dict(archive,copyright=3),ROW,'BVtest')=='fields_differ'

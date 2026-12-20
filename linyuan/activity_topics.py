@@ -60,11 +60,34 @@ def topic_card(row, data, now):
                 description=item.get('description') or '')
 
 
+# Confirmed reward on a prior submission. Only reuse the binding and
+# duration floor, never the old file's authorship, statement or bonus status.
+REWARDED = {
+    (1327208,4074873,'商业财经哔门会'):
+        ('https://www.bilibili.com/blackboard/era/s3qNYXQ3uIRM1foX.html',60),
+}
+
+
+def automatic_media_ok(part):
+    return (not any(part.get(k) for k in ('synthetic_media','creation_statement','ai_generated',
+                                         'ai_voice','synthetic_voice','synthetic_video'))
+            and part.get('render_mode')!='audio_card'
+            and not re.search(r'AI生成|AI配音|人工智能合成',part.get('title') or '',re.I))
+
+
 def auto_option(row,now):
     card=row.get('card')
     if row['status']!='active' or not card or row.get('task_matches'):
         return None
     name=row['name']
+    prior=REWARDED.get((row['topic_id'],row['mission_id'],name))
+    if prior:
+        if card['rule_url']!=prior[0] or card['deadline']<=now:
+            return None
+        return dict(topic_id=row['topic_id'],topic_name=name,mission_id=row['mission_id'],
+                    entry='official_topic_only',rule_url=prior[0],opens_at=now,
+                    closes_at=min(now+12*3600,card['deadline']),min_duration_sec=prior[1],
+                    managed_by=AUTO,prior_reward=True)
     text=' '.join([name,card['description'],card['event'],row.get('summary') or ''])
     # Special formats, gated tasks and nonstandard requirements are never
     # inferred from an open topic. They still use the exact-rule route.
@@ -95,8 +118,7 @@ def evidence(catalog,sha,part):
             return None
     if (not isinstance(review,dict) or review.get('self_made') is not True
             or review.get('synthetic_media') is not False or not isinstance(review.get('evidence'),str)
-            or not review['evidence'].strip() or part.get('synthetic_media')
-            or part.get('render_mode')=='audio_card' or part.get('creation_statement')):
+            or not review['evidence'].strip() or not automatic_media_ok(part)):
         return None
     return review
 
@@ -104,6 +126,8 @@ def evidence(catalog,sha,part):
 def content_score(name,part):
     if re.search('访谈|对谈|采访',name) and not (part.get('interview_context') or part.get('content_type')=='full_interview'):
         return 0
+    if any(name==k[2] for k in REWARDED):
+        return 20 if any(re.search(words,part.get('title') or '') for _,words in TRACKS) else 0
     return max([0]+[10-i for i,(subject,words) in enumerate(TRACKS)
                     if re.search(subject,name) and re.search(words,part.get('title') or '')])
 
@@ -118,6 +142,8 @@ def auto_matches(options,catalog,sha,part,now):
     ranked=[]
     for option in options:
         if not option['opens_at']<=now<option['closes_at']:
+            continue
+        if option.get('min_duration_sec',0) > (part.get('duration_sec') or 0):
             continue
         name=option['topic_name']
         if any(key in review and val not in review[key] for key,val in
@@ -161,7 +187,9 @@ def resolve_topic(rows, sha256, duration_sec, now, *, reader=public_data):
         if row.get('managed_by')==AUTO:
             live=topic_card(dict(topic_id=topic_id,name=name),details,now)
             status=dict(card=live,status='active',name=name,topic_id=topic_id,mission_id=row['mission_id'])
-            if not live or live['rule_url']!=row['rule_url'] or not auto_option(status,now):
+            expected=auto_option(status,now)
+            if (not expected or live['rule_url']!=row['rule_url']
+                    or duration_sec<expected['min_duration_sec']):
                 continue
         if topic.get('id') == topic_id and topic.get('name') == name:
             return dict(mission_id=row.get("mission_id"),original_sha256=sha256, copyright_requested=1, topic_id=topic_id, topic_name=name, rule_url=row['rule_url'],
@@ -170,9 +198,13 @@ def resolve_topic(rows, sha256, duration_sec, now, *, reader=public_data):
 
 
 def select_topic(gh, sha256, duration_sec, now, part=None):
+    part=dict(part or {},duration_sec=duration_sec)
+    if not automatic_media_ok(part):
+        return None
     catalog = json.loads(gh('GET', f'/contents/{CATALOG}?ref=main', raw=True, timeout=5))
     options=auto_matches(catalog.get('auto_topics',[]),catalog,sha256,part or {},now)
-    return resolve_topic(catalog['campaigns']+options, sha256, duration_sec, now)
+    campaigns=[row for row in catalog['campaigns'] if row.get('mission_id')]
+    return resolve_topic(campaigns+options, sha256, duration_sec, now)
 
 
 def append_topic_argument(cmd, topic, now=None):

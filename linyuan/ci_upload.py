@@ -156,6 +156,12 @@ def execute(cmd,expected_sha256,owner_mid,*,topic_closes_at=None):
                         topic_detail=dict(from_topic_id=submission['topic_id'],from_source='arc.web.activity'))
                     tags=[name]+[t.strip() for t in data.tag.split(',') if t.strip() and t.strip()!=name]
                     submission['tag']=','.join(tags[:10])
+                    marker=f'#{name}#'
+                    desc='\n'.join(line for line in data.desc.splitlines()
+                                   if not re.match(r'^\s*素材来源[：:]',line)).strip()
+                    if marker not in desc and len(desc)+len(marker)+1<=2000:
+                        desc=marker+'\n'+desc
+                    submission['desc']=desc
                 submission['copyright'] = 1
                 submission.pop('source',None)
                 if submission.get('creation_statement'):
