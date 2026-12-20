@@ -255782,7 +255782,8 @@
    },
    "last_error": "完整观点验收未通过：standalone_opening；完整性理由：整段对话为嘉宾对主持人问题的连续回应，缺乏独立的观点表达（如‘我认为’‘建议’‘结论是’等），所有语句均为事实描述或解释性内容，无法构成可独立成片的完整观点单元。；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-4cb0664637a9e69d77818b56",
@@ -255805,7 +255806,60 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-08-23T13:58:34+08:00"
+   "publish_time": "2026-08-23T13:58:34+08:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-4cb0664637a9e69d77818b56",
+    "run_id": 50636256326,
+    "artifact_id": 17371701749,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "92164c1c7e9a3526aab7d902aa0250242130da9004676b8c01cdda7f011f402e",
+     "duration_sec": 475.8,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5335076055285943"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "画内字幕在第 14 个抽检帧可能遮住人物面部"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "单人取景可能裁切林园"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "画内字幕在第 25 个抽检帧可能遮住人物面部"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "单人取景可能裁切林园"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50636256326,
+    "artifact_id": 17371701749,
+    "name": "production-reject-ly-recut-4cb0664637a9e69d77818b56",
+    "retained": true
+   },
+   "last_error": "画内字幕在第 14 个抽检帧可能遮住人物面部",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-852da24400a10e8043e11d4a",
@@ -412689,6 +412743,13 @@
    "video_id": "https://f.video.weibocdn.com/u0/opfvVE1ggx08B6kr0ei4010412037pQt0E020.mp4",
    "ts": 1797778556,
    "error": "完整观点验收未通过：standalone_opening；完整性理由：整段对话为嘉宾对主持人问题的连续回应，缺乏独立的观点表达（如‘我认为’‘建议’‘结论是’等），所有语句均为事实描述或解释性内容，无法构成可独立成片的完整观点单元。；原文问题：[]"
+  },
+  {
+   "slug": "ly-recut-4cb0664637a9e69d77818b56",
+   "key": "ly-recut-4cb0664637a9e69d77818b56",
+   "video_id": "https://f.video.weibocdn.com/u0/PEI3uAuZgx08AdYhW2Os01041201y9zE0E010.mp4",
+   "ts": 1797779124,
+   "error": "画内字幕在第 14 个抽检帧可能遮住人物面部"
   }
  ],
  "reviewed_third_video_0910": {
