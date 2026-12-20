@@ -37,6 +37,17 @@ jobs:
                   data=c.call('/x/up-activity-interface/'+path, public=True)
                   result[path]=any(k in str(data) for k in ('商业财经哔门会','商业财经年度观察'))
               except CollectionError as e:result[path]=str(e)
+          from bili_archive_status import archive_status
+          bvid='BV17sUpzNEfq'
+          status=archive_status([bvid],275211725,os.environ['BILIBILI_COOKIES'],include_statistics=True,max_pages=1)
+          result['post']=[{k:v for k,v in item.items() if k not in ('available_stat_fields','available_archive_fields')} for item in status.get('videos',[])]
+          try:
+              view=c.call('/x/vupre/web/archive/view',params=dict(aid=117816539744225))
+              a=view.get('archive') or {}
+              if a.get('bvid')==bvid or str(a.get('aid'))=='117816539744225':
+                  result['binding']={k:a.get(k) for k in ('bvid','title','mission_id','tid','topic_id','topic_name','tag','creation_statement','copyright','is_only_self','no_public')}
+              else:result['view_keys']=list(view)
+          except CollectionError as e:result['view']=str(e)
           open('/tmp/topic-report.json','w').write(json.dumps(result,ensure_ascii=False))
           PY
       - uses: actions/upload-artifact@v4
