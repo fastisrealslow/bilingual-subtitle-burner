@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797771037,
+  "updated_at": 1797771315,
   "inventory_updated_at": 1797771021,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8813,
+      "shortfall": 1187
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -671,7 +671,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797771034,
+    "updated_at": 1797771312,
     "records": 25231,
     "video_records": 22548,
     "initial_candidates": 245,
@@ -680,8 +680,8 @@
     "known_duration_candidates": 11,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 12321,
-      "already_attempted_or_cooling": 6496,
+      "speaker_unconfirmed": 12320,
+      "already_attempted_or_cooling": 6497,
       "clip_title": 2177,
       "reference_only": 1068,
       "unrelated": 119,
@@ -846,7 +846,7 @@
   },
   "counts": {
     "complete": 260,
-    "failed": 4095,
+    "failed": 4096,
     "paused": 12,
     "interrupted": 21,
     "excluded": 132,
@@ -90928,11 +90928,11 @@
     },
     {
       "slug": "ly-recut-b784c26a14264f7c7c89c770",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的核心观点在于区分‘价值投资’与‘长期投资’的关系，并强调其投资策略是基于对市场环境的动态设计，而非固守某种特定风格或体系。尽管表达中有口语重复和语气词，但核心逻辑完整：先否定将两者简单划等号，再通过假设性例子（医药牛市）说明策略灵活性，最后总结只要不操纵市场即可。该段内容可独立成片，无需依赖上下文。；原文问题：[[\"如果说是，我就告诉你，我都如果说这个呃医药行业是大牛市，我一定是长，我也不会长期投资。\", \"口语重复与停顿不影响理解：'如果说是，我就告诉你，我都如果说这个呃医药行业是大牛市'中'如果说是'和'我都如果说'为冗余表达，但语义清晰；'呃'为正常语气词。\"], [\"嗯啊，长这个价值投资不等于长期投资。\", \"'嗯啊'为自然过渡语气，无歧义。\"], [\"在一定时期，你你你你这这个你你是针对市场来设计的，是吧？\", \"'你你你你这这个你你是'为典型口吃重复，但不影响语义理解；'是吧？'为寻求确认的口语习惯，非错误。\"]]",
       "signature": {
         "ts": 1797769010,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -90942,7 +90942,7 @@
       "run_id": 50623963803,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50623963803",
       "run_started_at": "2026-12-20T12:16:49Z",
-      "run_updated_at": "2026-12-20T12:17:10Z"
+      "run_updated_at": "2026-12-20T12:50:39Z"
     },
     {
       "slug": "ly-1220-8b91dc",
@@ -90979,6 +90979,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50626634234",
       "run_started_at": "2026-12-20T12:42:44Z",
       "run_updated_at": "2026-12-20T12:42:53Z"
+    },
+    {
+      "slug": "ly-1220-7d5a0d",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797771256,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50627785911,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50627785911",
+      "run_started_at": "2026-12-20T12:54:15Z",
+      "run_updated_at": "2026-12-20T12:54:24Z"
     }
   ],
   "runs": {
@@ -141626,6 +141644,17 @@
       "run_number": 7839,
       "display_title": "中文源出片 · ly-recut-e0095640a591951ff91d167d"
     },
+    "ly-1220-7d5a0d": {
+      "id": 50627785911,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-20T12:54:15Z",
+      "updated_at": "2026-12-20T12:54:24Z",
+      "run_started_at": "2026-12-20T12:54:15Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50627785911",
+      "run_number": 7844,
+      "display_title": "中文源出片 · ly-1220-7d5a0d"
+    },
     "ly-recut-74d3d114700730c58a28cf08": {
       "id": 50626634234,
       "status": "in_progress",
@@ -141650,10 +141679,10 @@
     },
     "ly-recut-b784c26a14264f7c7c89c770": {
       "id": 50623963803,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-20T12:16:49Z",
-      "updated_at": "2026-12-20T12:17:10Z",
+      "updated_at": "2026-12-20T12:50:39Z",
       "run_started_at": "2026-12-20T12:16:49Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50623963803",
       "run_number": 7841,
@@ -141670,5 +141699,22 @@
       "run_number": 7840,
       "display_title": "中文源出片 · ly-recut-a486a932c5b9bcac06094196"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 76,
+    "at_least_120s": 17,
+    "unknown_or_conflicting": 0,
+    "share": 0.2236842105263158,
+    "required_at_current_total": 46,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-13T12:55:15+00:00",
+      "end": "2026-12-20T12:55:15+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 4
   }
 }
