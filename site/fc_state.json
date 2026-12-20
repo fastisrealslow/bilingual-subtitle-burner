@@ -253255,7 +253255,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-09-22T12:21:00+00:00"
+   "publish_time": "2026-09-22T12:21:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-0d9e1230488bc0b39b58a8a5",
+    "run_id": 50610603065,
+    "artifact_id": 17359914207,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9d92efb16785fecf9925a030767b6adee76fa513e1e0c012d18367e95e40d594",
+     "duration_sec": 77.8,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1iMhJ6tEG5"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "单人取景可能裁切林园"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50610603065,
+    "artifact_id": 17359914207,
+    "name": "production-reject-ly-recut-0d9e1230488bc0b39b58a8a5",
+    "retained": true
+   },
+   "last_error": "单人取景可能裁切林园",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -409854,6 +409887,13 @@
    "video_id": "BV1TkfCBSEN5",
    "ts": 1797760055,
    "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代"
+  },
+  {
+   "slug": "ly-recut-0d9e1230488bc0b39b58a8a5",
+   "key": "ly-recut-0d9e1230488bc0b39b58a8a5",
+   "video_id": "BV1iMhJ6tEG5",
+   "ts": 1797761969,
+   "error": "单人取景可能裁切林园"
   }
  ],
  "reviewed_third_video_0910": {
