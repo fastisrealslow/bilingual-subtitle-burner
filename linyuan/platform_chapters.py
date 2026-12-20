@@ -1,25 +1,109 @@
-"""Check creator rules and existing chapters for our own single-page releases."""
-import os
+"""Sync only official chapters on own public, single-part videos. No archive edits."""
+import argparse
 import json
-from platform_collections import Client, CollectionError
+import os
+import time
+from pathlib import Path
+
+from platform_collections import Client, CollectionError, OWNER_MID
+import re
 
 
-def inspect(client, bvid):
+def plan(desc, duration):
+    """Use only the initial, contiguous chapter list. Never infer a new investment claim."""
+    if type(duration) is not int or duration <= 0:
+        return []
+    marks = []
+    for line in (desc or '').strip().splitlines():
+        match = re.fullmatch(r'([0-9]{2}):([0-5][0-9]) +([一-龥a-zA-Z0-9]{1,16})', line.strip())
+        if not match:
+            if not marks or re.match(r'\s*\d+[:：]', line):
+                return []
+            break
+        m, s, title = match.groups()
+        start = int(m) * 60 + int(s)
+        if start >= duration or (marks and start <= marks[-1][0]):
+            return []
+        marks.append((start, title))
+    if len(marks) < 2 or len({name for _, name in marks}) != len(marks):
+        return []
+    if marks[0][0] > 0:
+        marks.insert(0, (0, '开场'))
+    if len(marks) > 10:
+        return []
+    cards = []
+    for index, (start, title) in enumerate(marks):
+        end = marks[index + 1][0] if index + 1 < len(marks) else duration
+        if end - start < (5 if index else 1):
+            return []
+        cards.append({'from': start, 'to': end, 'content': title})
+    return cards
+
+
+def matches(rows, cards):
+    if not isinstance(rows, list) or len(rows) != len(cards):
+        return False
+    return all(all(r.get(k) == c[k] for k in ('from', 'to', 'content')) for r, c in zip(rows, cards))
+
+
+def sync(client, bvid, apply=False, expected_cid=None):
     video = client.video(bvid)
     ids = dict(aid=video['aid'], cid=video['cid'])
-    rules = client.call('/x/web/viewpoint/rule', params=dict(ids, bvid=bvid))
-    cards = client.call('/x/web/allcards', params=ids)
-    return dict(bvid=bvid, duration=video['duration'], rules=rules.get('chapters'),
-                keys=list(cards or {}), catalog=[row.get('type') for row in (cards or {}).get('catalog') or []])
+    result = dict(bvid=bvid, cid=ids['cid'])
+    if (video.get('state') != 0 or video.get('owner', {}).get('mid') != OWNER_MID
+            or video.get('bvid') != bvid or video['pages'][0]['cid'] != ids['cid']
+            or (expected_cid and ids['cid'] != expected_cid)):
+        return dict(result, status='video_changed')
+    cards = plan(video['desc'], video['duration'])
+    if not cards:
+        return dict(result, status='no_index')
+    rules = client.call('/x/web/viewpoint/rule', params=dict(ids, bvid=bvid)).get('chapters') or {}
+    if (len(cards) > (rules.get('limit') or 0)
+            or any(c['to'] - c['from'] < (rules.get('stay', 5) if i else rules.get('first_min_duration', 1))
+                   for i, c in enumerate(cards))):
+        return dict(result, status='ineligible')
+    result.update(cards=cards)
+
+    def player():
+        data = client.call('/x/player/v2', public=True, params=ids)
+        return data.get('view_points') or []
+
+    def catalog():
+        data = client.call('/x/web/allcards', params=ids)
+        if data is None:
+            return []
+        if 'catalog' not in data:
+            raise CollectionError('unknown_catalog')
+        return data['catalog'] or []
+
+    points = player()
+    if points:
+        return dict(result, status='verified' if matches(points, cards) else 'existing_player')
+    if catalog():
+        return dict(result, status='existing_editor')
+    if not apply:
+        return dict(result, status='ready')
+    # Never retry an ambiguous mutation. Only re-read the creator and player views.
+    try:
+        client.call('/x/web/card/submit', form=True,
+                    payload=dict(ids, type=2, permanent='true',
+                                 cards=json.dumps(cards, ensure_ascii=False, separators=(',', ':'))))
+    except CollectionError as exc:
+        return dict(result, status='unconfirmed', error=str(exc))
+    result.update(status='accepted')
+    try:
+        rows = catalog()
+        result['editor_match'] = any(r.get('type') == 2 and matches(r.get('cards'), cards) for r in rows)
+        points = player()
+        if matches(points, cards):
+            result['status'] = 'verified'
+    except CollectionError as exc:
+        result['read_error'] = str(exc)
+    return result
 
 
 if __name__ == '__main__':
     client = Client(os.environ['BILIBILI_COOKIES'])
     client.identity()
-    result = []
-    for bvid in ['BV1stmozTEux', 'BV1jbmUzeEEN']:
-        try:
-            result.append(inspect(client, bvid))
-        except CollectionError as exc:
-            result.append(dict(bvid=bvid, error=str(exc)))
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(sync(client, 'BV1stmozTEux', apply=True, expected_cid=44525749863),
+                     ensure_ascii=False))

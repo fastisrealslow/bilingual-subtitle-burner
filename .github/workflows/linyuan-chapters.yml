@@ -23,6 +23,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install requests pytest
+      - run: python -m pytest -q tests/test_linyuan_platform_chapters.py
       - name: 核验账号及播放器章节
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
