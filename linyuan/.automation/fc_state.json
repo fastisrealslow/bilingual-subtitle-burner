@@ -250566,7 +250566,40 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2023-03-23T16:38:35+08:00"
+   "publish_time": "2023-03-23T16:38:35+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-10d17f",
+    "run_id": 50558538513,
+    "artifact_id": 17338462256,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "584d252036f2129a0ba633109c894dd1712a3cbbd0604ff7d24e67407753b1b3",
+     "duration_sec": 126.15,
+     "resolution": {
+      "width": 662,
+      "height": 1174,
+      "short_edge": 662
+     },
+     "source_url": "https://m.weibo.cn/detail/4882493876210431"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50558538513,
+    "artifact_id": 17338462256,
+    "name": "production-reject-ly-1220-10d17f",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV13Ku363EeM",
@@ -250612,7 +250645,17 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2020-09-13T22:26:03+08:00"
+   "publish_time": "2020-09-13T22:26:03+08:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50559551344,
+    "artifact_id": 17338930646,
+    "name": "source-reject-ly-1220-3a4608",
+    "retained": true
+   },
+   "last_error": "原始素材短边 368 < 480（368x640），画质不达标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "key": "weibo_search:5068818984734117",
@@ -405649,6 +405692,20 @@
    "video_id": "https://f.video.weibocdn.com/002qNYEKgx07H9a9HDJu01041202E2SA0E010.mp4",
    "ts": 1797725791,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1220-3a4608",
+   "key": "weibo_search:4548822099298959",
+   "video_id": "https://f.video.weibocdn.com/002lG7yXgx07GgvU2oYn01041200q76q0E010.mp4",
+   "ts": 1797727117,
+   "error": "原始素材短边 368 < 480（368x640），画质不达标"
+  },
+  {
+   "slug": "ly-1220-10d17f",
+   "key": "weibo_search:4882493876210431",
+   "video_id": "https://f.video.weibocdn.com/o0/5b3uqb8Glx0845GRdTuo01041200oIHC0E010.mp4",
+   "ts": 1797727118,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
