@@ -94,3 +94,21 @@ def test_preexisting_highlights_and_failed_submit_are_not_replaced():
     c.call = uncertain
     assert C.sync(c, 'a', True)['status'] == 'unconfirmed'
     assert len(c.posts) == 1
+
+
+def test_publication_delay_uses_only_reads():
+    c = Fake()
+    row = C.sync(c, 'a', True)
+    row['status'] = 'accepted'
+    c.catalog = {'catalog': [{'type': 2, 'cards': c.points}]}
+    c.points = []
+    waits = []
+    def advance(seconds):
+        waits.append(seconds)
+        if len(waits) == 2:
+            c.points = row['cards']
+    C.verify_accepted(c, [row], advance)
+    assert row['status'] == 'verified' and 'recheck' not in row
+    assert waits == [100, 80] and len(c.posts) == 1
+    C.verify_accepted(c, [row], advance)
+    assert waits == [100, 80]

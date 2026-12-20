@@ -70,7 +70,7 @@ def sync(client, bvid, apply=False, expected_cid=None, receipt=None):
     result.update(cards=cards)
 
     def player():
-        data = client.call('/x/player/v2', public=True, params=ids)
+        data = client.call('/x/player/v2', public=True, params=dict(ids, ts=int(time.time())))
         if data.get('cid') != ids['cid'] or data.get('aid') != ids['aid'] or 'view_points' not in data:
             raise CollectionError('unknown_player')
         return data.get('view_points') or []
@@ -139,16 +139,12 @@ def run(client, state, now, apply=False):
     return results
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--apply', action='store_true')
-    args = parser.parse_args()
-    client = Client(os.environ['BILIBILI_COOKIES'])
-    state = json.loads((Path(__file__).parent / '.automation/fc_state.json').read_text())
-    rows = run(client, state, time.time(), apply=args.apply)
+def verify_accepted(client, rows, sleep=time.sleep):
     # Player propagation normally lags editor acceptance. All subsequent checks are read-only.
-    if any(row['status'] == 'accepted' for row in rows):
-        time.sleep(100)
+    for delay in (100, 80):
+        if not any(row['status'] == 'accepted' for row in rows):
+            return
+        sleep(delay)
         for row in rows:
             if row['status'] != 'accepted':
                 continue
@@ -156,10 +152,22 @@ if __name__ == '__main__':
                 check = sync(client, row['bvid'], expected_cid=row['cid'])
                 if check['status'] == 'verified' and check['cards'] == row['cards']:
                     row['status'] = 'verified'
+                    row.pop('recheck', None)
+                    row.pop('read_error', None)
                 else:
                     row['recheck'] = check['status']
             except CollectionError as exc:
                 row['read_error'] = str(exc)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--apply', action='store_true')
+    args = parser.parse_args()
+    client = Client(os.environ['BILIBILI_COOKIES'])
+    state = json.loads((Path(__file__).parent / '.automation/fc_state.json').read_text())
+    rows = run(client, state, time.time(), apply=args.apply)
+    verify_accepted(client, rows)
     print(json.dumps(rows, ensure_ascii=False))
     if any(row['status'] in ('unconfirmed', 'read_failed') for row in rows):
         raise SystemExit(1)
