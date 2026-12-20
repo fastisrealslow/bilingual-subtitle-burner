@@ -252697,7 +252697,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"非常感谢林岩导师为我们呈现的压轴的大咖分享啊。\", \"suspect_quote\": \"林岩\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，ASR 识别为“林岩”属于专名错写，需核实原音。\"}, {\"sentence_id\": 1, \"quote\": \"那林岩导师，我们也申请一下，我们请呃申请几个名额，我们现场给您提一些问题，好不好？\", \"suspect_quote\": \"呃申请\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词“呃”与动词“申请”粘连，需核实原音确认是否为口误或重复。\"}, {\"sentence_id\": 3, \"quote\": \"来，我这干巴巴的讲啊，他有个体会不一样，所以你就你们就把跟我讲的就是体会不一样的，你说出来，我都能给你解答。\", \"suspect_quote\": \"干巴巴的讲啊\", \"kind\": \"unintelligible_term\", \"reason\": \"口语表达松散，需核实原音确认具体措辞及语境。\"}, {\"sentence_id\": 4, \"quote\": \"好，我们现场互动起来，来举手，我们这位，韩，来，话筒递给韩总，韩总啊。\", \"suspect_quote\": \"韩总\", \"kind\": \"unintelligible_term\", \"reason\": \"仅识别出姓氏“韩”，未识别全名，需核实原音确认完整称呼。\"}, {\"sentence_id\": 8, \"quote\": \"因为以往老师讲的全部都是高科技，AR这个股票基金。\", \"suspect_quote\": \"AR这个股票基金\", \"kind\": \"unintelligible_term\", \"reason\": \"“高科技”与\", \"reported_suspect_quote\": \"AR 这个股票基金\", \"quote_binding\": \"unique_contiguous_cjk_latin_layout_space\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-efac26d77653a1f3b50402df",
@@ -252958,7 +252959,92 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-02-24T04:38:14+00:00"
+   "publish_time": "2026-02-24T04:38:14+00:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-662902946aa7a3f701e32cf0",
+    "run_id": 50601406750,
+    "artifact_id": 17358912960,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "792dc3ea8863b8f51d199305e47f0e23e20e4fcd1dd16068f4eb3cb39fa59ed4",
+     "duration_sec": 1324.9,
+     "resolution": {
+      "width": 1280,
+      "height": 640,
+      "short_edge": 640
+     },
+     "source_url": "https://www.bilibili.com/video/BV1TkfCBSEN5"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段以主持人串场语'那我们就回过来谈谈您这个最近一直说的非常看好的这个大健康赛道吧'结尾，属于无关话题或片头预告寒暄拼凑，破坏了完整表达；且嘉宾在句 7 后未再补充新观点，直接跳转至主持人串场，导致回答被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾明确回避了对产业趋势是否考虑的正面回答，转而陈述个人精力限制及节日祝愿，未形成针对该议题的独立观点表达。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50601406750,
+    "artifact_id": 17358912960,
+    "name": "production-reject-ly-recut-662902946aa7a3f701e32cf0",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-3bd1394aa99d7e73b7359e9e",
@@ -409714,6 +409800,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/eZUfFQpZlx08BcDrNFvq0104120HSwbF0E0g0.mp4",
    "ts": 1797758411,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"非常感谢林岩导师为我们呈现的压轴的大咖分享啊。\", \"suspect_quote\": \"林岩\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，ASR 识别为“林岩”属于专名错写，需核实原音。\"}, {\"sentence_id\": 1, \"quote\": \"那林岩导师，我们也申请一下，我们请呃申请几个名额，我们现场给您提一些问题，好不好？\", \"suspect_quote\": \"呃申请\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词“呃”与动词“申请”粘连，需核实原音确认是否为口误或重复。\"}, {\"sentence_id\": 3, \"quote\": \"来，我这干巴巴的讲啊，他有个体会不一样，所以你就你们就把跟我讲的就是体会不一样的，你说出来，我都能给你解答。\", \"suspect_quote\": \"干巴巴的讲啊\", \"kind\": \"unintelligible_term\", \"reason\": \"口语表达松散，需核实原音确认具体措辞及语境。\"}, {\"sentence_id\": 4, \"quote\": \"好，我们现场互动起来，来举手，我们这位，韩，来，话筒递给韩总，韩总啊。\", \"suspect_quote\": \"韩总\", \"kind\": \"unintelligible_term\", \"reason\": \"仅识别出姓氏“韩”，未识别全名，需核实原音确认完整称呼。\"}, {\"sentence_id\": 8, \"quote\": \"因为以往老师讲的全部都是高科技，AR这个股票基金。\", \"suspect_quote\": \"AR这个股票基金\", \"kind\": \"unintelligible_term\", \"reason\": \"“高科技”与\", \"reported_suspect_quote\": \"AR 这个股票基金\", \"quote_binding\": \"unique_contiguous_cjk_latin_layout_space\"}]"
+  },
+  {
+   "slug": "ly-recut-662902946aa7a3f701e32cf0",
+   "key": "ly-recut-662902946aa7a3f701e32cf0",
+   "video_id": "BV1TkfCBSEN5",
+   "ts": 1797760055,
+   "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代"
   }
  ],
  "reviewed_third_video_0910": {
