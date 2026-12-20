@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797802287,
+  "updated_at": 1797802516,
   "inventory_updated_at": 1797802276,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8860,
+      "shortfall": 1140
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 19,
-    "active_or_recovering_sources": 1,
+    "active_or_recovering_sources": 3,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -671,7 +671,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797802285,
+    "updated_at": 1797802514,
     "records": 25290,
     "video_records": 22606,
     "initial_candidates": 237,
@@ -784,13 +784,14 @@
     "complete": 260,
     "failed": 4116,
     "paused": 12,
-    "interrupted": 22,
+    "interrupted": 21,
     "excluded": 132,
     "experiment_fallback": 237,
     "ready": 236,
     "validation_failed": 5,
-    "retry_queued": 1,
-    "unknown": 2
+    "retry_queued": 2,
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -91223,14 +91224,14 @@
     },
     {
       "slug": "ly-1220-e519f8",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1797792188,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1797803269,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -91238,6 +91239,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50664840420",
       "run_started_at": "2026-12-20T18:43:08Z",
       "run_updated_at": "2026-12-20T21:27:22Z"
+    },
+    {
+      "slug": "ly-1220-33df24",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797802463,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50682954557,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50682954557",
+      "run_started_at": "2026-12-20T21:34:23Z",
+      "run_updated_at": "2026-12-20T21:34:47Z"
     }
   ],
   "runs": {
@@ -142126,6 +142145,34 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50664840420",
       "run_number": 7867,
       "display_title": "中文源出片 · ly-1220-e519f8"
+    },
+    "ly-1220-33df24": {
+      "id": 50682954557,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-20T21:34:23Z",
+      "updated_at": "2026-12-20T21:34:47Z",
+      "run_started_at": "2026-12-20T21:34:23Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50682954557",
+      "run_number": 7868,
+      "display_title": "中文源出片 · ly-1220-33df24"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 63,
+    "at_least_120s": 15,
+    "unknown_or_conflicting": 0,
+    "share": 0.23809523809523808,
+    "required_at_current_total": 38,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-13T21:35:16+00:00",
+      "end": "2026-12-20T21:35:16+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 4
   }
 }
