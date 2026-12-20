@@ -35,6 +35,7 @@ def test_never_post_twice(tmp_path,monkeypatch):
     monkeypatch.setattr(m,'ROOT',tmp_path)
     monkeypatch.setattr(m.subprocess,'run',lambda *a,**kw:None)
     m.reserve(B,'hello')
+    monkeypatch.setattr(m.time,'time',lambda:10**11)
     assert m.process(None,P,[],True)['status']=='reserved'
     with pytest.raises(FileExistsError):m.reserve(B,'changed')
 
@@ -45,3 +46,21 @@ def test_own_reply_blocks_send(tmp_path,monkeypatch):
         def video(self,b):
             return dict(O,desc='00:00 开场\n00:24 估值怎么看才合理')
     assert m.process(Client(),P,[],True)['status']=='existing_or_incomplete'
+
+def test_verify_reserved_without_reposting(tmp_path,monkeypatch):
+    monkeypatch.setattr(m,'ROOT',tmp_path)
+    monkeypatch.setattr(m.subprocess,'run',lambda *a,**kw:None)
+    monkeypatch.setenv('BILIBILI_COOKIES','test')
+    url='https://www.bilibili.com/video/'+B
+    m.reserve(B,url)
+    class Client:
+        def __init__(self,*args):
+            self.session=type('Session',(),dict(cookies={}))()
+        def video(self,b):
+            return dict(aid=12)
+        def call(self,path,**kw):
+            assert path=='/x/v2/reply/main' and 'payload' not in kw
+            return dict(cursor=dict(is_end=True,all_count=1),replies=[
+                dict(state=0,rpid=42,mid=m.OWNER_MID,content=dict(message=url,jump_url={url:dict(state=0)}))])
+    monkeypatch.setattr(m,'Client',Client)
+    assert m.process(Client(),P,[],True)==dict(status='public',rpid='42',link_recognized=True)

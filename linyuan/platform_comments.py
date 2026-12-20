@@ -70,12 +70,27 @@ def stamp(card):
 
 
 def replies(c,v):
-    d=c.call('/x/v2/reply',public=True,params=dict(type=1,oid=v['aid'],pn=1,ps=20,sort=0))
+    d=c.call('/x/v2/reply/main',public=True,params=dict(type=1,oid=v['aid'],next=0,mode=2))
     rows=list(d.get('replies') or [])
     rows.extend(d.get('top_replies') or [])
     if (d.get('top') or {}).get('upper'):
         rows.append(d['top']['upper'])
-    return [r for r in rows if str(r['mid'])==str(OWNER_MID)],d['page']['count']
+    cursor=d['cursor']
+    return [r for r in rows if str(r['mid'])==str(OWNER_MID)],(cursor['all_count'] if cursor['is_end'] else 21)
+
+
+def public_receipt(v,digest):
+    public=Client(os.environ['BILIBILI_COOKIES'])
+    public.session.cookies.clear()
+    for r in replies(public,v)[0]:
+        body=r['content']
+        message=body['message']
+        if r.get('state')!=0 or hashlib.sha256(message.encode()).hexdigest()!=digest:
+            continue
+        url=next((w for w in message.split() if w.startswith('https://')),None)
+        return dict(status='public',rpid=str(r['rpid']),link_recognized=(
+            (body.get('jump_url') or {}).get(url,{}).get('state')==0 if url else None))
+    return dict(status='pending_verification')
 
 
 def reserve(b,message):
@@ -91,8 +106,11 @@ def reserve(b,message):
 
 def process(c,p,pool,apply=False):
     b=p['bvid']
-    if (ROOT/'comment_receipts'/(b+'.json')).exists():
-        return dict(status='reserved')
+    receipt=ROOT/'comment_receipts'/(b+'.json')
+    if receipt.exists():
+        if time.time()-json.loads(receipt.read_text())['reserved_at']>7200:
+            return dict(status='reserved')
+        return public_receipt(c.video(b),json.loads(receipt.read_text())['sha256'])
     v=c.video(b)
     if not valid(v,p):
         return dict(status='changed')
@@ -113,10 +131,8 @@ def process(c,p,pool,apply=False):
                   payload=dict(type=1,oid=v['aid'],message=message,plat=1,root=0,parent=0))
     rid=str(result['rpid'])
     time.sleep(5)
-    public=Client(os.environ['BILIBILI_COOKIES'])
-    public.session.cookies.clear()
-    found=any(str(r['rpid'])==rid for r in replies(public,v)[0])
-    return dict(status='public' if found else 'accepted',rpid=rid,message=message)
+    observed=public_receipt(v,hashlib.sha256(message.encode()).hexdigest())
+    return dict(observed,submitted_rpid=rid,message=message)
 
 
 if __name__=='__main__':
