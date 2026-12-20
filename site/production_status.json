@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797759010,
+  "updated_at": 1797759325,
   "inventory_updated_at": 1797758994,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8813,
+      "shortfall": 1187
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 16,
-    "active_or_recovering_sources": 7,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 35,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -671,7 +671,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797759007,
+    "updated_at": 1797759322,
     "records": 25231,
     "video_records": 22548,
     "initial_candidates": 265,
@@ -992,12 +992,12 @@
     "complete": 260,
     "failed": 4076,
     "paused": 12,
-    "interrupted": 22,
+    "interrupted": 21,
     "excluded": 131,
     "experiment_fallback": 236,
     "ready": 236,
     "validation_failed": 5,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2,
     "running": 6
   },
@@ -90748,14 +90748,14 @@
     },
     {
       "slug": "ly-recut-7ec2089b77fb855ffc2b5159",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1797756806,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1797760971,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -141292,5 +141292,22 @@
       "run_number": 7816,
       "display_title": "中文源出片 · ly-recut-f5a0a39ddcc664182fc9642e"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 74,
+    "at_least_120s": 16,
+    "unknown_or_conflicting": 0,
+    "share": 0.21621621621621623,
+    "required_at_current_total": 45,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-13T09:35:25+00:00",
+      "end": "2026-12-20T09:35:25+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
