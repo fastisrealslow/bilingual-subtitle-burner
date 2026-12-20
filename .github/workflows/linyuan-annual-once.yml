@@ -1,35 +1,40 @@
-name: 2026 商业财经年度观察单次加发
+name: 年度观察已发稿件章节核验
 on:
   push:
     branches: [main]
     paths: [.github/workflows/linyuan-annual-once.yml]
 permissions:
   contents: read
-concurrency: annual-observation-2026-once
+concurrency: linyuan-chapters
 jobs:
-  post:
-    if: github.run_attempt == '1' && github.event.head_commit.message == '加发经核验的消费观察 dd897f3c，不占日常时段'
+  chapters:
+    if: github.run_attempt == '1' && github.event.head_commit.message == '按年度观察成片时间点添加播放器章节并关闭一次性上传入口'
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: |
-          pip install -q requests
-          pip install -q --only-binary=biliup,stream-gears biliup==0.4.91
-          sudo iptables -t mangle -A OUTPUT -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
-      - name: 查重后提交唯一核定成片
+      - run: python -m pip install -q requests
+      - name: 核对已发稿件的分段目录
         env:
-          GH_TOKEN: ${{ github.token }}
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-        run: python linyuan/annual_observation_2026.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: annual-receipt
-          path: /tmp/annual-result.json
-          retention-days: 5
+        run: |
+          PYTHONPATH=linyuan python - <<'PY'
+          import os
+          from platform_chapters import Client, sync, verify_accepted
+          class Annual(Client):
+              def video(self, bvid):
+                  v=super().video(bvid)
+                  assert v['aid']==117816539744225 and v['mission_id']==4074873
+                  sections=v['desc'].split('\n\n')
+                  index='00:17 2026年消费数据\n00:37 服装店的毛利账\n01:12 进价降5元会怎样\n01:29 2027年看什么'
+                  assert index in sections
+                  return dict(v,desc='00:00 衣服打九折\n'+index)
+          c=Annual(os.environ['BILIBILI_COOKIES'])
+          c.identity()
+          result=sync(c,'BV17sUpzNEfq',apply=True,expected_cid=44603671207)
+          print(result,flush=True)
+          verify_accepted(c,[result])
+          print(result)
+          PY
