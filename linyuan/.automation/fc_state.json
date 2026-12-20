@@ -254832,7 +254832,8 @@
    },
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-74d3d114700730c58a28cf08",
@@ -254855,7 +254856,84 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-22T23:17:37+08:00"
+   "publish_time": "2026-08-22T23:17:37+08:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-74d3d114700730c58a28cf08",
+    "run_id": 50626634234,
+    "artifact_id": 17366809647,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "901b7a0e99f7f7c6a77448aae10bd069f1a613b83d10c2ee581ac8fd74a637a7",
+     "duration_sec": 620.57,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5334854352242927"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 495.37s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50626634234,
+    "artifact_id": 17366809647,
+    "name": "production-reject-ly-recut-74d3d114700730c58a28cf08",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5378287690058968",
@@ -254878,7 +254956,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-20T19:46:12+08:00"
+   "publish_time": "2026-12-20T19:46:12+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-7d5a0d",
+    "run_id": 50627785911,
+    "artifact_id": 17366902761,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0e4bea99657d2fbbf54090664a425f93fe4152c83cd6bd56792b7e247d12d853",
+     "duration_sec": 205.22,
+     "resolution": {
+      "width": 720,
+      "height": 1324,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5378287690058968"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 198.47s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 5.97s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50627785911,
+    "artifact_id": 17366902761,
+    "name": "production-reject-ly-1220-7d5a0d",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 198.47s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5378303244635612",
@@ -411630,6 +411749,20 @@
    "key": "bilibili_search:BV17sUnz4E5D",
    "video_id": "BV17sUnz4E5D",
    "ts": 1797771722,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-1220-7d5a0d",
+   "key": "weibo_search:5378287690058968",
+   "video_id": "https://f.video.weibocdn.com/o0/ZFswsUrVlx08DdB7UEVy01041201I0iC0E010.mp4",
+   "ts": 1797772257,
+   "error": "整段取景预检：源 198.47s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-recut-74d3d114700730c58a28cf08",
+   "key": "ly-recut-74d3d114700730c58a28cf08",
+   "video_id": "https://f.video.weibocdn.com/u0/zhxbgdUegx08AcZMP1Ac01041202QsrN0E020.mp4",
+   "ts": 1797772257,
    "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
