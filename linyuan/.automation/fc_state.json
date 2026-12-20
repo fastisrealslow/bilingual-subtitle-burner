@@ -253358,7 +253358,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-0d9e1230488bc0b39b58a8a5",
@@ -253506,7 +253507,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-09-19T21:54:56+08:00"
+   "publish_time": "2026-09-19T21:54:56+08:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-c0e781e174e748256aaa5dca",
+    "run_id": 50613899010,
+    "artifact_id": 17361448063,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e0e1b53106514f5c3f93670a93ea996fadd78fc636980616cc65bf0eac939b14",
+     "duration_sec": 106.43,
+     "resolution": {
+      "width": 1256,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5344980402967998"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "单人取景可能裁切林园"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50613899010,
+    "artifact_id": 17361448063,
+    "name": "production-reject-ly-recut-c0e781e174e748256aaa5dca",
+    "retained": true
+   },
+   "last_error": "单人取景可能裁切林园",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-91921f3232b2196cc36f32c0",
@@ -410149,6 +410183,13 @@
    "video_id": "BV1fEiGBsEqs",
    "ts": 1797763198,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-recut-c0e781e174e748256aaa5dca",
+   "key": "ly-recut-c0e781e174e748256aaa5dca",
+   "video_id": "https://f.video.weibocdn.com/o0/QXaHZ3Wblx08AVz2Ynzq01041200LRqM0E010.mp4",
+   "ts": 1797763577,
+   "error": "单人取景可能裁切林园"
   }
  ],
  "reviewed_third_video_0910": {
