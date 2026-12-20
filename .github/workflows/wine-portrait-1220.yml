@@ -1,0 +1,48 @@
+name: Apply verified in-picture edit to existing wine interview
+on:
+  push:
+    branches: [codex/wine-portrait-1220]
+    paths: ['.github/workflows/wine-portrait-1220.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency: wine-portrait-1220
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PYTHONPATH: linyuan:linyuan/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact source and original subtitle file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          mkdir -p /tmp/source /tmp/fonts /tmp/video-tools
+          for item in 17122092175:video.mp4 17124181888:subtitles-1.ass; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/${item%:*}/zip" >/tmp/in.zip
+            unzip -j /tmp/in.zip "${item#*:}" -d /tmp/source
+          done
+          curl -fsSL --retry 3 --max-time 100 https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Bold.otf -o /tmp/fonts/NotoSansCJKsc-Bold.otf
+          echo 'b5f0d1a190a7f9b43c310a8850630af12553df32c4c050543f9059732d9b4c0a  /tmp/fonts/NotoSansCJKsc-Bold.otf' | sha256sum -c -
+      - name: Install renderer and existing uploader
+        run: |
+          pip install -q --only-binary=biliup,stream-gears biliup==0.4.91 jieba requests imageio-ffmpeg pillow 'opencv-python-headless<5' pyyaml
+          ln -s "$(python -c 'import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())')" /tmp/video-tools/ffmpeg
+          echo '/tmp/video-tools' >> "$GITHUB_PATH"
+      - name: Rebuild approved framing and verify 140 visual samples
+        run: |
+          python -u rev/build.py
+          python -u rev/check.py /tmp/new.mp4
+      - name: Replace existing part only after rechecking CID and publication receipt
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: python -u rev/edit.py
