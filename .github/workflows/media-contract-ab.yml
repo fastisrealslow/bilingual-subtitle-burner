@@ -160,6 +160,16 @@ jobs:
       if: matrix.variant == 'worker'
       env: *id001
       run: python -u ../tools/evidence.py verify
+    - if: matrix.variant == 'worker'
+      uses: actions/upload-artifact@v4
+      with:
+        name: portable-${{ matrix.case }}
+        retention-days: 2
+        path: 'linyuan/evidence/
+
+          linyuan/receipt.sha
+
+          linyuan/source.sha'
     - name: 出片
       id: render
       timeout-minutes: 150
@@ -204,6 +214,12 @@ jobs:
       if: always() && matrix.variant == 'direct' && steps.render.outcome != 'skipped'
       env: *id001
       run: python -u ../tools/evidence.py baseline
+    - if: failure() && steps.archive_accepted.outcome == 'success'
+      uses: actions/upload-artifact@v4
+      with:
+        name: diagnostic-ab-${{ matrix.case }}-${{ matrix.variant }}
+        retention-days: 2
+        path: linyuan/deliver/*/_accepted/
     - name: Inspect test evidence
       uses: actions/upload-artifact@v4
       if: always()
@@ -260,7 +276,7 @@ jobs:
     env:
       RUN_TEXT_MODEL: qwen3.5:9b
       RUN_SOURCE: https://www.bilibili.com/video/${{ matrix.bv }}
-      RUN_SLUG: preview-ab-${{ matrix.case }}
+      RUN_SLUG: preview-${{ github.run_id }}
       RUN_SPEAKER: 林园
       RUN_OCCASION: 访谈
       RUN_SOURCE_PLATFORM: bilibili
