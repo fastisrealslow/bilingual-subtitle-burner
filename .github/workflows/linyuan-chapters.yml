@@ -27,7 +27,7 @@ jobs:
       - name: 核验账号及播放器章节
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-        run: python linyuan/platform_chapters.py > "$RUNNER_TEMP/chapters.json"
+        run: python linyuan/platform_chapters.py --verify-bvid BV1stmozTEux > "$RUNNER_TEMP/chapters.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

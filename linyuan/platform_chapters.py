@@ -2,11 +2,11 @@
 import argparse
 import json
 import os
+import re
 import time
 from pathlib import Path
 
 from platform_collections import Client, CollectionError, OWNER_MID
-import re
 
 
 def plan(desc, duration):
@@ -46,7 +46,7 @@ def matches(rows, cards):
     return all(all(r.get(k) == c[k] for k in ('from', 'to', 'content')) for r, c in zip(rows, cards))
 
 
-def sync(client, bvid, apply=False, expected_cid=None):
+def sync(client, bvid, apply=False, expected_cid=None, receipt=None):
     video = client.video(bvid)
     ids = dict(aid=video['aid'], cid=video['cid'])
     result = dict(bvid=bvid, cid=ids['cid'])
@@ -54,6 +54,11 @@ def sync(client, bvid, apply=False, expected_cid=None):
             or video.get('bvid') != bvid or video['pages'][0]['cid'] != ids['cid']
             or (expected_cid and ids['cid'] != expected_cid)):
         return dict(result, status='video_changed')
+    if receipt is not None:
+        if (receipt.get('title') != video['title'] or
+                abs(float(receipt.get('duration_sec') or 0) - video['duration']) > 2 or
+                abs(video['pubdate'] - receipt['ts']) > 86400):
+            return dict(result, status='receipt_changed')
     cards = plan(video['desc'], video['duration'])
     if not cards:
         return dict(result, status='no_index')
@@ -66,6 +71,8 @@ def sync(client, bvid, apply=False, expected_cid=None):
 
     def player():
         data = client.call('/x/player/v2', public=True, params=ids)
+        if data.get('cid') != ids['cid'] or data.get('aid') != ids['aid'] or 'view_points' not in data:
+            raise CollectionError('unknown_player')
         return data.get('view_points') or []
 
     def catalog():
@@ -79,8 +86,10 @@ def sync(client, bvid, apply=False, expected_cid=None):
     points = player()
     if points:
         return dict(result, status='verified' if matches(points, cards) else 'existing_player')
-    if catalog():
-        return dict(result, status='existing_editor')
+    rows = catalog()
+    if rows:
+        saved = any(r.get('type') == 2 and matches(r.get('cards'), cards) for r in rows)
+        return dict(result, status='pending_player' if saved else 'existing_editor')
     if not apply:
         return dict(result, status='ready')
     # Never retry an ambiguous mutation. Only re-read the creator and player views.
@@ -102,8 +111,44 @@ def sync(client, bvid, apply=False, expected_cid=None):
     return result
 
 
-if __name__ == '__main__':
-    client = Client(os.environ['BILIBILI_COOKIES'])
+def recent(state, now):
+    unique = {}
+    for release in state['published'].values():
+        for part in release.get('parts') or []:
+            bvid = part.get('bvid') or ''
+            ts = part.get('ts')
+            if (part.get('status') == 'published' and re.fullmatch(r'BV[a-zA-Z0-9]{10}', bvid)
+                    and isinstance(ts, (int, float)) and 0 <= now - ts < 48 * 3600
+                    and part.get('title') and part.get('duration_sec')):
+                unique[bvid] = part
+    return sorted(unique.values(), key=lambda part: -part['ts'])[:8]
+
+
+def run(client, state, now, apply=False):
     client.identity()
-    print(json.dumps(sync(client, 'BV1stmozTEux', apply=True, expected_cid=44525749863),
-                     ensure_ascii=False))
+    results = []
+    for part in recent(state, now):
+        bvid = part['bvid']
+        try:
+            row = sync(client, bvid, apply, receipt=part)
+        except CollectionError as exc:
+            row = dict(bvid=bvid, status='read_failed', error=str(exc))
+        results.append(row)
+        if row['status'] in ('unconfirmed', 'read_failed'):
+            break
+    return results
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--apply', action='store_true')
+    parser.add_argument('--verify-bvid')
+    args = parser.parse_args()
+    client = Client(os.environ['BILIBILI_COOKIES'])
+    state = json.loads((Path(__file__).parent / '.automation/fc_state.json').read_text())
+    rows = run(client, state, time.time(), apply=args.apply)
+    if args.verify_bvid:
+        rows.append(sync(client, args.verify_bvid, apply=False))
+    print(json.dumps(rows, ensure_ascii=False))
+    if any(row['status'] in ('unconfirmed', 'read_failed') for row in rows):
+        raise SystemExit(1)

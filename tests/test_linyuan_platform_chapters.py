@@ -30,7 +30,7 @@ class Fake:
         self.catalog = None
 
     def video(self, bvid):
-        return dict(bvid=bvid, state=0, owner=dict(mid=C.OWNER_MID), aid=1, cid=2,
+        return dict(bvid=bvid, title='林园', pubdate=200000, state=0, owner=dict(mid=C.OWNER_MID), aid=1, cid=2,
                     pages=[dict(cid=2)], duration=111, desc='00:25  白酒\n01:09  龙头')
 
     def call(self, path, **kwargs):
@@ -39,7 +39,7 @@ class Fake:
         if path.endswith('/allcards'):
             return self.catalog
         if path.endswith('/v2'):
-            return dict(view_points=self.points)
+            return dict(aid=1, cid=2, view_points=self.points)
         assert path == '/x/web/card/submit' and kwargs['form']
         self.posts.append(kwargs['payload'])
         self.points = C.json.loads(kwargs['payload']['cards'])
@@ -59,3 +59,21 @@ def test_verify_once_and_preserve_existing():
     for _ in range(2):
         assert C.sync(client, 'a', True)['status'] == 'verified'
     assert len(client.posts) == 1 and client.posts[0]['type'] == 2
+
+
+def test_only_recent_matched_releases_and_no_duplicate_during_review():
+    c = Fake()
+    c.identity = lambda: True
+    p = dict(bvid='BV1stmozTEux', ts=200000, title='林园', duration_sec=110.25, status='published')
+    state = {'published': {'s': {'parts': [p, p, dict(p, bvid='BV1jbmUzeEEN', ts=1),
+                                        dict(p, bvid='BV1GwUVzFELU', status='draft')]}}}
+    assert C.run(c, state, 201000)[0]['status'] == 'ready'
+    p['title'] = 'changed'
+    assert C.run(c, state, 201000, True)[0]['status'] == 'receipt_changed'
+    p['title'] = '林园'
+    assert not c.posts
+    assert len(C.run(c, state, 201000, True)) == 1
+    c.catalog = {'catalog': [{'type': 2, 'cards': c.points}]}
+    c.points = []
+    assert C.run(c, state, 201000, True)[0]['status'] == 'pending_player'
+    assert len(c.posts) == 1
