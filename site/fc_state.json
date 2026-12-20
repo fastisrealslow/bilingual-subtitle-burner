@@ -254131,7 +254131,84 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-28T00:34:09+08:00"
+   "publish_time": "2026-08-28T00:34:09+08:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-c275ae5e89d0321508f3bb85",
+    "run_id": 50619514058,
+    "artifact_id": 17364808950,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "0564e81a8e9a732da90e33fed544943edb91ec08227ac4461a6e3a1dcb543f63",
+     "duration_sec": 620.57,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5336685551292581"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 495.37s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50619514058,
+    "artifact_id": 17364808950,
+    "name": "production-reject-ly-recut-c275ae5e89d0321508f3bb85",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-a454092ddee71ad3d913552b",
@@ -254231,7 +254308,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1qCUJzsE6c",
@@ -411215,6 +411293,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/vW7gnyTJlx08AXW5360E01041201sZ8u0E010.mp4",
    "ts": 1797769470,
    "error": "完整观点验收未通过：standalone_opening；完整性理由：从第 0 句到第 42 句的内容存在大量语义断裂、无意义重复（如“毛菜”、“千根丝袜”）、逻辑混乱及无法理解的口语填充，导致前文无法构成连贯的论述或有效观点。虽然主持人已在第 0 句提问，但嘉宾的回答直到第 43 句才开始清晰表达核心判断。因此，若将第 0 至 42 句作为“嘉宾回答”的一部分进行剪辑，会因内容破碎、指代不明而破坏表达的完整性。只有从第 43 句开始，嘉宾才给出了明确、可独立理解的结论性观点。；原文问题：[]"
+  },
+  {
+   "slug": "ly-recut-c275ae5e89d0321508f3bb85",
+   "key": "ly-recut-c275ae5e89d0321508f3bb85",
+   "video_id": "https://f.video.weibocdn.com/u0/DE72Z61Jgx08AcZDUGDu01041202QsoJ0E020.mp4",
+   "ts": 1797769486,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
