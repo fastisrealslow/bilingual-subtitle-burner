@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797731916,
+  "updated_at": 1797732178,
   "inventory_updated_at": 1797731899,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8803,
+      "shortfall": 1197
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 12,
     "verified_daily_stock": 19,
     "active_or_recovering_sources": 4,
-    "waiting_candidates": 8,
+    "waiting_candidates": 7,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -664,17 +664,17 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797731913,
+    "updated_at": 1797732176,
     "records": 25208,
     "video_records": 22525,
-    "initial_candidates": 235,
-    "duration_eligible_records": 8,
-    "candidate_count": 8,
-    "known_duration_candidates": 3,
+    "initial_candidates": 234,
+    "duration_eligible_records": 7,
+    "candidate_count": 7,
+    "known_duration_candidates": 2,
     "unknown_duration_candidates": 5,
     "excluded": {
       "speaker_unconfirmed": 12293,
-      "already_attempted_or_cooling": 6561,
+      "already_attempted_or_cooling": 6562,
       "clip_title": 2174,
       "reference_only": 1048,
       "unrelated": 119,
@@ -741,14 +741,6 @@
         "author": "腾讯新闻",
         "url": "https://news.qq.com/rain/a/20261212V0DXJA00",
         "duration_sec": 0
-      },
-      {
-        "key": "weibo_search:5321043992651239",
-        "title": "#专家预测AI会像房地产一样过剩# 近日在腾讯财经直播中，投资人 @林园-追求复合增长 谈及AI行业前景时表示，未来人工",
-        "source": "weibo_video",
-        "author": "腾讯新闻",
-        "url": "https://m.weibo.cn/detail/5321043992651239",
-        "duration_sec": 115.0
       }
     ]
   },
@@ -766,9 +758,9 @@
   },
   "counts": {
     "complete": 257,
-    "failed": 4066,
+    "failed": 4069,
     "paused": 12,
-    "interrupted": 23,
+    "interrupted": 21,
     "excluded": 131,
     "experiment_fallback": 238,
     "ready": 237,
@@ -90236,11 +90228,11 @@
     },
     {
       "slug": "ly-1220-59a243",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 143.51s，来源角标覆盖必须保留的人脸或头顶区域",
       "signature": {
         "ts": 1797730987,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -90290,11 +90282,11 @@
     },
     {
       "slug": "ly-1220-bbbe3c",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "该镜头未核实林园，不能切换到其他人",
       "signature": {
         "ts": 1797731022,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -90308,11 +90300,11 @@
     },
     {
       "slug": "ly-1220-cddce5",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
       "signature": {
         "ts": 1797731565,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -90322,7 +90314,7 @@
       "run_id": 50567259631,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50567259631",
       "run_started_at": "2026-12-20T01:52:44Z",
-      "run_updated_at": "2026-12-20T01:52:52Z"
+      "run_updated_at": "2026-12-20T01:57:19Z"
     },
     {
       "slug": "ly-1220-a255aa",
@@ -90359,6 +90351,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50567292564",
       "run_started_at": "2026-12-20T01:53:07Z",
       "run_updated_at": "2026-12-20T01:53:15Z"
+    },
+    {
+      "slug": "ly-1220-071fe0",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797732126,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50568081001,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50568081001",
+      "run_started_at": "2026-12-20T02:02:06Z",
+      "run_updated_at": "2026-12-20T02:02:14Z"
     }
   ],
   "runs": {
@@ -140687,6 +140697,17 @@
       "run_number": 7798,
       "display_title": "中文源出片 · ly-1220-59a243"
     },
+    "ly-1220-071fe0": {
+      "id": 50568081001,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-20T02:02:06Z",
+      "updated_at": "2026-12-20T02:02:14Z",
+      "run_started_at": "2026-12-20T02:02:06Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50568081001",
+      "run_number": 7805,
+      "display_title": "中文源出片 · ly-1220-071fe0"
+    },
     "ly-1220-d92c29": {
       "id": 50567292564,
       "status": "in_progress",
@@ -140711,14 +140732,31 @@
     },
     "ly-1220-cddce5": {
       "id": 50567259631,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-20T01:52:44Z",
-      "updated_at": "2026-12-20T01:52:52Z",
+      "updated_at": "2026-12-20T01:57:19Z",
       "run_started_at": "2026-12-20T01:52:44Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50567259631",
       "run_number": 7802,
       "display_title": "中文源出片 · ly-1220-cddce5"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 74,
+    "at_least_120s": 16,
+    "unknown_or_conflicting": 0,
+    "share": 0.21621621621621623,
+    "required_at_current_total": 45,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-13T02:02:58+00:00",
+      "end": "2026-12-20T02:02:58+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
