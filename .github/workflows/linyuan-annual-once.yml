@@ -8,7 +8,7 @@ permissions:
 concurrency: linyuan-chapters
 jobs:
   reconcile:
-    if: github.event.head_commit.message == '登记访谈原稿替换并对齐访谈章节'
+    if: github.event.head_commit.message == '写入已核验的访谈回执并同步章节'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -53,7 +53,7 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add linyuan/.automation/fc_state.json
+          git add -f linyuan/.automation/fc_state.json
           git diff --cached --stat
           git commit -m '记录林园访谈原稿替换，日常排期不变'
           git push origin HEAD:main
