@@ -1,36 +1,77 @@
-name: 林园访谈原稿替换
+name: 核对已更换的原稿并登记库存
 on:
   push:
     branches: [main]
     paths: [.github/workflows/linyuan-annual-once.yml]
 permissions:
-  contents: read
-  actions: read
-concurrency: annual-observation-2026-once
+  contents: write
+concurrency: linyuan-chapters
 jobs:
-  post:
-    if: github.run_attempt == '1' && github.event.head_commit.message == '仅替换 BV17sUpzNEfq 为已核验林园访谈 a7514dcf'
+  reconcile:
+    if: github.event.head_commit.message == '登记访谈原稿替换并对齐访谈章节'
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: |
-          pip install -q requests
-          pip install -q --only-binary=biliup,stream-gears biliup==0.4.91
-          sudo iptables -t mangle -A OUTPUT -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
-      - name: 仅编辑指定稿件
+      - run: python -m pip install -q requests
+      - name: 公开页核对后登记唯一回执
         env:
-          GH_TOKEN: ${{ github.token }}
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-        run: python linyuan/annual_observation_2026.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: annual-receipt
-          path: /tmp/annual-result.json
-          retention-days: 5
+        run: |
+          git fetch --depth=1 origin main
+          git checkout --detach FETCH_HEAD
+          PYTHONPATH=linyuan python - <<'PY'
+          from platform_chapters import Client
+          import json,os,time
+          from pathlib import Path
+          b='BV17sUpzNEfq'
+          c=Client(os.environ['BILIBILI_COOKIES'])
+          c.identity()
+          v=c.video(b)
+          assert v['cid']==44603803906 and v['state']==0 and v['mission_id']==4074873
+          root=Path('linyuan/.automation')
+          file=root/'fc_state.json'
+          s=json.loads(file.read_bytes())
+          inv=json.loads((root/'source_inventory.json').read_bytes())
+          r=next(x for x in inv['artifacts'] if x['artifact_id']==17215195450)
+          slug=r['slug']
+          p,=r['parts']
+          assert slug=='ly-1218-f4d471' and p['index']==0 and p['title']==v['title']
+          assert p['sha256']=='a7514dcf2e38dfbf363fc93a183cf1f5f38178198151496651b0dadb188d7f2d'
+          assert slug not in s['published'] and b not in str(s['published'])
+          e=next(x for x in s['dispatched'] if x['slug']==slug)
+          common=dict(bvid=b,ts=v['pubdate'],title=v['title'],resolution=p['resolution'],
+                      duration_sec=p['duration_sec'],fingerprints=p['fingerprints'],copyright_requested=3,
+                      copyright_observed=v['copyright'],replacement_cid=v['cid'])
+          part=dict(common,status='published',upload_backend='github-qn-edit',part_index=0,
+                    source_sha256=p['source_sha256'],source_segments=p['segments'],render_mode=p['render_mode'],
+                    tags='商业财经哔门会,林园,价值投资,企业经营,消费行业,服装,白酒,行业研究'.split(','),
+                    cover_style=p['cover_style'],editorial_profile=p['editorial_profile'])
+          s['published'][slug]=dict(common,bvids=[b],parts=[part],parts_total=1,source_platform='weibo',
+              source_url=e['source_url'],publish_time=e['publish_time'],vertical=False,subtitles_burned=True)
+          file.write_text(json.dumps(s,ensure_ascii=False,indent=1))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add linyuan/.automation/fc_state.json
+          git diff --cached --stat
+          git commit -m '记录林园访谈原稿替换，日常排期不变'
+          git push origin HEAD:main
+      - name: 同步新视频的章节
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          PYTHONPATH=linyuan python - <<'PY'
+          import os
+          from platform_chapters import Client,sync,verify_accepted
+          class Interview(Client):
+              def video(self,bvid):
+                  v=super().video(bvid)
+                  return dict(v,desc=v['desc'].split('\n\n')[2])
+          c=Interview(os.environ['BILIBILI_COOKIES'])
+          c.identity()
+          r=sync(c,'BV17sUpzNEfq',True,expected_cid=44603803906)
+          print(r,flush=True)
+          verify_accepted(c,[r])
+          print(r)
+          PY
