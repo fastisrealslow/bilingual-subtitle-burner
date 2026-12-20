@@ -129,7 +129,12 @@ def reconcile_public(report, state, get, check):
                 row=active.get((v['mission_id'],name))
                 if row is None or any(p['bvid']==b for p in row['post_checks']):
                     continue
-                row['post_checks'].append(dict(bvid=b,status=check(b,row)))
+                try:
+                    status=check(b,row)
+                except (KeyError,OSError,TypeError,ValueError):
+                    status='binding_only'
+                    report['errors']['topic_feed']='unavailable'
+                row['post_checks'].append(dict(bvid=b,status=status))
         except (KeyError,OSError,TypeError,ValueError):
             report['errors']['post_checks']='unavailable'
 
@@ -143,7 +148,22 @@ if __name__=='__main__':
     match(report,inventory(),catalog,previous)
     from activity_topics import public_data,check_topic
     state=json.loads((ROOT/'.automation/fc_state.json').read_bytes())
-    reconcile_public(report,state,public_data,check_topic)
+    # Public API calls can be limited on shared workers. Reuse the verified
+    # session for read-only Bilibili requests, without changing the seed set.
+    from platform_collections import Client,CollectionError
+    client=Client(os.environ['BILIBILI_COOKIES'])
+    client.identity()
+    def read(host,path,**params):
+        if host!='api.bilibili.com' or path not in ('/x/web-interface/view','/x/polymer/web-dynamic/v1/feed/topic'):
+            raise ValueError('Unexpected read')
+        try:
+            time.sleep(.35)
+            return client.call(path,public=True,params=params)
+        except CollectionError:
+            return public_data(host,path,**params)
+    def lookup(b,row):
+        return check_topic(b,row,reader=read)
+    reconcile_public(report,state,read,lookup)
     REPORT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
     if catalog!=json.loads(CATALOG.read_bytes()):
         CATALOG.write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')

@@ -31,7 +31,9 @@ jobs:
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python linyuan/activity_discovery.py
-      - name: 按真实库存、活动规则和自制证据配对
+      - name: 按真实库存和自制证据配对，独立回查最近投稿
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python linyuan/activity_match.py
       - uses: actions/upload-artifact@v4
         with:
