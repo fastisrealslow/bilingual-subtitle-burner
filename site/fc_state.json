@@ -255152,7 +255152,84 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-08-23T04:43:12+00:00"
+   "publish_time": "2026-08-23T04:43:12+00:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-4d4ca479777b6f4753165547",
+    "run_id": 50629706740,
+    "artifact_id": 17368628536,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b40c3b80827ce21d299a9540ac8c34e1817f1662ba39653810313a3521df5b04",
+     "duration_sec": 606.99,
+     "resolution": {
+      "width": 884,
+      "height": 1920,
+      "short_edge": 884
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Ec8s6yEsG"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 96%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 82%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50629706740,
+    "artifact_id": 17368628536,
+    "name": "production-reject-ly-recut-4d4ca479777b6f4753165547",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 96%（BV1kcY46AEJD）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-3bf46edb2fd82e4dd0a9c439",
@@ -255227,7 +255304,44 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2022-06-19T05:49:00+00:00"
+   "publish_time": "2022-06-19T05:49:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-6d3ce421804dad83854239e4",
+    "run_id": 50631812088,
+    "artifact_id": 17369305283,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a86aa51325a63e91fa0b56a05e79548170c2b91f4d63d8600fb16b7218a79165",
+     "duration_sec": 174.12,
+     "resolution": {
+      "width": 1260,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Bt4y1H7zb"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：reasoning_present；完整性理由：无；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50631812088,
+    "artifact_id": 17369305283,
+    "name": "production-reject-ly-recut-6d3ce421804dad83854239e4",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：reasoning_present；完整性理由：无；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1jsUnz4EYL",
@@ -412003,6 +412117,20 @@
    "video_id": "https://f.video.weibocdn.com/mctnachclx07KmvItWTm01041200yp5J0E010.mp4",
    "ts": 1797773483,
    "error": "整段取景预检：源 10.97s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-recut-6d3ce421804dad83854239e4",
+   "key": "ly-recut-6d3ce421804dad83854239e4",
+   "video_id": "BV1Bt4y1H7zb",
+   "ts": 1797774823,
+   "error": "完整观点验收未通过：reasoning_present；完整性理由：无；原文问题：[]"
+  },
+  {
+   "slug": "ly-recut-4d4ca479777b6f4753165547",
+   "key": "ly-recut-4d4ca479777b6f4753165547",
+   "video_id": "BV1Ec8s6yEsG",
+   "ts": 1797774824,
+   "error": "与已发布内容文字指纹重复：转写片段重合 96%（BV1kcY46AEJD）"
   }
  ],
  "reviewed_third_video_0910": {
