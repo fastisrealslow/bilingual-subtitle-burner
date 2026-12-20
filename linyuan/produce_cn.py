@@ -7061,7 +7061,8 @@ def main():
     publication_state={}
     if not args.source_check_only and os.environ.get('PUBLICATION_STATE_PATH'):
         from publication_history import read
-        publication_state=read(os.environ['PUBLICATION_STATE_PATH'])
+        from retired_mothers import comparison
+        publication_state=comparison(read(os.environ['PUBLICATION_STATE_PATH']), args.slug)
 
     src = Path(args.source)
     if not src.is_file():

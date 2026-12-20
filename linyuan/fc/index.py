@@ -39,6 +39,7 @@ from pathlib import Path
 if str(Path(__file__).resolve().parent.parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import editorial_policy as editorial
+import retired_mothers as retired
 import publishing_experiment as experiment
 import experiment_observation_dispatch as observation_clock
 import upload_recovery
@@ -1518,6 +1519,8 @@ def pick(items, st, n, audit=None):
     rejected_keys = {x.get('key') for x in st['rejected'] if x.get('key')}
     rejected_vids = {x.get('video_id') for x in st['rejected'] if x.get('video_id')}
     retry_waiting = []
+    paused_sources = {retired.recut_slug(e.get('source_url')) for e in st['dispatched']
+                      if e.get('slug') in REVIEW_PAUSED_SLUGS}
     for x in st.get("pending_retry", []):
         if x.get('key') in rejected_keys or x.get('video_id') in rejected_vids:
             continue
@@ -1577,11 +1580,17 @@ def pick(items, st, n, audit=None):
             continue
         key = it.get("id") or page or url
         vid = video_id_of(page, url)
+        recut = retired.recut_slug(page or url)
+        if recut:
+            if key in rejected_keys or recut in published_slugs or recut in paused_sources:
+                excluded['recut_blocked'] += 1
+                continue
+            key = recut
         if not key or key in done or vid in cooling:
             excluded['already_attempted_or_cooling'] += 1
             continue
         # 排除已发布的视频（BV 号匹配）
-        if vid in published_bvs:
+        if vid in published_bvs or retired.retired_video(vid):
             excluded['published_video'] += 1
             continue
         title = it.get("title") or ""
@@ -1640,7 +1649,14 @@ def pick(items, st, n, audit=None):
             excluded['too_short' if duration < MIN_DUR else 'over_limit'] += 1
             continue
         eligible.append(c)
-    cands = dedup_by_title(eligible)
+    seen_recuts = set()
+    cands = []
+    for candidate in dedup_by_title(eligible):
+        recut = retired.recut_slug(candidate['page_url'] or candidate['video_url'])
+        if recut and recut in seen_recuts:
+            continue
+        seen_recuts.add(recut)
+        cands.append(candidate)
     excluded['duplicate_source'] += len(eligible) - len(cands)
     if audit is not None:
         audit.update(version=1, updated_at=int(now), records=len(items),
@@ -2663,6 +2679,7 @@ def inventory_publication_error(part,entry,state):
     from source_admission_guard import restriction
     rights_error=restriction(entry.get('source_url') or part.get('source_origin_url') or '',[])
     if rights_error:return rights_error
+    state=retired.comparison(state,entry.get('slug'),entry.get('source_url') or '',part)
     state=experiment.comparison_state(part,state)
     error=editorial.source_reuse_error(part,entry.get('source_url'),state)
     if error:return error
@@ -3196,6 +3213,8 @@ def _dispatch_admitted(event=None, context=None):
         import hashlib
         c["slug"] = "ly-" + time.strftime("%m%d") + "-" + \
                     hashlib.md5(c["key"].encode()).hexdigest()[:6]
+        if c['key'] == retired.recut_slug(c.get('page_url') or c.get('video_url')):
+            c['slug'] = c['key']
         log.info(f"[{i+1}/{len(cands)}] {c['title'][:40]}")
         try:
             if not c["video_url"] and "bilibili.com/video/" in c["page_url"]:
@@ -6149,15 +6168,16 @@ def publish_handler(event=None, context=None):
     # Reviewed new excerpts can continue a previously used long interview.
     # Their exact MP4 hashes are allowlisted above; content/topic/title checks
     # below still reject old excerpts, including copies under different URLs.
+    release_state = retired.comparison(st,slug,src_url,part)
     if src_url and not explicit_v4_batch and fresh_budget is None:
-        reuse_error=editorial.source_reuse_error(part,src_url,experiment.comparison_state(part,st))
+        reuse_error=editorial.source_reuse_error(part,src_url,experiment.comparison_state(part,release_state))
         if reuse_error:
             _record_skipped_part(st,e,slug,part,parts_total,k,title,reuse_error)
             log_event('dedup',f'同源选段拦截 {slug}',reuse_error)
             return _continue_after_rejection(event,context,slug,
                 {'published':0,'skipped':1,'source_overlap':1},tmp)
     # 1) 内容指纹：不同 URL、不同平台、重新压缩/裁切、换标题都要能拦。
-    replacement_state = replacement_comparison_state(st, part, slug)
+    replacement_state = replacement_comparison_state(release_state, part, slug)
     comparison_state = experiment.comparison_state(part,replacement_state)
     content_dup = (None if explicit_v4_batch else
                    find_content_duplicate(part.get("fingerprints") or {}, comparison_state))
@@ -6196,7 +6216,7 @@ def publish_handler(event=None, context=None):
 
     # 3) 普通批次查同标题；本次授权批次由上传租约和进度防重。
     dup = None if explicit_v4_batch else bili_find_duplicate(title)
-    if replacement_state is not st and dup in HIDDEN_SHORT_SIX_BVIDS:
+    if replacement_state is not release_state and dup in HIDDEN_SHORT_SIX_BVIDS:
         dup = None  # Explicitly superseded hidden short; all other titles remain protected.
     if dup:
         _record_skipped_part(st,e,slug,part,parts_total,k,title,
