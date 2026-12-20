@@ -1,0 +1,90 @@
+name: Verify portable media input on Linux
+'on':
+  push:
+    branches:
+    - review/media-contract-ab-20261220
+    paths:
+    - .github/workflows/media-fixture-roundtrip.yml
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    defaults:
+      run:
+        working-directory: linyuan
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - name: 安装 ffmpeg 与中文字体
+      id: media_setup
+      timeout-minutes: 15
+      run: bash ci_install_media_tools.sh
+    - run: pip install yt-dlp
+    - id: src
+      name: Fetch fixture
+      run: 'mkdir -p _src "deliver/$RUN_SLUG/_tmp"
+
+        python3 -u ci_fetch_bilibili.py --url "$RUN_SOURCE" --out _src/video.mp4 --budget-seconds
+        1200 --failure-report "deliver/$RUN_SLUG/_tmp/source_quality.json"
+
+        echo ''path=_src/video.mp4'' >> "$GITHUB_OUTPUT"
+
+        sha256sum _src/video.mp4 > source.sha'
+    - name: Validate both tracks
+      run: 'python ci_fetch_bilibili.py --validate-only _src/video.mp4 --failure-report
+        quality.json
+
+        sha256sum -c source.sha
+
+        ffmpeg -v error -xerror -i _src/video.mp4 -map 0:v:0 -map 0:a:0 -c copy -f
+        streamhash -hash sha256 track.sha'
+    - uses: actions/upload-artifact@v4
+      with:
+        name: input-${{ matrix.case }}
+        retention-days: 1
+        path: 'linyuan/_src/video.mp4
+
+          linyuan/source.sha
+
+          linyuan/track.sha'
+        compression-level: 0
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - case: horizontal
+          bv: BV1ZdqqBFEGQ
+          layout: landscape
+          profile: baseline
+          variant: worker
+        - case: vertical
+          bv: BV1TpuP67EEe
+          layout: portrait
+          profile: baseline
+          variant: worker
+        - case: story
+          bv: BV1zCDNY2Edm
+          layout: auto
+          profile: field-story-v1
+          variant: worker
+    env:
+      RUN_TEXT_MODEL: qwen3.5:9b
+      RUN_SOURCE: https://www.bilibili.com/video/${{ matrix.bv }}
+      RUN_SLUG: preview-ab-${{ matrix.case }}
+      RUN_SPEAKER: 林园
+      RUN_OCCASION: 访谈
+      RUN_SOURCE_PLATFORM: bilibili
+      RUN_REVIEWED_PARTS: ''
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      RUN_MAX_OUTPUTS: '1'
+      RUN_RECOVERY_RUN_ID: ''
+      LINYUAN_EDITORIAL_PROFILE: ${{ matrix.profile }}
+      OUTPUT_LAYOUT: ${{ matrix.layout }}
+      LINYUAN_TITLE_DRAFT_PROFILE: production
