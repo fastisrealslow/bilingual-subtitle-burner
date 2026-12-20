@@ -10,7 +10,7 @@ def inspect(client, bvid):
     rules = client.call('/x/web/viewpoint/rule', params=dict(ids, bvid=bvid))
     cards = client.call('/x/web/allcards', params=ids)
     return dict(bvid=bvid, duration=video['duration'], rules=rules.get('chapters'),
-                keys=list(cards), catalog=[row.get('type') for row in cards.get('catalog') or []])
+                keys=list(cards or {}), catalog=[row.get('type') for row in (cards or {}).get('catalog') or []])
 
 
 if __name__ == '__main__':
