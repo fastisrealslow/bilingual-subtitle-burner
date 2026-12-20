@@ -43,7 +43,7 @@ def comparison(state, slug, source=None, part=None):
         ids = set(info.get('bvids') or [])
         if info.get('bvid'):
             ids.add(info['bvid'])
-        ids.update(p.get('bvid') for p in parts)
+        ids.update(p.get('bvid') for p in parts if p.get('status') != 'skipped' or p.get('bvid'))
         if ids and all(b and digest(b) in retired for b in ids):
             if current and any(sha(row) == current for row in [info, *parts]):
                 return state

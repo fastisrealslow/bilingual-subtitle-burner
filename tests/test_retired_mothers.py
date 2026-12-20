@@ -13,6 +13,7 @@ def case(monkeypatch):
     url = 'https://www.bilibili.com/video/BVtestonly?p=4'
     token = rm.digest('BVtestonly:p4')
     monkeypatch.setitem(rm.RECEIPTS, token, [rm.digest('private')])
+    monkeypatch.setattr(rm, 'RETIRED', rm.RETIRED | {rm.digest('private')})
     rm.recut_slug.cache_clear()
     row = dict(id='attempted', source='bilibili_search', title='林园谈投资的长期回报', url=url)
     state = dict(dispatched=[dict(key='attempted', slug='old', source_url=url)],
@@ -48,4 +49,12 @@ def test_no_quality_or_rights_bypass(case):
     url, slug, state, row = case
     assert not fc.pick([dict(row,extra={'no_reprint':1})],state,5)
     state['rejected'].append(dict(key='attempted'))
+    assert not fc.pick([row],state,5)
+
+
+def test_skips_are_not_uploads_but_unverified_history_stays_blocked(case):
+    url, slug, state, row = case
+    state['published']['old']['parts'] = [dict(bvid='private'), dict(status='skipped')]
+    assert not rm.comparison(state, slug, url)['published']
+    state['published']['unknown'] = dict(source_url=url, bvid='unverified')
     assert not fc.pick([row],state,5)

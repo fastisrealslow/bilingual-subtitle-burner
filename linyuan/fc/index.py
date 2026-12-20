@@ -1521,6 +1521,14 @@ def pick(items, st, n, audit=None):
     retry_waiting = []
     paused_sources = {retired.recut_slug(e.get('source_url')) for e in st['dispatched']
                       if e.get('slug') in REVIEW_PAUSED_SLUGS}
+    attempted_sources = {retired.recut_slug(e.get('source_url')) for e in st['dispatched']}
+    attempted_sources.update(retired.recut_slug(url) for url in published_srcs)
+    # A historical upload outside the verified archive with no ranges would
+    # fail the source guard at render time. Avoid spending a job on it.
+    for info in st.get('published', {}).values():
+        if (not info.get('parts') and info.get('bvid') and not info.get('source_segments')
+                and not retired.retired_video(info['bvid'])):
+            paused_sources.add(retired.recut_slug(info.get('source_url')))
     for x in st.get("pending_retry", []):
         if x.get('key') in rejected_keys or x.get('video_id') in rejected_vids:
             continue
@@ -1581,7 +1589,7 @@ def pick(items, st, n, audit=None):
         key = it.get("id") or page or url
         vid = video_id_of(page, url)
         recut = retired.recut_slug(page or url)
-        if recut:
+        if recut and (key in done or recut in done or recut in attempted_sources or recut in published_slugs):
             if key in rejected_keys or recut in published_slugs or recut in paused_sources:
                 excluded['recut_blocked'] += 1
                 continue
