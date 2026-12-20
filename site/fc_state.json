@@ -250156,7 +250156,48 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2022-06-07T11:41:00+00:00"
+   "publish_time": "2022-06-07T11:41:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-7f8e60",
+    "run_id": 50554897707,
+    "artifact_id": 17337202792,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7b9f18c3a6ffb3297c8d9562c91384aa066081a686bfac10439d2260da11e5b7",
+     "duration_sec": 215.68,
+     "resolution": {
+      "width": 1278,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1kB4y1D7gC"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾的回答虽然包含对回调时长的描述，但缺乏明确的观点陈述或结论性判断。例如，句 0 是主持人提问，句 1、5、6 是对问题的回应，但整体表达较为零散，没有形成完整的独立观点。此外，句 2、3、4、7、8 多为语气词或无实质内容的填充，导致无法提取出清晰的判断依据。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50554897707,
+    "artifact_id": 17337202792,
+    "name": "production-reject-ly-1219-7f8e60",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4974304968574842",
@@ -250212,7 +250253,8 @@
    },
    "last_error": "单人取景仍包含其他人物",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4972700109117046",
@@ -250299,7 +250341,17 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-05-05T08:51:46+00:00"
+   "publish_time": "2026-05-05T08:51:46+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50556529946,
+    "artifact_id": 17336992395,
+    "name": "source-reject-ly-1219-0798bd",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   }
  ],
  "makeup_receipts": {
@@ -405262,6 +405314,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/9UIDkyQglx08aC4Ibo8g01041200bNHh0E010.mp4",
    "ts": 1797724546,
    "error": "单人取景仍包含其他人物"
+  },
+  {
+   "slug": "ly-1219-0798bd",
+   "key": "bilibili_search:BV1y7RCBwEEY",
+   "video_id": "BV1y7RCBwEEY",
+   "ts": 1797724836,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}"
+  },
+  {
+   "slug": "ly-1219-7f8e60",
+   "key": "bilibili_search:BV1kB4y1D7gC",
+   "video_id": "BV1kB4y1D7gC",
+   "ts": 1797724838,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
