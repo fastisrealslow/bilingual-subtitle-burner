@@ -12,7 +12,7 @@
     timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
   });
   async function load(url) {
-    const res = await fetch(url, {cache: 'no-store', credentials: 'omit'});
+    const res = await fetch(url, {cache: 'no-store', credentials: 'omit', signal: globalThis.AbortSignal?.timeout?.(7500)});
     if (!res.ok) throw Error('missing');
     const data = await res.json();
     if (!Array.isArray(data.topics) || !data.checked_at) throw Error('invalid');
@@ -20,7 +20,10 @@
   }
   try {
     const live = 'https://raw.githubusercontent.com/fastisrealslow/bilingual-subtitle-burner/main/site/activity_discovery.json';
-    const data = await load(live).catch(() => load('./site/activity_discovery.json'));
+    const snapshots = await Promise.all([live, './site/activity_discovery.json'].map(
+      url => load(url).catch(() => null)));
+    const data = snapshots.filter(Boolean).sort((a,b)=>b.checked_at-a.checked_at)[0];
+    if (!data) throw Error('no snapshot');
     const now = Date.now()/1000;
     const stale = now-data.checked_at > 12*3600;
     const rows = data.topics.filter(t => t.status === 'active');
