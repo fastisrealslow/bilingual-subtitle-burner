@@ -6208,7 +6208,7 @@ def publish_handler(event=None, context=None):
     topic = None
     try:
         topic = select_topic(gh, (meta_info.get('fingerprints') or {}).get('sha256'),
-                             part.get('duration_sec') or meta_info.get('duration_sec'), time.time())
+                             part.get('duration_sec') or meta_info.get('duration_sec'), time.time(),part=dict(part,title=title))
     except (KeyError, OSError, TypeError, ValueError) as exc:
         log.warning('官方活动话题查询失败，按常规投稿: %s', type(exc).__name__)
     if topic:
@@ -6312,6 +6312,11 @@ def publish_handler(event=None, context=None):
         log.error(f"✗ {slug} 投稿超时；保留上传租约供下轮查重恢复")
         shutil.rmtree(tmp, ignore_errors=True)
         return {"published": 0, "upload_timeout": 1}
+    if topic and (getattr(r,'upload_metrics',None) or {}).get('topic_attached') is False:
+        topic=None
+        requested_copyright=COPYRIGHT
+        e['upload_receipt_intent'].pop('activity_topic',None)
+        e['upload_receipt_intent']['copyright_requested']=COPYRIGHT
     out = (r.stdout or "") + (r.stderr or "")
     e['upload_process_result']=dict(completed_at=int(time.time()),returncode=r.returncode)
     if (remote_upload or ci_primary) and getattr(r,'upload_metrics',None):

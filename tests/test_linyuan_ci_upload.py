@@ -444,3 +444,35 @@ def test_locked_declaration_is_not_reused_on_replacement():
     assert 'creation_statement' not in payload_for(state,item,'cover')
     with pytest.raises(ValueError):
         payload_for(state,item,'cover','replacement')
+
+
+@pytest.mark.parametrize('changed',[False,True])
+def test_event_mission_and_tag_or_plain_submission(case,monkeypatch,changed):
+    import dataclasses
+    from activity_topics import append_topic_argument
+    session=case.client._BiliBili__session
+    orig_get,orig_post=session.get,session.post
+    def get(url,**kw):
+        if url.endswith('/nav'):return orig_get(url,**kw)
+        data={'info':dict(id=42,name='投资实录',is_valid=True,mission_id=91,mission_state=1),
+              'check':dict(mission_id=90 if changed else 91,state=1,code=0)}[url.split('/')[-1]]
+        return NS(json=lambda:dict(code=0,data=data))
+    def post(url,**kw):
+        if url.endswith('/cover/up'):return orig_post(url,**kw)
+        body=kw['json']
+        assert body['tag']=='投资实录,林园,投资' and body['mission_id']==91
+        assert body['topic_id']==body['topic_detail']['from_topic_id']==42
+        assert body['copyright']==1 and 'creation_statement' not in body
+        case.events.append('bound')
+        return NS(json=lambda:dict(code=0,data=dict(bvid='BV1Xa4j6zEVQ')))
+    monkeypatch.setattr(session,'get',get)
+    monkeypatch.setattr(session,'post',post)
+    monkeypatch.setattr(dataclasses,'asdict',lambda d:vars(d).copy())
+    topic=dict(topic_id=42,topic_name='投资实录',mission_id=91,original_sha256=case.sha,
+               copyright_requested=1,closes_at=4102444800)
+    cmd=list(case.cmd)
+    append_topic_argument(cmd,topic)
+    proc=upload.execute(cmd,case.sha,275211725,topic_closes_at=topic['closes_at'])
+    assert proc.upload_metrics['topic_attached'] is (not changed)
+    assert case.events.count('submit')==int(changed)
+    assert case.events.count('bound')==int(not changed)

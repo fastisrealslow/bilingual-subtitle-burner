@@ -49,7 +49,7 @@ def test_topic_to_real_publisher_without_submission():
     topic=resolve_topic(rows,A,61,150,reader=read)
     cmd=[]
     append_topic_argument(cmd,topic,151)
-    assert cmd==['--topic-id','42','--original-sha256',A]
+    assert cmd==['--topic-id','42','--original-sha256',A,'--mission-id','91','--topic-name','投资实录']
     assert not resolve_topic(rows,B,61,151,reader=read)
     assert not resolve_topic(rows,A,61,100+m.TTL,reader=read)
 
@@ -90,3 +90,55 @@ def test_post_checks_cannot_seed_discovery_or_cross_missions():
     m.reconcile_public(report,state,lambda *a,**kw:v,lambda *a:'listed_on_official_topic')
     assert len(report['topics'])==1
     assert report['topics'][0]['post_checks']==[dict(bvid=bvid,status='listed_on_official_topic')]
+
+
+def cardrow(name='投资理财必看'):
+    import activity_topics as a
+    card=dict(name='商业与财经',jump_title='立即参与',jump_url='https://www.bilibili.com/blackboard/era/test.html',
+              card_desc='2030-01-01 23:59截止')
+    row=dict(ROW,name=name,status='active',task_matches=0)
+    data=dict(top_details=dict(topic_item=dict(id=42,name=name,description='投资知识')),
+              functional_card=dict(traffic_card=card))
+    row['card']=a.topic_card(row,data,100)
+    return row,data
+
+
+@pytest.mark.parametrize('name',['商业灵感交换市集','年度投资复盘','财经播客','财经热点观察','商业故事征集大会'])
+def test_gated_topics_are_not_open(name):
+    import activity_topics as a
+    row,_=cardrow(name)
+    assert not a.auto_option(row,100)
+
+
+def test_auto_for_later_delivery_without_topic_approvals():
+    import activity_topics as a
+    row,data=cardrow()
+    catalog={'campaigns':[],'original_sources':{B:dict(self_made=True,synthetic_media=False,
+             covers_non_synthetic_edits=True,evidence='owned shoot receipt')}}
+    result=dict(checked_at=100,topics=[row])
+    m.match(result,(True,{},{}),catalog,{})
+    part=dict(title='如何看待港股估值',source_sha256=B)
+    opts=catalog['auto_topics']
+    assert len(opts)==1 and not catalog['campaigns']
+    matches=a.auto_matches(opts,catalog,A,part,102)
+    assert a.resolve_topic(matches,A,65,102,reader=lambda *args,**kw:data)['mission_id']==91
+    for change in [dict(title='闲聊'),dict(source_sha256=A),dict(synthetic_media=True),dict(render_mode='audio_card')]:
+        assert not a.auto_matches(opts,catalog,A,dict(part,**change),102)
+    assert not a.auto_matches(opts,catalog,A,part,100+m.TTL)
+    assert not a.auto_matches(opts,{},A,part,102)
+    assert not a.auto_option(dict(row,task_matches=1),100)
+    data['functional_card']['traffic_card']['jump_title']='立即报名'
+    assert not a.resolve_topic(matches,A,65,102,reader=lambda *args,**kw:data)
+
+
+def test_fresh_stock_deduplicates_topic_choice():
+    import activity_topics as a
+    rows=[cardrow(x)[0] for x in ['财经观察局','投资理财必看']]
+    rows[0]['topic_id']=111
+    report=dict(checked_at=100,topics=rows)
+    catalog=dict(campaigns=[],original_reviews={A:dict(self_made=True,synthetic_media=False,evidence='original')})
+    part=dict(title='投资方法',duration_sec=100)
+    m.match(report,(True,{A:part,B:part},{}),catalog,{})
+    assert report['original_count']==1 and report['eligible_pairs']==2
+    matches=a.auto_matches(catalog['auto_topics'],catalog,A,part,101)
+    assert matches[0]['topic_name']=='投资理财必看'

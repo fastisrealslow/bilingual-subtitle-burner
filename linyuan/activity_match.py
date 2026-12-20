@@ -8,7 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from activity_discovery import FINANCE
-from activity_topics import resolve_topic
+from activity_topics import resolve_topic,auto_option,auto_matches,evidence,content_score
 
 ROOT = Path('linyuan')
 REPORT = Path('site/activity_discovery.json')
@@ -65,6 +65,8 @@ def match(report,stock,catalog,previous):
     rules=catalog.get('verified_rules',{})
     campaigns=[c for c in catalog['campaigns'] if c.get('managed_by')!=MANAGED]
     report.update(inventory_fresh=fresh,stock_count=len(parts) if fresh else None,eligible_pairs=0)
+    options=[]
+    report['original_count']=sum(bool(evidence(catalog,sha,p)) for sha,p in parts.items()) if fresh else None
     for row in report['topics']:
         if row['status']!='active':
             continue
@@ -79,6 +81,12 @@ def match(report,stock,catalog,previous):
         rule=rules.get(str(tid))
         confirmed=verified_rule(rule,row,now)
         row['rule_verified']=confirmed
+        option=auto_option(row,now) if rule is None else None
+        if option:
+            options.append(option)
+        row['auto_topic']=bool(option)
+        row['content_matches']=sum(bool(content_score(option['topic_name'],p)) for p in parts.values()) if fresh and option else 0
+        row.pop('card',None)
         if not fresh:
             continue
         # A title overlap is a hint only. A file requires separate evidence
@@ -107,7 +115,12 @@ def match(report,stock,catalog,previous):
                 campaigns.append(candidate)
         row['eligible']=sum(bool(resolve_topic(rows,sha,p['duration_sec'],now,reader=verified_topic))
                             for sha,p in parts.items())
+        if option:
+            row['eligible']+=sum(bool(auto_matches([option],catalog,sha,p,now)) and
+                                 not resolve_topic(rows,sha,p['duration_sec'],now,reader=verified_topic)
+                                 for sha,p in parts.items())
         report['eligible_pairs']+=row['eligible']
+    catalog['auto_topics']=options
     catalog['campaigns']=campaigns
     return report
 

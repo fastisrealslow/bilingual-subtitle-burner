@@ -41,15 +41,19 @@ def command_values(cmd):
     values={}
     allowed={'--title','--tid','--copyright','--source','--desc','--tag','--limit','--submit','--cover'}
     for flag,value in zip(tail[::2],tail[1::2]):
-        if flag not in allowed | {'--topic-id','--original-sha256'} or flag in values:raise ValueError('Unexpected upload option')
+        if flag not in allowed | {'--topic-id','--original-sha256','--mission-id','--topic-name'} or flag in values:raise ValueError('Unexpected upload option')
         values[flag]=str(value)
-    if (set(values)-{'--topic-id','--original-sha256'}!=allowed or values['--tid']!='207' or values['--copyright']!='3'
+    if (set(values)-{'--topic-id','--original-sha256','--mission-id','--topic-name'}!=allowed or values['--tid']!='207' or values['--copyright']!='3'
             or values['--submit']!='web' or values['--limit']!='1'):
         raise ValueError('Upload does not preserve the approved publication policy')
     if '--topic-id' in values and not re.fullmatch(r'[1-9][0-9]{0,15}', values['--topic-id']):
         raise ValueError('Invalid official topic ID')
     if ('--topic-id' in values) != ('--original-sha256' in values):
         raise ValueError('Activity requires file-specific original review')
+    if ('--mission-id' in values or '--topic-name' in values) and (
+        '--topic-id' not in values or not re.fullmatch(r'[1-9][0-9]{0,15}',values.get('--mission-id',''))
+        or not re.fullmatch(r'[\w·「」 ]{2,20}',values.get('--topic-name',''))):
+        raise ValueError('Incomplete official binding')
     from audience_copy import publication_description
     publication_description(values['--title'])
     values['--desc']=publication_description(values['--desc'])
@@ -73,6 +77,26 @@ def sdk():
     from biliup.plugins.bili_webup import BiliBili,Data
     data=Data()
     return BiliBili(data),data
+
+
+def current_binding(session, values):
+    """A read failure can only remove a topic before submission, never cause a retry."""
+    if '--mission-id' not in values:
+        return True
+    tid=int(values['--topic-id'])
+    mission=int(values['--mission-id'])
+    def read(endpoint,**params):
+        reply=session.get('https://member.bilibili.com/x/vupre/web/topic/'+endpoint,
+                          params=dict(params,topic_id=tid),timeout=5,allow_redirects=False).json()
+        return reply.get('data') if reply.get('code')==0 else {}
+    try:
+        info=read('info')
+        link=read('mission/check')
+        return (info['id']==tid and info['name']==values['--topic-name'] and info['is_valid'] is True
+                and info['mission_id']==mission and info['mission_state']==1 and link['mission_id']==mission
+                and link['state']==1 and read('type/check',type_id=207)['code']==0)
+    except (OSError,ValueError,TypeError,KeyError,AttributeError):
+        return False
 
 
 def execute(cmd,expected_sha256,owner_mid,*,topic_closes_at=None):
@@ -120,10 +144,18 @@ def execute(cmd,expected_sha256,owner_mid,*,topic_closes_at=None):
             data.tid=207;data.copyright=3;data.source=values['--source'];data.cover=cover_url
             # One explicit web submit. Do not let the SDK switch to another
             # API or retry a request after a lost/ambiguous response.
-            if '--topic-id' in values and (topic_closes_at is None or time.time() < topic_closes_at):
+            attached=('--topic-id' in values and current_binding(session,values)
+                      and (topic_closes_at is None or time.time()<topic_closes_at))
+            if attached:
                 from dataclasses import asdict
                 submission = asdict(data)
                 submission['topic_id'] = int(values['--topic-id'])
+                if '--mission-id' in values:
+                    name=values['--topic-name']
+                    submission.update(mission_id=int(values['--mission-id']),
+                        topic_detail=dict(from_topic_id=submission['topic_id'],from_source='arc.web.activity'))
+                    tags=[name]+[t.strip() for t in data.tag.split(',') if t.strip() and t.strip()!=name]
+                    submission['tag']=','.join(tags[:10])
                 submission['copyright'] = 1
                 submission.pop('source',None)
                 if submission.get('creation_statement'):
@@ -150,7 +182,7 @@ def execute(cmd,expected_sha256,owner_mid,*,topic_closes_at=None):
                     response_parsed=True,video_sha256=expected_sha256,checked_at=int(time.time()))
                 raise pending
         process=subprocess.CompletedProcess(cmd,0,bvid,'')
-        process.upload_metrics=dict(backend='github-qn',upload_called=True,fc_invocations=0,
+        process.upload_metrics=dict(topic_attached=attached,backend='github-qn',upload_called=True,fc_invocations=0,
             video_sha256=expected_sha256,bvid=bvid,total_seconds=round(time.monotonic()-started,3),
             completed_at=int(time.time()))
         return process

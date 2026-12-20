@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [linyuan/activity_discovery.py, linyuan/activity_match.py, tests/test_linyuan_activity_discovery.py, .github/workflows/linyuan-activity-discovery.yml]
+    paths: [linyuan/activity_topics.py, linyuan/activity_discovery.py, linyuan/activity_match.py, tests/test_linyuan_activity_discovery.py, .github/workflows/linyuan-activity-discovery.yml]
 permissions:
   contents: write
 concurrency:
@@ -50,7 +50,7 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m '更新财经活动发现结果和可用话题'
           git fetch --depth=1 origin main
-          if ! git diff --quiet HEAD^ FETCH_HEAD -- linyuan/activity_discovery.py linyuan/activity_match.py linyuan/activity_topics.json site/activity_discovery.json .github/workflows/linyuan-activity-discovery.yml; then
+          if ! git diff --quiet HEAD^ FETCH_HEAD -- linyuan/activity_topics.py linyuan/activity_discovery.py linyuan/activity_match.py linyuan/activity_topics.json site/activity_discovery.json .github/workflows/linyuan-activity-discovery.yml; then
             echo '活动配置或扫描代码已变化，保留主线版本'
             exit 1
           fi

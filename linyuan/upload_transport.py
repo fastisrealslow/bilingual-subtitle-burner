@@ -216,6 +216,7 @@ def worker(fc,event):
                 append_topic_argument(cmd, topic)
                 process = execute(cmd, (part.get('fingerprints') or {}).get('sha256'),
                                   fc.OWNER_MID, topic_closes_at=topic['closes_at'])
+                result['topic_attached']=process.upload_metrics['topic_attached']
             else:
                 process=subprocess.run(cmd,capture_output=True,text=True,timeout=1620,env=env)
             matches=set(re.findall(r'BV[a-zA-Z0-9]{10}',(process.stdout or '')+(process.stderr or '')))

@@ -37,6 +37,10 @@
     const ready = data.inventory_fresh && !stale;
     add(root,'div',stamp(data.checked_at)+' 北京时间 · '+rows.length+' 个有效话题 · '+groups.size+
         ' 个活动 · '+(ready ? '库存 '+data.stock_count+' 条 · 可挂 '+data.eligible_pairs+' 组' : '库存待刷新'));
+    if (ready && data.original_count != null) {
+      const count = rows.filter(t => t.auto_topic).length;
+      add(root,'p','自动匹配 '+count+' 个常规话题 · 有自制凭证的库存 '+data.original_count+' 条','item-meta');
+    }
     if (stale || issues) add(root,'p',stale ? '结果已超过 12 小时，请等待刷新。' : issues+' 个查询异常，当前结果可能不全。','item-meta');
     if (ready && data.eligible_pairs) add(root,'p','有符合条件的自制稿，按原排期挂话题。','tag tag-platform-bilibili');
     const recent = t => now-t.first_seen < 86400;
@@ -57,8 +61,9 @@
         if (recent(r)) add(line,'span','新发现','tag tag-platform-bilibili');
         if (r.period_hint) add(line,'span','话题周期至 '+r.period_hint);
         if (r.deadline) add(line,'span','投稿截止 '+stamp(r.deadline));
-        if (ready && r.related) add(line,'span','题材相关 '+r.related+' 条');
+        if (ready && r.related && !r.auto_topic) add(line,'span','题材相关 '+r.related+' 条');
         if (ready && r.eligible) add(line,'span','可挂 '+r.eligible+' 条','tag tag-platform-bilibili');
+        else if (r.auto_topic) add(line,'span',ready && r.content_matches ? '题材匹配 '+r.content_matches+' 条，缺合格自制稿' : '按题材自动匹配');
         else if (!r.rule_verified) add(line,'span','规则待核');
         if (r.task_matches) add(line,'span','已匹配账号任务');
         if (r.post_checks?.length) add(line,'span','奖励未核实');

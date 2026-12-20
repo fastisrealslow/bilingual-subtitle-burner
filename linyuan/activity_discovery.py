@@ -127,4 +127,15 @@ if __name__=='__main__':
     client=Client(os.environ['BILIBILI_COOKIES'])
     client.identity()
     result=scan(client,int(time.time()))
+    from activity_topics import public_data,topic_card
+    for row in result['topics']:
+        if row['status']!='active':
+            continue
+        try:
+            time.sleep(.3)
+            data=public_data('app.bilibili.com','/x/topic/web/details/top',
+                             topic_id=row['topic_id'],source='Web')
+            row['card']=topic_card(row,data,result['checked_at'])
+        except (OSError,KeyError,ValueError,TypeError):
+            result['errors']['card:'+str(row['topic_id'])]='unavailable'
     Path('/tmp/discovery.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
