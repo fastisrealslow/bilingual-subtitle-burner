@@ -1,0 +1,35 @@
+name: 2026 商业财经年度观察单次加发
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/linyuan-annual-once.yml]
+permissions:
+  contents: read
+concurrency: annual-observation-2026-once
+jobs:
+  post:
+    if: github.run_attempt == '1' && github.event.head_commit.message == '加发经核验的消费观察 dd897f3c，不占日常时段'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -q requests
+          pip install -q --only-binary=biliup,stream-gears biliup==0.4.91
+          sudo iptables -t mangle -A OUTPUT -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
+      - name: 查重后提交唯一核定成片
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: python linyuan/annual_observation_2026.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: annual-receipt
+          path: /tmp/annual-result.json
+          retention-days: 5
