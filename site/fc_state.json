@@ -253816,7 +253816,8 @@
    },
    "last_error": "整段取景预检：源 42.90s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-6ac83afa64dce0526d230009",
@@ -253916,7 +253917,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-bc40c09dde2da48419a372b5",
@@ -253939,7 +253941,84 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-08-23T07:53:10+08:00"
+   "publish_time": "2026-08-23T07:53:10+08:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-bc40c09dde2da48419a372b5",
+    "run_id": 50615388000,
+    "artifact_id": 17362514207,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8f1a2cef06bfaa5e07931cbfdedf2d2e83e4ac26a1783363e269533554143230",
+     "duration_sec": 620.62,
+     "resolution": {
+      "width": 1488,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5334984093074064"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 91%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：回答在嘉宾解释完‘这全球都是这样的，我们只是看着它的风险’后戛然而止，未给出对‘下半年会不会更加均衡’这一核心问题的明确预判结论（如‘会’或‘不会’），也未完成关于‘九一行情难遇’的后续论述，属于必要论述被切断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1kcY46AEJD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 495.37s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50615388000,
+    "artifact_id": 17362514207,
+    "name": "production-reject-ly-recut-bc40c09dde2da48419a372b5",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-20ca735ba79b3bbe0f7bbb5d",
@@ -253962,7 +254041,72 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-01-09T01:41:03+00:00"
+   "publish_time": "2021-01-09T01:41:03+00:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-20ca735ba79b3bbe0f7bbb5d",
+    "run_id": 50617174922,
+    "artifact_id": 17363124509,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c4574103d7eddb064361caca85c9518cca7c13f325f918400d4035b34eaf525b",
+     "duration_sec": 620.27,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV14r4y1T78z"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"啊，谢谢林云老师。\", \"suspect_quote\": \"林云\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，识别成“林云”属于专名错写，需复核原音。\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少明确的观点判断作为 claim_quote 的核心内容；结尾句存在指代不明和语义断裂，无法构成自然收束的结论。；原文问题：[[\"他都知道啊，我们没有发现在投资的上面给我们有有困难的时候没有。\", \"句子'他都知道啊，我们没有发现在投资的上面给我们有有困难的时候没有。'存在严重同音歧义和语法混乱，'他'指代不明（非嘉宾自称），'没有发现...有困难的时候没有'逻辑不通，严重影响理解，需音频复核确认\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 84%（BV1WGpv6hEqL）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50617174922,
+    "artifact_id": 17363124509,
+    "name": "production-reject-ly-recut-20ca735ba79b3bbe0f7bbb5d",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"啊，谢谢林云老师。\", \"suspect_quote\": \"林云\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，识别成“林云”属于专名错写，需复核原音。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-37e0608a8f57e7ff2d5877b2",
@@ -410774,6 +410918,20 @@
    "video_id": "BV1az8x6qEqw",
    "ts": 1797766202,
    "error": "整段取景预检：源 42.90s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-recut-20ca735ba79b3bbe0f7bbb5d",
+   "key": "ly-recut-20ca735ba79b3bbe0f7bbb5d",
+   "video_id": "BV14r4y1T78z",
+   "ts": 1797766816,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"啊，谢谢林云老师。\", \"suspect_quote\": \"林云\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，识别成“林云”属于专名错写，需复核原音。\"}]"
+  },
+  {
+   "slug": "ly-recut-bc40c09dde2da48419a372b5",
+   "key": "ly-recut-bc40c09dde2da48419a372b5",
+   "video_id": "https://f.video.weibocdn.com/o0/7pA3shy5lx08AdzbWDIA01041202RFRq0E020.mp4",
+   "ts": 1797766817,
+   "error": "与已发布内容文字指纹重复：转写片段重合 81%（BV1kcY46AEJD）"
   }
  ],
  "reviewed_third_video_0910": {
