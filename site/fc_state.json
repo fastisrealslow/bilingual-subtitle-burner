@@ -250197,7 +250197,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4974304968574842",
@@ -250277,7 +250278,48 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2021-09-12T12:04:16+00:00"
+   "publish_time": "2021-09-12T12:04:16+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1219-c8fce5",
+    "run_id": 50555749183,
+    "artifact_id": 17336748734,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1f4ebde079edc2f8ac50cb97036ac9afb2da7505bbf371f504d2c9eb2b19b186",
+     "duration_sec": 192.52,
+     "resolution": {
+      "width": 720,
+      "height": 1284,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1ef4y1J7cg"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 120.44s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 133.92s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50555749183,
+    "artifact_id": 17336748734,
+    "name": "production-reject-ly-1219-c8fce5",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1y7RCBwEEY",
@@ -250310,7 +250352,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4972700109117046",
@@ -405374,6 +405417,13 @@
    "video_id": "BV1kB4y1D7gC",
    "ts": 1797724838,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1219-c8fce5",
+   "key": "bilibili_search:BV1ef4y1J7cg",
+   "video_id": "BV1ef4y1J7cg",
+   "ts": 1797725115,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
