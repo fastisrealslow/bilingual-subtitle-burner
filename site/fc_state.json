@@ -251036,8 +251036,8 @@
    "publish_time": "2026-08-08T13:59:54+00:00",
    "production_failure_summary": {
     "slug": "ly-1220-cddce5",
-    "run_id": 50559534146,
-    "artifact_id": 17339320841,
+    "run_id": 50563457093,
+    "artifact_id": 17340263305,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -251061,11 +251061,12 @@
      }
     ]
    },
-   "source_check_report_id": 17339320841,
-   "source_check_run_id": 50559534146,
+   "source_check_report_id": 17340263305,
+   "source_check_run_id": 50563457093,
    "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1797731540
   },
   {
    "key": "bilibili_search:BV1yj411B789",
@@ -251134,7 +251135,40 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2024-08-31T09:09:01+08:00"
+   "publish_time": "2024-08-31T09:09:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-613043",
+    "run_id": 50563517641,
+    "artifact_id": 17340078774,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e80b154f8bb160c723dbab15eb8b2f050a4968f0b93f56d83d6c4a4d85078fac",
+     "duration_sec": 24.2,
+     "resolution": {
+      "width": 720,
+      "height": 776,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5073359145272011"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50563517641,
+    "artifact_id": 17340078774,
+    "name": "production-reject-ly-1220-613043",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 3.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1JVvfBHEAL",
@@ -406204,6 +406238,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/enFFOyGmlx08syCayk6Q01041200eUJG0E010.mp4",
    "ts": 1797729003,
    "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾明确否认了‘必须切换’的前提（句 1-2），并将话题转向普遍的市场规律（句 4-5），最终仅描述了一种假设性的市场现象作为信号（句 7），未形成针对原问题的实质性独立判断或结论性观点。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1220-613043",
+   "key": "weibo_search:5073359145272011",
+   "video_id": "https://f.video.weibocdn.com/o0/eZUJyZQdlx08hD2UFrTW010412003big0E010.mp4",
+   "ts": 1797729739,
+   "error": "整段取景预检：源 3.63s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
