@@ -537,6 +537,27 @@ def bind_story_company_context(item, focus, units):
     return {**item,'subject':subject,'subject_context':context}
 
 
+# A shortened metric can still be a real word with a different meaning.
+# Compare clause endings with the full title before the independent review.
+_COVER_TERMS = (
+    '新生儿', '老年人', '消费者', '投资者', '持有人', '借款人', '房地产',
+    '市盈率', '市净率', '股息率', '毛利率', '净利率', '收益率', '负债率',
+    '现金流', '净利润', '可转债', '医疗器械', '资产负债表', '出生人口',
+)
+
+
+def truncated_cover_term(title, cover):
+    clauses = re.split(r'[，,。；;：:！？!?]', cover)
+    for term in _COVER_TERMS:
+        stem = term[:-1]
+        if term not in title or stem in title.replace(term, ''):
+            continue
+        for clause in clauses:
+            if clause.strip().endswith(stem):
+                return term
+    return None
+
+
 def bind_candidate(item, focus, units, subjects, join_spans=()):
     title=re.sub(r'\s+',' ',str(item.get('title') or '')).strip()
     cover=re.sub(r'\s+',' ',str(item.get('cover_title') or '')).strip()
@@ -559,7 +580,8 @@ def bind_candidate(item, focus, units, subjects, join_spans=()):
                          and not research_scope_error(title,title,source_text))
     hearsay_lost=(reported_claim_error(title,cover,source_text)
                  and not reported_claim_error(title,title,source_text))
-    if (copy_fragment(cover) or summary_heading(cover.removeprefix(speaker)) or scope_lost_on_cover or hearsay_lost
+    if (truncated_cover_term(title, cover) or copy_fragment(cover)
+            or summary_heading(cover.removeprefix(speaker)) or scope_lost_on_cover or hearsay_lost
             or not copy_length_ok(cover,18)):
         # An exact complete title clause can serve as the cover without a
         # second factual rewrite. The independent reviewer sees this final
@@ -569,7 +591,7 @@ def bind_candidate(item, focus, units, subjects, join_spans=()):
         complete_spans=clauses+['，'.join(clauses[i:i+2]) for i in range(len(clauses)-1)]
         choices=[c.strip() for c in complete_spans if copy_length_ok(c,18)
                  and not copy_fragment(c) and bound['subject'] and bound['subject'] in c
-                 and not summary_heading(c)
+                 and not summary_heading(c) and not truncated_cover_term(title, c)
                  and not research_scope_error(title,c,source_text)
                  and not reported_claim_error(title,c,source_text)
                  and cover_fits(c)]
@@ -1553,6 +1575,9 @@ def _candidate_error(item, transcript, speaker, existing_titles, check_layout=Tr
     phase_issue=participation_phase_error(title,cover,transcript)
     if phase_issue:return phase_issue
     if check_layout:
+        incomplete = truncated_cover_term(title, cover)
+        if incomplete:
+            return f'封面把标题中的“{incomplete}”截成了别的含义，请保留完整对象或换成完整短句'
         from headline_policy import cover_fits
         if not cover_fits(cover):
             return '封面短标题不能截断词语'
@@ -1857,7 +1882,7 @@ def _extractive(transcript, speaker, existing_titles, preferred=None, guest_pass
                     'same_claim':dict(type='boolean'),'reason':dict(type='string',minLength=12,maxLength=200)}))})
         prompt=f'''独立检查原话备用标题，不改写，不猜错字，不添加新标题。主讲人是{speaker}。
 下方title已经去掉页面显示的人名标签；只比较观点正文，封面不需要再写主讲人姓名。
-每个title和cover_title都要分别让陌生观众独立读懂具体对象与完整判断。
+每个title和cover_title都要分别让陌生观众独立读懂具体对象与完整判断。封面每个分句都要保留对象和指标的完整名称，不能为省字截掉词尾。空间不足时改写整个分句，保留原来的条件、语气和判断。
 逐字摘录不等于可读：转写错词、口吃、口头重起、指代不明、语义拼接应判不可读。
 保留有意义的口语和强调；不要仅因句子普通而退回。same_claim检查封面是否与标题同一判断且未丢条件。
 标题正文和封面完全相同时，二者没有删改差异，same_claim应为true；仍须核对原文与可读性，不得臆造封面少了标题中的半句话。

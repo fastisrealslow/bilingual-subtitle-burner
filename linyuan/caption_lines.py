@@ -60,7 +60,86 @@ def source_clock_proof(entries):
         maximum_overlap_seconds=.1,adjustments=adjustments)
 
 
+# Bind sentence-final particles to the previous phrase, never the first
+# character of an independent word such as 了解、了不起、着急 or 吗啡.
+_PARTICLES = re.compile(r'^(?:了(?!解|结|断|得|不起|然|却|事|如指掌|无|望|了)|嘛|呢|吗(?!啡)|吧(?!台|友)|啊|呀)[嘛呢吧啊呀吗]?[？！]?')
+
+
 def one_line_screens(entries, layout):
+    rows = _planned_screens(entries, layout)
+    if not rows:
+        return rows
+    from caption_boundary_quality import lexical_context, no_new_bad_boundaries
+    capacity = int(layout['line_capacity'])
+    source = ''.join(row['zh'] for row in rows)
+    bounds = {b for _, b in caption_word_spans(source)}
+    _, starts, _ = lexical_context(source)
+    noun_ends = {p: start+len(word) for start,(word,tag) in starts.items()
+                 if tag.startswith('n') for p in range(start+1, start+len(word))}
+    marks = {}
+    start = 0
+    for entry in entries:
+        marks.update({start+p: mark for p, mark in entry.get('caption_boundaries', [])})
+        start += len(entry['zh'])
+    def screen(group, start):
+        hints = {p-start: mark for p, mark in marks.items() if start < p <= start+len(group)}
+        return caption_screen(group, hints, layout)
+
+    fixed = list(rows)
+    offset = 0
+    for i in range(len(rows) - 1):
+        left, right = fixed[i:i+2]
+        offset += len(left['zh'])
+        a, b = left['caption_chars'], right['caption_chars']
+        # Split only at recorded character boundaries. A sentence break or
+        # long pause is stronger evidence than the lexical heuristic.
+        if (left['zh'].endswith(tuple('。！？；，：、')) or
+                offset in marks or
+                not -.001 <= b[0][1] - a[-1][2] <= .30):
+            continue
+        particle = _PARTICLES.match(right['zh'])
+        if particle:
+            move = particle.end()
+        elif offset not in bounds and offset in noun_ends:
+            move = noun_ends[offset] - offset
+        else:
+            continue
+        if move >= len(b) or offset + move not in bounds or len(a) + move > capacity:
+            continue
+        lhs, rhs = a + b[:move], b[move:]
+        if (min(len(lhs), len(rhs)) < 4 or
+                any(not .8 <= group[-1][2] - group[0][1] <= 6 for group in (lhs, rhs)) or
+                any(offset < p < offset+move for p in marks) or
+                unfinished_caption_tail(left['zh'] + right['zh'][:move]) or
+                dependent_caption_start(right['zh'][move:])):
+            continue
+        trial = fixed.copy()
+        trial[i:i+2] = [screen(lhs, offset-len(a)), screen(rhs, offset+move)]
+        if no_new_bad_boundaries(fixed, trial, entries):
+            fixed = trial
+            offset += move
+    # A wide frame may fit both halves but a long turn reads better as
+    # two phrases. Keep short utterances and tightly timed clauses intact.
+    out = []
+    offset = 0
+    for row in fixed:
+        text, atoms = row['zh'], row['caption_chars']
+        for match in re.finditer(r'但是|然而|可是|所以|比如说', text):
+            cut = match.start()
+            if (len(text) < 13 or cut < 5 or len(text)-cut < 6 or offset+cut not in bounds
+                    or atoms[cut-1][2]-atoms[0][1] < 1.2
+                    or atoms[-1][2]-atoms[cut][1] < 1.2
+                    or unfinished_caption_tail(text[:cut])):
+                continue
+            out.extend([screen(atoms[:cut], offset), screen(atoms[cut:], offset+cut)])
+            break
+        else:
+            out.append(row)
+        offset += len(text)
+    return out if len(out) == len(fixed) or no_new_bad_boundaries(fixed, out, entries) else fixed
+
+
+def _planned_screens(entries, layout):
     """Adopt a new segmentation only when observable quality does not regress."""
     from caption_lines_legacy import one_line_screens as legacy
     from caption_boundary_quality import metrics, no_new_bad_boundaries

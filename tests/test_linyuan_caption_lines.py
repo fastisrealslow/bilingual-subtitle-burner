@@ -166,3 +166,32 @@ def test_subject_predicate_and_company_shorthand_are_kept_together():
     spans=C.caption_word_spans(phrase)
     assert any(phrase[a:b]=='A企业' for a,b in spans)
     assert any(phrase[a:b]=='B企业' for a,b in spans)
+
+
+@pytest.mark.parametrize('layout',[V.live_card_layout(),V.layout_for(1280,720)])
+@pytest.mark.parametrize('left,right,move',[
+    ('因为股市涨起来大家可能忘','了但是长期来说应该是个新景',1),
+    ('我们上次也提到','了这个行业的变化',1),
+    ('现在出现一个新景','象但是我们还得看',1),
+    ('我知道这个事情','吗但是我不敢说',1),
+])
+def test_repair_preserves_spoken_characters_and_timing(left,right,move,layout):
+    rows=[dict(zh=text,start_sec=i*2,end_sec=i*2+2,semantic_group=True)
+          for i,text in enumerate([left,right])]
+    atoms=[a for e in rows for a in C.character_anchors(e)]
+    result=C.one_line_screens(rows,layout)
+    assert [e['zh'] for e in result]==[left+right[:move], right[move:]]
+    assert [a for e in result for a in e['caption_chars']]==atoms
+    assert result[1]['start_sec']==atoms[len(left)+move][1]
+    assert [e['zh'] for e in C.one_line_screens(result,layout)]==[e['zh'] for e in result]
+
+
+@pytest.mark.parametrize('word',['了解','了不起','了结','了然','吧台','吗啡'])
+def test_independent_words_are_not_particles(word):
+    assert not C._PARTICLES.match(word+'这件事')
+
+
+def test_particle_repair_never_bridges_silence():
+    rows=[dict(zh='企业利润增长',start_sec=0,end_sec=2,semantic_group=True),
+          dict(zh='了但是成本没有变',start_sec=5,end_sec=7,semantic_group=True)]
+    assert [r['zh'] for r in C.one_line_screens(rows,V.live_card_layout())]==[r['zh'] for r in rows]
