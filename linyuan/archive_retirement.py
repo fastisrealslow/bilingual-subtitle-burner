@@ -52,7 +52,7 @@ def run(c):
         if v['is_only_self']==1:continue
         if not visible(v) or v['mid']!=OWNER_MID or v['aid']!=chosen[b]['aid']:raise ValueError('State changed')
         try:
-            c.call('/x/vu/web/edit/visibility',payload=dict(aid=v['aid'],is_only_self=1))
+            c.call('/x/vu/web/edit/visibility',form=True,params={'csrf':c.csrf},payload=dict(aid=v['aid'],is_only_self=1))
             log[b]='accepted'
         except CollectionError as exc:
             log[b]=str(exc)

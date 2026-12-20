@@ -8,7 +8,7 @@ permissions:
 concurrency: legacy-archive-retirement
 jobs:
   audit:
-    if: github.run_attempt == '1' && github.event.head_commit.message == '将已核对的十月九日前林园旧稿设为仅自己可见，逐批复核'
+    if: github.run_attempt == '1' && github.event.head_commit.message == '通过创作中心表单按已核对清单调整历史可见性'
     runs-on: ubuntu-latest
     timeout-minutes: 24
     steps:
