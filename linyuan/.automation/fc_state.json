@@ -252051,7 +252051,8 @@
    },
    "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1rXBoBoETP",
@@ -252107,7 +252108,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5321043992651239",
@@ -252130,7 +252132,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-07-15T20:40:11+08:00"
+   "publish_time": "2026-07-15T20:40:11+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-071fe0",
+    "run_id": 50568081001,
+    "artifact_id": 17342362037,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "754f3e3033fabf3143bfe8c8170a4be357eabd1032321b06b1a058917c362bab",
+     "duration_sec": 115.22,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5321043992651239"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1.20s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：最后一句'还有人员的投'在语义上明显不完整，存在明显的同音疑点或识别错误（应为'投入'），导致论述被切断，无法构成完整表达，需列入 audio_issues。；原文问题：[[\"我所说，就是我反复强调的，还有是投入，不光是资金的投入，还有人员的投。\", \"句子末尾'还有人员的投'语义中断，疑似漏字或识别错误，影响对嘉宾关于投入类型（资金与人员）完整论述的理解，属于必须修正的听音问题。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50568081001,
+    "artifact_id": 17342362037,
+    "name": "production-reject-ly-1220-071fe0",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1.20s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -407802,6 +407841,13 @@
    "video_id": "BV181pN64Ejz",
    "ts": 1797732771,
    "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+  },
+  {
+   "slug": "ly-1220-071fe0",
+   "key": "weibo_search:5321043992651239",
+   "video_id": "https://f.video.weibocdn.com/o0/yT4ls3dVlx08zedbEVyg01041200Hdz20E010.mp4",
+   "ts": 1797733203,
+   "error": "整段取景预检：源 1.20s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
