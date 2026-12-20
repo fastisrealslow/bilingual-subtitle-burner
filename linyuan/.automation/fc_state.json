@@ -250631,7 +250631,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 73%（BV1uFxY6kE7K）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5070909955638453",
@@ -250687,7 +250688,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1vU4y1X7gJ",
@@ -250827,7 +250829,48 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2025-10-29T13:19:06+08:00"
+   "publish_time": "2025-10-29T13:19:06+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-a04534",
+    "run_id": 50560603151,
+    "artifact_id": 17339227908,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "260824ffd05771bdc70d9877350121dff39edb4c09941da82e128abb8e05609a",
+     "duration_sec": 114.87,
+     "resolution": {
+      "width": 842,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://m.weibo.cn/detail/5227074535033981"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾明确否认了‘必须切换’的前提（句 1-2），并将话题转向普遍的市场规律（句 4-5），最终仅描述了一种假设性的市场现象作为信号（句 7），未形成针对原问题的实质性独立判断或结论性观点。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 15.83s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 5.00s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50560603151,
+    "artifact_id": 17339227908,
+    "name": "production-reject-ly-1220-a04534",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾明确否认了‘必须切换’的前提（句 1-2），并将话题转向普遍的市场规律（句 4-5），最终仅描述了一种假设性的市场现象作为信号（句 7），未形成针对原问题的实质性独立判断或结论性观点。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1KwsmzRE4k",
@@ -406062,6 +406105,13 @@
    "video_id": "BV1mMgS6jED4",
    "ts": 1797728992,
    "error": "画内字幕在第 15 个抽检帧可能遮住人物面部"
+  },
+  {
+   "slug": "ly-1220-a04534",
+   "key": "weibo_search:5227074535033981",
+   "video_id": "https://f.video.weibocdn.com/o0/enFFOyGmlx08syCayk6Q01041200eUJG0E010.mp4",
+   "ts": 1797729003,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾明确否认了‘必须切换’的前提（句 1-2），并将话题转向普遍的市场规律（句 4-5），最终仅描述了一种假设性的市场现象作为信号（句 7），未形成针对原问题的实质性独立判断或结论性观点。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
