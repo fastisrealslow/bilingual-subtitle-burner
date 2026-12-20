@@ -8,6 +8,7 @@ permissions:
 concurrency: legacy-archive-retirement
 jobs:
   audit:
+    if: github.run_attempt == '1' && github.event.head_commit.message == '将已核对的十月九日前林园旧稿设为仅自己可见，逐批复核'
     runs-on: ubuntu-latest
     timeout-minutes: 24
     steps:
@@ -15,7 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python -m pip install -q requests
-      - name: 核对账号和历史稿件
+      - name: 按精确清单设置仅本人可见并回读
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python linyuan/archive_retirement.py
