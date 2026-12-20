@@ -252011,7 +252011,60 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-20T12:35:49+08:00"
+   "publish_time": "2026-12-20T12:35:49+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-c04220",
+    "run_id": 50590503548,
+    "artifact_id": 17351679311,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5440d2f1d6f477649beafaf8aef5ed952b470901490f05acfc2a88832be54e94",
+     "duration_sec": 162.61,
+     "resolution": {
+      "width": 720,
+      "height": 1216,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5378179385524520"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 26.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 26.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 26.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 63.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：片段中未出现嘉宾针对具体投资标的、市场观点或策略的实质性判断。现有语句仅停留在对'真话'的确认和模糊的人生感悟上，缺乏构成独立成片所需的明确论点（claim）及支撑该论点的完整理由（reasoning）。结尾句'我这也是人生'属于情绪感叹而非结论性陈述，且前文逻辑链条断裂，无法形成完整的表达闭环。；原文问题：[[\"你说的真话，一零六年你。\", \"实体识别错误：'一零六年'应为'二零一六年'，此关键时间信息错误严重影响对嘉宾言论背景的理解，且无法通过上下文合理推断修正。\"], [\"是不是你零？\", \"语音转写歧义：'是不是你零？'语义不通，疑似'是不是你听？'或'是"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾未提出实质性观点，仅包含情绪化表达、反问及对话确认，缺乏可独立成片的判断内容。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50590503548,
+    "artifact_id": 17351679311,
+    "name": "production-reject-ly-1220-c04220",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 26.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4708084578781963",
@@ -252037,8 +252090,8 @@
    "publish_time": "2021-11-27T09:58:18+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-6b5fd6",
-    "run_id": 50486040753,
-    "artifact_id": 17309467282,
+    "run_id": 50592125439,
+    "artifact_id": 17352776784,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -252054,24 +252107,24 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+      "reason": "该镜头未核实林园，不能切换到其他人"
      },
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 431.04s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+      "reason": "第 142 帧无法确认单一完整人物，保留原版"
      },
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 512.76s，来源角标覆盖必须保留的人脸或头顶区域"
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：claim_quote 取自第 20 句'在我投的标的的时候，其实我已经把这个想在了这儿了'，但结合前文（18-19 句）才构成完整逻辑：不能犯错->事前控制风险->已在标的选择时考虑。单独第 20 句缺乏前提，属于必要论述被切断。；原文问题：[]"
      }
     ]
    },
    "source_check_report_id": 17309467282,
    "source_check_run_id": 50486040753,
-   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
-   "failure_stage": "quality-service",
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 3,
-   "failed": false,
+   "failed": true,
    "source_check_exhausted": false,
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -252080,8 +252133,14 @@
      "ts": 1797748550
     }
    },
-   "source_quality_rejected": false,
-   "recovery_origin_run_id": 50486040753
+   "source_quality_rejected": true,
+   "recovery_origin_run_id": 50486040753,
+   "failure_evidence": {
+    "run_id": 50592125439,
+    "artifact_id": 17352776784,
+    "name": "production-reject-ly-1219-6b5fd6",
+    "retained": true
+   }
   },
   {
    "key": "weibo_search:4619383048242827",
@@ -408403,6 +408462,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/yT4ls3dVlx08zedbEVyg01041200Hdz20E010.mp4",
    "ts": 1797733203,
    "error": "整段取景预检：源 1.20s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1219-6b5fd6",
+   "key": "weibo_search:4708084578781963",
+   "video_id": "https://f.video.weibocdn.com/u0/b4hCf6aRgx07RIkXsZEc01041201qt030E010.mp4",
+   "ts": 1797749769,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1220-c04220",
+   "key": "weibo_search:5378179385524520",
+   "video_id": "https://f.video.weibocdn.com/u0/BWXAvE5Xgx08DhGnTZ3W01041200xfwd0E010.mp4",
+   "ts": 1797749770,
+   "error": "整段取景预检：源 26.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
