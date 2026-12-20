@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797807535,
+  "updated_at": 1797807787,
   "inventory_updated_at": 1797807522,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8870,
+      "shortfall": 1130
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 19,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 1,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -671,7 +671,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797807532,
+    "updated_at": 1797807785,
     "records": 25293,
     "video_records": 22609,
     "initial_candidates": 237,
@@ -782,7 +782,7 @@
   },
   "counts": {
     "complete": 260,
-    "failed": 4117,
+    "failed": 4118,
     "paused": 12,
     "interrupted": 21,
     "excluded": 132,
@@ -790,8 +790,7 @@
     "ready": 236,
     "validation_failed": 5,
     "retry_queued": 1,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -91242,11 +91241,11 @@
     },
     {
       "slug": "ly-1220-e519f8",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
       "signature": {
         "ts": 1797804801,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -91256,7 +91255,7 @@
       "run_id": 50687035616,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50687035616",
       "run_started_at": "2026-12-20T22:13:21Z",
-      "run_updated_at": "2026-12-20T22:13:29Z"
+      "run_updated_at": "2026-12-20T22:57:56Z"
     }
   ],
   "runs": {
@@ -142148,14 +142147,31 @@
     },
     "ly-1220-e519f8": {
       "id": 50687035616,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-20T22:13:21Z",
-      "updated_at": "2026-12-20T22:13:29Z",
+      "updated_at": "2026-12-20T22:57:56Z",
       "run_started_at": "2026-12-20T22:13:21Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50687035616",
       "run_number": 7869,
       "display_title": "中文源出片 · ly-1220-e519f8"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 59,
+    "at_least_120s": 14,
+    "unknown_or_conflicting": 0,
+    "share": 0.23728813559322035,
+    "required_at_current_total": 36,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-13T23:03:07+00:00",
+      "end": "2026-12-20T23:03:07+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 4
   }
 }
