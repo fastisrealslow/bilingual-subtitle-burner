@@ -255129,7 +255129,52 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2026-01-26T00:30:13+00:00"
+   "publish_time": "2026-01-26T00:30:13+00:00",
+   "production_failure_summary": {
+    "slug": "ly-recut-972b30c4deea26ac07d6a1de",
+    "run_id": 50629690608,
+    "artifact_id": 17368593904,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "481fd756d231b1181d7535296995e26be82eaa874ef975b9c41ef4b186972d46",
+     "duration_sec": 832.9,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1JVzbByE3C"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区检出来源二维码（含裁切残留定位图案）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50629690608,
+    "artifact_id": 17368593904,
+    "name": "production-reject-ly-recut-972b30c4deea26ac07d6a1de",
+    "retained": true
+   },
+   "last_error": "真人动态区检出来源二维码（含裁切残留定位图案）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "ly-recut-4d4ca479777b6f4753165547",
@@ -255229,7 +255274,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 96%（BV1kcY46AEJD）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "ly-recut-3bf46edb2fd82e4dd0a9c439",
@@ -255341,7 +255387,8 @@
    },
    "last_error": "完整观点验收未通过：reasoning_present；完整性理由：无；原文问题：[]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1jsUnz4EYL",
@@ -255364,7 +255411,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-20T06:45:00+00:00"
+   "publish_time": "2026-12-20T06:45:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1220-7a4d7b",
+    "run_id": 50633032371,
+    "artifact_id": 17368784816,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "4904f7e5ca30b6064f04c9ec8b1160180c25384225481da917bd93cc0612f4a4",
+     "duration_sec": 200.97,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1jsUnz4EYL"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 50633032371,
+    "artifact_id": 17368784816,
+    "name": "production-reject-ly-1220-7a4d7b",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV17sUnz4E7u",
@@ -412154,6 +412234,20 @@
    "video_id": "BV1Ec8s6yEsG",
    "ts": 1797774824,
    "error": "与已发布内容文字指纹重复：转写片段重合 96%（BV1kcY46AEJD）"
+  },
+  {
+   "slug": "ly-1220-7a4d7b",
+   "key": "bilibili_search:BV1jsUnz4EYL",
+   "video_id": "BV1jsUnz4EYL",
+   "ts": 1797775506,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-recut-972b30c4deea26ac07d6a1de",
+   "key": "ly-recut-972b30c4deea26ac07d6a1de",
+   "video_id": "BV1JVzbByE3C",
+   "ts": 1797775507,
+   "error": "真人动态区检出来源二维码（含裁切残留定位图案）"
   }
  ],
  "reviewed_third_video_0910": {
