@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1797838118,
+  "updated_at": 1797838381,
   "inventory_updated_at": 1797838105,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8870,
+      "shortfall": 1130
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 18,
-    "active_or_recovering_sources": 1,
-    "waiting_candidates": 9,
+    "active_or_recovering_sources": 2,
+    "waiting_candidates": 8,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -679,16 +679,16 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797838116,
+    "updated_at": 1797838379,
     "records": 25293,
     "video_records": 22609,
-    "initial_candidates": 245,
-    "duration_eligible_records": 17,
-    "candidate_count": 9,
-    "known_duration_candidates": 3,
+    "initial_candidates": 236,
+    "duration_eligible_records": 8,
+    "candidate_count": 8,
+    "known_duration_candidates": 2,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "already_attempted_or_cooling": 6495,
+      "already_attempted_or_cooling": 6504,
       "speaker_unconfirmed": 12366,
       "clip_title": 2184,
       "reference_only": 1076,
@@ -699,7 +699,7 @@
       "recut_blocked": 27,
       "too_short": 176,
       "over_limit": 52,
-      "duplicate_source": 8
+      "duplicate_source": 0
     },
     "candidates": [
       {
@@ -717,14 +717,6 @@
         "author": "腾讯新闻",
         "url": "https://news.qq.com/rain/a/20260605V028SX00",
         "duration_sec": 0
-      },
-      {
-        "key": "weibo_search:5167967237046740",
-        "title": "【#林园辟谣40元以上不加仓茅台#：最近还在买茅台股票】#林园称最近还在买茅台股票# 5月19日，日前，知名私募林园现身",
-        "source": "weibo_search",
-        "author": "微博ETF",
-        "url": "https://m.weibo.cn/detail/5167967237046740",
-        "duration_sec": 31.0
       },
       {
         "key": "netease_video:VDD18UM09",
@@ -798,7 +790,8 @@
     "ready": 235,
     "validation_failed": 5,
     "retry_queued": 1,
-    "unknown": 2
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -91282,6 +91275,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50746343611",
       "run_started_at": "2026-12-21T06:51:37Z",
       "run_updated_at": "2026-12-21T06:58:08Z"
+    },
+    {
+      "slug": "ly-1221-3583d0",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1797838342,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 50752087161,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50752087161",
+      "run_started_at": "2026-12-21T07:32:21Z",
+      "run_updated_at": "2026-12-21T07:32:32Z"
     }
   ],
   "runs": {
@@ -142192,6 +142203,34 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50746343611",
       "run_number": 7870,
       "display_title": "中文源出片 · ly-recut-a5846436babd470ffa8a6bf7"
+    },
+    "ly-1221-3583d0": {
+      "id": 50752087161,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-21T07:32:21Z",
+      "updated_at": "2026-12-21T07:32:32Z",
+      "run_started_at": "2026-12-21T07:32:21Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50752087161",
+      "run_number": 7871,
+      "display_title": "中文源出片 · ly-1221-3583d0"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 45,
+    "at_least_120s": 13,
+    "unknown_or_conflicting": 0,
+    "share": 0.28888888888888886,
+    "required_at_current_total": 27,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-14T07:33:01+00:00",
+      "end": "2026-12-21T07:33:01+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 4
   }
 }
