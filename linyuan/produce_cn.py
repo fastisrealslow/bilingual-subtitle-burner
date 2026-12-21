@@ -6195,9 +6195,6 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         return None
     from publishing_experiment import profile, TREATMENT
     story_treatment=(profile()==TREATMENT and len(picks)==1 and bool(picks[0].get('story_selection')))
-    cover_intervals=[(cues[pick['start']]['start'],cues[pick['end']]['end']) for pick in picks]
-    if not story_treatment and editorial.verified_stock_duplicate(cover_intervals,verified_stock_ranges):
-        raise VisualQualityError('与其他已验收库存的原片指纹及选段重复，跳过重复出片')
     if story_treatment:
         from publishing_experiment import company_subject_error
         story_issue=company_subject_error(picks[0]['story_selection'])
@@ -6206,6 +6203,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             # budget forcing a greeting or a sector into a named-company story.
             # Fresh automatic choices are already checked by the same validator.
             raise VisualQualityError('故事选题证据无效：'+story_issue)
+    cover_intervals=[(cues[pick['start']]['start'],cues[pick['end']]['end']) for pick in picks]
+    if not story_treatment and editorial.verified_stock_duplicate(cover_intervals,verified_stock_ranges):
+        raise VisualQualityError('与其他已验收库存的原片指纹及选段重复，跳过重复出片')
     portrait_story=bool(_portrait_attempt and story_treatment and W>H
                         and os.environ.get('OUTPUT_LAYOUT','auto')=='portrait')
     if _portrait_attempt and not portrait_story:
@@ -7052,14 +7052,32 @@ def main():
                     help="自动生产必须保留合格真人动态画面；不可回退为音频卡")
     ap.add_argument("--split-highlights", action="store_true",
                     help="把每个完整金句独立渲染/隔离，单条失败不淘汰同源其他金句")
+    ap.add_argument('--field-dialogue-preview', action='store_true',
+                    help='独立现场对话试制，输出至私有预览目录，不创建库存')
     args = ap.parse_args()
+    if args.field_dialogue_preview and (args.source_check_only or args.dry_run or
+            args.include_full or args.only_selected_parts or args.only_reviewed_parts or
+            args.target_parts or args.speaker != '林园' or
+            not re.fullmatch(r'[A-Za-z0-9_-]{1,96}', args.slug)):
+        ap.error('现场对话仅支持独立试制，请使用独立的英文或数字标识')
     if args.max_outputs < 0:
         ap.error('--max-outputs cannot be negative')
     if automatic_only() and (args.only_reviewed_parts or args.target_parts):
         ap.error('Automatic mode cannot use reviewed ranges or fixed editorial structures')
 
     publication_state={}
-    if not args.source_check_only and os.environ.get('PUBLICATION_STATE_PATH'):
+    if args.field_dialogue_preview:
+        from field_dialogue import validate_history
+        from publication_history import read
+        if not args.source_report or not os.environ.get('PUBLICATION_STATE_PATH'):
+            ap.error('现场对话必须提供 --source-report 和 PUBLICATION_STATE_PATH')
+        # Always compare the full snapshot. A preview slug must never exempt a receipt.
+        try:
+            publication_state=read(os.environ['PUBLICATION_STATE_PATH'])
+            validate_history(publication_state, os.environ.get('SOURCE_ORIGIN_URL',''))
+        except (OSError, ValueError, TypeError) as exc:
+            ap.error(str(exc))
+    elif not args.source_check_only and os.environ.get('PUBLICATION_STATE_PATH'):
         from publication_history import read
         from retired_mothers import comparison
         publication_state=comparison(read(os.environ['PUBLICATION_STATE_PATH']), args.slug)
@@ -7071,9 +7089,19 @@ def main():
     if TEXT_BACKEND == 'siliconflow' and not api_key:
         sys.exit("缺 SILICONFLOW_API_KEY(放 .env 或环境变量)")
 
-    out = BASE / "deliver" / args.slug
+    if args.field_dialogue_preview:
+        out = BASE / "output" / "field-dialogue" / args.slug
+        out.mkdir(parents=True, exist_ok=False)
+    else:
+        out = BASE / "deliver" / args.slug
     work = out / "_tmp"
     work.mkdir(parents=True, exist_ok=True)
+    if args.field_dialogue_preview:
+        # Read-only inputs. transcribe() checks source digest, ASR provenance and cue hash.
+        prior = BASE / "deliver" / args.slug / "_tmp"
+        for name in ("asr_cache.json", "cues_raw.json"):
+            if (prior / name).is_file():
+                shutil.copyfile(prior / name, work / name)
 
     report_path = Path(args.source_report) if args.source_report else \
         work / "source_quality.json"
@@ -7139,6 +7167,12 @@ def main():
     # Keep cached ASR immutable. Only apply a correction confirmed on this source.
     from source_subtitle_repair import verify_source
     cues,subtitle_changes=verify_source(src,cues,_ocr)
+    if args.field_dialogue_preview:
+        from field_dialogue import preview
+        info = preview(src, source_report, cues, args.occasion, out, publication_state,
+                       os.environ.get("SOURCE_ORIGIN_URL", ""))
+        print(json.dumps(info, ensure_ascii=False))
+        return 0
     from historical_queue import retry_batch, followup_batch
     if any(r['child']==args.slug for r in retry_batch()+followup_batch()):
         if os.environ.get('SUPPLEMENTARY_ASR_DIR'):

@@ -54,7 +54,24 @@ def test_unknown_new_delivery_keeps_existing_full_postdownload_validation_path()
 
 def test_publisher_wires_preflight_only_for_normal_and_catchup_not_explicit_legacy_batches():
     code=(Path(__file__).resolve().parents[1]/'linyuan/fc/index.py').read_text()
-    assert 'publication_state=st if not batch_slug or makeup_slot else None' in code
+    # Exercise the real preflight expression with the current feedback overlay.
+    import ast
+    calls = [n for n in ast.walk(ast.parse(code)) if isinstance(n,ast.Call)
+             and isinstance(n.func,ast.Name) and n.func.id=='inventory_part_index'
+             and any(kw.arg=='publication_state' for kw in n.keywords)]
+    assert len(calls)==1
+    expression=next(kw.value for kw in calls[0].keywords if kw.arg=='publication_state')
+    state={'published':{'kept':{}},'dispatched':[]}
+    feedback={'samples':3}
+    for batch_slug,makeup_slot in [(None,None),('selected','2026-12-21 10'),('legacy',None)]:
+        passed=eval(compile(ast.Expression(expression),'<preflight>','eval'),
+                    {'__builtins__':{},'dict':dict},dict(batch_slug=batch_slug,
+                    makeup_slot=makeup_slot,st=state,feedback=feedback))
+        if batch_slug and not makeup_slot:
+            assert passed is None
+        else:
+            assert passed==dict(state,_reader_feedback=feedback)
+    assert '_reader_feedback' not in state
     assert 'and not inventory_publication_error(p,entry,st)' in code
     # Existing independent final checks stay in place; preflight is additive.
     assert 'find_content_duplicate(part.get("fingerprints") or {}, comparison_state)' in code

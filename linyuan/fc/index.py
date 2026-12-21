@@ -1582,7 +1582,10 @@ def pick(items, st, n, audit=None):
         vid = video_id_of(page, url)
         recut = retired.recut_slug(page or url)
         if recut and (key in done or recut in done or recut in attempted_sources or recut in published_slugs):
-            if key in rejected_keys or recut in published_slugs or recut in paused_sources:
+            # A spent import ID alone cannot establish that a previous run
+            # used this retired mother. Require matching source history.
+            if (key in rejected_keys or recut in published_slugs or recut in paused_sources
+                    or (key in done and recut not in attempted_sources)):
                 excluded['recut_blocked'] += 1
                 continue
             key = recut
