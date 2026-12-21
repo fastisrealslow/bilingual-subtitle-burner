@@ -35,7 +35,19 @@ def capability():
     result=json.loads(raw)
     if response.status_code!=200 or (result.get('fc_cost_policy') or {}).get('upload_protocol')!=VERSION:
         return False
-    return compatible_upload_health(result)
+    if not compatible_upload_health(result):
+        return False
+    # A healthy binary can still lack access after repository privatization.
+    # Confirm a real ledger read BEFORE staging the package or sending any task.
+    response=client.invoke_function_with_options(function,m.InvokeFunctionRequest(qualifier='LATEST',
+        body=io.BytesIO(canonical(dict(triggerName='diagnose-production')))),
+        m.InvokeFunctionHeaders(x_fc_invocation_type='Sync'),runtime)
+    raw=response.body.read() if hasattr(response.body,'read') else response.body
+    ledger=json.loads(raw)
+    return (response.status_code==200 and isinstance(ledger,dict)
+            and ledger.get('ok') is True and isinstance(ledger.get('daily_publish'),dict)
+            and isinstance(ledger.get('source_inventory'),dict)
+            and ledger.get('code_sha256')==result.get('code_sha256'))
 
 
 def compatible_upload_health(result):

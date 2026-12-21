@@ -47,7 +47,7 @@ jobs:
               data=invoke({'triggerName':'diagnose-production'})
               if not data.get('ok') or 'source_inventory' not in data:
                   import re
-                  print("diagnostic",re.sub('[^A-Za-z0-9_.]','',str(data.get('errorType')))[:45],re.findall(r'(?i)\b(?:[a-z]+error|[a-z]+exception|network|failed|limit|[0-9]{3}|killed|timeout|timed out|memory|reset|resources?|size|quota|refused|large|exceed\w*|denied|token|ssl|connection)\b',str(data.get('errorMessage')))[:18], [k for k in ['errorMessage','error','errorType','statusCode','body','ok','source_inventory'] if k in data],re.findall(r'\b(?:40[01349]|429|5\d\d|TimeoutError|HTTPError|Forbidden|Unauthorized|Not Found|KeyError|ImportError|ValueError|TypeError|Bad credentials)\b',str(data))[:6])
+                  print('Ledger access unavailable' if '发布状态读取未完成' in str(data) else 'Incomplete remote response')
                   raise RuntimeError('Missing inventory')
               print('Remote ledger read OK',data['source_inventory'].get('verified_live'),data['daily_publish'].get('date'))
           try:

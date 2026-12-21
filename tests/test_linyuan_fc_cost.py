@@ -269,7 +269,7 @@ def test_publish_workflow_uses_main_and_live_clock_passes_preview_false():
     import yaml
     workflow=yaml.safe_load((ROOT/'.github/workflows/linyuan-publish-runner.yml').read_text())
     events=workflow.get('on',workflow.get(True))
-    assert events['schedule']==[{'cron':'2 2,6,8,13 * * *'},{'cron':'17,47 * * * *'}]
+    assert events['schedule']==[{'cron':'2 2,6,8,13 * * *'},{'cron':'17,47 * * * *'},{'cron':'55 13 * * *'}]
     assert events['workflow_dispatch']['inputs']['preview']['default'] is True
     assert workflow['jobs']['publish']['steps'][0]['with']['ref']=='main'
     assert workflow['concurrency']['cancel-in-progress'] is False

@@ -1,10 +1,12 @@
 name: 林园日更四条（CI主传、境内补位）
 on:
   schedule:
-    # Backup for the FC clock. The existing slot ledger caps four per day.
+    # Main publication clock. The existing slot ledger caps four per day.
     - cron: '2 2,6,8,13 * * *'
     # A delayed hosted cron or temporary source lease must not lose a slot.
     - cron: '17,47 * * * *'
+    # Same 21:55 CST recovery as the domestic timer, under the same lease.
+    - cron: '55 13 * * *'
   workflow_dispatch:
     inputs:
       preview:
