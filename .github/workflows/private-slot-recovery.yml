@@ -1,0 +1,63 @@
+name: Verify missed slot and request single catchup
+on:
+  push:
+    branches: [main]
+    paths: ['.github/linyuan-slot-recovery.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: verify-missed-slot
+  cancel-in-progress: false
+jobs:
+  guard:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/main' && github.event.repository.private && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pillow numpy 'opencv-python-headless<5' pytest pyyaml jieba==0.42.1
+      - name: Request only a verified missing normal slot
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONPATH: linyuan/fc:linyuan
+        run: |
+          python - <<'PY'
+          import index as fc, json, time, datetime
+          from pathlib import Path
+          def stop(message):
+              print(message)
+              raise SystemExit(0)
+          from publish_clock import WORKFLOW, REPO
+          assert fc.REPO==REPO
+          request=json.loads(Path('.github/linyuan-slot-recovery.json').read_text())
+          slot=request['slot']
+          start=fc.publication_slot_time(slot)
+          def check():
+              now=time.time()
+              if not 18*60<=now-start<50*60:stop('Outside recovery window')
+              state=fc.load_state()
+              if fc.due_publication_slots(state,now)!=[slot] or (state.get('makeup_receipts') or {}).get(slot):stop('No single missed slot')
+              if any(e.get('uploading') for e in fc._latest_dispatches(state)):stop('Upload pending')
+              stock=json.loads(fc.gh('GET',f'/contents/{fc.SOURCE_INVENTORY_KEY}?ref=main',raw=True))
+              req=fc.inventory_catchup_request(state,stock,now)
+              if not req or any(req.get(k)!=v for k,v in dict(makeup_slot=slot,artifact_id=request['artifact_id'],expected_sha256=request['sha256']).items()):stop('Changed inventory')
+              lease=json.loads(fc.gh('GET',f'/contents/{fc.DISPATCH_LEASE_KEY}?ref=main',raw=True))
+              if lease['expires_at']>time.time():stop('Active lease')
+              page=fc.gh('GET',f'/actions/workflows/{WORKFLOW}/runs?per_page=20')
+              assert page['workflow_runs']
+              for row in page['workflow_runs']:
+                  ts=datetime.datetime.fromisoformat(row['created_at'].replace('Z','+00:00')).timestamp()
+                  if row['status']!='completed' or ts>=start:stop('Publisher already requested '+str(row['id']))
+          check()
+          time.sleep(5)
+          check()
+          fc.gh('POST',f'/actions/workflows/{WORKFLOW}/dispatches',{'ref':'main','inputs':{'preview':'false','canary':'true'}},timeout=20)
+          print('Requested normal single catch-up')
+          PY
