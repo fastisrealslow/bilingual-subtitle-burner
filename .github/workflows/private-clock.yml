@@ -15,9 +15,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v4
+        if: github.event.schedule == '7 4,12,20 * * *' || github.event.schedule == '8 3,10,14 * * *'
+        with:
+          sparse-checkout: linyuan/private_budget.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: budget
+        if: github.event.schedule == '7 4,12,20 * * *' || github.event.schedule == '8 3,10,14 * * *'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIVATE_SOFT_MINUTES: ${{ vars.PRIVATE_SOFT_MINUTES }}
+        run: python3 linyuan/private_budget.py
       - name: Request a normal background run
         env:
           GH_TOKEN: ${{ github.token }}
+          DEFER: ${{ steps.budget.outputs.defer }}
           CLOCK: ${{ github.event.schedule }}
         run: |
           set -eu
@@ -29,6 +42,16 @@ jobs:
             '8 3,10,14 * * *') name=linyuan-dispatch-runner.yml ;;
             *) exit 1 ;;
           esac
+          if [ "$DEFER" = true ]; then
+            hour=$(TZ=Asia/Shanghai date +%H)
+            # Keep morning discovery and one daily independent refill.
+            if [ "$name" = linyuan-seed-growth-tick.yml ] && [ "$hour" -ge 12 ]; then exit 0; fi
+            if [ "$name" = linyuan-dispatch-runner.yml ] && [ "$hour" -ge 18 ]; then
+              # If either pool is empty preserve the regular opportunity.
+              both=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/site/production_status.json?ref=main" --jq '(.backlog.treatment.verified > 0 and .backlog.ordinary.verified >= 4)')
+              [ "$both" != true ] || exit 0
+            fi
+          fi
           if [ "$name" = linyuan-dispatch-runner.yml ]; then
             # Do not start a full runner for a full reserve or a busy producer.
             active=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/linyuan-produce-cn.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.status!="completed")] | length')

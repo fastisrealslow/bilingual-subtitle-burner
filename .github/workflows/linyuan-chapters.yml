@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.repository.private == false || !contains(github.event.head_commit.message, '[reports-only]'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -32,8 +32,9 @@ jobs:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python linyuan/platform_chapters.py --apply > "$RUNNER_TEMP/chapters.json"
       - uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         if: always()
         with:
           name: chapters
           path: ${{ runner.temp }}/chapters.json
-          retention-days: 7
+          retention-days: 2

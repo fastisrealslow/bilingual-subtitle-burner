@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scan:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.repository.private == false || !contains(github.event.head_commit.message, '[reports-only]'))
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -36,10 +36,11 @@ jobs:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python linyuan/activity_match.py
       - uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: topic-discovery
           path: site/activity_discovery.json
-          retention-days: 14
+          retention-days: 2
 
       - name: 仅更新活动快照和核验通过的配对
         run: |

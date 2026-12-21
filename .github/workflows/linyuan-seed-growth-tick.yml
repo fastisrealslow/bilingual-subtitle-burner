@@ -73,6 +73,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run linyuan-dispatch-runner.yml --repo "$GITHUB_REPOSITORY" --ref main
       - uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         if: always()
         with:
           name: seed-expansion-${{ github.run_id }}
@@ -80,4 +81,4 @@ jobs:
             linyuan/.automation/seed_pool_growth_report.json
             linyuan/.automation/seed_pool_growth_scan.json
           include-hidden-files: true
-          retention-days: 30
+          retention-days: 2

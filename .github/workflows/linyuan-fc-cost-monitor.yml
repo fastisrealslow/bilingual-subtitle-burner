@@ -29,9 +29,10 @@ jobs:
       - name: 只读执行记录，不调用函数，不将估算冒充账单
         run: python linyuan/fc/cost_monitor.py
       - uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         if: always()
         with:
           name: fc-cost-daily-estimate
           path: fc-cost-daily-estimate.json
-          retention-days: 14
+          retention-days: 2
           if-no-files-found: warn

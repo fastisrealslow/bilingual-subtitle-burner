@@ -179,10 +179,11 @@ jobs:
       - name: 留存本轮来源证据
         if: always()
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: source-research-evidence-${{ github.run_id }}
           path: /tmp/source-research-evidence/
-          retention-days: 30
+          retention-days: 2
           if-no-files-found: warn
 
       - name: 接口健康巡检
@@ -246,11 +247,12 @@ jobs:
       - name: 上传日志
         if: always()
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: monitor-logs-${{ github.run_number }}
           path: |
             /tmp/fetch.log
             /tmp/backtest.log
             linyuan/.automation/source_research_report.json
-          retention-days: 14
+          retention-days: 2
           if-no-files-found: ignore

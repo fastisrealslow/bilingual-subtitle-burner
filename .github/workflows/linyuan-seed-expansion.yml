@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   audit:
+    if: github.event_name != 'push' || github.event.repository.private == false || !contains(github.event.head_commit.message, '[reports-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -31,9 +32,10 @@ jobs:
       - name: Refresh metadata only; no production dispatch
         run: python linyuan/seed_expansion.py --output seed-expansion-report.json
       - uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         if: always()
         with:
           name: seed-expansion-metadata
           path: seed-expansion-report.json
           if-no-files-found: warn
-          retention-days: 30
+          retention-days: 2

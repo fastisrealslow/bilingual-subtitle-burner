@@ -19,6 +19,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   audit:
+    if: github.event_name != 'push' || github.event.repository.private == false || !contains(github.event.head_commit.message, '[reports-only]')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -46,9 +47,10 @@ jobs:
             gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main
           fi
       - uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         if: always()
         with:
           name: daily-publication-audit
           path: daily-publication-audit.json
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 2
