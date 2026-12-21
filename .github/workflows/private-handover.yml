@@ -39,10 +39,14 @@ jobs:
           data=json.loads(fc.gh('GET',f'/contents/{fc.SOURCE_INVENTORY_KEY}?ref=main',raw=True))
           stock=fc.source_inventory(st,data)
           print('Inventory count',stock['verified_live'],'fresh',stock['inventory_fresh'])
+          print('Stock profiles',stock['ordinary_ready'],stock['experiment_ready'],stock['verified_weekly_full'])
+          print('Inventory recorded at',int(data['updated_at']))
           assert stock['inventory_fresh'] and st['dispatched']
           lease=json.loads(fc.gh('GET',f'/contents/{fc.DISPATCH_LEASE_KEY}?ref=main',raw=True))
           print('Lease active',lease['expires_at']>time.time())
           assert fc.gh('GET','/actions/workflows/linyuan-publish-runner.yml')['state']=='active'
+          history=fc.gh('GET','/actions/workflows/linyuan-publish-runner.yml/runs?per_page=5')
+          print('Recent publisher checks',[(r['id'],r['created_at'],r['conclusion']) for r in history['workflow_runs']])
           now=int(time.time())
           upcoming=[fc.publication_slot_time(time.strftime('%Y-%m-%d ',time.gmtime(now+28800))+f'{hour:02d}') for hour in sorted(fc.PUBLISH_HOURS)]
           tick=next((t for t in upcoming if t>=now),now)
