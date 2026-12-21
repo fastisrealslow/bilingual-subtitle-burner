@@ -25,7 +25,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -u linyuan/check_publish_preflight.py
+      - run: sha256sum publish-preflight-verification.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: publish-preflight-verification

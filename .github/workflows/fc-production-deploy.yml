@@ -142,7 +142,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Restore both small reports within the private run
+        if: needs.title-portrait.outputs.proof != '' && needs.title-landscape.outputs.proof != ''
+        env:
+          PORTRAIT: ${{ needs.title-portrait.outputs.proof }}
+          LANDSCAPE: ${{ needs.title-landscape.outputs.proof }}
+        shell: python
+        run: |
+          import base64, gzip, json, os, re
+          from pathlib import Path
+          for key in ('PORTRAIT', 'LANDSCAPE'):
+              root = Path('/tmp/title-cases') / key
+              packet = json.loads(gzip.decompress(base64.b64decode(os.environ[key], validate=True)))
+              if 'title-claim-verification.json' not in packet or len(packet) < 2:
+                  raise ValueError('Missing CPU proof')
+              for name, content in packet.items():
+                  if name != 'title-claim-verification.json' and not re.fullmatch(r'linyuan/\.llm_cache/[\w-]+\.json', name):
+                      raise ValueError('Invalid evidence path')
+                  path = root / name
+                  path.parent.mkdir(parents=True, exist_ok=True)
+                  path.write_text(content)
       - uses: actions/download-artifact@v4
+        if: needs.title-portrait.outputs.proof == '' || needs.title-landscape.outputs.proof == ''
         with:
           pattern: title-claim-verification-*
           path: /tmp/title-cases
@@ -155,7 +176,9 @@ jobs:
           rows=merge_reports('/tmp/title-cases','/tmp/title-combined',model='qwen3.5:9b')
           print('Both real CPU cases passed:',[r['fixture'] for r in rows])
           PY
+      - run: sha256sum /tmp/title-combined/title-claim-verification.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: title-claim-verification
           path: /tmp/title-combined
@@ -254,7 +277,9 @@ jobs:
           bvids=('BV14PYY6sEbq',), version_file='linyuan/fc/title_revision.py',
           prefix='title-0913', report='title-revision-verification.json')"
 
+      - run: sha256sum production-verification.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: production-verification

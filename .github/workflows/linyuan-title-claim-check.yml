@@ -1,6 +1,9 @@
 name: 标题观点 CPU 实测
 'on':
   workflow_call:
+    outputs:
+      proof:
+        value: ${{ jobs.check.outputs.proof }}
     inputs:
       local_text_model:
         type: string
@@ -32,6 +35,8 @@ env:
   TITLE_RESUME_RUN_ID: ${{ inputs.resume_run_id || '' }} # TITLE_REUSE_GUARD
 jobs:
   check:
+    outputs:
+      proof: ${{ steps.transport.outputs.proof }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -44,6 +49,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
       run: python linyuan/reuse_title_verification.py
     - uses: actions/upload-artifact@v4
+      continue-on-error: true
       if: steps.prior_check.outputs.reused == 'true' || steps.prior_check.outputs.resumed == 'true'
       with:
         name: title-proof-reuse-${{ inputs.fixture || 'all' }}
@@ -158,7 +164,20 @@ jobs:
                 print(json.dumps(results[-1],ensure_ascii=False,indent=2))
         assert not failures, '真实字幕标题验收未通过：'+','.join(failures)
         PYCODE
+    - name: Preserve small CPU evidence for the private caller
+      id: transport
+      shell: python
+      run: |
+        import base64, gzip, json, os
+        from pathlib import Path
+        files = [Path('title-claim-verification.json'), *Path('linyuan/.llm_cache').glob('*.json')]
+        packet = {str(f): f.read_text() for f in files}
+        encoded = base64.b64encode(gzip.compress(json.dumps(packet).encode())).decode()
+        if len(encoded) < 110000:
+            with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+                print('proof=' + encoded, file=out)
     - uses: actions/upload-artifact@v4
+      continue-on-error: ${{ steps.transport.outputs.proof != '' && inputs.fixture != '' }}
       if: always()
       with:
         name: title-claim-verification${{ inputs.fixture && format('-{0}', inputs.fixture) || '' }}
