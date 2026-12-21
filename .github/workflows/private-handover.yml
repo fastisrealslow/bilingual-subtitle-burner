@@ -79,3 +79,27 @@ jobs:
               raise SystemExit('Publisher account check failed: '+type(exc).__name__) from None
           print('Publisher account verified')
           PY
+      - name: Read a real staged source with repository-scoped access
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONPATH: linyuan/fc:linyuan
+        run: |
+          python - <<'PY'
+          import index as fc, private_delivery as delivery, tempfile, re
+          from pathlib import Path
+          def get(path):
+              return fc.gh('GET',path)
+          rel=get('/releases/tags/staging')
+          rows=get('/releases/%d/assets?per_page=100'%rel['id'])
+          choices=[r for r in rows if r.get('digest') and r.get('state')=='uploaded'
+                   and re.fullmatch(r'[a-zA-Z0-9_-][a-zA-Z0-9._-]{0,180}\.mp4',r['name']) and 0<r['size']<2**29]
+          if not choices:
+              print('No sample in staging, transfer untested')
+          else:
+              sample=min(choices,key=lambda a:a['size'])
+              asset=delivery.lookup(fc.REPO,sample['browser_download_url'],get)
+              assert sample['id']==asset['id']
+              with tempfile.TemporaryDirectory() as tmp:
+                  assert delivery.transfer(fc.REPO,fc.TOKEN,asset,Path(tmp)/'source.mp4',max_time=120)
+              print('Verified private source bytes',asset['size'])
+          PY
