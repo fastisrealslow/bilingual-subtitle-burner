@@ -1,0 +1,75 @@
+name: Private frame review
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/private-frame-review.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  probe:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -q requests numpy 'opencv-python-headless<5' pytest pyyaml pillow jieba -r linyuan/fc/runtime-requirements.txt
+          bash linyuan/ci_install_media_tools.sh
+      - name: Check currently eligible immutable files, no writes or posting
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd linyuan
+          python -u - <<'PY'
+          import source_supply as supply, json,time,tempfile
+          from pathlib import Path
+          fc=supply.fc
+          st=fc.load_state()
+          data=json.loads(supply.INVENTORY.read_text())
+          ready=set()
+          count=fc.source_inventory(st,data,ready_parts=ready)
+          import cv2,urllib.request,os,hashlib
+          import platform_comments as cm
+          p=st['published']['ly-1219-53b151']['parts'][0]
+          try:
+              c=cm.Client(os.environ['BILIBILI_COOKIES'])
+              v=c.video(p['bvid'])
+              pool=[i for a in st['published'].values() for i in a.get('parts',[]) if i.get('status')=='published' and i.get('duration_sec') and i.get('ts') and i.get('title') and i.get('bvid')]
+              print('CHECK public',v['duration'],len(cm.plan(v['desc'],v['duration'])),cm.process(c,p,pool,apply=False)['status'])
+          except Exception as e:print('CHECK public',type(e).__name__)
+          urllib.request.urlretrieve('https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx','y.onnx')
+          det=cv2.FaceDetectorYN.create('y.onnx','',(320,320),score_threshold=.80)
+          for r in sorted(data['artifacts'],key=lambda x:x['slug']!='ly-1219-53b151'):
+              for p in r['parts']:
+                  focus=r['slug']=='ly-1219-53b151'
+                  if not focus and ((r['artifact_id'],p['index'],p.get('sha256')) not in ready or p.get('render_mode')=='live_video_card'):continue
+                  with tempfile.TemporaryDirectory() as t:
+                      folder=Path(t)
+                      if not fc.download_inventory_part(r['artifact_id'],p['index'],folder):continue
+                      rows=json.loads((folder/'meta.json').read_text())
+                      m=rows[p['index']] if isinstance(rows,list) else rows
+                      video=folder/m.get('final','final.mp4')
+                      assert hashlib.sha256(video.read_bytes()).hexdigest()==p['sha256']
+                      cap=cv2.VideoCapture(str(video))
+                      scores=[]
+                      for i in range(1,13):
+                          cap.set(1,int(cap.get(7)*i/13))
+                          ok,f=cap.read()
+                          if not ok:continue
+                          h,w=f.shape[:2];det.setInputSize((w,h))
+                          boxes=det.detect(f)[1]
+                          if boxes is not None:
+                              x,y,a,b=max(boxes,key=lambda v:v[2]*v[3])[:4]
+                              scores.append(round(float(y/b),2))
+                      cap.release()
+                      print('CHECK file',focus,w,h,scores,(m.get('native_landscape_proof') or {}).get('reason'),str(m.get('created_at'))[:25],str(m.get('clean_vf'))[:60])
+          PY
