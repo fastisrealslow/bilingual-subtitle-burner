@@ -7066,7 +7066,18 @@ def main():
         ap.error('Automatic mode cannot use reviewed ranges or fixed editorial structures')
 
     publication_state={}
-    if not args.source_check_only and os.environ.get('PUBLICATION_STATE_PATH'):
+    if args.field_dialogue_preview:
+        from field_dialogue import validate_history
+        from publication_history import read
+        if not args.source_report or not os.environ.get('PUBLICATION_STATE_PATH'):
+            ap.error('现场对话必须提供 --source-report 和 PUBLICATION_STATE_PATH')
+        # Always compare the full snapshot. A preview slug must never exempt a receipt.
+        try:
+            publication_state=read(os.environ['PUBLICATION_STATE_PATH'])
+            validate_history(publication_state, os.environ.get('SOURCE_ORIGIN_URL',''))
+        except (OSError, ValueError, TypeError) as exc:
+            ap.error(str(exc))
+    elif not args.source_check_only and os.environ.get('PUBLICATION_STATE_PATH'):
         from publication_history import read
         from retired_mothers import comparison
         publication_state=comparison(read(os.environ['PUBLICATION_STATE_PATH']), args.slug)

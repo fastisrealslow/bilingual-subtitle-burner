@@ -3,6 +3,8 @@
 import contextlib
 import functools
 import json
+import hashlib
+from urllib.parse import urlsplit
 import os
 from pathlib import Path
 import re
@@ -515,16 +517,98 @@ def measure(src, plan):
         cap.release()
 
 
+def validate_history(history, origin):
+    from publication_history import validate
+    from publication_fingerprints import iter_published_parts
+    import editorial_policy as editorial
+
+    validate(history)
+    if not isinstance(origin, str):
+        raise ValueError("缺少原片地址")
+    parsed = urlsplit(origin)
+    if (
+        parsed.scheme not in {"http", "https"}
+        or not parsed.hostname
+        or "." not in parsed.hostname
+        or parsed.port == 0
+        or parsed.username is not None
+        or any(c.isspace() for c in origin)
+        or parsed.path in ("", "/")
+        or (
+            parsed.hostname in {"www.bilibili.com", "bilibili.com", "m.bilibili.com"}
+            and not re.fullmatch(
+                r"BV[A-Za-z0-9]{10}:p[1-9][0-9]*", editorial.source_key(origin)
+            )
+        )
+    ):
+        raise ValueError("缺少有效的原片地址 SOURCE_ORIGIN_URL")
+    for info in history["published"].values():
+        if (
+            not isinstance(info, dict)
+            or not isinstance(info.get("parts", []), list)
+            or any(not isinstance(p, dict) for p in info.get("parts", []))
+        ):
+            raise ValueError("发布历史格式错误")
+    for _, part in iter_published_parts(history):
+        fp = part["fingerprints"]
+        if (
+            re.fullmatch(r"BV[A-Za-z0-9]{10}", str(part["bvid"]))
+            and isinstance(fp, dict)
+            and any(
+                isinstance(fp.get(k), list)
+                and fp[k]
+                and all(re.fullmatch("[0-9a-f]{16}", str(v)) for v in fp[k])
+                for k in ("transcript_ngrams", "transcript_simhash")
+            )
+        ):
+            return
+    raise ValueError("发布历史缺少可查重的发布回执和转写指纹")
+
+
+def validate_evidence(src, report, origin):
+    import editorial_policy as editorial
+
+    if re.fullmatch(r"BV[A-Za-z0-9]{10}", Path(src).stem) and not editorial.source_key(
+        origin
+    ).startswith(Path(src).stem + ":p"):
+        raise ValueError("素材文件编号与原片地址不符")
+    identity = report.get("visual_identity")
+    resolution = report.get("resolution") or {}
+    if (
+        report.get("passed") is not True
+        or report.get("speaker") != "林园"
+        or report.get("quality_gate_version") != pc.QUALITY_GATE_VERSION
+        or report.get("source_sha256") != pc._file_sha256(src)
+        or (
+            report.get("source_url")
+            and editorial.source_key(report["source_url"])
+            != editorial.source_key(origin)
+        )
+        or not isinstance(identity, dict)
+        or identity.get("version") != pc.VISUAL_GATE_VERSION
+        or identity.get("speaker") != "林园"
+        or not pc.identity_verdict_passes(identity, pc.VISUAL_SAMPLE_COUNT)
+        or report.get("clean_filter_verified") is not True
+        or report.get("has_existing_subtitles") is not False
+        or report.get("clean_strategy")
+        not in {"direct", "delogo", "crop", "crop_delogo", "audio_card"}
+        or (
+            report["clean_strategy"] not in {"direct", "audio_card"}
+            and not report.get("clean_video_filter")
+        )
+        or pc.video_size(src) != (resolution.get("width"), resolution.get("height"))
+        or not report.get("duration_sec")
+        or report["duration_sec"] != round(float(pc.probe(src, "format=duration")), 2)
+    ):
+        raise ValueError("素材与质检报告不符或缺少核验证据")
+
+
 def preview(src, report, cues, occasion, output, history, origin):
     """Use only the private source report. Never construct a production delivery."""
     import editorial_policy as editorial
 
-    if (
-        report.get("passed") is not True
-        or report.get("speaker") != "林园"
-        or report.get("source_sha256") != pc._file_sha256(src)
-    ):
-        raise ValueError("素材与质检报告不符")
+    validate_history(history, origin)
+    validate_evidence(src, report, origin)
     x = select(cues)
     check = dict(
         source_sha256=report["source_sha256"], segments=[dict(start=x["a"], end=x["b"])]
@@ -565,6 +649,16 @@ def preview(src, report, cues, occasion, output, history, origin):
             title=x["title"],
             captions=x["cues"],
             publishable=False,
+            source_key=editorial.source_key(origin),
+            source_strategy=report["clean_strategy"],
+            final_clean_verified=False,
+            history_batches=len(history["published"]),
+            history_sha256=hashlib.sha256(
+                json.dumps(history, sort_keys=True).encode()
+            ).hexdigest(),
+            report_sha256=hashlib.sha256(
+                json.dumps(report, sort_keys=True).encode()
+            ).hexdigest(),
         )
         (tmp / "review.json").write_text(
             json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8"
