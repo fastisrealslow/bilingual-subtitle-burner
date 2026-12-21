@@ -1,0 +1,64 @@
+name: Private publication input validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/private-reserve-validation.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  probe:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          pip install -q requests numpy 'opencv-python-headless<5' pytest pyyaml pillow jieba -r linyuan/fc/runtime-requirements.txt
+          bash linyuan/ci_install_media_tools.sh
+      - name: Check currently eligible immutable files, no writes or posting
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd linyuan
+          python -u - <<'PY'
+          import source_supply as supply, json,time,tempfile
+          from pathlib import Path
+          fc=supply.fc
+          st=fc.load_state()
+          data=json.loads(supply.INVENTORY.read_text())
+          ready=set()
+          count=fc.source_inventory(st,data,ready_parts=ready)
+          print('PROBE start',count['inventory_fresh'],count['verified_live'],count['publishable_now'])
+          if not count['inventory_fresh']:raise ValueError('No fresh inventory available')
+          targets=[(r,p) for r in data['artifacts'] for p in r['parts']
+              if (r['artifact_id'],p['index'],p.get('sha256')) in ready
+              and fc.automatic_cover_policy_current(p,time.time()) and p.get('render_mode')!='audio_card']
+          print('PROBE targets',len(targets))
+          verified=0
+          for r,p in targets[:24]:
+              with tempfile.TemporaryDirectory() as t:
+                  folder=Path(t)
+                  try:
+                      if not fc.download_inventory_part(r['artifact_id'],p['index'],folder):
+                          raise ValueError('missing delivery')
+                      rows=json.loads((folder/'meta.json').read_text())
+                      part=rows[p['index']] if isinstance(rows,list) else rows
+                      assert part['slug']==r['slug'] and part['fingerprints']['sha256']==p['sha256']
+                      err=supply.validate_part(part,folder)
+                      if err:
+                          print('PROBE rejected',str(err)[:90])
+                          continue
+                      verified+=1
+                  except Exception as e:
+                      print('PROBE unavailable',type(e).__name__,str(e)[:45] if isinstance(e,(KeyError,ValueError)) else '')
+          print('PROBE verified',verified,'checked',min(24,len(targets)),'all',len(targets))
+          assert verified and verified==min(24,len(targets))
+          PY
