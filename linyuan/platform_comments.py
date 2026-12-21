@@ -28,14 +28,19 @@ def select(v, pool, lookup):
     terms = set(TERMS.findall(v['title']))
     by_term = {t:c for c in cards for t in TERMS.findall(c['content'])}
     terms.update(by_term)
+    # Related company/industry clips may use different literal terms.
+    family = {'白酒','茅台','五粮液'}
     ranked = []
     for p in pool:
         if (not 0 < v['pubdate'] - p['ts'] <= 14*86400 or p['bvid']==v['bvid']
                 or p['title']==v['title'] or not re.fullmatch(r'BV\w{10}',p['bvid'])):
             continue
         common = terms.intersection(TERMS.findall(p['title']))
+        exact = len(common)
+        if not common and terms & family and '白酒' in terms | set(TERMS.findall(p['title'])):
+            common = set(TERMS.findall(p['title'])) & family
         if common:
-            ranked.append((len(common),bool(common.intersection(by_term)),p['ts'],p,common))
+            ranked.append((exact,bool(common.intersection(by_term)),p['ts'],p,common))
     for *_, p, common in sorted(ranked,key=lambda r:r[:3],reverse=True)[:3]:
         other = lookup(p['bvid'])
         season = other.get('ugc_season') or {}

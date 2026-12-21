@@ -2508,6 +2508,7 @@ def portrait_release_ready(meta):
 
 def automatic_cover_policy_current(meta, now):
     """Require the new selection policy for automatic slots after the cutover."""
+    if editorial.framing_hold(meta):return False
     if now >= REAL_CLIP_SINCE and not (portrait_release_ready(meta) and retained_person_cover(meta) and final_person_verified(meta)):
         return False
     if now < 1797042600:  # 2026-12-12 10:30:00 Asia/Shanghai

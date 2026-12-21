@@ -2908,6 +2908,32 @@ def brand_overlay_filter(base_vf, width, height):
     )
 
 
+def check_native_headroom(path, width, height):
+    if width < height:
+        return
+    if width > 2.1 * height:
+        raise VisualQualityError('选段横屏过宽，重新取景')
+    import cv2
+    detect = native_landscape_detector()
+    cap = cv2.VideoCapture(str(path))
+    seen = 0
+    try:
+        while True:
+            ok,frame = cap.read()
+            if not ok: break
+            boxes = detect(frame)
+            if boxes is None or not len(boxes): continue
+            x,y,w,h = map(float,max(boxes,key=lambda b:b[2]*b[3])[:4])
+            if min(w,h)<48: continue
+            seen += 1
+            if y < .20*h or y+h > height-.04*h or x<0 or x+w>width:
+                raise VisualQualityError('选段主脸贴边或头顶余量不足，重新取景')
+        if not seen:
+            raise VisualQualityError('选段缺少主脸余量证据')
+    finally:
+        cap.release()
+
+
 def native_landscape_detector():
     """Reuse the offline CPU face detector for native horizontal framing."""
     import cv2
@@ -6395,6 +6421,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 raise VisualQualityError('选段原画仍有原字幕或免责声明')
             if detect_corner_logos(native_preview,strict=True,frames=12):
                 raise VisualQualityError('选段原画仍有来源角标')
+            check_native_headroom(native_preview,crop_w,crop_h)
         except (ValueError,VisualQualityError) as exc:
             # Only a deterministic picture rejection selects another framing.
             # Runtime/OCR outages remain recoverable errors, never approval.

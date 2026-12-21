@@ -39,7 +39,7 @@ _CLIP_TERMS = tuple("""
 净利润 注册制 牛市 熊市 杠杆 满仓 仓位 垄断 护城河 核心资产
 老龄化 老年人 医药 中药 中成药 医疗器械 眼科 牙科 老年病
 白酒 茅台 五粮液 片仔癀 乳制品 券商 银行股 房地产 保险股
-人工智能 机器人 互联网 短剧 供大于求 消费不振 出生人口
+人工智能 机器人 互联网 手游 短剧 供大于求 消费不振 出生人口
 市场竞争 竞争 现金 财务数据 净资产 产能过剩 龙头 股灾 利率 负债 房子
 """.split())
 
@@ -65,7 +65,7 @@ def clip_navigation(desc, title, part, directory):
         return desc
     try:
         duration = float(part.get('duration_sec') or 0)
-        if not math.isfinite(duration) or duration < 60:
+        if not math.isfinite(duration) or duration < 20:
             return desc
         base = Path(directory).resolve()
         path = (base / names[0]).resolve()
@@ -97,8 +97,8 @@ def clip_navigation(desc, title, part, directory):
             previous = start
             visible = ass_dialogue_text(line)
             hits = [t for t in terms if t not in seen and t in visible]
-            if (hits and len(marks) < 4 and start <= duration * 0.80
-                    and (not marks or int(start) - marks[-1][0] >= 15)):
+            if (hits and len(marks) < (2 if duration < 60 else 4) and start <= min(duration * 0.80, duration - 6)
+                    and (not marks or int(start) - marks[-1][0] >= (8 if duration < 60 else 15))):
                 chosen = min(hits, key=visible.index)
                 marks.append((int(start), chosen))
                 seen.add(chosen)
@@ -441,7 +441,20 @@ def source_attribution_error(source_sha, speaker):
     }.get(source_sha)
 
 
+def framing_hold(meta):
+    if meta.get('source_sha256') == '67c0d5e27e2fcfaeb6d9c029baf39c16bf2e1b9dea1cf5bd4e2099b1d5df14d0':
+        return '原片声音待核实，暂停同源自动发布'
+    size = meta.get('resolution') or {}
+    if meta.get('render_mode') in ('direct','crop','delogo','crop_delogo'):
+        w,h = size.get('width'),size.get('height')
+        if isinstance(w,(int,float)) and isinstance(h,(int,float)) and h>0 and w>2.1*h:
+            return '横屏裁切过宽，须重新取景并核验头顶余量'
+
+
 def metadata_error(meta, actual_seconds=None):
+    hold = framing_hold(meta)
+    if hold:
+        return hold
     # Actual final pixels at ~120.8s retain the moving red source wordmark.
     # These two exact files were manually checked; other clips from the same
     # mother remain eligible. Re-rendering still needs every normal media gate.

@@ -30,6 +30,9 @@ def official_page_key(url):
 
 
 def restriction(url,seeds,policies=None):
+    page=urlsplit(str(url or ''))
+    if page.hostname in ('m.weibo.cn','weibo.com','www.weibo.com') and page.path.rstrip('/').split('/')[-1]=='5189879677060883':
+        return '原片声音待核实，暂停自动取用'
     if policies is None:
         policies=json.loads((BASE/'source_restrictions.json').read_text())['pages']
     key=official_page_key(url)
