@@ -2,14 +2,14 @@ name: Private supply diagnostics
 on:
   workflow_dispatch: {}
   push:
-    branches: [main]
+    branches: [main, supply-recovery-20261221]
     paths: ['.github/workflows/private-supply-audit.yml']
 permissions:
   actions: read
   contents: read
 jobs:
   inspect:
-    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    if: github.event.repository.private && github.actor == github.repository_owner
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -44,25 +44,36 @@ jobs:
                       status='verified-metadata' if a.get('digest') else 'no digest'
                   except Exception as e: status=type(e).__name__
               print('CANDIDATE',c.get('source'),fc.candidate_duration(c),urlparse(c.get('video_url') or '').hostname,len(old),status)
-          def day(t):
-              return time.strftime('%Y-%m-%d',time.gmtime(t+28800))
-          stamp=lambda s:dt.datetime.fromisoformat(s.replace('Z','+00:00')).timestamp()
-          d=collections.defaultdict(collections.Counter)
-          seen=set()
-          for r in sorted(inv['artifacts'],key=lambda r:r['created_at']):
-              date=day(stamp(r['created_at']))
-              for p in r['parts']:
-                  if p['status']!='verified' or not p.get('sha256') or p.get('render_mode')=='audio_card':continue
-                  key=(p.get('source_sha256') or r['slug'],tuple((v['start'],v['end']) for v in p.get('segments') or []) or p['sha256'])
-                  if key in seen:continue
-                  seen.add(key)
-                  d[date]['verified']+=1
-                  d[date]['story']+=int(fc.experiment.actual_profile(p)==fc.experiment.TREATMENT)
-          for date in sorted(d)[-9:]:print('OUTPUT',date,d[date]['verified'],d[date]['story'])
-          for wf in ['linyuan-produce-cn.yml','linyuan-source-inventory.yml','linyuan-publish-runner.yml','linyuan-dispatch-runner.yml']:
-              runs=fc.gh('GET',f'/actions/workflows/{wf}/runs?per_page=100')['workflow_runs']
-              for since,until in [(time.time()-86400,1797811217),(1797811217,time.time())]:
-                  sel=[r for r in runs if since<=stamp(r['created_at'])<until and r.get('run_started_at') and r['conclusion']!='skipped']
-                  seconds=sum(max(0,stamp(r['updated_at'])-stamp(r['run_started_at'])) for r in sel)
-                  print('LOAD',wf,int(since),len(sel),round(seconds/60),sum(r['conclusion']=='success' for r in sel),sum(r['conclusion']=='failure' for r in sel))
+          import tempfile, hashlib, copy, subprocess
+          from unittest.mock import patch
+          def simulate(reuse):
+              observed=[]
+              gh=fc.gh
+              def api(method,path,*args,**kw):
+                  if method=='GET':
+                      if '/contents/'+fc.DATA_JSON in path:return json.dumps(raw).encode()
+                      if '/contents/'+fc.SOURCE_INVENTORY_KEY in path:return json.dumps(inv).encode()
+                      return gh(method,path,*args,**kw)
+                  if method=='POST' and path==f'/actions/workflows/{fc.WF_PRODUCE}/dispatches':
+                      observed.append(args[0]['inputs'])
+                      return {}
+                  raise AssertionError('Unexpected mutation')
+              with patch.object(fc,'gh',api),patch.object(fc,'load_state',return_value=copy.deepcopy(st)),patch.object(fc,'save_state',return_value=True),patch.object(fc,'_collect_source_rejections',return_value=0),patch.object(fc,'_process_retries'),patch.object(fc,'log_event'),patch.object(transport,'archived_source',side_effect=transport.archived_source if reuse else lambda *args:None):
+                  outcome=fc._dispatch_admitted({'execution_backend':'github','_refill_count':1})
+              print('SIMULATION',reuse,outcome.get('dispatched'),outcome.get('requires_mainland_transfer',False),[(a.get('editorial_profile'),a.get('output_layout'),a.get('auto_publish')) for a in observed])
+              assert len(observed)<=1 and all(a['auto_publish']=='false' for a in observed)
+              return observed
+          simulate(False)
+          for task in simulate(True):
+              if '#sha256:' not in task['source']:continue
+              a=transport.lookup(fc.REPO,task['source'],lambda p:fc.gh('GET',p))
+              with tempfile.TemporaryDirectory() as tmp:
+                  path=pathlib.Path(tmp)/'source.mp4'
+                  assert transport.transfer(fc.REPO,fc.TOKEN,a,path,max_time=105)
+                  import cv2
+                  cap=cv2.VideoCapture(str(path))
+                  length=cap.get(cv2.CAP_PROP_FRAME_COUNT)/cap.get(cv2.CAP_PROP_FPS)
+                  assert cap.isOpened() and cap.read()[0]
+                  cap.release()
+                  print('STAGED FILE VERIFIED',path.stat().st_size,round(length,1))
           PY
