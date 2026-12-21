@@ -1,0 +1,45 @@
+name: Private delivery storage health
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/private-storage-health.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Measure delivery dependencies and recent scheduled jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os,json,subprocess,collections
+          def get(path):
+            return json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path]))
+          for wf in ('publish-runner','produce-cn','source-inventory','dispatch-runner'):
+            rows=get('actions/workflows/linyuan-'+wf+'.yml/runs?per_page=8')['workflow_runs']
+            print('HEALTH',wf,[(r['id'],r['created_at'][5:16],r['conclusion'] or r['status']) for r in rows])
+          groups=collections.Counter(); counts=collections.Counter(); active=collections.Counter()
+          for i in range(1,201):
+            data=get('actions/artifacts?per_page=100&page='+str(i))
+            for a in data['artifacts']:
+              if a['expired']: continue
+              n=a['name'].split('ly-')[0][:26]
+              groups[n]+=a['size_in_bytes'];counts[n]+=1
+              if a['created_at']>='2026-12-20T16:00:00Z':active[n]+=a['size_in_bytes']
+            if len(data['artifacts'])<100: break
+          print('HEALTH count',data['total_count'],i,sum(counts.values()),sum(groups.values())//1048576)
+          for k,v in groups.most_common(15):print('HEALTH group',k,counts[k],v//1048576,active[k]//1048576)
+          print('HEALTH cache',get('actions/cache/usage')['active_caches_size_in_bytes']//1048576)
+          PY
+      - run: echo check > probe.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: storage-health-probe
+          path: probe.txt
+          retention-days: 1
