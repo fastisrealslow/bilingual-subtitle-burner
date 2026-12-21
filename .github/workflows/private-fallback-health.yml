@@ -1,0 +1,55 @@
+name: Private fallback connectivity
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/private-fallback-health.yml']
+permissions: {}
+jobs:
+  test:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q alibabacloud-fc20230330 alibabacloud-tea-openapi
+      - name: Check that existing fallback can read current production inventory
+        env:
+          ALIYUN_AK: ${{ secrets.ALIYUN_AK }}
+          ALIYUN_SK: ${{ secrets.ALIYUN_SK }}
+          FC_REGION: ${{ vars.FC_REGION || 'cn-hangzhou' }}
+          FC_FUNCTION_NAME: ${{ vars.FC_FUNCTION_NAME || 'fc-develop' }}
+        run: |
+          python - <<'PY'
+          import io, json, os
+          def run():
+          
+              from alibabacloud_fc20230330.client import Client
+              from alibabacloud_fc20230330 import models as m
+              from alibabacloud_tea_openapi import models as api
+              from alibabacloud_tea_util import models as util
+              client = Client(api.Config(access_key_id=os.environ['ALIYUN_AK'],
+                                        access_key_secret=os.environ['ALIYUN_SK'],
+                                        endpoint='fcv3.'+os.environ.get('FC_REGION','cn-hangzhou')+'.aliyuncs.com'))
+              function = os.environ.get('FC_FUNCTION_NAME','fc-develop')
+          
+              def invoke(payload, asynchronous=False):
+                  response = client.invoke_function_with_options(
+                      function, m.InvokeFunctionRequest(qualifier='LATEST',body=io.BytesIO(json.dumps(payload).encode())),
+                      m.InvokeFunctionHeaders(x_fc_invocation_type='Async' if asynchronous else 'Sync'),
+                      util.RuntimeOptions(connect_timeout=10000,read_timeout=120000,autoretry=False))
+                  if asynchronous:
+                      return {'status_code':response.status_code}
+                  body = response.body.read() if hasattr(response.body,'read') else response.body
+                  if isinstance(body,bytes): body=body.decode()
+                  return json.loads(body)
+              data=invoke({'triggerName':'diagnose-production'})
+              if not data.get('ok') or 'source_inventory' not in data:
+                  raise RuntimeError('Missing inventory')
+              print('Remote ledger read OK',data['source_inventory'].get('verified_live'),data['daily_publish'].get('date'))
+          try:
+              run()
+          except Exception as exc:
+              raise SystemExit('Health check unavailable: '+type(exc).__name__) from None
+          PY
