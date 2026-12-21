@@ -49,10 +49,15 @@ jobs:
           print('Recent publisher checks',[(r['id'],r['created_at'],r['conclusion']) for r in history['workflow_runs']])
           now=int(time.time())
           upcoming=[fc.publication_slot_time(time.strftime('%Y-%m-%d ',time.gmtime(now+28800))+f'{hour:02d}') for hour in sorted(fc.PUBLISH_HOURS)]
-          tick=next((t for t in upcoming if t>=now),now)
+          tick=now if result['due'] else next((t for t in upcoming if t>=now),now)
+          print('In-flight count',sum(bool(e.get('uploading')) for e in fc._latest_dispatches(st)),fc._pending_final_count(st))
+          print('Today slots',fc.due_publication_slots(st,now))
+          if not result['due'] and (tick==now or tick-data['updated_at']>=3*3600):
+              print('No due slot; wait for a fresh inventory before previewing next slot')
+              raise SystemExit(0)
           with patch.object(fc.time,'time',return_value=tick):
               req=fc.inventory_catchup_request(st,data,tick)
-          if not req:raise SystemExit('No eligible future choice under current snapshot')
+          if not req:raise SystemExit('No eligible choice under current snapshot')
           part=next(p for r in data['artifacts'] if r['artifact_id']==req['artifact_id'] for p in r['parts'] if p['sha256']==req['expected_sha256'])
           a=fc.gh('GET',f"/actions/artifacts/{req['artifact_id']}")
           assert not a['expired']
