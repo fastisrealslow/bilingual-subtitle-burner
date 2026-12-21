@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797835958,
-  "inventory_updated_at": 1797835682,
+  "updated_at": 1797838118,
+  "inventory_updated_at": 1797838105,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8870,
-      "shortfall": 1130
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 18,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 1,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -679,7 +679,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797835956,
+    "updated_at": 1797838116,
     "records": 25293,
     "video_records": 22609,
     "initial_candidates": 245,
@@ -688,9 +688,9 @@
     "known_duration_candidates": 3,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "already_attempted_or_cooling": 6501,
-      "speaker_unconfirmed": 12362,
-      "clip_title": 2182,
+      "already_attempted_or_cooling": 6495,
+      "speaker_unconfirmed": 12366,
+      "clip_title": 2184,
       "reference_only": 1076,
       "noise": 58,
       "unrelated": 119,
@@ -792,14 +792,13 @@
     "complete": 261,
     "failed": 4118,
     "paused": 12,
-    "interrupted": 21,
+    "interrupted": 22,
     "excluded": 132,
     "experiment_fallback": 237,
     "ready": 235,
     "validation_failed": 5,
     "retry_queued": 1,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -91268,8 +91267,8 @@
     },
     {
       "slug": "ly-recut-a5846436babd470ffa8a6bf7",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797835897,
         "failed": null,
@@ -91282,7 +91281,7 @@
       "run_id": 50746343611,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50746343611",
       "run_started_at": "2026-12-21T06:51:37Z",
-      "run_updated_at": "2026-12-21T06:51:54Z"
+      "run_updated_at": "2026-12-21T06:58:08Z"
     }
   ],
   "runs": {
@@ -142185,31 +142184,14 @@
     },
     "ly-recut-a5846436babd470ffa8a6bf7": {
       "id": 50746343611,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-21T06:51:37Z",
-      "updated_at": "2026-12-21T06:51:54Z",
+      "updated_at": "2026-12-21T06:58:08Z",
       "run_started_at": "2026-12-21T06:51:37Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50746343611",
       "run_number": 7870,
       "display_title": "中文源出片 · ly-recut-a5846436babd470ffa8a6bf7"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 46,
-    "at_least_120s": 13,
-    "unknown_or_conflicting": 0,
-    "share": 0.2826086956521739,
-    "required_at_current_total": 28,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-14T06:52:38+00:00",
-      "end": "2026-12-21T06:52:38+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 4
   }
 }
