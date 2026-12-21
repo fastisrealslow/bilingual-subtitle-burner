@@ -24,6 +24,8 @@ concurrency:
 
 jobs:
   expand:
+    if: >-
+      github.event.repository.private == false || vars.FULL_CAPACITY == '1' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

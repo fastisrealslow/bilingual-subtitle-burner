@@ -73,7 +73,14 @@ def main():
                'started_at': int(time.time()), 'completed': False}
     try:
         fc.log_event('github_dispatch', 'GitHub 调度开始：补库存及失败恢复')
-        result = fc.dispatch_handler({'execution_backend': 'github'})
+        event = {'execution_backend': 'github'}
+        if os.environ.get('METERED_BACKGROUND')=='true':
+            from private_supply import allowed
+            if not allowed(fc.gh,fc.WF_PRODUCE,time.time()):
+                receipt.update(completed=True, admission_deferred='metered_background')
+                return receipt
+            event['_refill_count']=1
+        result = fc.dispatch_handler(event)
         receipt['dispatch_result'] = result
         if result.get('admission_busy') or result.get('inventory_unavailable'):
             receipt['migration_deferred'] = True

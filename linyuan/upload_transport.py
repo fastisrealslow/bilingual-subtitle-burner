@@ -109,6 +109,7 @@ def validate_intent(fc, event, manifest, now=None):
     if (not entry or not entry.get('uploading') or entry.get('publication_quarantined')
             or submission.get('slug') in fc.REVIEW_PAUSED_SLUGS
             or binding.get('task_id')!=task_id
+            or binding.get('asset_id')!=event.get('asset_id')
             or binding.get('bundle_sha256')!=event.get('bundle_sha256')
             or binding.get('manifest_sha256')!=event.get('manifest_sha256')
             or intent.get('title')!=submission.get('title')
@@ -159,25 +160,39 @@ def worker(fc,event):
         if not claim_sha:raise RemoteUploadPending('Transport claim was not confirmed')
         with tempfile.TemporaryDirectory(prefix='reviewed-upload-') as tmp:
             tmp=Path(tmp)
-            # Only the exact public Release in this repository. No arbitrary
+            # Only the exact Release in this repository. No arbitrary
             # URLs or forwarded GitHub credentials on cross-host redirects.
             prefix=f'https://github.com/{fc.REPO}/releases/download/{TAG}/'
             url=str(event.get('bundle_url') or '')
             name=url.removeprefix(prefix)
             if not url.startswith(prefix) or not re.fullmatch(r'ly-upload-[a-zA-Z0-9-]+\.zip',name):
                 raise ValueError('Untrusted upload bundle location')
-            import requests
             bundle=tmp/'bundle.zip'
-            deadline=time.monotonic()+720
-            with requests.get(url,stream=True,timeout=(10,30)) as response:
-                response.raise_for_status()
-                with bundle.open('wb') as out:
-                    count=0
-                    for chunk in response.iter_content(1024**2):
-                        count+=len(chunk)
-                        if count>MAX_BYTES or time.monotonic()>deadline:
-                            raise TimeoutError('Upload transport download exceeded bound')
-                        out.write(chunk)
+            ident=event.get('asset_id')
+            if ident is not None:
+                if type(ident)!=int or ident<=0 or name!=task_id+'.zip':
+                    raise ValueError('Invalid transport asset')
+                from private_delivery import transfer
+                asset=fc.gh('GET',f'/releases/assets/{ident}',timeout=30)
+                if (asset.get('id')!=ident or asset.get('name')!=name
+                        or asset.get('browser_download_url')!=url or asset.get('state')!='uploaded'
+                        or asset.get('digest')!='sha256:'+str(event.get('bundle_sha256'))
+                        or not 0<asset.get('size',0)<=MAX_BYTES):
+                    raise ValueError('Mismatched private upload bundle')
+                transfer(fc.REPO,fc.TOKEN,asset,bundle,720)
+            else:
+                # Legacy events without an asset id retain the original unauthenticated route.
+                import requests
+                deadline=time.monotonic()+720
+                with requests.get(url,stream=True,timeout=(10,30)) as response:
+                    response.raise_for_status()
+                    with bundle.open('wb') as out:
+                        count=0
+                        for chunk in response.iter_content(1024**2):
+                            count+=len(chunk)
+                            if count>MAX_BYTES or time.monotonic()>deadline:
+                                raise TimeoutError('Upload transport download exceeded bound')
+                            out.write(chunk)
             if digest(bundle)!=event.get('bundle_sha256'):
                 raise ValueError('Upload transport checksum mismatch')
             manifest=unpack(bundle,tmp)
@@ -241,5 +256,4 @@ def worker(fc,event):
             # The async task result remains authoritative evidence. A failed
             # receipt write must never cause another attempt.
             pass
-    result['total_seconds']=round(time.monotonic()-started,3)
     return result

@@ -1,0 +1,32 @@
+name: Private background schedule
+on:
+  schedule:
+    - cron: '21 1,5,7,12 * * *'
+    - cron: '7 20 * * *'
+    - cron: '17 21 * * *'
+    - cron: '17 2,3,6,7,8,9,13,14 * * *'
+    - cron: '8 14 * * *'
+permissions:
+  actions: write
+  contents: read
+jobs:
+  request:
+    if: github.event.repository.private && vars.FULL_CAPACITY != '1' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request a normal background run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOCK: ${{ github.event.schedule }}
+        run: |
+          set -eu
+          case "$CLOCK" in
+            '21 1,5,7,12 * * *') name=linyuan-source-inventory.yml ;;
+            '7 20 * * *') name=linyuan-seed-growth-tick.yml ;;
+            '17 21 * * *') name=linyuan-monitor.yml ;;
+            '17 2,3,6,7,8,9,13,14 * * *') name=linyuan-experiment-observations.yml ;;
+            '8 14 * * *') name=linyuan-dispatch-runner.yml ;;
+            *) exit 1 ;;
+          esac
+          gh workflow run "$name" --repo "$GITHUB_REPOSITORY" --ref main

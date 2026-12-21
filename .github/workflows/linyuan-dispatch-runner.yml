@@ -28,7 +28,8 @@ jobs:
   dispatch:
     # Recover with current main only after its publisher deployment succeeded.
     # Reuse normal admission, inventory TTL and lease, never force production.
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
+    if: >-
+      (github.event.repository.private == false || vars.FULL_CAPACITY == '1' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -57,6 +58,8 @@ jobs:
           tests/test_linyuan_receipt_recovery.py
           tests/test_linyuan_inventory_backlog_targets.py
       - name: 在 GitHub 接管调度，成功后关闭 FC 小时空跑
+        env:
+          METERED_BACKGROUND: ${{ github.event.repository.private && vars.FULL_CAPACITY != '1' }}
         run: python -u linyuan/fc/dispatch_on_runner.py
       - uses: actions/upload-artifact@v4
         if: always()

@@ -213,7 +213,10 @@ jobs:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: |
           set -euo pipefail
-          if [[ "$SOURCE" =~ bilibili\.com/video/BV ]]; then
+          if [[ "$SOURCE" == "https://github.com/$GITHUB_REPOSITORY/releases/download/"* ]]; then
+            GH_TOKEN="${{ github.token }}" python3 private_delivery.py
+            echo "path=_src/video.mp4" >> "$GITHUB_OUTPUT"
+          elif [[ "$SOURCE" =~ bilibili\.com/video/BV ]]; then
             # B站 API 在 GitHub runner 上反而通（监控每天在调），
             # yt-dlp 裸请求会被 412，走自己的指纹会话下载器
             mkdir -p _src
@@ -226,18 +229,9 @@ jobs:
             echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
           elif [[ "$SOURCE" =~ ^https?:// ]]; then
             mkdir -p _src
-            # FC 上传的 staging release 素材：releases/download/<tag>/<slug>.mp4
-            # 公开仓库的 download 链接无需 token，直接 curl（yt-dlp 不认这种链接）
-            if [[ "$SOURCE" =~ github\.com/.*/releases/download/ ]]; then
-              echo "GitHub release 素材，直接下载"
-              curl -sfL --retry 3 --max-time 600 -o _src/video.mp4 "$SOURCE"
-              [ -s _src/video.mp4 ] || { echo "::error::release 素材下载失败"; exit 1; }
-              echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
-            else
-              python3 -u ci_fetch_generic.py --url "$SOURCE" --directory _src \
-                --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json" \
-                --github-output "$GITHUB_OUTPUT"
-            fi
+            python3 -u ci_fetch_generic.py --url "$SOURCE" --directory _src \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json" \
+              --github-output "$GITHUB_OUTPUT"
           else
             [ -f "$SOURCE" ] || { echo "::error::找不到 $SOURCE"; exit 1; }
             echo "path=$SOURCE" >> $GITHUB_OUTPUT

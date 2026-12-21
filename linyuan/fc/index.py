@@ -756,20 +756,12 @@ def _download_release_asset_parallel(asset, dest, max_time=1620):
 
 def download_release_asset(asset, dest, max_time=1620):
     """流式下载单个 Release 资产；目标 V4 视频使用境内并行分段。"""
-    url = asset.get("browser_download_url") or asset.get("url")
-    if not url:
+    from private_delivery import transfer
+    try:
+        return transfer(REPO,TOKEN,asset,dest,max_time)
+    except (ValueError,OSError,TimeoutError) as exc:
+        log.warning('Private Release transfer unavailable: %s',type(exc).__name__)
         return False
-    size = int(asset.get("size") or 0)
-    if ("ly-parity-v3-14-0905." in str(url)
-            and size >= 2 * 1024 * 1024):
-        return _download_release_asset_parallel(asset, dest, max_time=max_time)
-    dest = Path(dest)
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["curl", "-sfL", "--retry", "3", "--max-time", str(max_time),
-           "-H", f"Authorization: Bearer {TOKEN}",
-           "-o", str(dest), str(url)]
-    result = subprocess.run(cmd, capture_output=True)
-    return result.returncode == 0 and dest.is_file() and dest.stat().st_size > 0
 
 
 _delivery_release_assets = None
@@ -2580,10 +2572,12 @@ def inventory_catchup_request(st, payload, now=None):
     if not stock['inventory_fresh']:
         return None
     from source_priority import TopicPublicationPriority
-    topic_priority = TopicPublicationPriority(st, now, payload.get("reader_feedback"))
+    topic_priority = None
     latest = {e['slug']: e for e in _latest_dispatches(st)}
     for slot in due_publication_slots(st, now):
         if treatment_wait_until(stock,experiment.production_assignment(now,slot),now):continue
+        if topic_priority is None:
+            topic_priority = TopicPublicationPriority(st, now, payload.get("reader_feedback"))
         for fallback in (False, True):
             plan=experiment.production_assignment(now,slot)
             candidates=[]

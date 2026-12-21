@@ -1,0 +1,60 @@
+name: Private handover check
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [.github/workflows/private-handover.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q requests pillow numpy 'opencv-python-headless<5' pytest pyyaml jieba==0.42.1
+      - name: Verify inventory, delivery access, slot, and live ledger
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: linyuan/fc:linyuan
+        run: |
+          python - <<'PY'
+          import index as fc, json, time, tempfile, hashlib, zipfile, os
+          from pathlib import Path
+          from unittest.mock import patch
+          assert os.environ['GITHUB_REPOSITORY']==fc.REPO
+          st=fc.load_state()
+          data=json.loads(fc.gh('GET',f'/contents/{fc.SOURCE_INVENTORY_KEY}?ref=main',raw=True))
+          stock=fc.source_inventory(st,data)
+          print('Inventory count',stock['verified_live'],'fresh',stock['inventory_fresh'])
+          assert stock['inventory_fresh'] and st['dispatched']
+          lease=json.loads(fc.gh('GET',f'/contents/{fc.DISPATCH_LEASE_KEY}?ref=main',raw=True))
+          print('Lease active',lease['expires_at']>time.time())
+          assert fc.gh('GET','/actions/workflows/linyuan-publish-runner.yml')['state']=='active'
+          now=int(time.time())
+          upcoming=[fc.publication_slot_time(time.strftime('%Y-%m-%d ',time.gmtime(now+28800))+f'{hour:02d}') for hour in sorted(fc.PUBLISH_HOURS)]
+          tick=next((t for t in upcoming if t>=now),now)
+          with patch.object(fc.time,'time',return_value=tick):
+              req=fc.inventory_catchup_request(st,data,tick)
+          if not req:raise SystemExit('No eligible future choice under current snapshot')
+          part=next(p for r in data['artifacts'] if r['artifact_id']==req['artifact_id'] for p in r['parts'] if p['sha256']==req['expected_sha256'])
+          a=fc.gh('GET',f"/actions/artifacts/{req['artifact_id']}")
+          assert not a['expired']
+          import subprocess
+          with tempfile.TemporaryDirectory() as tmp:
+              dest=Path(tmp)/'delivery.zip'
+              with dest.open('wb') as output:
+                  subprocess.run(['gh','api',f"repos/{fc.REPO}/actions/artifacts/{a['id']}/zip"],check=True,stdout=output,timeout=180)
+              with zipfile.ZipFile(dest) as z:
+                  match,=[k for k in z.namelist() if Path(k).name==Path(part['final']).name]
+                  with z.open(match) as f:assert hashlib.file_digest(f,'sha256').hexdigest()==part['sha256']
+          print('Read-only verified',req['makeup_slot'],req['artifact_id'],req['expected_sha256'])
+          PY

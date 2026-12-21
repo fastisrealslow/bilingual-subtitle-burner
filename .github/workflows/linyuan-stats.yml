@@ -45,10 +45,18 @@ jobs:
         run: |
           python3 linyuan/collect_creator_metrics.py || echo "::warning::单稿指标未刷新，保留上一次结果"
 
+      - name: 更新私有投稿看板
+        if: github.event.repository.private
+        continue-on-error: true
+        env:
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+        run: |
+          python linyuan/private_board.py
+          git add -f site/DAILY.md
       - name: 提交
         run: |
           set -euo pipefail
-          if git diff --quiet -- site/stats.json site/creator_metrics.json; then
+          if git diff --cached --quiet && git diff --quiet -- site/stats.json site/creator_metrics.json; then
             echo "数据无变化，跳过提交"
             exit 0
           fi
