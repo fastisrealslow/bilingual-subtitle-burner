@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1797816913,
-  "inventory_updated_at": 1797816647,
+  "updated_at": 1797835692,
+  "inventory_updated_at": 1797835682,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 19,
-      "shortfall": 881,
+      "verified": 18,
+      "shortfall": 882,
       "by_layout": {
         "portrait": 9,
-        "landscape": 10
+        "landscape": 9
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8870,
-      "shortfall": 1130
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,18 +38,18 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 19,
+    "verified_daily_stock": 18,
     "active_or_recovering_sources": 1,
-    "waiting_candidates": 9,
+    "waiting_candidates": 10,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 19,
+      "verified_stock_snapshot": 18,
       "minimum_week_shortfall": 0,
-      "preferred_week_shortfall": 2,
+      "preferred_week_shortfall": 3,
       "reserve_shortfall": 1,
       "dates": [
         "2026-12-21",
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 9,
-        "landscape": 10
+        "landscape": 9
       },
       "full_schedule_days": 3,
       "required_week_shortfall": 12,
@@ -101,8 +101,8 @@
       "date": "2026-12-21",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 0,
-      "gap_by_now": 0,
+      "expected_by_now": 1,
+      "gap_by_now": 1,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
@@ -664,23 +664,31 @@
         "controls": 2,
         "fallback": 0,
         "valid_comparison": false
+      },
+      {
+        "date": "2026-12-21",
+        "published": 1,
+        "treatment": 0,
+        "controls": 1,
+        "fallback": 0,
+        "valid_comparison": false
       }
     ],
     "status": "needs_attention",
-    "alert": "no_verified_treatment"
+    "alert": "daily_treatment_gap"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797816910,
+    "updated_at": 1797835690,
     "records": 25293,
     "video_records": 22609,
-    "initial_candidates": 237,
-    "duration_eligible_records": 9,
-    "candidate_count": 9,
-    "known_duration_candidates": 3,
+    "initial_candidates": 246,
+    "duration_eligible_records": 18,
+    "candidate_count": 10,
+    "known_duration_candidates": 4,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "already_attempted_or_cooling": 6509,
+      "already_attempted_or_cooling": 6500,
       "speaker_unconfirmed": 12362,
       "clip_title": 2182,
       "reference_only": 1076,
@@ -691,7 +699,7 @@
       "recut_blocked": 27,
       "too_short": 176,
       "over_limit": 52,
-      "duplicate_source": 0
+      "duplicate_source": 8
     },
     "candidates": [
       {
@@ -717,6 +725,14 @@
         "author": "腾讯新闻",
         "url": "https://news.qq.com/rain/a/20260605V028SX00",
         "duration_sec": 0
+      },
+      {
+        "key": "weibo_search:5167967237046740",
+        "title": "【#林园辟谣40元以上不加仓茅台#：最近还在买茅台股票】#林园称最近还在买茅台股票# 5月19日，日前，知名私募林园现身",
+        "source": "weibo_search",
+        "author": "微博ETF",
+        "url": "https://m.weibo.cn/detail/5167967237046740",
+        "duration_sec": 31.0
       },
       {
         "key": "netease_video:VDD18UM09",
@@ -769,25 +785,25 @@
     ]
   },
   "inventory": {
-    "verified_live": 19,
+    "verified_live": 18,
     "verified_audio_card": 0,
-    "verified_landscape": 10,
+    "verified_landscape": 9,
     "verified_portrait": 9,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 19,
+    "daily_mix_usable": 18,
     "target_reserve": 12,
     "publishable_now": 0
   },
   "counts": {
-    "complete": 260,
+    "complete": 261,
     "failed": 4118,
     "paused": 12,
     "interrupted": 21,
     "excluded": 132,
     "experiment_fallback": 237,
-    "ready": 236,
+    "ready": 235,
     "validation_failed": 5,
     "retry_queued": 1,
     "unknown": 2
@@ -89801,13 +89817,13 @@
     },
     {
       "slug": "ly-1220-6ac4d2",
-      "status": "ready",
-      "detail": "1 条成片已验收，等待发布时段及配额",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1797724938,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": ""
       },
@@ -142156,22 +142172,5 @@
       "run_number": 7869,
       "display_title": "中文源出片 · ly-1220-e519f8"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 57,
-    "at_least_120s": 14,
-    "unknown_or_conflicting": 0,
-    "share": 0.24561403508771928,
-    "required_at_current_total": 35,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-14T01:35:13+00:00",
-      "end": "2026-12-21T01:35:13+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 4
   }
 }
