@@ -1,0 +1,68 @@
+name: Private supply diagnostics
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/private-supply-audit.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  inspect:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pillow numpy 'opencv-python-headless<5' jieba==0.42.1
+      - name: Measure current production and source access without changing state
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONPATH: linyuan/fc:linyuan
+        run: |
+          python - <<'PY'
+          import json, time, datetime as dt, collections, pathlib
+          import index as fc, private_delivery as transport
+          from urllib.parse import urlparse
+          def read(p):
+              return json.loads(pathlib.Path(p).read_bytes())
+          st=read(fc.STATE_KEY)
+          inv=read(fc.SOURCE_INVENTORY_KEY)
+          raw=read(fc.DATA_JSON)
+          candidates=fc.pick(raw if isinstance(raw,list) else raw['items'],st,100)
+          print('ADMISSION',len(candidates))
+          for c in candidates[:15]:
+              old=[e for e in st['dispatched'] if e.get('source_url')==c['page_url'] and e.get('asset_url','').startswith('https://github.com/'+fc.REPO+'/releases/download/staging/')]
+              status='absent'
+              if old:
+                  try:
+                      a=transport.lookup(fc.REPO,old[-1]['asset_url'],lambda p:fc.gh('GET',p))
+                      status='verified-metadata' if a.get('digest') else 'no digest'
+                  except Exception as e: status=type(e).__name__
+              print('CANDIDATE',c.get('source'),fc.candidate_duration(c),urlparse(c.get('video_url') or '').hostname,len(old),status)
+          def day(t):
+              return time.strftime('%Y-%m-%d',time.gmtime(t+28800))
+          stamp=lambda s:dt.datetime.fromisoformat(s.replace('Z','+00:00')).timestamp()
+          d=collections.defaultdict(collections.Counter)
+          seen=set()
+          for r in sorted(inv['artifacts'],key=lambda r:r['created_at']):
+              date=day(stamp(r['created_at']))
+              for p in r['parts']:
+                  if p['status']!='verified' or not p.get('sha256') or p.get('render_mode')=='audio_card':continue
+                  key=(p.get('source_sha256') or r['slug'],tuple((v['start'],v['end']) for v in p.get('segments') or []) or p['sha256'])
+                  if key in seen:continue
+                  seen.add(key)
+                  d[date]['verified']+=1
+                  d[date]['story']+=int(fc.experiment.actual_profile(p)==fc.experiment.TREATMENT)
+          for date in sorted(d)[-9:]:print('OUTPUT',date,d[date]['verified'],d[date]['story'])
+          for wf in ['linyuan-produce-cn.yml','linyuan-source-inventory.yml','linyuan-publish-runner.yml','linyuan-dispatch-runner.yml']:
+              runs=fc.gh('GET',f'/actions/workflows/{wf}/runs?per_page=100')['workflow_runs']
+              for since,until in [(time.time()-86400,1797811217),(1797811217,time.time())]:
+                  sel=[r for r in runs if since<=stamp(r['created_at'])<until and r.get('run_started_at') and r['conclusion']!='skipped']
+                  seconds=sum(max(0,stamp(r['updated_at'])-stamp(r['run_started_at'])) for r in sel)
+                  print('LOAD',wf,int(since),len(sel),round(seconds/60),sum(r['conclusion']=='success' for r in sel),sum(r['conclusion']=='failure' for r in sel))
+          PY
