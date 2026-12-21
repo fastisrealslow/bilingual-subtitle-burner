@@ -2,10 +2,10 @@ name: Private background schedule
 on:
   schedule:
     - cron: '21 1,5,7,12 * * *'
-    - cron: '7 20 * * *'
+    - cron: '7 4,12,20 * * *'
     - cron: '17 21 * * *'
     - cron: '17 2,3,6,7,8,9,13,14 * * *'
-    - cron: '8 14 * * *'
+    - cron: '8 3,10,14 * * *'
 permissions:
   actions: write
   contents: read
@@ -23,10 +23,17 @@ jobs:
           set -eu
           case "$CLOCK" in
             '21 1,5,7,12 * * *') name=linyuan-source-inventory.yml ;;
-            '7 20 * * *') name=linyuan-seed-growth-tick.yml ;;
+            '7 4,12,20 * * *') name=linyuan-seed-growth-tick.yml ;;
             '17 21 * * *') name=linyuan-monitor.yml ;;
             '17 2,3,6,7,8,9,13,14 * * *') name=linyuan-experiment-observations.yml ;;
-            '8 14 * * *') name=linyuan-dispatch-runner.yml ;;
+            '8 3,10,14 * * *') name=linyuan-dispatch-runner.yml ;;
             *) exit 1 ;;
           esac
+          if [ "$name" = linyuan-dispatch-runner.yml ]; then
+            # Do not start a full runner for a full reserve or a busy producer.
+            active=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/linyuan-produce-cn.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+            [ "$active" = 0 ] || exit 0
+            ready=$(gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/site/production_status.json?ref=main" --jq '(.backlog.treatment.verified >= 4 and .backlog.treatment.by_layout.landscape >= 2 and .backlog.ordinary.verified >= 12)')
+            [ "$ready" != true ] || exit 0
+          fi
           gh workflow run "$name" --repo "$GITHUB_REPOSITORY" --ref main

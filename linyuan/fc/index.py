@@ -3206,7 +3206,18 @@ def _dispatch_admitted(event=None, context=None):
             # candidates eligible for a future ordinary shortage; do not spend
             # transfer/worker quota, or mark the source rejected, just for C.
             continue
+        staged=None
         if (event or {}).get('execution_backend') == 'github' and dispatch_requires_mainland(c):
+            # The original admission, history and quota gates above still apply.
+            if (c.get('key') and c['key']==retired.recut_slug(c.get('page_url'))
+                    and candidate_duration(c)>0):
+                try:
+                    from private_delivery import archived_source
+                    staged=archived_source(REPO,c,st['dispatched'],
+                        lambda path:gh('GET',path,timeout=12))
+                except Exception as exc:
+                    log.warning('历史母片暂不可读，保留原转运路径 %s',type(exc).__name__)
+        if not staged and (event or {}).get('execution_backend') == 'github' and dispatch_requires_mainland(c):
             # A domestic-only source must not block later Bilibili/Weibo
             # candidates. Keep it untouched, finish runnable admissions, then
             # release the lease before requesting FC for any remaining gap.
@@ -3219,7 +3230,11 @@ def _dispatch_admitted(event=None, context=None):
             c['slug'] = c['key']
         log.info(f"[{i+1}/{len(cands)}] {c['title'][:40]}")
         try:
-            if not c["video_url"] and "bilibili.com/video/" in c["page_url"]:
+            if staged:
+                # Duration is a planning hint. The producer rechecks the real file.
+                asset_url=staged
+                dur=candidate_duration(c)
+            elif not c["video_url"] and "bilibili.com/video/" in c["page_url"]:
                 # B站 API 在 CI 侧反而通（FC 的阿里云 IP 被 WAF 412 整体拉黑），
                 # 页面 URL 直接传给 CI，取源阶段由 ci_fetch_bilibili.py 拉流。
                 asset_url = c["page_url"]
