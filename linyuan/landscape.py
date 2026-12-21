@@ -308,6 +308,9 @@ def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top
     captions=read_captions(directory,meta['subtitle_files'])
     subtitle=directory/('landscape-'+meta['subtitle_files'][0])
     presentation.write_ass(captions,subtitle,spec,font)
+    if meta.get('field_dialogue'):
+        from field_dialogue import accent_question
+        accent_question(subtitle,meta['field_dialogue'])
     if text_digest(subtitle_files_text(directory,[subtitle.name])) != meta['subtitle_text_sha256']:
         raise ValueError('横版重排改变了字幕文字')
     bg=work/'landscape-background.png'

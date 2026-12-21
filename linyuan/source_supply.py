@@ -297,8 +297,16 @@ def main():
     status_path=production_status.STATUS_PATH
     snapshot=json.loads(status_path.read_text()) if status_path.exists() else {}
     runs=production_status.collect_runs(state,api,snapshot)
-    found=find_deliveries(candidates,api,runs,previous.get('artifacts',[]))
+    from private_bundle import BASE, merge, items
+    prev=[r for r in previous.get('artifacts',[]) if r['artifact_id']<BASE]
+    found=find_deliveries(candidates,api,runs,prev)
     merge_cover_replays(found,candidates,args.cover_replay_run,api)
+    if os.environ.get('GITHUB_REPOSITORY')==fc.REPO and os.environ.get('GITHUB_REF')=='refs/heads/main':
+        try:
+            merge(found,candidates,list(items()))
+        except Exception:
+            if len(prev)!=len(previous.get('artifacts',[])):raise
+            print('Private delivery lookup unavailable, retained original inventory checks',file=sys.stderr)
     # A rule upgrade invalidates cached approvals, but must not publish a
     # partially rechecked stock count (four new batches used to hide older
     # reserves and trigger unnecessary refills). Finish the full recheck first.

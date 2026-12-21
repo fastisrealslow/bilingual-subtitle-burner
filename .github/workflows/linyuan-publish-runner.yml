@@ -39,10 +39,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: 跳过尚未到期或已收齐回执的定时空跑
+        id: slot
+        if: github.event.repository.private && github.event_name == 'schedule'
+        run: python3 linyuan/private_slot_check.py
       - uses: actions/setup-python@v5
+        if: steps.slot.outputs.idle != 'true'
         with:
           python-version: '3.11'
       - name: 安装原质检与已验证上传依赖
+        if: steps.slot.outputs.idle != 'true'
         run: |
           pip install -q requests numpy pillow 'opencv-python-headless<5' alibabacloud-fc20230330 alibabacloud-tea-openapi
           pip install -q --only-binary=biliup,stream-gears biliup==0.4.91
@@ -50,6 +56,7 @@ jobs:
           pip install -q -r linyuan/fc/runtime-requirements.txt
           bash linyuan/ci_install_media_tools.sh
       - name: 按实际库存与原配额发布，未启用时只预检
+        if: steps.slot.outputs.idle != 'true'
         env:
           REQUEST_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview && 'true' || 'false' }}
           REQUEST_CANARY: ${{ github.event_name == 'workflow_dispatch' && inputs.canary && 'true' || 'false' }}
@@ -68,8 +75,12 @@ jobs:
           if result.get("visibility_pending"):
               raise SystemExit("真实上传回执已保存，公开审核未完成；禁止重传")
           PY
+      - name: Preserve private posting receipt summary
+        if: always() && hashFiles('runner-publish-receipt.json') != ''
+        run: sha256sum runner-publish-receipt.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.slot.outputs.idle != 'true'
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: runner-publish-receipt
           path: runner-publish-receipt.json

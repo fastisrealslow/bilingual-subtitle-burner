@@ -24,3 +24,9 @@ export SOURCE_ORIGIN_URL="$ORIGINAL_VIDEO_URL"
 原片须与当前版通过报告的文件摘要、分辨率、时长、人物多帧核验一致。试制直接使用原片取景，报告中的音频卡或去角标方案不代表样片已清理。输出固定标记 final_clean_verified=false 和 publishable=false。正式使用前仍需完成画面清理及全部成片检查。
 
 使用中文出片环境的 FFmpeg、FFprobe、OpenCV、NumPy、Pillow、jieba、RapidOCR、YuNet、SFace、中文字体与品牌图。运行专用测试用 python -m pytest tests/test_field_dialogue.py。
+
+## 正式问答选段
+
+私仓中文源出片在普通片、自动选段、真人画面且有完整历史时尝试现场对话。每条母片最多引入一组，保留已有更完整的回答，和其他片段重叠时不追加。未核实原片链接的中转素材、旧稿重剪、指定修复、实验组和完整片沿用原处理。问句用黄色提示，答案沿用正片字幕样式。判断来自文本，不识别每个说话人的声纹。
+
+生产只接收时间范围并重新执行原有取景清理、成片核验、封面、查重及库存检查。试制目录始终隔离。正式问答只占原有普通片名额。仓库变量 DISABLE_FIELD_DIALOGUE 设为 1 可关闭新增选段。

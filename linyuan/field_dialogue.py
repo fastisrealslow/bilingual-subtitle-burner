@@ -1,4 +1,4 @@
-"""Opt-in private field dialogue preview. No inventory or submission output."""
+"""Field dialogue selection for normal rendering and isolated private previews."""
 
 import contextlib
 import functools
@@ -333,7 +333,7 @@ def render(x, D, geometry, font_path, brand_path):
     )
 
 
-def select(cues):
+def select(cues, minimum=18):
     """Find a self-contained question with a substantive reply. Times are absolute."""
     options = []
     for i, c in enumerate(cues):
@@ -363,7 +363,7 @@ def select(cues):
                 continue
             if re.search(r"[。？！].{0,28}(?:请问|您|期许|如何看待).{0,20}？", answer):
                 break
-            if d < 18 or len(answer) < 28 or not text.endswith(("。", "！", "？")):
+            if d < max(18, minimum) or len(answer) < 28 or not text.endswith(("。", "！", "？")):
                 continue
             if text.endswith("？") and not re.search(
                 "有多大|是不是|对不对|是吧|对吧", text[-8:]
@@ -665,3 +665,53 @@ def preview(src, report, cues, occasion, output, history, origin):
         )
         tmp.rename(output / "review")
     return info
+
+
+def production_picks(src, report, cues, picks, history, origin):
+    """One independent complete exchange. Never publish the preview renderer."""
+    import editorial_policy as policy
+    from source_selection import boundary_error
+    if urlsplit(origin).hostname in ('github.com','objects.githubusercontent.com'):
+        raise ValueError('Original source URL required')
+    validate_history(history, origin)
+    validate_evidence(src, report, origin)
+    x = select(cues, minimum=policy.MIN_SECONDS)
+    a,b=x['lo'],x['hi']
+    answer=next(t for t,role,_ in x['cues'] if role=='答')
+    if not 0 < answer < cues[b]['end']-cues[a]['start']:
+        raise ValueError('Question boundary missing')
+    # Preserve longer approved answers and their surrounding context.
+    same=next((p for p in picks if p.get('selection_method')=='source_question_answer_v2'
+               and p['start']<=a and p['end']>=b
+               and cues[a]['start']-cues[p['start']]['start']<=9
+               and not any('？' in r['text'] for r in cues[p['start']:a])),None)
+    if same:
+        answer=round(answer+cues[a]['start']-cues[same['start']]['start'],3)
+        a,b=same['start'],same['end']
+    elif any(p['start']<=b and p['end']>=a for p in picks):
+        return picks
+    begin,end=cues[a]['start'],cues[b]['end']
+    check=dict(source_sha256=report['source_sha256'],segments=[dict(start=begin,end=end)])
+    part=dict(start=a,end=b)
+    error=(boundary_error(cues,part)
+           or policy.transcript_integrity_error(''.join(c['text'] for c in cues[a:b+1]))
+           or policy.source_version_error(check,origin,history)
+           or policy.source_reuse_error(check,origin,history)
+           or pc.published_transcript_error(cues,[part],history))
+    if error:raise ValueError(error)
+    candidate=dict(same or dict(**part,score=7,selection_method='source_question_answer_v2',
+                                 reason='现场对话，保留原始提问与连续回答'))
+    candidate['field_dialogue']=dict(version=1,answer_sec=answer,source_sha256=report['source_sha256'])
+    return [candidate if p is same else p for p in picks] if same else [*picks,candidate]
+
+
+def accent_question(path, proof):
+    """Tint only complete question captions, preserving every character and timestamp."""
+    end=float(proof['answer_sec'])
+    lines=Path(path).read_text(encoding='utf-8-sig').splitlines(keepends=True)
+    for i,line in enumerate(lines):
+        if not line.startswith('Dialogue:'):continue
+        h,m,s=line.split(',',3)[2].split(':')
+        if int(h)*3600+int(m)*60+float(s)<=end+0.04:
+            lines[i]=line.replace('}',r'\1c&H46CFFF&}',1) if ',,{' in line else line
+    Path(path).write_text(''.join(lines),encoding='utf-8-sig')

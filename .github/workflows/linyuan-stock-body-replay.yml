@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   select:
+    if: github.event_name != 'push' || github.event.repository.private == false || vars.FULL_CAPACITY == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     outputs:
@@ -35,6 +36,11 @@ jobs:
         name: 按当前库存和已发回执选取全部待升级竖屏
         run: python linyuan/replay_stock_body.py select
   replay:
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      saved: ${{ steps.private_upload.outputs.saved }}
     if: needs.select.outputs.count != '0'
     needs: select
     runs-on: ubuntu-latest
@@ -46,6 +52,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GITHUB_TOKEN: ${{ github.token }}
+      PRIVATE_BUNDLE_READ: 1
       SLUG: ${{ matrix.slug }}
       ORIGIN_RUN: ${{ matrix.run_id }}
       PENDING_INDICES: ${{ matrix.indices }}
@@ -70,15 +77,25 @@ jobs:
       - name: 恢复原始交付、固定取景、复检并回读最新库存与回执
         id: render
         run: python -u linyuan/replay_stock_body.py render
-      - uses: actions/upload-artifact@v4
+      - id: delivery_upload
+        uses: actions/upload-artifact@v4
         if: steps.render.outputs.ready == 'true'
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: deliver-${{ matrix.slug }}
           path: /tmp/stock-body/_publish_ready/
           retention-days: 90
           if-no-files-found: error
+
+      - name: 私仓附件不可用时复核完整交付包
+        id: private_upload
+        if: always() && !cancelled() && github.event.repository.private && steps.delivery_upload.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python linyuan/private_bundle.py "/tmp/stock-body/_publish_ready" "$SLUG"
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: stock-body-replay-${{ matrix.slug }}
           path: |
@@ -99,6 +116,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name | startswith("deliver-"))] | length')
-          if [[ "$count" -gt 0 ]]; then
+          if [[ "$count" -gt 0 || "${{ needs.replay.outputs.saved }}" == 'yes' ]]; then
             gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs="$GITHUB_RUN_ID"
           fi

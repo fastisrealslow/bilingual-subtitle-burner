@@ -851,6 +851,9 @@ def download_reviewed_zip(artifact_id, archive_path, attempts=3, timeout_sec=120
     """Resume the same immutable artifact within bounded attempts; verify the ZIP."""
     import requests
     archive_path=Path(archive_path)
+    if int(artifact_id)>=4_000_000_000_000_000:
+        from private_bundle import download
+        return download(int(artifact_id),archive_path,max_bytes,timeout_sec*attempts)
     # Only a sidecar bound to this immutable artifact permits cross-call resume.
     identity_path=archive_path.with_suffix('.artifact-id')
     try:
@@ -1020,7 +1023,7 @@ def download_inventory_part(artifact_id, part_index, dest_dir):
     """Use the inspected artifact's own metadata and actual ASS, with a deadline."""
     dest_dir=Path(dest_dir)
     started=time.monotonic()
-    if download_inventory_range_part(artifact_id,part_index,dest_dir):
+    if int(artifact_id)<4_000_000_000_000_000 and download_inventory_range_part(artifact_id,part_index,dest_dir):
         return True
     fallback_attempts=max(1,6-int((time.monotonic()-started)//120))
     # Invocation temp directories are deleted after a transient failure. Keep
@@ -5806,7 +5809,11 @@ def publish_handler(event=None, context=None):
         # 用户验收后可绑定精确 Artifact。Release 成品库长期累积后可能达到
         # asset 数量上限；此时不能让可发布视频因为可选镜像失败而丢失。
         if requested_artifact_id > 0:
-            artifact = gh("GET", f"/actions/artifacts/{requested_artifact_id}")
+            if requested_artifact_id>=4_000_000_000_000_000:
+                from private_bundle import describe
+                artifact=describe(requested_artifact_id)
+            else:
+                artifact = gh("GET", f"/actions/artifacts/{requested_artifact_id}")
             if (artifact.get("name") != f"deliver-{batch_slug}"
                     or artifact.get("expired")):
                 log.error(f"✗ {batch_slug} 指定 Artifact 与 slug 不匹配或已过期")

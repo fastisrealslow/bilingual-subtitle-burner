@@ -174,7 +174,9 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: ${{ github.event.repository.private }}
         with:
+          retention-days: 2
           name: source-inventory
           path: |
             linyuan/.automation/source_inventory.json

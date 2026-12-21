@@ -17,6 +17,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   select:
+    if: github.event_name != 'push' || github.event.repository.private == false || vars.FULL_CAPACITY == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     outputs:
@@ -33,6 +34,11 @@ jobs:
         name: 按真实库存排除重复、已发和已复检视频，每轮最多两个批次
         run: python linyuan/stock_cover_queue.py
   replay:
+    permissions:
+      contents: write
+      actions: read
+    outputs:
+      saved: ${{ steps.private_upload.outputs.saved }}
     needs: select
     if: needs.select.outputs.count != '0'
     runs-on: ubuntu-latest
@@ -43,6 +49,7 @@ jobs:
       matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
     env:
       GH_TOKEN: ${{ github.token }}
+      PRIVATE_BUNDLE_READ: 1
       SLUG: ${{ matrix.slug }}
       ORIGIN_RUN: ${{ matrix.run_id }}
       ORIGIN_ARTIFACT: ${{ matrix.artifact_id }}
@@ -61,7 +68,11 @@ jobs:
         id: admission
         run: |
           mkdir -p /tmp/stock-cover/source /tmp/stock-cover/delivery
-          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ORIGIN_ARTIFACT}" | python -c 'import json,os,sys; d=json.load(sys.stdin); assert d["name"]=="deliver-"+os.environ["SLUG"] and d["workflow_run"]["id"]==int(os.environ["ORIGIN_RUN"]) and not d["expired"]'
+          if (( ORIGIN_ARTIFACT >= 4000000000000000 )); then
+            PYTHONPATH=linyuan python -c 'import private_bundle as b, os; b.restore_cover(os.environ, "/tmp/stock-cover/delivery")'
+          else
+            gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ORIGIN_ARTIFACT}"  | python -c 'import json,os,sys; d=json.load(sys.stdin); assert d["name"]=="deliver-"+os.environ["SLUG"] and d["workflow_run"]["id"]==int(os.environ["ORIGIN_RUN"]) and not d["expired"]'
+          fi
           python linyuan/stock_cover_queue.py --request /tmp/stock-cover/request.json
           export RUN_SOURCE=$(python -c 'import json;print(json.load(open("/tmp/stock-cover/request.json"))["source_url"])')
           RUN_SLUG="$SLUG" python linyuan/source_admission_guard.py
@@ -72,6 +83,7 @@ jobs:
           key: source-download-v1-${{ steps.admission.outputs.key }}-${{ matrix.run_id }}-1
           restore-keys: source-download-v1-${{ steps.admission.outputs.key }}-
       - uses: actions/download-artifact@v4
+        if: matrix.artifact_id < 4000000000000000
         with:
           github-token: ${{ github.token }}
           run-id: ${{ matrix.run_id }}
@@ -123,15 +135,25 @@ jobs:
             python linyuan/stock_cover_queue.py --confirm "$work/request.json"
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/upload-artifact@v4
+      - id: delivery_upload
+        uses: actions/upload-artifact@v4
         if: steps.verify.outputs.ready == 'true'
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: deliver-${{ matrix.slug }}
           path: /tmp/stock-cover/delivery/_publish_ready/
           retention-days: 90
           if-no-files-found: error
+
+      - name: 私仓附件不可用时复核完整交付包
+        id: private_upload
+        if: always() && !cancelled() && github.event.repository.private && steps.delivery_upload.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python linyuan/private_bundle.py "/tmp/stock-cover/delivery/_publish_ready" "$SLUG"
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: stock-cover-replay-${{ matrix.slug }}
           path: |
@@ -153,6 +175,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '[.artifacts[] | select(.name | startswith("deliver-"))] | length')
-          if [[ "$count" -gt 0 ]]; then
+          if [[ "$count" -gt 0 || "${{ needs.replay.outputs.saved }}" == 'yes' ]]; then
             gh workflow run linyuan-source-inventory.yml --repo "$GITHUB_REPOSITORY" --ref main -f cover_replay_runs="$GITHUB_RUN_ID"
           fi

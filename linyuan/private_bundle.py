@@ -18,11 +18,20 @@ PATTERN = re.compile(r'([1-9]\d*)-([A-Za-z0-9][A-Za-z0-9_-]{0,115})-([a-f0-9]{64
 
 
 def api(path):
+    if not os.getenv('GH_TOKEN'):
+        import requests
+        r=requests.get('https://api.github.com/repos/'+REPO+('/'+path if path else ''),
+                       headers={'Authorization':'Bearer '+os.environ['GITHUB_TOKEN']},allow_redirects=False,timeout=25)
+        r.raise_for_status()
+        return r.json()
     return json.loads(subprocess.check_output(['gh','api','repos/'+REPO+('/'+path if path else '')],
                                              timeout=60, stderr=subprocess.PIPE))
 
 
 def private():
+    if os.getenv('FC_FUNCTION_NAME') and not os.getenv('GITHUB_ACTIONS') and not os.getenv('GH_TOKEN'):
+        if api('')['private'] is not True:raise ValueError('Private storage required')
+        return
     if os.getenv('GITHUB_REPOSITORY') != REPO or os.getenv('GITHUB_REF') != 'refs/heads/main':
         raise ValueError('Production branch required')
     if api('')['private'] is not True:
@@ -83,7 +92,7 @@ def download(ident,dest,limit=1024**3,timeout=600):
     row=record(a)
     if row['expired'] or row['id']!=ident or a['size']>limit:
         raise ValueError('Unavailable release delivery')
-    transfer(REPO,os.environ['GH_TOKEN'],a,dest,max_time=timeout)
+    transfer(REPO,os.getenv('GH_TOKEN') or os.environ['GITHUB_TOKEN'],a,dest,max_time=timeout)
     with zipfile.ZipFile(dest) as z:
         if z.testzip() is not None:raise ValueError('Invalid delivery ZIP')
         validate(z,row['name'][8:])
@@ -132,3 +141,22 @@ def save(root,slug):
 if __name__=='__main__':
     import sys
     save(*sys.argv[1:])
+    with open(os.environ['GITHUB_OUTPUT'],'a') as out:print('saved=yes',file=out)
+
+
+def describe(ident):
+    private()
+    row=record(api('releases/assets/'+str(int(ident)-BASE)))
+    if row['id']!=ident or row['expired']:raise ValueError('Missing private delivery')
+    return row
+
+
+def restore_cover(env, dest):
+    ident=int(env['ORIGIN_ARTIFACT'])
+    row=describe(ident)
+    if row['name']!='deliver-'+env['SLUG'] or row['workflow_run']['id']!=int(env['ORIGIN_RUN']):
+        raise ValueError('Wrong batch for cover repair')
+    with tempfile.TemporaryDirectory() as t:
+        path=Path(t)/'input.zip'
+        download(ident,path)
+        with zipfile.ZipFile(path) as z:z.extractall(dest)

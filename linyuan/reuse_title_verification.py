@@ -176,11 +176,13 @@ def main():
     for artifact in sorted(artifacts,key=lambda a:a['id'],reverse=True):
         record=artifact.get('workflow_run') or {};run_id=record.get('id');head=record.get('head_sha')
         age=(datetime.now(timezone.utc)-datetime.fromisoformat(artifact['created_at'].replace('Z','+00:00'))).total_seconds()
-        if artifact.get('expired') or str(run_id)==current or not head or age>6*3600 or head in checked:continue
+        if artifact.get('expired') or str(run_id)==current or not head or age<0 or age>7*86400 or head in checked:continue
         checked.add(head)
         try:
             prior={r['path']:r['sha'] for r in api(f'git/trees/{head}?recursive=1')['tree'] if r['type']=='blob'}
-            identical=not any(not local.get(p) or local[p]!=prior.get(p) for p in TITLE_FILES)
+            # Six hours remains the approval limit. For up to a week recover
+            # exact-input CPU checkpoints only and repeat all current checks.
+            identical=age<=6*3600 and not any(not local.get(p) or local[p]!=prior.get(p) for p in TITLE_FILES)
             if local[WORKFLOW]!=prior.get(WORKFLOW):
                 blob=api('git/blobs/'+prior[WORKFLOW])
                 old=base64.b64decode(blob['content']).decode()

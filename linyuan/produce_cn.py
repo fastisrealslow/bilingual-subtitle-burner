@@ -6650,6 +6650,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                                            reviewed_groups=p.get('editorial_subtitles'))
         make_ass(entries, ass, crop_w, crop_h,
                  card_style=(strategy == "audio_card"), layout_override=layout)
+        if p.get('field_dialogue'):
+            from field_dialogue import accent_question
+            accent_question(ass,p['field_dialogue'])
         seg = work / f"seg{suffix}{n}.mp4"
         vertical = H > W
         seg_dur = s1 - s0
@@ -6870,6 +6873,13 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                      for p in picks],
     }
     meta['source_sha256']=source_report.get('source_sha256')
+    if len(picks)==1 and picks[0].get('field_dialogue'):
+        proof=picks[0]['field_dialogue']
+        if (story_treatment or meta['render_mode']=='audio_card' or not require_live_video
+                or proof['source_sha256']!=meta['source_sha256']):
+            raise VisualQualityError('现场对话必须使用同一原片并通过正式真人画面复检')
+        meta['field_dialogue']=proof
+        meta['column']='field-dialogue-v1'
     from landscape import selected, optional_reframe
     requested=os.environ.get('OUTPUT_LAYOUT','auto')
     if not os.environ.get('REPAIR_BVID') and selected(meta,requested):
@@ -7328,6 +7338,18 @@ def main():
             cues,source_picks=prepare_question_openings(
                 cues,source_picks,diagnostics,
                 lambda at:quiet_question_cut(src,source_report.get('source_sha256'),at))
+        if (os.environ.get('LINYUAN_FIELD_DIALOGUE')=='1' and not queued and not args.include_full
+                and not args.only_reviewed_parts and not args.dry_run and args.require_live_video
+                and not os.environ.get('REPAIR_BVID') and requested_profile()!=treatment_profile
+                and not args.slug.startswith('ly-recut-') and args.speaker=='林园'):
+            try:
+                from field_dialogue import production_picks
+                from publication_history import read
+                source_picks=production_picks(src,source_report,cues,source_picks,
+                    read(os.environ['PUBLICATION_STATE_PATH']),os.environ['SOURCE_ORIGIN_URL'])
+                diagnostics['field_dialogue']=sum(bool(p.get('field_dialogue')) for p in source_picks)
+            except (OSError,ValueError,KeyError,TypeError,StopIteration,ImportError) as exc:
+                diagnostics['field_dialogue_skip']=type(exc).__name__
         rank_options={}
         if prefer_complete:
             # Use the finite preview budget on complete arguments first.

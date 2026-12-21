@@ -75,6 +75,9 @@ def read_jobs(live=False):
 def is_latest(job):
     data = api('actions/artifacts?name=deliver-'+job['slug']+'&per_page=100')
     hits = [a for a in data['artifacts'] if a['name'] == 'deliver-'+job['slug'] and not a['expired']]
+    from private_bundle import BASE, items
+    if job['artifact_id']>=BASE or os.getenv('PRIVATE_BUNDLE_READ')=='1':
+        hits.extend(a for a in items() if a['name']=='deliver-'+job['slug'])
     return bool(hits and max(hits, key=lambda a:(a['created_at'],a['id']))['id'] == job['artifact_id'])
 
 
@@ -86,7 +89,8 @@ def check_latest(job):
 def download(slug, run_id, artifact_id, dest):
     if not all(type(i) is int and i > 0 for i in (artifact_id,run_id)):
         raise ValueError('缺少原始交付编号')
-    info = api(f'actions/artifacts/{artifact_id}')
+    from private_bundle import BASE, describe
+    info = describe(artifact_id) if artifact_id>=BASE else api(f'actions/artifacts/{artifact_id}')
     if (info['name'] != 'deliver-'+slug or info['workflow_run']['id'] != run_id
             or info['id'] != artifact_id or info['expired']):
         raise ValueError('原始交付不可用或不属于该批次')

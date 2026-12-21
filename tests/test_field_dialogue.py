@@ -231,3 +231,29 @@ def test_entrypoint_isolated(tmp_path, monkeypatch):
 def test_file_id_cannot_be_substituted(tmp_path):
     with pytest.raises(ValueError, match="编号"):
         fd.validate_evidence(tmp_path / "BV1abcdefghK.mp4", {}, ORIGIN)
+
+
+def test_daily_full_answer_and_tint(monkeypatch,tmp_path):
+    data=cues()
+    monkeypatch.setattr(fd,'validate_evidence',lambda *a:None)
+    monkeypatch.setattr(fd,'validate_history',lambda *a:None)
+    monkeypatch.setattr(pc,'published_transcript_error',lambda *a:None)
+    import editorial_policy as policy
+    monkeypatch.setattr(policy,'MIN_SECONDS',policy.DURATION_POLICIES['reference_v1'])
+    for key in ('source_version_error','source_reuse_error','transcript_integrity_error'):
+        monkeypatch.setattr(policy,key,lambda *a:None)
+    import source_selection
+    monkeypatch.setattr(source_selection,'boundary_error',lambda *a:None)
+    p=dict(start=0,end=3,selection_method='source_question_answer_v2')
+    out=fd.production_picks(None,{'source_sha256':'abc'},data,[p],{},'https://example.org/test')
+    assert out[0]['end']==3 and 'field_dialogue' not in p
+    from landscape import read_captions
+    path=tmp_path/'test.ass'
+    path.write_text('Dialogue: 0,0:00:00.00,0:00:04.00,ZH,,0,0,0,,{\\an5}提问？\nDialogue: 0,0:00:14.00,0:00:20.00,ZH,,0,0,0,,{\\an5}回答。\n')
+    before=read_captions(tmp_path,[path.name])
+    fd.accent_question(path,out[0]['field_dialogue'])
+    assert path.read_text().count('46CFFF')==1
+    assert before==read_captions(tmp_path,[path.name])
+    monkeypatch.setattr(policy,'source_reuse_error',lambda *a:'重复')
+    with pytest.raises(ValueError,match='重复'):
+        fd.production_picks(None,{'source_sha256':'abc'},data,[p],{},'https://example.org/test')

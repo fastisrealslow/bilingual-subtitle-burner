@@ -428,6 +428,7 @@ jobs:
           CUDA_VISIBLE_DEVICES: ''
           TEXT_BACKEND: local
           SOURCE_EDITORIAL_FIRST: 'true'
+          LINYUAN_FIELD_DIALOGUE: ${{ github.event.repository.private && vars.DISABLE_FIELD_DIALOGUE != '1' && '1' || '0' }}
           TEXT_RUNTIME_UNAVAILABLE: ${{ steps.local_text.outcome != 'success' }}
           LOCAL_LLM_URL: http://127.0.0.1:11434/api/chat
           LOCAL_LLM_MODEL: ${{ env.RUN_TEXT_MODEL }}
@@ -480,6 +481,7 @@ jobs:
       - name: 留存独立实验交付结果（普通出片成功不代表实验成功）
         if: always() && inputs.editorial_profile == 'field-story-v1'
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: experiment-result-${{ env.RUN_SLUG }}
           path: |
@@ -508,6 +510,7 @@ jobs:
       - name: 留存完整观点与原始ASR核验材料
         if: always() && steps.render.outcome != 'skipped'
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: editorial-${{ env.RUN_SLUG }}
           path: |
@@ -549,6 +552,7 @@ jobs:
       - name: 独立保存原始识别检查点（缓存淘汰后仍可复用）
         if: always() && steps.render.outcome != 'skipped' && env.MOTHER_ASR_KEY != ''
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: raw-asr-${{ env.MOTHER_ASR_KEY }}
           path: linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/asr_raw_chunks.json
@@ -593,15 +597,24 @@ jobs:
         # optional Release mirror remain available separately.
         # The preceding compact step checks all original byte hashes and gates.
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: deliver-${{ env.RUN_SLUG }}
           path: linyuan/deliver/${{ env.RUN_SLUG }}/_publish_ready/
           retention-days: 90
           if-no-files-found: error
 
+
+      - name: 私仓附件不可用时复核完整交付包
+        id: private_upload
+        if: always() && !cancelled() && github.event.repository.private && steps.delivery_upload.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python private_bundle.py "deliver/$RUN_SLUG/_publish_ready" "$RUN_SLUG"
       - name: 留存精简包哈希复验证据
         if: always() && steps.compact_delivery.outcome == 'success'
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: publish-bundle-proof-${{ env.RUN_SLUG }}
           path: linyuan/deliver/${{ env.RUN_SLUG }}/compact-report.json
@@ -624,6 +637,7 @@ jobs:
       - name: 保留部分失败的实际成片与逐帧取景证据
         if: always()
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: render-evidence-${{ env.RUN_SLUG }}
           path: |
@@ -639,7 +653,9 @@ jobs:
       - name: 保存本地模型运行日志
         if: always()
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
+          retention-days: 2
           name: local-text-runtime-${{ env.RUN_SLUG }}
           path: /tmp/ollama.log
           if-no-files-found: ignore
@@ -647,19 +663,20 @@ jobs:
       - name: 失败时上传中间产物
         if: failure()
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: debug-${{ env.RUN_SLUG }}
           path: |
-            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/*.json
             linyuan/deliver/${{ env.RUN_SLUG }}/meta.json
             linyuan/deliver/${{ env.RUN_SLUG }}/batch_report.json
-            linyuan/deliver/${{ env.RUN_SLUG }}/final*.mp4
-          retention-days: 14
+          retention-days: 1
           if-no-files-found: ignore
 
       - name: 上传整源无合格片结果供自动补位
         if: failure() && inputs.repair_bvid == ''
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: production-reject-${{ env.RUN_SLUG }}
           path: linyuan/deliver/${{ env.RUN_SLUG }}/batch_report.json
@@ -671,6 +688,7 @@ jobs:
       - name: 上传素材拒绝结果
         if: failure() && (steps.source_admission.outcome == 'failure' || steps.source_gate.outcome == 'failure' || steps.src.outcome == 'failure')
         uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: source-reject-${{ env.RUN_SLUG }}
           path: linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json
@@ -745,7 +763,7 @@ jobs:
         if: always() && inputs.editorial_profile == 'field-story-v1' && steps.render.outcome == 'success'
         working-directory: .
         env:
-          DELIVERY_UPLOAD_SUCCEEDED: ${{ steps.delivery_upload.outcome == 'success' }}
+          DELIVERY_UPLOAD_SUCCEEDED: ${{ steps.delivery_upload.outcome == 'success' || steps.private_upload.outcome == 'success' }}
         run: |
           args=()
           if [ "$DELIVERY_UPLOAD_SUCCEEDED" = 'true' ]; then

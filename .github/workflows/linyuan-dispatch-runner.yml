@@ -63,6 +63,7 @@ jobs:
         run: python -u linyuan/fc/dispatch_on_runner.py
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: ${{ github.event.repository.private }}
         with:
           name: github-dispatch-receipt
           path: |
