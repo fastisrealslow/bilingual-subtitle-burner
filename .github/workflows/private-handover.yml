@@ -31,6 +31,10 @@ jobs:
           from pathlib import Path
           from unittest.mock import patch
           assert os.environ['GITHUB_REPOSITORY']==fc.REPO
+          from publish_on_runner import run
+          result=run(preview=True)
+          assert result['preview'] and result['published']==0
+          print('Primary preview, due slots:',result['due'])
           st=fc.load_state()
           data=json.loads(fc.gh('GET',f'/contents/{fc.SOURCE_INVENTORY_KEY}?ref=main',raw=True))
           stock=fc.source_inventory(st,data)
@@ -57,4 +61,21 @@ jobs:
                   match,=[k for k in z.namelist() if Path(k).name==Path(part['final']).name]
                   with z.open(match) as f:assert hashlib.file_digest(f,'sha256').hexdigest()==part['sha256']
           print('Read-only verified',req['makeup_slot'],req['artifact_id'],req['expected_sha256'])
+          PY
+      - name: Verify the current publisher account with a read-only request
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          PYTHONPATH: linyuan
+        run: |
+          python - <<'PY'
+          import requests, os
+          from collect_creator_metrics import credentials, OWNER, NAV
+          try:
+              cookie=credentials(os.environ.pop('BILIBILI_COOKIES'))
+              assert 'bili_jct=' in cookie
+              data=requests.get(NAV, headers={'User-Agent':'Mozilla/5.0','Cookie':cookie,'Referer':'https://member.bilibili.com/'},allow_redirects=False,timeout=15).json()
+              assert data.get('code')==0 and str(data['data']['mid'])==str(OWNER) and data['data']['isLogin']
+          except Exception as exc:
+              raise SystemExit('Publisher account check failed: '+type(exc).__name__) from None
+          print('Publisher account verified')
           PY
