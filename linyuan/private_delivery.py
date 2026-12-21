@@ -12,6 +12,9 @@ from urllib.parse import urlsplit
 
 
 def lookup(repo, source, get):
+    source,sep,pin=source.partition('#')
+    if sep and not re.fullmatch('sha256:[0-9a-f]{64}',pin):
+        raise ValueError('Invalid staging pin')
     prefix='https://github.com/'+repo+'/releases/download/'
     if not source.startswith(prefix):
         raise ValueError('Untrusted source')
@@ -26,9 +29,31 @@ def lookup(repo, source, get):
         assets=get(f"/releases/{release['id']}/assets?per_page=100&page={page}")
         for asset in assets:
             if asset.get('name')==name and asset.get('state')=='uploaded':
+                if sep and asset.get('digest')!=pin:
+                    raise ValueError('Staged source has changed')
                 return asset
         if len(assets)<100:break
     raise ValueError('Staged asset not found')
+
+
+def archived_source(repo, candidate, history, get):
+    """Only reuse the exact original mother for an already admitted recut."""
+    page=candidate.get('page_url')
+    if not page or not page.startswith(('https://','http://')):
+        return None
+    prefix='https://github.com/'+repo+'/releases/download/staging/'
+    links={e['asset_url'] for e in history if e.get('source_url')==page
+           and re.fullmatch(r'[a-zA-Z0-9_-]{1,160}',e.get('slug') or '')
+           and e.get('asset_url')==prefix+e['slug']+'.mp4'}
+    if len(links)!=1:
+        return None
+    source=links.pop()
+    asset=lookup(repo,source,get)
+    if (asset.get('browser_download_url')!=source or type(asset.get('id'))!=int
+            or asset['id']<=0 or type(asset.get('size'))!=int or not 0<asset['size']<2**31
+            or not re.fullmatch('sha256:[0-9a-f]{64}',asset.get('digest') or '')):
+        return None
+    return source+'#'+asset['digest']
 
 
 def transfer(repo, token, asset, dest, max_time=1620, opener=None):
