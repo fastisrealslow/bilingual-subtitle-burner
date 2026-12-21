@@ -1,0 +1,134 @@
+"""Private, content-bound transport for compacted deliveries only."""
+from datetime import datetime, timezone, timedelta
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import zipfile
+from private_delivery import transfer
+
+REPO = 'fastisrealslow/bilingual-subtitle-burner'
+# Distinct integer namespace, representable by JavaScript without rounding.
+BASE = 4_000_000_000_000_000
+TAG = 'private-delivery-v1'
+PATTERN = re.compile(r'([1-9]\d*)-([A-Za-z0-9][A-Za-z0-9_-]{0,115})-([a-f0-9]{64})\.zip')
+
+
+def api(path):
+    return json.loads(subprocess.check_output(['gh','api','repos/'+REPO+('/'+path if path else '')],
+                                             timeout=60, stderr=subprocess.PIPE))
+
+
+def private():
+    if os.getenv('GITHUB_REPOSITORY') != REPO or os.getenv('GITHUB_REF') != 'refs/heads/main':
+        raise ValueError('Production branch required')
+    if api('')['private'] is not True:
+        raise ValueError('Private storage required')
+
+
+def record(a):
+    m = PATTERN.fullmatch(a['name'])
+    if (not m or a['state'] != 'uploaded' or a.get('digest') != 'sha256:'+m[3]
+            or not 0 < a['id'] < 10**14 or not 0 < a['size'] <= 1024**3
+            or a.get('uploader',{}).get('login') != 'github-actions[bot]'
+            or a['browser_download_url'] != f"https://github.com/{REPO}/releases/download/{TAG}/"+a['name']):
+        raise ValueError('Invalid private delivery identity')
+    expiry = datetime.fromisoformat(a['created_at'].replace('Z','+00:00')) + timedelta(days=90)
+    return dict(name='deliver-'+m[2], id=BASE+a['id'], workflow_run=dict(id=int(m[1])),
+                expired=expiry<=datetime.now(timezone.utc),expires_at=expiry.isoformat(),
+                created_at=a['created_at'], archive_download_url=a['browser_download_url'])
+
+
+def release(create=False):
+    try:
+        return api('releases/tags/'+TAG)
+    except subprocess.CalledProcessError as e:
+        if b'HTTP 404' not in (e.stderr or b''):raise
+    if not create:return None
+    subprocess.run(['gh','release','create',TAG,'--repo',REPO,'--target',os.environ['GITHUB_SHA'],
+                    '--prerelease','--latest=false','--title','Private verified delivery bundles',
+                    '--notes','Private transport for production builds.'],timeout=60)
+    return api('releases/tags/'+TAG)
+
+
+def items():
+    private()
+    rel = release()
+    if not rel:return
+    for i in range(1,12):
+        batch=api(f"releases/{rel['id']}/assets?per_page=100&page={i}")
+        for a in batch:
+            if a['state']!='uploaded' or not PATTERN.fullmatch(a['name']):continue
+            row=record(a)
+            if not row['expired']:yield row
+        if len(batch)<100:return
+    raise RuntimeError('Rotate delivery tag before adding more assets')
+
+
+def merge(found, candidates, rows):
+    for row in rows:
+        slug=row['name'][8:]
+        if slug not in candidates or row['expired']:continue
+        other=found.get(slug)
+        if not other or (row['created_at'],row['id'])>(other.get('created_at') or '',other['id']):
+            found[slug]=row
+
+
+def download(ident,dest,limit=1024**3,timeout=600):
+    private()
+    a=api('releases/assets/'+str(int(ident)-BASE))
+    row=record(a)
+    if row['expired'] or row['id']!=ident or a['size']>limit:
+        raise ValueError('Unavailable release delivery')
+    transfer(REPO,os.environ['GH_TOKEN'],a,dest,max_time=timeout)
+    with zipfile.ZipFile(dest) as z:
+        if z.testzip() is not None:raise ValueError('Invalid delivery ZIP')
+        validate(z,row['name'][8:])
+    return a['size']
+
+
+def validate(z,slug):
+    names=z.namelist()
+    if len(set(names))!=len(names) or any(n in ('','.','..') or '/' in n or '\\' in n for n in names):
+        raise ValueError('Expected flat compact delivery')
+    if sum(m.file_size for m in z.infolist())>1024**3:raise ValueError('Delivery too large')
+    data=json.loads(z.read('meta.json'))
+    rows=data if isinstance(data,list) else [data]
+    if not rows:raise ValueError('Empty delivery')
+    for row in rows:
+        if (row['slug']!=slug or row.get('publishable') is False or row.get('final_clean_verified') is False
+                or not row['final'].endswith('.mp4') or
+                hashlib.sha256(z.read(row['final'])).hexdigest()!=row['fingerprints']['sha256']):
+            raise ValueError('Unverified delivery')
+
+
+def save(root,slug):
+    private()
+    root=Path(root)
+    if root.name!='_publish_ready' or root.is_symlink() or not re.fullmatch('[A-Za-z0-9][A-Za-z0-9_-]{0,115}',slug):
+        raise ValueError('Only compact deliveries may be saved')
+    run=os.environ['GITHUB_RUN_ID']
+    with tempfile.TemporaryDirectory() as t:
+        path=Path(t)/'compact.zip'
+        with zipfile.ZipFile(path,'w') as z:
+            for f in sorted(root.iterdir()):
+                if not f.is_file() or f.is_symlink():raise ValueError('Invalid delivery entry')
+                z.write(f,f.name)
+        with zipfile.ZipFile(path) as z:validate(z,slug)
+        with path.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
+        source=path.rename(path.with_name(f'{run}-{slug}-{digest}.zip'))
+        release(True)
+        result=subprocess.run(['gh','release','upload',TAG,str(source),'--repo',REPO],timeout=600)
+        rows=[r for r in items() if r['archive_download_url'].endswith('/'+source.name)]
+        if len(rows)!=1:raise RuntimeError('Private delivery missing after upload')
+        download(rows[0]['id'],path)
+        print('Verified private delivery round trip',rows[0]['id'],digest)
+        return rows[0]['id']
+
+
+if __name__=='__main__':
+    import sys
+    save(*sys.argv[1:])

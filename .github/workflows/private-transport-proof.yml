@@ -1,0 +1,50 @@
+name: Private compact bundle round trip
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/private-transport-proof.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  verify:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify one real inspected bundle using an isolated tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd linyuan
+          python - <<'PY'
+          import json, os, subprocess, zipfile, tempfile
+          import private_bundle as b
+          from pathlib import Path
+          b.TAG='private-transport-check'
+          rows=json.loads(Path('.automation/source_inventory.json').read_text())['artifacts']
+          for row in rows:
+              if not any(p.get('status')=='verified' for p in row['parts']):continue
+              if row['artifact_id']>=b.BASE:continue
+              with tempfile.TemporaryDirectory() as t:
+                  d=Path(t)/'_publish_ready'
+                  d.mkdir()
+                  info=b.api('actions/artifacts/'+str(row['artifact_id']))
+                  if info['expired'] or info['name']!='deliver-'+row['slug'] or info['size_in_bytes']>80000000:continue
+                  with (d.parent/'orig.zip').open('wb') as f:
+                      subprocess.run(['gh','api','repos/'+b.REPO+'/actions/artifacts/'+str(row['artifact_id'])+'/zip'],stdout=f,check=True)
+                  with zipfile.ZipFile(d.parent/'orig.zip') as z:
+                      if any('/' in n or n.startswith(row['slug']+'.') for n in z.namelist()):continue
+                      b.validate(z,row['slug'])
+                      z.extractall(d)
+                  b.save(d,row['slug'])
+                  break
+          else:raise ValueError('No eligible verified compact package')
+          PY
