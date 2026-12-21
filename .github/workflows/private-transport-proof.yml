@@ -44,7 +44,13 @@ jobs:
                       if any('/' in n or n.startswith(row['slug']+'.') for n in z.namelist()):continue
                       b.validate(z,row['slug'])
                       z.extractall(d)
-                  b.save(d,row['slug'])
+                  ident=b.save(d,row['slug'])
+                  matching=[m for m in b.items() if m['id']==ident]
+                  assert len(matching)==1 and matching[0]==b.describe(ident)
+                  print("Weekly index confirmed")
+                  import private_budget
+                  private_budget.pressure()
                   break
           else:raise ValueError('No eligible verified compact package')
           PY
+

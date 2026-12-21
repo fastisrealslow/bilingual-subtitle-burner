@@ -49,3 +49,17 @@ def test_cheap_preflight(hour,receipts,skip):
     from private_slot_check import idle
     now=datetime(2026,12,21,hour)
     assert idle(now,{'date':'2026-12-21','published_hours':receipts})==skip
+
+
+def test_rotation(monkeypatch):
+    today=datetime.now(timezone.utc).date()
+    tag=b.bucket(today)
+    assert b.bucket(today-today.weekday()*b.timedelta(days=1))==tag
+    assert b.bucket(today-b.timedelta(days=7))!=tag
+    monkeypatch.setattr(b,'private',lambda:None)
+    monkeypatch.setattr(b,'api',lambda path:[{'ref':'refs/tags/'+t} for t in (tag,b.TAG,b.TAG+'-19990101','irrelevant')])
+    monkeypatch.setattr(b,'release_items',lambda name:iter([name]))
+    assert set(b.items())=={tag,b.TAG}
+    item=asset()
+    item['browser_download_url']=item['browser_download_url'].replace(b.TAG,tag)
+    assert b.record(item)['id']==b.BASE+987

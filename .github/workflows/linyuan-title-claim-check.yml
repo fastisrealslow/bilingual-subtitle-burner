@@ -173,11 +173,15 @@ jobs:
         files = [Path('title-claim-verification.json'), *Path('linyuan/.llm_cache').glob('*.json')]
         packet = {str(f): f.read_text() for f in files}
         encoded = base64.b64encode(gzip.compress(json.dumps(packet).encode())).decode()
+        import hashlib
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+            print('Checked CPU cases:', len(json.loads(packet['title-claim-verification.json'])), file=summary)
+            print('Evidence SHA256:', hashlib.sha256(json.dumps(packet,sort_keys=True).encode()).hexdigest(), file=summary)
         if len(encoded) < 110000:
             with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
                 print('proof=' + encoded, file=out)
     - uses: actions/upload-artifact@v4
-      continue-on-error: ${{ steps.transport.outputs.proof != '' && inputs.fixture != '' }}
+      continue-on-error: ${{ steps.transport.outputs.proof != '' && github.event.repository.private }}
       if: always()
       with:
         name: title-claim-verification${{ inputs.fixture && format('-{0}', inputs.fixture) || '' }}

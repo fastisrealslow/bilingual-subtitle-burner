@@ -38,12 +38,18 @@ def private():
         raise ValueError('Private storage required')
 
 
+def bucket(day):
+    monday=day-timedelta(days=day.weekday())
+    return TAG+'-'+monday.strftime('%Y%m%d')
+
+
 def record(a):
     m = PATTERN.fullmatch(a['name'])
-    if (not m or a['state'] != 'uploaded' or a.get('digest') != 'sha256:'+m[3]
+    tag=a['browser_download_url'].split('/')[-2] if '/' in a['browser_download_url'] else ''
+    if (not re.fullmatch(re.escape(TAG)+r'(?:-[0-9]{8})?',tag) or not m or a['state'] != 'uploaded' or a.get('digest') != 'sha256:'+m[3]
             or not 0 < a['id'] < 10**14 or not 0 < a['size'] <= 1024**3
             or a.get('uploader',{}).get('login') != 'github-actions[bot]'
-            or a['browser_download_url'] != f"https://github.com/{REPO}/releases/download/{TAG}/"+a['name']):
+            or a['browser_download_url'] != f"https://github.com/{REPO}/releases/download/{tag}/"+a['name']):
         raise ValueError('Invalid private delivery identity')
     expiry = datetime.fromisoformat(a['created_at'].replace('Z','+00:00')) + timedelta(days=90)
     return dict(name='deliver-'+m[2], id=BASE+a['id'], workflow_run=dict(id=int(m[1])),
@@ -51,21 +57,30 @@ def record(a):
                 created_at=a['created_at'], archive_download_url=a['browser_download_url'])
 
 
-def release(create=False):
+def release(tag,create=False):
     try:
-        return api('releases/tags/'+TAG)
+        return api('releases/tags/'+tag)
     except subprocess.CalledProcessError as e:
         if b'HTTP 404' not in (e.stderr or b''):raise
     if not create:return None
-    subprocess.run(['gh','release','create',TAG,'--repo',REPO,'--target',os.environ['GITHUB_SHA'],
+    subprocess.run(['gh','release','create',tag,'--repo',REPO,'--target',os.environ['GITHUB_SHA'],
                     '--prerelease','--latest=false','--title','Private verified delivery bundles',
                     '--notes','Private transport for production builds.'],timeout=60)
-    return api('releases/tags/'+TAG)
+    return api('releases/tags/'+tag)
 
 
 def items():
     private()
-    rel = release()
+    today=datetime.now(timezone.utc).date()
+    valid={TAG}|{bucket(today-timedelta(days=7*i)) for i in range(15)}
+    prefix='refs/tags/'
+    tags={r['ref'][len(prefix):] for r in api('git/matching-refs/tags/'+TAG) if r['ref'].startswith(prefix)}
+    for tag in sorted(tags & valid,reverse=True):
+        yield from release_items(tag)
+
+
+def release_items(tag):
+    rel = release(tag)
     if not rel:return
     for i in range(1,12):
         batch=api(f"releases/{rel['id']}/assets?per_page=100&page={i}")
@@ -129,9 +144,10 @@ def save(root,slug):
         with zipfile.ZipFile(path) as z:validate(z,slug)
         with path.open('rb') as f:digest=hashlib.file_digest(f,'sha256').hexdigest()
         source=path.rename(path.with_name(f'{run}-{slug}-{digest}.zip'))
-        release(True)
-        result=subprocess.run(['gh','release','upload',TAG,str(source),'--repo',REPO],timeout=600)
-        rows=[r for r in items() if r['archive_download_url'].endswith('/'+source.name)]
+        tag=bucket(datetime.now(timezone.utc).date())
+        release(tag,True)
+        subprocess.run(['gh','release','upload',tag,str(source),'--repo',REPO],timeout=600)
+        rows=[r for r in release_items(tag) if r['archive_download_url'].endswith('/'+source.name)]
         if len(rows)!=1:raise RuntimeError('Private delivery missing after upload')
         download(rows[0]['id'],path)
         print('Verified private delivery round trip',rows[0]['id'],digest)
