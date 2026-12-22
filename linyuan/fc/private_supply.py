@@ -1,10 +1,6 @@
-"""Bound new background jobs on metered runners, without changing publish decisions."""
+"""Bound background admission independently of today's publication ledger."""
 import datetime as dt
 from urllib.parse import urlencode
-
-# A job begun publicly may still span the transition. Keep active runs
-# blocking, and conservatively count overlapping jobs in full.
-PRIVATE_SINCE=dt.datetime(2026,12,21,0,0,17,tzinfo=dt.timezone.utc)
 
 def allowed(get,workflow,now):
     local=dt.timezone(dt.timedelta(hours=8))
@@ -14,14 +10,14 @@ def allowed(get,workflow,now):
     doc=get('GET',f'/actions/workflows/{workflow}/runs?'+q,timeout=30)
     runs=doc['workflow_runs']
     if doc['total_count']!=len(runs):return False
-    seconds=count=0
-    for r in runs:
-        if r['status']!='completed':return False
-        def stamp(s):return dt.datetime.fromisoformat(s.replace('Z','+00:00'))
-        end=stamp(r['updated_at'])
-        if end<=PRIVATE_SINCE:continue
-        count+=1
-        if count>=4:return False
-        begin=stamp(r.get('run_started_at') or r['created_at'])
-        seconds+=max(60,(end-begin).total_seconds())
-    return seconds < 45*60
+    # The production coordinator rechecks earlier active jobs under its lease.
+    if any(r['status']!='completed' for r in runs):return False
+    jobs=[r for r in runs if r.get('conclusion')!='skipped']
+    if len(jobs)>=8:return False
+    # A slow successful render must not lock out all subsequent requests.
+    # After three consecutive failures retry only after a two-hour cooldown.
+    jobs.sort(key=lambda r:r['updated_at'],reverse=True)
+    if len(jobs)>=3 and all(r.get('conclusion')!='success' for r in jobs[:3]):
+        last=dt.datetime.fromisoformat(jobs[0]['updated_at'].replace('Z','+00:00'))
+        if last.timestamp()+7200>now:return False
+    return True
