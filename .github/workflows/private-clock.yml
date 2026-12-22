@@ -1,5 +1,9 @@
 name: Private background schedule
 on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/private-clock.yml]
   schedule:
     - cron: '21 1,5,7,12 * * *'
     - cron: '7 4,12,20 * * *'
@@ -31,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DEFER: ${{ steps.budget.outputs.defer }}
-          CLOCK: ${{ github.event.schedule }}
+          CLOCK: ${{ github.event.schedule || '21 1,5,7,12 * * *' }}
         run: |
           set -eu
           case "$CLOCK" in
