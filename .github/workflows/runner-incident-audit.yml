@@ -1,0 +1,41 @@
+name: Read-only runner incident audit
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/runner-incident-audit.yml]
+  workflow_dispatch:
+    inputs:
+      jobs:
+        type: string
+        required: true
+permissions:
+  actions: read
+  checks: read
+  contents: read
+jobs:
+  report:
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          JOBS: ${{ inputs.jobs || '157184793808 157178274496 156880338244' }}
+        run: |
+          python - <<'PY'
+          import subprocess,json,os,re
+          def api(path):
+              r=subprocess.run(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+path],capture_output=True)
+              return json.loads(r.stdout) if not r.returncode else {}
+          for i in os.environ['JOBS'].split()[:10]:
+              assert i.isdigit()
+              j=api('actions/jobs/'+i)
+              print('JOB',i,j.get('started_at'),j.get('completed_at'),[(s['number'],s['status'],s['conclusion']) for s in j.get('steps',[]) if s['status']=='in_progress' or s['conclusion']=='failure'])
+              check=str(j.get('check_run_url','')).split('/')[-1]
+              if not check.isdigit():continue
+              output=api('check-runs/'+check).get('output') or {}
+              print('OUT',i,str(output.get('title'))[:120],str(output.get('summary'))[:220])
+              for a in api('check-runs/'+check+'/annotations'):
+                  msg=re.sub(r'https?://\S+','[url]',a['message'])
+                  print('NOTE',i,a['annotation_level'],msg[:250].replace('\n',' '))
+          PY
