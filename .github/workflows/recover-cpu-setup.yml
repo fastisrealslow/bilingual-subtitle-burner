@@ -1,0 +1,58 @@
+name: Recover interrupted CPU setup
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/recover-cpu-setup.yml]
+  workflow_dispatch:
+    inputs:
+      job:
+        type: string
+        required: true
+permissions:
+  actions: write
+  contents: read
+  checks: read
+jobs:
+  retry:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ inputs.job || '157178274496' }}
+        run: |
+          python - <<'PY'
+          import json,os,subprocess,re
+          from pathlib import Path
+          def api(p,body=None):
+              result=subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/'+p]+(['--input','-'] if body else []),input=json.dumps(body).encode() if body else None)
+              return json.loads(result) if result else {}
+          ident=os.environ['JOB']
+          assert ident.isdigit()
+          job=api('actions/jobs/'+ident)
+          assert job['conclusion']=='failure' and job['name']=='produce'
+          assert any(s['status']=='in_progress' and s['name']=='缓存 CPU 本地文本模型' for s in job['steps'])
+          notes=api('check-runs/'+job['check_run_url'].split('/')[-1]+'/annotations')
+          assert any('No space left on device' in a['message'] for a in notes)
+          wf='linyuan-produce-cn.yml'
+          run=api('actions/runs/'+str(job['run_id']))
+          assert run['path']=='.github/workflows/'+wf and run['head_branch']=='main'
+          slug=run['display_title'].split(' · ')[-1]
+          assert re.fullmatch('ly-[0-9]{4}-[a-f0-9]{6}',slug)
+          st=json.loads(Path('linyuan/.automation/fc_state.json').read_bytes())
+          e=next(x for x in reversed(st['dispatched']) if x['slug']==slug)
+          inv=json.loads(Path('linyuan/.automation/source_inventory.json').read_bytes())
+          assert slug not in st['published'] and not any(e.get(k) for k in ['failed','uploading','published_parts','processed_part_indices','weekly_full_week'])
+          assert not any(r['slug']==slug for r in inv['artifacts'])
+          assert e['source']=='weibo_video' and e['editorial_profile']=='baseline' and e['asset_url'].startswith('https://m.weibo.cn/')
+          rows=api('actions/workflows/'+wf+'/runs?per_page=100')['workflow_runs']
+          assert next(r for r in rows if r['display_title']==run['display_title'])['id']==run['id']
+          assert sum(r['status']!='completed' for r in rows)<3
+          api('actions/workflows/'+wf+'/dispatches',dict(ref='main',inputs=dict(source=e['asset_url'],slug=slug,output_layout=e['output_layout'],speaker='林园',occasion=e['title'][:30],source_platform='weibo',auto_publish='false',delay_hours='0',include_full='false')))
+          print('Resumed',slug)
+          PY
