@@ -1,6 +1,6 @@
 import hashlib, json, tempfile, zipfile, unittest
 from pathlib import Path
-from media_inbox import inspect_package, receive
+from media_inbox import enqueue, inspect_package, receive
 
 
 class ReviewTests(unittest.TestCase):
@@ -92,6 +92,26 @@ class ReviewTests(unittest.TestCase):
         self.state["published"] = {}
         with self.assertRaises(ValueError):
             self.inspect()
+
+    def test_outbound(self):
+        ready = self.spool / "ready"
+        ready.mkdir()
+        for i, url in enumerate(
+            [
+                self.url,
+                "http://localhost/a",
+                "https://www.yicai.com/video/100000000.html",
+                self.url + "?private=a",
+            ]
+        ):
+            (self.private / "approved" / (str(i) + ".url")).write_text(url)
+        enqueue(self.private, ready, self.state, [])
+        sent = list(ready.iterdir())
+        self.assertEqual(len(sent), 1)
+        self.assertEqual(sent[0].read_text().strip(), self.url)
+        sent[0].unlink()
+        enqueue(self.private, ready, self.state, [])
+        self.assertEqual(list(ready.iterdir()), [])
 
     def test_claim(self):
         def poll():

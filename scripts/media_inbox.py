@@ -126,22 +126,62 @@ def receive(spool, private, state, seeds, version):
                 print("Received review package", key[:12], verdict["decision"])
 
 
+def enqueue(private, ready, state, seeds):
+    """Export only an explicitly allocated public URL. No account, state, or private paths."""
+    if not state.get("published") or not ready.is_dir():
+        raise ValueError("Missing history or worker queue")
+    sent = private / "sent"
+    sent.mkdir(exist_ok=True)
+    occupied = {
+        editorial.source_key(row.get("source_url"))
+        for row in [*state.get("dispatched", []), *state["published"].values()]
+    }
+    with (private / "inbox.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        for request in sorted((private / "approved").glob("*.url")):
+            if request.is_symlink() or request.stat().st_size > 512:
+                continue
+            url = request.read_text().strip()
+            if not re.fullmatch(
+                r"https://www\.(?:bilibili\.com/video/BV[A-Za-z0-9]{10}/?|yicai\.com/video/[0-9]{9}\.html)",
+                url,
+            ):
+                continue
+            if editorial.source_key(url) in occupied or restriction(url, seeds):
+                continue
+            key = hashlib.sha256(url.encode()).hexdigest()
+            marker = sent / key
+            if marker.exists() or (private / "review" / key).exists():
+                continue
+            # Reserve first. An interrupted write requires review, never a blind repeat.
+            marker.touch(exist_ok=False)
+            with tempfile.NamedTemporaryFile(dir=ready) as tmp:
+                tmp.write((url + "\n").encode())
+                tmp.flush()
+                os.fchmod(tmp.fileno(), 0o640)
+                os.link(tmp.name, ready / (key + ".url"))
+            print("Released approved URL", key[:12])
+
+
 if __name__ == "__main__":
     os.umask(0o077)
     p = argparse.ArgumentParser()
     p.add_argument("--spool", required=True, type=Path)
     p.add_argument("--private", required=True, type=Path)
     p.add_argument("--version", required=True)
+    p.add_argument("--ready", type=Path)
     args = p.parse_args()
     if args.spool.resolve() in (
         args.private.resolve(),
         *args.private.resolve().parents,
     ):
         raise SystemExit("Private approval directory cannot be on the worker share")
-    receive(
-        args.spool,
-        args.private,
-        read(BASE / ".automation/fc_state.json"),
-        json.loads((BASE / "bilibili_seeds.json").read_text())["seeds"],
-        args.version,
-    )
+    state = read(BASE / ".automation/fc_state.json")
+    seeds = json.loads((BASE / "bilibili_seeds.json").read_text())["seeds"]
+    receive(args.spool, args.private, state, seeds, args.version)
+    if args.ready is not None:
+        if args.ready.resolve().is_relative_to(
+            args.private.resolve()
+        ) or args.private.resolve().is_relative_to(args.ready.resolve()):
+            raise SystemExit("Separate private and outbound directories required")
+        enqueue(args.private, args.ready, state, seeds)
