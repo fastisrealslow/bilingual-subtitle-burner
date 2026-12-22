@@ -14,7 +14,11 @@ permissions:
   checks: read
 jobs:
   retry:
-    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    if: github.event.repository.private && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, '[recover-cpu]'))
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[0]' || '[157184793808,156880338244]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -24,7 +28,7 @@ jobs:
           persist-credentials: false
       - env:
           GH_TOKEN: ${{ github.token }}
-          JOB: ${{ inputs.job || '157178274496' }}
+          JOB: ${{ inputs.job || matrix.job }}
         run: |
           python - <<'PY'
           import json,os,subprocess,re
