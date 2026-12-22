@@ -1,0 +1,24 @@
+name: Verify media regression handoff
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: [.github/workflows/media-receipt-check.yml]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm exact receipt and fail closed on modified inputs
+        run: |
+          set -eu
+          python3 scripts/media_receipt.py
+          if MEDIA_FORCE_LOCAL=1 python3 scripts/media_receipt.py; then exit 1; fi
+          echo '# test change' >>linyuan/produce_cn.py
+          if python3 scripts/media_receipt.py; then exit 1; fi
