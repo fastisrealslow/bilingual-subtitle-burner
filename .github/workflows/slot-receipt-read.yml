@@ -1,0 +1,42 @@
+name: Read public status after processing delay
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/slot-receipt-read.yml]
+  workflow_run:
+    workflows: ['林园日更四条（CI主传、境内补位）']
+    types: [completed]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            linyuan/.automation/fc_state.json
+            linyuan/bili_archive_status.py
+          sparse-checkout-cone-mode: false
+      - env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        run: |
+          PYTHONPATH=linyuan python -u - <<'PY'
+          from bili_archive_status import archive_status
+          import json,os,time
+          st=json.load(open('linyuan/.automation/fc_state.json'))
+          targets=[p['bvid'] for r in st['published'].values() for p in r.get('parts',[]) if p.get('bvid') and p.get('status')=='published' and 0<time.time()-int(p.get('ts') or 0)<3600]
+          if not targets:quit()
+          for delay in (0,60,120):
+              time.sleep(delay)
+              result=archive_status(targets,'275211725',os.environ['BILIBILI_COOKIES'],max_pages=1)
+              assert result['owner_verified']
+              print('VISIBILITY',[(v['bvid'],v['state_desc'],v['public']) for v in result['videos']])
+              if result['public_count']==len(targets):break
+          else:raise SystemExit('Not publicly verified yet. Keep existing receipt, do not resubmit.')
+          PY
