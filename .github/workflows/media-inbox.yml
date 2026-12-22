@@ -1,0 +1,33 @@
+name: Private media inbox
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/media_inbox.py','scripts/test_media_inbox.py','.github/workflows/media-inbox.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '15 1,5,9,13 * * *'
+permissions:
+  contents: read
+jobs:
+  contract:
+    if: github.event_name == 'push' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test_media_inbox.py
+  collect:
+    if: github.event_name != 'push' && github.event.repository.private && vars.MEDIA_READER_READY == '1' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, private-media-reader]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: main
+      - name: Pull approved packages from the read-only spool for review
+        env:
+          VERSION: be5a2d9df34cc3d27e008b10fca3f74399e8d89c
+        run: python3 scripts/media_inbox.py --spool /mnt/media-readonly --private /opt/private-inbox --version "$VERSION"
