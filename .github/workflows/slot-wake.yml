@@ -1,0 +1,51 @@
+name: Wake trusted publisher at opening of normal slots
+on:
+  schedule:
+    - cron: '58 1,5,7,12 * * *'
+  push:
+    branches: [main]
+    paths: [.github/workflows/slot-wake.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: normal-slot-wake
+  cancel-in-progress: false
+jobs:
+  clock:
+    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: linyuan/publish_clock.py
+          sparse-checkout-cone-mode: false
+      - name: Wait only for an imminent slot and reuse the production dispatcher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PYTHONPATH=linyuan python - <<'PY'
+          import json,time,subprocess,os
+          from datetime import datetime,timezone,timedelta
+          from publish_clock import request,REPO
+          assert REPO==os.environ['GITHUB_REPOSITORY']
+          tz=timezone(timedelta(hours=8))
+          now=datetime.now(tz)
+          slots=[now.replace(hour=h,minute=0,second=0,microsecond=0) for h in (10,14,16,21)]
+          target=min(slots,key=lambda t:abs((t-now).total_seconds()))
+          delay=(target-now).total_seconds()
+          if not -900<=delay<=360:
+              print('Outside opening window')
+              quit()
+          while target.timestamp()>time.time():
+              time.sleep(max(0,min(10,target.timestamp()-time.time())))
+          def api(method,path,body=None,**kw):
+              args=['gh','api','repos/'+REPO+path,'--method',method]
+              if body:args+=['--input','-']
+              raw=subprocess.check_output(args,input=json.dumps(body).encode() if body else None,timeout=35)
+              return json.loads(raw) if raw else {}
+          print(target,request(api))
+          PY
