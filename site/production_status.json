@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797943714,
-  "inventory_updated_at": 1797943629,
+  "updated_at": 1797962752,
+  "inventory_updated_at": 1797962742,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8879,
-      "shortfall": 1121
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 12,
     "verified_daily_stock": 13,
     "active_or_recovering_sources": 10,
-    "waiting_candidates": 23,
+    "waiting_candidates": 24,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -52,13 +52,13 @@
       "preferred_week_shortfall": 8,
       "reserve_shortfall": 2,
       "dates": [
-        "2026-12-22",
         "2026-12-23",
         "2026-12-24",
         "2026-12-25",
         "2026-12-26",
         "2026-12-27",
-        "2026-12-28"
+        "2026-12-28",
+        "2026-12-29"
       ],
       "requires_publish_time_revalidation": true,
       "includes_unfinished_production": false,
@@ -98,21 +98,15 @@
       "policy_id": "daily-two-field-stories-20261114",
       "policy_version": 2026111401,
       "active": true,
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 1,
-      "gap_by_now": 1,
+      "expected_by_now": 0,
+      "gap_by_now": 0,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
-        {
-          "date": "2026-12-15",
-          "actual_treatment": 0,
-          "target": 2,
-          "passed": false
-        },
         {
           "date": "2026-12-16",
           "actual_treatment": 0,
@@ -145,6 +139,12 @@
         },
         {
           "date": "2026-12-21",
+          "actual_treatment": 0,
+          "target": 2,
+          "passed": false
+        },
+        {
+          "date": "2026-12-22",
           "actual_treatment": 0,
           "target": 2,
           "passed": false
@@ -683,21 +683,21 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797943711,
+    "updated_at": 1797962750,
     "records": 25364,
     "video_records": 22679,
-    "initial_candidates": 251,
-    "duration_eligible_records": 23,
-    "candidate_count": 23,
-    "known_duration_candidates": 17,
+    "initial_candidates": 252,
+    "duration_eligible_records": 24,
+    "candidate_count": 24,
+    "known_duration_candidates": 18,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 12415,
-      "already_attempted_or_cooling": 6505,
+      "speaker_unconfirmed": 12419,
+      "already_attempted_or_cooling": 6500,
       "clip_title": 2189,
       "no_video": 2685,
       "reference_only": 1075,
@@ -727,14 +727,6 @@
         "duration_sec": 166.0
       },
       {
-        "key": "weibo_search:5378722009979125",
-        "title": "别去赌世界大战！林园：投资一辈子的主线就是嘴巴，医药需求只增不减，这就是常识！\n原作者@桂哥猎手VIP777 http:",
-        "source": "weibo_search",
-        "author": "小舟2f",
-        "url": "https://m.weibo.cn/detail/5378722009979125",
-        "duration_sec": 50.0
-      },
-      {
         "key": "weibo_search:5378470131794461",
         "title": "林园：投资就是看能不能“垄断”，一切风险均来源于竞争！没有护城河的技术迭代再快也难以持续赚钱。",
         "source": "weibo_search",
@@ -743,20 +735,12 @@
         "duration_sec": 115.0
       },
       {
-        "key": "weibo_search:5378722916206490",
-        "title": "林园现场爆笑金句：你去跟农民伯伯比辛苦养猪？有多大能力干多大事，把嘴闭上，守好你的钱！\n原作者@桂哥猎手VIP777 h",
+        "key": "weibo_search:5378722009979125",
+        "title": "别去赌世界大战！林园：投资一辈子的主线就是嘴巴，医药需求只增不减，这就是常识！\n原作者@桂哥猎手VIP777 http:",
         "source": "weibo_search",
-        "author": "若定亦静",
-        "url": "https://m.weibo.cn/detail/5378722916206490",
-        "duration_sec": 30.0
-      },
-      {
-        "key": "weibo_search:5378671956202157",
-        "title": "林园说的没错，我们没亏钱，我们只是暂时回撤。",
-        "source": "weibo_search",
-        "author": "拟合电波",
-        "url": "https://m.weibo.cn/detail/5378671956202157",
-        "duration_sec": 190.0
+        "author": "小舟2f",
+        "url": "https://m.weibo.cn/detail/5378722009979125",
+        "duration_sec": 50.0
       },
       {
         "key": "bilibili_search:BV14R4y1w7vT",
@@ -767,12 +751,28 @@
         "duration_sec": 223.0
       },
       {
+        "key": "weibo_search:5378722916206490",
+        "title": "林园现场爆笑金句：你去跟农民伯伯比辛苦养猪？有多大能力干多大事，把嘴闭上，守好你的钱！\n原作者@桂哥猎手VIP777 h",
+        "source": "weibo_search",
+        "author": "若定亦静",
+        "url": "https://m.weibo.cn/detail/5378722916206490",
+        "duration_sec": 30.0
+      },
+      {
         "key": "bilibili_search:BV1ZxSKzpEY4",
         "title": "林园：我不买贵的东西，就不会亏！",
         "source": "bilibili_search",
         "author": "舟亦横",
         "url": "https://www.bilibili.com/video/BV1ZxSKzpEY4",
         "duration_sec": 196.0
+      },
+      {
+        "key": "weibo_search:5378671956202157",
+        "title": "林园说的没错，我们没亏钱，我们只是暂时回撤。",
+        "source": "weibo_search",
+        "author": "拟合电波",
+        "url": "https://m.weibo.cn/detail/5378671956202157",
+        "duration_sec": 190.0
       },
       {
         "key": "weibo_search:5378876857648971",
@@ -815,14 +815,6 @@
         "duration_sec": 343.96
       },
       {
-        "key": "weibo_search:5378686075539324",
-        "title": "#财富是认知的函数##财富是认知的变现##林园#\n林园谈AI，大道至简。\n少张狂，永远安全第一！ http://t.cn",
-        "source": "weibo_search",
-        "author": "A军军座",
-        "url": "https://m.weibo.cn/detail/5378686075539324",
-        "duration_sec": 106.0
-      },
-      {
         "key": "tencent_live:20261208V0DNB200",
         "title": "林园：投资离不开需求，游戏和短剧抑制了消费需求！",
         "source": "tencent_live",
@@ -839,12 +831,28 @@
         "duration_sec": 0
       },
       {
+        "key": "weibo_search:5378686075539324",
+        "title": "#财富是认知的函数##财富是认知的变现##林园#\n林园谈AI，大道至简。\n少张狂，永远安全第一！ http://t.cn",
+        "source": "weibo_search",
+        "author": "A军军座",
+        "url": "https://m.weibo.cn/detail/5378686075539324",
+        "duration_sec": 106.0
+      },
+      {
         "key": "weibo_search:5378630179882383",
         "title": "现场提问中国能有巴菲特吗？林园语出惊人：我不就是啊！刘纪鹏当场无情拆台！ #微博AI创作季# http://t.cn/A",
         "source": "weibo_search",
         "author": "花尔街的蜗牛",
         "url": "https://m.weibo.cn/detail/5378630179882383",
         "duration_sec": 29.0
+      },
+      {
+        "key": "weibo_search:5378306130055265",
+        "title": "林园说：“国外那些真正有钱人，就是抓住一次；抓住两次就不得了，抓住两次机会，你能变成巴菲特。”           资本",
+        "source": "weibo_search",
+        "author": "用户7010019442",
+        "url": "https://m.weibo.cn/detail/5378306130055265",
+        "duration_sec": 162.0
       },
       {
         "key": "yicai_video:102567407",
@@ -142371,22 +142379,5 @@
       "run_number": 7880,
       "display_title": "中文源出片 · ly-1220-91a614"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 16,
-    "at_least_120s": 8,
-    "unknown_or_conflicting": 0,
-    "share": 0.5,
-    "required_at_current_total": 10,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-15T12:48:34+00:00",
-      "end": "2026-12-22T12:48:34+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
