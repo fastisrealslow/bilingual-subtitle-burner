@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797893813,
-  "inventory_updated_at": 1797893550,
+  "updated_at": 1797904406,
+  "inventory_updated_at": 1797904393,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8879,
-      "shortfall": 1121
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 15,
-    "active_or_recovering_sources": 13,
+    "active_or_recovering_sources": 12,
     "waiting_candidates": 18,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -679,7 +679,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797893810,
+    "updated_at": 1797904403,
     "records": 25330,
     "video_records": 22646,
     "initial_candidates": 246,
@@ -703,20 +703,20 @@
     },
     "candidates": [
       {
-        "key": "weibo_search:5378470131794461",
-        "title": "林园：投资就是看能不能“垄断”，一切风险均来源于竞争！没有护城河的技术迭代再快也难以持续赚钱。",
-        "source": "weibo_search",
-        "author": "希希爸-2035攒股收息",
-        "url": "https://m.weibo.cn/detail/5378470131794461",
-        "duration_sec": 115.0
-      },
-      {
         "key": "weibo_search:5378722009979125",
         "title": "别去赌世界大战！林园：投资一辈子的主线就是嘴巴，医药需求只增不减，这就是常识！\n原作者@桂哥猎手VIP777 http:",
         "source": "weibo_search",
         "author": "小舟2f",
         "url": "https://m.weibo.cn/detail/5378722009979125",
         "duration_sec": 50.0
+      },
+      {
+        "key": "weibo_search:5378470131794461",
+        "title": "林园：投资就是看能不能“垄断”，一切风险均来源于竞争！没有护城河的技术迭代再快也难以持续赚钱。",
+        "source": "weibo_search",
+        "author": "希希爸-2035攒股收息",
+        "url": "https://m.weibo.cn/detail/5378470131794461",
+        "duration_sec": 115.0
       },
       {
         "key": "weibo_search:5378722916206490",
@@ -864,14 +864,13 @@
     "complete": 262,
     "failed": 4104,
     "paused": 12,
-    "interrupted": 26,
+    "interrupted": 27,
     "excluded": 128,
     "validation_failed": 42,
     "experiment_fallback": 222,
     "ready": 216,
     "retry_queued": 12,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -91376,8 +91375,8 @@
     },
     {
       "slug": "ly-1219-8da261",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797893773,
         "failed": false,
@@ -91390,7 +91389,7 @@
       "run_id": 50919625397,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50919625397",
       "run_started_at": "2026-12-21T22:56:12Z",
-      "run_updated_at": "2026-12-21T22:56:22Z"
+      "run_updated_at": "2026-12-21T22:59:41Z"
     }
   ],
   "runs": {
@@ -140113,17 +140112,6 @@
       "run_number": 7634,
       "display_title": "中文源出片 · ly-1219-26cecf"
     },
-    "ly-1219-8da261": {
-      "id": 50919625397,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-21T22:56:12Z",
-      "updated_at": "2026-12-21T22:56:22Z",
-      "run_started_at": "2026-12-21T22:56:12Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50919625397",
-      "run_number": 7875,
-      "display_title": "中文源出片 · ly-1219-8da261"
-    },
     "ly-1219-6c38da": {
       "id": 50507075691,
       "status": "completed",
@@ -142323,23 +142311,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50917711378",
       "run_number": 7874,
       "display_title": "中文源出片 · ly-1219-467eab"
-    }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 18,
-    "at_least_120s": 8,
-    "unknown_or_conflicting": 0,
-    "share": 0.4444444444444444,
-    "required_at_current_total": 11,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-14T22:56:53+00:00",
-      "end": "2026-12-21T22:56:53+00:00",
-      "days": 7
     },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 4
+    "ly-1219-8da261": {
+      "id": 50919625397,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-21T22:56:12Z",
+      "updated_at": "2026-12-21T22:59:41Z",
+      "run_started_at": "2026-12-21T22:56:12Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50919625397",
+      "run_number": 7875,
+      "display_title": "中文源出片 · ly-1219-8da261"
+    }
   }
 }
