@@ -135,6 +135,17 @@ jobs:
         working-directory: linyuan
 
     steps:
+      - name: Reserve scratch space on disposable hosted Linux
+        if: runner.environment == 'github-hosted'
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -eu
+          df -h / /tmp
+          # Neither Android nor .NET is used in this Linux CPU pipeline.
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+          df -h / /tmp
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -353,20 +364,13 @@ jobs:
             llm-cn-${{ env.RUN_SLUG }}-
             llm-cn-
 
-      - name: 缓存 CPU 本地文本模型
-        id: ollama-cache
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.ollama/models
-          key: ${{ env.RUN_TEXT_MODEL == 'qwen3.5:9b' && 'ollama-qwen35-9b-v1' || env.RUN_TEXT_MODEL == 'qwen3:8b' && 'ollama-qwen3-8b-v1' || env.RUN_TEXT_MODEL == 'qwen3:4b' && 'ollama-qwen3-4b-v1' || 'ollama-qwen3-4b-instruct-2507-q4-v1' }}
-
-      - name: 缓存已校验的 Ollama 安装包
-        uses: actions/cache@v4
-        continue-on-error: true
-        with:
-          path: /tmp/ollama-runtime
-          key: ollama-linux-amd64-v0.33.3-c13cea8f3389db41
+      - name: Check free space before direct model acquisition
+        run: |
+          df -h / /tmp
+          if [ "$(df -Pk "$HOME" | awk 'END{print $4}')" -lt 12582912 ]; then
+            echo "::warning::Insufficient scratch for local model; use the existing reviewed source-text path"
+            echo "SKIP_WEIGHTS=1" >> "$GITHUB_ENV"
+          fi
 
       - name: 启动 CPU 本地文本模型（禁止云 API）
         id: local_text
@@ -378,16 +382,22 @@ jobs:
           OLLAMA_SHA256: c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
         run: |
           set -euo pipefail
-          mkdir -p /tmp/ollama-runtime
-          archive=/tmp/ollama-runtime/ollama-linux-amd64.tar.zst
-          if ! echo "${OLLAMA_SHA256}  $archive" | sha256sum -c -; then
-            curl -fsSL --retry 8 --retry-all-errors --retry-delay 5 --retry-max-time 300 --max-time 600 \
-              -o /tmp/ollama-download.tar.zst \
-              "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
-            echo "${OLLAMA_SHA256}  /tmp/ollama-download.tar.zst" | sha256sum -c -
-            mv /tmp/ollama-download.tar.zst "$archive"
+          test "${SKIP_WEIGHTS:-0}" != 1 || exit 1
+          runtime="$RUNNER_TEMP/local-cpu"
+          mkdir -p "$runtime"
+          archive="$RUNNER_TEMP/cpu.tar.zst"
+          if curl -fsSL --max-time 100 --retry 2 -o "$archive" "https://github.com/fastisrealslow/ly-split-pilot-public-20261206/releases/download/cpu-50948268443/cpu-linux-x64.tar.zst" &&
+             echo "9972ba8c56db031a7cde37041c2c68315bb748a454eb19ccb3ace7bb7b74f502  $archive" | sha256sum -c - ; then
+            echo "CPU package verified: 50948268443"
+          else
+            curl -fsSL --retry 3 --max-time 480 -o "$archive" "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+            echo "${OLLAMA_SHA256}  $archive" | sha256sum -c -
           fi
-          sudo tar --zstd -xf "$archive" -C /usr
+          tar --zstd -xf "$archive" -C "$runtime" --exclude='*/cuda*' --exclude='*/rocm*' --exclude='*/vulkan*' --exclude='*/mlx*'
+          rm -f "$archive"
+          export PATH="$runtime/bin:$PATH"
+          test -x "$runtime/bin/ollama"
+          df -h /
           OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=24h OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_NUM_PARALLEL=1 \
             ollama serve > /tmp/ollama.log 2>&1 &
           for _ in $(seq 1 30); do
@@ -409,13 +419,8 @@ jobs:
             --data-binary @/tmp/ollama-warmup.json \
             | python -c 'import json,sys; d=json.load(sys.stdin); assert (d.get("message") or {}).get("content")'
 
-      - name: 保存 CPU 本地文本模型缓存
-        if: steps.local_text.outcome == 'success' && steps.ollama-cache.outputs.cache-hit != 'true'
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.ollama/models
-          key: ${{ env.RUN_TEXT_MODEL == 'qwen3.5:9b' && 'ollama-qwen35-9b-v1' || env.RUN_TEXT_MODEL == 'qwen3:8b' && 'ollama-qwen3-8b-v1' || env.RUN_TEXT_MODEL == 'qwen3:4b' && 'ollama-qwen3-4b-v1' || 'ollama-qwen3-4b-instruct-2507-q4-v1' }}
+      - name: Measure remaining render space
+        run: df -h / /tmp
 
       - name: 出片
         id: render
