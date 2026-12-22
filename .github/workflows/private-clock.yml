@@ -5,11 +5,12 @@ on:
     branches: [main]
     paths: [.github/workflows/private-clock.yml]
   schedule:
-    - cron: '21 1,5,7,12 * * *'
+    # Start stock validation 52 minutes ahead of each normal slot.
+    - cron: '8 1,5,7,12 * * *'
     - cron: '7 4,12,20 * * *'
     - cron: '17 21 * * *'
     - cron: '17 2,3,6,7,8,9,13,14 * * *'
-    - cron: '8 3,10,14 * * *'
+    - cron: '8 0,3,6,9,11,14 * * *'
 permissions:
   actions: write
   contents: read
@@ -20,13 +21,13 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-        if: github.event.schedule == '7 4,12,20 * * *' || github.event.schedule == '8 3,10,14 * * *'
+        if: github.event.schedule == '7 4,12,20 * * *' || github.event.schedule == '8 0,3,6,9,11,14 * * *'
         with:
           sparse-checkout: linyuan/private_budget.py
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - id: budget
-        if: github.event.schedule == '7 4,12,20 * * *' || github.event.schedule == '8 3,10,14 * * *'
+        if: github.event.schedule == '7 4,12,20 * * *' || github.event.schedule == '8 0,3,6,9,11,14 * * *'
         env:
           GH_TOKEN: ${{ github.token }}
           PRIVATE_SOFT_MINUTES: ${{ vars.PRIVATE_SOFT_MINUTES }}
@@ -35,15 +36,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DEFER: ${{ steps.budget.outputs.defer }}
-          CLOCK: ${{ github.event.schedule || '21 1,5,7,12 * * *' }}
+          CLOCK: ${{ github.event.schedule || '8 1,5,7,12 * * *' }}
         run: |
           set -eu
           case "$CLOCK" in
-            '21 1,5,7,12 * * *') name=linyuan-source-inventory.yml ;;
+            '8 1,5,7,12 * * *') name=linyuan-source-inventory.yml ;;
             '7 4,12,20 * * *') name=linyuan-seed-growth-tick.yml ;;
             '17 21 * * *') name=linyuan-monitor.yml ;;
             '17 2,3,6,7,8,9,13,14 * * *') name=linyuan-experiment-observations.yml ;;
-            '8 3,10,14 * * *') name=linyuan-dispatch-runner.yml ;;
+            '8 0,3,6,9,11,14 * * *') name=linyuan-dispatch-runner.yml ;;
             *) exit 1 ;;
           esac
           if [ "$DEFER" = true ]; then
