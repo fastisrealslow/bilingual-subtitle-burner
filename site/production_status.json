@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1797989944,
-  "inventory_updated_at": 1797989747,
+  "updated_at": 1797990565,
+  "inventory_updated_at": 1797990548,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8903,
-      "shortfall": 1097
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 13,
-    "active_or_recovering_sources": 6,
+    "active_or_recovering_sources": 5,
     "waiting_candidates": 38,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -687,20 +687,20 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1797989942,
-    "records": 25423,
-    "video_records": 22732,
+    "updated_at": 1797990562,
+    "records": 25446,
+    "video_records": 22754,
     "initial_candidates": 268,
     "duration_eligible_records": 40,
     "candidate_count": 38,
     "known_duration_candidates": 32,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 12444,
+      "speaker_unconfirmed": 12465,
       "already_attempted_or_cooling": 6506,
+      "no_video": 2692,
       "clip_title": 2191,
-      "no_video": 2691,
-      "reference_only": 1079,
+      "reference_only": 1080,
       "noise": 58,
       "unrelated": 119,
       "ai_content": 39,
@@ -743,20 +743,20 @@
         "duration_sec": 166.0
       },
       {
-        "key": "bilibili_search:BV1j1SNzDE6c",
-        "title": "林园 P1 crop_1797914220",
-        "source": "bilibili_collection",
-        "author": "复利的奇迹",
-        "url": "https://www.bilibili.com/video/BV1j1SNzDE6c",
-        "duration_sec": 485.0
-      },
-      {
         "key": "weibo_search:5055705268621118",
         "title": "最新专访股神林园（20240710），让我们一起听听林园大佬对白酒、房地产、老龄化大健康等的观点，欢迎转发收藏。 htt",
         "source": "weibo_search",
         "author": "股道叶开",
         "url": "https://m.weibo.cn/detail/5055705268621118",
         "duration_sec": 3494.0
+      },
+      {
+        "key": "bilibili_search:BV1rFSTzFEL6",
+        "title": "林园最新格隆汇专访上:从八千元到千亿身家，“中国巴菲特”的财富神话，值得收藏学习！",
+        "source": "bilibili_collection",
+        "author": "复利的奇迹",
+        "url": "https://www.bilibili.com/video/BV1rFSTzFEL6",
+        "duration_sec": 515.0
       },
       {
         "key": "weibo_search:5378470131794461",
@@ -783,12 +783,12 @@
         "duration_sec": 50.0
       },
       {
-        "key": "bilibili_search:BV1rFSTzFEL6",
-        "title": "林园 P1 crop_1797901843",
+        "key": "bilibili_search:BV1j1SNzDE6c",
+        "title": "林园格隆汇专访下:聚焦养老行业，看好股市前景。林园对市场未来保持乐观。值得收藏学习！",
         "source": "bilibili_collection",
         "author": "复利的奇迹",
-        "url": "https://www.bilibili.com/video/BV1rFSTzFEL6",
-        "duration_sec": 515.0
+        "url": "https://www.bilibili.com/video/BV1j1SNzDE6c",
+        "duration_sec": 485.0
       },
       {
         "key": "bilibili_search:BV14R4y1w7vT",
@@ -797,14 +797,6 @@
         "author": "走走走拍拍拍",
         "url": "https://www.bilibili.com/video/BV14R4y1w7vT",
         "duration_sec": 223.0
-      },
-      {
-        "key": "bilibili_search:BV1ZxSKzpEY4",
-        "title": "林园 P1 studio_video_1797902541141.mp4",
-        "source": "bilibili_search",
-        "author": "舟亦横",
-        "url": "https://www.bilibili.com/video/BV1ZxSKzpEY4",
-        "duration_sec": 196.0
       },
       {
         "key": "bilibili_search:BV1HX2CYJEer",
@@ -877,6 +869,14 @@
         "author": "股市财宝宝",
         "url": "https://m.weibo.cn/detail/5378514884232440",
         "duration_sec": 62.0
+      },
+      {
+        "key": "bilibili_search:BV1ZxSKzpEY4",
+        "title": "林园：我不买贵的东西，就不会亏！",
+        "source": "bilibili_search",
+        "author": "舟亦横",
+        "url": "https://www.bilibili.com/video/BV1ZxSKzpEY4",
+        "duration_sec": 196.0
       },
       {
         "key": "weibo_search:5378609389769997",
@@ -1032,14 +1032,13 @@
     "complete": 263,
     "failed": 4104,
     "paused": 12,
-    "interrupted": 33,
+    "interrupted": 34,
     "excluded": 128,
     "validation_failed": 42,
     "experiment_fallback": 222,
     "ready": 215,
     "retry_queued": 5,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -91544,8 +91543,8 @@
     },
     {
       "slug": "ly-1218-7eebbc",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1797989901,
         "failed": false,
@@ -91558,7 +91557,7 @@
       "run_id": 51220275300,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51220275300",
       "run_started_at": "2026-12-23T01:38:21Z",
-      "run_updated_at": "2026-12-23T01:38:30Z"
+      "run_updated_at": "2026-12-23T01:43:54Z"
     }
   ],
   "runs": {
@@ -138554,17 +138553,6 @@
       "run_number": 7447,
       "display_title": "中文源出片 · ly-1218-514705"
     },
-    "ly-1218-7eebbc": {
-      "id": 51220275300,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-23T01:38:21Z",
-      "updated_at": "2026-12-23T01:38:30Z",
-      "run_started_at": "2026-12-23T01:38:21Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51220275300",
-      "run_number": 7885,
-      "display_title": "中文源出片 · ly-1218-7eebbc"
-    },
     "ly-1218-b9b1de": {
       "id": 50395420456,
       "status": "completed",
@@ -142491,23 +142479,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51171229959",
       "run_number": 7884,
       "display_title": "中文源出片 · ly-1219-25f876"
-    }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 14,
-    "at_least_120s": 8,
-    "unknown_or_conflicting": 0,
-    "share": 0.5714285714285714,
-    "required_at_current_total": 9,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-16T01:39:04+00:00",
-      "end": "2026-12-23T01:39:04+00:00",
-      "days": 7
     },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
+    "ly-1218-7eebbc": {
+      "id": 51220275300,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-23T01:38:21Z",
+      "updated_at": "2026-12-23T01:43:54Z",
+      "run_started_at": "2026-12-23T01:38:21Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51220275300",
+      "run_number": 7885,
+      "display_title": "中文源出片 · ly-1218-7eebbc"
+    }
   }
 }
