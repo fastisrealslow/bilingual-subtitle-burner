@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798005583,
+  "updated_at": 1798005914,
   "inventory_updated_at": 1798005566,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8903,
+      "shortfall": 1097
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -101,8 +101,8 @@
       "date": "2026-12-23",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 0,
-      "gap_by_now": 0,
+      "expected_by_now": 1,
+      "gap_by_now": 1,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
@@ -691,11 +691,11 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "no_verified_treatment"
+    "alert": "daily_treatment_gap"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798005579,
+    "updated_at": 1798005911,
     "records": 25446,
     "video_records": 22754,
     "initial_candidates": 268,
@@ -1045,8 +1045,9 @@
     "validation_failed": 42,
     "experiment_fallback": 222,
     "ready": 211,
-    "retry_queued": 5,
-    "unknown": 2
+    "retry_queued": 4,
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -91352,24 +91353,6 @@
       "run_updated_at": "2026-12-22T01:58:46Z"
     },
     {
-      "slug": "ly-1218-6bf192",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1797893624,
-        "failed": false,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1797893623,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50386345380,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50386345380",
-      "run_started_at": "2026-12-18T20:54:19Z",
-      "run_updated_at": "2026-12-18T21:01:03Z"
-    },
-    {
       "slug": "ly-1218-a0f490",
       "status": "retry_queued",
       "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
@@ -91566,6 +91549,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51220275300",
       "run_started_at": "2026-12-23T01:38:21Z",
       "run_updated_at": "2026-12-23T01:43:54Z"
+    },
+    {
+      "slug": "ly-1218-6bf192",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798005876,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 51262150239,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51262150239",
+      "run_started_at": "2026-12-23T06:04:36Z",
+      "run_updated_at": "2026-12-23T06:04:45Z"
     }
   ],
   "runs": {
@@ -138408,14 +138409,14 @@
       "display_title": "中文源出片 · ly-1218-0896f0"
     },
     "ly-1218-6bf192": {
-      "id": 50386345380,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-18T20:54:19Z",
-      "updated_at": "2026-12-18T21:01:03Z",
-      "run_started_at": "2026-12-18T20:54:19Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50386345380",
-      "run_number": 7439,
+      "id": 51262150239,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-23T06:04:36Z",
+      "updated_at": "2026-12-23T06:04:45Z",
+      "run_started_at": "2026-12-23T06:04:36Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51262150239",
+      "run_number": 7886,
       "display_title": "中文源出片 · ly-1218-6bf192"
     },
     "ly-1218-5f262b": {
@@ -142499,5 +142500,22 @@
       "run_number": 7885,
       "display_title": "中文源出片 · ly-1218-7eebbc"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 14,
+    "at_least_120s": 8,
+    "unknown_or_conflicting": 0,
+    "share": 0.5714285714285714,
+    "required_at_current_total": 9,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-16T06:05:14+00:00",
+      "end": "2026-12-23T06:05:14+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
