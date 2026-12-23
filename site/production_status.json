@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798037682,
-  "inventory_updated_at": 1798037612,
+  "updated_at": 1798051553,
+  "inventory_updated_at": 1798051536,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8903,
-      "shortfall": 1097
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -52,13 +52,13 @@
       "preferred_week_shortfall": 10,
       "reserve_shortfall": 3,
       "dates": [
-        "2026-12-23",
         "2026-12-24",
         "2026-12-25",
         "2026-12-26",
         "2026-12-27",
         "2026-12-28",
-        "2026-12-29"
+        "2026-12-29",
+        "2026-12-30"
       ],
       "requires_publish_time_revalidation": true,
       "includes_unfinished_production": false,
@@ -98,21 +98,15 @@
       "policy_id": "daily-two-field-stories-20261114",
       "policy_version": 2026111401,
       "active": true,
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "daily_target": 2,
       "actual_treatment": 0,
-      "expected_by_now": 2,
-      "gap_by_now": 2,
+      "expected_by_now": 0,
+      "gap_by_now": 0,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
-        {
-          "date": "2026-12-16",
-          "actual_treatment": 0,
-          "target": 2,
-          "passed": false
-        },
         {
           "date": "2026-12-17",
           "actual_treatment": 0,
@@ -145,6 +139,12 @@
         },
         {
           "date": "2026-12-22",
+          "actual_treatment": 0,
+          "target": 2,
+          "passed": false
+        },
+        {
+          "date": "2026-12-23",
           "actual_treatment": 0,
           "target": 2,
           "passed": false
@@ -691,11 +691,11 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "alert": "no_verified_treatment"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798037680,
+    "updated_at": 1798051549,
     "records": 25446,
     "video_records": 22754,
     "initial_candidates": 276,
@@ -142507,22 +142507,5 @@
       "run_number": 7888,
       "display_title": "中文源出片 · ly-1218-8c152e"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 12,
-    "at_least_120s": 7,
-    "unknown_or_conflicting": 0,
-    "share": 0.5833333333333334,
-    "required_at_current_total": 8,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-16T14:54:42+00:00",
-      "end": "2026-12-23T14:54:42+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
