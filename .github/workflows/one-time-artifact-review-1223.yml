@@ -1,0 +1,60 @@
+name: December artifact review
+on:
+  push:
+    branches: [maintenance/artifact-review-20261223]
+    paths: [.github/workflows/one-time-artifact-review-1223.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audit:
+    if: github.event.repository.private && github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Read active artifact sizes and recent workflow durations
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os, json, urllib.request as u, datetime as dt, math, time
+          from collections import Counter, defaultdict
+          from urllib.parse import urlencode
+          repo=os.environ['GITHUB_REPOSITORY']
+          def api(path,method="GET",raw=False):
+              req=u.Request('https://api.github.com/repos/'+repo+'/'+path,headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github.raw+json' if raw else 'application/vnd.github+json'},method=method)
+              with u.urlopen(req,timeout=40) as r:
+                  if method=='DELETE':
+                      if r.status!=204: raise ValueError('delete failed')
+                      return
+                  return json.load(r)
+          def pages(path,key,**kwargs):
+              for page in range(1,301):
+                  d=api(path+'?'+urlencode(dict(kwargs,page=page,per_page=100)))
+                  if page==1: print('COUNT',path,d.get('total_count'),flush=True)
+                  yield from d[key]
+                  if len(d[key])<100: return
+              raise ValueError('Too many pages')
+          def show(tag,data):
+              print('RESULT '+tag+' '+json.dumps(data,ensure_ascii=False,separators=(',',':')),flush=True)
+          from concurrent.futures import ThreadPoolExecutor
+          def inventory():
+              artifacts=[]
+              for a in pages('actions/artifacts','artifacts'):
+                  if not a['expired']:
+                      r=a.get('workflow_run') or {}
+                      artifacts.append([a['id'],a['name'],a['size_in_bytes'],a['created_at'],r.get('id'),r.get('head_branch'),a['expires_at']])
+                      if len(artifacts)%25==0:show('ART',artifacts[-25:])
+              if len(artifacts)%25:show('ART',artifacts[-(len(artifacts)%25):])
+              show('TOTAL',[len(artifacts),sum(a[2] for a in artifacts)])
+          def minute():
+              records={}
+              for r in pages('actions/runs','workflow_runs',created='>=2026-12-19T16:00:00Z'):
+                  if r.get('conclusion')=='skipped':continue
+                  records[r['id']]=[r['created_at'],r['run_started_at'],r['updated_at'],r['path'].split('/')[-1],r['status'],r.get('conclusion'),r['run_attempt']]
+              show('RUNS',len(records))
+              for k in range(0,len(records),25):
+                  show('RUN',list(records.items())[k:k+25])
+          with ThreadPoolExecutor(2) as ex:
+              jobs=[ex.submit(f) for f in (minute,inventory)]
+              for job in jobs: job.result()
