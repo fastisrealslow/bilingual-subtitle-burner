@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798055610,
+  "updated_at": 1798055836,
   "inventory_updated_at": 1798055599,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8907,
+      "shortfall": 1093
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 11,
-    "active_or_recovering_sources": 1,
-    "waiting_candidates": 48,
+    "active_or_recovering_sources": 2,
+    "waiting_candidates": 47,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -695,18 +695,18 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798055607,
+    "updated_at": 1798055835,
     "records": 25466,
     "video_records": 22774,
-    "initial_candidates": 285,
-    "duration_eligible_records": 57,
-    "candidate_count": 48,
-    "known_duration_candidates": 40,
+    "initial_candidates": 283,
+    "duration_eligible_records": 55,
+    "candidate_count": 47,
+    "known_duration_candidates": 39,
     "unknown_duration_candidates": 8,
     "excluded": {
       "unrelated": 120,
       "speaker_unconfirmed": 12472,
-      "already_attempted_or_cooling": 6501,
+      "already_attempted_or_cooling": 6503,
       "no_video": 2692,
       "clip_title": 2191,
       "reference_only": 1080,
@@ -715,7 +715,7 @@
       "recut_blocked": 28,
       "too_short": 176,
       "over_limit": 52,
-      "duplicate_source": 9
+      "duplicate_source": 8
     },
     "candidates": [
       {
@@ -765,14 +765,6 @@
         "author": "人来飞",
         "url": "https://m.weibo.cn/detail/5378847694653703",
         "duration_sec": 166.0
-      },
-      {
-        "key": "weibo_search:5055705268621118",
-        "title": "最新专访股神林园（20240710），让我们一起听听林园大佬对白酒、房地产、老龄化大健康等的观点，欢迎转发收藏。 htt",
-        "source": "weibo_search",
-        "author": "股道叶开",
-        "url": "https://m.weibo.cn/detail/5055705268621118",
-        "duration_sec": 3494.0
       },
       {
         "key": "bilibili_search:BV1rFSTzFEL6",
@@ -1126,7 +1118,8 @@
     "experiment_fallback": 220,
     "ready": 210,
     "retry_queued": 1,
-    "unknown": 2
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -91664,6 +91657,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51422208182",
       "run_started_at": "2026-12-23T19:44:13Z",
       "run_updated_at": "2026-12-23T19:47:59Z"
+    },
+    {
+      "slug": "ly-1223-2872bb",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798055765,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 51424546724,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51424546724",
+      "run_started_at": "2026-12-23T19:56:05Z",
+      "run_updated_at": "2026-12-23T19:56:13Z"
     }
   ],
   "runs": {
@@ -142607,6 +142618,34 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51422208182",
       "run_number": 7890,
       "display_title": "中文源出片 · ly-1223-273dba"
+    },
+    "ly-1223-2872bb": {
+      "id": 51424546724,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-23T19:56:05Z",
+      "updated_at": "2026-12-23T19:56:13Z",
+      "run_started_at": "2026-12-23T19:56:05Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51424546724",
+      "run_number": 7891,
+      "display_title": "中文源出片 · ly-1223-2872bb"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 12,
+    "at_least_120s": 7,
+    "unknown_or_conflicting": 0,
+    "share": 0.5833333333333334,
+    "required_at_current_total": 8,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-16T19:57:16+00:00",
+      "end": "2026-12-23T19:57:16+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
