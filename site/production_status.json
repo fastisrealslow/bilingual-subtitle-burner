@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798092758,
-  "inventory_updated_at": 1798092473,
+  "updated_at": 1798093414,
+  "inventory_updated_at": 1798093406,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8913,
-      "shortfall": 1087
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 10,
-    "active_or_recovering_sources": 2,
+    "active_or_recovering_sources": 1,
     "waiting_candidates": 51,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -703,7 +703,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798092755,
+    "updated_at": 1798093412,
     "records": 25491,
     "video_records": 22799,
     "initial_candidates": 288,
@@ -1152,14 +1152,13 @@
     "complete": 266,
     "failed": 4104,
     "paused": 12,
-    "interrupted": 41,
+    "interrupted": 42,
     "excluded": 133,
     "validation_failed": 42,
     "experiment_fallback": 220,
     "ready": 209,
     "retry_queued": 1,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -91736,8 +91735,8 @@
     },
     {
       "slug": "ly-1224-e2b512",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1798092689,
         "failed": null,
@@ -91750,7 +91749,7 @@
       "run_id": 51524283540,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51524283540",
       "run_started_at": "2026-12-24T06:11:29Z",
-      "run_updated_at": "2026-12-24T06:11:38Z"
+      "run_updated_at": "2026-12-24T06:16:53Z"
     }
   ],
   "runs": {
@@ -142719,31 +142718,14 @@
     },
     "ly-1224-e2b512": {
       "id": 51524283540,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-24T06:11:29Z",
-      "updated_at": "2026-12-24T06:11:38Z",
+      "updated_at": "2026-12-24T06:16:53Z",
       "run_started_at": "2026-12-24T06:11:29Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51524283540",
       "run_number": 7893,
       "display_title": "中文源出片 · ly-1224-e2b512"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 12,
-    "at_least_120s": 7,
-    "unknown_or_conflicting": 0,
-    "share": 0.5833333333333334,
-    "required_at_current_total": 8,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-17T06:12:38+00:00",
-      "end": "2026-12-24T06:12:38+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 1
   }
 }
