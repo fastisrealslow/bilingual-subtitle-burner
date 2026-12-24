@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "updated_at": 1798098920,
-  "inventory_updated_at": 1798098829,
+  "updated_at": 1798102794,
+  "inventory_updated_at": 1798102780,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 10,
-      "shortfall": 890,
+      "verified": 9,
+      "shortfall": 891,
       "by_layout": {
-        "portrait": 6,
+        "portrait": 5,
         "landscape": 4
       },
       "layout_policy": "native_geometry_flexible_control_slots"
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8913,
-      "shortfall": 1087
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,7 +38,7 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 10,
+    "verified_daily_stock": 9,
     "active_or_recovering_sources": 1,
     "waiting_candidates": 51,
     "status": "at_risk",
@@ -47,10 +47,10 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 10,
-      "minimum_week_shortfall": 4,
-      "preferred_week_shortfall": 11,
-      "reserve_shortfall": 4,
+      "verified_stock_snapshot": 9,
+      "minimum_week_shortfall": 5,
+      "preferred_week_shortfall": 12,
+      "reserve_shortfall": 5,
       "dates": [
         "2026-12-24",
         "2026-12-25",
@@ -69,13 +69,13 @@
         "landscape": 1
       },
       "verified_by_layout": {
-        "portrait": 6,
+        "portrait": 5,
         "landscape": 4
       },
-      "full_schedule_days": 2,
-      "required_week_shortfall": 18,
+      "full_schedule_days": 1,
+      "required_week_shortfall": 19,
       "required_week_shortfall_by_layout": {
-        "portrait": 15,
+        "portrait": 16,
         "landscape": 3
       },
       "reserve_targets_by_layout": {
@@ -83,7 +83,7 @@
         "landscape": 2
       },
       "reserve_shortfall_by_layout": {
-        "portrait": 4,
+        "portrait": 5,
         "landscape": 0
       }
     },
@@ -691,9 +691,9 @@
       },
       {
         "date": "2026-12-24",
-        "published": 1,
+        "published": 2,
         "treatment": 0,
-        "controls": 1,
+        "controls": 2,
         "fallback": 0,
         "valid_comparison": false
       }
@@ -703,7 +703,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798098917,
+    "updated_at": 1798102791,
     "records": 25491,
     "video_records": 22799,
     "initial_candidates": 288,
@@ -1137,26 +1137,26 @@
     ]
   },
   "inventory": {
-    "verified_live": 10,
+    "verified_live": 9,
     "verified_audio_card": 0,
     "verified_landscape": 4,
-    "verified_portrait": 6,
+    "verified_portrait": 5,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 10,
+    "daily_mix_usable": 9,
     "target_reserve": 12,
     "publishable_now": 0
   },
   "counts": {
-    "complete": 266,
+    "complete": 267,
     "failed": 4104,
     "paused": 12,
     "interrupted": 42,
     "excluded": 133,
     "validation_failed": 42,
     "experiment_fallback": 220,
-    "ready": 209,
+    "ready": 208,
     "retry_queued": 1,
     "unknown": 2
   },
@@ -85849,13 +85849,13 @@
     },
     {
       "slug": "ly-1219-337922",
-      "status": "ready",
-      "detail": "1 条成片已验收，等待发布时段及配额",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1797646868,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": ""
       },
@@ -142727,22 +142727,5 @@
       "run_number": 7893,
       "display_title": "中文源出片 · ly-1224-e2b512"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 12,
-    "at_least_120s": 7,
-    "unknown_or_conflicting": 0,
-    "share": 0.5833333333333334,
-    "required_at_current_total": 8,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-17T07:55:20+00:00",
-      "end": "2026-12-24T07:55:20+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 1
   }
 }
