@@ -7,11 +7,12 @@ from editorial_policy import MIN_SECONDS, transcript_integrity_error
 from source_selection import boundary_error
 
 
-def endpoints(rows,issues):
-    if not rows or not issues:return []
+def endpoints(rows,issues,*,picture_limit=None):
+    if not rows or not issues and picture_limit is None:return []
+    if picture_limit is not None and (issues or not rows[0]['start']<picture_limit<rows[-1]['end']):return []
     text=''.join(c['text'] for c in rows)
     first=len(text)
-    for item in issues:
+    for item in issues or ():
         quote=item.get('quote');term=item.get('suspect_quote')
         if not term or not quote or term not in quote or text.count(quote)!=1:return []
         first=min(first,text.index(quote))
@@ -26,6 +27,12 @@ def endpoints(rows,issues):
         # No cut just before an objection, condition, correction or exception.
         tail=text[offset:].lstrip('嗯呃哎啊，。 ')
         if re.match(r'但|却|但是|可[是能]|不[过对是]|其实|前提|除非|只是|如果|反过来|换句话|也就是说|唯一|风险|另一方面|那也要|条件|相反',tail):continue
+        if picture_limit is not None:
+            if row['end']+.25>picture_limit:break
+            if re.search(r'[。！？!?](?:嗯|啊|那么|所以|其实|这个|那|，)*(?:但|不对|不过|前提|除非|相反|只是|只有)',tail[:75]):continue
+            sentence=re.split(r'[。！？!?]',text[:offset].rstrip('。！!'))[-1]
+            if (not re.search('总的来说|总体来说|总而言之|我的结论是|综合来看|简单的道理就是|说到底|我总结一下',sentence)
+                    or not re.search('因为|所以|首先|举例|比如|原因',text[:offset])):continue
         pick=dict(start=0,end=i,selection_method='source_question_answer_v2')
         if boundary_error(rows,pick) or transcript_integrity_error(text[:offset]):continue
         valid.append(i)
@@ -44,8 +51,8 @@ def before_handoff(rows,issues):
                         reason='完整保留第一问答，下一问的转写疑点另行处理')
 
 
-def propose(rows,issues,call):
-    stops=endpoints(rows,issues)
+def propose(rows,issues,call,*,picture_limit=None):
+    stops=endpoints(rows,issues,picture_limit=picture_limit)
     if not stops:return
     schema=dict(type='object',additionalProperties=False,properties={
         'reason':dict(type='string',minLength=10,maxLength=180),
@@ -60,11 +67,17 @@ def propose(rows,issues,call):
             '若答非所问、答者不明、提问未答完、无法独立理解或会改变原意，end必须为-1。'
             '优先取自然结束、原意完整的最长选项，用编号解释理由，不能补写原文。备选结尾编号（含）'
             +json.dumps(stops)+'。全部原话'+json.dumps(dict(enumerate(r['text'] for r in rows)),ensure_ascii=False))
+    if picture_limit is not None:
+        prompt=prompt.replace('后段有转写疑点。','后段镜头无法确认嘉宾。须在后面镜头之前完成第一段完整论证。')
     data=json.loads(call(prompt,schema))
     if not isinstance(data,dict) or set(data)!=set(schema['properties']):return
     end=data['end'];reason=data['reason']
     if (type(end)!=int or end not in stops or not isinstance(reason,str) or not 10<=len(reason)<=180
             or not all(data[k] is True for k in ('complete','same_meaning','all_conditions','speaker_clear'))):return
+    if picture_limit is not None:
+        return dict(start=0,end=end,selection_method='source_question_answer_v2',
+                    reason='换镜前已独立总结原答，保留全部限制并重新验收',prefix_review=data,
+                    guest_end_limit=picture_limit)
     return dict(start=0,end=end,selection_method='source_question_answer_v2',
                 reason='原问答在后续疑点前独立结束，重新核对完整性及出处',prefix_review=data)
 
@@ -84,7 +97,7 @@ def after_handoff(rows):
                     reason='上一答已致谢，在主持人明确切换的下一问开始，保留全部原答')
 
 
-def recover(cues, start, end, original, issues, digest, url, state, inventory, now, call, *, unit_only=False):
+def recover(cues, start, end, original, issues, digest, url, state, inventory, now, call, *, unit_only=False,picture_limit=None):
     """Recheck text, original timeline and stock for an independently proposed shorter answer."""
     from historical_sections import discovery_state, fingerprint, fresh
     if (not url or not re.fullmatch('[a-f0-9]{64}',digest or '') or not state.get('published')
@@ -98,6 +111,8 @@ def recover(cues, start, end, original, issues, digest, url, state, inventory, n
     proposal=None
     if not unit_only:
         proposal=(before_handoff(rows,issues) or propose(rows,issues,call)) if issues else after_handoff(rows)
+    if not proposal and not issues and picture_limit is not None:
+        proposal=propose(rows,[],call,picture_limit=picture_limit)
     if not proposal:
         from answer_unit import independent
         proposal=independent(cues,start,end,call)

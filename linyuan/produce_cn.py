@@ -8173,7 +8173,8 @@ def main():
                 try:
                     shorter=recover_answer(cues,a,b,preselected_picks[0],issues,
                         source_report.get('source_sha256'),os.environ.get('SOURCE_ORIGIN_URL',''),
-                        publication_state,json.loads(inventory_path.read_text()),time.time(),check_prefix,unit_only=unit_only)
+                        publication_state,json.loads(inventory_path.read_text()),time.time(),check_prefix,unit_only=unit_only,
+                        picture_limit=getattr(e,'guest_end_limit',None))
                 except (ValueError,TypeError,KeyError,IndexError,RuntimeError,OSError,subprocess.SubprocessError) as exc:
                     print('[问答复核] 无法核实边界，保留原判',type(exc).__name__,flush=True)
                     shorter=None

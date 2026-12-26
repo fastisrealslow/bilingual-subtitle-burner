@@ -100,3 +100,17 @@ def test_new_subject_requires_explicit_handoff_and_question(monkeypatch):
     for tail in ['我们再聊聊另外一个话题。','不过还有另一个问题，这个判断有什么前提？',
                  '如果换一个行业，这个结论还成立吗？','我们再谈谈这个问题，风险在哪里？']:
         assert not options(tail)
+
+
+def test_measured_guest_cut_must_follow_a_reviewed_conclusion(monkeypatch):
+    monkeypatch.setattr(ap,'MIN_SECONDS',20)
+    monkeypatch.setattr(ap,'boundary_error',lambda *a:None)
+    monkeypatch.setattr(ap,'transcript_integrity_error',lambda *a:None)
+    rows=[dict(start=100,end=111,text='如何看待市场？'),
+          dict(start=111,end=135,text='因为有几个原因。总的来说，我的看法没有变化。'),
+          dict(start=136,end=161,text='再讲另一个话题。')]
+    assert ap.endpoints(rows,[],picture_limit=146)==[1]
+    for v in (None,120,135,161,float('nan')):
+        assert not ap.endpoints(rows,[],picture_limit=v)
+    rows[-1]['text']='但是还需要一个前提。'
+    assert not ap.endpoints(rows,[],picture_limit=146)

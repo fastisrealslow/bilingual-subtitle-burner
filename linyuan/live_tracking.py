@@ -653,7 +653,10 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         if other_score>=threshold:other_candidates.append((other_score,face))
                 small_target_frames+=int(small_target and not candidates)
                 if guest_only and len(candidates)!=1 and dip is None:
-                    raise ValueError('该镜头未核实林园，不能切换到其他人')
+                    exc=ValueError('该镜头未核实林园，不能切换到其他人')
+                    if n>0 and len(detected)==1 and not small_target and matched>=n*.8:
+                        exc.guest_end_limit=(first_frame+n)/fps
+                    raise exc
                 if candidates or dip is not None:
                     if candidates:
                         score,face,primary=max(candidates,key=lambda row:row[0])
