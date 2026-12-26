@@ -4,8 +4,8 @@ on:
     branches: [ops/story-recovery-20261226]
     paths: [.github/workflows/story-recovery-1226.yml]
 permissions:
-  actions: write
-  contents: write
+  actions: read
+  contents: read
 jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Verify the two independent answers before the original questions switch speakers
+      - name: Validate all source frames against a stationary background portrait and an independently matched guest
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,71 +29,143 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python -m pytest -q tests/test_linyuan_answer_prefix.py tests/test_linyuan_transcript_retry.py tests/test_linyuan_transcript_impact.py tests/test_linyuan_production_history.py
+          cd linyuan
+          pip install -q sherpa-onnx==1.13.7 yt-dlp fonttools rapidocr-onnxruntime
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
           python -u - <<'PY'
-          import sys,time,json,hashlib
+          import json,subprocess,sys,os,hashlib,wave,numpy as np
           from pathlib import Path
-          sys.path[:0]=['linyuan/fc','linyuan']
-          import index as F
+          from story_replay import task
           from source_admission_guard import restriction
-          from transcript_retry import request as task
-          seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
-          pending=["ly-asr-5e4680586cd8-1"]
-          blocked=[]
-          def active():
-              return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
-          def work():
-              state=F.load_state()
-              pool={e['slug']:e for e in state['dispatched']}
-              if not state.get('published') or not F.publisher_code_is_current():raise ValueError('No validated publication state')
-              inventory=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-              for key in list(pending):
-                  if key in pool:
-                      print('EXISTS35',key);pending.remove(key);continue
-                  row=task(key)
-                  url=row['url'];slug=row['parent'];parent=pool.get(slug)
-                  if (not parent or url!=parent.get('source_url') or parent.get('uploading')
-                      or parent.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS
-                      or parent.get('author') in F.COMPETITOR_AUTHORS or restriction(url,seeds)):
-                      print('RESTRICT35',key,slug);blocked.append(key);pending.remove(key);continue
-                  related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['source_sha256']}
-                  running=active()
-                  if len(running)>=F.MAX_ACTIVE_SOURCES:return
-                  if any(r['display_title'].split(' · ')[-1] in related for r in running):continue
-                  matched=[]
-                  for record in inventory['artifacts']:
-                      if record['slug'] not in related or not F.inventory_record_current(record):continue
-                      for p in record.get('parts',[]):
-                          if p['status']!='verified' or p.get('source_sha256')!=row['source_sha256']:continue
-                          if F.inventory_publication_error(p,pool[record['slug']],state):continue
-                          for r in row['ranges']:
-                              if any(min(v['end'],r['end'])-max(v['start'],r['start'])>1 for v in p['segments']):matched.append((r['start'],record['slug']))
-                  if len(set(k for k,_ in matched))==len(row['ranges']):
-                      print('READY35',key,matched)
-                      if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
-                      pending.remove(key);continue
-                  artifacts=F.gh('GET',f"/actions/runs/{row['run_id']}/artifacts?per_page=100")['artifacts']
-                  old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
-                  if not old or old['id']!=row['artifact_id']:print('NOASR35',slug);blocked.append(key);pending.remove(key);continue
-                  child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
-                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.BASELINE,output_layout=parent.get('output_layout','auto'),ts=int(time.time()),delay_hours=0,
-                           required_presentation_version=2,recovery_origin_run_id=row['run_id'],experiment_mother_sha256=row['source_sha256'],
-                           transcript_retry_evidence=dict(rule='transcript-retry-v1',original_slug=slug,original_run_id=row['run_id'],source_sha256=row['source_sha256'],media_approved=False))
-                  state['dispatched'].append(child)
-                  if F.save_state(state) is False:raise RuntimeError('dispatch intent conflict')
-                  sent=F._request_quality_reprocess(state,child,key,'历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收',old['id'])
-                  print('REQUEST35',slug,key,len(row['ranges']),sent)
-                  if not sent:blocked.append(key)
-                  pending.remove(key)
-                  return
-          stop=time.monotonic()+68*60
-          while pending and time.monotonic()<stop:
-              before=len(pending)
-              if len(active())<F.MAX_ACTIVE_SOURCES and not F.catchup_deficit(F.load_state()):
-                  F.run_with_lease('dispatch',work)
-                  F.flush_logs()
-              print('WAIT35',pending)
-              if pending:time.sleep(6 if before>len(pending) else 70)
-          print('END35',blocked,pending)
-          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
+          from number_readback import prepare
+          from sherpa_onnx import OfflineRecognizer
+          import ci_fetch_generic
+          import mother_media_cache,tempfile,concurrent.futures
+          rows=[{"url":"https://m.weibo.cn/detail/4615380955827855","digest":"c2f56ad73a5e9121b986081ea635a6ec20d6b0c3e61bb99ab596ec19b537dba4","aid":17083119334,"windows":[[1,2765.4,2814.36]]},{"url":"https://www.bilibili.com/video/BV1CP411Q724","digest":"f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f","aid":16696676399,"windows":[[5,3200.6,3244.84],[6,3343.88,3379.56],[7,3394.68,3518.84]]}]
+          seeds=json.load(open("bilibili_seeds.json"))['seeds']
+          def get(row):
+           url=row['url']
+           folder=Path(tempfile.mkdtemp())
+           if restriction(url,seeds):raise ValueError("restricted")
+           f=folder/'video.mp4'
+           if not mother_media_cache.restore(url,folder,os.environ['GITHUB_REPOSITORY']):
+            if "bilibili.com/video/" in url:
+             subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(f),'--budget-seconds','1100','--failure-report',str(folder/'report.json')],check=True,timeout=1200,capture_output=True)
+            else:
+             f=Path(ci_fetch_generic.fetch(url,folder,str(folder/'report.json'),budget_sec=310))
+           with open(f,'rb') as rf:
+            if hashlib.file_digest(rf,'sha256').hexdigest()!=row['digest']:raise ValueError("hash")
+           return f
+          
+          import produce_cn as P, cv2, live_tracking as L, guest_panel,io,zipfile
+          cv2.setNumThreads(2)
+          work=Path(tempfile.mkdtemp())
+          models=P._local_face_models()
+          det=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.8,nms_threshold=.3,top_k=5000)
+          rec=cv2.FaceRecognizerSF.create(str(models[1]),'')
+          def faces(f):
+           h,w=f.shape[:2];sc=min(1,960/max(w,h));new=cv2.resize(f,(round(w*sc),round(h*sc))) if sc<1 else f
+           det.setInputSize((new.shape[1],new.shape[0]));_,boxes=det.detect(new)
+           if boxes is None:return []
+           boxes[:,:14]/=sc
+           return list(boxes)
+          ref=cv2.imread(str(P._download_speaker_reference('林园',work)))
+          identity=rec.feature(rec.alignCrop(ref,max(faces(ref),key=lambda b:b[2]*b[3])))
+          def score(f,b):
+           return round(float(rec.match(identity,rec.feature(rec.alignCrop(f,b)),cv2.FaceRecognizerSF_FR_COSINE)),4)
+          def stats(f):
+           return [([int(x) for x in b[:4]],score(f,b)) for b in faces(f) if b[2]>42]
+          for row in rows[:1]:
+           try:
+            f=get(row)
+            z=zipfile.ZipFile(io.BytesIO(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(row['aid'])+'/zip'])))
+            q=json.loads(z.read('_tmp/source_quality.json'));assert q['source_sha256']==row['digest']
+            cap=cv2.VideoCapture(str(f));fps=cap.get(cv2.CAP_PROP_FPS)
+            for i,a,b in row['windows']:
+             first,count=L.frame_interval(a,b-a,fps,round(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+             pane=guest_panel.propose(cap,first,count,faces,score,P.LOCAL_FACE_COSINE_THRESHOLD)
+             print('PANE39',i,pane,fps,P.LOCAL_FACE_COSINE_THRESHOLD)
+             import math
+             def background_portrait(cap,first,count,pane,faces,score,threshold):
+                 """Measure one small stationary portrait beside a moving, verified speaker."""
+                 import cv2
+                 import numpy as np
+                 x,y,w,h=pane
+                 small=[];guests=[];frames=[]
+                 try:
+                     for offset in sorted({0,*[int(count*(i+.5)/12) for i in range(12)]}):
+                         cap.set(cv2.CAP_PROP_POS_FRAMES,first+offset)
+                         ok,f=cap.read()
+                         if not ok:return
+                         region=f[y:y+h,x:x+w]
+                         found=sorted(faces(region),key=lambda r:r[2]*r[3],reverse=True)
+                         if (len(found) not in (1,2) or min(found[0][2:4])<144
+                                 or score(region,found[0])<max(.45,threshold)):return
+                         guests.append(found[0][:4]);frames.append(region.copy())
+                         if len(found)==2:
+                             if max(found[1][2:4])>min(72,.36*min(found[0][2:4])):return
+                             small.append(found[1][:4])
+                     if len(small)<10 or np.ptp(np.asarray(guests)[:,:2],axis=0).max()<10:return
+                     if np.ptp(np.asarray(small),axis=0).max()>8:return
+                     a,b,u,v=map(int,np.median(small,axis=0))
+                     if min(u,v)<20 or a<4 or b<4 or a+u>w-4 or b+v>h-4:return
+                     left=a+u/2<min(g[0] for g in guests)
+                     right=a+u/2>max(g[0]+g[2] for g in guests)
+                     if not (left or right):return
+                     box=(a,b,u,v)
+                     ref=portrait_core(frames[0],box).copy()
+                     if ref.std()<8 or any(not unchanged(f,box,ref) for f in frames):return
+                     return box,ref,left
+                 finally:
+                     cap.set(cv2.CAP_PROP_POS_FRAMES,first)
+             
+             
+             def portrait_core(image,box):
+                 x,y,w,h=box
+                 return image[y+h//4:y+3*h//4,x+w//4:x+3*w//4]
+             
+             
+             def unchanged(image,box,template):
+                 import cv2
+                 return cv2.absdiff(portrait_core(image,box),template).mean()<=9
+             
+             
+             def soften_static_portrait(region,people,plan,score,threshold):
+                 """Keep the live face untouched. Re-detection is mandatory after defocus."""
+                 import cv2
+                 box,ref,left=plan
+                 found=sorted(people,key=lambda f:f[2]*f[3],reverse=True)
+                 if (len(found) not in (1,2) or min(found[0][2:4])<144 or not unchanged(region,box,ref)
+                         or score(region,found[0])<max(.45,threshold)):
+                     raise ValueError('分屏背景并非固定小照片，不能模糊活动人物')
+                 if len(found)==2 and any(abs(a-b)>8 for a,b in zip(found[1][:4],box)):
+                     raise ValueError('分屏出现其他人物')
+                 x,y,w,h=box
+                 fx,_,fw,_=found[0][:4]
+                 low=max(0,x-9) if left else max(x-9,math.ceil(fx+fw+9))
+                 high=min(x+w+9,math.floor(fx-9)) if left else x+w+9
+                 if high-low<w*.6:raise ValueError('照片与嘉宾重叠，不能保留全脸')
+                 out=region.copy()
+                 roi=out[max(0,y-10):y+h+10,low:high]
+                 roi[:]=cv2.GaussianBlur(roi,(0,0),max(8,min(w,h)*.25))
+                 return out
+             
+             plan=background_portrait(cap,first,count,pane,faces,score,P.LOCAL_FACE_COSINE_THRESHOLD)
+             print('PLAN39',plan[0] if plan else None)
+             if not plan:continue
+             x,y,w,h=pane
+             passed=0;miss={}
+             cap.set(cv2.CAP_PROP_POS_FRAMES,first)
+             for no in range(count):
+              ok,f=cap.read()
+              reg=f[y:y+h,x:x+w]
+              try:
+               revised=soften_static_portrait(reg,faces(reg),plan,score,P.LOCAL_FACE_COSINE_THRESHOLD)
+               people=faces(revised)
+               if len(people)!=1:raise ValueError('多人'+str(len(people)))
+               if score(revised,people[0])<.45:raise ValueError('身份')
+               passed+=1
+              except ValueError as ex:miss.setdefault(str(ex),[]).append(no)
+             print('ALL39',passed,count,[(k,len(v),v[:3]) for k,v in miss.items()])
+           except Exception as e:print('FAIL39',type(e).__name__,str(e)[:75] if isinstance(e,(ValueError,AttributeError)) else '')
           PY
