@@ -10,7 +10,7 @@ jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 76
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Check production stock and publication receipts for the five original sources
+      - name: Finish any undispatched whole answers and match the eight ranges against actual delivery receipts
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,35 +29,125 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python - <<'PY'
-          import json,sys,time
+          python -m pytest -q tests/test_linyuan_story_replay.py tests/test_linyuan_native_recovery.py tests/test_linyuan_production_history.py
+          python -u - <<'PY'
+          import sys,time,json,hashlib
+          from pathlib import Path
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
-          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
-          s=F.load_state()
-          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-          parts_ready=set()
-          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
-          print('CHECK8 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
-          for slug,info in s['published'].items():
-           for part in info.get('parts') or [info]:
-            t=part.get('ts') or info.get('ts') or 0
-            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
-             print('CHECK8 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
-          for record in stock['artifacts']:
-           for v in record.get('parts',[]):
-            if F.experiment.actual_profile(v)==F.experiment.TREATMENT and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
-             print('CHECK8 ready',record['slug'],record.get('run_id'),v.get('index'),F.automatic_cover_policy_current(v,time.time()),v.get('segments'),v.get('title','')[:40])
-          print('CHECK8 inventory',ready['inventory_fresh'],ready['experiment_ready'])
-          for status in ('queued','in_progress'):
-           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
-            print('CHECK8 active',r['id'],r['display_title'],r['head_sha'][:8])
-          for t in targets:
-           a=[e for e in s['dispatched'] if e['slug']==t]
-           if not a:print('CHECK8 noentry',t);continue
-           for e in [r for r in s['dispatched'] if r.get('source_url')==a[-1].get('source_url')][-8:]:
-            parts=[r for r in stock['artifacts'] if r['slug']==e['slug']]
-            print('CHECK8 source',t,e['slug'],e.get('editorial_profile'),e.get('failed'),e.get('source_quality_rejected'),e.get('uploading'),bool(e["slug"] in s['published']),str(e.get('quality_failure',''))[:60])
-            for p in parts[-1:]:
-             print('CHECK8 record',p['slug'],p.get('run_id'),p.get('artifact_id'),F.inventory_record_current(p),[(v.get('status'),v.get('editorial_profile'),str(v.get('segments'))[:70],str(v.get('source_sha256',''))[:12]) for v in p.get('parts',[])[:7]])
+          from source_admission_guard import restriction
+          from story_replay import task
+          seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
+          plan=json.loads(Path('linyuan/story_replay_queue.json').read_text())
+          pending=['ly-story-replay-63c96ad9e3','ly-story-replay-13e2c0dcae','ly-story-replay-b41816afd9']
+          blocked=[]
+          def active():
+              return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
+          def work():
+              state=F.load_state()
+              pool={e['slug']:e for e in state['dispatched']}
+              if not state.get('published') or not F.publisher_code_is_current():raise ValueError('No validated publication state')
+              inventory=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+              for key in list(pending):
+                  if key in pool:
+                      print('EXISTS8',key);pending.remove(key);continue
+                  row=task(key)
+                  url=row['url'];slug=row['parent'];parent=pool.get(slug)
+                  if (not parent or url!=parent.get('source_url') or parent.get('uploading')
+                      or parent.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS
+                      or parent.get('author') in F.COMPETITOR_AUTHORS or restriction(url,seeds)):
+                      print('RESTRICT8',key,slug);blocked.append(key);pending.remove(key);continue
+                  related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['sha']}
+                  running=active()
+                  if len(running)>=F.MAX_ACTIVE_SOURCES:return
+                  if any(r['display_title'].split(' · ')[-1] in related for r in running):continue
+                  matched=[]
+                  for record in inventory['artifacts']:
+                      if record['slug'] not in related or not F.inventory_record_current(record):continue
+                      for p in record.get('parts',[]):
+                          if p['status']!='verified' or p.get('source_sha256')!=row['sha'] or p.get('editorial_profile')!=F.experiment.TREATMENT:continue
+                          if F.inventory_publication_error(p,pool[record['slug']],state):continue
+                          for r in row['ranges']:
+                              if any(abs(v['start']-r['start'])<.02 and abs(v['end']-r['end'])<.02 for v in p['segments']):matched.append((r['start'],record['slug']))
+                  if matched and len(set(k for k,_ in matched))==len(row['ranges']):
+                      print('READY8',key,matched)
+                      if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
+                      pending.remove(key);continue
+                  artifacts=F.gh('GET',f"/actions/runs/{row['run_id']}/artifacts?per_page=100")['artifacts']
+                  old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
+                  if not old:print('NOASR8',slug);blocked.append(key);pending.remove(key);continue
+                  child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
+                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.TREATMENT,output_layout='landscape',ts=int(time.time()),delay_hours=0,
+                           experiment_parent_slug=slug,experiment_mother_sha256=row['sha'],
+                           title_recovery_evidence=dict(rule='native-replay-8',original_slug=slug,original_run_id=row['run_id'],source_sha256=row['sha'],media_approved=False))
+                  state['dispatched'].append(child)
+                  if F.save_state(state) is False:raise RuntimeError('dispatch intent conflict')
+                  sent=F._request_quality_reprocess(state,child,key,'指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收',old['id'])
+                  print('REQUEST8',slug,key,len(row['ranges']),sent)
+                  if not sent:blocked.append(key)
+                  pending.remove(key)
+                  return
+          stop=time.monotonic()+284*60
+          def done(run):
+              return F.gh('GET',f'/actions/runs/{run}')['status']=='completed'
+          while time.monotonic()<stop:
+              if done(51894519364):break
+              time.sleep(90)
+          if not done(51894519364):raise RuntimeError('Previous dispatch still active')
+          while pending and time.monotonic()<stop:
+              before=len(pending)
+              running=active()
+              if len(running)<F.MAX_ACTIVE_SOURCES:
+                  present={r['display_title'].split(' · ')[-1] for r in running}
+                  needs=False
+                  pool0=F.load_state()['dispatched']
+                  for key in pending:
+                      candidate=plan[key]
+                      if any(e['slug']==key for e in pool0) or not any(e['slug'] in present and (e.get('source_url')==candidate['url'] or e.get('experiment_mother_sha256')==candidate['sha']) for e in pool0):
+                          needs=True
+                  if not needs:
+                      time.sleep(90)
+                      continue
+                  F.run_with_lease('dispatch',work)
+                  F.flush_logs()
+              print('WAIT8',pending)
+              if pending:time.sleep(9 if before>len(pending) else 90)
+          print('END8',blocked,pending)
+          import os
+          all_keys=set(plan)|{'ly-story-replay-178a0342f9-r2'}
+          time.sleep(35)
+          while time.monotonic()<stop and any(r['display_title'].split(' · ')[-1] in all_keys for r in active()):
+              time.sleep(105)
+          def report():
+              state=F.load_state()
+              stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+              current=set()
+              info=F.source_inventory(state,stock,ready_parts=current)
+              if not info['inventory_fresh']:raise ValueError('No fresh inventory')
+              rows=[]
+              for key,item in plan.items():
+                  for q in item['ranges']:
+                      ref=(q['start'],q['end'])
+                      verified=[]
+                      for rec in stock['artifacts']:
+                          for p in rec.get('parts',[]):
+                              if p.get('source_sha256')!=item['sha'] or p.get('status')!='verified':continue
+                              if F.experiment.actual_profile(p)!=F.experiment.TREATMENT or p.get('render_mode')=='audio_card':continue
+                              if not any(abs(v['start']-ref[0])<.02 and abs(v['end']-ref[1])<.02 for v in p.get('segments',[])):continue
+                              status='已验片，待核对'
+                              if (rec['artifact_id'],p['index'],p.get('sha256')) in current and F.automatic_cover_policy_current(p,time.time()):
+                                  status='正式待发'
+                              for receipt in state['published'].get(rec['slug'],{}).get('parts',[]):
+                                  if receipt.get('bvid') and receipt.get('status')!='skipped' and (receipt.get('fingerprints') or {}).get('sha256')==p.get('sha256'):
+                                      status='已投稿 '+receipt['bvid']
+                              verified.append(status+' · '+rec['slug']+' · '+str(rec['run_id']))
+                      rows.append('| '+item['parent']+' | '+str(ref[0])+'–'+str(ref[1])+' | '+(' / '.join(verified) or '未匹配到合格成片')+' |')
+              return ['## 现场故事原选段核对',time.strftime('北京时间 %m-%d %H:%M',time.gmtime(time.time()+28800)),'','| 母片 | 起止秒数 | 正式库存与发布台账 |','|---|---|---|']+rows
+          for i in range(7):
+              lines=report()
+              print('\n'.join(lines))
+              if time.monotonic()>=stop or i==6:break
+              time.sleep(120)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: print('\n'.join(lines),file=f)
+          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
           PY
