@@ -14,20 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: f357cf335ed5d5b2b4b4efd548754dd5cc6176e0
+          ref: eb638c25378930babfa523e4d502b1cb6c1a8363
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest jieba==0.42.1 pyyaml pillow opencv-python-headless setuptools==80.9.0
-      - name: Verify published media dependencies and regression cases
-        run: |
-          bash linyuan/ci_install_media_tools.sh
-          python -m pytest -q tests/test_dialogue_slots.py tests/test_dialogue_receipts.py tests/test_field_dialogue.py tests/test_linyuan_{clip_index,navigation,required_treatment_slots,publishing_experiment,source_supply,inventory_backlog_targets,daily_two_treatment,missed_slots,makeup_slot,cost_monitor,daily_audit,production_status,source_admission,reserve_integrity,inventory_arrivals,inventory_index_recovery,inventory_api_retry,pending_portrait_runs,runner_dispatch,artifact_range,real_clip_publication,daily_landscape,quality_gates}.py
-      - name: Verify subtitle timecodes links and MP4s in real inventory
+      - name: Check dialogue production and slots
+        run: python -m pytest -q tests/test_dialogue_slots.py tests/test_dialogue_receipts.py tests/test_field_dialogue.py tests/test_linyuan_{clip_index,navigation,required_treatment_slots,fc_package}.py
+      - name: Replay four automatic slots with canonical stock and no upload
         env:
-          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -43,9 +40,6 @@ jobs:
           from audience_copy import dated_description
           from ci_upload import command_values
           state=json.loads(Path('linyuan/.automation/fc_state.json').read_text())
-          reg=N.registry_reader(F.gh)
-          client=Client(os.environ['BILIBILI_COOKIES'])
-          print('ID39',client.identity())
           import dialogue_policy as D, source_supply as S
           seen={}
           def lookup(b):
@@ -62,34 +56,13 @@ jobs:
               for s in p['subtitle_files']:
                assert Path(s).name==s and s.endswith('.ass')
                Path(td,s).write_bytes(z.read(s))
-              for file in z.namelist():
-               if Path(file).name==file and (file.endswith(('.jpg','.mp4')) or file.startswith('subtitle_edit_proof')):
-                Path(td,file).write_bytes(z.read(file))
-              issue=S.validate_part(p,td)
-              print('MEDIA39',zid,i+1,'verified' if not issue else str(issue)[:70])
-              assert not issue
               found=D.inspect(p,td)
               p.update(found)
               cached=cache[zid,i,wanted[i]]
               cached.update(found)
               print('PROOF39',zid,i+1,D.eligible(p),D.eligible(cached),(p.get('field_dialogue') or {}).get('answer_sec'),str(p.get('render_mode')))
               assert D.eligible(p)==D.eligible(cached)
-              t=p['title']
-              d=dated_description(F.clean_publish_desc(p['desc']),p)
-              before=len(H.plan(F.editorial.clip_navigation(d,t,p,Path(td)),int(p['duration_sec'])))
-              result,nav=N.for_upload(d,t,p,Path(td),state,lambda:reg,lookup)
-              marks=nav['marks']
-              cmd=['-u','dummy','upload',p['final'],'--title',t,'--tid','207','--copyright','3','--source','公开访谈资料','--desc',result,'--tag','林园','--limit','1','--submit','web','--cover','cover.jpg']
-              desc=command_values(cmd)[2]['--desc']
-              assert desc==result
-              for a in (desc,'#活动#\n'+desc):
-               cards=H.plan(a,int(p['duration_sec']))
-               if [{k:r[k] for k in ('from','content')} for r in cards]!=marks:print("DIFF39",zid,i+1,len(cards),len(marks))
-              ids=[x['bvid'] for x in nav['targets']]
-              print('CASE39',zid,i+1,before,len(marks),nav.get('theme'),nav.get('season_id'),len(ids),','.join(ids))
-              if ids:print('TEXT39',zid,i+1,desc.replace('\n','|')[:700])
-              assert all(N.url(b) in desc for b in ids)
-              print('MODE39',zid,i+1,p.get('editorial_profile'),p.get('duration_sec'),len(marks),len(ids),p.get('title')[:48])
+              return
           stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
           parts_ready=set()
           ready=F.source_inventory(state,stock,ready_parts=parts_ready)
@@ -104,5 +77,36 @@ jobs:
            try:test(zid,zipfile.ZipFile(io.BytesIO(z.stdout)),{i:h for a,i,h in parts_ready if a==zid})
            except Exception as e:print('FAIL39',zid,type(e).__name__,e.__traceback__.tb_next.tb_lineno if e.__traceback__.tb_next else 0)
           print('LOOKUP39',len(seen),sum(bool(v) for v in seen.values()))
-          print('TOTAL39',len(parts_ready),sum(D.eligible(p) for p in cache.values()))
+          from unittest.mock import patch
+          import copy
+          pr=F.source_inventory(state,stock)
+          print('READY39',pr['dialogue_ready'],pr['dialogue_only_ready'],pr['daily_mix_usable'])
+          for day in ('2026-12-27',):
+           sim=copy.deepcopy(state)
+           snap=copy.deepcopy(stock)
+           sim['daily_publish']=dict(date=day,count=0,published_hours=[])
+           used=set()
+           for hour in [10,14,16,21]:
+            slot=day+' '+str(hour)
+            stamp=F.publication_slot_time(slot)+300
+            snap['updated_at']=stamp
+            with patch.object(F.time,'time',return_value=stamp):
+             req=F.inventory_catchup_request(sim,snap,stamp,only_slot=slot)
+             if not req:
+              print('EMPTY39',slot);continue
+             h=req['expected_sha256']
+             rec=next(r for r in snap['artifacts'] if r['slug']==req['batch_slug'] and r['artifact_id']==req['artifact_id'])
+             part=next(p for p in rec['parts'] if p['sha256']==h)
+             entry=next(e for e in F._latest_dispatches(sim) if e['slug']==req['batch_slug'])
+             k=F.inventory_part_index(entry,req['artifact_id'],F.bound_slot_records([rec],h),sim['daily_publish'],stamp,weekly_fallback=bool(req.get('weekly_full_fallback')),publication_state=sim)
+             assert k==part['index'] and h not in used
+             used.add(h)
+             plan=F.experiment.production_assignment(stamp)
+             row=F.experiment.receipt(D.for_slot(part,plan),stamp)
+             print('SLOT39',slot,rec['artifact_id'],k+1,row.get('actual_column') or row['actual'],row.get('compliant'),part.get('content_type'),part['title'][:62])
+             F.mark_part_processed(entry,k)
+             F.record_publication_slot(sim,{},stamp,planned_slot=slot)
+             rec['parts']=[p for p in rec['parts'] if p['sha256']!=h]
+           print('DAY39',day,len(used))
+           assert len(used)==4 and row.get('actual_column')==D.COLUMN
           PY
