@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798321239,
+  "updated_at": 1798321597,
   "inventory_updated_at": 1798321222,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8982,
+      "shortfall": 1018
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -951,7 +951,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798321235,
+    "updated_at": 1798321593,
     "records": 25649,
     "video_records": 22956,
     "initial_candidates": 238,
@@ -1062,9 +1062,9 @@
   },
   "counts": {
     "complete": 272,
-    "failed": 4186,
+    "failed": 4187,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 138,
     "validation_failed": 42,
     "experiment_fallback": 218,
@@ -93843,11 +93843,11 @@
     },
     {
       "slug": "ly-1218-d8d198",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（持有最能赚钱的公司并坚定持有）有理由（规模小、等长大、不看涨跌）支撑，结尾以'赚钱机器太少，这是市场最大的风险'收束，自然完成回答。；原文问题：[[\"我急涨，我等他长大了，我找的很大老板。\", \"'我急涨'出现两次（句3、句4），语义不明，可能为'我急涨'（股价急涨）或其他同音词，影响对持有策略逻辑的理解。\"], [\"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"'全全中国'重复，可能为口吃或字幕识别问题，不影响理解但记录。\"]]",
       "signature": {
         "ts": 1798320331,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -146177,5 +146177,22 @@
       "run_number": 8077,
       "display_title": "中文源出片 · ly-1218-d8d198"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 24,
+    "at_least_120s": 5,
+    "unknown_or_conflicting": 0,
+    "share": 0.20833333333333334,
+    "required_at_current_total": 15,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-19T21:46:37+00:00",
+      "end": "2026-12-26T21:46:37+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
