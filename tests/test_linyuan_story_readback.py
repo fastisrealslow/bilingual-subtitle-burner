@@ -30,3 +30,25 @@ def test_year_modifier_preserves_number_quotes_and_timing():
         assert not apply(rows,p,dict(proof,**change))
     p['story_selection']['detail_quote']=rows[2]['text']
     assert not apply(rows,p,proof)
+
+
+def test_dated_answer_can_replace_only_generic_measure_evidence():
+    from story_readback import dated_detail
+    def evaluate(detail='产品数量并不多。',event='后来我一直持有。',middle='当时就买了。',hits=2):
+        subject='长江电力什么时候买的？'
+        date='二零一九年底以前买的。'
+        rows=[dict(start=i*7,end=i*7+6,text=q) for i,q in enumerate((subject,date,middle,event,detail))]
+        claim=dict(kind='company_case',subject_quote=subject,event_quote=event,detail_quote=detail,
+                   transcript_sha256=digest(''.join(c['text'] for c in rows)))
+        pick=dict(start=0,end=4,selection_method='source_question_answer_v2',story_selection=claim)
+        note=dict(cue_start=7,quote=date[:-1],sensevoice=2,paraformer=hits)
+        result=dated_detail(rows,pick,note)
+        assert result['story_selection']['event_quote']==event
+        assert result['story_selection']['transcript_sha256']==claim['transcript_sha256']
+        assert pick['story_selection']['detail_quote']==detail
+        return result['story_selection']['detail_quote']==date and note['previous_detail_quote']==detail
+    assert evaluate()
+    assert not evaluate(middle='那另一家呢？')
+    assert not evaluate(event='我也没有记下来。')
+    assert not evaluate(detail='理由是水电站的经营稳定。')
+    assert not evaluate(hits=1)

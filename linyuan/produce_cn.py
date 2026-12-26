@@ -4061,6 +4061,12 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
                      '不能把背景达到某个水平压成该对象已经或即将爆发的新判断。'
                      '以下仅是原文定位词，不批准任何事实或提问前提：'
                      +json.dumps(focus,ensure_ascii=False))
+            if ('c_candidates' in schema.get('properties',{}) and
+                    re.fullmatch(r'[零〇一二三四五六七八九]{4}年底以[前后](?:买|买入|卖|卖出)的。',story_evidence['detail_quote'])):
+                prompt+=('\n本次重点是交易时间和其后的实际行动。先写清对象，保留时间边界“年底以前”或“年底以后”，'
+                         '用原话对应的年份和完整动作，例如把句尾的“买的”自然表达为“买入”。'
+                         '不写其他比例、仓位数字或主持人猜测的价格；不得把产品数量改成持仓占比。'
+                         '只写有证据的过去经历，不得延伸成当下投资建议。')
         drafting = 'c_candidates' in schema.get('properties', {})
         messages=[{'role':'user','content':prompt}]
         profile=os.environ.get('LINYUAN_TITLE_DRAFT_PROFILE','production') if speaker=='林园' else 'production'

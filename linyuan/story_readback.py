@@ -57,7 +57,38 @@ def apply(rows,pick,proof):
     claim=pick['story_selection']
     quotes={k:claim[k] for k in ('kind','subject_quote','event_quote','detail_quote')}
     next_pick=validate_choices(revised,[pick],dict(choices=[dict(index=0,**quotes)]))[0]
-    return revised,next_pick,dict(proof,cue_start=row['start'],original=old,display_time_interpolated=True)
+    note=dict(proof,cue_start=row['start'],original=old,display_time_interpolated=True)
+    return revised,dated_detail(revised,next_pick,note),note
+
+
+def dated_detail(rows,pick,note):
+    """Prefer a complete, source-verified answer to a generic measure noun.
+
+    Only change the title evidence, keeping the speaker, event, full text,
+    original detail in the audit trail, and all independent title checks.
+    """
+    from publishing_experiment import title_focus
+    claim=pick['story_selection']
+    if claim.get('kind')!='company_case' or claim.get('company_holding_evidence_version'):return pick
+    quote=note.get('quote','')
+    if (not re.fullmatch(r'[一二][零〇一九][零〇一二三四五六七八九]{2}年底以[前后](?:买|买入|卖|卖出)的',quote)
+            or note.get('sensevoice')!=2 or note.get('paraformer')!=2):return pick
+    detail=quote+'。'
+    text=''.join(c['text'] for c in rows)
+    if (digest(text)!=claim.get('transcript_sha256') or text.count(detail)!=1
+            or not any(c['start']==note['cue_start'] and c['text']==detail for c in rows)
+            or not text.index(claim['subject_quote'])<text.index(detail)<text.index(claim['event_quote'])
+            or re.search('[？?]',text.split(detail,1)[1].split(claim['event_quote'],1)[0])):return pick
+    focus=title_focus(claim)
+    if (not focus['subjects'] or ''.join(focus['subjects']) not in claim['subject_quote'] or not focus['details']
+            or not set(focus['details'])<={'数量','产品数量','比例','份额','总量','数目','占比','金额'}
+            or not re.search('持有|持仓|买入|卖出|建仓|清仓|减持|增持',claim['event_quote'])):return pick
+    choice={k:claim[k] for k in ('kind','subject_quote','event_quote')}
+    choice.update(index=0,detail_quote=detail)
+    try:revised=validate_choices(rows,[pick],dict(choices=[choice]))[0]
+    except (IndexError,ValueError):return pick
+    note['previous_detail_quote']=claim['detail_quote']
+    return revised
 
 
 def review(src, rows, pick, directory, *, issues=None):
