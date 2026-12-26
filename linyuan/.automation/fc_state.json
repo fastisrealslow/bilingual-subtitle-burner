@@ -267363,28 +267363,14 @@
    "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-story-replay-63c96ad9e3-p2-r2",
-    "run_id": 51918084974,
-    "artifact_id": 17901265959,
+    "run_id": 52021042185,
+    "artifact_id": 17940282503,
     "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "5d92a75ff73a360b6e1fe1b7332550e3af56299387157708dc59abd295c05354",
-     "duration_sec": 1437.66,
-     "resolution": {
-      "width": 1278,
-      "height": 720,
-      "short_edge": 720
-     },
-     "source_url": "https://m.weibo.cn/detail/5152524806654295"
-    },
+    "source_context": null,
     "failures": [
      {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论白酒估值，此处‘万宝路’为烟草品牌，与‘陈饮食商品’（疑似‘成瘾性商品’）的类比逻辑断裂，且前句提及‘三十七倍’后直接跳至具体品牌名，缺乏过渡，极可能是语音识别将‘成瘾性’或类似发音误转为‘万宝路’。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", "
-     },
-     {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"就是茅台已经没有进入你的买入，这个。\", \"suspect_quote\": \"没有进入你的买入\", \"kind\": \"unintelligible_term\", \"reason\": \"语义不通，疑似将“不再买入”或特定动作误识别为“没有进入你的买入”，存在严重识别污染。\"}, {\"sentence_id\": 3, \"quote\": \"就茅台在十。\", \"suspect_quote\": \"就茅台在十\", \"kind\": \"unintelligible_term\", \"reason\": \"句子截断，缺少谓语和宾语，无法构成完整语义，"
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：render"
      }
     ]
    },
@@ -267395,9 +267381,9 @@
     "name": "production-reject-ly-story-replay-63c96ad9e3-p2-r2",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论白酒估值，此处‘万宝路’为烟草品牌，与‘陈饮食商品’（疑似‘成瘾性商品’）的类比逻辑断裂，且前句提及‘三十七倍’后直接跳至具体品牌名，缺乏过渡，极可能是语音识别将‘成瘾性’或类似发音误转为‘万宝路’。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单字母'p'在金融语境下无明确指代，结合上下文‘三十个’，应为‘PE（市盈率）’的误识，属于单位/术语不明。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"‘过一千股价茅台’语义不通，疑似将‘超过一千亿市值的茅台’或类似表达误转，存在截断数值和含义不明问题。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"‘赚泡沫的钱，不醉’中‘不醉’不符合口语习惯，应为‘不追’或‘不醉’的误听，但结合语境‘赚泡沫的钱’后接否定动作，更可能是‘不追’被误识为‘不醉’，属于实际矛盾数字或含义不明的否定。\"}]",
+   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
    "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failure_stage": "quality-service",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
      "run_id": 51918084974,
@@ -267407,8 +267393,10 @@
    },
    "source_check_exhausted": false,
    "recovery_origin_run_id": 51918084974,
-   "source_check_run_id": 51918084974,
-   "source_check_attempts": 1
+   "source_check_run_id": 52021042185,
+   "source_check_attempts": 1,
+   "source_check_report_id": 17940282503,
+   "source_check_retry_after": 1798328070
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -267449,8 +267437,8 @@
    "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-story-replay-b41816afd9-r2",
-    "run_id": 51902799777,
-    "artifact_id": 17894254022,
+    "run_id": 52021061908,
+    "artifact_id": 17941211523,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -267466,19 +267454,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"组合里面会有多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"‘支票’在医药投资语境下语义不通，极可能是‘支数’（股票数量）的听写错误。虽四次原文一致，但属真实专名/数值单位错误，必须依赖音频确认。\"}, {\"sentence_id\": 15, \"quote\": \"啊，一般来说会多少支票？\", \"suspect_quote\": \"啊，一般来说会多少支票？\", \"kind\": \"unintelligible_te"
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由、结论均有完整原话支撑，结尾'最后就选的是金子'是完整判断，自然收束。；原文问题：[[\"组合我应该有二十支。\", \"'支票'疑为'支股'或'支票'的同音误识，影响对组合具体构成的理解\"]]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 51902799777,
-    "artifact_id": 17894254022,
+    "run_id": 52021061908,
+    "artifact_id": 17941211523,
     "name": "production-reject-ly-story-replay-b41816afd9-r2",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"组合里面会有多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"‘支票’在医药投资语境下语义不通，极可能是‘支数’（股票数量）的听写错误。虽四次原文一致，但属真实专名/数值单位错误，必须依赖音频确认。\"}, {\"sentence_id\": 15, \"quote\": \"啊，一般来说会多少支票？\", \"suspect_quote\": \"啊，一般来说会多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"同上，‘支票’应为‘支数’或‘只’等数量单位，属数值单位矛盾/错字，需音频核实。\"}, {\"sentence_id\": 17, \"quote\": \"组合我应该有二十支。\", \"suspect_quote\": \"组合我应该有二十支。\", \"kind\": \"unintelligible_term\", \"reason\": \"‘二十支’承接前文‘多少支票’，若‘支票’确为错字，则此处单位亦需音频确认是否为‘支数’或‘只’；且复听记录中该句两种模型命中数为 [0, 2]，存在不一致风险。\"}, {\"sentence_id\": 21, \"quote\": \"二十支。\", \"suspect_quote\": \"二十支。\", \"kind\": \"unintelligible_term\", \"reason\": \"重复确认数量，但单位‘支’仍存疑（是否应为‘支数’或‘只’），且前文‘支票’错误未解决，整体语义依赖音频澄清。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由、结论均有完整原话支撑，结尾'最后就选的是金子'是完整判断，自然收束。；原文问题：[[\"组合我应该有二十支。\", \"'支票'疑为'支股'或'支票'的同音误识，影响对组合具体构成的理解\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
