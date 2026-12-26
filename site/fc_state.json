@@ -266244,7 +266244,44 @@
    "quality_reprocess_artifact_id": 16726602154,
    "last_retry": 1798288346,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-815eae3a58df-2",
+    "run_id": 51948207311,
+    "artifact_id": 17913406132,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "815eae3a58df8c6174e5b107433efdd6073c547f8704287c20931b7ebbc3d38d",
+     "duration_sec": 3316.53,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5237266324656173"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 45, \"quote\": \"我这汉汉江呃，他他儿子告诉我：要多活。\", \"suspect_quote\": \"汉江呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“汉江”为地理名词，此处语境明显指代人名或特定称呼，属严重识别污染；“呃”为填充词不应保留。\"}, {\"sentence_id\": 52, \"quote\": \"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"suspect_quote\": \"陈寅\", \"kind\": \"unintelligible_term\", \"reason\": \"“陈寅”"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "成片动态窗口目标人物不足5/6帧：3/6"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51948207311,
+    "artifact_id": 17913406132,
+    "name": "production-reject-ly-asr-815eae3a58df-2",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 45, \"quote\": \"我这汉汉江呃，他他儿子告诉我：要多活。\", \"suspect_quote\": \"汉江呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“汉江”为地理名词，此处语境明显指代人名或特定称呼，属严重识别污染；“呃”为填充词不应保留。\"}, {\"sentence_id\": 52, \"quote\": \"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"suspect_quote\": \"陈寅\", \"kind\": \"unintelligible_term\", \"reason\": \"“陈寅”非已知人物或概念，结合上下文“改变不了”，应为语音识别错误导致的无意义专名。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "BV1oM1QYtEZS",
@@ -266315,7 +266352,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
@@ -266386,7 +266424,8 @@
    },
    "last_error": "嵌入字幕的成片不能充当无字原画",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/7SJ5ksCXgx08yUGGfzaM0104120b7kkf0E040.mp4",
@@ -266424,7 +266463,48 @@
    "quality_reprocess_artifact_id": 16717440735,
    "last_retry": 1798288915,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-5e4680586cd8-2",
+    "run_id": 51949247192,
+    "artifact_id": 17913441625,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5e4680586cd8bb9b39e294bc89de0c1bf0c66885ba9a9d0df171231946e54237",
+     "duration_sec": 3006.1,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5316608176424681"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "固定分屏第0帧无法独立确认林园"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "第 1 帧无法确认单一完整人物，保留原版"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "固定分屏第0帧无法独立确认林园"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51949247192,
+    "artifact_id": 17913441625,
+    "name": "production-reject-ly-asr-5e4680586cd8-2",
+    "retained": true
+   },
+   "last_error": "固定分屏第0帧无法独立确认林园",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "BV1CP411Q724",
@@ -428875,6 +428955,20 @@
    "video_id": "BV1oM1QYtEZS",
    "ts": 1798289643,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-asr-5e4680586cd8-2",
+   "key": "ly-asr-5e4680586cd8-2",
+   "video_id": "https://f.video.weibocdn.com/u0/7SJ5ksCXgx08yUGGfzaM0104120b7kkf0E040.mp4",
+   "ts": 1798290328,
+   "error": "固定分屏第0帧无法独立确认林园"
+  },
+  {
+   "slug": "ly-asr-815eae3a58df-2",
+   "key": "ly-asr-815eae3a58df-2",
+   "video_id": "https://f.video.weibocdn.com/u0/0ncUnCIugx08t9osgKs80104120mzxmo0E080.mp4",
+   "ts": 1798290330,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 45, \"quote\": \"我这汉汉江呃，他他儿子告诉我：要多活。\", \"suspect_quote\": \"汉江呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“汉江”为地理名词，此处语境明显指代人名或特定称呼，属严重识别污染；“呃”为填充词不应保留。\"}, {\"sentence_id\": 52, \"quote\": \"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"suspect_quote\": \"陈寅\", \"kind\": \"unintelligible_term\", \"reason\": \"“陈寅”非已知人物或概念，结合上下文“改变不了”，应为语音识别错误导致的无意义专名。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
