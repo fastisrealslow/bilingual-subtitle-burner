@@ -263549,8 +263549,8 @@
    "publish_time": "2026-02-23T10:48:27+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-dcbd8b",
-    "run_id": 50579376390,
-    "artifact_id": 17347565809,
+    "run_id": 51914865582,
+    "artifact_id": 17899870523,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -263570,13 +263570,13 @@
      }
     ]
    },
-   "source_check_report_id": 17347565809,
-   "source_check_run_id": 50579376390,
+   "source_check_report_id": 17899870523,
+   "source_check_run_id": 51914865582,
    "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "failure_stage": "quality-service",
    "source_check_attempts": 4,
-   "failed": false,
-   "source_check_exhausted": false,
+   "failed": true,
+   "source_check_exhausted": true,
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 50312942007,
@@ -263613,7 +263613,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-25T11:15:00+00:00"
+   "publish_time": "2026-12-25T11:15:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-e1d772",
+    "run_id": 51914886394,
+    "artifact_id": 17900120039,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8fb25b34657ab172f0477a50dc33d8bf075c8e7883e66cdbc1791f31b676c013",
+     "duration_sec": 74.24,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1bPShzyE88"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51914886394,
+    "artifact_id": 17900120039,
+    "name": "production-reject-ly-1226-e1d772",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4404434560074750",
@@ -425551,6 +425588,13 @@
    "key": "bilibili_search:BV1xGShzuEHX",
    "video_id": "BV1xGShzuEHX",
    "ts": 1798270826,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1226-e1d772",
+   "key": "bilibili_search:BV1bPShzyE88",
+   "video_id": "BV1bPShzyE88",
+   "ts": 1798270839,
    "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
