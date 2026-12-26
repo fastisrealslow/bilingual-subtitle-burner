@@ -16,7 +16,7 @@ def task(slug):
     if single:
         index=int(slug[-4])-1
         slug=slug[:-6]
-    elif slug=='ly-story-replay-178a0342f9-r3':slug=slug[:-3]
+    elif slug.endswith('-r3'):slug=slug[:-3]
     else:slug=slug.removesuffix('-r2')
     if slug not in rows:
         raise ValueError('没有对应的现场故事重试任务')

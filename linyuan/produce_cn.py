@@ -6514,8 +6514,10 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 except (ValueError,TypeError) as exc:
                     raise EditorialReviewUnavailable('独立文字识别疑点审核不可用：'+str(exc)) from exc
                 if not audit['passed']:
-                    raise VisualQualityError('原始ASR存在影响理解的疑点，禁止猜改后发布：'
+                    failure=VisualQualityError('原始ASR存在影响理解的疑点，禁止猜改后发布：'
                                              +json.dumps(audit['issues'],ensure_ascii=False))
+                    failure.story_asr_issues=audit['issues']
+                    raise failure
                 argument_review={**argument_review,'transcript_audit':audit}
             cw = copywrite(
                 cues, sel, speaker, occasion, api_key, work, pick_cache_suffix,
@@ -7905,6 +7907,7 @@ def main():
             json.loads(inventory_path.read_text()),source_report.get('source_sha256'),
             args.slug,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
     from exhausted_stories import exhausted_ranges
+    turn_cues={}
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
@@ -7920,7 +7923,7 @@ def main():
         if retry_parts is not None and ci+1 not in retry_parts:
             continue
         suffix = "" if len(work_items) == 1 else f"_{ci + 1}"
-        seg_cues = cues[a:b + 1]
+        seg_cues = turn_cues.get(ci,cues[a:b + 1])
         target_sec = (COMPETITOR_13_DURATION_PROFILE[ci]
                       if args.target_parts else
                       (TARGET_SEC_MID if ci == mid_idx else TARGET_SEC))
@@ -7988,6 +7991,37 @@ def main():
             quarantine_part(out, suffix)
             rejected.append(failure)
             checkpoint()
+            # One nested complete turn per mother, only after an actual
+            # negative ASR audit. Insert before ordinary fallback. The next
+            # iteration runs publication, batch, cover and media checks anew.
+            issues=getattr(e,'story_asr_issues',None)
+            if (issues and not turn_cues and not baseline_backup and not queued
+                    and editorial.CONTENT_POLICY=='reference_v1'
+                    and automatic_only() and profile()==TREATMENT and args.require_live_video
+                    and args.split_highlights and args.speaker=='林园' and not args.include_full
+                    and not args.target_parts and retry_parts is None and curated is None
+                    and not args.dry_run and not os.environ.get('REPAIR_BVID')
+                    and publication_state and publication_state.get('published')
+                    and source_report.get('passed') is True and inventory_path.is_file()
+                    and len(preselected_picks or [])==1 and preselected_picks[0].get('story_selection')):
+                from story_turn import recover
+                try:
+                    turn=recover(seg_cues,preselected_picks[0],issues)
+                except (TypeError,ValueError,KeyError,IndexError) as problem:
+                    print('[完整问答] 无法核实新边界',type(problem).__name__,flush=True)
+                    turn=None
+                if turn:
+                    retained,pick=turn
+                    interval=(retained[0]['start'],retained[-1]['end'])
+                    if not editorial.verified_stock_duplicate([interval],verified_stock_ranges):
+                        turn_cues[ci+1]=retained
+                        work_items.insert(ci+1,(a,b,[pick]))
+                        if baseline_backup_start is not None:baseline_backup_start+=1
+                        initial_work_count+=1
+                        write_json(work/'story_turn.json',dict(original=[seg_cues[0]['start'],seg_cues[-1]['end']],
+                            interval=interval,proposal=pick,issues=issues,final_quality_approved=False))
+                        print('[完整问答] 保留原事件和细节，重新独立核验',interval,flush=True)
+                        continue
             exhausted=()
             if (not replay and not queued and ci+1==initial_work_count and source_picks and not metas and not selection_failures
                     and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
