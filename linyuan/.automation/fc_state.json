@@ -267027,7 +267027,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-24T11:40:38+08:00"
+   "publish_time": "2026-12-24T11:40:38+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-14ef00",
+    "run_id": 51995703130,
+    "artifact_id": 17932081758,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7f620dc161c2076ce34f1953815c8920d718dcf67fe1580648109d1408720e46",
+     "duration_sec": 923.55,
+     "resolution": {
+      "width": 1080,
+      "height": 1328,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5379615045716254"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51995703130,
+    "artifact_id": 17932081758,
+    "name": "production-reject-ly-1226-14ef00",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/0ncUnCIugx08t9osgKs80104120mzxmo0E080.mp4",
@@ -267138,8 +267171,8 @@
    "publish_time": "2024-10-12T12:34:36+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-ba7e55",
-    "run_id": 50531084805,
-    "artifact_id": 17329157934,
+    "run_id": 51998933664,
+    "artifact_id": 17931462945,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -267155,27 +267188,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"以后从那以后，我借鉴，我是没有。\", \"suspect_quote\": \"我是没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘没有’可能指代‘没有经验’或‘没有借鉴’，此处与上下文‘以后从那以后，我借鉴’逻辑矛盾，需核实原音确认是‘没有（做某事）’还是识别错误。\"}, {\"sentence_id\": 9, \"quote\": \"是因为奥运会的时候，我们有一个我妈的一个同学的女儿，他就拿了个苹果手机。\", \"suspect_quote\": \"我妈的一个同学的女儿"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾以具体故事结尾（句6），故事本身构成完整的解释，不需要额外的总结句。；原文问题：[[\"是因为奥运会的时候，我们有一个我妈的一个同学的女儿，他就拿了个苹果手机。\", \"「我妈的一个同学的女儿，他就拿了个苹果手机」中「他」指代不清，且整句逻辑关系（送苹果与股价低的关系）表述模糊，可能影响对核心论点的理解。\"]]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50531084805,
-    "artifact_id": 17329157934,
+    "run_id": 51998933664,
+    "artifact_id": 17931462945,
     "name": "production-reject-ly-1219-ba7e55",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"以后从那以后，我借鉴，我是没有。\", \"suspect_quote\": \"我是没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘没有’可能指代‘没有经验’或‘没有借鉴’，此处与上下文‘以后从那以后，我借鉴’逻辑矛盾，需核实原音确认是‘没有（做某事）’还是识别错误。\"}, {\"sentence_id\": 9, \"quote\": \"是因为奥运会的时候，我们有一个我妈的一个同学的女儿，他就拿了个苹果手机。\", \"suspect_quote\": \"我妈的一个同学的女儿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘我妈的一个同学的女儿’表述冗长且口语化，可能存在识别污染或省略，需核实原音确认具体人物关系及是否应为其他表达。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾以具体故事结尾（句6），故事本身构成完整的解释，不需要额外的总结句。；原文问题：[[\"是因为奥运会的时候，我们有一个我妈的一个同学的女儿，他就拿了个苹果手机。\", \"「我妈的一个同学的女儿，他就拿了个苹果手机」中「他」指代不清，且整句逻辑关系（送苹果与股价低的关系）表述模糊，可能影响对核心论点的理解。\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -267213,8 +267238,8 @@
    "publish_time": "2025-06-20T00:29:45+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-4af4ba",
-    "run_id": 50500939217,
-    "artifact_id": 17317390696,
+    "run_id": 51998956229,
+    "artifact_id": 17932371175,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -267230,27 +267255,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"这这王光春以前就是在说：这五粮液就是印钞机。\", \"suspect_quote\": \"王光春\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：上下文讨论五粮液品牌与“印钞机”比喻，此处出现的人名“王光春”在白酒行业语境下极不合理（非知名高管或关联人物），疑似将“王明辉”或其他发音相近的姓名误识，需音频核实。\"}, {\"sentence_id\": 20, \"quote\": \"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"suspect_quote\": \""
-     },
-     {
-      "stage": "part-quality",
-      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；现场封面未找到与林园参考照匹配的人脸；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"昨天跟跟董事长，大家都需要钱，是吧？\", \"suspect_quote\": \"跟跟董事长\", \"kind\": \"unintelligible_term\", \"reason\": \"重复的“跟”字导致身份指代不明，无法确认是“跟董事长”还是其他称呼。\"}, {\"sentence_id\": 2, \"quote\": \"咱们还是你你存个五百亿，存个一一千亿就够了，是吧？\", \"suspect_quote\": \"存个五百亿，存个一一千亿\", \"kind\": \"unintelligible_term\", \"reason\": \"金额表述混乱，“"
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无；原文问题：[[\"这这王光春以前就是在说：这五粮液就是印钞机。\", \"人名\"], [\"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"人名\"], [\"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"疑似\"]]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50500939217,
-    "artifact_id": 17317390696,
+    "run_id": 51998956229,
+    "artifact_id": 17932371175,
     "name": "production-reject-ly-1219-4af4ba",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"这这王光春以前就是在说：这五粮液就是印钞机。\", \"suspect_quote\": \"王光春\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：上下文讨论五粮液品牌与“印钞机”比喻，此处出现的人名“王光春”在白酒行业语境下极不合理（非知名高管或关联人物），疑似将“王明辉”或其他发音相近的姓名误识，需音频核实。\"}, {\"sentence_id\": 20, \"quote\": \"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"suspect_quote\": \"乔红\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：五粮液历史上并无名为“乔红”的知名高管或战略提出者，该名字在语境中（多卖酒策略）明显异常，疑似将“乔梁”、“刘元生”或其他发音相近的名字误识，需音频核实。\"}, {\"sentence_id\": 30, \"quote\": \"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"suspect_quote\": \"五亿币\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/单位识别污染：原文应为“五百亿”或类似金额，转写为“五亿币”，其中“币”字无意义且破坏数值逻辑，“五亿”与后文“存个五百亿”矛盾，需音频核实具体数字。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无；原文问题：[[\"这这王光春以前就是在说：这五粮液就是印钞机。\", \"人名\"], [\"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"人名\"], [\"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"疑似\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -430197,6 +430214,13 @@
    "key": "bilibili_search:BV1E6Sjz9EG8",
    "video_id": "BV1E6Sjz9EG8",
    "ts": 1798305404,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1226-14ef00",
+   "key": "weibo_search:5379615045716254",
+   "video_id": "https://f.video.weibocdn.com/o0/VScm0caelx08ASctXojm01041205fvvs0E020.mp4",
+   "ts": 1798314873,
    "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
