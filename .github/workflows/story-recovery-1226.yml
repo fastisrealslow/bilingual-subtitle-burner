@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Check formal dispatch receipts and verify hourly inventory after the title and portrait release
+      - name: Measure the same speaker panel across direct references and check receipt health
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -82,4 +82,65 @@ jobs:
            e=latest[k];print('RETRIES36',k,[key for key in e if any(x in key for x in ('retry','fail','reprocess','old','status','recovery'))])
           print('TIME39',time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
           print('HELD39',[(name,str(s.get(name,''))[:90]) for name in s if 'lease' in name and type(s[name]) in (int,float)])
+          PY
+          cd linyuan
+          pip install -q sherpa-onnx==1.13.7 yt-dlp fonttools rapidocr-onnxruntime
+          python -u - <<'PY'
+          import tempfile,subprocess,sys,os,json,hashlib,cv2,guest_panel as G,live_tracking as L,produce_cn as P, mother_media_cache
+          from source_admission_guard import restriction
+          from transcript_retry import request
+          from pathlib import Path
+          row=request('ly-asr-959059aa4600-2')
+          url=row['url']
+          assert not restriction(url,json.load(open('bilibili_seeds.json'))['seeds'])
+          work=Path(tempfile.mkdtemp()); src=work/'video.mp4'
+          if not mother_media_cache.restore(url,work,os.environ['GITHUB_REPOSITORY']):
+           subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(src),'--budget-seconds','500','--failure-report',str(work/'report.json')],check=True,timeout=645,capture_output=True)
+          with src.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==row['source_sha256']
+          cv2.setNumThreads(2)
+          m=P._local_face_models()
+          det=cv2.FaceDetectorYN.create(str(m[0]),'',(320,320),score_threshold=.8,nms_threshold=.3,top_k=5000)
+          rec=cv2.FaceRecognizerSF.create(str(m[1]),'')
+          def faces(img):
+           h,w=img.shape[:2]; s=min(1,960/max(h,w))
+           small=cv2.resize(img,(round(w*s),round(h*s))) if s<1 else img
+           det.setInputSize(small.shape[1::-1])
+           _,b=det.detect(small)
+           if b is None:return []
+           b[:,:14]/=s
+           return list(b)
+          def feat(r,b):return rec.feature(rec.alignCrop(r,b)).copy()
+          def sim(a,b):return float(rec.match(a,b,cv2.FaceRecognizerSF_FR_COSINE))
+          ref=cv2.imread(str(P._download_speaker_reference('林园',work)))
+          identity=feat(ref,max(faces(ref),key=lambda b:b[2]*b[3]))
+          def score(r,b):return sim(identity,feat(r,b))
+          cap=cv2.VideoCapture(str(src));fps=cap.get(5)
+          a=row['ranges'][0]['start']
+          first,count=L.frame_interval(a,1183.96-a,fps,round(cap.get(7)))
+          pane=G.dual_portrait(cap,first,count,faces,score,.363)
+          x,y,w,h=pane
+          anchors=G.direct_samples(cap,first,count,pane,faces,score,feat,.363)
+          more=[];failed=[];orig=[];weak=[]
+          for n in range(count):
+           ok,fr=cap.read();assert ok
+           r=fr[y:y+h,x:x+w]
+           people=faces(r)
+           if len(people)!=1:failed.append(n);continue
+           b=people[0];direct=score(r,b)
+           if n in {int(count*(j+.5)/36) for j in range(36)} and direct>=.52 and min(b[2:4])>=96:
+            more.append((n,direct,feat(r,b)))
+           if direct>=.45:continue
+           v=feat(r,b)
+           if G.corroboration(direct,.363,v,anchors,sim,fps):continue
+           orig.append((n,round(direct,5),round(max([sim(z,v) for _,_,z in anchors]+[0]),4)))
+           # same pixels and same person from the native full speaker half, with complete box alignment
+           other=fr[:,fr.shape[1]//2:] if x>fr.shape[1]//3 else fr[:,:fr.shape[1]//2]
+           candidates=faces(other)
+           value=None
+           if len(candidates)==1:
+            z=candidates[0];value=[round(score(other,z),4),round(sim(v,feat(other,z)),4),[round(float(t)) for t in z[:4]]]
+           weak.append((n,direct,v,value))
+          print('PANE39',pane,count,len(anchors),len(more),len(failed),len(weak))
+          print('MISS39',orig[:16])
+          print('ALT39',[(n,value,bool(G.corroboration(d,.363,v,more,sim,fps))) for n,d,v,value in weak][:14])
           PY
