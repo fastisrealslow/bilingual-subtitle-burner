@@ -16,7 +16,14 @@ def load_result(path, identity, source_sha256, model_digest=None):
     if row.get('transcript_sha256')!=identity['transcript_sha256']:
         raise ValueError('独立标题任务与本次完整选段字幕不一致')
     result=row.get('result')
-    if not isinstance(result,dict) or result.get('copy_identity')!=identity:
+    # Older independent jobs bound the weight digest at the record level only.
+    # Never accept tag-only matches when the active runtime supplies a digest.
+    recorded = result.get('copy_identity') if isinstance(result, dict) else None
+    if (isinstance(recorded, dict) and 'model_digest' not in recorded
+            and identity.get('model_digest') and identity['model_digest'] == model_digest == row.get('model_digest')):
+        recorded = dict(recorded, model_digest=model_digest)
+        result = dict(result, copy_identity=recorded)
+    if recorded != identity:
         raise ValueError('独立标题任务的代码、模型、人物或配置已经变化')
     if identity.get('text_backend')=='local' and (
             not model_digest or row.get('model_digest')!=model_digest):

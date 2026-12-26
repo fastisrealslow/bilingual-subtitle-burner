@@ -22,8 +22,11 @@ def build():
     job = copy.deepcopy(production['jobs']['produce'])
     steps = []
     for step in job['steps']:
-        if step.get('name') in REMOVED:
+        step.get('env', {}).pop('LINYUAN_AUTO_COPY_RETRY', None)
+        if step.get('name') in REMOVED or step.get('id')=='private_upload':
             continue
+        if step.get('id') == 'local_text':
+            step['run']=step['run'].replace('prepare_linyuan_text.py production','prepare_linyuan_text.py verify')
         if step.get('id') == 'render':
             step['env']['LINYUAN_EDITORIAL_PROFILE']="${{ env.LINYUAN_EDITORIAL_PROFILE || 'baseline' }}"
             step['env']['OUTPUT_LAYOUT']="${{ env.OUTPUT_LAYOUT || 'auto' }}"
@@ -55,6 +58,9 @@ def build():
                 **{'working-directory': '.', 'run': 'python3 scripts/linyuan_preview_request.py .github/linyuan-preview-request.json'}))
     job['steps'] = steps
     env = copy.deepcopy(production['env'])
+    # The preview request sets the model. Derived historical trials instead
+    # supply their own RUN_TEXT_MODEL without a request file.
+    env.pop('REQUESTED_TEXT_MODEL',None)
     env.update(RUN_SOURCE='', RUN_SLUG='preview-${{ github.run_id }}', RUN_SPEAKER='林园',
         RUN_OCCASION='访谈', RUN_SOURCE_PLATFORM='', RUN_REVIEWED_PARTS='',
         LINYUAN_AUTOMATIC_ONLY='true', RUN_MAX_OUTPUTS='1',RUN_RECOVERY_RUN_ID='',

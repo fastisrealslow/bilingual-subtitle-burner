@@ -54,11 +54,13 @@ def ordinary_disfluency(quote):
     return bool(jieba.get_FREQ(match[1]))
 
 
-def review(text, speaker, model, call, path, *, observations=None):
+def review(text, speaker, model, call, path, *, observations=None, model_digest=None):
     path = Path(path)
     identity = dict(version=VERSION, transcript_sha256=text_digest(text), speaker=speaker, model=model,
                     spoken_range_policy_version=SPOKEN_RANGE_POLICY_VERSION)
     identity["extra_asr"] = observations or []
+    if model_digest:
+        identity['model_digest'] = model_digest
     timed_rows=[r for r in observations or [] if 'agreement' in r and 'cue_start' in r]
     if timed_rows:
         identity['clause_protocol']=2
@@ -80,7 +82,8 @@ def review(text, speaker, model, call, path, *, observations=None):
     if path.exists():
         try:
             saved = json.loads(path.read_text())
-            if (all(saved.get(k)==v for k,v in identity.items()) and isinstance(saved.get('issues'),list)
+            if (saved.get('model_digest') == model_digest
+                    and all(saved.get(k)==v for k,v in identity.items()) and isinstance(saved.get('issues'),list)
                     and (not timed_rows or saved.get('issues') or
                          saved.get('occurrences')=={f'clip_{n+1}':'supported' for n in range(len(timed_rows))})
                     and saved.get('verdict') in ('clear','needs_audio')
