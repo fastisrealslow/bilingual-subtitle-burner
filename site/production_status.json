@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798321597,
-  "inventory_updated_at": 1798321222,
+  "updated_at": 1798325619,
+  "inventory_updated_at": 1798325602,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8982,
-      "shortfall": 1018
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 24,
-    "active_or_recovering_sources": 8,
-    "waiting_candidates": 9,
+    "active_or_recovering_sources": 10,
+    "waiting_candidates": 11,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -951,13 +951,13 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798321593,
-    "records": 25649,
-    "video_records": 22956,
-    "initial_candidates": 238,
-    "duration_eligible_records": 9,
-    "candidate_count": 9,
-    "known_duration_candidates": 3,
+    "updated_at": 1798325615,
+    "records": 25651,
+    "video_records": 22958,
+    "initial_candidates": 240,
+    "duration_eligible_records": 11,
+    "candidate_count": 11,
+    "known_duration_candidates": 5,
     "unknown_duration_candidates": 6,
     "excluded": {
       "speaker_unconfirmed": 12590,
@@ -974,6 +974,22 @@
       "duplicate_source": 0
     },
     "candidates": [
+      {
+        "key": "bilibili_search:BV13pedzyE4A",
+        "title": "林园 P1 林园最新采访：A股屡创近十年新高，该贪婪还是恐惧？",
+        "source": "bilibili_collection",
+        "author": "一地基毛666",
+        "url": "https://www.bilibili.com/video/BV13pedzyE4A",
+        "duration_sec": 4709.0
+      },
+      {
+        "key": "bilibili_search:BV1Cq4y1X7jM",
+        "title": "林园 P1 20210502林园：投资垄断，把自己管好",
+        "source": "bilibili_collection",
+        "author": "榆钱斗斗斗",
+        "url": "https://www.bilibili.com/video/BV1Cq4y1X7jM",
+        "duration_sec": 108.0
+      },
       {
         "key": "netease_video:VRDUNPQNR",
         "title": "林园：任何人都不要高估自己",
@@ -1062,14 +1078,14 @@
   },
   "counts": {
     "complete": 272,
-    "failed": 4187,
+    "failed": 4185,
     "paused": 12,
     "interrupted": 50,
     "excluded": 138,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 224,
-    "retry_queued": 8,
+    "retry_queued": 10,
     "unknown": 2
   },
   "tasks": [
@@ -93014,24 +93030,6 @@
       "run_updated_at": "2026-12-26T11:35:20Z"
     },
     {
-      "slug": "ly-story-replay-63c96ad9e3-p2-r4",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇粘连或误识。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，上下文讨论白酒估值对比，'万宝路'（香烟品牌）在此处逻辑不通，疑似将'五粮液'或其他酒类名称误识为发音相近的'万宝路'。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单位/符号识别污染，金融语境下讨论估值对比时，'p'非标准财务指标缩写（应为 PE/PB），疑似将'PE'误识为'p'。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/实体识别污染，'过一千股价茅台'语义混乱，疑似将'超过一千亿市值的茅台'或类似表达误识，数字与名词粘连导致含义不明。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/词汇识别污染，'不醉'在此处不符合口语表达习惯，疑似将'不追'（不追逐泡沫）或'不赘'等词误识。\"}]",
-      "signature": {
-        "ts": 1798284590,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": null
-      },
-      "history_count": 1,
-      "run_id": 51941328418,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51941328418",
-      "run_started_at": "2026-12-26T11:29:50Z",
-      "run_updated_at": "2026-12-26T11:35:11Z"
-    },
-    {
       "slug": "ly-asr-f459b22e1fe0-2",
       "status": "failed",
       "detail": "该镜头未核实林园，不能切换到其他人",
@@ -93102,24 +93100,6 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51942289988",
       "run_started_at": "2026-12-26T11:38:34Z",
       "run_updated_at": "2026-12-26T11:59:20Z"
-    },
-    {
-      "slug": "ly-asr-959059aa4600-1",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 18, \"quote\": \"好的，那李远总的看法可能还是长期持有，我们就是深耕股市。\", \"suspect_quote\": \"李远总\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，此处‘李远’系专名识别污染，无法确认是否为口误或真实姓名变更。\"}, {\"sentence_id\": 23, \"quote\": \"没有说你就持有，比如说这道琼市指数，你就随便持有，它也比所有的你干什么这个这个生意。\", \"suspect_quote\": \"琼市指数\", \"kind\": \"unintelligible_term\", \"reason\": \"‘琼市’非标准金融专名，疑似‘沪深 300'、‘上证’或‘道琼斯’等词识别错误，无法确定实体。\"}, {\"sentence_id\": 24, \"quote\": \"我可以可以占是你百分之九十以上的生意的。\", \"suspect_quote\": \"占是你百分之九十\", \"kind\": \"unintelligible_term\", \"reason\": \"‘占是你’语义不通且不符合口语习惯，疑似‘占据你’或‘占有你’的识别污染，导致含义不明。\"}]",
-      "signature": {
-        "ts": 1798285361,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": null
-      },
-      "history_count": 1,
-      "run_id": 51942735214,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51942735214",
-      "run_started_at": "2026-12-26T11:42:41Z",
-      "run_updated_at": "2026-12-26T12:18:25Z"
     },
     {
       "slug": "ly-asr-dbfd7f2d5309-1",
@@ -93858,6 +93838,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52010926365",
       "run_started_at": "2026-12-26T21:25:31Z",
       "run_updated_at": "2026-12-26T21:33:21Z"
+    },
+    {
+      "slug": "ly-asr-959059aa4600-1",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1798325398,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1798325397,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 51942735214,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51942735214",
+      "run_started_at": "2026-12-26T11:42:41Z",
+      "run_updated_at": "2026-12-26T12:18:25Z"
+    },
+    {
+      "slug": "ly-story-replay-63c96ad9e3-p2-r4",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1798325415,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1798325414,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 51941328418,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51941328418",
+      "run_started_at": "2026-12-26T11:29:50Z",
+      "run_updated_at": "2026-12-26T11:35:11Z"
     }
   ],
   "runs": {
@@ -146177,22 +146193,5 @@
       "run_number": 8077,
       "display_title": "中文源出片 · ly-1218-d8d198"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 24,
-    "at_least_120s": 5,
-    "unknown_or_conflicting": 0,
-    "share": 0.20833333333333334,
-    "required_at_current_total": 15,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-19T21:46:37+00:00",
-      "end": "2026-12-26T21:46:37+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 1
   }
 }
