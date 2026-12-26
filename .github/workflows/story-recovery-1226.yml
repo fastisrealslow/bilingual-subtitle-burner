@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Quantify frame continuity across a transient loss with direct reference matches on both sides
+      - name: Verify bounded two-sided pose evidence with full original timing and actual card rendering
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -31,6 +31,124 @@ jobs:
           test "$(date -u +%Y%m%d)" = 20261226
           cd linyuan
           pip install -q sherpa-onnx==1.13.7 yt-dlp fonttools rapidocr-onnxruntime
+          
+          patch live_tracking.py <<'LL'
+          --- live_tracking.py
+          +++ live_tracking.py
+          @@ -497,6 +497,8 @@
+               steady=0
+           
+               detect_pane=pane
+          +    interval=(guest_panel.PoseInterval(fps,count,similarity)
+          +              if pane and not backdrop and threshold==.363 else None)
+           
+               def evidence(error=None):
+                   proof=dict(engine='yunet_sface_per_frame_cpu',source_start=start,duration=duration,
+          @@ -517,6 +519,8 @@
+                   if pane:
+                       proof['framing']['fixed_panel']=dict(crop=list(pane),active_size=list(active),detection_area=list(detect_pane),
+                           output_size=list(output_size),verified_frames=encoded,source_frames=count)
+          +        if interval and interval.proof:
+          +            proof['framing']['pose_interval']=dict(frames=interval.proof,counted_as_direct=False)
+                   if supported:
+                       proof['framing']['corroborated_guest']=dict(
+                           samples=[[k,round(score,5)] for k,score,_ in anchors],frames=supported,
+          @@ -584,14 +588,22 @@
+                               people=faces(region)
+                               if backdrop:
+                                   people=guest_panel.live_guest(region,people,backdrop,primary_score,threshold,support)
+          -                    direct=primary_score(region,people[0]) if len(people)==1 else -1.
+          +                    vector=pane_feature(region,people[0]).copy() if len(people)==1 else None
+          +                    direct=similarity(identity,vector) if vector is not None else -1.
+                               extra=None
+                               if (len(people)==1 and .363<=direct<.45 and min(people[0][2:4])>=96
+                                       and not framing.pending_cut and missing+1<=round(fps)):
+                                   extra=support(region,people[0],direct)
+          +                    needs_pair=not extra and not max(.45,threshold)<=direct<=1.00001
+          +                    paired=False
+          +                    if interval:
+          +                        paired=interval.observe(n,people[0] if len(people)==1 else None,
+          +                            direct,vector,framing.pending_cut,needs_pair and missing+1<=round(fps))
+                               if extra:
+                                   supported.append(dict(frame=n,**extra))
+          -                    elif not max(.45,threshold)<=direct<=1.00001:
+          +                    elif paired:
+          +                        extra=True
+          +                    elif needs_pair:
+                                   raise ValueError(f'固定分屏第{n}帧无法独立确认林园')
+                               person=people[0].copy()
+                               person[0]+=x
+          @@ -782,6 +794,7 @@
+                           last=list(box)
+                           if n%max(1,round(fps*30))==0:
+                               print(f'[动态取景] {n/fps:.0f}/{duration:.0f}s，身份匹配{matched}/{n+1}帧',flush=True)
+          +            if interval:interval.finish()
+                       proc.stdin.close()
+                       if proc.wait(timeout=120):raise ValueError('动态取景编码失败：'+log.read_text()[-1000:])
+                   except BaseException as exc:
+          LL
+          cat >>guest_panel.py <<'GG'
+          
+          
+          class PoseInterval:
+              """Verify brief pose changes against two independent direct source observations.
+          
+              Every face in the interval must match BOTH references. Never promote an
+              intermediate measurement to an anchor or count it as a primary match.
+              An unresolved interval invalidates the render, including at EOF.
+              """
+              def __init__(self, fps, count, similarity):
+                  self.fps = fps
+                  self.limit = min(count // 100, int(fps / 3))
+                  self.similarity = similarity
+                  self.left = self.previous = None
+                  self.pending = []
+                  self.proof = []
+          
+              def finish(self):
+                  if self.pending:
+                      raise ValueError(f'固定分屏第{self.pending[0][0]}帧缺少双侧身份凭据')
+                  self.left = self.previous = None
+          
+              def observe(self, n, box, direct, feature, cut, need):
+                  if cut or box is None or min(box[2:4]) < 96 or not 0 <= direct <= 1.00001:
+                      self.finish()
+                      return False
+                  point = (n, direct, feature, tuple(map(float, box[:4])))
+                  if self.previous:
+                      k, _, v, (x, y, w, h) = self.previous
+                      a, b, c, d = point[3]
+                      overlap = max(0, min(a+c, x+w)-max(a, x)) * max(0, min(b+d, y+h)-max(b, y))
+                      if (k+1 != n or n-self.left[0] > self.fps*.75
+                              or overlap < .72 * (w*h+c*d-overlap)
+                              or not .72 <= self.similarity(v, feature) <= 1.00001):
+                          self.finish()
+                  if direct >= .52:
+                      if self.pending:
+                          k, score, ref, _ = self.left
+                          agreement = self.similarity(ref, feature)
+                          if not .72 <= agreement < .9999:
+                              self.finish()
+                          for j, raw, vec, _ in self.pending:
+                              l = self.similarity(ref, vec)
+                              r = self.similarity(feature, vec)
+                              if not (.55 <= l <= 1.00001 and .55 <= r <= 1.00001 and l+r >= 1.2):
+                                  self.finish()
+                              self.proof.append(dict(frame=j, primary=round(raw, 5),
+                                  anchors=[k, n], direct_scores=[round(score, 5), round(direct, 5)],
+                                  similarities=[round(l, 5), round(r, 5)], agreement=round(agreement, 5)))
+                          self.pending.clear()
+                      self.left = point
+                  if self.left is None:
+                      return False
+                  self.previous = point
+                  if need:
+                      if len(self.pending)+len(self.proof) >= self.limit or direct >= .45:
+                          return False
+                      self.pending.append(point)
+                  return need
+          
+          GG
           python -u - <<'PY'
           import tempfile,subprocess,sys,os,json,hashlib,cv2,guest_panel as G,live_tracking as L,produce_cn as P, mother_media_cache
           from source_admission_guard import restriction
@@ -60,29 +178,17 @@ jobs:
           ref=cv2.imread(str(P._download_speaker_reference('林园',work)))
           identity=feat(ref,max(faces(ref),key=lambda b:b[2]*b[3]))
           def score(r,b):return sim(identity,feat(r,b))
-          cap=cv2.VideoCapture(str(src));fps=cap.get(5)
-          a=row['ranges'][0]['start']
-          first,count=L.frame_interval(a,1183.96-a,fps,round(cap.get(7)))
-          pane=G.dual_portrait(cap,first,count,faces,score,.363)
-          x,y,w,h=pane
-          anchors=G.direct_samples(cap,first,count,pane,faces,score,feat,.363)
           
-          cap.set(1,first+2110)
-          obs={}
-          for n in range(2110,2241):
-           ok,fr=cap.read();assert ok
-           r=fr[y:y+h,x:x+w]
-           people=faces(r)
-           if len(people)!=1:continue
-           b=people[0]
-           obs[n]=(score(r,b),feat(r,b),[int(t) for t in b[:4]],cv2.cvtColor(r,cv2.COLOR_BGR2GRAY))
-          def aff(j,k):return round(sim(obs[j][1],obs[k][1]),4)
-          pre=[n for n in obs if n<2174 and obs[n][0]>=.52]
-          post=[n for n in obs if n>2181 and obs[n][0]>=.52]
-          print('PAIR39',pre[-1],post[0],aff(pre[-1],post[0]))
-          for n in range(2170,2187):
-           _,_,bb,gray=obs[n]
-           px,py,pw,ph=bb
-           d=cv2.absdiff(gray,obs[n-1][3])
-           print('EDGE39',n,round(obs[n][0],4),aff(n-1,n),aff(n,pre[-1]),aff(n,post[0]),bb,round(d.mean(),2),round(d[py:py+ph,px:px+pw].mean(),2))
+          import zipfile,io
+          z=zipfile.ZipFile(io.BytesIO(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(row['artifact_id'])+'/zip'])))
+          q=json.loads(z.read('_tmp/source_quality.json'))
+          assert q['source_sha256']==row['source_sha256']
+          a=row['ranges'][0]['start']
+          out=work/'track.mp4'
+          d=1183.96-a
+          marks=P.selected_segment_exclusions(src,a,d,work/'sel',q.get('detected_corner_logos') or (),[])
+          result=L.render_tracked(src,a,d,out,P._download_speaker_reference('林园',work),m,P.LOCAL_FACE_COSINE_THRESHOLD,exclusions=marks,guest_only=True,output_size=(680,752),overlay_probe=lambda frame,index:P.selected_frame_logos(frame,work/'sel',index,shot_local=True))
+          proof=result['framing']
+          print('TRACK39',proof.get('fixed_panel'),result.get('matched_ratio'),len(proof['pose_interval']['frames']),result.get('passed'),result.get('longest_unmatched_seconds'))
+          print('RANGE39',proof['pose_interval']['frames'][0],proof['pose_interval']['frames'][-1])
           PY
