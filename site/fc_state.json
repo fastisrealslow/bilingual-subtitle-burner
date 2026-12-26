@@ -259536,7 +259536,60 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-22T01:18:08+00:00"
+   "publish_time": "2026-12-22T01:18:08+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-126b0c",
+    "run_id": 51877212875,
+    "artifact_id": 17885500861,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "72f3a6ce3c027d4e6f21d9c0ea393ff7d9f3f7c4f26b84c6518c99c7d331fcd8",
+     "duration_sec": 514.04,
+     "resolution": {
+      "width": 1080,
+      "height": 1116,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1rFSTzFEL6"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 64%（BV1t3Yq6KEyo）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1t3Yq6KEyo）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：缺少嘉宾针对核心问题的实质性回答或判断，仅有‘不知道’的陈述不足以构成可独立成片的观点单元。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51877212875,
+    "artifact_id": 17885500861,
+    "name": "production-reject-ly-1226-126b0c",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1HX2CYJEer",
@@ -259592,7 +259645,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378722009979125",
@@ -420592,6 +420646,13 @@
    "key": "bilibili_search:BV1HX2CYJEer",
    "video_id": "BV1HX2CYJEer",
    "ts": 1798249617,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1226-126b0c",
+   "key": "bilibili_search:BV1rFSTzFEL6",
+   "video_id": "BV1rFSTzFEL6",
+   "ts": 1798249858,
    "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
