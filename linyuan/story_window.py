@@ -330,3 +330,15 @@ def physical_flag(samples,kept,evidence):
     if len({r['frame'] for r in proof})<4:return kept
     evidence.update(moving_flag=proof,samples=len(samples),final_quality_approved=False)
     return result
+
+
+def fresh_interval(src,directory,source,width,height,lo,hi,detector,has_text,logos):
+    """An over-wide cached mother may have no interval samples at all."""
+    if not source.get('passed') or not 0<=lo<hi:return
+    directory=Path(directory)
+    directory.mkdir(parents=True,exist_ok=True)
+    subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-ss',str(lo),
+                    '-i',str(src),'-t',str(hi-lo),'-vf','fps=2','-an','-c:v','libx264',
+                    '-preset','ultrafast','-crf','23','-threads','2',
+                    str(directory/'source-sample.mp4')],check=True,timeout=180)
+    return propose(directory,source,width,height,lo,hi,detector,has_text,logos)

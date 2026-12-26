@@ -6414,7 +6414,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                  prefer_live_video=False, existing_titles=None,
                  preselected_picks=None, require_live_video=False,
                  _portrait_attempt=False, _picture_phase=None, _native_cleanup_retry=False,
-                 verified_stock_ranges=()):
+                 verified_stock_ranges=(), _wide_retry=False):
     """出一段视频。suffix='' 或 '_2' 等。target_sec 控制时长（短金句 180 / 中视频 420）。
     返回 meta dict；allow_empty=True 且本段没有够格金句时返回 None（不出片）。"""
     prefer_live_video = prefer_live_video or require_live_video
@@ -6573,7 +6573,20 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     proposed_native=(reviewed_native_cleanup(source_report,W,H,
         cues[picks[0]['start']]['start'],cues[picks[0]['end']]['end'],
         automatic_proposal=_native_cleanup_retry) if len(picks)==1 and not portrait_story else None)
-    if not portrait_story and (proposed_native or strategy=='audio_card' and prefer_live_video and len(picks)==1):
+    if _wide_retry:
+        from story_window import fresh_interval
+        try:
+            native_plan=fresh_interval(src,work/f'wide-retry{suffix}',source_report,W,H,
+                *cover_intervals[0],native_landscape_detector,has_existing_subtitles,detect_corner_logos)
+        except (VisualQualityError,ValueError,OSError,subprocess.SubprocessError) as exc:
+            print('[宽屏复核] 原片复测未通过',str(exc)[:100],flush=True)
+        if native_plan:
+            source_report={**source_report,**native_plan}
+            strategy=native_plan['clean_strategy']
+            print('[宽屏复核] 选段独立取景通过，复查实拍与字幕区',flush=True)
+        else:
+            strategy='audio_card'
+    elif not portrait_story and (proposed_native or strategy=='audio_card' and prefer_live_video and len(picks)==1):
         native_plan=selected_native_clean_plan(src,work/f'native{suffix}',W,H,
             cues[picks[0]['start']]['start'],cues[picks[0]['end']]['end'],
             **({'proposed_crop':proposed_native,
@@ -6678,6 +6691,17 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     source_report=source_report,prefer_live_video=prefer_live_video,
                     existing_titles=existing_titles,preselected_picks=picks,require_live_video=require_live_video,
                     _portrait_attempt=_portrait_attempt,_picture_phase=_picture_phase,_native_cleanup_retry=True)
+            if (not _wide_retry and story_treatment and not portrait_story and not layout_review
+                    and not native_plan and not proposed_native and not _native_cleanup_retry
+                    and len(picks)==1 and str(exc)=='选段横屏过宽，重新取景'):
+                # A cached mother crop can enter here without ever visiting
+                # selected_native_clean_plan. Retry once from original pixels.
+                return _produce_one(src,work,out,cues,speaker,occasion,api_key,
+                    existing_subtitles,W,H,suffix,pick_cache_suffix=pick_cache_suffix,
+                    target_sec=target_sec,allow_empty=allow_empty,visual_report=visual_report,
+                    source_report=source_report,prefer_live_video=prefer_live_video,
+                    existing_titles=existing_titles,preselected_picks=picks,require_live_video=require_live_video,
+                    _picture_phase=_picture_phase,verified_stock_ranges=verified_stock_ranges,_wide_retry=True)
             print(f'[选段画面预检] 原画未通过，自动尝试动态取景：{exc}',flush=True)
             (work/f'native-rejection{suffix}.json').write_text(json.dumps(
                 dict(reason=str(exc),source_start=geometry_start,duration=geometry_duration),ensure_ascii=False))

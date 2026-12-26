@@ -4,6 +4,7 @@ The queue contains coordinates, not title overrides or release approvals.
 The current source reader must independently propose the exact whole answer.
 """
 import json
+import re
 from pathlib import Path
 
 from publishing_experiment import digest,validate_choices,MIN_MOTHER_SECONDS,VERSION
@@ -15,12 +16,11 @@ def task(slug):
     alternate=json.loads(Path(__file__).with_name('story_alternates.json').read_text())
     if set(alternate)&set(rows):raise ValueError('ambiguous replay identity')
     rows.update(alternate)
-    single=slug.endswith(('-p1-r2','-p2-r2','-p1-r3','-p2-r3'))
-    if single:
-        index=int(slug[-4])-1
-        slug=slug[:-6]
-    elif slug.endswith('-r3'):slug=slug[:-3]
-    else:slug=slug.removesuffix('-r2')
+    # A retry number identifies an attempt, never new editorial evidence.
+    attempt=re.fullmatch(r'(.+?)(?:-p([12]))?-r([2-9])',slug)
+    single=attempt and attempt[2]
+    if attempt:slug=attempt[1]
+    if single:index=int(single)-1
     if slug not in rows:
         raise ValueError('没有对应的现场故事重试任务')
     if single:
