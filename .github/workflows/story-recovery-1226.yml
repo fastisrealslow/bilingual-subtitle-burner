@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Locate where the recorded qualification ends before the next microphone handoff
+      - name: Check source-clock PCM against original alignment when a media container has changed
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -41,7 +41,7 @@ jobs:
           from sherpa_onnx import OfflineRecognizer
           import ci_fetch_generic
           import mother_media_cache,tempfile,concurrent.futures
-          rows=[{"url":"https://www.bilibili.com/video/BV1CP411Q724","digest":"f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f","windows":[[6,3375,3385],[6,3376,3383],[6,3372,3393],[5,3208,3216],[7,3444,3469]]}]
+          rows=[{"url":"https://m.weibo.cn/detail/4615380955827855","digest":"c2f56ad73a5e9121b986081ea635a6ec20d6b0c3e61bb99ab596ec19b537dba4","windows":[[1,3505,3517],[1,3573,3593]],"pcm":["ffmpeg-source-clock-v2","1d6ce9b237024debce34a41094683b3cbd6ac5ddbe4d58b23e76b99cdd7187df"]},{"url":"https://m.weibo.cn/detail/5237266324656173","digest":"815eae3a58df8c6174e5b107433efdd6073c547f8704287c20931b7ebbc3d38d","windows":[[2,1707,1723],[6,1970,1982],[6,1985,1996],[7,2017,2035],[7,2041,2060]],"pcm":["ffmpeg-source-clock-v2","f75480e956374383ff628753ca2282502424dfd7b4a286d165784d3776c1ec38"]},{"url":"https://www.bilibili.com/video/BV1qZKN6hEez","digest":"0909335e63ac18eae19e6e294eb465a9c7fffd7a537af09035133213d55c100a","windows":[[4,2184,2196],[4,2216,2231],[4,2243,2254]],"pcm":["ffmpeg-source-clock-v2","688c92f9a66c3fba1b298ce24b4ee636b18cc1c791bb4391a9e47de675602b5c"]},{"url":"https://www.bilibili.com/video/BV1qfigBJEfm","digest":"959059aa46000fec22be2bd82a112094ab0645989e7d6fc2201b45bb2806981c","windows":[[8,1205,1216],[8,1223,1235]],"pcm":["ffmpeg-source-clock-v2","22cda554525e492968e334ab71df6ca4e69e2bb00ada0306e92a937d09a64aef"]},{"url":"https://www.bilibili.com/video/BV1dhni6JED8","digest":"2220d9ac21745d82f898b693d1312c569c1d0bc4549fb5573f5449ffea0b9d10","windows":[[9,1643,1658]],"pcm":["ffmpeg-source-clock-v2","6be497f0e41bd3e73fda6076bab6dc0e569ce35d2eebe2d34da172f6ba597314"]},{"url":"https://www.bilibili.com/video/BV1oM1QYtEZS","digest":"dbfd7f2d53096fd153d506ecdb5206e93757325125d478978e96cc0111ee047c","windows":[[12,2444,2475]],"pcm":["ffmpeg-source-clock-v2","cd1efbed65534b4f3a11015f979912c65ac6f3026a64fb3ac97df4bb711cc34b"]}]
           seeds=json.load(open("bilibili_seeds.json"))['seeds']
           prepare(Path('reader'))
           models=[
@@ -54,11 +54,19 @@ jobs:
            f=folder/'video.mp4'
            if not mother_media_cache.restore(url,folder,os.environ['GITHUB_REPOSITORY']):
             if "bilibili.com/video/" in url:
-             subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(f),'--budget-seconds','1100','--failure-report',str(folder/'report.json')],check=True,timeout=1200,capture_output=True)
+             subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(f),'--budget-seconds','920','--failure-report',str(folder/'report.json')],check=True,timeout=965,capture_output=True)
             else:
-             f=Path(ci_fetch_generic.fetch(url,folder,str(folder/'report.json'),budget_sec=310))
+             f=Path(ci_fetch_generic.fetch(url,folder,str(folder/'report.json'),budget_sec=1100))
            with open(f,'rb') as rf:
-            if hashlib.file_digest(rf,'sha256').hexdigest()!=row['digest']:raise ValueError("hash")
+            if hashlib.file_digest(rf,'sha256').hexdigest()!=row['digest']:
+             from audio_preprocessing import asr_args
+             policy,sha=row['pcm']
+             audio=f.parent/'checked.pcm'
+             subprocess.run(['ffmpeg','-nostdin','-v','error','-i',str(f),'-vn',*asr_args(policy),'-ar','16000','-f','s16le',str(audio)],check=True,timeout=200)
+             with audio.open('rb') as a:
+              if hashlib.file_digest(a,'sha256').hexdigest()!=sha:raise ValueError('hash')
+             print('AUDIO37',row['digest'][:9],sha[:12])
+             return audio
            return f
           with concurrent.futures.ThreadPoolExecutor(2) as pool:
            futures={pool.submit(get,r):r for r in rows}
@@ -68,18 +76,17 @@ jobs:
              f=job.result()
              print('ORIGINAL35',row['digest'][:9],len(row['windows']))
              for i,start,end in row['windows']:
-              pcm=subprocess.check_output(['ffmpeg','-v','error','-ss',str(start-2),'-i',str(f),'-t',str(end-start+4),'-vn','-ar','16000','-ac','1','-f','s16le','-'],timeout=45)
+              if f.suffix=='.pcm':
+               with f.open('rb') as handle:
+                handle.seek(32000*(start-2));pcm=handle.read(32000*(end-start+4))
+              else:pcm=subprocess.check_output(['ffmpeg','-v','error','-ss',str(start-2),'-i',str(f),'-t',str(end-start+4),'-vn','-ar','16000','-ac','1','-f','s16le','-'],timeout=45)
               samples=np.frombuffer(pcm,dtype='<i2').astype(np.float32)/32768
               for name,model in models:
                for m,window in enumerate((samples[32000:-32000],samples)):
                 stream=model.create_stream()
                 stream.accept_waveform(16000,window)
                 model.decode_stream(stream)
-                print('VOICE35',i,start,name,m,stream.result.text[:140])
-                if start==3375:print("TIMES36",name,[(t,round(float(v)+start-2*m,2)) for t,v in zip(stream.result.tokens,stream.result.timestamps)][:32])
-              if start==3375:
-               for y in range(2,len(samples)//3200-1):
-                print('PCM36',round(start-2+y*.2,2),round(np.linalg.norm(samples[y*3200:(y+1)*3200]).item(),3))
+                print('VOICE35',i,start,name,m,stream.result.text[:156])
              f.unlink()
             except Exception as e:print('FAIL35',row['digest'][:9],type(e).__name__,str(e) if isinstance(e,ValueError) and str(e) in ('hash','restricted') else '')
           PY
