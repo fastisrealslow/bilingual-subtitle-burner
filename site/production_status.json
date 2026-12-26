@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798253490,
+  "updated_at": 1798253671,
   "inventory_updated_at": 1798253482,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8936,
+      "shortfall": 1064
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 9,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 10,
     "waiting_candidates": 23,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -719,7 +719,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798253488,
+    "updated_at": 1798253669,
     "records": 25558,
     "video_records": 22865,
     "initial_candidates": 259,
@@ -942,14 +942,14 @@
   },
   "counts": {
     "complete": 269,
-    "failed": 4124,
+    "failed": 4123,
     "paused": 12,
     "interrupted": 48,
     "excluded": 136,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 207,
-    "retry_queued": 3,
+    "retry_queued": 4,
     "unknown": 2,
     "running": 6
   },
@@ -91995,24 +91995,6 @@
       "run_updated_at": "2026-12-26T02:03:04Z"
     },
     {
-      "slug": "ly-1226-bbadcd",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1798249925,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 51880118208,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51880118208",
-      "run_started_at": "2026-12-26T01:52:05Z",
-      "run_updated_at": "2026-12-26T01:56:21Z"
-    },
-    {
       "slug": "ly-1226-6c1480",
       "status": "failed",
       "detail": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
@@ -92191,6 +92173,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51885376280",
       "run_started_at": "2026-12-26T02:40:46Z",
       "run_updated_at": "2026-12-26T02:40:54Z"
+    },
+    {
+      "slug": "ly-1226-bbadcd",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1798253573,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1798253572,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 51880118208,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51880118208",
+      "run_started_at": "2026-12-26T01:52:05Z",
+      "run_updated_at": "2026-12-26T01:56:21Z"
     }
   ],
   "runs": {
@@ -143564,5 +143564,22 @@
       "run_number": 7900,
       "display_title": "中文源出片 · ly-1226-d81909"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 5,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.6,
+    "required_at_current_total": 3,
+    "achieved": true,
+    "window": {
+      "start": "2026-12-19T02:54:31+00:00",
+      "end": "2026-12-26T02:54:31+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 0
   }
 }
