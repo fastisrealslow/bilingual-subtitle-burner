@@ -263830,8 +263830,8 @@
    "reprocessing_quality": true,
    "production_failure_summary": {
     "slug": "ly-story-a0ed151571",
-    "run_id": 51909174077,
-    "artifact_id": 17897469832,
+    "run_id": 51918735025,
+    "artifact_id": 17903400472,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -263847,7 +263847,7 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+      "reason": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句"
      },
      {
       "stage": "part-quality",
@@ -263855,15 +263855,15 @@
      },
      {
       "stage": "part-quality",
-      "reason": "该镜头未核实林园，不能切换到其他人"
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
      },
      {
       "stage": "part-quality",
-      "reason": "该镜头未核实林园，不能切换到其他人"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'语义不通且无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇错误拼接。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \""
      },
      {
       "stage": "part-quality",
-      "reason": "该镜头未核实林园，不能切换到其他人"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"组合里面会有多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"‘支票’在医药投资语境下语义不通，极可能是‘支数’（股票数量）的听写错误。虽四次原文一致，但属真实专名/数值单位错误，必须依赖音频确认。\"}, {\"sentence_id\": 15, \"quote\": \"啊，一般来说会多少支票？\", \"suspect_quote\": \"啊，一般来说会多少支票？\", \"kind\": \"unintelligible_te"
      },
      {
       "stage": "part-quality",
@@ -263907,7 +263907,7 @@
      },
      {
       "stage": "part-quality",
-      "reason": "该镜头未核实林园，不能切换到其他人"
+      "reason": "与其他已验收库存的原片指纹及选段重复，跳过重复出片"
      },
      {
       "stage": "part-quality",
@@ -263931,11 +263931,13 @@
      }
     ]
    },
-   "source_check_report_id": 17897469832,
-   "source_check_run_id": 51909174077,
-   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
+   "source_check_report_id": 17903400472,
+   "source_check_run_id": 51918735025,
+   "last_error": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/N8H1hIeOlx08v42SLRN60104120aVsDZ0E040.mp4",
