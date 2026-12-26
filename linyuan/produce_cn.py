@@ -6514,6 +6514,16 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 except (ValueError,TypeError) as exc:
                     raise EditorialReviewUnavailable('独立文字识别疑点审核不可用：'+str(exc)) from exc
                 if not audit['passed']:
+                    from transcript_impact import assess
+                    try:
+                        impact=assess(original_text,audit,audit_call)
+                        if impact.get('minor_issues'):
+                            (work/f'transcript_impact{suffix}.json').write_text(json.dumps(impact,ensure_ascii=False,indent=2))
+                            print('[原声语义] 保留原话，记录轻微疑点',len(impact['minor_issues']),flush=True)
+                            audit=impact
+                    except (ValueError,TypeError,KeyError,RuntimeError,OSError) as exc:
+                        print('[原声语义] 未形成有效判断，保留原审核',type(exc).__name__,flush=True)
+                if not audit['passed']:
                     failure=VisualQualityError('原始ASR存在影响理解的疑点，禁止猜改后发布：'
                                              +json.dumps(audit['issues'],ensure_ascii=False))
                     failure.story_asr_issues=audit['issues']
