@@ -4315,6 +4315,18 @@ def make_live_clip_cover(src, tracked, start, end, title, speaker, out_path, *,
     return style,None
 
 
+def story_source_platform(platform, origin, slug):
+    """Recognize the original public page when a repair job inherited the workflow default."""
+    from urllib.parse import urlsplit
+    if platform == 'bilibili' and slug.startswith('ly-story-'):
+        try:
+            if urlsplit(origin).hostname in ('m.weibo.cn', 'weibo.com', 'www.weibo.com'):
+                return 'weibo'
+        except ValueError:
+            pass
+    return platform
+
+
 def story_pause_windows(rows, start, end):
     """Choose at most three separated pauses inside this exact retained answer."""
     gaps = []
@@ -7288,7 +7300,7 @@ def main():
     vertical = output_h > output_w
 
     # 平台推断
-    platform = args.source_platform or ""
+    platform = story_source_platform(args.source_platform or "", os.environ.get("SOURCE_ORIGIN_URL", ""), args.slug)
     if not platform:
         src_str = str(src).lower()
         if "bilibili" in src_str or "bv" in src_str:
