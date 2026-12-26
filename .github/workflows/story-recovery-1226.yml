@@ -4,8 +4,8 @@ on:
     branches: [ops/story-recovery-20261226]
     paths: [.github/workflows/story-recovery-1226.yml]
 permissions:
-  actions: read
-  contents: read
+  actions: write
+  contents: write
 jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
@@ -19,13 +19,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - uses: actions/cache/restore@v4
-        with:
-          path: linyuan/_src/
-          key: source-download-v1-c17a8d12f93903cfdeae54e03a3fc127781dacd87dc9891a2ab7527ee33f53ea-51900384822-1
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Validate cached source hash and measure both speech windows with two offline recognizers
+      - name: Reprocess the separately verified interview questions with contextual title and ASR evidence
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -33,30 +29,86 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          cd linyuan
-          pip install -q yt-dlp sherpa-onnx==1.12.40
-          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python -m pytest -q tests/test_linyuan_story_replay.py tests/test_linyuan_transcript_audit.py tests/test_linyuan_story_draft_target.py tests/test_linyuan_native_recovery.py tests/test_linyuan_production_history.py
           python -u - <<'PY'
+          import sys,time,json,hashlib
           from pathlib import Path
-          import os,hashlib,subprocess,json
-          from mother_media_cache import restore
+          sys.path[:0]=['linyuan/fc','linyuan']
+          import index as F
+          from source_admission_guard import restriction
           from story_replay import task
-          from number_readback import prepare
-          from recheck_quotes import observe
-          r=task('ly-story-replay-b41816afd9')
-          d=Path('_src')
-          if not list(d.glob('*.mp4')):
-              subprocess.run(['python','ci_fetch_generic.py','--url',r['url'],'--directory','_src','--failure-report','quality8.json','--github-output','read8.outputs'],check=True)
-          v=next(d.glob('*.mp4'))
-          with v.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==r['sha']
-          subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',str(v),'-t','785','-vn','-ar','16000','-ac','1','-c:a','pcm_s16le','a.wav'],check=True)
-          print('ORIGINAL8', r['sha'])
-          prepare(Path('models'))
-          for start,end,quote,context in [
-          (687,699,'苗苗苗族','比如像苗苗苗族的药啊或者是藏药啊这种你你会看吗'),
-          (687,699,'苗族的药','比如像苗苗苗族的药啊或者是藏药啊这种你你会看吗'),
-          (743,751,'多少支票','一般组合里面会有多少支票'),
-          (746,756,'多少支票','一般来说会多少支票'),
-          (748,761,'二十支','组合我应该有二十支')]:
-              print('OBS8',json.dumps(observe('a.wav',Path('models/sv'),Path('models/para'),start,end,quote,context=context),ensure_ascii=False))
+          seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
+          plan=json.loads(Path('linyuan/story_replay_queue.json').read_text())
+          pending=['ly-story-replay-b41816afd9-r2','ly-story-replay-63c96ad9e3-p1-r2']
+          blocked=[]
+          def active():
+              return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
+          def work():
+              state=F.load_state()
+              pool={e['slug']:e for e in state['dispatched']}
+              if not state.get('published') or not F.publisher_code_is_current():raise ValueError('No validated publication state')
+              inventory=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+              for key in list(pending):
+                  if key in pool:
+                      print('EXISTS8',key);pending.remove(key);continue
+                  row=task(key)
+                  url=row['url'];slug=row['parent'];parent=pool.get(slug)
+                  if (not parent or url!=parent.get('source_url') or parent.get('uploading')
+                      or parent.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS
+                      or parent.get('author') in F.COMPETITOR_AUTHORS or restriction(url,seeds)):
+                      print('RESTRICT8',key,slug);blocked.append(key);pending.remove(key);continue
+                  related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['sha']}
+                  running=active()
+                  if len(running)>=F.MAX_ACTIVE_SOURCES:return
+                  overlap=False
+                  for run in running:
+                      name=run['display_title'].split(' · ')[-1]
+                      if name not in related:continue
+                      if name not in ('ly-story-replay-b41816afd9-r2','ly-story-replay-63c96ad9e3-p1-r2') or name==key:
+                          overlap=True
+                          continue
+                      peer=task(name)
+                      if not all(peer[f]==row[f] for f in ('parent','url','sha','run_id')):raise RuntimeError('Source mismatch')
+                      for a in peer['ranges']:
+                          for b in row['ranges']:
+                              gap=max(a['start'],b['start'])-min(a['end'],b['end'])
+                              if gap<200 or a['text_sha']==b['text_sha']:raise RuntimeError('Unproven disjoint answers')
+                              print('SEPARATE8',a['start'],b['start'],gap)
+                  if overlap:continue
+                  matched=[]
+                  for record in inventory['artifacts']:
+                      if record['slug'] not in related or not F.inventory_record_current(record):continue
+                      for p in record.get('parts',[]):
+                          if p['status']!='verified' or p.get('source_sha256')!=row['sha'] or p.get('editorial_profile')!=F.experiment.TREATMENT:continue
+                          if F.inventory_publication_error(p,pool[record['slug']],state):continue
+                          for r in row['ranges']:
+                              if any(abs(v['start']-r['start'])<.02 and abs(v['end']-r['end'])<.02 for v in p['segments']):matched.append((r['start'],record['slug']))
+                  if matched:
+                      print('READY8',key,matched)
+                      if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
+                      pending.remove(key);continue
+                  artifacts=F.gh('GET',f"/actions/runs/{row['run_id']}/artifacts?per_page=100")['artifacts']
+                  old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
+                  if not old:print('NOASR8',slug);blocked.append(key);pending.remove(key);continue
+                  child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
+                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.TREATMENT,output_layout='landscape',ts=int(time.time()),delay_hours=0,
+                           experiment_parent_slug=slug,experiment_mother_sha256=row['sha'],
+                           title_recovery_evidence=dict(rule='native-replay-8',original_slug=slug,original_run_id=row['run_id'],source_sha256=row['sha'],media_approved=False))
+                  state['dispatched'].append(child)
+                  if F.save_state(state) is False:raise RuntimeError('dispatch intent conflict')
+                  sent=F._request_quality_reprocess(state,child,key,'指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收',old['id'])
+                  print('REQUEST8',slug,key,len(row['ranges']),sent)
+                  if not sent:blocked.append(key)
+                  pending.remove(key)
+                  return
+          stop=time.monotonic()+57*60
+          while pending and time.monotonic()<stop:
+              before=len(pending)
+              if len(active())<F.MAX_ACTIVE_SOURCES:
+                  F.run_with_lease('dispatch',work)
+                  F.flush_logs()
+              print('WAIT8',pending)
+              if pending:time.sleep(6 if before>len(pending) else 29)
+          print('END8',blocked,pending)
+          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
           PY
