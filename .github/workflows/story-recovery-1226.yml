@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Recheck two original interviews after story title fix
+      - name: Wait for inventory writer before dispatching verified story repairs
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -67,6 +67,11 @@ jobs:
                   sent=F._request_quality_reprocess(state,child,key,'现场故事原片重选，沿用原始转写，重新核验标题、画面及查重',delivery['artifact_id'])
                   print('requested',slug,key,layout,sent,flush=True)
               return 'complete'
-          print(F.run_with_lease('dispatch',recover))
+          for i in range(28):
+              response=F.run_with_lease('dispatch',recover)
+              print(response,flush=True)
+              if not isinstance(response,dict) or not response.get('admission_busy'):break
+              time.sleep(15)
+          else:raise RuntimeError("dispatch lease busy")
           F.flush_logs()
           PY
