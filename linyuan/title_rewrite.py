@@ -1736,12 +1736,135 @@ def editorial_features(item):
     )
 
 
+def _draft_date_conflict(copy, source):
+    """Retry only unambiguous changes of a dated action or population forecast."""
+    from title_quantity_context import NUMBER, number
+    line = re.sub(r'\s+', '', copy)
+    dates = list(re.finditer(rf'({NUMBER})年', line))
+    if len(dates) != 1 or re.search(r'[?？]', line):
+        return None
+    date = dates[0]
+    claimed = number(date[1])
+    if not claimed:
+        return None
+    before, after = line[:date.start()], line[date.end():]
+    years = list(re.finditer(rf'({NUMBER})年', source))
+    if re.search(rf'{NUMBER}(?:个月|月|日|天|周|季度)|去年|明年|今年|前年|后年', source + ' ' + line):
+        return None
+    # A cutoff for the last trade does not date the trade itself. Allow
+    # repeated cutoffs, including a spoken two-digit form of the same year.
+    trade = re.search(r'最后(?:一次)?(买入?|卖出?)(?:的?时间)?(?:是)?(?:在)?$', before)
+    if trade and 1000 <= claimed <= 9999 and re.match(r'(?:底|末)?(?:[，,。；;！!]|$)', after):
+        verb = trade[1][0]
+        if not re.search(rf'最后(?:一次)?{verb}', source) or re.search('卖' if verb == '买' else '买', source):
+            return None
+        cutoff = False
+        for y in years:
+            tail = source[y.end():]
+            if not re.match(r'(?:底|末)?(?:以|之)?前', tail):
+                # Ignore a garbled short repeated year only immediately before
+                # its fully spoken expansion.
+                if len(y[1]) == 3 and number(y[1][-2:]) == claimed % 100 and re.match(rf'[。，,、]?{NUMBER}年', tail):
+                    continue
+                return None
+            if number(y[1]) != claimed and not (len(y[1]) == 2 and number(y[1]) == claimed % 100):
+                return None
+            if number(y[1]) == claimed and re.match(rf'(?:底|末)(?:以|之)?前[，,]?(?:就)?{verb}(?:入|出)?的', tail):
+                cutoff = True
+        if cutoff:
+            return '原文只说最后一次交易在年底以前，不能确定为当年或年底。请保留“以前”或删去具体年份'
+    # Require a single explicit elapsed horizon and the same unit and quantity
+    # close to the population forecast. An abbreviated year alone is ambiguous.
+    if len(years) != 1 or not re.search(r'人口|老人|老年人', source):
+        return None
+    y = years[0]
+    horizon = number(y[1])
+    if not horizon or horizon >= 100 or claimed == horizon:
+        return None
+    if not (re.fullmatch(r'[一二三四五六七八九]?十[一二三四五六七八九]?|[一二三四五六七八九]', y[1])
+            or re.search(r'(?:未来|再过|经过)$', source[:y.start()])):
+        return None
+    tail = source[y.end():]
+    if not re.match(r'(?:以|之)?后', tail) or not (before.endswith('未来') or re.match(r'(?:以|之)?后', after)):
+        return None
+
+    def amounts(text, subject):
+        clause = re.split(r'[。；;！？!?]', text[:36])[0]
+        clause = re.sub(rf'(?<=倍)[，,、](?={NUMBER}(?:亿|万))', '', clause)
+        metric = re.search(subject + rf'(?:数量)?[将能达到增有为是现在的]*((?:{NUMBER}(?:亿|万|倍)){{1,2}})', clause)
+        if not metric:
+            return set()
+        return {(number(m[1]), m[2]) for m in re.finditer(rf'({NUMBER})(亿|万|倍)', metric[1]) if number(m[1])}
+
+    prediction = amounts(tail, r'(?:人口|老人|老年人|这个数量|该数量)')
+    if prediction & amounts(after, r'(?:人口|老人|老年人)'):
+        return '人口预测的相对年限与原文不符，请保留原来的年数，不要改成公历年份或其他时长'
+
+
+_REALIZED_LOSS = re.compile(r'亏损了|亏钱了|赔钱了|亏了|赔了')
+
+
+def _possible_loss(text, start):
+    lead = text[max(0, start-22):start]
+    return bool(re.search(r'(?:万一|假如|假设|如果|要是|哪怕|即使|就算|假使|会不会|有没有|'
+                          r'没(?:有)?(?:想过|考虑过|料到)|担心|可能|好像|怕|并未|不会|没(?:有)?)'
+                          r'[^。！？?；，,]{0,12}$', lead))
+
+
+def risk_without_outcome(transcript):
+    """Only when loss is discussed as a risk, with no independent realized outcome."""
+    text = re.sub(r'\s+', '', transcript)
+    if not re.search(r'(?:没(?:有)?(?:去)?(?:想|考虑|担心)[^。！？?；]{0,17}(?:亏|赔)'
+                     r'|(?:亏|赔)[^。！？?；]{0,17}没(?:有)?(?:去)?(?:想|考虑|担心))', text):
+        return False
+    losses = list(_REALIZED_LOSS.finditer(text))
+    return all(_possible_loss(text, m.start()) for m in losses)
+
+
+def draft_loss_issue(item, transcript):
+    if not risk_without_outcome(transcript):
+        return None
+    for key in ('title', 'cover_title'):
+        text = str(item.get(key) or '')
+        for m in _REALIZED_LOSS.finditer(text):
+            if not _possible_loss(text, m.start()) and not re.match(r'(?:吗|没有|没|怎么办|会怎样|的话|[？?])', text[m.end():]):
+                return '原话讨论的是没有考虑亏损的可能，不能改写为已亏损，请写当时的想法或保留条件'
+    return None
+
+
+def draft_attribution_issue(item, transcript):
+    """Check new copy only. The interviewer's tag question is not a direct assertion."""
+    title, cover = item.get('title'), item.get('cover_title')
+    question = re.compile(r'(?:您|你)(?:是认为|认为|觉得|的意思是|是说)'
+                          r'[^。！？?]{1,56}?(?P<claim>(?:而不是|不是|而非)[^，,。！？?]{2,18}?)'
+                          r'[，,]?(?:是吧|对吧|对吗|是不是)[？?]')
+    text = re.sub(r'\s+', '', transcript)
+    outside = compact(question.sub('。', text))
+    for match in question.finditer(text):
+        claim = compact(match['claim'])
+        if claim.startswith('而不是'):
+            claim = claim[1:]
+        if claim in outside:
+            continue
+        for copy in (title, cover):
+            if isinstance(copy, str) and not re.search(r'[？?]', copy) and claim in compact(copy):
+                return '否定判断仅出现在采访者的反问中，请改用嘉宾明确说出的理由'
+    # “就该买” has the force of “应该买”. Preserve the existing policy for archived copy.
+    if any('就该' in str(s) for s in (title, cover)):
+        return unsupported_trade_directive_error(
+            *(str(s or '').replace('就该', '应该') for s in (title, cover, transcript)))
+    return None
+
+
 def draft_time_issue(item, transcript):
     """New drafts only. Keep historical comparisons out of forward guidance."""
     text = re.sub(r'\s+', '', transcript)
     for copy in (item.get('title'), item.get('cover_title')):
         if not isinstance(copy, str):
             continue
+        conflict = _draft_date_conflict(copy, text)
+        if conflict:
+            return conflict
         if re.search(r'[一二三四五六七八九十百千万亿]%',copy):
             return '数字和百分号混排，请用原文的百分之几或阿拉伯数字加百分号'
         if (re.search(r'(?:现在|当前|当下)(?:还是|是|处于|进入|已经是|就是)?(?:牛市|熊市|低位|高位)',copy)
@@ -2250,6 +2373,8 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
                     candidates = bound
             from publishing_experiment import title_focus_error
             errors = [((title_focus_error(c.get('title'),editorial_focus,speaker,c.get('cover_title')) if editorial_focus else None)
+                       or draft_loss_issue(c, transcript)
+                       or draft_attribution_issue(c, transcript)
                        or draft_time_issue(c, transcript)
                        or _candidate_error(c, transcript, speaker, existing_titles)
                        if isinstance(c, dict) else '候选不是JSON对象') for c in candidates]

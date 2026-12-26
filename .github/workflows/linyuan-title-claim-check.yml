@@ -7,7 +7,7 @@ name: 标题观点 CPU 实测
     inputs:
       local_text_model:
         type: string
-        default: 'qwen3:8b'
+        default: 'default'
       fixture:
         type: string
         default: ''
@@ -21,15 +21,15 @@ name: 标题观点 CPU 实测
       local_text_model:
         description: '默认核验实产模型；其他模型仅用于显式对比'
         type: choice
-        default: 'qwen3:8b'
-        options: ['qwen3:8b', 'qwen3.5:9b', 'qwen3:4b']
+        default: 'default'
+        options: ['default', 'qwen3:8b', 'qwen3.5:9b', 'qwen3:4b', 'qwen3:4b-instruct-2507-q4_K_M',
+                  'qwen3.5:9b-q8_0', 'gemma4:12b-it-qat', 'gemma4:12b-it-q4_K_M', 'unsloth/Qwen4-35B-A3B-GGUF']
 permissions:
   contents: read
   actions: read # TITLE_REUSE_GUARD
 env:
-  RUN_TEXT_MODEL: ${{ inputs.local_text_model || 'qwen3:8b' }}
+  REQUESTED_TEXT_MODEL: ${{ inputs.local_text_model || 'default' }}
   TEXT_BACKEND: local
-  LOCAL_LLM_MODEL: ${{ inputs.local_text_model || 'qwen3:8b' }}
   CUDA_VISIBLE_DEVICES: ''
   TITLE_CHECK_FIXTURE: ${{ inputs.fixture || '' }}
   TITLE_RESUME_RUN_ID: ${{ inputs.resume_run_id || '' }} # TITLE_REUSE_GUARD
@@ -41,51 +41,40 @@ jobs:
     timeout-minutes: 90
     steps:
     - uses: actions/checkout@v4
-    # TITLE_REUSE_BEGIN
-    - name: 复用相同代码及规则的近期真实CPU验收
-      id: prior_check
-      continue-on-error: true
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: python linyuan/reuse_title_verification.py
-    - uses: actions/upload-artifact@v4
-      continue-on-error: true
-      if: steps.prior_check.outputs.reused == 'true' || steps.prior_check.outputs.resumed == 'true'
-      with:
-        name: title-proof-reuse-${{ inputs.fixture || 'all' }}
-        path: title-proof-reuse.json
-        if-no-files-found: error
-    # TITLE_REUSE_END
     - uses: actions/setup-python@v5
-      if: steps.prior_check.outputs.reused != 'true' # TITLE_REUSE_GUARD
       with:
         python-version: '3.11'
     - name: 安装文案排版依赖
-      if: steps.prior_check.outputs.reused != 'true' # TITLE_REUSE_GUARD
       run: python -m pip install -q jieba pillow numpy
+    - name: 解析验收模型
+      run: python scripts/prepare_linyuan_text.py select
     - name: 缓存 CPU 本地文本模型
-      if: steps.prior_check.outputs.reused != 'true' # TITLE_REUSE_GUARD
+      if: env.RUN_TEXT_MODEL != 'unsloth/Qwen4-35B-A3B-GGUF'
       id: ollama-cache
       continue-on-error: true
       uses: actions/cache@v4
       with:
         path: ~/.ollama/models
-        key: ${{ env.RUN_TEXT_MODEL == 'qwen3.5:9b' && 'ollama-qwen35-9b-v1' || env.RUN_TEXT_MODEL == 'qwen3:8b' && 'ollama-qwen3-8b-v1' || env.RUN_TEXT_MODEL == 'qwen3:4b' && 'ollama-qwen3-4b-v1' || 'ollama-qwen3-4b-instruct-2507-q4-v1' }}
+        key: ollama-weights-v2-${{ env.RUN_TEXT_MODEL }}
     - name: 缓存已校验的 Ollama 安装包
-      if: steps.prior_check.outputs.reused != 'true' # TITLE_REUSE_GUARD
+      if: env.RUN_TEXT_MODEL != 'unsloth/Qwen4-35B-A3B-GGUF'
       uses: actions/cache@v4
       continue-on-error: true
       with:
         path: /tmp/ollama-runtime
         key: ollama-linux-amd64-v0.33.3-c13cea8f3389db41
     - name: 启动 CPU 本地文本模型（禁止云 API）
-      if: steps.prior_check.outputs.reused != 'true' # TITLE_REUSE_GUARD
       id: local_text
       env:
         OLLAMA_VERSION: v0.33.3
         OLLAMA_SHA256: c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
       run: |
         set -euo pipefail
+        # This check never uses the production retry. Keep the disk free for GGUF.
+        if [ "$RUN_TEXT_MODEL" = "unsloth/Qwen4-35B-A3B-GGUF" ]; then
+          df -h / /tmp
+          exec python scripts/prepare_linyuan_text.py verify
+        fi
         mkdir -p /tmp/ollama-runtime
         archive=/tmp/ollama-runtime/ollama-linux-amd64.tar.zst
         if ! echo "${OLLAMA_SHA256}  $archive" | sha256sum -c -; then
@@ -103,19 +92,22 @@ jobs:
           sleep 1
         done
         curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
-        case "$RUN_TEXT_MODEL" in
-          qwen3:4b|qwen3:4b-instruct-2507-q4_K_M|qwen3:8b|qwen3.5:9b) ;;
-          *) echo '只允许已列明的CPU离线模型' >&2; exit 1 ;;
-        esac
-        ollama pull "$RUN_TEXT_MODEL"
-        ollama show "$RUN_TEXT_MODEL" >/dev/null
-        # Pulling only downloads weights.  Warm them into RAM before the
-        # bounded CPU review budget begins.
-        python -c 'import json,os; print(json.dumps(dict(model=os.environ["RUN_TEXT_MODEL"],messages=[dict(role="user",content="Reply ready")],stream=False,think=False,options=dict(temperature=0,num_predict=8,num_ctx=16384))))' > /tmp/ollama-warmup.json
-        curl -fsS --max-time 600 http://127.0.0.1:11434/api/chat \
-          -H 'Content-Type: application/json' \
-          --data-binary @/tmp/ollama-warmup.json \
-          | python -c 'import json,sys; d=json.load(sys.stdin); assert (d.get("message") or {}).get("content")'
+        python scripts/prepare_linyuan_text.py verify
+    # TITLE_REUSE_BEGIN
+    - name: 复用相同代码及规则的近期真实CPU验收
+      id: prior_check
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: python linyuan/reuse_title_verification.py
+    - uses: actions/upload-artifact@v4
+      continue-on-error: true
+      if: steps.prior_check.outputs.reused == 'true' || steps.prior_check.outputs.resumed == 'true'
+      with:
+        name: title-proof-reuse-${{ inputs.fixture || 'all' }}
+        path: title-proof-reuse.json
+        if-no-files-found: error
+    # TITLE_REUSE_END
     - name: 用真实字幕验证完整标题生成与核对
       if: steps.prior_check.outputs.reused != 'true' # TITLE_REUSE_GUARD
       run: |-
@@ -135,6 +127,8 @@ jobs:
                 return original_llm(*args,**kwargs)
             p.llm=resume_llm
         # TITLE_REUSE_END
+        from text_runtime import THINK
+        runtime=dict(model=p.LOCAL_LLM_MODEL,model_digest=p.LOCAL_LLM_DIGEST,think=THINK)
         results=[]; failures=[]
         cases=('linyuan_0913_title.json','linyuan_0913_landscape_title.json')
         selected=os.environ.get('TITLE_CHECK_FIXTURE','')
@@ -155,10 +149,10 @@ jobs:
                 if name=='linyuan_0913_landscape_title.json':
                     for candidate in (result['title'],result['cover_title']):
                         assert not re.search(r'新品.{0,12}(未达预期|不及预期|遇冷|反馈差)',candidate), '把主持人的新品假设当成嘉宾结论'
-                results.append(dict(fixture=name,passed=True,**result))
+                results.append(dict(fixture=name,passed=True,runtime=runtime,**result))
             except Exception as exc:
                 failures.append(name)
-                results.append(dict(fixture=name,passed=False,error=str(exc),**result))
+                results.append(dict(fixture=name,passed=False,error=str(exc),runtime=runtime,**result))
             finally:
                 Path('title-claim-verification.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
                 print(json.dumps(results[-1],ensure_ascii=False,indent=2))
@@ -170,6 +164,10 @@ jobs:
       run: |
         import base64, gzip, json, os
         from pathlib import Path
+        import sys
+        sys.path.insert(0,'linyuan')
+        from reuse_title_verification import verify_runtime
+        verify_runtime(Path('.'),os.environ['LOCAL_LLM_MODEL'],os.environ['LOCAL_LLM_DIGEST'])
         files = [Path('title-claim-verification.json'), *Path('linyuan/.llm_cache').glob('*.json')]
         packet = {str(f): f.read_text() for f in files}
         encoded = base64.b64encode(gzip.compress(json.dumps(packet).encode())).decode()
@@ -191,3 +189,6 @@ jobs:
           linyuan/.llm_cache/*.json
         retention-days: 7
         include-hidden-files: true
+    - name: 释放本次独立文本服务
+      if: always() && env.LOCAL_LLM_SERVER_DIR != ''
+      run: python scripts/prepare_linyuan_text.py stop

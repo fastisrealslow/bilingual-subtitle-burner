@@ -13,8 +13,10 @@ import reuse_title_verification as reuse
 def evidence(root,model='qwen3.5:9b',name=None):
     folder=root/'linyuan/.llm_cache';folder.mkdir(parents=True)
     path=folder/(name or 'a'*64+'.json')
-    path.write_text(json.dumps({'backend':'local','model':model,'content':'实际CPU原始响应'}))
-    (root/'title-claim-verification.json').write_text('[{"passed":true}]')
+    runtime=dict(model=model,model_digest='a'*64,think=False)
+    path.write_text(json.dumps(dict(backend='local',content='实际CPU原始响应',**runtime)))
+    copy=dict(text_backend='local',text_model=model,model_digest='a'*64)
+    (root/'title-claim-verification.json').write_text(json.dumps([dict(passed=True,runtime=runtime,copy_identity=copy)]))
     return path
 
 
@@ -69,7 +71,7 @@ def test_changed_code_resumes_raw_computation_but_never_skips_current_checks(tmp
     listing='\n'.join('100644 blob '+('a'*40)+'\t'+p for p in paths)
     monkeypatch.setattr(reuse.subprocess,'check_output',lambda *a,**kw:listing)
     for name,value in [('GITHUB_REPOSITORY','owner/repo'),('GITHUB_RUN_ID','99'),
-                       ('RUN_TEXT_MODEL','qwen3.5:9b'),('GITHUB_OUTPUT',str(tmp_path/'out')),
+                       ('LOCAL_LLM_DIGEST','a'*64),('RUN_TEXT_MODEL','qwen3.5:9b'),('GITHUB_OUTPUT',str(tmp_path/'out')),
                        ('GITHUB_ENV',str(tmp_path/'env'))]:monkeypatch.setenv(name,value)
     monkeypatch.setattr(reuse,'validate_results',lambda rows:None)
     def gh(*args):
