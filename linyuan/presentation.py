@@ -3,6 +3,7 @@
 No source-specific coordinates, network requests, or publishing side effects.
 """
 import re
+from functools import lru_cache
 from pathlib import Path
 
 VERSION = 4
@@ -24,12 +25,19 @@ UNIT = re.compile(r'(?:\d+(?:\.\d+)?(?:年|月|日|倍|亿|万|元|%|％|个百�
 CLOSE = '，。！？；：、,.!?;:%％）】》」』”’'
 
 
+@lru_cache(maxsize=1)
+def _caption_tokenizer():
+    """Caption-only dictionary. Never change the publisher's POS vocabulary."""
+    import jieba
+    tokenizer = jieba.Tokenizer()
+    for word in PROTECTED:
+        tokenizer.add_word(word, freq=1000000)
+    return tokenizer
+
+
 def word_spans(text):
     """Dictionary segmentation plus explicit entity/unit boundary protection."""
-    import jieba
-    for word in PROTECTED:
-        jieba.add_word(word, freq=1000000)
-    spans = [(start, end) for _, start, end in jieba.tokenize(text)]
+    spans = [(start, end) for _, start, end in _caption_tokenizer().tokenize(text)]
     protected = [m.span() for m in UNIT.finditer(text)]
     for word in PROTECTED:
         protected.extend(m.span() for m in re.finditer(re.escape(word), text))
