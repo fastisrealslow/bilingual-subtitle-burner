@@ -1,0 +1,78 @@
+name: Text backend integration tests
+on:
+  push:
+    branches: ['lab/text-backend-1227-migates']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    timeout-minutes: 75
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {label: gateMi8T, model: 'mimo-v2.6:9b-q8_0', mode: think, batch: '0'}
+          - {label: gateMi8, model: 'mimo-v2.6:9b-q8_0', mode: direct, batch: '0'}
+    env:
+      LOCAL_LLM_MODEL: ${{ matrix.model }}
+      VARIANT: ${{ matrix.mode }}
+      OLLAMA_CONTEXT_LENGTH: '16384'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_HOST: 127.0.0.1:11434
+      LINYUAN_TITLE_DRAFT_PROFILE: production
+      TEXT_BACKEND: local
+      LOCAL_LLM_TIMEOUT_SEC: '600'
+      SECOND: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read published test fixtures only
+        run: |
+          pip install -q jieba==0.42.1 requests numpy pillow pyyaml setuptools==80.9.0
+      - name: Get release checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/ollama/ollama/releases/tags/v0.40.21 --jq '.assets[] | select(.name == "ollama-linux-amd64.tar.zst") | .digest' > /tmp/release.digest
+          grep -Eq "^sha256:[a-z0-9]{64}$" /tmp/release.digest
+      - name: Prepare CPU backend
+        run: |
+          set -euo pipefail
+          free -m; df -h /; nproc
+          begin=$SECONDS
+          runtime="$RUNNER_TEMP/local-cpu"
+          mkdir -p "$runtime"
+          archive="$RUNNER_TEMP/cpu.tar.zst"
+          curl -fsSL --retry 2 --max-time 500 -o "$archive" "https://github.com/ollama/ollama/releases/download/v0.40.21/ollama-linux-amd64.tar.zst"
+          echo "$(cut -d: -f2 /tmp/release.digest)  $archive" | sha256sum -c -
+          tar --zstd -xf "$archive" -C "$runtime" --exclude='*/cuda*' --exclude='*/rocm*' --exclude='*/vulkan*' --exclude='*/mlx*'
+          rm -f "$archive"
+          export PATH="$runtime/bin:$PATH"
+          OLLAMA_KEEP_ALIVE=1h ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 1; done
+          ollama pull "$LOCAL_LLM_MODEL" > "$RUNNER_TEMP/pull" 2>&1 || { tail -c 440 "$RUNNER_TEMP/pull"; exit 1; }
+          ollama show "$LOCAL_LLM_MODEL" | sed -n '1,16p'
+          echo "PULL27 $((SECONDS-begin))"
+          df -h /
+          python - <<'PY'
+          import os,json,urllib.request
+          d=json.load(urllib.request.urlopen('http://127.0.0.1:11434/api/tags'))['models'][0]
+          assert d['digest']=='37f7310de102355f5241a7c58b3e996d32d5a970b74b6cfeb4d0ca222fe24136'
+          with open(os.environ['GITHUB_ENV'],'a') as f:print('LOCAL_LLM_DIGEST='+d['digest'],file=f)
+          PY
+      - name: Run both original production caption fixtures
+        run: python -u scripts/text_lab_27.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: claims-${{ matrix.label }}
+          path: title-claim-verification.json
+          retention-days: 3
