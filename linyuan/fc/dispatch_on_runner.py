@@ -92,6 +92,16 @@ def main():
                 'status': task.status if task else 'Unknown', 'result': task_result(task)}
             if not task or task.status != 'Succeeded':
                 raise RuntimeError('Domestic transfer unresolved; retain task ID and hourly timer')
+        if ((result.get('experiment_supply') or {}).get('status')=='stalled'
+                and os.environ.get('GITHUB_EVENT_NAME')=='schedule'
+                and os.environ.get('METERED_BACKGROUND')=='false'):
+            # Archive discovery never runs instead of ordinary admission.
+            # Preserve the stalled alert unless a new story job was accepted.
+            from archived_story_dispatch import recover
+            slug=recover()
+            if slug:
+                result['experiment_supply'].update(status='replenishing',archive_event_job=slug)
+                result['dispatched']=int(result.get('dispatched') or 0)+1
         if (result.get('experiment_supply') or {}).get('status')=='stalled':
             raise ExperimentSupplyStalled('实验库存不足且没有实验补产任务：日更正常不代表实验正常；见真实库存与调度回执')
         # No FC invocation is used to disable/read back these control-plane timers.
