@@ -6615,7 +6615,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     clean_resolution = source_report.get("clean_output_resolution") or {}
     crop_w = int(clean_resolution.get("width") or (W // 2 * 2))
     crop_h = int(clean_resolution.get("height") or (H // 2 * 2))
-    if portrait_story:
+    if portrait_story or (_wide_retry and strategy=='audio_card'):
         strategy='audio_card'
         crop_w,crop_h=AUDIO_CARD_WIDTH,AUDIO_CARD_HEIGHT
     border_proof = None

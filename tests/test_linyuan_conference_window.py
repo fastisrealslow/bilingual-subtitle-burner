@@ -38,7 +38,7 @@ def test_full_track_and_strict_second_pass(tmp_path,monkeypatch):
     assert not run(((540,240,310,400),(1040,350,80,100)))
 
 
-def test_mother_crop_rejection_reaches_a_fresh_story_interval(monkeypatch,tmp_path):
+def test_mother_crop_rejection_reaches_a_fresh_story_interval(monkeypatch,tmp_path,capsys):
     import pytest, presentation, publishing_experiment as exp, source_geometry, produce_cn as p
     monkeypatch.setattr(exp,'profile',lambda:exp.TREATMENT)
     monkeypatch.setattr(exp,'company_subject_error',lambda x:None)
@@ -56,11 +56,19 @@ def test_mother_crop_rejection_reaches_a_fresh_story_interval(monkeypatch,tmp_pa
         assert (src,w,h,lo,hi)==(tmp_path/'raw.mp4',1280,720,8,47)
         raise Rechecked()
     monkeypatch.setattr(window,'fresh_interval',check)
-    with pytest.raises(Rechecked):
+    def run():
         p._produce_one(tmp_path/'raw.mp4',tmp_path,tmp_path,[dict(start=8,end=47,text='完整原始问答')],
             '林园','','',False,1280,720,'',preselected_picks=[dict(start=0,end=0,story_selection={'kind':'trial'})],
             source_report=dict(passed=True,source_sha256='2'*64,clean_strategy='crop',
                                clean_output_resolution=dict(width=1280,height=570)),require_live_video=True)
+
+    with pytest.raises(Rechecked):run()
+    monkeypatch.setattr(window,'fresh_interval',lambda *a:None)
+    monkeypatch.setattr(p,'reviewed_source_live_crop',lambda *a:None)
+    monkeypatch.setattr(p,'_local_face_models',lambda:None)
+    monkeypatch.setattr(p,'audio_card_live_crop',lambda *a:None)
+    with pytest.raises(p.VisualQualityError,match='禁用音频卡'):run()
+    assert f'strategy=audio_card output={p.AUDIO_CARD_WIDTH}x{p.AUDIO_CARD_HEIGHT}' in capsys.readouterr().out
 
 
 def test_retry_suffix_never_overrides_a_source_or_interval():
