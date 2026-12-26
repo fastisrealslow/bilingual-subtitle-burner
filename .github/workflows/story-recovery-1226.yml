@@ -4,8 +4,8 @@ on:
     branches: [ops/story-recovery-20261226]
     paths: [.github/workflows/story-recovery-1226.yml]
 permissions:
-  actions: read
-  contents: read
+  actions: write
+  contents: write
 jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Verify the handoff and the full time qualification after two adjacent answers
+      - name: Rebuild unschedulable duplicates and isolate the actual question after host handoff
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,53 +29,71 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          cd linyuan
-          pip install -q sherpa-onnx==1.12.40 yt-dlp
-          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python -m pytest -q tests/test_linyuan_answer_prefix.py tests/test_linyuan_transcript_retry.py tests/test_linyuan_transcript_impact.py tests/test_linyuan_production_history.py
           python -u - <<'PY'
-          import json,subprocess,sys,os,hashlib,wave,numpy as np
+          import sys,time,json,hashlib
           from pathlib import Path
-          from story_replay import task
+          sys.path[:0]=['linyuan/fc','linyuan']
+          import index as F
           from source_admission_guard import restriction
-          from number_readback import prepare
-          from sherpa_onnx import OfflineRecognizer
-          import ci_fetch_generic
-          import mother_media_cache,tempfile,concurrent.futures
-          rows=[{"url":"https://www.bilibili.com/video/BV1CP411Q724","digest":"f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f","windows":[[5,3197,3219],[5,3233,3253],[6,3344,3364],[6,3367,3395]]}]
-          seeds=json.load(open("bilibili_seeds.json"))['seeds']
-          prepare(Path('reader'))
-          models=[
-           ('sensevoice',OfflineRecognizer.from_sense_voice(model='reader/sv/model.int8.onnx',tokens='reader/sv/tokens.txt',num_threads=2,provider='cpu',use_itn=False,language='zh')),
-           ('paraformer',OfflineRecognizer.from_paraformer(paraformer='reader/para/model.int8.onnx',tokens='reader/para/tokens.txt',num_threads=2))]
-          def get(row):
-           url=row['url']
-           folder=Path(tempfile.mkdtemp())
-           if restriction(url,seeds):raise ValueError("restricted")
-           f=folder/'video.mp4'
-           if not mother_media_cache.restore(url,folder,os.environ['GITHUB_REPOSITORY']):
-            if "bilibili.com/video/" in url:
-             subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(f),'--budget-seconds','1100','--failure-report',str(folder/'report.json')],check=True,timeout=1200,capture_output=True)
-            else:
-             f=Path(ci_fetch_generic.fetch(url,folder,str(folder/'report.json'),budget_sec=310))
-           with open(f,'rb') as rf:
-            if hashlib.file_digest(rf,'sha256').hexdigest()!=row['digest']:raise ValueError("hash")
-           return f
-          with concurrent.futures.ThreadPoolExecutor(2) as pool:
-           futures={pool.submit(get,r):r for r in rows}
-           for job in concurrent.futures.as_completed(futures):
-            row=futures[job]
-            try:
-             f=job.result()
-             print('ORIGINAL35',row['digest'][:9],len(row['windows']))
-             for i,start,end in row['windows']:
-              pcm=subprocess.check_output(['ffmpeg','-v','error','-ss',str(start-2),'-i',str(f),'-t',str(end-start+4),'-vn','-ar','16000','-ac','1','-f','s16le','-'],timeout=45)
-              samples=np.frombuffer(pcm,dtype='<i2').astype(np.float32)/32768
-              for name,model in models:
-               for m,window in enumerate((samples[32000:-32000],samples)):
-                stream=model.create_stream()
-                stream.accept_waveform(16000,window)
-                model.decode_stream(stream)
-                print('VOICE35',i,start,name,m,stream.result.text[:156])
-             f.unlink()
-            except Exception as e:print('FAIL35',row['digest'][:9],type(e).__name__,str(e) if isinstance(e,ValueError) and str(e) in ('hash','restricted') else '')
+          from transcript_retry import request as task
+          seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
+          pending=["ly-asr-c2f56ad73a5e-2","ly-asr-f459b22e1fe0-2","ly-asr-9fa1721be684-2"]
+          blocked=[]
+          def active():
+              return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
+          def work():
+              state=F.load_state()
+              pool={e['slug']:e for e in state['dispatched']}
+              if not state.get('published') or not F.publisher_code_is_current():raise ValueError('No validated publication state')
+              inventory=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+              for key in list(pending):
+                  if key in pool:
+                      print('EXISTS35',key);pending.remove(key);continue
+                  row=task(key)
+                  url=row['url'];slug=row['parent'];parent=pool.get(slug)
+                  if (not parent or url!=parent.get('source_url') or parent.get('uploading')
+                      or parent.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS
+                      or parent.get('author') in F.COMPETITOR_AUTHORS or restriction(url,seeds)):
+                      print('RESTRICT35',key,slug);blocked.append(key);pending.remove(key);continue
+                  related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['source_sha256']}
+                  running=active()
+                  if len(running)>=F.MAX_ACTIVE_SOURCES:return
+                  if any(r['display_title'].split(' · ')[-1] in related for r in running):continue
+                  matched=[]
+                  for record in inventory['artifacts']:
+                      if record['slug'] not in related or not F.inventory_record_current(record):continue
+                      for p in record.get('parts',[]):
+                          if p['status']!='verified' or p.get('source_sha256')!=row['source_sha256']:continue
+                          if F.inventory_publication_error(p,pool[record['slug']],state):continue
+                          for r in row['ranges']:
+                              if any(min(v['end'],r['end'])-max(v['start'],r['start'])>1 for v in p['segments']):matched.append((r['start'],record['slug']))
+                  if len(set(k for k,_ in matched))==len(row['ranges']):
+                      print('READY35',key,matched)
+                      if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
+                      pending.remove(key);continue
+                  artifacts=F.gh('GET',f"/actions/runs/{row['run_id']}/artifacts?per_page=100")['artifacts']
+                  old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
+                  if not old or old['id']!=row['artifact_id']:print('NOASR35',slug);blocked.append(key);pending.remove(key);continue
+                  child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
+                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.BASELINE,output_layout=parent.get('output_layout','auto'),ts=int(time.time()),delay_hours=0,
+                           required_presentation_version=2,recovery_origin_run_id=row['run_id'],experiment_mother_sha256=row['source_sha256'],
+                           transcript_retry_evidence=dict(rule='transcript-retry-v1',original_slug=slug,original_run_id=row['run_id'],source_sha256=row['source_sha256'],media_approved=False))
+                  state['dispatched'].append(child)
+                  if F.save_state(state) is False:raise RuntimeError('dispatch intent conflict')
+                  sent=F._request_quality_reprocess(state,child,key,'历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收',old['id'])
+                  print('REQUEST35',slug,key,len(row['ranges']),sent)
+                  if not sent:blocked.append(key)
+                  pending.remove(key)
+                  return
+          stop=time.monotonic()+68*60
+          while pending and time.monotonic()<stop:
+              before=len(pending)
+              if len(active())<F.MAX_ACTIVE_SOURCES and not F.catchup_deficit(F.load_state()):
+                  F.run_with_lease('dispatch',work)
+                  F.flush_logs()
+              print('WAIT35',pending)
+              if pending:time.sleep(6 if before>len(pending) else 70)
+          print('END35',blocked,pending)
+          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
           PY
