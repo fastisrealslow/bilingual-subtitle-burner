@@ -99,6 +99,29 @@ def measured_window(width,height,marks):
     return (x,int(.006*height)//2*2,w,h),zones
 
 
+def conference_window(width,height,marks):
+    """Try a central landscape view between a header and a ticker.
+
+    A large seated speaker can extend below the conventional lower third.
+    Keep more height, exclude side graphics and give captions their own row.
+    No inpainting. Require the full face track and clean encoded frames.
+    """
+    if not marks or height<640 or not 1.6<=width/height<=1.95:return
+    if any(not (0<=l<r<=1 and 0<=t<b<=1 and (r<=.20 or l>=.80))
+           for l,t,r,b in marks):return
+    lower=[l for l,t,r,b in marks if t>=.80]
+    if not lower:return
+    y=int(height/8)//2*2
+    h=int(height*13/16)//2*2
+    w=round(h*.64)*2
+    # Bias slightly away from the side with the lower branding.
+    side=int(all(l>=.80 for l in lower))-int(all(l<.20 for l in lower))
+    x=(width-w)//4*2-side*(int(width/320)//2*2)
+    if any(l*width<x+w and r*width>x and t*height<y+h and b*height>y
+           for l,t,r,b in marks):return
+    return (x,y,w,h),[]
+
+
 def closeup_window(width,height,marks):
     """Reserve a separate brand band for native cameras with little headroom.
 
@@ -222,11 +245,16 @@ def _attempt(directory,source,width,height,lo,hi,detector,has_text,logos,*,seat_
         if seat_only and not track:return
         if not track:
             close=closeup_window(width,height,marks)
-            if not close:return
-            crop,zones,band=close
-            track=closeup_track(sample,crop,zones,detector(),band)
+            if close:
+                crop,zones,band=close
+                track=closeup_track(sample,crop,zones,detector(),band)
+                spec=crop,zones
+        if not track:
+            band=0
+            spec=conference_window(width,height,marks)
+            if not spec:return
+            track=check(sample,*spec,detector())
             if not track:return
-            spec=crop,zones
     crop,zones=spec
     x,y,w,h=crop
     stage=source.get('source_sha256')==STAGE
