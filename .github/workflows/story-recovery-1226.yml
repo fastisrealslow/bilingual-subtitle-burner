@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Verify retained interview through the repaired wide source entry and all standard gates
+      - name: Regenerate a dated story with independently verified evidence and standard title review
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python -m pytest -q tests/test_linyuan_story_replay.py tests/test_linyuan_story_turn.py tests/test_linyuan_conference_window.py tests/test_linyuan_native_recovery.py tests/test_linyuan_production_history.py
+          python -m pytest -q tests/test_linyuan_story_replay.py tests/test_linyuan_story_turn.py tests/test_linyuan_story_readback.py tests/test_linyuan_native_recovery.py tests/test_linyuan_production_history.py
           python -u - <<'PY'
           import sys,time,json,hashlib
           from pathlib import Path
@@ -39,7 +39,7 @@ jobs:
           from story_replay import task
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
           plan=json.loads(Path('linyuan/story_replay_queue.json').read_text())
-          pending=['ly-story-replay-0e494a6351-r4']
+          pending=['ly-story-replay-63c96ad9e3-p2-r4']
           blocked=[]
           def active():
               return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
@@ -51,7 +51,7 @@ jobs:
               for key in list(pending):
                   if key in pool:
                       print('EXISTS8',key);pending.remove(key);continue
-                  row=task(key);row['run_id']=51922405725
+                  row=task(key)
                   url=row['url'];slug=row['parent'];parent=pool.get(slug)
                   if (not parent or url!=parent.get('source_url') or parent.get('uploading')
                       or parent.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS
@@ -74,7 +74,7 @@ jobs:
                       if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
                       pending.remove(key);continue
                   artifacts=F.gh('GET',f"/actions/runs/{row['run_id']}/artifacts?per_page=100")['artifacts']
-                  old=next((a for a in artifacts if a['name']=='editorial-'+key.removesuffix('-r4')+'-r3' and not a['expired']),None)
+                  old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
                   if not old:print('NOASR8',slug);blocked.append(key);pending.remove(key);continue
                   child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
                   child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.TREATMENT,output_layout='landscape',ts=int(time.time()),delay_hours=0,
