@@ -4045,8 +4045,9 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
             pass
     from title_rewrite import generate
     title_call_number=0
+    dated_attempted=False
     def title_model(prompt, schema):
-        nonlocal title_call_number
+        nonlocal title_call_number,dated_attempted
         title_call_number+=1
         # Reuse verified copywrite.json and stable independent review verdicts.
         # A draft has not passed review: replaying it across recovery jobs can
@@ -4089,6 +4090,15 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
         temperature = (.35 if drafting else 0) if speaker == '林园' else .35
         (work/f'title_request{suffix}-{title_call_number}.json').write_text(json.dumps(
             dict(messages=messages,schema=schema),ensure_ascii=False))
+        if drafting and story_evidence and not dated_attempted and profile=='production':
+            from story_readback import dated_drafts
+            dated_attempted=True
+            draft=dated_drafts(story_evidence,title_units,schema,speaker)
+            if draft:
+                response=json.dumps(draft,ensure_ascii=False)
+                (work/f'title_dated_proposal{suffix}-{title_call_number}.json').write_text(response)
+                print('[标题初稿] 用原句时间、对象与动作拟题，继续独立复核',flush=True)
+                return response
         response=llm(messages,api_key,temperature=temperature,
                    max_tokens=2300,budget_sec=title_inference_budget(prompt,suffix=='_full'),response_schema=schema,
                    read_cache=not any(k in schema.get('properties',{}) for k in ('a_reading','c_guest_spans','c_sentence_roles','b_focus','c_candidates')))

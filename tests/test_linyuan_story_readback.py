@@ -52,3 +52,21 @@ def test_dated_answer_can_replace_only_generic_measure_evidence():
     assert not evaluate(event='我也没有记下来。')
     assert not evaluate(detail='理由是水电站的经营稳定。')
     assert not evaluate(hits=1)
+
+
+def test_title_draft_requires_original_date_and_action_in_guest_turn():
+    from story_readback import dated_drafts
+    units=['格力是什么时候买的？','说到格力。','最后一次买是什么时候？','二零一七年底以前买的。','后来一直满仓持有。']
+    claim=dict(kind='company_case',subject_quote=units[0],event_quote=units[-1],
+               detail_quote=units[3],transcript_sha256=digest(''.join(units)))
+    def run(ids,rows=units):
+        schema=dict(properties=dict(c_candidates={},b_focus=dict(properties=dict(
+            b_evidence_ids=dict(items=dict(enum=ids))))))
+        return dated_drafts(claim,rows,schema,'林园')
+    draft=run([1,3,4])
+    assert draft['b_focus']['b_evidence_ids']==[1,3,4]
+    assert len(draft['c_candidates'])==3 and all('格力' in c['title'] and '年底以前' in c['title'] for c in draft['c_candidates'])
+    assert not any('数量' in c['title'] for c in draft['c_candidates'])
+    for missing in ([1,4],[3,4],[1,3],[]):assert not run(missing)
+    assert not run([1,3,4],units+['后来又卖了。'])
+    assert not dated_drafts(claim,units,dict(properties=dict(reviews={})), '林园')

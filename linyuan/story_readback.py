@@ -112,3 +112,40 @@ def review(src, rows, pick, directory, *, issues=None):
                         '-ar','16000','-ac','1','-c:a','pcm_s16le',str(wav)],check=True,timeout=90)
         proof=observe(wav,root/'sv',root/'para',start,end,quote)
         return apply(rows,pick,proof)
+
+
+def dated_drafts(claim,units,schema,speaker):
+    """Draft from a bounded date reply. Never supply a speaker or review verdict."""
+    from publishing_experiment import title_focus
+    if (not claim or claim.get('kind')!='company_case' or claim.get('company_holding_evidence_version')
+            or digest(''.join(units))!=claim.get('transcript_sha256')
+            or set(schema.get('properties',{}))!={'b_focus','c_candidates'}):return
+    try:guest=schema['properties']['b_focus']['properties']['b_evidence_ids']['items']['enum']
+    except (KeyError,TypeError):return
+    if not isinstance(guest,list) or any(type(i)!=int or not 0<=i<len(units) for i in guest):return
+    question,event,detail=[claim[k] for k in ('subject_quote','event_quote','detail_quote')]
+    m=re.fullmatch(r'([一二][零〇一九][零〇一二三四五六七八九]{2}年底以[前后])(买|买入|卖|卖出)的。',detail)
+    if not m or not question.endswith(('？','?')):return
+    focus=title_focus(claim)
+    if len(focus['subjects'])!=1 or not 2<=len(focus['subjects'][0])<=6:return
+    name=focus['subjects'][0]
+    when,verb=m[1],m[2][0]
+    action='买入' if verb=='买' else '卖出'
+    dates=[i for i in guest if units[i]==detail]
+    events=[i for i in guest if units[i]==event]
+    if len(dates)!=1 or len(events)!=1 or dates[0]>=events[0]:return
+    at=dates[0]
+    names=[i for i in guest if i<at and name in units[i] and not re.search(r'[？?]|您|如果|比如|假设|老师|林总',units[i])]
+    if not names or at-names[-1]>7:return
+    if not all(i in guest for i in range(at,events[0]+1)):return
+    lead=''.join(units[names[-1]:at])
+    if (not re.search(r'(?:什么时候|什么时间|哪年|哪一年|什么时|何时|哪天|最后一次.{0,5}是什么)',lead)
+            or re.search(r'如果|假设|别人|据说|听说|计划|准备|打算|哪家|另一|换个|不确定',lead)):return
+    # Keep an exact transaction boundary. No claim about subsequent changes
+    # in size, allocation, price, or whether a position is still held.
+    base=f'{name}在{when}{action}'
+    titles=[base,f'我{verb}{name}是在{when}',f'{verb}{name}的时间在{when}']
+    if verb=='买' and re.fullmatch(r'(?:之后|后来|就是|其实|我|我们|就|都|，)*一直满仓持有。',event):
+        titles[0]+='，之后一直满仓持有'
+    return dict(b_focus=dict(a_claim=detail+event,b_evidence_ids=[names[-1],at,events[0]]),
+                c_candidates=[dict(title=speaker+'：'+s,cover_title=base) for s in titles])
