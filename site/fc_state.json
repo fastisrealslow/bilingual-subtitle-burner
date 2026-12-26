@@ -263202,7 +263202,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4404434560074750",
@@ -263291,7 +263292,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1W541197g6",
@@ -263314,7 +263316,44 @@
     "verified": false,
     "basis": "source_metadata_unverified"
    },
-   "publish_time": "2022-05-19T12:07:00+00:00"
+   "publish_time": "2022-05-19T12:07:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-11478a",
+    "run_id": 51913478289,
+    "artifact_id": 17899022260,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "2cb1d877ee6e27806fdaf8163590d06b3c250ed49c3abfb345527af13cdbf230",
+     "duration_sec": 270.43,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1W541197g6"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾在提出两个选项后，未选择其中任何一个作为答案，而是将话题转向'赚钱是多样的'这一模糊陈述，并补充了关于研究经验的背景信息，缺乏对核心问题的实质性回应或最终判断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "第 75 帧无法确认单一完整人物，保留原版"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51913478289,
+    "artifact_id": 17899022260,
+    "name": "production-reject-ly-1226-11478a",
+    "retained": true
+   },
+   "last_error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾在提出两个选项后，未选择其中任何一个作为答案，而是将话题转向'赚钱是多样的'这一模糊陈述，并补充了关于研究经验的背景信息，缺乏对核心问题的实质性回应或最终判断。；原文问题：[]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5167967237310686",
@@ -425366,6 +425405,13 @@
    "video_id": "BV1bPShzyEqr",
    "ts": 1798269554,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1226-11478a",
+   "key": "bilibili_search:BV1W541197g6",
+   "video_id": "BV1W541197g6",
+   "ts": 1798270120,
+   "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾在提出两个选项后，未选择其中任何一个作为答案，而是将话题转向'赚钱是多样的'这一模糊陈述，并补充了关于研究经验的背景信息，缺乏对核心问题的实质性回应或最终判断。；原文问题：[]"
   }
  ],
  "reviewed_third_video_0910": {
