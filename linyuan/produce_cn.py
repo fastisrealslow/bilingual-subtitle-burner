@@ -4315,10 +4315,29 @@ def make_live_clip_cover(src, tracked, start, end, title, speaker, out_path, *,
     return style,None
 
 
+def story_pause_windows(rows, start, end):
+    """Choose at most three separated pauses inside this exact retained answer."""
+    gaps = []
+    for prev, nxt in zip(rows, rows[1:]):
+        lo, hi = prev['end'], nxt['start']
+        if not start <= prev['start'] < lo < hi < nxt['end'] <= end:
+            continue
+        if hi - lo >= 1:
+            gaps.append((lo + .1, hi - .1))
+    windows = []
+    for lo, hi in sorted(gaps, key=lambda gap: gap[0] - gap[1]):
+        if all(hi + 2 <= a or lo >= b + 2 for a,b in windows):
+            windows.append((lo, hi))
+            if len(windows) == 3:
+                break
+    return windows
+
+
 def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                          clean_filter='', preferred_time=None, reference_path=None,
                          style='scene', automatic=True, allow_editorial_fallback=True,
-                         source_duration=None, source_url=None, retained_only=False):
+                         source_duration=None, source_url=None, retained_only=False,
+                         story_cues=None):
     """Search retained intervals, then adjacent original frames before adding text."""
     start,end=intervals[0]
     options=dict(clean_filter=clean_filter,preferred_time=preferred_time,
@@ -4347,6 +4366,23 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 return 'scene',None
             except VisualQualityError as exc:
                 errors.append(str(exc))
+    if story_cues and retained_only and not allow_editorial_fallback and len(distinct_intervals)==1:
+        # Subtitles and shots can change inside an answer. Run the same
+        # multi-frame checks locally around real pauses on the original.
+        # No speech, edit boundaries, quality thresholds or watermarks change.
+        import signal
+        for lo,hi in story_pause_windows(story_cues,start,end):
+            if hasattr(signal,'getitimer'):
+                remaining,_=signal.getitimer(signal.ITIMER_REAL)
+                if 0<remaining<120:break
+            try:
+                make_cover(src,lo,hi,title,speaker,out_path,style='scene',
+                           reference_path=reference_path,clean_scene_crop=True,
+                           allow_editorial_fallback=False)
+                print(f'[现场封面] 选段内停顿复检通过 {lo:.2f}–{hi:.2f}s',flush=True)
+                return 'scene',None
+            except VisualQualityError as exc:
+                errors.append('段内停顿：'+str(exc))
     if source_duration and not retained_only:
         import signal
         ordered=sorted(distinct_intervals)
@@ -6281,6 +6317,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 preferred_time=(visual_report or {}).get('best_cover_time'),
                 reference_path=_download_speaker_reference(speaker,work),
                 style='scene',allow_editorial_fallback=False,retained_only=True,
+                story_cues=cues[p0['start']:p0['end']+1],
                 source_url=os.environ.get('SOURCE_ORIGIN_URL'),
                 source_duration=(source_report or {}).get('duration_sec'))
         except Exception as exc:
