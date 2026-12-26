@@ -36,8 +36,35 @@ def parallel_metaphor(issue):
             or re.search('实际年龄|患者|儿童|老人|退休|出生|投保|寿命|用药|孩子|我今年|我毕竟',unit)):
         return False
     targets=re.findall(r'(行业|板块|产业|市场|医药|消费|金融|科技|保险|制造业|房地产|股市|企业)'
-                       r'(?:是|就像|好比|应该|大概|只有|在|才|像){1,3}[零一二三四五六七八九十0-9]+岁',unit)
-    return len(set(targets))>=2 and unit.count(q)==1
+                       r'(?:是|就像|好比|应该|大概|只有|在|才|像){1,3}([零一二三四五六七八九十0-9]+岁)',unit)
+    return len({t for t,_ in targets})>=2 and unit.count(q)==1 and any(age==q for _,age in targets)
+
+
+def echoed_question(issue, units):
+    """A one-syllable stumble before a complete echoed question.
+
+    The prior question and a subsequent answer must both name the same
+    predicate. Require the original reviewer to locate the extra syllable
+    at the handoff. Never infer a replacement word or rewrite the line.
+    """
+    i=issue['sentence_id']
+    if i<1 or not units[i-1].endswith(('？','?')):return
+    m=re.fullmatch(r'([一-鿿])((?:谁说|怎么会|为什么|怎么能|哪有)([一-鿿]{2,7}))[？?]',units[i])
+    if not m:return
+    lead,question,topic=m.groups()
+    q,why=issue['suspect_quote'],issue['reason']
+    if (issue.get('kind')!='unintelligible_term' or q not in (lead,lead+question[0])
+            or re.search(r'[零〇一二两三四五六七八九十百千万亿不没无未非否别莫勿买卖增减涨跌药元股]',lead+topic)
+            or ACTION.search(question) or protected(issue)
+            or re.search('否定|方向|数值|金额|机构|实体|药名|操作|风险|结论|时间',why)):return
+    prior=units[i-1]
+    # An explicit single-character confusion in the original review must
+    # match the preceding word boundary. The proposed spelling is NOT used.
+    pair=re.search(r'[“‘「](.)[”’」](?:识别为|听成|写成|误识为)[“‘「](.)[”’」]',why)
+    if not pair or pair[2]!=lead or pair[1]==lead or pair[1]+topic not in prior:return
+    for j in range(i+1,min(i+3,len(units))):
+        if units[j].endswith(('？','?')):return
+        if topic in units[j] and len(units[j])>=6:return j
 
 
 def protected(issue):
@@ -87,6 +114,14 @@ def assess(text, audit, call):
             if not parallel_metaphor(row) or CONTRADICTION.search(row['reason']):return audit
         context={str(j):units[j] for j in range(max(0,i-2),min(i+3,len(units)))}
         contexts['item_'+str(n)]=dict(context=context,sentence_id=i,original=q,repeated_year=restart)
+    if len(issues)==1:
+        j=echoed_question(issues[0],units)
+        if j is not None:
+            note=dict(issues[0],impact='minor',context_sentence=j,context_evidence=units[j],
+                      previous_question=units[issues[0]['sentence_id']-1],
+                      impact_reason='问句交接处单字疑点，提问、反问和回答重复同一主题，保留原话')
+            return dict(audit,passed=True,verdict='clear',issues=[],minor_issues=[note],
+                        original_verdict=audit['verdict'],impact_version=3)
     if all(parallel_metaphor(row) for row in issues):
         notes=[dict(row,impact='minor',context_sentence=row['sentence_id'],
                     context_evidence=row['quote'],impact_reason='同一句中以不同年龄比喻多个行业，保留原话')

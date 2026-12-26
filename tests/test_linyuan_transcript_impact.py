@@ -46,3 +46,29 @@ def test_only_parallel_industry_age_comparisons_are_contextually_harmless():
     assert assess(s,audit,answer('material'))['passed']
     for text in ('他今年十五岁，明年十六岁。','行业只有十五岁。','投保年龄是十五岁，保险应该在十八岁。'):
         assert not assess(text,evidence(text,'十五岁','疑似比喻'),answer())['passed']
+
+
+def test_extra_sound_at_handoff_needs_the_same_question_and_answer():
+    def trial(text,why='疑似将“料”识别为“了”，开头一个字不通顺。'):
+        audit=evidence(text,'了谁',why)
+        audit['issues'][0].update(sentence_id=1,quote=sentences(text)[1])
+        before=json.dumps(audit,ensure_ascii=False)
+        result=assess(text,audit,answer('material'))
+        assert json.dumps(audit,ensure_ascii=False)==before
+        return result
+    s='您怎么看原材料过剩？了谁说过剩？我一直认为产能没有过剩。'
+    got=trial(s)
+    assert got['passed'] and got['minor_issues'][0]['context_sentence']==2
+    assert got['minor_issues'][0]['previous_question']==sentences(s)[0]
+    assert got['transcript_sha256']==text_digest(s)
+    for text in (s.replace('没有过剩','足够'),s.replace('原材料','原油'),
+                 s.replace('过剩','不够'),s.replace('过剩','买入'),s.replace('过剩','十倍'),
+                 s.replace('过剩？我','过剩？另一个问题？我')):
+        assert not trial(text)['passed']
+    assert not trial(s,'疑似将“料”识别为“了”，可能涉及公司名错认。')['passed']
+    assert not trial(s,'可能有误。')['passed']
+
+
+def test_metaphor_in_same_line_does_not_waive_unrelated_age():
+    s='他已经六十岁，医药是十五岁，保险是二十岁。'
+    assert not assess(s,evidence(s,'六十岁','年龄比喻不一致'),answer())['passed']
