@@ -264826,7 +264826,25 @@
    "quality_reprocess_artifact_id": 16679280398,
    "last_retry": 1798283777,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-7f1c7265e317-1",
+    "run_id": 51939883122,
+    "artifact_id": 17909600423,
+    "accepted": 0,
+    "source_context": null,
+    "failures": [
+     {
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+     }
+    ]
+   },
+   "source_check_report_id": 17909600423,
+   "source_check_run_id": 51939883122,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798285390
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/KHeJGM5llx08tmHFlrdK0104120hfVhx0E070.mp4",
@@ -264902,7 +264920,44 @@
    "quality_reprocess_artifact_id": 16696676399,
    "last_retry": 1798283847,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-f459b22e1fe0-1",
+    "run_id": 51940006822,
+    "artifact_id": 17909786011,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f",
+     "duration_sec": 4500.87,
+     "resolution": {
+      "width": 852,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1CP411Q724"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾先表示‘不知道’，虽然后续有零散看法，但未形成连贯的投资逻辑阐述，且开头即否定自身认知（‘没什么，不知道’），导致核心观点缺失，无法构成独立成片所需的完整表达。；原文问题：[]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51940006822,
+    "artifact_id": 17909786011,
+    "name": "production-reject-ly-asr-f459b22e1fe0-1",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "BV1NrxaexEiR",
@@ -427195,6 +427250,13 @@
    "key": "bilibili_search:BV1dh4y1h7ZH",
    "video_id": "BV1dh4y1h7ZH",
    "ts": 1798280576,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-asr-f459b22e1fe0-1",
+   "key": "ly-asr-f459b22e1fe0-1",
+   "video_id": "BV1CP411Q724",
+   "ts": 1798284489,
    "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
