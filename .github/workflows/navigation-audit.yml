@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest
-      - name: Identify unavailable historical episodes without changing any collections or videos
+      - name: Inspect section membership without modifications
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
@@ -47,20 +47,28 @@ jobs:
           except CollectionError as x: print('BLOCK39',x);quit()
           import platform_collections as C
           seasons={s['season']['id']:s for s in client.seasons()}
-          for row in reg['collections'].values():
-           if not row['source_url'].startswith('editorial-theme:'):continue
-           sid=row['season_id']
-           ss=C.section_id(seasons[sid]); ep=client.episodes(ss)
-           by={r['bvid']:r for r in ep}
-           print("SET39",sid,'extra',list(set(by)-set(row['bvids']))[:3],'absent',list(set(row['bvids'])-set(by))[:3],'flagged',[(r.get('bvid'),r.get('state'),r.get('archiveState')) for r in ep if r.get('archiveState') or r.get('rejectReason')][:4])
-           if sid==9733492:
-            for r in ep:
-             if r.get("archiveState") or r.get('rejectReason'):print("DROP39",r.get('bvid'), str(r.get("rejectReason"))[:26])
-            print('ONE39',[(k,str(v)[:62]) for k,v in ep[-1].items() if k in ('title','bvid','aid','cid','state','seasonId','sectionId','archiveState','aid_owner','charging_pay')])
-            for b in row['bvids']:
-             try:client.video(b)
-             except CollectionError as e:
-              print("BAD39",b,e)
-              if str(e) not in ('api_20083','api_-404','api_62002'):break
-             time.sleep(.6)
+          rset={}
+          for plan in C.plans(state,reg):
+           if not plan['source_url'].startswith(C.THEME_SOURCE):continue
+           binding=reg['collections'].get(plan['key']) or {}
+           sid=binding.get('season_id')
+           if not sid or sid not in seasons: continue
+           ss=C.section_id(seasons[sid]);episodes=client.episodes(ss)
+           print("SET39",sid,ss,seasons[sid]['season'].get('title'),len(episodes),list(episodes[0])[:20],len(plan['bvids']))
+           misses=[]
+           for e in episodes:
+            if e.get('archiveState')!=0 or not e.get('bvid') or e.get('bvid') not in binding['bvids']: misses.append((e.get('bvid'),e.get('aid'),e.get('archiveState'),e.get('state')))
+           print('MISS39',sid,misses[:5])
+           if sid!=9733492:continue
+           for ep in episodes:
+            b=ep['bvid']
+            try:
+             v=client.video(b)
+             if v.get('_existing_season') != sid or v.get('state')!=0:
+              d=client.session.get('https://member.bilibili.com/x2/creative/web/season/section/episode/verify',params={'aid':v['aid'],'from':0},timeout=15,allow_redirects=False).json()
+              print('ELIG39',b,ep.get('archiveState'),v.get('state'),v.get('_existing_season'),d.get('code'),str(d.get('message')or '')[:54])
+            except CollectionError as e:
+             print('ERR39',b,e)
+             if str(e) not in ('api_-404','api_62002','api_62012'):break
+            time.sleep(.5)
           PY
