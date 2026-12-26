@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798281175,
+  "updated_at": 1798281532,
   "inventory_updated_at": 1798281158,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8962,
+      "shortfall": 1038
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -719,7 +719,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798281172,
+    "updated_at": 1798281529,
     "records": 25607,
     "video_records": 22914,
     "initial_candidates": 238,
@@ -837,9 +837,9 @@
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 218,
-    "retry_queued": 1,
+    "retry_queued": 2,
     "unknown": 2,
-    "running": 3
+    "running": 2
   },
   "tasks": [
     {
@@ -92874,14 +92874,14 @@
     },
     {
       "slug": "ly-story-replay-63c96ad9e3-p2-r3",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1798279598,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1798283191,
         "weekly_full_week": null
       },
       "history_count": 1,
@@ -92946,8 +92946,8 @@
     },
     {
       "slug": "ly-story-replay-63c96ad9e3-p2-r4",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1798280664,
         "failed": null,
@@ -92960,7 +92960,7 @@
       "run_id": 51934298728,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51934298728",
       "run_started_at": "2026-12-26T10:24:24Z",
-      "run_updated_at": "2026-12-26T10:24:32Z"
+      "run_updated_at": "2026-12-26T10:38:07Z"
     },
     {
       "slug": "ly-1226-83f4ca",
@@ -144882,10 +144882,10 @@
     },
     "ly-story-replay-63c96ad9e3-p2-r4": {
       "id": 51934298728,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-26T10:24:24Z",
-      "updated_at": "2026-12-26T10:24:32Z",
+      "updated_at": "2026-12-26T10:38:07Z",
       "run_started_at": "2026-12-26T10:24:24Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51934298728",
       "run_number": 8018,
@@ -144902,5 +144902,22 @@
       "run_number": 8015,
       "display_title": "中文源出片 · ly-1226-0ea96c"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 15,
+    "at_least_120s": 4,
+    "unknown_or_conflicting": 0,
+    "share": 0.26666666666666666,
+    "required_at_current_total": 9,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-19T10:38:52+00:00",
+      "end": "2026-12-26T10:38:52+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
