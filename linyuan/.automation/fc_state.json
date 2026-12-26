@@ -262552,7 +262552,43 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-22T10:47:20+08:00"
+   "publish_time": "2026-12-22T10:47:20+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-6f8594",
+    "run_id": 51902092669,
+    "artifact_id": 17895335120,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3d7ea91cc811da3fadcd22357e2ff1a6bf6f7006748cf7ba831f6cecd58266a9",
+     "duration_sec": 114.5,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5378876857648971"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 13, \"quote\": \"啊，我就想起了个鸦片，把英国人给中国人买鸦片，他自己不让收鸦片。\", \"suspect_quote\": \"把英国人给中国人买鸦片，他自己不让收鸦片\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"语义逻辑混乱：'把英国人给中国人买鸦片'存在严重识别污染，疑似将'英国向中国卖鸦片'误转为被动或因果倒置结构；后半句'他自己不让收鸦片'中'自己'指代不明（是英国还是中国？），且'不让收'与历史事实（清政府禁烟、英国走私）矛盾，否定对象和施\"}]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"你说那些对社会有什么都是胡扯胡说八道。\", \"suspect_quote\": \"你说那些对社会有什么都是胡扯胡说八道\", \"kind\": \"unintelligible_term\", \"reason\": \"‘对社会有什么’语义不通，疑似漏听或识别污染，无法确定原意。\"}, {\"sentence_id\": 7, \"quote\": \"尽干些无聊的事啊，连我自己都都是半夜睡觉睡不着，我翻着看个红果短剧，我不敢看眼睛看坏了，就听。\", \"suspect_quote\": \"连我自己都都是半夜睡觉睡不着\", \"kind\": \"unintel"
+     }
+    ]
+   },
+   "source_check_report_id": 17895335120,
+   "source_check_run_id": 51902092669,
+   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798267232
   },
   {
    "key": "bilibili_search:BV1RueuetEMs",
@@ -262608,7 +262644,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378630179882383",
@@ -262664,7 +262701,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378306130055265",
@@ -262687,7 +262725,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-20T20:59:28+08:00"
+   "publish_time": "2026-12-20T20:59:28+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-9a87ea",
+    "run_id": 51902162743,
+    "artifact_id": 17894647572,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "580cc6fa70368b473c7716d7edc35d0b908b1c1bfa27850aa94f8f3c49cb26cf",
+     "duration_sec": 162.61,
+     "resolution": {
+      "width": 1080,
+      "height": 1824,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5378306130055265"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 144.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"我今年六十一岁了，我要抓住这最后一次机会，我要看看，我能不能抓住这是人生的最后一大机会。\", \"suspect_quote\": \"六十一岁\", \"kind\": \"unintelligible_term\", \"reason\": \"无法确认“六十一”是否为准确年龄，存在识别污染风险。\"}, {\"sentence_id\": 1, \"quote\": \"啊，我也给我们的员工说，我说我们最抓住这次机会，我们管理A股的财富最少是两千亿到一万亿之间。\", \"suspect_quote\": \"两千亿到一万亿\", \"kind\": \"ambiguou"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 26.43s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51902162743,
+    "artifact_id": 17894647572,
+    "name": "production-reject-ly-1226-9a87ea",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 144.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/4EH6a9Cjlx07KfVrwMfK0104120drTcV0E050.mp4",
@@ -262763,7 +262842,40 @@
    "quality_reprocess_artifact_id": 16802473256,
    "last_retry": 1798262767,
    "reprocessing_quality": true,
-   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-story-replay-b41816afd9-r2",
+    "run_id": 51902799777,
+    "artifact_id": 17894254022,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5d92a75ff73a360b6e1fe1b7332550e3af56299387157708dc59abd295c05354",
+     "duration_sec": 1437.66,
+     "resolution": {
+      "width": 1278,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5152524806654295"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"组合里面会有多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"‘支票’在医药投资语境下语义不通，极可能是‘支数’（股票数量）的听写错误。虽四次原文一致，但属真实专名/数值单位错误，必须依赖音频确认。\"}, {\"sentence_id\": 15, \"quote\": \"啊，一般来说会多少支票？\", \"suspect_quote\": \"啊，一般来说会多少支票？\", \"kind\": \"unintelligible_te"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51902799777,
+    "artifact_id": 17894254022,
+    "name": "production-reject-ly-story-replay-b41816afd9-r2",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"组合里面会有多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"‘支票’在医药投资语境下语义不通，极可能是‘支数’（股票数量）的听写错误。虽四次原文一致，但属真实专名/数值单位错误，必须依赖音频确认。\"}, {\"sentence_id\": 15, \"quote\": \"啊，一般来说会多少支票？\", \"suspect_quote\": \"啊，一般来说会多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"同上，‘支票’应为‘支数’或‘只’等数量单位，属数值单位矛盾/错字，需音频核实。\"}, {\"sentence_id\": 17, \"quote\": \"组合我应该有二十支。\", \"suspect_quote\": \"组合我应该有二十支。\", \"kind\": \"unintelligible_term\", \"reason\": \"‘二十支’承接前文‘多少支票’，若‘支票’确为错字，则此处单位亦需音频确认是否为‘支数’或‘只’；且复听记录中该句两种模型命中数为 [0, 2]，存在不一致风险。\"}, {\"sentence_id\": 21, \"quote\": \"二十支。\", \"suspect_quote\": \"二十支。\", \"kind\": \"unintelligible_term\", \"reason\": \"重复确认数量，但单位‘支’仍存疑（是否应为‘支数’或‘只’），且前文‘支票’错误未解决，整体语义依赖音频澄清。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -424198,6 +424310,20 @@
    "video_id": "BV1RueuetEMs",
    "ts": 1798262965,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-story-replay-b41816afd9-r2",
+   "key": "ly-story-replay-b41816afd9-r2",
+   "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
+   "ts": 1798266325,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"组合里面会有多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"‘支票’在医药投资语境下语义不通，极可能是‘支数’（股票数量）的听写错误。虽四次原文一致，但属真实专名/数值单位错误，必须依赖音频确认。\"}, {\"sentence_id\": 15, \"quote\": \"啊，一般来说会多少支票？\", \"suspect_quote\": \"啊，一般来说会多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"同上，‘支票’应为‘支数’或‘只’等数量单位，属数值单位矛盾/错字，需音频核实。\"}, {\"sentence_id\": 17, \"quote\": \"组合我应该有二十支。\", \"suspect_quote\": \"组合我应该有二十支。\", \"kind\": \"unintelligible_term\", \"reason\": \"‘二十支’承接前文‘多少支票’，若‘支票’确为错字，则此处单位亦需音频确认是否为‘支数’或‘只’；且复听记录中该句两种模型命中数为 [0, 2]，存在不一致风险。\"}, {\"sentence_id\": 21, \"quote\": \"二十支。\", \"suspect_quote\": \"二十支。\", \"kind\": \"unintelligible_term\", \"reason\": \"重复确认数量，但单位‘支’仍存疑（是否应为‘支数’或‘只’），且前文‘支票’错误未解决，整体语义依赖音频澄清。\"}]"
+  },
+  {
+   "slug": "ly-1226-9a87ea",
+   "key": "weibo_search:5378306130055265",
+   "video_id": "https://f.video.weibocdn.com/o0/FKNxdyRMlx08DfRZjDXa01041201eG6T0E010.mp4",
+   "ts": 1798266326,
+   "error": "整段取景预检：源 144.80s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
