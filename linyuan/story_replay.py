@@ -12,6 +12,9 @@ from story_market_subject import market_event
 
 def task(slug):
     rows=json.loads(Path(__file__).with_name('story_replay_queue.json').read_text())
+    alternate=json.loads(Path(__file__).with_name('story_alternates.json').read_text())
+    if set(alternate)&set(rows):raise ValueError('ambiguous replay identity')
+    rows.update(alternate)
     single=slug.endswith(('-p1-r2','-p2-r2'))
     if single:
         index=int(slug[-4])-1
@@ -32,6 +35,11 @@ def select_ranges(row,source,url,cues,proposals):
             or not MIN_MOTHER_SECONDS<=float(source.get('duration_sec') or 0)<=5400
             or not 1<=len(row['ranges'])<=2):
         raise ValueError('重试任务母片、来源或时长不符')
+    if 'reference_sha' in row:
+        from same_event import select
+        if row['reference_sha']==row['sha'] or len(row['ranges'])!=1:
+            raise ValueError('alternative needs a distinct source and a single answer')
+        return [select(cues,row['ranges'][0])],[]
     selected=[]
     rejected=[]
     for r in row['ranges']:
