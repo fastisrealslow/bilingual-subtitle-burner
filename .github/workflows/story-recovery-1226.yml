@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Validate all source frames against a stationary background portrait and an independently matched guest
+      - name: Measure secondary detections and motion per frame in the verified interview panel
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -152,13 +152,27 @@ jobs:
              
              plan=background_portrait(cap,first,count,pane,faces,score,P.LOCAL_FACE_COSINE_THRESHOLD)
              print('PLAN39',plan[0] if plan else None)
-             if not plan:continue
+             if not plan:
+              x,y,w,h=pane
+              sample=[]
+              for k in sorted({0,*[int(count*(i+.5)/12) for i in range(12)]}):
+               cap.set(cv2.CAP_PROP_POS_FRAMES,first+k)
+               ok,f=cap.read()
+               region=f[y:y+h,x:x+w]
+               groups=sorted(faces(region),key=lambda f:f[2]*f[3],reverse=True)
+               print("P39",k,[([int(j) for j in v[:4]],score(region,v)) for v in groups])
+               if len(groups)>1:sample.append(groups[1][:4])
+              cap.set(cv2.CAP_PROP_POS_FRAMES,first)
+              ok,f=cap.read()
+              bb=tuple(map(int,np.median(sample,axis=0)))
+              plan=bb,portrait_core(f[y:y+h,x:x+w],bb).copy(),True
              x,y,w,h=pane
-             passed=0;miss={}
+             passed=0;miss={};mads=[];scores=[];num=[]
              cap.set(cv2.CAP_PROP_POS_FRAMES,first)
              for no in range(count):
               ok,f=cap.read()
               reg=f[y:y+h,x:x+w]
+              z=faces(reg);num.append(len(z));scores.append(score(reg,max(z,key=lambda b:b[2]*b[3])) if len(z) else 0);mads.append(cv2.absdiff(portrait_core(reg,plan[0]),plan[1]).mean())
               try:
                revised=soften_static_portrait(reg,faces(reg),plan,score,P.LOCAL_FACE_COSINE_THRESHOLD)
                people=faces(revised)
@@ -166,6 +180,7 @@ jobs:
                if score(revised,people[0])<.45:raise ValueError('身份')
                passed+=1
               except ValueError as ex:miss.setdefault(str(ex),[]).append(no)
+             print('DETAIL39',np.percentile(mads,[10,50,95,100]),np.percentile(scores,[0,5,25]),[(p,num.count(p)) for p in set(num)])
              print('ALL39',passed,count,[(k,len(v),v[:3]) for k,v in miss.items()])
            except Exception as e:print('FAIL39',type(e).__name__,str(e)[:75] if isinstance(e,(ValueError,AttributeError)) else '')
           PY
