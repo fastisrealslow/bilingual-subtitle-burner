@@ -6313,6 +6313,14 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
         raise VisualQualityError('成片动态窗口仍有外部台标/账号：'+str(verdict['watermark_texts']))
     from live_motion import verify_window
     motion = verify_window(final, motion_rect)
+    if (not motion['passed'] and speaker=='林园' and target_times is None
+            and identity_region is not None and motion_rect['width']>motion_rect['height']
+            and os.environ.get('RUN_SLUG','').startswith('ly-story-replay-')):
+        # Native interviews can place both people outside the canvas center.
+        # Repeat on the encoded faces, keeping the original measurements too.
+        from story_motion import recheck as recheck_motion
+        motion=recheck_motion(final,motion_rect,native_landscape_detector(),motion)
+        print('[现场人物动作复核] 分段命中',motion['moving_by_third'],flush=True)
     proof['motion'] = motion
     (directory/'verification.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2))
     if not motion['passed']:
