@@ -15,7 +15,7 @@ def task(slug):
     alternate=json.loads(Path(__file__).with_name('story_alternates.json').read_text())
     if set(alternate)&set(rows):raise ValueError('ambiguous replay identity')
     rows.update(alternate)
-    single=slug.endswith(('-p1-r2','-p2-r2'))
+    single=slug.endswith(('-p1-r2','-p2-r2','-p1-r3','-p2-r3'))
     if single:
         index=int(slug[-4])-1
         slug=slug[:-6]

@@ -8030,10 +8030,27 @@ def main():
                 except (TypeError,ValueError,KeyError,IndexError) as problem:
                     print('[完整问答] 无法核实新边界',type(problem).__name__,flush=True)
                     turn=None
+                updated=None
+                if issues:
+                    from story_readback import review as readback
+                    retained,pick=turn or (seg_cues,preselected_picks[0])
+                    try:
+                        updated=readback(src,retained,pick,work,issues=None if turn else issues)
+                    except (OSError,ImportError,ValueError,RuntimeError,TypeError,KeyError,IndexError,subprocess.SubprocessError) as exc:
+                        print('[原声校对] 无补充证据，不修改文字',type(exc).__name__,flush=True)
+                    if updated:turn=updated[:2]
                 if turn:
                     retained,pick=turn
                     interval=(retained[0]['start'],retained[-1]['end'])
                     if not editorial.verified_stock_duplicate([interval],verified_stock_ranges):
+                        if updated:
+                            retained,pick,note=updated
+                            source_report=dict(source_report,timed_readbacks=[
+                                *source_report.get('timed_readbacks',[]),note])
+                            subtitle_changes.append(dict(kind='year_modifier',**note))
+                            write_json(work/'source_subtitle_repairs.json',
+                                dict(source_sha256=source_report['source_sha256'],changes=subtitle_changes))
+                            print('[原声校对] 两套识别器四次一致，补回漏字并重新审核',note['cue_start'],flush=True)
                         turn_cues[ci+1]=retained
                         work_items.insert(ci+1,(a,b,[pick]))
                         if baseline_backup_start is not None:baseline_backup_start+=1
