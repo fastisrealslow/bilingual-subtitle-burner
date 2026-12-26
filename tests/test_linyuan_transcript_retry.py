@@ -66,3 +66,16 @@ def test_duplicate_is_not_a_retryable_service_outage():
     assert not R.duplicate_result('test',row,[dict(dup,reason='选段文字已变化')])
     assert not R.duplicate_result('test',row,[dict(dup,end=49)])
     assert not R.duplicate_result('test',row,[])
+
+
+def test_new_ordinary_recovery_does_not_inherit_an_obsolete_wide_quota(monkeypatch):
+    import inventory_targets as policy
+    monkeypatch.setattr(policy,'active',lambda:True)
+    wide=dict(output_layout='landscape')
+    assert R.recovery_layout(wide)=='auto'
+    assert R.recovery_layout(dict(wide,editorial_profile='baseline'))=='auto'
+    assert R.recovery_layout(dict(wide,editorial_profile='field-story-v1'))=='landscape'
+    assert R.recovery_layout(dict(wide,weekly_full_week='2026-W20'))=='landscape'
+    assert R.recovery_layout(dict(output_layout='portrait'))=='portrait'
+    monkeypatch.setattr(policy,'active',lambda:False)
+    assert R.recovery_layout(wide)=='landscape'

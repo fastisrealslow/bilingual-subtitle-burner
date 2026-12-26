@@ -8,6 +8,17 @@ from historical_sections import discovery_state, fingerprint, fresh
 from source_selection import boundary_error
 
 
+def recovery_layout(parent):
+    """A new ordinary answer follows current stock demand, not an old wide quota."""
+    import inventory_targets
+    prior=parent.get('output_layout','auto')
+    if (prior=='landscape' and inventory_targets.active()
+            and not parent.get('weekly_full_week')
+            and parent.get('editorial_profile') in (None,'','baseline')):
+        return 'auto'
+    return prior
+
+
 def request(slug):
     plan=json.loads(Path(__file__).with_suffix('.json').read_text())
     if slug not in plan:raise ValueError('Unknown transcript retry')
