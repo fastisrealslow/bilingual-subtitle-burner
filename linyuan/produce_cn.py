@@ -7463,7 +7463,22 @@ def main():
         mother_seconds=float(source_report.get('duration_sec') or 0)
         if mother_seconds>=MIN_MOTHER_SECONDS:
             try:
-                story_candidates,excluded=story_selection_inputs(cues,source_picks,source_report,
+                # Only the story reader sees these extra proposals. Do not
+                # change normal backups, reviewed numbering or replay inputs.
+                proposals=[]
+                if (automatic_only() and args.speaker=='林园' and args.require_live_video
+                        and args.split_highlights and not args.include_full and not args.target_parts
+                        and not args.dry_run and not args.only_reviewed_parts and not args.only_selected_parts
+                        and not queued and not os.environ.get('REPAIR_BVID') and publication_state
+                        and editorial.CONTENT_POLICY=='reference_v1' and source_report.get('passed') is True):
+                    from story_event_proposals import additional
+                    try:
+                        proposals=additional(cues,source_picks)
+                    except (ValueError,KeyError,IndexError,TypeError) as exc:
+                        print('[现场故事] 补充检索异常，保留原候选：'+type(exc).__name__,flush=True)
+                    if proposals:
+                        print(f'[现场故事] 从原片问答以外找回{len(proposals)}组亲历候选，逐条核查',flush=True)
+                story_candidates,excluded=story_selection_inputs(cues,proposals+source_picks,source_report,
                     os.environ.get('SOURCE_ORIGIN_URL',''),publication_state or {})
                 if story_candidates:
                     def story_call(prompt,schema):
