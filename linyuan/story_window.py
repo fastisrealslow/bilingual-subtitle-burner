@@ -109,7 +109,7 @@ def physical_flag(samples,kept,evidence):
             center,(a,b),angle=cv2.minAreaRect(c)
             if min(a,b)<=0 or not 1.6<max(a,b)/min(a,b)<3.7:continue
             if not cv2.contourArea(c)>.60*a*b:continue
-            tilt=angle if angle<=45 else angle-90
+            tilt=(angle+45)%90-45  # OpenCV can return negative angles
             if abs(tilt)>30:continue
             candidates.append((i,center,tilt,cv2.convexHull(c)))
         if len(candidates)==1:flags.extend(candidates)
