@@ -267031,40 +267031,26 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-959059aa4600-1",
-    "run_id": 51942735214,
-    "artifact_id": 17911058912,
+    "run_id": 52020952461,
+    "artifact_id": 17939389434,
     "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "959059aa46000fec22be2bd82a112094ab0645989e7d6fc2201b45bb2806981c",
-     "duration_sec": 2670.7,
-     "resolution": {
-      "width": 720,
-      "height": 1280,
-      "short_edge": 720
-     },
-     "source_url": "https://www.bilibili.com/video/BV1qfigBJEfm"
-    },
+    "source_context": null,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 18, \"quote\": \"好的，那李远总的看法可能还是长期持有，我们就是深耕股市。\", \"suspect_quote\": \"李远总\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，此处‘李远’系专名识别污染，无法确认是否为口误或真实姓名变更。\"}, {\"sentence_id\": 23, \"quote\": \"没有说你就持有，比如说这道琼市指数，你就随便持有，它也比所有的你干什么这个这个生意。\", \"suspect_quote\": \"琼市指数\", \"kind\": \"unintelligible_te"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "成片动态窗口目标人物不足5/6帧：0/6"
+      "reason": "命中历史、库存或同批重复"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 51942735214,
-    "artifact_id": 17911058912,
+    "run_id": 52020952461,
+    "artifact_id": 17939389434,
     "name": "production-reject-ly-asr-959059aa4600-1",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 18, \"quote\": \"好的，那李远总的看法可能还是长期持有，我们就是深耕股市。\", \"suspect_quote\": \"李远总\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，此处‘李远’系专名识别污染，无法确认是否为口误或真实姓名变更。\"}, {\"sentence_id\": 23, \"quote\": \"没有说你就持有，比如说这道琼市指数，你就随便持有，它也比所有的你干什么这个这个生意。\", \"suspect_quote\": \"琼市指数\", \"kind\": \"unintelligible_term\", \"reason\": \"‘琼市’非标准金融专名，疑似‘沪深 300'、‘上证’或‘道琼斯’等词识别错误，无法确定实体。\"}, {\"sentence_id\": 24, \"quote\": \"我可以可以占是你百分之九十以上的生意的。\", \"suspect_quote\": \"占是你百分之九十\", \"kind\": \"unintelligible_term\", \"reason\": \"‘占是你’语义不通且不符合口语习惯，疑似‘占据你’或‘占有你’的识别污染，导致含义不明。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "命中历史、库存或同批重复",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
