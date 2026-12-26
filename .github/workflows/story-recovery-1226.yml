@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Verify portrait source coverage and eligible stock before the evening publication
+      - name: Check the evening slot and reconcile all verified portrait and landscape deliveries
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -34,7 +34,12 @@ jobs:
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
           targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
-          s=F.load_state()
+          import subprocess
+          for i in range(15):
+           s=F.load_state()
+           if any((x.get('scheduled_slot')=='2026-12-26 21' and x.get('bvid') and x.get('status')=='published') for item in s['published'].values() for x in item.get('parts') or [item]):break
+           if i<14:time.sleep(66)
+          print('LIMIT35',json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']['remaining'])
           for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
            if 'ly-asr-' in r['display_title']:print('STATUS35',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
           for e in s['dispatched']:
@@ -80,138 +85,4 @@ jobs:
            e=latest[k];print('RETRIES36',k,[key for key in e if any(x in key for x in ('retry','fail','reprocess','old','status','recovery'))])
           print('TIME39',time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
           print('HELD39',[(name,str(s.get(name,''))[:90]) for name in s if 'lease' in name and type(s[name]) in (int,float)])
-          PY
-          cd linyuan
-          pip install -q sherpa-onnx==1.13.7 yt-dlp fonttools rapidocr-onnxruntime
-          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
-          python -u - <<'PY'
-          import json,subprocess,sys,os,hashlib,wave,numpy as np
-          from pathlib import Path
-          from story_replay import task
-          from source_admission_guard import restriction
-          from number_readback import prepare
-          from sherpa_onnx import OfflineRecognizer
-          import ci_fetch_generic
-          import mother_media_cache,tempfile,concurrent.futures
-          rows=[{"url":"https://www.bilibili.com/video/BV1qfigBJEfm","aid":16742838313,"digest":"959059aa46000fec22be2bd82a112094ab0645989e7d6fc2201b45bb2806981c","windows":[[14,1069.56,1183.96]]}]
-          seeds=json.load(open("bilibili_seeds.json"))['seeds']
-          def get(row):
-           url=row['url']
-           folder=Path(tempfile.mkdtemp())
-           if restriction(url,seeds):raise ValueError("restricted")
-           f=folder/'video.mp4'
-           if not mother_media_cache.restore(url,folder,os.environ['GITHUB_REPOSITORY']):
-            if "bilibili.com/video/" in url:
-             subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(f),'--budget-seconds','1100','--failure-report',str(folder/'report.json')],check=True,timeout=1200,capture_output=True)
-            else:
-             f=Path(ci_fetch_generic.fetch(url,folder,str(folder/'report.json'),budget_sec=310))
-           with open(f,'rb') as rf:
-            if hashlib.file_digest(rf,'sha256').hexdigest()!=row['digest']:raise ValueError("hash")
-           return f
-          
-          def clean_pane(pane, face, width, height, exclusions, output=(680,752)):
-              """Fit a single window inside the guest pane, never translate into another pane."""
-              from live_tracking import avoid_overlays
-              boxes={pane}
-              for mark in exclusions:
-                  a,b,c,d=(round(v*s,6) for v,s in zip(mark,(width,height,width,height)))
-                  keep=set()
-                  for x,y,w,h in boxes:
-                      if x>=c or y>=d or x+w<=a or y+h<=b:
-                          keep.add((x,y,w,h))
-                          continue
-                      left=math.ceil((c+4)/2)*2
-                      right=math.floor((a-4)/2)*2
-                      top=math.ceil((d+4)/2)*2
-                      bottom=math.floor((b-4)/2)*2
-                      for box in ((left,y,x+w-left,h),(x,y,right-x,h),
-                                  (x,top,w,y+h-top),(x,y,w,bottom-y)):
-                          if box[2]<256 or box[3]<376:continue
-                          active=guest_panel.fit(box,output)
-                          if active[0]<350 or active[1]<620:continue
-                          try:
-                              if avoid_overlays(box,face,width,height,[mark])==box:keep.add(box)
-                          except ValueError:
-                              continue
-                  if not keep or len(keep)>64:raise ValueError('分屏与来源标记重叠')
-                  boxes=keep
-              for box in sorted(boxes,key=lambda r:(-r[2]*r[3],r)):
-                  if avoid_overlays(box,face,width,height,exclusions)==box:return box
-              raise ValueError('分屏与来源标记重叠')
-          
-          import math
-          import produce_cn as P, cv2, live_tracking as L, guest_panel,io,zipfile
-          cv2.setNumThreads(2)
-          work=Path(tempfile.mkdtemp())
-          models=P._local_face_models()
-          det=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.8,nms_threshold=.3,top_k=5000)
-          rec=cv2.FaceRecognizerSF.create(str(models[1]),'')
-          def faces(f):
-           h,w=f.shape[:2];sc=min(1,960/max(w,h));new=cv2.resize(f,(round(w*sc),round(h*sc))) if sc<1 else f
-           det.setInputSize((new.shape[1],new.shape[0]));_,boxes=det.detect(new)
-           if boxes is None:return []
-           boxes[:,:14]/=sc
-           return list(boxes)
-          ref=cv2.imread(str(P._download_speaker_reference('林园',work)))
-          identity=rec.feature(rec.alignCrop(ref,max(faces(ref),key=lambda b:b[2]*b[3])))
-          def score(f,b):
-           return round(float(rec.match(identity,rec.feature(rec.alignCrop(f,b)),cv2.FaceRecognizerSF_FR_COSINE)),4)
-          def stats(f):
-           return [([int(x) for x in b[:4]],score(f,b)) for b in faces(f) if b[2]>42]
-          
-          def dual_portrait(cap, first, count, faces, score, threshold):
-              """Measure the verified guest's own side of a native vertical call."""
-              import cv2
-              def observe(image):
-                  return [(b,score(image,b)) for b in faces(image)]
-              rows=[]
-              try:
-                  for i in range(6):
-                      cap.set(cv2.CAP_PROP_POS_FRAMES,first+int(count*(i+1)/7))
-                      ok,frame=cap.read()
-                      if not ok:return
-                      h,w=frame.shape[:2]
-                      row=guest_panel.paired_guest(frame,observe,threshold)
-                      if not row or rows and row[0]!=rows[0][0]:return
-                      rows.append(row)
-                  x=(w//2+9)//2*2 if rows[0][0] else 8
-                  width=(w//2-16)//2*2
-                  height=int(width*1.36)//2*2
-                  if width<316 or height<376:return
-                  y=int(min(b[1]-.84*b[3] for _,b,_ in rows))//2*2
-                  if y<0 or y+height>h:return
-                  if any(b[0]<x+8 or b[0]+b[2]+8>x+width or b[1]+b[3]+12>y+height for _,b,_ in rows):return
-                  return x,y,width,height
-              finally:
-                  cap.set(cv2.CAP_PROP_POS_FRAMES,first)
-          
-          for row in rows:
-           try:
-            f=get(row)
-            z=zipfile.ZipFile(io.BytesIO(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(row['aid'])+'/zip'])))
-            q=json.loads(z.read('_tmp/source_quality.json'));assert q['source_sha256']==row['digest']
-            cap=cv2.VideoCapture(str(f));fps=cap.get(cv2.CAP_PROP_FPS)
-            for i,a,b in row['windows']:
-             first,count=L.frame_interval(a,b-a,fps,round(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
-             pane=dual_portrait(cap,first,count,faces,score,.363)
-             print("PANE39",i,pane)
-             if not pane:continue
-             x,y,w,h=pane
-             marks=P.selected_segment_exclusions(f,a,b-a,work/'sel',q.get('detected_corner_logos') or (),[])
-             print("MARK39",i,len(marks))
-             failed=[];mis=[];low=[]
-             cap.set(1,first)
-             for n in range(count):
-              ok,fr=cap.read();assert ok
-              im=fr[y:y+h,x:x+w]
-              people=faces(im)
-              if len(people)!=1:failed.append(n);continue
-              s=score(im,people[0])
-              if s<.45:mis.append([n,s])
-              if min(people[0][2:4])<96:low.append(n)
-              if n==0:
-               v=people[0].copy();v[0]+=x;v[1]+=y
-               print("PANEL39",guest_panel.clean_pane(pane,v,fr.shape[1],fr.shape[0],marks))
-             print("END39",i,count,len(failed),failed[:3],len(mis),mis[:3],len(low))
-           except Exception as e:print("FAIL39",type(e).__name__,str(e)[:68] if isinstance(e,(ValueError,AttributeError)) else '')
           PY
