@@ -1,0 +1,28 @@
+name: Verify original workflow handoff
+on:
+  push:
+    branches: [ops/verify-original-20261226]
+    paths: [.github/workflows/verify-original-1226.yml]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  request:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request the original inventory verifier once if idle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(date -u +%Y%m%d)" = 20261226
+          name=linyuan-source-inventory.yml
+          busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$name/runs?per_page=10" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
+          if [ "$busy" -eq 0 ]; then
+            gh workflow run "$name" --ref main --repo "$GITHUB_REPOSITORY"
+          else
+            echo 'Existing verification still active'
+          fi
