@@ -6331,6 +6331,10 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
             raise VisualQualityError('对谈复核必须按成片全时段与整幅取样')
         from wide_dialogue import recheck
         verdict=recheck(reference,frames,verdict,_local_face_models(),max(.45,LOCAL_FACE_COSINE_THRESHOLD))
+    elif (speaker=='林园' and identity_region is not None and target_times is None
+          and rect['height']>rect['width'] and len(verdict.get('same_person_frames') or [])<5):
+        from guest_panel import paired_verdict
+        verdict=paired_verdict(reference,frames,verdict,_local_face_models(),LOCAL_FACE_COSINE_THRESHOLD)
     same={i for i in verdict.get('same_person_frames',[]) if type(i) is int and 1<=i<=6}
     proof={**verdict,**role_evidence,'version':1,'speaker':speaker,'sample_count':6,
            'primary_face':True,'media_sha256':_file_sha256(final),

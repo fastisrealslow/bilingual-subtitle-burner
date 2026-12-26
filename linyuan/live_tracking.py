@@ -361,6 +361,17 @@ def reference_faces(frames,reference,model_paths,threshold=.363):
     return matches
 
 
+def verified_size_dip(face, primary, threshold, detected_count, fps, streak, *, locked, cut):
+    """A near-size frame can stay on screen, but never earns a 96px match.
+
+    Require the primary reference on the current frame, a locked single shot
+    and a brief excursion. Aggregate proof still needs 80% full-size frames.
+    """
+    return (locked and not cut and detected_count == 1
+            and 88 <= min(face[2:4]) < 96 and primary >= max(.45, threshold)
+            and streak + 1 <= round(fps))
+
+
 def check_guest_crop(box, guest, detected):
     """Keep the matched guest whole and other faces completely outside the window."""
     x,y,w,h = box
@@ -587,7 +598,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     tight=guest_window(geometry.get('samples',[]),source_exclusions,width,height,output_size)
                 if framing.pending_cut:
                     tight=None
-                detected=faces(frame);small_target=False
+                detected=faces(frame);small_target=False;dip=None
                 for face in detected:
                     try:
                         feature=recognizer.feature(recognizer.alignCrop(frame,face))
@@ -599,6 +610,12 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         edge=float(min(face[2:4]))
                         largest_target_short_edge=max(largest_target_short_edge,edge)
                         small_target=small_target or edge<96
+                        if edge<96 and guest_only and context_crop is None and output_size==(680,752):
+                            primary=float(recognizer.match(identities[0],feature,cv2.FaceRecognizerSF_FR_COSINE))
+                            if verified_size_dip(face,primary,threshold,sum(min(f[2:4])>=80 for f in detected),
+                                                 fps,missing,
+                                                 locked=framing.box is not None,cut=framing.pending_cut):
+                                dip=(score,face,primary)
                     if score>=threshold and min(face[2:4])>=96:
                         primary=float(recognizer.match(identities[0],feature,cv2.FaceRecognizerSF_FR_COSINE))
                         candidates.append((score,face,primary))
@@ -606,11 +623,17 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         other_score=float(recognizer.match(participant,feature,cv2.FaceRecognizerSF_FR_COSINE))
                         if other_score>=threshold:other_candidates.append((other_score,face))
                 small_target_frames+=int(small_target and not candidates)
-                if guest_only and len(candidates)!=1:
+                if guest_only and len(candidates)!=1 and dip is None:
                     raise ValueError('该镜头未核实林园，不能切换到其他人')
-                if candidates:
-                    score,face,primary=max(candidates,key=lambda row:row[0])
-                    matched+=1;missing=0;blank_streak=0
+                if candidates or dip is not None:
+                    if candidates:
+                        score,face,primary=max(candidates,key=lambda row:row[0])
+                        matched+=1;missing=0
+                    else:
+                        score,face,primary=dip
+                        missing+=1
+                        longest_missing=max(longest_missing,missing)
+                    blank_streak=0
                     last_target_time=(first_frame+n)/fps
                     # A guest may lean into the camera during the opening.
                     # Wait for a full second of fit before a single scale change.
@@ -642,7 +665,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                             print('[取景] 保持完整原比例，在字幕带上方保留真人画面',box,flush=True)
                     previous=box
                     role='guest';context_frames+=1
-                    if primary>=threshold+.03:target_times.append((n+.5)/fps)
+                    if dip is None and primary>=threshold+.03:target_times.append((n+.5)/fps)
                 else:
                     steady=0
                     missing+=1;longest_missing=max(longest_missing,missing)

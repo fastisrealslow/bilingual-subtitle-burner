@@ -159,3 +159,77 @@ def live_guest(region,people,plan,score,threshold):
                    for f in found[1:])):
         raise ValueError('固定分屏仍有未核验人物或活动背景')
     return found[:1]
+
+def paired_guest(image, observe, threshold):
+    """Two live interview windows separated by a visible central divider."""
+    import numpy as np
+    h,w=image.shape[:2]
+    mid=w//2
+    if w<600 or h<=w:return
+    both=observe(image)
+    if len(both)!=2:return
+    ordered=sorted(both,key=lambda pair:pair[0][0])
+    if any(min(b[2:4])<max(96,w*.13) or b[0]<i*mid+5 or b[0]+b[2]>(i+1)*mid-5
+           or b[1]<12 or b[1]+b[3]>h-8 for i,(b,_) in enumerate(ordered)):return
+    left,right=[row[0] for row in ordered]
+    top=int(min(left[1],right[1]))
+    bottom=int(max(left[1]+left[3],right[1]+right[3]))
+    band=image[top:bottom].astype('float32')
+    line=band[:,mid-1:mid+2]
+    if (line.std()>15 or any(np.abs(side-line.mean()).mean()<24
+            for side in (band[:,mid-15:mid-8],band[:,mid+8:mid+15]))):return
+    chosen=[]
+    for i,(box,full) in enumerate(ordered):
+        local=observe(image[:,i*mid:(i+1)*mid])
+        if len(local)!=1:return
+        b,score=local[0]
+        if (min(b[2:4])<96 or max(abs(a-c) for a,c in zip(box[:4],
+                (b[0]+i*mid,b[1],b[2],b[3])))>.20*min(box[2:4])):return
+        if min(full,score)>=max(.45,threshold):
+            chosen.append((i,list(map(int,box[:4])),round(min(full,score),4)))
+        elif max(full,score)>=threshold:return
+    if len(chosen)==1:return chosen[0]
+
+
+def paired_verdict(reference, frames, original, models, threshold):
+    """The sole face of an equal-width pane is compared twice on each original frame."""
+    import cv2
+    import numpy as np
+    import hashlib
+    from pathlib import Path
+    if len(frames)!=6 or original.get('watermark_texts') or len(original['same_person_frames'])>=5:return original
+    detector=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.8,nms_threshold=.3,top_k=5000)
+    rec=cv2.FaceRecognizerSF.create(str(models[1]),'')
+    def boxes(im):
+        detector.setInputSize(im.shape[1::-1])
+        _,rows=detector.detect(im)
+        return [] if rows is None else list(rows)
+    ref=cv2.imread(str(reference))
+    if ref is None:return original
+    found=boxes(ref)
+    if not found:return original
+    anchor=rec.feature(rec.alignCrop(ref,max(found,key=lambda b:b[2]*b[3])))
+    def observe(im):
+        return [(b,float(rec.match(anchor,rec.feature(rec.alignCrop(im,b)),cv2.FaceRecognizerSF_FR_COSINE)))
+                for b in boxes(im)]
+    evidence=[];hashes=[];regions=[]
+    for path in frames:
+        im=cv2.imread(str(path))
+        if im is None:return original
+        row=paired_guest(im,observe,threshold)
+        if not row or (evidence and row[0]!=evidence[0][0]):return original
+        evidence.append(row)
+        hashes.append(hashlib.sha256(Path(path).read_bytes()).hexdigest())
+        regions.append(portrait_core(im,tuple(row[1])))
+    if len(set(hashes))!=6:return original
+    # Require movement in the speaker's own face region. The other pane or
+    # changing captions cannot animate a stationary reference portrait.
+    if (np.ptp([e[1][:2] for e in evidence],axis=0).max()<8
+            or max(cv2.absdiff(cv2.resize(r,(64,64)),cv2.resize(regions[0],(64,64))).mean()
+                   for r in regions[1:])<8):return original
+    return dict(original,same_person_frames=list(range(1,7)),different_person_frames=[],
+                uncertain_frames=[],match_fraction=1.,best_cover_frame=max(range(6),key=lambda i:evidence[i][2])+1,
+                confidence=min(.99,.75+max(0,min(e[2] for e in evidence)-threshold)*1.5),
+                primary_scope='fixed_equal_interview_pane',direct_reason=original.get('reason'),
+                reason='对称双人分屏，全画面和同侧独立窗口逐帧核验均通过 6/6',
+                paired_guest=dict(samples=evidence,frame_sha256=hashes))

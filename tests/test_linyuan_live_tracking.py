@@ -282,3 +282,30 @@ def test_stationary_portrait_rejects_motion_missing_identity_or_overlap():
         with pytest.raises(ValueError):G.live_guest(im,people,plan,lambda *args:.8,.45)
     with pytest.raises(ValueError):G.live_guest(im,[guest,small],plan,lambda *args:.44,.45)
     with pytest.raises(ValueError):G.live_guest(255-im,[guest,small],plan,lambda *args:.8,.45)
+
+
+def test_size_variation_needs_a_current_primary_match_and_continuous_shot():
+    from live_tracking import verified_size_dip
+    good=dict(face=(30,60,94,145),primary=.55,threshold=.363,detected_count=1,
+              fps=30,streak=5,locked=True,cut=False)
+    assert verified_size_dip(**good)
+    for change in (dict(face=(30,60,75,111)),dict(face=(30,60,96,124)),dict(primary=.449),
+                   dict(threshold=.6),dict(detected_count=2),dict(streak=30),dict(locked=False),dict(cut=True)):
+        assert not verified_size_dip(**{**good,**change})
+
+
+def test_equal_pane_needs_seam_and_independent_single_target_in_both_observations():
+    import numpy as np
+    import guest_panel as G
+    im=np.full((1200,700,3),152,dtype='uint8')
+    im[:,348:353]=20
+    a=(40,310,221,262)
+    b=(480,428,118,135)
+    def inspect(image=im,full=.61,host=.12,local=.58,box=(130,429,118,135)):
+        values=iter([[(a,host),(b,full)],[(a,host)],[(box,local)]])
+        return G.paired_guest(image,lambda fr:next(values),.363)
+    assert inspect()==(1,list(b),.58)
+    for change in [dict(image=np.full_like(im,150)),dict(host=.52),dict(full=.44),
+                   dict(local=.43),dict(box=(80,400,118,135)),dict(box=(130,430,85,135))]:
+        assert not inspect(**change)
+    assert not G.paired_guest(im,lambda fr:[(a,.75)],.363)
