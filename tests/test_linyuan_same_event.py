@@ -42,3 +42,38 @@ def test_rebind_quotes_from_new_mother_only():
     with pytest.raises(ValueError):select(other[:2],r)
     with pytest.raises(ValueError):select(other,dict(r,hits=[[5,.99]]*10))
 
+
+
+def test_recording_shortlist_requires_single_date_duration_and_admission():
+    from same_event import recording_candidates
+    data = dict(title='2025年6月9日林园对谈', pages=[dict(duration=1800)],
+                bvid='BV1abcdefghj', url='https://www.bilibili.com/video/BV1abcdefghj',
+                direct_dispatch=True, no_reprint=0)
+    def find(*ss):
+        return recording_candidates('林园专访 20250609', 1850, ss)
+    assert find(data, data) == [data['url']]
+    for change in (dict(title='2025-06-09到2025-06-10林园'), dict(title='20250608林园'),
+                   dict(title='20250609另一人'), dict(no_reprint=1), dict(no_reprint=None),
+                   dict(direct_dispatch=False), dict(pages=[dict(duration=1200)]),
+                   dict(pages=data['pages']*2), dict(source_role='reference')):
+        assert find(dict(data, **change)) == []
+    assert find(data, dict(data, no_reprint=1)) == []
+
+
+def test_framing_report_is_only_a_source_bound_hint():
+    from same_event import recovery_hint
+    cues = [dict(start=1, end=28, text='你怎么买的？我买过。去年去过。')]
+    claim = dict(subject_quote='你怎么买的？', event_quote='我买过。', detail_quote='去年去过。',
+                 kind='personal_story', transcript_sha256=digest(cues[0]['text']))
+    pick = dict(start=0, end=0, selection_method='source_question_answer_v2', story_selection=claim)
+    src = dict(source_sha256='a'*64, passed=True, duration_sec=2522)
+    seed = dict(title='林园20260708', pages=[dict(duration=2530)], no_reprint=0, direct_dispatch=True,
+                url='https://www.bilibili.com/video/BV1abcdefghj', bvid='BV1abcdefghj')
+    def hint(url):
+        return recovery_hint('20260708林园', src, url, cues, pick, [seed])
+    row = hint('https://m.weibo.cn/detail/12345678')
+    assert row['media_approved'] is False and row['candidates'] == [seed['url']]
+    assert row['ranges'][0]['quotes'][0] == [0, 6]
+    assert hint(seed['url']) is None
+    cues[0]['text'] += '还有呢。'
+    assert hint('https://m.weibo.cn/detail/12345678') is None

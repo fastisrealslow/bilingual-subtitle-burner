@@ -7984,6 +7984,23 @@ def main():
             failure['category'] = failure_category(e)
             if hasattr(e,'source_gap'):
                 failure['source_gap']=e.source_gap
+            if (failure['category'] == 'framing' and not baseline_backup and not queued
+                    and automatic_only() and profile() == TREATMENT and args.require_live_video
+                    and args.speaker == '林园' and len(preselected_picks or []) == 1
+                    and preselected_picks[0].get('story_selection') and not args.dry_run
+                    and publication_state and publication_state.get('published')):
+                try:
+                    from same_event import recovery_hint
+                    origin = os.environ.get('SOURCE_ORIGIN_URL', '')
+                    title = next((r['title'] for r in reversed(publication_state.get('dispatched') or [])
+                                  if r.get('slug') == args.slug and r.get('source_url') == origin
+                                  and r.get('title')), args.occasion)
+                    seeds = json.loads((BASE/'bilibili_seeds.json').read_text())['seeds']
+                    hint = recovery_hint(title, source_report, origin, seg_cues, preselected_picks[0], seeds)
+                    if hint:
+                        failure['recording_search'] = hint
+                except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
+                    print('[同场取景] 未能生成备选线索', type(exc).__name__, flush=True)
             part_attempts.append(dict(part=ci+1, outcome='rejected',
                 elapsed_seconds=round(time.monotonic()-part_started, 3),
                 category=failure['category'], retryable=failure['retryable']))

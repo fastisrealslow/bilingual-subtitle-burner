@@ -114,3 +114,92 @@ def prepare(original,span,cues,other,pcm,comparison,offset,seeds):
     row={k:other[k] for k in ('parent','url','sha','run_id')}
     row.update(reference_sha=original['sha'],ranges=[proof])
     return 'ly-story-replay-'+digest([other['sha'],proof['reference_text_sha']])[:10],row
+
+
+def recording_candidates(title, duration, seeds, speaker='林园'):
+    """Shortlist by unambiguous event date, speaker and runtime. No approvals."""
+    from datetime import date
+    from source_admission_guard import restriction
+
+    def day(text):
+        dates = set()
+        for y, m, d in re.findall(
+                r'(?<![0-9])(20[0-9]{2})[-./年]?(\d{1,2})[-./月]?(\d{1,2})日?(?![0-9])', text):
+            try:
+                dates.add(date(int(y), int(m), int(d)))
+            except ValueError:
+                return None
+        return next(iter(dates)) if len(dates) == 1 else None
+
+    target = day(title)
+    if not target or not speaker or speaker not in title or not 1200 <= duration <= 5400:
+        return []
+    matches = {}
+    for s in seeds:
+        text = s.get('title') or ''
+        pages = s.get('pages') or []
+        url = s.get('url') or ''
+        if (speaker not in text or day(text) != target or s.get('direct_dispatch') is not True
+                or len(pages) != 1 or s.get('no_reprint') != 0
+                or not re.fullmatch(r'https://www\.bilibili\.com/video/BV[0-9a-zA-Z]{10}/?', url)
+                or url.rstrip('/').split('/')[-1] != s.get('bvid') or restriction(url, seeds)):
+            continue
+        size = pages[0].get('duration')
+        if (isinstance(size, (float, int)) and 1200 <= size <= 5400
+                and abs(size - duration) <= min(120, .05 * duration)):
+            matches[url] = size
+    return sorted(matches, key=lambda u: (abs(matches[u]-duration), u))
+
+
+def find_recording(original, span, cues, title, duration, seeds, pcm, read_archive):
+    """Read only admitted archives. Yield at most one hint per failed answer.
+
+    read_archive(url) returns (manifest, mono_8khz_pcm, offset_seconds) or None.
+    Input metadata narrows the scan, audio proves correspondence and the new
+    master still has to pass normal source, transcript, duplicate and media QC.
+    """
+    best = None
+    for url in recording_candidates(title, duration, seeds):
+        if url == original['url']:
+            continue
+        try:
+            archived = read_archive(url)
+            if not archived:
+                continue
+            other, audio, offset = archived
+            if other.get('url') != url:
+                continue
+            key, row = prepare(original, span, cues, other, pcm, audio, offset, seeds)
+        except (ValueError, OSError):
+            continue
+        score = min(s for _, s in row['ranges'][0]['hits'])
+        if best is None or score > best[0]:
+            best = (score, key, row)
+    return best[1:] if best else None
+
+
+def recovery_hint(title, source, url, cues, pick, seeds):
+    """Emit reproducible locations on framing rejection, not title or QA overrides."""
+    claim = pick.get('story_selection') or {}
+    segment = cues[pick['start']:pick['end'] + 1]
+    text = ''.join(c['text'] for c in segment)
+    if (source.get('passed') is not True or pick.get('selection_method') != 'source_question_answer_v2'
+            or not url or not re.fullmatch('[0-9a-f]{64}', source.get('source_sha256') or '')
+            or not text or digest(text) != claim.get('transcript_sha256')):
+        return
+    from source_admission_guard import restriction
+    if restriction(url, seeds):
+        return
+    quotes = []
+    for name in ('subject_quote', 'event_quote', 'detail_quote'):
+        q = claim.get(name)
+        if not q or text.count(q) != 1:
+            return
+        quotes.append([text.index(q), text.index(q) + len(q)])
+    matches = [u for u in recording_candidates(title, source['duration_sec'], seeds)
+               if u.rstrip('/') != url.rstrip('/')]
+    if matches:
+        span = dict(start=segment[0]['start'], end=segment[-1]['end'], kind=claim['kind'],
+                    quotes=quotes, text_sha=digest(text))
+        return dict(url=url, sha=source['source_sha256'], ranges=[span], candidates=matches,
+                    media_approved=False)
