@@ -159,3 +159,23 @@ def test_daily_supply_recovery_is_not_closed_with_the_frozen_comparison(state,mo
     assert not R.F.experiment.preparing()
     child,error=R.plan(state,stock,[],[])
     assert error is None and child['slug']==R.CHILD
+
+
+@pytest.mark.parametrize('intents',[(R.CHILD,R.ASR_CHILD),(R.DOCUMENTARY_CHILD,R.TIMELINE_CHILD)])
+def test_no_download_only_after_both_retry_intents(tmp_path,monkeypatch,intents):
+    rows=[]
+    monkeypatch.setattr(R.F,'load_state',lambda:{'dispatched':rows})
+    receipt=tmp_path/'receipt.json'
+    calls=[]
+    def run():
+        R.run_once(lambda:calls.append(1),intents,receipt)
+    run()
+    rows.append(dict(slug=intents[0]))
+    run()
+    assert calls==[1,1] and not receipt.exists()
+    rows.append(dict(slug=intents[1],failed=True))
+    run()
+    assert calls==[1,1]
+    result=json.loads(receipt.read_text())
+    assert result['reason']=='already_attempted_or_unresolved'
+    assert result['dispatched']==result['actual_treatment_stock_added']==0

@@ -114,4 +114,5 @@ def main():
     print(json.dumps(result,ensure_ascii=False))
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    R.run_once(main,(R.DOCUMENTARY_CHILD,R.TIMELINE_CHILD),'documented-company-recovery-request.json')

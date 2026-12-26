@@ -193,4 +193,21 @@ def main():
     print(json.dumps(report,ensure_ascii=False))
 
 
-if __name__=='__main__':main()
+def run_once(callback, intents, receipt):
+    """Short-circuit only when every permitted retry already has an intent.
+
+    Each plan rejects these exact slugs, including unresolved attempts.
+    Downloading expired proof before this check made every stock refresh fail
+    in the one-off follow-up jobs. All other paths still recheck under lease.
+    """
+    known={e['slug'] for e in F.load_state()['dispatched']}
+    if not intents or not set(intents)<=known:
+        return callback()
+    report=dict(dispatched=0,actual_treatment_stock_added=0,
+                reason='already_attempted_or_unresolved',intents=list(intents))
+    Path(receipt).write_text(json.dumps(report,indent=2)+'\n')
+    print(json.dumps(report))
+
+
+if __name__=='__main__':
+    run_once(main,(CHILD,ASR_CHILD),'verified-title-recovery-request.json')
