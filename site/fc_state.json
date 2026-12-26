@@ -267302,7 +267302,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2021-04-16T00:37:55+00:00"
+   "publish_time": "2021-04-16T00:37:55+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-7c633a",
+    "run_id": 51978615345,
+    "artifact_id": 17926061201,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "adad6bbd77e9e4d8bd4c7a5e049432439a9b8592d80969f9550a6c6df75edef5",
+     "duration_sec": 427.5,
+     "resolution": {
+      "width": 1080,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1xZ4y1c7pP"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 18.90s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     }
+    ]
+   },
+   "source_check_report_id": 17926061201,
+   "source_check_run_id": 51978615345,
+   "last_error": "整段取景预检：源 18.90s，原始画面不足以保留完整人脸及头顶余量",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798308153
   }
  ],
  "makeup_receipts": {
