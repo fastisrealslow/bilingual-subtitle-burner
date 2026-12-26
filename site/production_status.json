@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798313899,
-  "inventory_updated_at": 1798313707,
+  "updated_at": 1798318358,
+  "inventory_updated_at": 1798318347,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8977,
-      "shortfall": 1023
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 24,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 11,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -951,7 +951,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798313897,
+    "updated_at": 1798318355,
     "records": 25635,
     "video_records": 22942,
     "initial_candidates": 238,
@@ -1062,16 +1062,16 @@
   },
   "counts": {
     "complete": 272,
-    "failed": 4186,
+    "failed": 4183,
     "paused": 12,
-    "interrupted": 50,
+    "interrupted": 51,
     "excluded": 138,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 224,
-    "retry_queued": 8,
+    "retry_queued": 9,
     "unknown": 2,
-    "running": 1
+    "running": 2
   },
   "tasks": [
     {
@@ -87903,24 +87903,6 @@
       "run_updated_at": "2026-12-19T15:03:43Z"
     },
     {
-      "slug": "ly-1219-4af4ba",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"这这王光春以前就是在说：这五粮液就是印钞机。\", \"suspect_quote\": \"王光春\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：上下文讨论五粮液品牌与“印钞机”比喻，此处出现的人名“王光春”在白酒行业语境下极不合理（非知名高管或关联人物），疑似将“王明辉”或其他发音相近的姓名误识，需音频核实。\"}, {\"sentence_id\": 20, \"quote\": \"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"suspect_quote\": \"乔红\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染：五粮液历史上并无名为“乔红”的知名高管或战略提出者，该名字在语境中（多卖酒策略）明显异常，疑似将“乔梁”、“刘元生”或其他发音相近的名字误识，需音频核实。\"}, {\"sentence_id\": 30, \"quote\": \"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"suspect_quote\": \"五亿币\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/单位识别污染：原文应为“五百亿”或类似金额，转写为“五亿币”，其中“币”字无意义且破坏数值逻辑，“五亿”与后文“存个五百亿”矛盾，需音频核实具体数字。\"}]",
-      "signature": {
-        "ts": 1797691700,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50500939217,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50500939217",
-      "run_started_at": "2026-12-19T14:48:20Z",
-      "run_updated_at": "2026-12-19T15:40:34Z"
-    },
-    {
       "slug": "ly-1219-230f85",
       "status": "ready",
       "detail": "1 条成片已验收，等待发布时段及配额",
@@ -88909,24 +88891,6 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50531066383",
       "run_started_at": "2026-12-19T19:40:16Z",
       "run_updated_at": "2026-12-19T19:42:02Z"
-    },
-    {
-      "slug": "ly-1219-ba7e55",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 6, \"quote\": \"以后从那以后，我借鉴，我是没有。\", \"suspect_quote\": \"我是没有\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中‘没有’可能指代‘没有经验’或‘没有借鉴’，此处与上下文‘以后从那以后，我借鉴’逻辑矛盾，需核实原音确认是‘没有（做某事）’还是识别错误。\"}, {\"sentence_id\": 9, \"quote\": \"是因为奥运会的时候，我们有一个我妈的一个同学的女儿，他就拿了个苹果手机。\", \"suspect_quote\": \"我妈的一个同学的女儿\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"‘我妈的一个同学的女儿’表述冗长且口语化，可能存在识别污染或省略，需核实原音确认具体人物关系及是否应为其他表达。\"}]",
-      "signature": {
-        "ts": 1797709226,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50531084805,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50531084805",
-      "run_started_at": "2026-12-19T19:40:26Z",
-      "run_updated_at": "2026-12-19T20:38:01Z"
     },
     {
       "slug": "ly-1219-53fe7c",
@@ -93555,24 +93519,6 @@
       "run_updated_at": "2026-12-26T12:32:05Z"
     },
     {
-      "slug": "ly-asr-815eae3a58df-2",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 45, \"quote\": \"我这汉汉江呃，他他儿子告诉我：要多活。\", \"suspect_quote\": \"汉江呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“汉江”为地理名词，此处语境明显指代人名或特定称呼，属严重识别污染；“呃”为填充词不应保留。\"}, {\"sentence_id\": 52, \"quote\": \"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"suspect_quote\": \"陈寅\", \"kind\": \"unintelligible_term\", \"reason\": \"“陈寅”非已知人物或概念，结合上下文“改变不了”，应为语音识别错误导致的无意义专名。\"}]",
-      "signature": {
-        "ts": 1798288346,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": null
-      },
-      "history_count": 1,
-      "run_id": 51948207311,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51948207311",
-      "run_started_at": "2026-12-26T12:32:26Z",
-      "run_updated_at": "2026-12-26T12:54:56Z"
-    },
-    {
       "slug": "ly-asr-dbfd7f2d5309-4",
       "status": "failed",
       "detail": "该镜头未核实林园，不能切换到其他人",
@@ -93844,8 +93790,8 @@
     },
     {
       "slug": "ly-1226-14ef00",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1798312589,
         "failed": null,
@@ -93858,7 +93804,61 @@
       "run_id": 51995703130,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51995703130",
       "run_started_at": "2026-12-26T19:16:29Z",
-      "run_updated_at": "2026-12-26T19:16:38Z"
+      "run_updated_at": "2026-12-26T19:44:50Z"
+    },
+    {
+      "slug": "ly-asr-815eae3a58df-2",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
+      "signature": {
+        "ts": 1798314150,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": 1798314149,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 51948207311,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51948207311",
+      "run_started_at": "2026-12-26T12:32:26Z",
+      "run_updated_at": "2026-12-26T12:54:56Z"
+    },
+    {
+      "slug": "ly-1219-ba7e55",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798314210,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 51998933664,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51998933664",
+      "run_started_at": "2026-12-26T19:43:30Z",
+      "run_updated_at": "2026-12-26T19:43:37Z"
+    },
+    {
+      "slug": "ly-1219-4af4ba",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798314222,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 51998956229,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51998956229",
+      "run_started_at": "2026-12-26T19:43:42Z",
+      "run_updated_at": "2026-12-26T19:43:49Z"
     }
   ],
   "runs": {
@@ -142604,14 +142604,14 @@
       "display_title": "中文源出片 · ly-1219-8d6e28"
     },
     "ly-1219-4af4ba": {
-      "id": 50500939217,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-19T14:48:20Z",
-      "updated_at": "2026-12-19T15:40:34Z",
-      "run_started_at": "2026-12-19T14:48:20Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50500939217",
-      "run_number": 7649,
+      "id": 51998956229,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-26T19:43:42Z",
+      "updated_at": "2026-12-26T19:43:49Z",
+      "run_started_at": "2026-12-26T19:43:42Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51998956229",
+      "run_number": 8065,
       "display_title": "中文源出片 · ly-1219-4af4ba"
     },
     "ly-1219-aa0a84": {
@@ -143264,14 +143264,14 @@
       "display_title": "中文源出片 · ly-1219-d17778"
     },
     "ly-1219-ba7e55": {
-      "id": 50531084805,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-19T19:40:26Z",
-      "updated_at": "2026-12-19T20:38:01Z",
-      "run_started_at": "2026-12-19T19:40:26Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50531084805",
-      "run_number": 7713,
+      "id": 51998933664,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-26T19:43:30Z",
+      "updated_at": "2026-12-26T19:43:37Z",
+      "run_started_at": "2026-12-26T19:43:30Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51998933664",
+      "run_number": 8064,
       "display_title": "中文源出片 · ly-1219-ba7e55"
     },
     "ly-1219-57a61f": {
@@ -146169,31 +146169,14 @@
     },
     "ly-1226-14ef00": {
       "id": 51995703130,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-26T19:16:29Z",
-      "updated_at": "2026-12-26T19:16:38Z",
+      "updated_at": "2026-12-26T19:44:50Z",
       "run_started_at": "2026-12-26T19:16:29Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51995703130",
       "run_number": 8063,
       "display_title": "中文源出片 · ly-1226-14ef00"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 24,
-    "at_least_120s": 5,
-    "unknown_or_conflicting": 0,
-    "share": 0.20833333333333334,
-    "required_at_current_total": 15,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-19T19:38:19+00:00",
-      "end": "2026-12-26T19:38:19+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 1
   }
 }
