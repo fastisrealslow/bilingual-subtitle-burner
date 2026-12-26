@@ -1,0 +1,31 @@
+name: Text backend integration tests
+on:
+  push:
+    branches: ['lab/text-backend-1227-linuxunit']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chapter-regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare temporary Linux test tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -hide_banner -muxers | grep chromaprint
+          pip install -q pytest numpy jieba==0.42.1 requests pyyaml pillow opencv-python-headless setuptools==80.9.0
+      - name: Check CPU model, titles, selection, dialogue, fingerprints and deployment
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+        run: |
+          python -m pytest -q tests/test_linyuan_copy_retry.py tests/test_linyuan_guarded_copy.py tests/test_qwen4_bootstrap.py tests/test_linyuan_source_selection.py tests/test_linyuan_long_clip_mix.py tests/test_linyuan_*readback.py tests/test_linyuan_title*.py tests/test_linyuan_draft_dates.py tests/test_text_runtime.py tests/test_linyuan_text_workflows.py tests/test_linyuan_automatic_preview.py tests/test_linyuan_transcript*.py tests/test_linyuan_keynote*.py tests/test_fc_deploy_code.py tests/test_dialogue*.py tests/test_field_dialogue.py tests/test_linyuan_quality_gates.py
