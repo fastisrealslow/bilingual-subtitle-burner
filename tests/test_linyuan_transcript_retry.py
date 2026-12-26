@@ -56,3 +56,13 @@ def test_refresh_keeps_scheduled_stock_and_publications(monkeypatch):
     assert kept['done']==state['published']['done']
     assert {v['source_segments'][0]['start'] for k,v in kept.items() if k!='done'}=={1,2,3,4,5}
     assert len(parts)==6 and len(state['published'])==1
+
+
+def test_duplicate_is_not_a_retryable_service_outage():
+    p=dict(start=1,end=50)
+    row=dict(ranges=[p])
+    dup=dict(p,reason='命中历史、库存或同批重复')
+    assert R.duplicate_result('test',row,[dup])['retryable'] is False
+    assert not R.duplicate_result('test',row,[dict(dup,reason='选段文字已变化')])
+    assert not R.duplicate_result('test',row,[dict(dup,end=49)])
+    assert not R.duplicate_result('test',row,[])

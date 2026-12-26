@@ -7589,6 +7589,7 @@ def main():
     stock=None if automatic_only() else stock_ranges(cues,source_report.get('source_sha256'),args.slug)
     if stock is not None:curated=stock
     from historical_queue import task, exact
+    diagnostics={}
     transcript_retry=args.slug.startswith('ly-asr-')
     if transcript_retry:
         import transcript_retry as retry_reader
@@ -7740,6 +7741,12 @@ def main():
         (work/'selection_diagnostics.json').write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2))
         (work/'source_question_answers.json').write_text(json.dumps(source_picks,ensure_ascii=False,indent=2))
     if transcript_retry:
+        if not source_picks:
+            duplicate=retry_reader.duplicate_result(args.slug,queued,diagnostics.get('historical_queue_rejected'))
+            if duplicate:
+                from batch_delivery import write_json
+                write_json(out/'batch_report.json',duplicate)
+                return 2
         retry_reader.verify_result(cues,source_picks,queued)
     elif queued and (not source_picks or any(
             p.get('selection_method')!='historical_argument_v1' for p in source_picks)):
@@ -7987,6 +7994,17 @@ def main():
             args.slug,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
     from exhausted_stories import exhausted_ranges
     turn_cues={}
+    # Automatic, non-curated interview answers only. Never rewrite a story,
+    # an explicit repair or a manually requested part. At most one of each
+    # optional recovery per mother, with normal per-part verification.
+    answer_route=(automatic_only() and (not queued or transcript_retry)
+        and not replay and args.speaker=='林园' and args.require_live_video
+        and args.split_highlights and not args.include_full and not args.target_parts
+        and not args.dry_run and not os.environ.get('REPAIR_BVID')
+        and retry_parts is None and curated is None and bool(source_picks)
+        and editorial.CONTENT_POLICY=='reference_v1' and source_report.get('passed') is True
+        and publication_state and publication_state.get('published') and inventory_path.is_file())
+    condition_checked=shorter_checked=False
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
@@ -8008,8 +8026,36 @@ def main():
                       (TARGET_SEC_MID if ci == mid_idx else TARGET_SEC))
         if ci == mid_idx:
             print(f"[中视频] 第{ci+1}段做成 {TARGET_SEC_MID//60} 分钟话题片")
+        standard_answer=(answer_route and not baseline_backup and profile()!=TREATMENT
+            and ci not in turn_cues and len(preselected_picks or [])==1
+            and preselected_picks[0].get('selection_method')=='source_question_answer_v2'
+            and not preselected_picks[0].get('story_selection') and not preselected_picks[0].get('field_dialogue'))
         part_started = time.monotonic()
         try:
+            if standard_answer and not condition_checked:
+                from answer_condition import candidate as possible_condition, recover as recover_condition
+                try:
+                    if possible_condition(cues,a,b):
+                        condition_checked=True
+                        result=recover_condition(src,cues,a,b,work)
+                        if result:
+                            revised,note=result
+                            from historical_sections import discovery_state,fresh,fingerprint
+                            inv=json.loads(inventory_path.read_text())
+                            if not 0<=time.time()-inv.get('updated_at',0)<10800:
+                                raise ValueError('待发库存已过期')
+                            ledger=discovery_state(publication_state,inv,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
+                            if fresh(revised,dict(start=a,end=b+1),source_report['source_sha256'],
+                                     os.environ['SOURCE_ORIGIN_URL'],ledger,(),fingerprint):
+                                subtitle_changes.append(dict(kind='time_condition',**note))
+                                write_json(work/'source_subtitle_repairs.json',
+                                    dict(source_sha256=source_report['source_sha256'],changes=subtitle_changes))
+                                seg_cues=revised[a:b+2]
+                                preselected_picks=[dict(preselected_picks[0],end=len(seg_cues)-1)]
+                                standard_answer=False
+                                print('[原声条件] 补回问答后连续的时间限定，重新完整核验',note['cue_start'],flush=True)
+                except (KeyError,TypeError,IndexError,OSError,ImportError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
+                    print('[原声条件] 无有效复听证据',type(exc).__name__,flush=True)
             if preselected_picks and publication_state:
                 segments=[dict(start=seg_cues[p['start']]['start'],end=seg_cues[p['end']]['end'])
                           for p in preselected_picks]
@@ -8093,12 +8139,9 @@ def main():
             issues=getattr(e,'story_asr_issues',None)
             # Only after full-answer failure. Re-test a self-contained turn
             # within the same original segment through every production gate.
-            if (transcript_retry and ((issues and queued.get('allow_prefix') is True)
-                    or (not issues and queued.get('allow_handoff') is True
-                        and str(e)=='该镜头未核实林园，不能切换到其他人'))
-                    and not turn_cues and not args.include_full and retry_parts is None
-                    and not baseline_backup and not metas and len(preselected_picks or [])==1
-                    and editorial.CONTENT_POLICY=='reference_v1' and inventory_path.is_file()):
+            if (standard_answer and not shorter_checked and not metas
+                    and (issues or str(e)=='该镜头未核实林园，不能切换到其他人')):
+                shorter_checked=True
                 from answer_prefix import recover as recover_answer
                 def check_prefix(prompt,schema):
                     return llm([dict(role='user',content=prompt)],api_key,temperature=0,

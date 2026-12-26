@@ -70,7 +70,8 @@ def select_bound(cues, candidates, row, report, url, state, inventory, now):
             if sha256(text.encode()).hexdigest()==r['text_sha']:
                 why=boundary_error(cues,pick)
                 active=ledger
-                if not why and row.get('refresh_unavailable') is True:
+                if (not why and inventory.get('quality_gate_version') and
+                        not fresh(cues,pick,digest,url,ledger,blocked,fingerprint)):
                     active=refresh_ledger(state,inventory,now,digest,text)
                 if not why and not fresh(cues,pick,digest,url,active,blocked,fingerprint):
                     why='命中历史、库存或同批重复'
@@ -90,3 +91,17 @@ def verify_result(cues,picks,row):
                            (cues[p['start']]['start'],cues[p['end']]['end'],sha256(text.encode()).hexdigest())
                            for r in row['ranges'])):
             raise ValueError('字幕重试选段已改变，禁止替补')
+
+
+def duplicate_result(slug, row, rejected):
+    # A normal dedup is terminal only for these exact requested intervals.
+    # No inference outage and no verdict on other portions of the source.
+    if (not rejected or len(rejected)!=len(row['ranges'])
+            or any(r.get('reason')!='命中历史、库存或同批重复' for r in rejected)
+            or [(r['start'],r['end']) for r in rejected]!=[(r['start'],r['end']) for r in row['ranges']]):
+        return
+    return dict(slug=slug,accepted=0,accepted_finals=[],selection_completed=True,
+                retryable=False,rejected=[dict(stage='part-quality',part=i,category='duplicate',
+                  error_type='TranscriptDuplicate',retryable=False,
+                  **r)
+                  for i,r in enumerate(rejected,1)])

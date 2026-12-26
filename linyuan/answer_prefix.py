@@ -78,7 +78,7 @@ def recover(cues, start, end, original, issues, digest, url, state, inventory, n
     if (not url or not re.fullmatch('[a-f0-9]{64}',digest or '') or not state.get('published')
             or not inventory.get('artifacts') or not 0<=now-inventory.get('updated_at',0)<10800
             or original.get('selection_method')!='source_question_answer_v2'
-            or original.get('story_selection') or original.get('prefix_review')
+            or original.get('story_selection') or original.get('prefix_review') or original.get('field_dialogue')
             or (original.get('start'),original.get('end'))!=(0,end-start)
             or not 0<=start<end<len(cues)):
         return
@@ -87,6 +87,11 @@ def recover(cues, start, end, original, issues, digest, url, state, inventory, n
     if not proposal:return
     absolute=dict(proposal,start=start+proposal['start'],end=start+proposal['end'])
     ledger=discovery_state(state,inventory,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(now)))
-    if boundary_error(cues,absolute) or not fresh(cues,absolute,digest,url,ledger,(),fingerprint):
-        return
+    if boundary_error(cues,absolute):return
+    if not fresh(cues,absolute,digest,url,ledger,(),fingerprint):
+        if not inventory.get('quality_gate_version'):return
+        from transcript_retry import refresh_ledger
+        text=''.join(c['text'] for c in cues[absolute['start']:absolute['end']+1])
+        ledger=refresh_ledger(state,inventory,now,digest,text)
+        if not fresh(cues,absolute,digest,url,ledger,(),fingerprint):return
     return proposal
