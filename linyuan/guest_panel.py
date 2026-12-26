@@ -400,3 +400,48 @@ def portrait_preview(src,start,duration,reference,models,threshold):
         return dual_portrait(cap,first,count,detect,score,threshold)
     finally:
         cap.release()
+
+
+def clear_caption_band(original,output,tracking,region,caption_top):
+    """Fit a real, continuous guest shot above the captions without cropping the face."""
+    import cv2
+    import subprocess
+    from pathlib import Path
+    size=(region['width'],region['height'])
+    framing=tracking.get('framing') or {}
+    available=caption_top-region['y']-8
+    if (size!=(680,752) or not 620<=available<752 or not tracking.get('passed')
+            or tracking.get('mode') or framing.get('fixed_panel') or framing.get('caption_fit')
+            or tracking.get('matched_ratio',0)<.8 or not tracking.get('frames')
+            or not tracking['frames']==tracking.get('encoded_frames')==tracking.get('decoded_frames')):
+        raise ValueError('真人窗口无法在不裁切人物的前提下留出字幕带')
+    h=available//2*2
+    w=round(h*size[0]/size[1]/2)*2
+    info=cv2.VideoCapture(str(original))
+    try:
+        fps=info.get(cv2.CAP_PROP_FPS)
+        if (not 1<=fps<=120 or info.get(cv2.CAP_PROP_FRAME_COUNT)!=tracking['frames']
+                or (info.get(cv2.CAP_PROP_FRAME_WIDTH),info.get(cv2.CAP_PROP_FRAME_HEIGHT))!=size):
+            raise ValueError('真人窗口原始帧数或尺寸不一致')
+    finally:
+        info.release()
+    # The input is the verified silent plate. Keep every frame and timestamp.
+    filters=(f'scale={w}:{h}:flags=lanczos,setsar=1,split=2[fg][bg];'
+             f'[bg]scale=68:76,gblur=sigma=3,scale=680:752[base];'
+             f'[base][fg]overlay=(W-w)/2:0,setsar=1')
+    try:
+        subprocess.run(['ffmpeg','-v','error','-y','-i',str(original),'-an','-filter_complex',filters,
+                        '-fps_mode','passthrough','-c:v','libx264','-preset','veryfast','-crf','17',
+                        '-pix_fmt','yuv420p',str(output)],check=True,timeout=240)
+        final=cv2.VideoCapture(str(output))
+        try:
+            if (not final.isOpened() or final.get(cv2.CAP_PROP_FRAME_COUNT)!=tracking['frames']
+                    or abs(final.get(cv2.CAP_PROP_FPS)-fps)>.001):
+                raise ValueError('字幕避让前后时间轴不一致')
+        finally:
+            final.release()
+    except BaseException:
+        Path(output).unlink(missing_ok=True)
+        raise
+    framing['caption_fit']=dict(active_size=[w,h],output_size=list(size),source_frames=tracking['frames'],
+                                verified_frames=tracking['frames'],method='uniform_caption_clearance')

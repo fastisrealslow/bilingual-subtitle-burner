@@ -45,3 +45,14 @@ def test_host_followup_unrelated_topic_or_incomplete_statement_still_excluded(an
 def test_no_completed_question_cannot_release_a_host_premise():
     units=['您觉得牛市有什么不同，','尽管牛市会反复，但是我们相信趋势形成了。']
     assert 1 in T.explicit_host_cues(units)
+
+
+def test_first_person_after_complete_question_requires_repeated_subject_and_reader():
+    rows=['您怎么看待食品原料供应的问题？','原料这个事不用听传言。','我相信生产可以满足需求。','那我来总结一下。']
+    assert T.guest_evidence_ids(rows,['host','guest','guest','host'])==[2]
+    assert T.guest_evidence_ids(rows,['host']*4)==[]
+    for reply in ['我相信您说的都对。','我相信原料充足是您的意思。','我相信原料可以满足需求吗？']:
+        assert 2 in T.explicit_host_cues([*rows[:2],reply])
+    for bad in [['您怎么看待原料供应，','我相信原料会涨。'],
+                ['您怎么看待软件行业？','我相信需求会更旺盛。']]:
+        assert not T.guest_evidence_ids(bad,['guest']*2)

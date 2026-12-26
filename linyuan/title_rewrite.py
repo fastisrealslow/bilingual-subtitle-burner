@@ -400,6 +400,24 @@ def explicit_host_cues(units):
                     and not re.search(r'[？?]|吗|呢',text)):
                 host=False
             opening=re.sub(r'^(?:嗯|啊|哎|呃|那个|这个|那么|现在|所以|就是|好|那)*','',body)
+            # A finished question followed by a first-person answer can span
+            # multiple caption cues. Release it only for independent attribution.
+            # The host premise, subsequent recaps and other named guests remain excluded.
+            if opening.startswith('我相信'):
+                prior=''.join(units[max(0,i-9):i])
+                question=re.search(r'(?:您|你)(?:怎么看待?|觉得|认为)([^。！？?]{2,48})[？?]',prior)
+                statement=''.join(units[i:i+10])[:140]
+                lead=re.split(r'[。！？?]',statement,maxsplit=1)[0]
+                if (question and not re.search(r'您|你(?:们|认为|觉得|怎么看|的意思)|总说|老师说|的意思|听懂|总结|请问|请教|主持人|大家都|各位|朋友们',lead)
+                        and not re.search(r'[？?]',statement[:len(lead)+1])
+                        and re.search(r'。',statement)
+                        and not re.search(r'您|请问|请教|我来总结|换个话题|下一个问题',prior[question.end():])):
+                    topic=compact(question[1])
+                    echo=compact(prior[question.end():]+lead)
+                    if any(topic[k:k+2] in echo and topic[k:k+2] not in
+                           {'行业','投资','问题','这个','市场','逻辑','情况','公司','板块','如何'}
+                           for k in range(len(topic)-1)):
+                        host=False
             if re.match(r'^(?:我觉得|我认为|我个人|我们|对了对|总的来说|总体来说)',opening) or '我老林' in body:
                 host=False
         if host:blocked.add(i)

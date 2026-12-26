@@ -8,13 +8,16 @@ from historical_sections import discovery_state, fingerprint, fresh
 from source_selection import boundary_error
 
 
-def recovery_layout(parent):
+def recovery_layout(parent, *, child=None):
     """A new ordinary answer follows current stock demand, not an old wide quota."""
     import inventory_targets
     prior=parent.get('output_layout','auto')
+    # A short answer can originate from a story or weekly mother. Only the
+    # new dispatch determines the current format obligations.
+    target=parent if child is None else child
     if (prior=='landscape' and inventory_targets.active()
-            and not parent.get('weekly_full_week')
-            and parent.get('editorial_profile') in (None,'','baseline')):
+            and not target.get('weekly_full_week')
+            and target.get('editorial_profile') in (None,'','baseline')):
         return 'auto'
     return prior
 

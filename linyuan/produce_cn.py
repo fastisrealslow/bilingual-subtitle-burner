@@ -6924,7 +6924,19 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                         (0, 0, region['width'], region['height']), region,
                         caption_top=caption['subtitle_region']['y'],tracking=tracking)
                 except ValueError as exc:
-                    raise CaptionClearanceError(str(exc)) from exc
+                    if (not portrait_release or layout_review or interview_plan
+                            or '个抽检帧可能遮住人物面部' not in str(exc)):
+                        raise CaptionClearanceError(str(exc)) from exc
+                    from guest_panel import clear_caption_band
+                    adjusted=tracked.with_name(tracked.stem+'-clear.mp4')
+                    clear_caption_band(tracked,adjusted,tracking,region,caption['subtitle_region']['y'])
+                    verify_live_region_after_render(adjusted,live_region=tracked_region)
+                    verify_prepared_live_motion(adjusted,work/f'tracked-motion-clear{suffix}{n}.json')
+                    validate_enlargement(adjusted,tracked_region,(0,0,region['width'],region['height']),
+                                         region,caption_top=caption['subtitle_region']['y'],tracking=tracking)
+                    from batch_delivery import write_json
+                    write_json(adjusted.with_suffix('.json'),tracking)
+                    tracked=adjusted
                 verify_review_tiled_source_marks(tracked, 0, seg_dur,
                                                 work/f'tiled-portrait{suffix}{marker}{n}.json')
             windows[n] = (tracked, tracking)

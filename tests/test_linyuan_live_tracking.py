@@ -395,3 +395,15 @@ def test_rendered_extra_needs_verified_source_box_and_matching_stationary_pixels
     assert not run(im,[(202,75,51,60)])
     assert not run(im,boxes,{})
     assert not run(im,boxes+boxes)
+
+
+def test_caption_fit_never_recrops_panels_or_incomplete_shots(tmp_path):
+    import pytest
+    from guest_panel import clear_caption_band
+    region=dict(width=680,height=752,x=20,y=256)
+    d=dict(passed=True,frames=80,decoded_frames=80,encoded_frames=80,matched_ratio=.9)
+    for update in [dict(framing=dict(fixed_panel={'verified_frames':80})),dict(passed=False),
+                   dict(encoded_frames=79),dict(matched_ratio=.7),dict(mode='interview'),
+                   dict(framing=dict(caption_fit=dict(active_size=[680,640])))]:
+        with pytest.raises(ValueError,match='字幕带'):
+            clear_caption_band(tmp_path/'in.mp4',tmp_path/'out.mp4',dict(d,**update),region,888)

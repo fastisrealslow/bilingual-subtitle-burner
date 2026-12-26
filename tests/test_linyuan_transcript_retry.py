@@ -107,3 +107,10 @@ def test_reframe_can_replace_only_quarantined_single_same_slug_unusable_copy(mon
     state['published'].clear()
     monkeypatch.setattr(f,'portrait_release_ready',lambda m:True)
     assert run()==stock['artifacts']
+
+
+def test_format_is_decided_by_the_new_job_without_mutating_the_original():
+    original=dict(editorial_profile='field-story-v1',output_layout='landscape')
+    assert R.recovery_layout(original,child=dict(editorial_profile='baseline'))=='auto'
+    assert R.recovery_layout(original,child=dict(editorial_profile='field-story-v1'))=='landscape'
+    assert original['output_layout']=='landscape'
