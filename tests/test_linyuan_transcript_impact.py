@@ -38,3 +38,11 @@ def test_false_start_needs_consistent_abbreviated_and_expanded_year():
         assert not assess(s,evidence(s,'一零年'),answer())['passed']
         s='一八年以前，一一八年。'+year+'年底以前有过交易。'
         assert assess(s,evidence(s,'一一八年'),answer())['passed']==expected
+
+
+def test_only_parallel_industry_age_comparisons_are_contextually_harmless():
+    s='金融行业是十五岁，科技板块像十八岁。'
+    audit=evidence(s,'十五岁','两者年龄的比喻逻辑可疑。')
+    assert assess(s,audit,answer('material'))['passed']
+    for text in ('他今年十五岁，明年十六岁。','行业只有十五岁。','投保年龄是十五岁，保险应该在十八岁。'):
+        assert not assess(text,evidence(text,'十五岁','疑似比喻'),answer())['passed']
