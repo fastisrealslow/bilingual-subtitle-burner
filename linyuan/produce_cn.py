@@ -6922,7 +6922,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 try:
                     validate_enlargement(tracked, tracked_region,
                         (0, 0, region['width'], region['height']), region,
-                        caption_top=caption['subtitle_region']['y'])
+                        caption_top=caption['subtitle_region']['y'],tracking=tracking)
                 except ValueError as exc:
                     raise CaptionClearanceError(str(exc)) from exc
                 verify_review_tiled_source_marks(tracked, 0, seg_dur,

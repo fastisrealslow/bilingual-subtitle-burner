@@ -135,7 +135,51 @@ def archive_scale_filter(region, enlargement):
             f'[sharp][soft]overlay=0:{active}:shortest=1')
 
 
-def validate_enlargement(original, live, crop, output, *, caption_top=None):
+def projected_portraits(tracking,total,dimensions):
+    """Locate only already verified fixed photographs on a freshly encoded plate."""
+    if not (tracking and tracking.get('passed') and total>0
+            and tracking.get('encoded_frames')==tracking.get('decoded_frames')==tracking.get('frames')==total):
+        return []
+    framing=tracking.get('framing') or {}
+    panel=framing.get('fixed_panel') or {}
+    fixed=framing.get('static_portrait') or {}
+    if not (panel.get('verified_frames')==fixed.get('reverified_frames')==total
+            and dimensions==(680,752) and panel.get('output_size')==list(dimensions)
+            and panel.get('detection_area')):return []
+    x,y,w,h=panel['crop']
+    u,v,_,_=panel['detection_area']
+    rw,rh=panel['active_size']
+    offset=(dimensions[0]-rw)//2
+    projected=[]
+    for a,b,c,d in fixed.get('boxes',[]):
+        if min(c,d)<20 or max(c,d)>72:continue
+        projected.append((offset+round((a+u-x)*rw/w),round((b+v-y)*rh/h),round(c*rw/w),round(d*rh/h)))
+    return projected
+
+
+def photograph_only(image,people,expected,patches,used):
+    """Check stationary secondary detections against both source location and plate pixels."""
+    import cv2
+    from guest_panel import portrait_core
+    if not expected or len(people)>1+len(expected):return False
+    seen=set()
+    for face in people:
+        if min(face[2:4])>=96:continue
+        if min(face[2:4])<48:continue
+        box=next((b for b in expected if max(abs(f-t) for f,t in zip(face[:4],b))<=9),None)
+        if not box or box in seen:return False
+        seen.add(box)
+        used.add(box)
+        x,y,w,h=box
+        if x<0 or y<0 or x+w>image.shape[1] or y+h>image.shape[0]:return False
+        patch=portrait_core(image,box)
+        if patch.std()<8:return False
+        if box not in patches or patches[box] is None:return False
+        if cv2.absdiff(patch,patches[box]).mean()>9:return False
+    return True
+
+
+def validate_enlargement(original, live, crop, output, *, caption_top=None,tracking=None):
     """Accept only a bounded uniform scale with headroom in the saved scene."""
     import cv2
     import math
@@ -153,6 +197,8 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None):
         fps = cap.get(cv2.CAP_PROP_FPS)
         if not total or not fps:
             raise ValueError('无法读取真人区取景复检时间轴')
+        expected=projected_portraits(tracking,total,(live['width'],live['height']))
+        patches={};used=set()
         samples = max(12, math.ceil(total / fps * 2))
         for i in range(samples):
             cap.set(cv2.CAP_PROP_POS_FRAMES, int(total * (i + .5) / samples))
@@ -161,11 +207,23 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None):
                 raise ValueError('放大真人区取景复检抽帧不足')
             left, top = live['x'], live['y']
             image = frame[top:top + live['height'], left:left + live['width']]
+            if expected:
+                from guest_panel import portrait_core
+                for box in expected:
+                    x0,y0,w0,h0=box
+                    if x0<0 or y0<0 or x0+w0>image.shape[1] or y0+h0>image.shape[0]:continue
+                    patch=portrait_core(image,box)
+                    if i==0:patches[box]=patch.copy() if patch.std()>=8 else None
+                    elif patches[box] is not None and cv2.absdiff(patches[box],patch).mean()>9:
+                        if box in used:raise ValueError('固定背景照片在成片中发生移动')
+                        patches[box]=None
             _, found = detector.detect(image)
             # Use the existing production minimum for a same-screen face.
             faces = [] if found is None else [f for f in found if min(f[2:4]) >= 96]
             if (crop is None or (output['width'],output['height'])==(680,752)) and (
-                    len(faces)!=1 or sum(min(f[2:4])>=48 for f in found)!=1):
+                    len(faces)!=1 or (sum(min(f[2:4])>=48 for f in found)!=1
+                    and not (crop is not None and photograph_only(image,
+                        [f for f in found if min(f[2:4])>=48],expected,patches,used)))):
                 raise ValueError(f'第 {i + 1} 帧无法确认单一完整人物，保留原版')
             sampled.append([tuple(map(float, f[:4])) for f in faces])
     finally:

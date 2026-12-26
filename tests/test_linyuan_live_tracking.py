@@ -371,3 +371,27 @@ def test_native_dual_portrait_requires_the_same_active_side_six_times(monkeypatc
         return result
     assert check([1]*6)==(368,292,344,466)
     assert not check([1]*5+[0])
+
+
+def test_rendered_extra_needs_verified_source_box_and_matching_stationary_pixels():
+    import portrait_replay as R
+    from guest_panel import portrait_core
+    import numpy as np
+    source=dict(passed=True,frames=100,decoded_frames=100,encoded_frames=100,framing=dict(
+        fixed_panel=dict(verified_frames=100,output_size=[680,752],active_size=[580,640],
+                         detection_area=[800,90,458,478],crop=[800,110,400,440]),
+        static_portrait=dict(reverified_frames=100,boxes=[[98,69,35,41]])))
+    boxes=R.projected_portraits(source,100,(680,752))
+    assert boxes==[(192,71,51,60)]
+    assert not R.projected_portraits(source,101,(680,752))
+    assert not R.projected_portraits(dict(source,passed=False),100,(680,752))
+    im=np.random.default_rng(4).integers(0,255,(752,680,3),dtype='uint8')
+    guest=(255,153,190,260)
+    ref={boxes[0]:portrait_core(im,boxes[0]).copy()}
+    def run(image,extras,patches=ref):
+        return R.photograph_only(image,[guest,*extras],boxes,patches,set())
+    assert run(im,boxes)
+    assert not run(255-im,boxes)
+    assert not run(im,[(202,75,51,60)])
+    assert not run(im,boxes,{})
+    assert not run(im,boxes+boxes)
