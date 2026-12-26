@@ -11,6 +11,22 @@ import produce_cn as pc
 import field_dialogue as fd
 
 
+def test_daily_workflow_allows_public_main_and_preserves_opt_out():
+    import yaml
+
+    workflows = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+    doc = yaml.safe_load((workflows / "linyuan-produce-cn.yml").read_text())
+    steps = doc["jobs"]["produce"]["steps"]
+    env = next(step["env"] for step in steps if step.get("id") == "render")
+    assert env["LINYUAN_FIELD_DIALOGUE"] == (
+        "${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' "
+        "&& vars.DISABLE_FIELD_DIALOGUE != '1' && '1' || '0' }}"
+    )
+    assert env["SOURCE_ORIGIN_URL"] == "${{ env.RUN_SOURCE }}"
+    assert env["PUBLICATION_STATE_PATH"] == "_publication_state.json"
+    assert env["LINYUAN_EDITORIAL_PROFILE"] == "${{ inputs.editorial_profile || 'baseline' }}"
+
+
 def cues():
     result = []
     parts = [

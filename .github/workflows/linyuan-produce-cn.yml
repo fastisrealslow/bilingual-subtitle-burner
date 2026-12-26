@@ -438,7 +438,8 @@ jobs:
           CUDA_VISIBLE_DEVICES: ''
           TEXT_BACKEND: local
           SOURCE_EDITORIAL_FIRST: 'true'
-          LINYUAN_FIELD_DIALOGUE: ${{ github.event.repository.private && vars.DISABLE_FIELD_DIALOGUE != '1' && '1' || '0' }}
+          # Daily production follows main across visibility changes. Keep the push smoke test separate.
+          LINYUAN_FIELD_DIALOGUE: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.DISABLE_FIELD_DIALOGUE != '1' && '1' || '0' }}
           TEXT_RUNTIME_UNAVAILABLE: ${{ steps.local_text.outcome != 'success' }}
           LOCAL_LLM_URL: http://127.0.0.1:11434/api/chat
           LOCAL_LLM_MODEL: ${{ env.RUN_TEXT_MODEL }}
