@@ -263292,8 +263292,8 @@
    "publish_time": "2026-12-21T21:13:08+08:00",
    "production_failure_summary": {
     "slug": "ly-1226-1d4e59",
-    "run_id": 51896600799,
-    "artifact_id": 17891767414,
+    "run_id": 51911568844,
+    "artifact_id": 17898112385,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -263310,15 +263310,23 @@
      {
       "stage": "part-quality",
       "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 81.67s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：原话中未出现清晰的观点陈述或结论性判断，多为破碎的疑问句和重复词汇，属于结构不完整且无实质论述的内容。；原文问题：[]"
      }
     ]
    },
    "source_check_report_id": 17891767414,
    "source_check_run_id": 51896600799,
    "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
-   "failure_stage": "quality-service",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 3,
-   "failed": false,
+   "failed": true,
    "source_check_exhausted": false,
    "automatic_rule_recoveries": {
     "visual-preflight-v2": {
@@ -263327,8 +263335,14 @@
      "ts": 1798267668
     }
    },
-   "source_quality_rejected": false,
-   "recovery_origin_run_id": 51896600799
+   "source_quality_rejected": true,
+   "recovery_origin_run_id": 51896600799,
+   "failure_evidence": {
+    "run_id": 51911568844,
+    "artifact_id": 17898112385,
+    "name": "production-reject-ly-1226-1d4e59",
+    "retained": true
+   }
   },
   {
    "key": "bilibili_search:BV1UbSazjEbK",
@@ -263351,7 +263365,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-25T01:17:00+00:00"
+   "publish_time": "2026-12-25T01:17:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-d28ed0",
+    "run_id": 51911601565,
+    "artifact_id": 17898312043,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "45922588e15bf3cd0377e094adce15cda2ede98fd8919964a500215a80fb23eb",
+     "duration_sec": 50.2,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1UbSazjEbK"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51911601565,
+    "artifact_id": 17898312043,
+    "name": "production-reject-ly-1226-d28ed0",
+    "retained": true
+   },
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1bPShzyEqr",
@@ -425138,6 +425185,20 @@
    "video_id": "BV1SP41167ku",
    "ts": 1798267215,
    "error": "画内字幕在第 11 个抽检帧可能遮住人物面部"
+  },
+  {
+   "slug": "ly-1226-d28ed0",
+   "key": "bilibili_search:BV1UbSazjEbK",
+   "video_id": "BV1UbSazjEbK",
+   "ts": 1798268843,
+   "error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+  },
+  {
+   "slug": "ly-1226-1d4e59",
+   "key": "weibo_search:5378671956202157",
+   "video_id": "https://f.video.weibocdn.com/u0/PywxsT04gx08DjcxNWvK01041200YegY0E010.mp4",
+   "ts": 1798268843,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
   }
  ],
  "reviewed_third_video_0910": {
