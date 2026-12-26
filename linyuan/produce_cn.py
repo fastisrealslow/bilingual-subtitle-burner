@@ -2891,14 +2891,14 @@ def brand_watermark_path():
     return path
 
 
-def brand_overlay_filter(base_vf, width, height):
+def brand_overlay_filter(base_vf, width, height, *, credit_bottom=0):
     """生成右上角品牌水印滤镜；宽度、透明度和边距均按画面自适应。"""
     ratio = min(0.25, max(0.08, BRAND_WATERMARK_WIDTH_RATIO))
     opacity = min(0.90, max(0.30, BRAND_WATERMARK_OPACITY))
     margin_ratio = min(0.08, max(0.01, BRAND_WATERMARK_MARGIN_RATIO))
     wm_width = max(64, int(width * ratio)) // 2 * 2
     margin_x = max(8, int(width * margin_ratio))
-    margin_y = max(8, int(height * margin_ratio))
+    margin_y = max(8, credit_bottom, int(height * margin_ratio))
     return (
         f"[0:v]{base_vf}[base];"
         f"[1:v]format=rgba,colorchannelmixer=aa={opacity:.2f},"
@@ -4940,7 +4940,7 @@ def _has_persistent_editorial_overlay(cov, stable=0.50, min_rows=8):
     return False
 
 
-def has_existing_subtitles(src, strict=False, frames=8):
+def has_existing_subtitles(src, strict=False, frames=8, *, mic=None):
     """检测视频是否已有硬字幕或持续编辑包装。
 
     2026-08-21 修复:旧版亮度阈值法把「画面偏亮」误判成「有字幕」
@@ -4956,7 +4956,7 @@ def has_existing_subtitles(src, strict=False, frames=8):
     # 条带约 5%~12%，因此会误判为无字幕并再次烧录。OCR 只关心文字框，且
     # 以多帧持续出现为条件，可排除偶发 PPT/图表文字。
     try:
-        cov = ocr_row_coverage(src, frames=frames,strict=strict)
+        cov = ocr_row_coverage(src, frames=frames,strict=strict,**({'mic':mic} if mic is not None else {}))
         # 上半屏持续的大标题/信息卡同样会与我们的包装叠加。它不能按小角标
         # delogo，否则会留下大片模糊区域；统一标脏，交给音频卡重建。
         if _has_persistent_editorial_overlay(cov):
@@ -5083,7 +5083,7 @@ def verified_ocr_text_boxes(frame, boxes, engine):
             for a,b in zip(pa,pb))<3 for other in supported)]
 
 
-def ocr_row_coverage(src, frames=6, max_w=640, strict=False):
+def ocr_row_coverage(src, frames=6, max_w=640, strict=False, *, mic=None):
     """抽帧 OCR，统计每 1% 行位置被文字框覆盖的「帧比例」(长度 100 的列表)。
 
     2026-09-01 换掉原来的 Canny 边缘密度方案：边缘密度会把人物轮廓、K线图、
@@ -5094,7 +5094,7 @@ def ocr_row_coverage(src, frames=6, max_w=640, strict=False):
     path=Path(src)
     stamp=(path.stat().st_mtime_ns,path.stat().st_size) if path.exists() else None
     key = (str(path),stamp,frames,max_w,strict)
-    if key in _OCR_COV_CACHE:
+    if mic is None and key in _OCR_COV_CACHE:
         return _OCR_COV_CACHE[key]
     cov = [0.0] * 100
     cap = None
@@ -5131,6 +5131,9 @@ def ocr_row_coverage(src, frames=6, max_w=640, strict=False):
             # replacement for OCR. Retain every detected box on any outage.
             kept, decisions = [sample['boxes'] for sample in samples], []
             scene_error = f'{type(exc).__name__}: {exc}'
+        if mic is not None:
+            from story_window import physical_flag
+            kept=physical_flag(samples,kept,mic)
         _OCR_SCENE_PROOFS[key] = dict(version=scene_version,source=str(src),
             sampled_frames=got,scene_text=decisions,error=scene_error,final_quality_approved=False)
         for sample, boxes in zip(samples, kept):
@@ -5150,7 +5153,7 @@ def ocr_row_coverage(src, frames=6, max_w=640, strict=False):
         print(f"[OCR] 行覆盖统计失败: {e}", file=sys.stderr)
     finally:
         if cap is not None:cap.release()
-    _OCR_COV_CACHE[key] = cov
+    if mic is None:_OCR_COV_CACHE[key] = cov
     return cov
 
 
@@ -6617,8 +6620,13 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 json.dumps(landscape_proof, ensure_ascii=False, indent=2))
             from presentation import verify_render,layout_for
             verify_render(native_preview,layout_for(crop_w,crop_h,False))
-            if has_existing_subtitles(native_preview,strict=True,frames=12):
+            flag_review=(native_plan or {}).get('native_context_proof',{}).get('stage_prop')
+            extra={'mic':{}} if flag_review else {}
+            if has_existing_subtitles(native_preview,strict=True,frames=12,**extra):
                 raise VisualQualityError('选段原画仍有原字幕或免责声明')
+            if flag_review:
+                if not extra['mic'].get('moving_flag'):raise VisualQualityError('话筒铭牌复检证据不足')
+                flag_review['second_pass']=extra['mic']
             if detect_corner_logos(native_preview,strict=True,frames=12):
                 raise VisualQualityError('选段原画仍有来源角标')
             check_native_headroom(native_preview,crop_w,crop_h)
@@ -6950,7 +6958,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 "ffmpeg", "-y", "-loglevel", "error", "-ss", str(s0),
                 "-t", str(seg_dur), "-i", str(src),
                 "-loop", "1", "-framerate", "30", "-i", str(brand),
-                "-filter_complex", brand_overlay_filter(vf, crop_w, crop_h),
+                "-filter_complex", brand_overlay_filter(vf, crop_w, crop_h,
+                    **({'credit_bottom':62} if (native_plan or {}).get('native_context_proof',{}).get('stage_prop') else {})),
                 "-map", "[outv]", "-map", "0:a:0",
             ]
         audio_and_timeline = [

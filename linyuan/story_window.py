@@ -3,7 +3,14 @@ from pathlib import Path
 import subprocess
 
 
+STAGE='c999632b30f21d1d066b2eb7b70faf64e9719623646bfa3fd0b72c57db75ec9d'
+
+
 def window(sha,width,height):
+    if (width,height)==(1280,626) and sha==STAGE:
+        # Keep the summit credit intact. The guest's head crosses its left
+        # edge. Only the separate date and outer masthead are treated.
+        return (214,16,972,568),[(207,15,145,102),(946,74,249,56)]
     # Coordinates refer to the decoded source, not a face template. The
     # close-up seat, borders, account and stage panels differ across masters.
     if (width,height)==(1278,720) and sha=='5d92a75ff73a360b6e1fe1b7332550e3af56299387157708dc59abd295c05354':
@@ -12,13 +19,14 @@ def window(sha,width,height):
         return (142,4,1008,480),[(946,1,233,149)]
 
 
-def check(sample,crop,zones,detector):
+def check(sample,crop,zones,detector,*,stage=False):
     """Reject clipped faces and any camera crossing a proposed repair region."""
     import cv2
     import math
     x,y,w,h=crop
     cap=cv2.VideoCapture(str(sample))
     matched=seen=0
+    visible=[]
     try:
         expected=int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         while True:
@@ -26,7 +34,7 @@ def check(sample,crop,zones,detector):
             if not ok:break
             seen+=1
             faces=detector(frame)
-            if faces is None:continue
+            if faces is None:faces=[]
             has_face=False
             for face in faces:
                 u,v,a,b=map(float,face[:4])
@@ -37,9 +45,15 @@ def check(sample,crop,zones,detector):
                        for l,t,cw,ch in zones):return
                 has_face=True
             matched+=int(has_face)
+            visible.append(has_face)
     finally:
         cap.release()
-    if expected!=seen or seen<20 or matched<.90*seen:return
+    if expected!=seen or seen<20:return
+    if stage:
+        # Permit an opening or closing audience shot, never a missing guest
+        # in the middle of an answer.
+        if matched<.75*seen or not all(visible[seen//5:-max(1,seen//5)]):return
+    elif matched<.90*seen:return
     return dict(samples=seen,people=matched,final_quality_approved=False)
 
 
@@ -50,19 +64,69 @@ def propose(directory,source,width,height,lo,hi,detector,has_text,logos):
     if not sample.is_file():return
     crop,zones=spec
     x,y,w,h=crop
-    track=check(sample,crop,zones,detector())
+    stage=source.get('source_sha256')==STAGE
+    track=check(sample,crop,zones,detector(),stage=stage)
     if not track or abs(track['samples']/2-(hi-lo))>.51:return
     vf=','.join([f'delogo=x={a}:y={b}:w={c}:h={d}' for a,b,c,d in zones]+[f'crop={w}:{h}:{x}:{y}'])
     cleaned=Path(directory)/'fixed-context.mp4'
     subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-i',str(sample),
                     '-vf',vf,'-an','-c:v','libx264','-crf','18','-preset','ultrafast','-threads','2',
                     str(cleaned)],check=True,timeout=120)
-    if has_text(cleaned,frames=12,strict=True) or logos(cleaned,frames=12,strict=True):return
+    evidence={}
+    if has_text(cleaned,frames=12,strict=True,**({'mic':evidence} if stage else {})) or logos(cleaned,frames=12,strict=True):return
     proof=dict(version=1,source_start=lo,source_end=hi,source_resolution=[width,height],
                crop_xywh=list(crop),source_sha256=source['source_sha256'],video_filter=vf,
                fixed_camera_check=track,corner_zones=zones,sampled_frames=12,
                external_logos_removed=True,old_subtitles_removed=True,passed=True,
                caption_layout='dedicated_footer_single_line_v1')
+    if stage:
+        if not evidence.get('moving_flag'):return
+        proof.update(stage_prop=evidence)
     return dict(clean_strategy='crop_delogo',clean_video_filter=vf,
                 clean_output_resolution=dict(width=w,height=h),native_context_proof=proof,
                 use_caption_footer=True)
+
+
+def physical_flag(samples,kept,evidence):
+    """Only remove detections printed on the moving red microphone flag
+    from the subtitle histogram. The text remains visible in the footage.
+    """
+    import cv2
+    import numpy as np
+    flags=[]
+    for i,s in enumerate(samples):
+        image=s['frame']
+        h,w=image.shape[:2]
+        hsv=cv2.cvtColor(image,cv2.COLOR_BGR2HSV)
+        red=(hsv[:,:,1]>115)&(hsv[:,:,2]>95)&((hsv[:,:,0]<9)|(hsv[:,:,0]>163))
+        mask=cv2.morphologyEx(red.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
+        contours,_=cv2.findContours(mask,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
+        candidates=[]
+        for c in contours:
+            x,y,cw,ch=cv2.boundingRect(c)
+            if not (.05*w<x and x+cw<.68*w and .60*h<y and y+ch<.99*h
+                    and .11*w<cw<.20*w and .10*h<ch<.20*h):continue
+            center,(a,b),angle=cv2.minAreaRect(c)
+            if min(a,b)<=0 or not 1.6<max(a,b)/min(a,b)<3.7:continue
+            if not cv2.contourArea(c)>.60*a*b:continue
+            tilt=angle if angle<=45 else angle-90
+            if abs(tilt)>30:continue
+            candidates.append((i,center,tilt,cv2.convexHull(c)))
+        if len(candidates)==1:flags.extend(candidates)
+    if (len(flags)<6 or np.ptp([t[1][0] for t in flags])<.1*w
+            or np.ptp([t[2] for t in flags])<6):return kept
+    result=list(kept)
+    proof=[]
+    for i,center,angle,hull in flags:
+        result[i]=[]
+        for box in kept[i]:
+            points=np.float32(box).reshape(-1,2)
+            # A subtitle line extending outside the physical panel stays.
+            if (np.ptp(points[:,0])<.21*w and np.ptp(points[:,1])<.18*h
+                    and cv2.pointPolygonTest(hull,tuple(map(float,points.mean(axis=0))),False)>0
+                    and all(cv2.pointPolygonTest(hull,tuple(map(float,p)),True)>-.036*w for p in points)):
+                proof.append(dict(frame=i,center=center,angle=angle,box=points.tolist()))
+            else:result[i].append(box)
+    if len({r['frame'] for r in proof})<4:return kept
+    evidence.update(moving_flag=proof,samples=len(samples),final_quality_approved=False)
+    return result
