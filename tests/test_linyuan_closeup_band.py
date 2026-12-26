@@ -36,3 +36,12 @@ def test_band_never_repairs_missing_source_pixels(tmp_path,last):
         assert not proof['final_quality_approved']
     else:assert not proof
 
+
+
+def test_two_line_corner_credit_includes_inner_icon_on_both_sides():
+    for left in (False, True):
+        boxes = [(1-r,t,1-l,b) for l,t,r,b in marks] if left else marks
+        (_,_,w,h), [(a,b,c,d)], _ = closeup_window(1280,720,boxes)
+        assert c*d <= .05*w*h
+        assert (a < 992 < 1246 < a+c) if not left else (a < 34 < 288 < a+c)
+        assert b < 34 < 113 < b+d

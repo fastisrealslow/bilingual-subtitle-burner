@@ -123,6 +123,15 @@ def closeup_window(width,height,marks):
     b=max(1,int(min(r[1] for r in top)*height-.028*height))
     c=min(width-2,int(max(r[2] for r in top)*width+.018*width))
     d=min(height-2,int(max(r[3] for r in top)*height+.028*height))
+    # OCR sees the two rows of text but may miss the adjacent graphic.
+    # Keep one square at the inside edge, within the same total area cap.
+    if (len(top)>=2 and min(r[3] for r in top)<=max(r[1] for r in top)
+            and d-b>=.14*height and c-a>=.08*width):
+        pad=min(.07*width,1.14*(max(r[3] for r in top)-min(r[1] for r in top))*height)
+        a=max(1,int(min(r[0] for r in top)*width-(pad if right else .009*width)))
+        c=min(width-2,int(max(r[2] for r in top)*width+(.009*width if right else pad)))
+        b=max(1,int(min(r[1] for r in top)*height-.014*height))
+        d=min(height-2,int(max(r[3] for r in top)*height+.014*height))
     if (c-a)*(d-b)>.05*w*h:return
     return (x,0,w,h),[(a,b,c-a,d-b)],round(height*.064)*2
 
