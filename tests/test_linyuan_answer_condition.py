@@ -37,3 +37,30 @@ def test_no_extension_into_next_question_or_guessed_evidence():
         c[i].update(d)
         assert not ac.candidate(c,0,1)
 
+
+
+def test_only_an_exact_double_model_consensus_can_restore_age():
+    line='因为我已经十八岁的人，想法不一样。'
+    c=[dict(start=1,end=32,text='提问？'),dict(start=33,end=39,text=line,
+        caption_chars=[[ch,33+i*.2,33.2+i*.2] for i,ch in enumerate(line)]),
+       dict(start=40,end=69,text='别的表达。')]
+    target=ac.age_candidate(c,0,2)
+    proof=dict(window=[15,42],readings=['因为我已经是八十岁的人']*4,
+               decoders=['sensevoice','paraformer'],pcm_sha256='a'*64)
+    revised,note=ac.age_repair(c,target,proof)
+    assert '我已经是八十岁的人' in revised[1]['text'] and c[1]['text']==line
+    assert ''.join(t[0] for t in revised[1]['caption_chars'])==revised[1]['text']
+    assert not ac.age_repair(c,target,dict(proof,window=[14,42]))
+    assert not ac.age_repair(c,target,dict(proof,readings=proof['readings'][:3]+[line]))
+    for txt in ['如果我已经十八岁的人','我已经十八岁的人吃药','孩子十八岁的人','行业十八岁']:
+        c[1]['text']=txt
+        assert not ac.age_candidate(c,0,2)
+
+
+def test_before_handoff_keeps_all_qualifications(monkeypatch):
+    import answer_prefix as ap
+    monkeypatch.setattr(ap,'endpoints',lambda *x:[0,1,2])
+    rows=[dict(text=t) for t in ['怎么看？','不看好。','但有例外。','好的，谢谢林老师的解答。','下一位网友问，请问您最近读了哪些书？']]
+    assert ap.before_handoff(rows,[{}])['end']==2
+    rows[4]['text']='但我并不同意。'
+    assert not ap.before_handoff(rows,[{}])

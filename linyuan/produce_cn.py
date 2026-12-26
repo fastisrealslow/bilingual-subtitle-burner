@@ -8004,7 +8004,7 @@ def main():
         and retry_parts is None and curated is None and bool(source_picks)
         and editorial.CONTENT_POLICY=='reference_v1' and source_report.get('passed') is True
         and publication_state and publication_state.get('published') and inventory_path.is_file())
-    condition_checked=shorter_checked=False
+    condition_checked=shorter_checked=age_checked=False
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
@@ -8032,6 +8032,23 @@ def main():
             and not preselected_picks[0].get('story_selection') and not preselected_picks[0].get('field_dialogue'))
         part_started = time.monotonic()
         try:
+            if standard_answer and not age_checked:
+                from answer_condition import age_candidate,age_repair,read_audio
+                try:
+                    age=age_candidate(cues,a,b)
+                    if age:
+                        age_checked=True
+                        proof=read_audio(src,age[2],age[3],work)
+                        correction=age_repair(cues,age,proof) if proof else None
+                        if correction:
+                            cues,note=correction
+                            seg_cues=cues[a:b+1]
+                            subtitle_changes.append(dict(kind='age_readback',**note))
+                            write_json(work/'source_subtitle_repairs.json',
+                                dict(source_sha256=source_report['source_sha256'],changes=subtitle_changes))
+                            print('[原声校对] 四次复听一致，按原语音重审年龄',note['cue_start'],flush=True)
+                except (KeyError,TypeError,IndexError,OSError,ImportError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
+                    print('[原声校对] 无一致年龄证据',type(exc).__name__,flush=True)
             if standard_answer and not condition_checked:
                 from answer_condition import candidate as possible_condition, recover as recover_condition
                 try:
@@ -8139,7 +8156,7 @@ def main():
             issues=getattr(e,'story_asr_issues',None)
             # Only after full-answer failure. Re-test a self-contained turn
             # within the same original segment through every production gate.
-            if (standard_answer and not shorter_checked and not metas
+            if (standard_answer and not shorter_checked and (not output_limit or len(metas)<output_limit)
                     and (issues or str(e)=='该镜头未核实林园，不能切换到其他人')):
                 shorter_checked=True
                 from answer_prefix import recover as recover_answer

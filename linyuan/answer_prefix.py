@@ -32,6 +32,18 @@ def endpoints(rows,issues):
     return valid
 
 
+def before_handoff(rows,issues):
+    # A completed first question, a thank-you and a new audience question.
+    # Never remove a qualification or any objection to the first answer.
+    stops=set(endpoints(rows,issues))
+    for i in sorted(stops):
+        if (i+2<len(rows) and re.fullmatch(r'(?:哦，|好，|好的，)*(?:谢谢|感谢)(?:林总|林老师|您)(?:的回答|的解答)?。',rows[i+1]['text'])
+                and re.match(r'(?:然后|接下来|下面)?(?:有位|有一位|下一位)(?:投资者|网友|朋友|观众)',rows[i+2]['text'])
+                and re.search(r'[？?]',''.join(r['text'] for r in rows[i+2:i+8]))):
+            return dict(start=0,end=i,selection_method='source_question_answer_v2',
+                        reason='完整保留第一问答，下一问的转写疑点另行处理')
+
+
 def propose(rows,issues,call):
     stops=endpoints(rows,issues)
     if not stops:return
@@ -83,7 +95,7 @@ def recover(cues, start, end, original, issues, digest, url, state, inventory, n
             or not 0<=start<end<len(cues)):
         return
     rows=cues[start:end+1]
-    proposal=propose(rows,issues,call) if issues else after_handoff(rows)
+    proposal=(before_handoff(rows,issues) or propose(rows,issues,call)) if issues else after_handoff(rows)
     if not proposal:return
     absolute=dict(proposal,start=start+proposal['start'],end=start+proposal['end'])
     ledger=discovery_state(state,inventory,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(now)))
