@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Verify delivery media and both planned slots against live publication history
+      - name: Confirm recheck completion and status of deliveries created during the full scan
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,33 +29,40 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
-          cd linyuan
-          python -u - <<'PY'
-          from pathlib import Path
-          import time,json,tempfile,zipfile,hashlib
-          import source_supply as S
-          F=S.fc
-          state=F.load_state()
-          pool={e['slug']:e for e in F._latest_dispatches(state)}
-          stock=json.loads(S.INVENTORY.read_text())
-          print('ACTUAL8',len(stock['artifacts']),stock['updated_at'],stock['validation_sha256']==S.validation_signature())
-          for name,run,key in [('178a0342f9-r3',51902218125,17894688422),('63c96ad9e3-p1-r2',51902971981,17894594764)]:
-           slug='ly-story-replay-'+name
-           entry=pool[slug]
-           a=F.gh('GET',f'/actions/artifacts/{key}')
-           assert a['workflow_run']['id']==run and a['name']=='deliver-'+slug and F.inventory_record_current(a)
-           with tempfile.TemporaryDirectory() as tmp:
-              archive=Path(tmp)/'artifact.zip'
-              F.download_reviewed_zip(key,archive,attempts=2)
-              with zipfile.ZipFile(archive) as z:
-                  for n in z.namelist():
-                      if '/' in n or '\\' in n or n.startswith(slug+'.'): continue
-                      if n=='meta.json' or n.endswith(('.mp4','.ass','.jpg')) or n.startswith('subtitle_edit_proof') and n.endswith('.json'):
-                          (Path(tmp)/n).write_bytes(z.read(n))
-              m=json.loads((Path(tmp)/'meta.json').read_text())
-              assert m['slug']==slug
-              issue=S.validate_part(m,tmp)
-              m['sha256']=m['fingerprints']['sha256']
-              print('ACTUAL8',slug,issue,F.experiment.actual_profile(m),F.inventory_publication_error(m,entry,state),F.automatic_cover_policy_current(m,time.time()),entry.get('failed'),F.processed_part_indices(entry),[F.content_fits_slot(m,entry,F.publication_slot_time('2026-12-26 '+hour)) for hour in ('14','21')])
+          python - <<'PY'
+          import json,sys,time
+          sys.path[:0]=['linyuan/fc','linyuan']
+          import index as F
+          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
+          s=F.load_state()
+          for r in F.gh('GET','/actions/workflows/linyuan-source-inventory.yml/runs?per_page=12')['workflow_runs']:
+           print('STATUS8',r['id'],r['event'],r['status'],r.get('conclusion'),r['created_at'])
+          for e in s['dispatched']:
+           if 'story-replay' in e['slug']:
+            print('STATUS8',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
+          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+          parts_ready=set()
+          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
+          print('CHECK8 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
+          for slug,info in s['published'].items():
+           for part in info.get('parts') or [info]:
+            t=part.get('ts') or info.get('ts') or 0
+            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
+             print('CHECK8 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
+          for record in stock['artifacts']:
+           for v in record.get('parts',[]):
+            if F.experiment.actual_profile(v)==F.experiment.TREATMENT and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
+             print('CHECK8 ready',record['slug'],record.get('run_id'),v.get('index'),F.automatic_cover_policy_current(v,time.time()),v.get('segments'),v.get('title','')[:40])
+          print('CHECK8 inventory',ready['inventory_fresh'],ready['experiment_ready'])
+          for status in ('queued','in_progress'):
+           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
+            print('CHECK8 active',r['id'],r['display_title'],r['head_sha'][:8])
+          for t in ['ly-1213-27dd6f','ly-1214-8fc225','ly-1226-7c61f3']:
+           a=[e for e in s['dispatched'] if e['slug']==t]
+           if not a:print('CHECK8 noentry',t);continue
+           for e in [r for r in s['dispatched'] if r.get('source_url')==a[-1].get('source_url')][-8:]:
+            parts=[r for r in stock['artifacts'] if r['slug']==e['slug']]
+            print('CHECK8 source',t,e['slug'],e.get('editorial_profile'),e.get('failed'),e.get('source_quality_rejected'),e.get('uploading'),bool(e["slug"] in s['published']),str(e.get('quality_failure',''))[:60])
+            for p in parts[-1:]:
+             print('CHECK8 record',p['slug'],p.get('run_id'),p.get('artifact_id'),F.inventory_record_current(p),[(v.get('status'),v.get('editorial_profile'),str(v.get('segments'))[:70],str(v.get('source_sha256',''))[:12]) for v in p.get('parts',[])[:7]])
           PY
