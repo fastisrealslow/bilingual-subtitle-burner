@@ -263759,7 +263759,44 @@
    "quality_reprocess_artifact_id": 16802473256,
    "last_retry": 1798271563,
    "reprocessing_quality": true,
-   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-story-replay-63c96ad9e3-p2-r2",
+    "run_id": 51918084974,
+    "artifact_id": 17901265959,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5d92a75ff73a360b6e1fe1b7332550e3af56299387157708dc59abd295c05354",
+     "duration_sec": 1437.66,
+     "resolution": {
+      "width": 1278,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5152524806654295"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论白酒估值，此处‘万宝路’为烟草品牌，与‘陈饮食商品’（疑似‘成瘾性商品’）的类比逻辑断裂，且前句提及‘三十七倍’后直接跳至具体品牌名，缺乏过渡，极可能是语音识别将‘成瘾性’或类似发音误转为‘万宝路’。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", "
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"就是茅台已经没有进入你的买入，这个。\", \"suspect_quote\": \"没有进入你的买入\", \"kind\": \"unintelligible_term\", \"reason\": \"语义不通，疑似将“不再买入”或特定动作误识别为“没有进入你的买入”，存在严重识别污染。\"}, {\"sentence_id\": 3, \"quote\": \"就茅台在十。\", \"suspect_quote\": \"就茅台在十\", \"kind\": \"unintelligible_term\", \"reason\": \"句子截断，缺少谓语和宾语，无法构成完整语义，"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51918084974,
+    "artifact_id": 17901265959,
+    "name": "production-reject-ly-story-replay-63c96ad9e3-p2-r2",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论白酒估值，此处‘万宝路’为烟草品牌，与‘陈饮食商品’（疑似‘成瘾性商品’）的类比逻辑断裂，且前句提及‘三十七倍’后直接跳至具体品牌名，缺乏过渡，极可能是语音识别将‘成瘾性’或类似发音误转为‘万宝路’。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单字母'p'在金融语境下无明确指代，结合上下文‘三十个’，应为‘PE（市盈率）’的误识，属于单位/术语不明。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"‘过一千股价茅台’语义不通，疑似将‘超过一千亿市值的茅台’或类似表达误转，存在截断数值和含义不明问题。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"‘赚泡沫的钱，不醉’中‘不醉’不符合口语习惯，应为‘不追’或‘不醉’的误听，但结合语境‘赚泡沫的钱’后接否定动作，更可能是‘不追’被误识为‘不醉’，属于实际矛盾数字或含义不明的否定。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -425685,6 +425722,13 @@
    "video_id": "BV1bPShzyE88",
    "ts": 1798270839,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-story-replay-63c96ad9e3-p2-r2",
+   "key": "ly-story-replay-63c96ad9e3-p2-r2",
+   "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
+   "ts": 1798272571,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论白酒估值，此处‘万宝路’为烟草品牌，与‘陈饮食商品’（疑似‘成瘾性商品’）的类比逻辑断裂，且前句提及‘三十七倍’后直接跳至具体品牌名，缺乏过渡，极可能是语音识别将‘成瘾性’或类似发音误转为‘万宝路’。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单字母'p'在金融语境下无明确指代，结合上下文‘三十个’，应为‘PE（市盈率）’的误识，属于单位/术语不明。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"‘过一千股价茅台’语义不通，疑似将‘超过一千亿市值的茅台’或类似表达误转，存在截断数值和含义不明问题。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"‘赚泡沫的钱，不醉’中‘不醉’不符合口语习惯，应为‘不追’或‘不醉’的误听，但结合语境‘赚泡沫的钱’后接否定动作，更可能是‘不追’被误识为‘不醉’，属于实际矛盾数字或含义不明的否定。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
