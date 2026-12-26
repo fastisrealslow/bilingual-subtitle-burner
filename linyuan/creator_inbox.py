@@ -87,13 +87,14 @@ def ledger():
 def receipt_key(r):
     return hashlib.sha256(('video-reply:'+str(r['rpid'])).encode()).hexdigest()
 
-def check(c,r):
+def check(c,r,public=None):
     oid=int(r['oid'])
     v=c.video(r['bvid'])
     if v.get('state')!=0 or v['aid']!=oid or v['bvid']!=r['bvid']:return 'not_public'
-    comments=thread(c,r)
+    if r.get('state')==5 and public is None:return 'unavailable'
+    comments=thread(public if r.get('state')==5 else c,r)
     target=comments.get(int(r['rpid']))
-    if not target or own(target) or target.get('state')!=0 or int(target['oid'])!=oid:return 'unavailable'
+    if not target or own(target) or target.get('state') not in (0,5) or target.get('invisible') or int(target['oid'])!=oid:return 'unavailable'
     if digest(target)!=digest(r):return 'changed'
     if any(own(x) and parent(x)==int(r['rpid']) for x in comments.values()):return 'already_replied'
     return 'ready'
@@ -117,12 +118,12 @@ def deliver(c,rows,answers,record,history,delay=42):
         key=receipt_key(r)
         if not msg or not allowed(r,history):continue
         if not isinstance(msg,str) or not 3<=len(msg)<=240 or re.search(r'https?://|@|[\r\n]',msg):raise ValueError('unsafe output')
-        if r.get('state')!=0 or r.get('invisible') or (r.get('reply_control') or {}).get('is_garbage'):continue
+        if r.get('state') not in (0,5):continue
         time.sleep(max(0,last+delay-time.monotonic()))
         try:
-            status=check(c,r)
+            status=check(c,r,public)
         except CollectionError as e:
-            if str(e) not in ('api_-404','api_12002','api_12022','api_12009'):raise
+            if str(e) not in ('api_-404','api_12002','api_12022','api_12009','api_62012','api_62002'):raise
             status='not_public'
         print('check',key[:10],status,flush=True)
         if status!='ready':continue
@@ -137,7 +138,7 @@ def deliver(c,rows,answers,record,history,delay=42):
         print('replied submitted',key[:10],flush=True)
         time.sleep(6)
         observed=thread(public,r).get(rid)
-        ok=observed and own(observed) and observed.get('state')==0 and parent(observed)==int(r['rpid'])
+        ok=observed and own(observed) and observed.get('state') in (0,5) and not observed.get('invisible') and parent(observed)==int(r['rpid'])
         status='visible' if ok else 'pending_verification'
         record(key,status)
         print('replied',key[:10],status,flush=True)
@@ -169,7 +170,7 @@ kQIDAQAB
 def allowed(r,history):
     previous=history.get(receipt_key(r))
     if previous and not (previous['status']=='rate_rejected' and time.time()-previous['ts']>3600):return False
-    return (r.get('state')==0 and not r.get('invisible')
+    return (r.get('state') in (0,5) and not r.get('invisible')
             and not (r.get('reply_control') or {}).get('is_garbage'))
 
 def report(rows,history,answers):

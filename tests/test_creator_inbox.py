@@ -32,7 +32,7 @@ class TestInbox(unittest.TestCase):
     def test_held_and_invisible(self):
         r=row(10)
         self.assertFalse(inbox.allowed(r,{inbox.receipt_key(r):dict(status='reserved')}))
-        self.assertFalse(inbox.allowed(dict(r,state=5),{}))
+        self.assertFalse(inbox.allowed(dict(r,state=5,invisible=True),{}))
         self.assertEqual(inbox.report([r],{},{inbox.digest(r):'已经拟好'}),[])
         self.assertNotEqual(inbox.digest(r),inbox.digest(dict(r,content={'message':'变更'})))
 
@@ -65,3 +65,15 @@ class TestInbox(unittest.TestCase):
         with self.assertRaises(TimeoutError):inbox.deliver(*args)
         inbox.deliver(*args)
         post.assert_called_once()
+
+    def test_state_five_requires_matching_logged_out_view(self):
+        client=Mock()
+        client.video.return_value=dict(aid=90,state=0,bvid='BV17YSYzYENj')
+        r=dict(row(2,1,1),state=5)
+        public=Mock()
+        public.call.return_value=dict(root=row(1),page={'count':1},replies=[r])
+        self.assertEqual(inbox.check(client,r),'unavailable')
+        self.assertEqual(inbox.check(client,r,public),'ready')
+        public.call.return_value=dict(root=row(1),page={'count':0},replies=[])
+        self.assertEqual(inbox.check(client,r,public),'unavailable')
+        client.call.assert_not_called()
