@@ -12,17 +12,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Request the original inventory verifier once if idle
+      - name: Read due slots and verified stock without posting before the first slot
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          name=linyuan-source-inventory.yml
-          busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$name/runs?per_page=10" --jq '[.workflow_runs[]|select(.status!="completed")]|length')
-          if [ "$busy" -eq 0 ]; then
-            gh workflow run "$name" --ref main --repo "$GITHUB_REPOSITORY"
+          name=linyuan-publish-runner.yml
+          busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$name/runs?per_page=10" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+          if [ "$busy" -eq 0 ] && [ "$(date -u +%H)" = 00 ]; then
+            gh workflow run "$name" --ref main --repo "$GITHUB_REPOSITORY" -f preview=true -f canary=false
           else
-            echo 'Existing verification still active'
+            echo 'Automatic publishing has priority, skipping this check'
           fi
