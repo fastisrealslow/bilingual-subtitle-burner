@@ -6196,7 +6196,8 @@ def make_review_assets(final, out, suffix, duration_sec):
     return preview.name, sheet.name
 
 
-def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None,identity_region=None):
+def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None,identity_region=None,
+                               dialogue_footer=False):
     """Verify the actual moving window, excluding the template/reference portrait."""
     directory=Path(work)/f"final_identity{suffix}"
     directory.mkdir(exist_ok=True)
@@ -6222,6 +6223,11 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
         frames.append(path)
     reference=_download_speaker_reference(speaker,Path(work))
     verdict=_local_identity_verdict(reference,frames,speaker,primary=True)
+    if dialogue_footer:
+        if target_times is not None or identity_region is None or speaker!='林园':
+            raise VisualQualityError('对谈复核必须按成片全时段与整幅取样')
+        from wide_dialogue import recheck
+        verdict=recheck(reference,frames,verdict,_local_face_models(),max(.45,LOCAL_FACE_COSINE_THRESHOLD))
     same={i for i in verdict.get('same_person_frames',[]) if type(i) is int and 1<=i<=6}
     proof={**verdict,'version':1,'speaker':speaker,'sample_count':6,
            'primary_face':True,'media_sha256':_file_sha256(final),
@@ -6500,6 +6506,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         crop_w,crop_h=AUDIO_CARD_WIDTH,AUDIO_CARD_HEIGHT
     border_proof = None
     landscape_proof = None
+    deferred_wide=None
+    dialogue_footer=False
     if strategy != 'audio_card':
         # OCR cleaning does not detect encoded black bars (#682). Measure the
         # actual cleaned source before deciding caption and watermark geometry.
@@ -6567,6 +6575,13 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             print(f'[选段画面预检] 原画未通过，自动尝试动态取景：{exc}',flush=True)
             (work/f'native-rejection{suffix}.json').write_text(json.dumps(
                 dict(reason=str(exc),source_start=geometry_start,duration=geometry_duration),ensure_ascii=False))
+            # A measured, text-free native interval can be too wide for
+            # in-picture captions. Keep it only as a last resort after the
+            # established portrait tracker actually rejects the host cut.
+            if (str(exc)=='选段横屏过宽，重新取景' and native_plan and not proposed_native
+                    and not layout_review and len(picks)==1 and speaker=='林园'
+                    and (landscape_proof or {}).get('reason')=='missing_or_multiple_faces'):
+                deferred_wide=(strategy, crop_w, crop_h, border_proof, native_plan, landscape_proof)
             strategy='audio_card';border_proof=None
             landscape_proof=None
             native_plan=None;proposed_native=None
@@ -6744,7 +6759,25 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     if portrait_in_picture and portrait_release:
         from presentation import PORTRAIT_LARGE_LIVE_REGION
         live_region = PORTRAIT_LARGE_LIVE_REGION
-        prepared_live = prepare_live_windows(live_region, '-large-')
+        try:
+            prepared_live = prepare_live_windows(live_region, '-large-')
+        except ValueError as exc:
+            if not deferred_wide or str(exc)!='该镜头未核实林园，不能切换到其他人':
+                raise
+            from wide_dialogue import plan
+            strategy,crop_w,crop_h,border_proof,native_plan,landscape_proof=deferred_wide
+            proposal=plan(native_preview,crop_w,crop_h,native_landscape_detector)
+            verify_review_tiled_source_marks(native_preview,0,geometry_duration,
+                                             work/f'dialogue-marks{suffix}.json')
+            landscape_proof={**landscape_proof,'dialogue_footer':proposal}
+            (work/f'landscape_geometry{suffix}.json').write_text(
+                json.dumps(landscape_proof,ensure_ascii=False,indent=2))
+            source_report={**source_report,'use_caption_footer':True}
+            use_live_video=portrait_in_picture=False
+            live_crop=None
+            dialogue_footer=True
+            print(f"[横屏对谈] 保留完整横向画面，双人同框 {proposal['pairs']}/{proposal['samples']}，"
+                  "字幕独立排版，仍须完整核验成片",flush=True)
     elif use_live_video:
         prepared_live = prepare_live_windows(live_region)
     cw = get_copy()
@@ -6777,6 +6810,10 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             os.environ.get('SUBTITLE_LAYOUT') == 'footer' or source_report.get('use_caption_footer')):
         from presentation import footer_layout_for
         layout = footer_layout_for(crop_w, crop_h,single_line=bool(source_report.get('use_caption_footer')))
+    if dialogue_footer and (layout.get('canvas')!=proposal['canvas']
+            or layout.get('source_region')!=proposal['source_region']
+            or layout.get('subtitle_position')!='dedicated_footer'):
+        raise VisualQualityError('对谈成片版式与原画证据不一致')
     if portrait_in_picture:
         from presentation import portrait_review_layout
         layout = portrait_review_layout(layout['live_card_theme'], live_region)
@@ -6897,7 +6934,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             live_checks['final_live_identity']=verify_final_live_identity(
                 final,work,speaker,api_key,suffix,
                 live_region=dict(x=0,y=0,width=final_w,height=int(final_h*.8)),
-                identity_region=dict(x=0,y=0,width=final_w,height=final_h))
+                identity_region=dict(x=0,y=0,width=final_w,height=final_h),
+                **({'dialogue_footer':True} if dialogue_footer else {}))
             live_checks['corner_review']=dict(version=2026091301,passed=True,sampled_frames=6,
                 media_sha256=_file_sha256(final),policy='platform_or_persistent_text')
     if external_logos:
@@ -7069,6 +7107,7 @@ def _produce_with_layout_preference(*args,**kwargs):
     except (ValueError,VisualQualityError) as exc:
         from production_diagnostics import failure_category
         picture=(failure_category(exc) in {'framing','resolution','identity','motion'}
+                 or str(exc)=='该镜头未核实林园，不能切换到其他人'
                  or str(exc).startswith('真人动态区仍有原素材字幕'))
         if (not phase.get('picture_started') or phase.get('copy_started') or phase.get('cover_failed')
                 or isinstance(exc,EditorialReviewUnavailable) or not picture):
