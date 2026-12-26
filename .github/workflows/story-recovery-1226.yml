@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Measure every native guest portrait in the original uninterrupted answer against ordinary cover detail checks
+      - name: Compare all delivered hashes with the live reserve and next day slots during the full refresh
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,61 +29,65 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          cd linyuan
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-cjk
-          pip install -q sherpa-onnx==1.13.7 yt-dlp fonttools rapidocr-onnxruntime
-          python -u - <<'PY'
-          import tempfile,subprocess,sys,os,json,hashlib,cv2,guest_panel as G,live_tracking as L,produce_cn as P, mother_media_cache
-          from source_admission_guard import restriction
-          from transcript_retry import request
-          from pathlib import Path
-          row=request('ly-asr-dbfd7f2d5309-6')
-          url=row['url']
-          assert not restriction(url,json.load(open('bilibili_seeds.json'))['seeds'])
-          work=Path(tempfile.mkdtemp()); src=work/'video.mp4'
-          if not mother_media_cache.restore(url,work,os.environ['GITHUB_REPOSITORY']):
-           subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(src),'--budget-seconds','500','--failure-report',str(work/'report.json')],check=True,timeout=645,capture_output=True)
-          with src.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==row['source_sha256']
-          
-          reference=P._download_speaker_reference('林园',work)
-          
-          from presentation import editorial_detail_ok
-          from replay_evidence import portrait_detail
-          cv2.setNumThreads(2)
-          models=P._local_face_models()
-          det=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.80,nms_threshold=.3,top_k=5000)
-          rec=cv2.FaceRecognizerSF.create(str(models[1]),'')
-          def faces(image):
-           det.setInputSize(image.shape[1::-1])
-           _,found=det.detect(image)
-           return [] if found is None else list(found)
-          ref=cv2.imread(str(reference)); rf=max(faces(ref),key=lambda f:f[2]*f[3])
-          identity=rec.feature(rec.alignCrop(ref,rf)).copy()
-          cap=cv2.VideoCapture(str(src));fps=cap.get(5)
-          start,count=L.frame_interval(2278.68,129.60,fps,round(cap.get(7)))
-          cap.set(1,start);good=[];ident=[];sharp=[];eligible=[];detail=[]
-          for n in range(count):
-           ok,fr=cap.read();assert ok
-           region=fr[216:590,434:764]
-           assert region.shape[:2]==(374,330)
-           ff=faces(region)
-           if len(ff)!=1:continue
-           face=ff[0]
-           x,y,w,h=box=[int(t)for t in face[:4]]
-           if min(w,h)<96 or min(x,y)<0 or x+w>330 or y+h>374:continue
-           good.append(n)
-           val=float(cv2.Laplacian(cv2.cvtColor(region[y:y+h,x:x+w],cv2.COLOR_BGR2GRAY),cv2.CV_64F).var())
-           sharp.append(round(val,2))
-           if val<19.995:continue
-           score=float(rec.match(identity,rec.feature(rec.alignCrop(region,face)),cv2.FaceRecognizerSF_FR_COSINE))
-           if score<.45:continue
-           ident.append(n)
-           path=work/'p.png';cv2.imwrite(str(path),region)
-           q=portrait_detail(path,box,dict(sharpness=round(val,2),cosine_score=score,face_box=box))
-           if not editorial_detail_ok(q):continue
-           eligible.append(n)
-           if len(detail)<2:
-            print("FIRST39",n,round(val,2),round(score,3))
-            detail.append(n)
-          print("NATIVE39",count,len(good),max(sharp) if sharp else None,len(ident),len(eligible))
+          python - <<'PY'
+          import json,sys,time
+          sys.path[:0]=['linyuan/fc','linyuan']
+          import index as F
+          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
+          import subprocess,source_supply as supply
+          print('LIMIT35',json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']['remaining'])
+          s=F.load_state()
+          for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
+           if 'ly-asr-' in r['display_title']:print('STATUS35',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
+          for e in s['dispatched']:
+           if e['slug'].startswith('ly-asr-'):
+            print('STATUS35',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
+          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+          parts_ready=set()
+          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
+          print('CHECK35 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
+          for slug,info in s['published'].items():
+           for part in info.get('parts') or [info]:
+            t=part.get('ts') or info.get('ts') or 0
+            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
+             print('CHECK35 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
+          for record in stock['artifacts']:
+           for v in record.get('parts',[]):
+            if record['slug'].startswith('ly-asr-') and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
+             print('CHECK35 ready',record['slug'],record.get('run_id'),record['artifact_id'],v['status'],F.inventory_record_current(record),F.automatic_cover_policy_current(v,time.time()),[(seg['start'],seg['end']) for seg in v.get('segments')],v.get('title','')[:40])
+          print('CHECK35 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
+          latest={e['slug']:e for e in F._latest_dispatches(s)}
+          for hr in (16,21):
+           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
+           fits=[]
+           for record in stock['artifacts']:
+            for v in record.get('parts',[]):
+             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
+             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
+              fits.append((F.experiment.actual_profile(v),record['slug']))
+           print('CHECK35 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:12])
+          print('CHECK35 inventory', 'release',F.publisher_code_is_current())
+          for status in ('queued','in_progress'):
+           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
+            print('CHECK35 active',r['id'],r['display_title'],r['head_sha'][:8])
+          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
+           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
+            print('INV35',w,r['id'],r['status'],r['conclusion'],r['created_at'])
+          for a in stock['artifacts']:
+           if not a['slug'].startswith('ly-asr-'):continue
+           for v in a['parts']:
+            print('REC35',a['slug'],a.get('run_id'),a['artifact_id'],v['status'],F.inventory_record_current(a),F.automatic_cover_policy_current(v,time.time()),(a['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready,v.get('editorial_profile'),v.get('source_sha256','')[:12],[(seg['start'],seg['end']) for seg in v.get('segments',[])],v.get('sha256','')[:12],v.get('title','')[:45])
+          print('CHECK36',F.catchup_deficit(s),F.MAX_ACTIVE_SOURCES)
+          for k in ['ly-asr-7f1c7265e317-1','ly-asr-9fa1721be684-1','ly-asr-c2f56ad73a5e-1']:
+           e=latest[k];print('RETRIES36',k,[key for key in e if any(x in key for x in ('retry','fail','reprocess','old','status','recovery'))])
+          print('COUNT39',len(stock['artifacts']),sum(len(a['parts']) for a in stock['artifacts']),stock.get('validation_sha256')==supply.validation_signature(),time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
+          for a in stock['artifacts']:
+           if a['slug'].startswith('ly-asr-'):
+            for v in a.get('parts',[]):
+             e=latest.get(a['slug'],{})
+             exact=(a['artifact_id'],v['index'],v.get('sha256')) in parts_ready
+             ok=exact and F.automatic_cover_policy_current(v,time.time()) and any(F.content_fits_slot(v,e,F.publication_slot_time('2026-12-27 '+str(hr))) for hr in (10,16))
+             print('FINAL39',v.get('sha256','')[:16],a['artifact_id'],v.get('index'),a['run_id'],v.get('status'),ok,F.inventory_publication_error(v,e,s),str(v.get('reason') or '')[:60],e.get('failed'),v.get('cover_style'),v.get('editorial_profile'))
+          print('TIME39',time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
+          print('HELD39',[(name,str(s.get(name,''))[:90]) for name in s if 'lease' in name and type(s[name]) in (int,float)])
           PY
