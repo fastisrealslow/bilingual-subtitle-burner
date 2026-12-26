@@ -12,7 +12,8 @@ from story_market_subject import market_event
 
 def task(slug):
     rows=json.loads(Path(__file__).with_name('story_replay_queue.json').read_text())
-    slug=slug.removesuffix('-r2')
+    if slug=='ly-story-replay-178a0342f9-r3':slug=slug[:-3]
+    else:slug=slug.removesuffix('-r2')
     if slug not in rows:
         raise ValueError('没有对应的现场故事重试任务')
     return rows[slug]

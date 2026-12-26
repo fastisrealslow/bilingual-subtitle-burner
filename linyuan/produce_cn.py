@@ -2239,6 +2239,13 @@ def final_caption_enumeration(entries):
     return ''.join(items)+'这些'
 
 
+def closed_count(entries, part):
+    """An exclusive count can stand alone only at a punctuated source end."""
+    raw=''.join(e.get('zh','') for e in entries).strip()
+    return bool(re.search(r'(?:就|只有|仅有|只剩)这一个[。！]$',raw) and
+                re.search(r'(?:就|只有|仅有|只剩)这一个$',part))
+
+
 def caption_affirmation_ends(entries):
     """Source-punctuated 是/对/也是 replies are complete, not predicate tails."""
     raw=''.join(e.get('zh','') for e in entries)
@@ -2341,7 +2348,7 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
                     continue
                 part = source[a:b]
                 if (unfinished_caption_tail(part) and b not in affirmation_ends
-                        and not (b==len(source) and part==final_list)
+                        and not (b==len(source) and (part==final_list or closed_count(entries,part)))
                         or dependent_caption_start(part)):
                     continue
                 begin,finish=caption_display_interval(chars[a][1],chars[b-1][2])
@@ -2372,7 +2379,7 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
         text=source_punctuation(text,offset)
         if end not in bounds: raise ValueError('意群分组切断完整词')
         if (unfinished_caption_tail(strip(text)) and end not in affirmation_ends
-                and not (end==len(source) and strip(text)==final_list)):
+                and not (end==len(source) and (strip(text)==final_list or closed_count(entries,strip(text))))):
             raise ValueError('意群以未完成的连接词结束：'+text)
         if dependent_caption_start(strip(text)):
             raise ValueError('意群不能以依附上一屏的成分开头：'+text)
@@ -2502,7 +2509,7 @@ def source_caption_groups(entries, layout, *, delayed_objects=()):
             if duration>layout.get('_phrase_limit',6):break
             if duration<.8:continue
             if (unfinished_caption_tail(part) and b not in affirmation_ends
-                        and not (b==len(source) and part==final_list)
+                        and not (b==len(source) and (part==final_list or closed_count(entries,part)))
                     or dependent_caption_start(part)):continue
             if part.startswith('的话'):continue
             if b<len(source) and (re.search(r'(?:就像|比如说|确实|不会|不能|应该|必须|需要|认为|觉得)$',part)
