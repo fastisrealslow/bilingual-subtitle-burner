@@ -1,0 +1,78 @@
+name: Text backend integration tests
+on:
+  push:
+    branches: ['lab/text-backend-1227-q8real']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    timeout-minutes: 108
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {label: real8, model: 'qwen3.5:9b-q8_0', mode: direct, batch: '0'}
+    env:
+      LOCAL_LLM_MODEL: ${{ matrix.model }}
+      VARIANT: ${{ matrix.mode }}
+      REQUESTED_TEXT_MODEL: ${{ matrix.model }}
+      OLLAMA_CONTEXT_LENGTH: '16384'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_HOST: 127.0.0.1:11434
+      LINYUAN_TITLE_DRAFT_PROFILE: production
+      TEXT_BACKEND: local
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      SOURCE_EDITORIAL_FIRST: 'true'
+      LOCAL_LLM_TIMEOUT_SEC: '600'
+      SECOND: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read published test fixtures only
+        run: |
+          pip install -q jieba==0.42.1 requests numpy pillow pyyaml setuptools==80.9.0
+      - name: Prepare CPU backend
+        run: |
+          set -euo pipefail
+          free -m; df -h /; nproc
+          begin=$SECONDS
+          runtime="$RUNNER_TEMP/local-cpu"
+          mkdir -p "$runtime"
+          archive="$RUNNER_TEMP/cpu.tar.zst"
+          if curl -fsSL --max-time 120 --retry 2 -o "$archive" "https://github.com/fastisrealslow/ly-split-pilot-public-20261206/releases/download/cpu-50948268443/cpu-linux-x64.tar.zst" &&
+             echo "9972ba8c56db031a7cde37041c2c68315bb748a454eb19ccb3ace7bb7b74f502  $archive" | sha256sum -c - ; then
+            echo "CPU package verified"
+          else
+            curl -fsSL --retry 2 --max-time 460 -o "$archive" "https://github.com/ollama/ollama/releases/download/v0.33.3/ollama-linux-amd64.tar.zst"
+            echo "c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f  $archive" | sha256sum -c -
+          fi
+          tar --zstd -xf "$archive" -C "$runtime" --exclude='*/cuda*' --exclude='*/rocm*' --exclude='*/vulkan*' --exclude='*/mlx*'
+          rm -f "$archive"
+          export PATH="$runtime/bin:$PATH"
+          OLLAMA_KEEP_ALIVE=1h ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/version && break; sleep 1; done
+          ollama pull "$LOCAL_LLM_MODEL" > "$RUNNER_TEMP/pull" 2>&1 || { tail -c 440 "$RUNNER_TEMP/pull"; exit 1; }
+          ollama show "$LOCAL_LLM_MODEL" | sed -n '1,16p'
+          echo "PULL27 $((SECONDS-begin))"
+          df -h /
+          echo "$runtime/bin" >> "$GITHUB_PATH"
+          echo "$runtime/bin" > /tmp/binpath
+      - name: Validate actual model and weight
+        run: |
+          python scripts/prepare_linyuan_text.py verify
+      - name: Replay the production writer with two verified field stories and one regular clip
+        run: python -u scripts/text_lab_27.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-${{ matrix.label }}
+          path: bench.jsonl
+          retention-days: 3
