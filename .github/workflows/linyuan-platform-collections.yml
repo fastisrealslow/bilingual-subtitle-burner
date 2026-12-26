@@ -14,9 +14,9 @@ on:
     - cron: '35 */3 * * *'
   workflow_dispatch:
 permissions:
-  contents: write  # One explicit .automation ledger, never audience metadata IDs.
+  contents: read
 concurrency:
-  group: linyuan-platform-collections
+  group: linyuan-collection-audit
   cancel-in-progress: false
 jobs:
   sync:
@@ -27,6 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -38,11 +39,11 @@ jobs:
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python -u linyuan/reference_audit.py --output /tmp/linyuan-reference-audit.json
-      - name: 同步已发布稿件的主题合集
+      - name: 只读核对全量合集，新稿由发稿后流程逐条入集
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
-        run: python -u linyuan/platform_collections.py --apply --max-new 4 --output /tmp/linyuan-collection-sync.json
+        run: python -u linyuan/platform_collections.py --max-new 4 --output /tmp/linyuan-collection-sync.json
       - uses: actions/upload-artifact@v4
         continue-on-error: ${{ github.event.repository.private }}
         if: always()

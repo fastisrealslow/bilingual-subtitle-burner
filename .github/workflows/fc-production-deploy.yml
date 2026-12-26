@@ -49,6 +49,8 @@ on:
       - linyuan/source_geometry.py
       - linyuan/source_profile_feasibility.py
       - linyuan/fc/package_code.py
+      - linyuan/clip_index.py
+      - linyuan/navigation_plan.py
       - linyuan/experiment_runtime.py
       - linyuan/experiment_observation_dispatch.py
       - linyuan/fc/runtime-requirements.txt
@@ -241,6 +243,7 @@ jobs:
       - name: 单片隔离与每日配额回归
         run: |
           pip install -q pytest jieba requests pyyaml 'opencv-python<5'
+          python -m pytest -q tests/test_linyuan_clip_index.py tests/test_linyuan_navigation.py
           python -m pytest -q tests/test_linyuan_fc_cost.py tests/test_linyuan_ci_upload.py
           python -m pytest -q tests/test_linyuan_audience_copy.py tests/test_linyuan_interview_series.py
           python -m pytest -q tests/test_linyuan_source_admission.py tests/test_linyuan_candidate_gate.py tests/test_linyuan_dispatch_retry.py

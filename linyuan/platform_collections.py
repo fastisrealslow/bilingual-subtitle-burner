@@ -21,25 +21,7 @@ PUBLIC='https://api.bilibili.com'
 MARKER='自动整理标识：ly-series:'
 # Earlier receipts belong to the existing same-source workflow.
 THEME_START = '2026-10-15'
-THEME_SOURCE = 'editorial-theme:'
-THEMES = (
-    ('field-story', '现场故事', '收录林园的现场问答和完整讲述。', None),
-    ('consumer-health', '白酒、消费与医药', '林园谈白酒、消费需求和医药行业。',
-     re.compile(r'茅台|五粮液|白酒|消费|嘴巴经济|医药|制药|牙科|眼科|片仔癀|同仁堂|牛磺酸')),
-    ('valuation-market', '市场、估值与可转债', '林园谈市场周期、估值和可转债。',
-     re.compile(r'可转债|估值|市盈率|\bPE\b|港股|牛市|熊市|牛熊|低估|泡沫|核心资产', re.I)),
-    ('business', '企业与商业模式', '林园谈好生意、行业龙头和企业竞争优势。',
-     re.compile(r'商业模式|好生意|好公司|行业龙头|垄断|寡头|竞争优势|财务数据|盈利能力|供求|供需')),
-    ('investing', '投资方法与风控', '林园谈选股、持有、仓位和风险管理。',
-     re.compile(r'杠杆|选股|仓位|风控|承受力|风险|复利|持有|投资原则|投资方法|能力圈|归零|超额收益')),
-)
-
-
-def theme_for(part):
-    if part.get('editorial_profile') == 'field-story-v1':
-        return 'field-story'
-    title = str(part.get('title') or '')
-    return next((key for key, _, _, pattern in THEMES if pattern and pattern.search(title)), None)
+from navigation_plan import THEME_SOURCE, THEMES, theme_for
 
 
 def published_day(part):

@@ -18,9 +18,10 @@ def _utc_timestamp(value):
 
 
 def test_regular_publish_windows_are_beijing_hours():
-    # 01:15 UTC = 09:15 北京；02:15 UTC = 10:15 北京。
-    assert FC.is_regular_publish_hour(_utc_timestamp("2026-09-05T01:15:00"))
-    assert not FC.is_regular_publish_hour(_utc_timestamp("2026-09-05T02:15:00"))
+    # Exercise every hour, including the previous UTC day boundary.
+    actual = {((hour + 8) % 24) for hour in range(24)
+              if FC.is_regular_publish_hour(_utc_timestamp(f"2026-09-05T{hour:02}:15:00"))}
+    assert actual == {10, 14, 16, 21}
 
 
 def test_recent_upload_lease_blocks_competing_invocation():
@@ -75,7 +76,7 @@ def test_missing_subtitle_stops_release_transfer_before_large_video(monkeypatch,
     assert downloaded == ['meta.json', 'subtitles_3-1.ass']
 
 
-def test_workflows_publish_one_part_and_release_covers():
+def test_workflows_publish_one_part_and_release_covers(tmp_path):
     batch = (ROOT / ".github/workflows/linyuan-publish-batch.yml").read_text()
     produce = (ROOT / ".github/workflows/linyuan-produce-cn.yml").read_text()
     assert '"batch_remaining": 1' in batch
@@ -89,12 +90,25 @@ def test_workflows_publish_one_part_and_release_covers():
     assert 'm.InvokeFunctionHeaders(common_headers={' in batch
     assert '"x-fc-invocation-type": "Async"' in batch
     assert "client.invoke_function_with_options(" in batch
-    assert "status != 202" in batch
+    assert "expected = 200 if sync_target else 202" in batch
+    assert "if status != expected:" in batch
     assert "def published_parts()" in batch
     assert "current >= target" in batch
     assert "time.time() + 45 * 60" in batch
-    assert "for f in cover*.jpg" in produce
-    assert 'cp "$f" "${{ inputs.slug }}.$f"' in produce
+    assert 'from batch_delivery import archive_accepted' in produce
+    assert 'files: linyuan/deliver/${{ env.RUN_SLUG }}/_accepted/${{ env.RUN_SLUG }}.*' in produce
+    batch_spec = importlib.util.spec_from_file_location("batch_delivery", ROOT / "linyuan/batch_delivery.py")
+    delivery = importlib.util.module_from_spec(batch_spec)
+    batch_spec.loader.exec_module(delivery)
+    assets = dict(final='final.mp4', cover='cover_16x9.jpg',
+                  preview_30s='preview.mp4', contact_sheet_6='contact.jpg')
+    row = dict(assets, subtitle_files=['subtitles.ass'])
+    (tmp_path / 'meta.json').write_text(json.dumps(row))
+    for name in [*assets.values(), 'subtitles.ass']:
+        (tmp_path / name).write_bytes(name.encode())
+    delivery.archive_accepted(tmp_path, 'ly-demo')
+    for name in [assets['cover'], 'subtitles.ass']:
+        assert (tmp_path / '_accepted' / ('ly-demo.' + name)).read_bytes() == name.encode()
 
 
 def test_named_batch_skips_global_artifact_inventory_scan():

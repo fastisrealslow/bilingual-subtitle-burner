@@ -234,7 +234,8 @@ def worker(fc,event):
                 result['topic_attached']=process.upload_metrics['topic_attached']
             else:
                 process=subprocess.run(cmd,capture_output=True,text=True,timeout=1620,env=env)
-            matches=set(re.findall(r'BV[a-zA-Z0-9]{10}',(process.stdout or '')+(process.stderr or '')))
+            from navigation_plan import uploaded_ids
+            matches=uploaded_ids((process.stdout or '')+(process.stderr or ''),submission['desc'])
             result.update(upload_called=True,returncode=process.returncode,
                 bvid=next(iter(matches)) if process.returncode==0 and len(matches)==1 else None,
                 video_sha256=digest(video),completed_at=int(time.time()),

@@ -6164,7 +6164,12 @@ def publish_handler(event=None, context=None):
         return _continue_after_rejection(event, context, slug, result, tmp)
     
     # Enrich queued clips too, using the actual hash-checked ASS, never source titles.
-    desc = editorial.clip_navigation(desc, title, part, tmp / slug)
+    import navigation_plan
+    desc, navigation = navigation_plan.for_upload(
+        desc, title, part, tmp / slug, st,
+        lambda: navigation_plan.registry_reader(gh) if TOKEN else {})
+    log.info('新稿导航 主题=%s 章节=%d 已核同集推荐=%d', navigation['theme'], len(navigation['marks']),
+             len(navigation['targets']))
     tags = ",".join(editorial.publication_tags(
         editorial.subtitle_files_text(tmp / slug, part.get('subtitle_files')),
         speaker=part.get('speaker') or '林园', existing=part.get('tags'),
@@ -6320,7 +6325,7 @@ def publish_handler(event=None, context=None):
     e['upload_artifact_id'] = art_ids.get(slug)
     e['upload_expected_sha256'] = (meta_info.get('fingerprints') or {}).get('sha256')
     e['upload_receipt_intent'] = dict(
-        title=title, slug=slug, part_index=k, artifact_id=art_ids.get(slug),
+        navigation=navigation, title=title, slug=slug, part_index=k, artifact_id=art_ids.get(slug),
         cover_style=part.get("cover_style") or (part.get("cover_proof") or {}).get("style"),
         duration_sec=part.get('duration_sec') or meta_info.get('duration_sec'),
         fingerprints=meta_info.get('fingerprints') or {},
@@ -6416,9 +6421,9 @@ def publish_handler(event=None, context=None):
     if save_state(st) is False:
         shutil.rmtree(tmp, ignore_errors=True)
         return {'published':0,'upload_result_not_saved':1}
-    m = re.search(r'BV\w{10}', out)
-    if r.returncode == 0 and m:
-        bvid = m.group(0)
+    uploaded = navigation_plan.uploaded_ids(out, desc)
+    if r.returncode == 0 and len(uploaded) == 1:
+        bvid = next(iter(uploaded))
         e.pop("uploading", None)
         e.pop("uploading_ts", None)
         e.pop("upload_title", None)
@@ -6469,6 +6474,7 @@ def publish_handler(event=None, context=None):
                           "source_sha256": part.get("source_sha256"),
                           "ts": int(time.time()),
                           "fingerprints": meta_info.get("fingerprints") or {}})
+        parts_log[-1]['navigation'] = navigation
         if publication_topic:
             parts_log[-1]['publication_topic'] = publication_topic
         if topic:

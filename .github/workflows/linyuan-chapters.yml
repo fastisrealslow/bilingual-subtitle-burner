@@ -1,7 +1,11 @@
 name: 林园发布后章节核验
 on:
+  workflow_run:
+    workflows: ['林园日更四条（CI主传、境内补位）']
+    types: [completed]
+    branches: [main]
   schedule:
-    - cron: '42 2,3,8,9,13,23 * * *'
+    - cron: '42 2,3,6,7,8,9,13,14,15,23 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -9,18 +13,24 @@ on:
       - .github/workflows/linyuan-chapters.yml
       - linyuan/platform_chapters.py
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: linyuan-chapters
   cancel-in-progress: false
 jobs:
   verify:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'push' || github.event.repository.private == false || !contains(github.event.head_commit.message, '[reports-only]'))
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -30,7 +40,11 @@ jobs:
       - name: 核验账号及播放器章节
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-        run: python linyuan/platform_chapters.py --apply > "$RUNNER_TEMP/chapters.json"
+          APPLY: ${{ github.event_name != 'push' && '--apply' || '' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python linyuan/platform_chapters.py $APPLY | tee "$RUNNER_TEMP/chapters.json"
       - uses: actions/upload-artifact@v4
         continue-on-error: ${{ github.event.repository.private }}
         if: always()
