@@ -497,6 +497,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     steady=0
 
     detect_pane=pane
+    interval=(guest_panel.PoseInterval(fps,count,similarity)
+              if pane and not backdrop and threshold==.363 else None)
 
     def evidence(error=None):
         proof=dict(engine='yunet_sface_per_frame_cpu',source_start=start,duration=duration,
@@ -517,6 +519,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
         if pane:
             proof['framing']['fixed_panel']=dict(crop=list(pane),active_size=list(active),detection_area=list(detect_pane),
                 output_size=list(output_size),verified_frames=encoded,source_frames=count)
+        if interval and interval.proof:
+            proof['framing']['pose_interval']=dict(frames=interval.proof,counted_as_direct=False)
         if supported:
             proof['framing']['corroborated_guest']=dict(
                 samples=[[k,round(score,5)] for k,score,_ in anchors],frames=supported,
@@ -584,14 +588,22 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     people=faces(region)
                     if backdrop:
                         people=guest_panel.live_guest(region,people,backdrop,primary_score,threshold,support)
-                    direct=primary_score(region,people[0]) if len(people)==1 else -1.
+                    vector=pane_feature(region,people[0]).copy() if len(people)==1 else None
+                    direct=similarity(identity,vector) if vector is not None else -1.
                     extra=None
                     if (len(people)==1 and .363<=direct<.45 and min(people[0][2:4])>=96
                             and not framing.pending_cut and missing+1<=round(fps)):
                         extra=support(region,people[0],direct)
+                    needs_pair=not extra and not max(.45,threshold)<=direct<=1.00001
+                    paired=False
+                    if interval:
+                        paired=interval.observe(n,people[0] if len(people)==1 else None,
+                            direct,vector,framing.pending_cut,needs_pair and missing+1<=round(fps))
                     if extra:
                         supported.append(dict(frame=n,**extra))
-                    elif not max(.45,threshold)<=direct<=1.00001:
+                    elif paired:
+                        extra=True
+                    elif needs_pair:
                         raise ValueError(f'固定分屏第{n}帧无法独立确认林园')
                     person=people[0].copy()
                     person[0]+=x
@@ -782,6 +794,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                 last=list(box)
                 if n%max(1,round(fps*30))==0:
                     print(f'[动态取景] {n/fps:.0f}/{duration:.0f}s，身份匹配{matched}/{n+1}帧',flush=True)
+            if interval:interval.finish()
             proc.stdin.close()
             if proc.wait(timeout=120):raise ValueError('动态取景编码失败：'+log.read_text()[-1000:])
         except BaseException as exc:

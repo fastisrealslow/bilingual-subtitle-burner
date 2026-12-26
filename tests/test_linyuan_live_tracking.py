@@ -407,3 +407,50 @@ def test_caption_fit_never_recrops_panels_or_incomplete_shots(tmp_path):
                    dict(framing=dict(caption_fit=dict(active_size=[680,640])))]:
         with pytest.raises(ValueError,match='字幕带'):
             clear_caption_band(tmp_path/'in.mp4',tmp_path/'out.mp4',dict(d,**update),region,888)
+
+def test_pose_changes_need_both_references_and_never_promote_a_weak_frame():
+    from guest_panel import PoseInterval
+    bank=PoseInterval(30,1000,lambda a,b:.81)
+    box=(24,10,105,120)
+    assert not bank.observe(0,box,.33,0,False,True)
+    assert not bank.observe(1,box,.59,1,False,False)
+    assert bank.observe(2,box,.28,2,False,True)
+    assert bank.observe(3,box,.32,3,False,True)
+    assert not bank.proof
+    assert not bank.observe(4,box,.62,4,False,False)
+    bank.finish()
+    assert [p['frame'] for p in bank.proof]==[2,3]
+    assert all(p['anchors']==[1,4] for p in bank.proof)
+
+
+@pytest.mark.parametrize('case',('cut','miss','jump','vector','end','drift','late','duplicate','tiny','invalid','one_side'))
+def test_no_pose_recovery_on_switch_or_missing_evidence(case):
+    from guest_panel import PoseInterval
+    def match(a,b):
+        if case=='vector' and (a,b)==(2,3):return .33
+        if case=='drift' and (a,b)==(1,4):return .42
+        if case=='duplicate' and (a,b)==(1,4):return 1.
+        if case=='one_side' and (a,b)==(4,2):return .43
+        return .83
+    bank=PoseInterval(30,1000,match)
+    box=(2,5,100,140)
+    bank.observe(1,box,.56,1,False,False)
+    assert bank.observe(2,box,.28,2,False,True)
+    with pytest.raises(ValueError,match='双侧'):
+        if case=='end':bank.finish()
+        other={'miss':None,'jump':(99,85,104,134),'tiny':(2,5,72,100)}.get(case,box)
+        bank.observe(3,other,float('nan') if case=='invalid' else .42,3,case=='cut',False)
+        if case=='late':
+            for j in range(4,26):bank.observe(j,box,.47,j,False,False)
+        bank.observe(4,box,.56,4,False,False)
+
+
+def test_pose_evidence_is_limited_to_one_percent_and_one_third_second_total():
+    from guest_panel import PoseInterval
+    for total,fps,limit in [(310,30,3),(5000,24,8)]:
+        bank=PoseInterval(fps,total,lambda a,b:.85)
+        box=(2,3,120,135)
+        bank.observe(0,box,.61,0,False,False)
+        for n in range(1,limit+1):
+            assert bank.observe(n,box,.32,n,False,True)
+        assert not bank.observe(limit+1,box,.32,limit+1,False,True)

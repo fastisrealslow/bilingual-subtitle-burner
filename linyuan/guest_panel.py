@@ -445,3 +445,61 @@ def clear_caption_band(original,output,tracking,region,caption_top):
         raise
     framing['caption_fit']=dict(active_size=[w,h],output_size=list(size),source_frames=tracking['frames'],
                                 verified_frames=tracking['frames'],method='uniform_caption_clearance')
+
+class PoseInterval:
+    """Verify brief pose changes against two independent direct source observations.
+
+    Every face in the interval must match BOTH references. Never promote an
+    intermediate measurement to an anchor or count it as a primary match.
+    An unresolved interval invalidates the render, including at EOF.
+    """
+    def __init__(self, fps, count, similarity):
+        self.fps = fps
+        self.limit = min(count // 100, int(fps / 3))
+        self.similarity = similarity
+        self.left = self.previous = None
+        self.pending = []
+        self.proof = []
+
+    def finish(self):
+        if self.pending:
+            raise ValueError(f'固定分屏第{self.pending[0][0]}帧缺少双侧身份凭据')
+        self.left = self.previous = None
+
+    def observe(self, n, box, direct, feature, cut, need):
+        if cut or box is None or min(box[2:4]) < 96 or not 0 <= direct <= 1.00001:
+            self.finish()
+            return False
+        point = (n, direct, feature, tuple(map(float, box[:4])))
+        if self.previous:
+            k, _, v, (x, y, w, h) = self.previous
+            a, b, c, d = point[3]
+            overlap = max(0, min(a+c, x+w)-max(a, x)) * max(0, min(b+d, y+h)-max(b, y))
+            if (k+1 != n or n-self.left[0] > self.fps*.75
+                    or overlap < .72 * (w*h+c*d-overlap)
+                    or not .72 <= self.similarity(v, feature) <= 1.00001):
+                self.finish()
+        if direct >= .52:
+            if self.pending:
+                k, score, ref, _ = self.left
+                agreement = self.similarity(ref, feature)
+                if not .72 <= agreement < .9999:
+                    self.finish()
+                for j, raw, vec, _ in self.pending:
+                    l = self.similarity(ref, vec)
+                    r = self.similarity(feature, vec)
+                    if not (.55 <= l <= 1.00001 and .55 <= r <= 1.00001 and l+r >= 1.2):
+                        self.finish()
+                    self.proof.append(dict(frame=j, primary=round(raw, 5),
+                        anchors=[k, n], direct_scores=[round(score, 5), round(direct, 5)],
+                        similarities=[round(l, 5), round(r, 5)], agreement=round(agreement, 5)))
+                self.pending.clear()
+            self.left = point
+        if self.left is None:
+            return False
+        self.previous = point
+        if need:
+            if len(self.pending)+len(self.proof) >= self.limit or direct >= .45:
+                return False
+            self.pending.append(point)
+        return need
