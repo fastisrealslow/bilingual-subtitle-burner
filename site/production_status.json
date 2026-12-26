@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798274265,
-  "inventory_updated_at": 1798274162,
+  "updated_at": 1798274595,
+  "inventory_updated_at": 1798274581,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 8955,
-      "shortfall": 1045
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -719,7 +719,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798274262,
+    "updated_at": 1798274592,
     "records": 25589,
     "video_records": 22896,
     "initial_candidates": 238,
@@ -830,9 +830,9 @@
   },
   "counts": {
     "complete": 271,
-    "failed": 4159,
+    "failed": 4162,
     "paused": 12,
-    "interrupted": 52,
+    "interrupted": 49,
     "excluded": 137,
     "validation_failed": 42,
     "experiment_fallback": 218,
@@ -92784,11 +92784,11 @@
     },
     {
       "slug": "ly-story-replay-0e494a6351-r2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
       "signature": {
         "ts": 1798273256,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -92802,11 +92802,11 @@
     },
     {
       "slug": "ly-1217-76c7c8",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1798273678,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -92820,11 +92820,11 @@
     },
     {
       "slug": "ly-1217-412ece",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1798273688,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -144666,17 +144666,6 @@
       "run_number": 8004,
       "display_title": "中文源出片 · ly-1217-76c7c8"
     },
-    "ly-story-replay-0e494a6351-r3": {
-      "id": 51922405725,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-26T08:33:38Z",
-      "updated_at": "2026-12-26T08:33:47Z",
-      "run_started_at": "2026-12-26T08:33:38Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51922405725",
-      "run_number": 8006,
-      "display_title": "中文源出片 · ly-story-replay-0e494a6351-r3"
-    },
     "ly-story-replay-69b4bdfaa0-r2": {
       "id": 51920072586,
       "status": "completed",
@@ -144687,6 +144676,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51920072586",
       "run_number": 8001,
       "display_title": "中文源出片 · ly-story-replay-69b4bdfaa0-r2"
+    },
+    "ly-story-replay-0e494a6351-r3": {
+      "id": 51922405725,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-26T08:33:38Z",
+      "updated_at": "2026-12-26T08:33:47Z",
+      "run_started_at": "2026-12-26T08:33:38Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/51922405725",
+      "run_number": 8006,
+      "display_title": "中文源出片 · ly-story-replay-0e494a6351-r3"
     },
     "ly-story-a0ed151571": {
       "id": 51918735025,
@@ -144699,22 +144699,5 @@
       "run_number": 8000,
       "display_title": "中文源出片 · ly-story-a0ed151571"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 13,
-    "at_least_120s": 4,
-    "unknown_or_conflicting": 0,
-    "share": 0.3076923076923077,
-    "required_at_current_total": 8,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-19T08:37:45+00:00",
-      "end": "2026-12-26T08:37:45+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 1
   }
 }
