@@ -8091,6 +8091,40 @@ def main():
             # negative ASR audit or measured framing conflict. The next
             # iteration runs publication, batch, cover and media checks anew.
             issues=getattr(e,'story_asr_issues',None)
+            # Only after full-answer failure. Re-test a self-contained turn
+            # within the same original segment through every production gate.
+            if (transcript_retry and ((issues and queued.get('allow_prefix') is True)
+                    or (not issues and queued.get('allow_handoff') is True
+                        and str(e)=='该镜头未核实林园，不能切换到其他人'))
+                    and not turn_cues and not args.include_full and retry_parts is None
+                    and not baseline_backup and not metas and len(preselected_picks or [])==1
+                    and editorial.CONTENT_POLICY=='reference_v1' and inventory_path.is_file()):
+                from answer_prefix import recover as recover_answer
+                def check_prefix(prompt,schema):
+                    return llm([dict(role='user',content=prompt)],api_key,temperature=0,
+                               max_tokens=1200,budget_sec=text_budget(360),response_schema=schema)
+                try:
+                    shorter=recover_answer(cues,a,b,preselected_picks[0],issues,
+                        source_report.get('source_sha256'),os.environ.get('SOURCE_ORIGIN_URL',''),
+                        publication_state,json.loads(inventory_path.read_text()),time.time(),check_prefix)
+                except (ValueError,TypeError,KeyError,IndexError,RuntimeError,OSError,subprocess.SubprocessError) as exc:
+                    print('[问答复核] 无法核实边界，保留原判',type(exc).__name__,flush=True)
+                    shorter=None
+                if shorter:
+                    offset=shorter['start']
+                    retained=seg_cues[offset:shorter['end']+1]
+                    interval=[retained[0]['start'],retained[-1]['end']]
+                    write_json(work/'answer_prefix.json',dict(
+                        original=[seg_cues[0]['start'],seg_cues[-1]['end']],
+                        original_text_sha256=hashlib.sha256(''.join(c['text'] for c in seg_cues).encode()).hexdigest(),
+                        source_sha256=source_report['source_sha256'],issues=issues,
+                        proposal=shorter,interval=interval,final_quality_approved=False))
+                    turn_cues[ci+1]=retained
+                    local_pick=dict(shorter,start=0,end=len(retained)-1)
+                    work_items.insert(ci+1,(a+offset,a+shorter['end'],[local_pick]))
+                    initial_work_count+=1
+                    print('[问答复核] 重新核验完整前一问答',interval,flush=True)
+                    continue
             from story_turn import framing_failure
             blocked_at=framing_failure(str(e))
             if ((issues or blocked_at is not None) and not turn_cues and not baseline_backup and not queued

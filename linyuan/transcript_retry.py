@@ -14,6 +14,41 @@ def request(slug):
     return plan[slug]
 
 
+
+def refresh_ledger(state, inventory, now, digest, text):
+    """Only allow replacing unavailable cross-source renders. Keep every receipt.
+
+    Let the live publisher identify its own repair queue. No usable stock,
+    untracked records, same-source intervals or published matches are removed.
+    No file, dispatch or delivery is changed.
+    """
+    from source_supply import fc
+    from publication_fingerprints import transcript_duplicate
+    repair=set()
+    if not fc.source_inventory(state,inventory,ready_parts=repair)['inventory_fresh']:
+        raise ValueError('库存复核未完成')
+    entries={e['slug']:e for e in fc._latest_dispatches(state)}
+    rows=[]; replaced=[]
+    current=fingerprint(text)
+    for rec in inventory['artifacts']:
+        entry=entries.get(rec['slug']) or {}
+        kept=[]
+        for p in rec.get('parts') or []:
+            key=(rec['artifact_id'],p.get('index'),p.get('sha256'))
+            if (key in repair and p.get('sha256') and p.get('source_sha256')
+                    and p['source_sha256']!=digest and p.get('status')=='verified'
+                    and not entry.get('publication_quarantined')
+                    and not fc.automatic_cover_policy_current(p,now)
+                    and not fc.editorial.framing_hold(p)
+                    and (not fc.portrait_release_ready(p) or not fc.final_person_verified(p))
+                    and transcript_duplicate(current,p.get('fingerprints'))):
+                replaced.append(key)
+            else:
+                kept.append(p)
+        rows.append(dict(rec,parts=kept))
+    if replaced: print('[旧版成片] 仅重制不可排期的同内容旧版，保留台账与可用库存',[(a,i) for a,i,_ in replaced],flush=True)
+    return discovery_state(state,dict(inventory,artifacts=rows),time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(now)))
+
 def select_bound(cues, candidates, row, report, url, state, inventory, now):
     digest=report.get('source_sha256')
     if (not url or row['url']!=url or not digest or row['source_sha256']!=digest
@@ -34,7 +69,10 @@ def select_bound(cues, candidates, row, report, url, state, inventory, now):
             why='选段文字已变化'
             if sha256(text.encode()).hexdigest()==r['text_sha']:
                 why=boundary_error(cues,pick)
-                if not why and not fresh(cues,pick,digest,url,ledger,blocked,fingerprint):
+                active=ledger
+                if not why and row.get('refresh_unavailable') is True:
+                    active=refresh_ledger(state,inventory,now,digest,text)
+                if not why and not fresh(cues,pick,digest,url,active,blocked,fingerprint):
                     why='命中历史、库存或同批重复'
                 if not why:
                     picks.append(pick);blocked.append((lo,hi))

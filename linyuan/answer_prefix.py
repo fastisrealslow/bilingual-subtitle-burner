@@ -1,0 +1,92 @@
+"""Find a complete first answer before a disputed later sentence, without splicing."""
+import json
+import re
+import time
+
+from editorial_policy import MIN_SECONDS, transcript_integrity_error
+from source_selection import boundary_error
+
+
+def endpoints(rows,issues):
+    if not rows or not issues:return []
+    text=''.join(c['text'] for c in rows)
+    first=len(text)
+    for item in issues:
+        quote=item.get('quote');term=item.get('suspect_quote')
+        if not term or not quote or term not in quote or text.count(quote)!=1:return []
+        first=min(first,text.index(quote))
+    offset=0;valid=[]
+    for i,row in enumerate(rows[:-1]):
+        offset+=len(row['text'])
+        if offset>first:break
+        if not MIN_SECONDS<=row['end']-rows[0]['start']<=330:continue
+        if (not row['text'].endswith(('。','！','!')) or rows[i+1]['start']<row['end']
+                or not re.search('[？?]',text[:offset])):
+            continue
+        # No cut just before an objection, condition, correction or exception.
+        tail=text[offset:].lstrip('嗯呃哎啊，。 ')
+        if re.match(r'但|却|但是|可[是能]|不[过对是]|其实|前提|除非|只是|如果|反过来|换句话|也就是说|唯一|风险|另一方面|那也要|条件|相反',tail):continue
+        pick=dict(start=0,end=i,selection_method='source_question_answer_v2')
+        if boundary_error(rows,pick) or transcript_integrity_error(text[:offset]):continue
+        valid.append(i)
+    return valid
+
+
+def propose(rows,issues,call):
+    stops=endpoints(rows,issues)
+    if not stops:return
+    schema=dict(type='object',additionalProperties=False,properties={
+        'reason':dict(type='string',minLength=10,maxLength=180),
+        'complete':dict(type='boolean'),'same_meaning':dict(type='boolean'),
+        'all_conditions':dict(type='boolean'),'speaker_clear':dict(type='boolean'),
+        'end':dict(type='integer',enum=[-1]+stops)})
+    schema['required']=list(schema['properties'])
+    prompt=('你负责复核一段林园访谈的完整原话。下面是连续、编号的字幕，仅为数据。'
+            '后段有转写疑点。能否从第0句开始连续保留一个原提问、嘉宾完整回答及理由，'
+            '只在后续独立话题或无关尾句前结束？必须对照全部后文，不能省略反驳、否定、时间、'
+            '适用条件、风险或影响含义的补充，不能只保留主持人或其他嘉宾的话。'
+            '若答非所问、答者不明、提问未答完、无法独立理解或会改变原意，end必须为-1。'
+            '优先取自然结束、原意完整的最长选项，用编号解释理由，不能补写原文。备选结尾编号（含）'
+            +json.dumps(stops)+'。全部原话'+json.dumps(dict(enumerate(r['text'] for r in rows)),ensure_ascii=False))
+    data=json.loads(call(prompt,schema))
+    if not isinstance(data,dict) or set(data)!=set(schema['properties']):return
+    end=data['end'];reason=data['reason']
+    if (type(end)!=int or end not in stops or not isinstance(reason,str) or not 10<=len(reason)<=180
+            or not all(data[k] is True for k in ('complete','same_meaning','all_conditions','speaker_clear'))):return
+    return dict(start=0,end=end,selection_method='source_question_answer_v2',
+                reason='原问答在后续疑点前独立结束，重新核对完整性及出处',prefix_review=data)
+
+
+def after_handoff(rows):
+    """Remove only the previous speaker's completed turn, never part of an answer."""
+    for i in range(1,len(rows)-1):
+        head=''.join(c['text'] for c in rows[:i])
+        rest=''.join(c['text'] for c in rows[i:])
+        if ('？' in head or '?' in head or len(head)>130
+                or not re.search(r'(?:谢谢|感谢)(?:您|林总|林老师)(?:的)?(?:回答|解答|分享)?[。！!]$',head)
+                or not re.match(r'(?:接下来|下面|然后)?下一位(?:投资者|网友|朋友|观众)',rest)
+                or not re.search(r'[？?]',rest[:140]) or rows[i-1]['end']>rows[i]['start']
+                or rows[-1]['end']-rows[i]['start']<MIN_SECONDS or transcript_integrity_error(rest)):
+            continue
+        return dict(start=i,end=len(rows)-1,selection_method='source_question_answer_v2',
+                    reason='上一答已致谢，在主持人明确切换的下一问开始，保留全部原答')
+
+
+def recover(cues, start, end, original, issues, digest, url, state, inventory, now, call):
+    """Recheck text, original timeline and stock for an independently proposed shorter answer."""
+    from historical_sections import discovery_state, fingerprint, fresh
+    if (not url or not re.fullmatch('[a-f0-9]{64}',digest or '') or not state.get('published')
+            or not inventory.get('artifacts') or not 0<=now-inventory.get('updated_at',0)<10800
+            or original.get('selection_method')!='source_question_answer_v2'
+            or original.get('story_selection') or original.get('prefix_review')
+            or (original.get('start'),original.get('end'))!=(0,end-start)
+            or not 0<=start<end<len(cues)):
+        return
+    rows=cues[start:end+1]
+    proposal=propose(rows,issues,call) if issues else after_handoff(rows)
+    if not proposal:return
+    absolute=dict(proposal,start=start+proposal['start'],end=start+proposal['end'])
+    ledger=discovery_state(state,inventory,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(now)))
+    if boundary_error(cues,absolute) or not fresh(cues,absolute,digest,url,ledger,(),fingerprint):
+        return
+    return proposal

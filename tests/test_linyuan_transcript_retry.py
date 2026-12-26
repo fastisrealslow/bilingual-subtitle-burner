@@ -34,3 +34,25 @@ def test_only_bound_candidates_and_no_stock_overlap(monkeypatch):
     for bad in ([],[p]):
         with pytest.raises(ValueError):R.verify_result(c,bad,row)
     with pytest.raises(ValueError):R.request('ly-asr-invalid')
+
+
+def test_refresh_keeps_scheduled_stock_and_publications(monkeypatch):
+    from types import SimpleNamespace
+    fp=dict(transcript_ngrams=list(range(30)))
+    monkeypatch.setattr(R,'fingerprint',lambda *a:fp)
+    def measured(s,stock,ready_parts):
+        ready_parts.update((1,i,'b') for i in (0,1,2,3,4))
+        return {'inventory_fresh':True}
+    fc=SimpleNamespace(source_inventory=measured,_latest_dispatches=lambda s:[{'slug':'a'}],
+        automatic_cover_policy_current=lambda p,t:p['index']==1,
+        editorial=SimpleNamespace(framing_hold=lambda p:p['index']==2),
+        portrait_release_ready=lambda p:p['index']==3,final_person_verified=lambda p:True)
+    monkeypatch.setitem(sys.modules,'source_supply',SimpleNamespace(fc=fc))
+    parts=[dict(index=i,sha256='b',source_sha256='d' if i==4 else 'c',status='verified',
+                fingerprints=fp,segments=[{'start':i,'end':i+2}]) for i in range(6)]
+    stock=dict(artifacts=[dict(artifact_id=1,slug='a',parts=parts,expires_at='2035')])
+    state={'published':{'done':{'bvid':'BV1','fingerprints':fp}}}
+    kept=R.refresh_ledger(state,stock,200,'d','原话')['published']
+    assert kept['done']==state['published']['done']
+    assert {v['source_segments'][0]['start'] for k,v in kept.items() if k!='done'}=={1,2,3,4,5}
+    assert len(parts)==6 and len(state['published'])==1

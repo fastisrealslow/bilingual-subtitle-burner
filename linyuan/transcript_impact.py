@@ -80,6 +80,17 @@ def protected(issue):
     return False
 
 
+def generic_role(issue,units):
+    # A job title followed by a verb can be misparsed as a proper name.
+    # Require later repetition of that verb and a separate semantic review.
+    if '人名或职位' not in issue['reason'] or CONTRADICTION.search(issue['reason'].replace('人名或职位','职位')):return False
+    m=re.fullmatch(r'(?:但是|可是|不过|也|还|有|一位|一个)*(?:宏观|行业|策略|市场|研究)?'
+                   r'(?:首席|分析师|研究员|记者|专家|经济学家)(统计|研究|分析|测算|调查|估算)',issue['suspect_quote'])
+    if not m or not issue['quote'].startswith(m[0]):return False
+    i=issue['sentence_id']
+    return any(re.search(r'(?:他|她|他们|她们)(?:也|曾经|就|还|又|在)?'+m[1],s) for s in units[i+1:i+6])
+
+
 def repeated_year(issue, units):
     i=issue['sentence_id']
     if i+1>=len(units):return False
@@ -110,10 +121,13 @@ def assess(text, audit, call):
                 or q not in units[i] or not row.get('reason') or AUDIO_ACCESS_CLAIM.search(row['reason'])):
             return audit
         restart=repeated_year(row,units)
-        if protected(row) and not restart:
+        role=generic_role(row,units)
+        if protected(row) and not restart and not role:
             if not parallel_metaphor(row) or CONTRADICTION.search(row['reason']):return audit
-        context={str(j):units[j] for j in range(max(0,i-2),min(i+3,len(units)))}
+        context={str(j):units[j] for j in range(max(0,i-2),min(i+(6 if role else 3),len(units)))}
         contexts['item_'+str(n)]=dict(context=context,sentence_id=i,original=q,repeated_year=restart)
+        if role:
+            contexts['item_'+str(n)]['role_check']='核对是否泛指职业加动作，后文是否重复该动作。如涉及具体姓名或立场不清仍判重大。'
     if len(issues)==1:
         j=echoed_question(issues[0],units)
         if j is not None:

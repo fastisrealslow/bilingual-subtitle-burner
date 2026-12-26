@@ -1,0 +1,67 @@
+import sys,json
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'linyuan'))
+import answer_prefix as ap
+from transcript_impact import generic_role
+
+
+def test_no_internal_splice_or_cut_before_exception(monkeypatch):
+    monkeypatch.setattr(ap,'MIN_SECONDS',20)
+    monkeypatch.setattr(ap,'boundary_error',lambda *args:None)
+    monkeypatch.setattr(ap,'transcript_integrity_error',lambda text:None)
+    rows=[dict(start=0,end=10,text='请问您平常怎么学习？'),
+          dict(start=10,end=40,text='我每天先看报纸，接着就是挑两本喜欢的书看一看。我从小就是这样，每天都看一会儿。'),
+          dict(start=41,end=53,text='然后那个张先生也来了。')]
+    issues=[dict(quote=rows[-1]['text'],suspect_quote='张先生')]
+    answer=dict(reason='第一问的办法和细节均已讲清，随后提到了其他人。',
+                complete=True,same_meaning=True,all_conditions=True,speaker_clear=True,end=1)
+    def run(**opts):return ap.propose(rows,issues,lambda *_:json.dumps(dict(answer,**opts)))
+    assert run()['end']==1
+    for k in ['complete','same_meaning','all_conditions','speaker_clear']:
+        assert not run(**{k:False})
+    for bad in [-1,2,True]:
+        assert not run(end=bad)
+    assert not ap.endpoints(rows,issues+[dict(quote=rows[0]['text'],suspect_quote='请问')])
+    rows[-1]['text']='但是'+rows[-1]['text']
+    assert not run()
+    assert not ap.endpoints(rows,[dict(quote='别处',suspect_quote='别')])
+
+
+def test_role_must_be_generic_and_repeated():
+    def test(q,tail='他测算了一下。',r='疑似将人名或职位识别错误'):
+        return generic_role(dict(sentence_id=0,quote=q+'，有人不认同。',suspect_quote=q,reason=r),[q,tail])
+    assert test('但是也有行业分析师测算')
+    assert not test('张先生测算')
+    assert not test('首席测算','后来他没有说过。')
+    assert not test('行业分析师测算',r='误认人名或职位，单位错误')
+
+
+def test_retry_rechecks_the_absolute_answer_against_stock(monkeypatch):
+    import historical_sections as hist
+    monkeypatch.setattr(ap,'boundary_error',lambda *a:None)
+    monkeypatch.setattr(ap,'propose',lambda *a:dict(start=0,end=1))
+    monkeypatch.setattr(hist,'fingerprint',lambda text:{})
+    c=[dict(start=i*10,end=i*10+9,text='原文。') for i in range(6)]
+    p=dict(start=0,end=3,selection_method='source_question_answer_v2')
+    stock=dict(updated_at=200,artifacts=[dict(expires_at='2035',parts=[])])
+    def run(**change):
+        return ap.recover(c,2,5,dict(p,**change),[{}],'a'*64,'https://example.org/1',
+                          dict(published={'x':{'bvid':'BVabc'}}),stock,220,None)
+    assert run()['end']==1
+    assert not run(end=2) and not run(story_selection=True) and not run(prefix_review={'end':2})
+    stock['artifacts'][0]['parts']=[dict(source_sha256='a'*64,status='verified',segments=[dict(start=25,end=29)])]
+    assert not run()
+    stock['updated_at']=300
+    assert not run()
+
+
+def test_handoff_requires_prior_thanks_and_fresh_question(monkeypatch):
+    monkeypatch.setattr(ap,'MIN_SECONDS',20)
+    monkeypatch.setattr(ap,'transcript_integrity_error',lambda text:None)
+    rows=[dict(start=0,end=10,text='这是上一问。谢谢林总的回答。'),
+          dict(start=10,end=20,text='下一位投资者想问一下，您看书吗？'),
+          dict(start=21,end=90,text='天天看。')]
+    assert ap.after_handoff(rows)['start']==1
+    for t in ['上一个问题。','但是还有风险。','上一问呢？谢谢林总的回答。']:
+        rows[0]['text']=t
+        assert not ap.after_handoff(rows)
