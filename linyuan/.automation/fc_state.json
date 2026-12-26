@@ -267199,33 +267199,23 @@
    "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-story-replay-63c96ad9e3-p2-r3",
-    "run_id": 51941310700,
-    "artifact_id": 17910245309,
+    "run_id": 52020996970,
+    "artifact_id": 17940920558,
     "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "5d92a75ff73a360b6e1fe1b7332550e3af56299387157708dc59abd295c05354",
-     "duration_sec": 1437.66,
-     "resolution": {
-      "width": 1278,
-      "height": 720,
-      "short_edge": 720
-     },
-     "source_url": "https://m.weibo.cn/detail/5152524806654295"
-    },
+    "source_context": null,
     "failures": [
      {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'语义不通且无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇错误拼接。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \""
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：render"
      }
     ]
    },
-   "source_check_report_id": 17906602874,
-   "source_check_run_id": 51941310700,
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'语义不通且无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇错误拼接。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，上下文讨论白酒估值对比，'万宝路'（香烟品牌）在此处作为对标对象极不合理，疑似将'五粮液'或其他白酒品牌误识为发音相近的'万宝路'。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单位/符号识别污染，口语中通常说'PE'或'市盈率'，单独出现字母'p'不符合金融语境下的标准表达，疑似截断或误识。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/实体识别污染，'过一千股价茅台'语法混乱且含义不明，疑似将'超过一千亿市值的茅台'或类似表述错误转写。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/语义识别污染，'赚泡沫的钱，不醉'中'不醉'疑似将'不追'、'不赌'或'不醉生梦死'等完整短语截断或误识，导致逻辑断裂。\"}]",
-   "failure_stage": "editorial-or-render",
+   "source_check_report_id": 17940920558,
+   "source_check_run_id": 52020996970,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
+   "failure_stage": "quality-service",
    "source_check_attempts": 3,
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 51941310700,
     "artifact_id": 17910245309,
@@ -267240,7 +267230,7 @@
      "ts": 1798325434
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 51941310700
   },
   {
@@ -267282,8 +267272,8 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-d8f3d817d0a5-1",
-    "run_id": 51940070142,
-    "artifact_id": 17910076339,
+    "run_id": 52021023008,
+    "artifact_id": 17941086324,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -267299,19 +267289,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"医院\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论国家层面杠杆资金与股市，'医院'在此处语义不通，疑似将人名或机构名误识别为通用词。\"}, {\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"光杠杆资金\", \"kind"
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的回答从观点到理由到结论完整展开，最后以'资产太多随便印都不会有问题'和'政府负债率偏低'收束，属于自然结束。；原文问题：[[\"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"'现在国家的这个医院'中'医院'明显不自然，可能为'央行'或其他金融实体名称的同音误识别，影响对杠杆资金来源主体判断的理解。\"], [\"都是人民币资产，他说硬的也是人民币。\", \"'他说硬的也是人民币'中'他说'语义不明，可能为'它说'或'资产说'等同音误识别，影响对人民币资产性质判断的理解。\"], [\"就是假设一个单位啊，一个一个家庭五个人，兄弟姊妹，"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 51940070142,
-    "artifact_id": 17910076339,
+    "run_id": 52021023008,
+    "artifact_id": 17941086324,
     "name": "production-reject-ly-asr-d8f3d817d0a5-1",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"医院\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论国家层面杠杆资金与股市，'医院'在此处语义不通，疑似将人名或机构名误识别为通用词。\"}, {\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"光杠杆资金\", \"kind\": \"unintelligible_term\", \"reason\": \"'光'字在此处语义不明，疑似漏听否定词或助动词导致短语断裂，无法确定实际含义。\"}, {\"sentence_id\": 17, \"quote\": \"就是假设一个单位啊，一个一个家庭五个人，兄弟姊妹，这个父母，啊，这个人没钱了，拿父母的钱来画画有什么问题？\", \"suspect_quote\": \"画画\", \"kind\": \"unintelligible_term\", \"reason\": \"'画画'在讨论家庭资产调配的语境下语义不通，疑似将人名或动词误识别为通用词。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的回答从观点到理由到结论完整展开，最后以'资产太多随便印都不会有问题'和'政府负债率偏低'收束，属于自然结束。；原文问题：[[\"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"'现在国家的这个医院'中'医院'明显不自然，可能为'央行'或其他金融实体名称的同音误识别，影响对杠杆资金来源主体判断的理解。\"], [\"都是人民币资产，他说硬的也是人民币。\", \"'他说硬的也是人民币'中'他说'语义不明，可能为'它说'或'资产说'等同音误识别，影响对人民币资产性质判断的理解。\"], [\"就是假设一个单位啊，一个一个家庭五个人，兄弟姊妹，这个父母，啊，这个人没钱了，拿父母的钱来画画有什么问题？\", \"'拿父母的钱来画画'中'画画'明显不自然，可能为'花'或'花用'的同音误识别，影响类比论证的理解。\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
