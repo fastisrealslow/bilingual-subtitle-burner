@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798290449,
+  "updated_at": 1798290510,
   "inventory_updated_at": 1798290438,
   "backlog": {
     "version": 2026112001,
@@ -17,18 +17,18 @@
     },
     "treatment": {
       "target": 300,
-      "verified": 7,
-      "shortfall": 293,
+      "verified": 6,
+      "shortfall": 294,
       "by_layout": {
         "portrait": 0,
-        "landscape": 7
+        "landscape": 6
       },
       "minimum_landscape": 150
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8962,
+      "shortfall": 1038
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -100,11 +100,11 @@
       "active": true,
       "date": "2026-12-26",
       "daily_target": 2,
-      "actual_treatment": 1,
+      "actual_treatment": 2,
       "expected_by_now": 2,
-      "gap_by_now": 1,
-      "remaining_today": 1,
-      "today_passed": false,
+      "gap_by_now": 0,
+      "remaining_today": 0,
+      "today_passed": true,
       "stable_7_complete_days": false,
       "complete_days": [
         {
@@ -155,10 +155,10 @@
     },
     "verified_treatment": {
       "portrait": 0,
-      "landscape": 9
+      "landscape": 8
     },
     "consecutive_fallbacks": 0,
-    "actual_treatment_published": 13,
+    "actual_treatment_published": 14,
     "valid_comparison_days": 1,
     "daily": [
       {
@@ -707,19 +707,19 @@
       },
       {
         "date": "2026-12-26",
-        "published": 3,
-        "treatment": 1,
+        "published": 4,
+        "treatment": 2,
         "controls": 2,
         "fallback": 0,
         "valid_comparison": false
       }
     ],
-    "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "status": "ready",
+    "alert": null
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798290446,
+    "updated_at": 1798290508,
     "records": 25607,
     "video_records": 22914,
     "initial_candidates": 238,
@@ -829,14 +829,14 @@
     "publishable_now": 1
   },
   "counts": {
-    "complete": 271,
-    "failed": 4179,
+    "complete": 272,
+    "failed": 4181,
     "paused": 12,
-    "interrupted": 52,
-    "excluded": 137,
+    "interrupted": 50,
+    "excluded": 138,
     "validation_failed": 42,
     "experiment_fallback": 218,
-    "ready": 222,
+    "ready": 220,
     "retry_queued": 7,
     "unknown": 2,
     "running": 3
@@ -69276,8 +69276,8 @@
     },
     {
       "slug": "ly-1215-2a99c5",
-      "status": "ready",
-      "detail": "1 条成片已验收，等待发布时段及配额",
+      "status": "excluded",
+      "detail": "已有成片，但剩余片段受去重或发布规则限制",
       "signature": {
         "ts": 1797300467,
         "failed": null,
@@ -92928,13 +92928,13 @@
     },
     {
       "slug": "ly-story-replay-63c96ad9e3-p2-r5",
-      "status": "ready",
-      "detail": "1 条成片已验收，等待发布时段及配额",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1798281525,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
@@ -93360,11 +93360,11 @@
     },
     {
       "slug": "ly-asr-815eae3a58df-2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 45, \"quote\": \"我这汉汉江呃，他他儿子告诉我：要多活。\", \"suspect_quote\": \"汉江呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“汉江”为地理名词，此处语境明显指代人名或特定称呼，属严重识别污染；“呃”为填充词不应保留。\"}, {\"sentence_id\": 52, \"quote\": \"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"suspect_quote\": \"陈寅\", \"kind\": \"unintelligible_term\", \"reason\": \"“陈寅”非已知人物或概念，结合上下文“改变不了”，应为语音识别错误导致的无意义专名。\"}]",
       "signature": {
         "ts": 1798288346,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93414,11 +93414,11 @@
     },
     {
       "slug": "ly-asr-5e4680586cd8-2",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "固定分屏第0帧无法独立确认林园",
       "signature": {
         "ts": 1798288915,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -145714,5 +145714,22 @@
       "run_number": 8049,
       "display_title": "中文源出片 · ly-asr-f459b22e1fe0-5"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 19,
+    "at_least_120s": 4,
+    "unknown_or_conflicting": 0,
+    "share": 0.21052631578947367,
+    "required_at_current_total": 12,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-19T13:08:30+00:00",
+      "end": "2026-12-26T13:08:30+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
