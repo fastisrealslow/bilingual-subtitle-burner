@@ -484,6 +484,9 @@ def propose(cues,source_report,call,path,*,budget_sec=1200,excluded=(),picture_r
             or not cues or cues[-1]['end']>duration+1):
         raise ValueError('Sentence proposals require a checked source and valid duration')
     identity=dict(version=VERSION,source_sha256=source_sha,transcript_sha256=digest(cues))
+    text_runtime = getattr(call, 'text_runtime', None)
+    if text_runtime is not None:
+        identity['text_runtime'] = text_runtime
     if excluded:
         identity['audit_exclusions' if audit_retry else 'picture_exclusions' if picture_retry else 'published_ranges']=[list(pair) for pair in excluded]
     if picture_retry and picture_samples:
