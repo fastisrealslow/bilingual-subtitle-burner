@@ -264891,7 +264891,25 @@
    "quality_reprocess_artifact_id": 17083119334,
    "last_retry": 1798284132,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-c2f56ad73a5e-1",
+    "run_id": 51940535104,
+    "artifact_id": 17908844079,
+    "accepted": 0,
+    "source_context": null,
+    "failures": [
+     {
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+     }
+    ]
+   },
+   "source_check_report_id": 17908844079,
+   "source_check_run_id": 51940535104,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798286349
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -264932,8 +264950,8 @@
    "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-story-replay-63c96ad9e3-p2-r3",
-    "run_id": 51932350455,
-    "artifact_id": 17906602874,
+    "run_id": 51941310700,
+    "artifact_id": 17910245309,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -264949,19 +264967,23 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句"
-     },
-     {
-      "stage": "part-quality",
       "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'语义不通且无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇错误拼接。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \""
      }
     ]
    },
    "source_check_report_id": 17906602874,
    "source_check_run_id": 51932350455,
-   "last_error": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'语义不通且无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇错误拼接。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，上下文讨论白酒估值对比，'万宝路'（香烟品牌）在此处作为对标对象极不合理，疑似将'五粮液'或其他白酒品牌误识为发音相近的'万宝路'。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单位/符号识别污染，口语中通常说'PE'或'市盈率'，单独出现字母'p'不符合金融语境下的标准表达，疑似截断或误识。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/实体识别污染，'过一千股价茅台'语法混乱且含义不明，疑似将'超过一千亿市值的茅台'或类似表述错误转写。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/语义识别污染，'赚泡沫的钱，不醉'中'不醉'疑似将'不追'、'不赌'或'不醉生梦死'等完整短语截断或误识，导致逻辑断裂。\"}]",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51941310700,
+    "artifact_id": 17910245309,
+    "name": "production-reject-ly-story-replay-63c96ad9e3-p2-r3",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -265002,8 +265024,8 @@
    "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-story-replay-63c96ad9e3-p2-r4",
-    "run_id": 51934298728,
-    "artifact_id": 17906674093,
+    "run_id": 51941328418,
+    "artifact_id": 17909920798,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -265019,19 +265041,23 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句"
-     },
-     {
-      "stage": "part-quality",
       "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇粘连或误识。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别"
      }
     ]
    },
    "source_check_report_id": 17906674093,
    "source_check_run_id": 51934298728,
-   "last_error": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句",
-   "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇粘连或误识。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，上下文讨论白酒估值对比，'万宝路'（香烟品牌）在此处逻辑不通，疑似将'五粮液'或其他酒类名称误识为发音相近的'万宝路'。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单位/符号识别污染，金融语境下讨论估值对比时，'p'非标准财务指标缩写（应为 PE/PB），疑似将'PE'误识为'p'。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/实体识别污染，'过一千股价茅台'语义混乱，疑似将'超过一千亿市值的茅台'或类似表达误识，数字与名词粘连导致含义不明。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/词汇识别污染，'不醉'在此处不符合口语表达习惯，疑似将'不追'（不追逐泡沫）或'不赘'等词误识。\"}]",
+   "failure_stage": "editorial-or-render",
+   "source_check_attempts": 2,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51941328418,
+    "artifact_id": 17909920798,
+    "name": "production-reject-ly-story-replay-63c96ad9e3-p2-r4",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "video_id": "BV1CP411Q724",
@@ -265069,7 +265095,44 @@
    "quality_reprocess_artifact_id": 16696676399,
    "last_retry": 1798284961,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-f459b22e1fe0-2",
+    "run_id": 51942021737,
+    "artifact_id": 17909482876,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f",
+     "duration_sec": 4500.87,
+     "resolution": {
+      "width": 852,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1CP411Q724"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3200.60s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51942021737,
+    "artifact_id": 17909482876,
+    "name": "production-reject-ly-asr-f459b22e1fe0-2",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/KHeJGM5llx08tmHFlrdK0104120hfVhx0E070.mp4",
@@ -265145,7 +265208,40 @@
    "quality_reprocess_artifact_id": 17083119334,
    "last_retry": 1798285038,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-c2f56ad73a5e-2",
+    "run_id": 51942157147,
+    "artifact_id": 17910345392,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c2f56ad73a5e9121b986081ea635a6ec20d6b0c3e61bb99ab596ec19b537dba4",
+     "duration_sec": 4380.65,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4615380955827855"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "固定分屏第0帧无法独立确认林园"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51942157147,
+    "artifact_id": 17910345392,
+    "name": "production-reject-ly-asr-c2f56ad73a5e-2",
+    "retained": true
+   },
+   "last_error": "固定分屏第0帧无法独立确认林园",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/0ncUnCIugx08t9osgKs80104120mzxmo0E080.mp4",
@@ -427484,6 +427580,34 @@
    "video_id": "BV1CP411Q724",
    "ts": 1798284489,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-asr-c2f56ad73a5e-2",
+   "key": "ly-asr-c2f56ad73a5e-2",
+   "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
+   "ts": 1798285446,
+   "error": "固定分屏第0帧无法独立确认林园"
+  },
+  {
+   "slug": "ly-asr-f459b22e1fe0-2",
+   "key": "ly-asr-f459b22e1fe0-2",
+   "video_id": "BV1CP411Q724",
+   "ts": 1798285447,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-story-replay-63c96ad9e3-p2-r4",
+   "key": "ly-story-replay-63c96ad9e3-p2-r4",
+   "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
+   "ts": 1798285448,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇粘连或误识。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，上下文讨论白酒估值对比，'万宝路'（香烟品牌）在此处逻辑不通，疑似将'五粮液'或其他酒类名称误识为发音相近的'万宝路'。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单位/符号识别污染，金融语境下讨论估值对比时，'p'非标准财务指标缩写（应为 PE/PB），疑似将'PE'误识为'p'。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/实体识别污染，'过一千股价茅台'语义混乱，疑似将'超过一千亿市值的茅台'或类似表达误识，数字与名词粘连导致含义不明。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/词汇识别污染，'不醉'在此处不符合口语表达习惯，疑似将'不追'（不追逐泡沫）或'不赘'等词误识。\"}]"
+  },
+  {
+   "slug": "ly-story-replay-63c96ad9e3-p2-r3",
+   "key": "ly-story-replay-63c96ad9e3-p2-r3",
+   "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
+   "ts": 1798285448,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'语义不通且无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇错误拼接。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，上下文讨论白酒估值对比，'万宝路'（香烟品牌）在此处作为对标对象极不合理，疑似将'五粮液'或其他白酒品牌误识为发音相近的'万宝路'。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单位/符号识别污染，口语中通常说'PE'或'市盈率'，单独出现字母'p'不符合金融语境下的标准表达，疑似截断或误识。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/实体识别污染，'过一千股价茅台'语法混乱且含义不明，疑似将'超过一千亿市值的茅台'或类似表述错误转写。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/语义识别污染，'赚泡沫的钱，不醉'中'不醉'疑似将'不追'、'不赌'或'不醉生梦死'等完整短语截断或误识，导致逻辑断裂。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
