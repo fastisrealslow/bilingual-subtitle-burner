@@ -4,8 +4,8 @@ on:
     branches: [ops/story-recovery-20261226]
     paths: [.github/workflows/story-recovery-1226.yml]
 permissions:
-  actions: read
-  contents: read
+  actions: write
+  contents: write
 jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Confirm the actual verified delivery and release readiness after inventory refresh
+      - name: Retest three qualified questions with the adaptive portrait crop while serializing their mother
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,54 +29,71 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python - <<'PY'
-          import json,sys,time
+          python -m pytest -q tests/test_linyuan_answer_prefix.py tests/test_linyuan_transcript_retry.py tests/test_linyuan_transcript_impact.py tests/test_linyuan_production_history.py
+          python -u - <<'PY'
+          import sys,time,json,hashlib
+          from pathlib import Path
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
-          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
-          for n in range(9):
-           stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-           if any(r['artifact_id']==17909539785 for r in stock['artifacts']):break
-           if n<8:time.sleep(72)
-          s=F.load_state()
-          for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
-           if 'ly-asr-' in r['display_title']:print('STATUS35',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
-          for e in s['dispatched']:
-           if e['slug'].startswith('ly-asr-'):
-            print('STATUS35',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
-          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-          parts_ready=set()
-          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
-          print('CHECK35 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
-          for slug,info in s['published'].items():
-           for part in info.get('parts') or [info]:
-            t=part.get('ts') or info.get('ts') or 0
-            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
-             print('CHECK35 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
-          for record in stock['artifacts']:
-           for v in record.get('parts',[]):
-            if record['slug'].startswith('ly-asr-') and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
-             print('CHECK35 ready',record['slug'],record.get('run_id'),record['artifact_id'],v['status'],F.inventory_record_current(record),F.automatic_cover_policy_current(v,time.time()),[(seg['start'],seg['end']) for seg in v.get('segments')],v.get('title','')[:40])
-          print('CHECK35 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
-          latest={e['slug']:e for e in F._latest_dispatches(s)}
-          for hr in (16,21):
-           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
-           fits=[]
-           for record in stock['artifacts']:
-            for v in record.get('parts',[]):
-             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
-             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
-              fits.append((F.experiment.actual_profile(v),record['slug']))
-           print('CHECK35 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:12])
-          print('CHECK35 inventory', 'release',F.publisher_code_is_current())
-          for status in ('queued','in_progress'):
-           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
-            print('CHECK35 active',r['id'],r['display_title'],r['head_sha'][:8])
-          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
-           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
-            print('INV35',w,r['id'],r['status'],r['conclusion'],r['created_at'])
-          for a in stock['artifacts']:
-           if not a['slug'].startswith('ly-asr-'):continue
-           for v in a['parts']:
-            print('REC35',a['slug'],a.get('run_id'),a['artifact_id'],v['status'],F.inventory_record_current(a),F.automatic_cover_policy_current(v,time.time()),(a['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready,v.get('editorial_profile'),v.get('source_sha256','')[:12],[(seg['start'],seg['end']) for seg in v.get('segments',[])],v.get('sha256','')[:12],v.get('title','')[:45])
+          from source_admission_guard import restriction
+          from transcript_retry import request as task
+          seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
+          pending=["ly-asr-f459b22e1fe0-4","ly-asr-f459b22e1fe0-5"]
+          blocked=[]
+          def active():
+              return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
+          def work():
+              state=F.load_state()
+              pool={e['slug']:e for e in state['dispatched']}
+              if not state.get('published') or not F.publisher_code_is_current():raise ValueError('No validated publication state')
+              inventory=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+              for key in list(pending):
+                  if key in pool:
+                      print('EXISTS35',key);pending.remove(key);continue
+                  row=task(key)
+                  url=row['url'];slug=row['parent'];parent=pool.get(slug)
+                  if (not parent or url!=parent.get('source_url') or parent.get('uploading')
+                      or parent.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS
+                      or parent.get('author') in F.COMPETITOR_AUTHORS or restriction(url,seeds)):
+                      print('RESTRICT35',key,slug);blocked.append(key);pending.remove(key);continue
+                  related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['source_sha256']}
+                  running=active()
+                  if len(running)>=F.MAX_ACTIVE_SOURCES:return
+                  if any(r['display_title'].split(' · ')[-1] in related for r in running):continue
+                  matched=[]
+                  for record in inventory['artifacts']:
+                      if record['slug'] not in related or not F.inventory_record_current(record):continue
+                      for p in record.get('parts',[]):
+                          if p['status']!='verified' or p.get('source_sha256')!=row['source_sha256']:continue
+                          if F.inventory_publication_error(p,pool[record['slug']],state):continue
+                          for r in row['ranges']:
+                              if any(min(v['end'],r['end'])-max(v['start'],r['start'])>1 for v in p['segments']):matched.append((r['start'],record['slug']))
+                  if len(set(k for k,_ in matched))==len(row['ranges']):
+                      print('READY35',key,matched)
+                      if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
+                      pending.remove(key);continue
+                  artifacts=F.gh('GET',f"/actions/runs/{row['run_id']}/artifacts?per_page=100")['artifacts']
+                  old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
+                  if not old or old['id']!=row['artifact_id']:print('NOASR35',slug);blocked.append(key);pending.remove(key);continue
+                  child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
+                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.BASELINE,output_layout=parent.get('output_layout','auto'),ts=int(time.time()),delay_hours=0,
+                           required_presentation_version=2,recovery_origin_run_id=row['run_id'],experiment_mother_sha256=row['source_sha256'],
+                           transcript_retry_evidence=dict(rule='transcript-retry-v1',original_slug=slug,original_run_id=row['run_id'],source_sha256=row['source_sha256'],media_approved=False))
+                  state['dispatched'].append(child)
+                  if F.save_state(state) is False:raise RuntimeError('dispatch intent conflict')
+                  sent=F._request_quality_reprocess(state,child,key,'历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收',old['id'])
+                  print('REQUEST35',slug,key,len(row['ranges']),sent)
+                  if not sent:blocked.append(key)
+                  pending.remove(key)
+                  return
+          stop=time.monotonic()+68*60
+          while pending and time.monotonic()<stop:
+              before=len(pending)
+              if len(active())<F.MAX_ACTIVE_SOURCES and not F.catchup_deficit(F.load_state()):
+                  F.run_with_lease('dispatch',work)
+                  F.flush_logs()
+              print('WAIT35',pending)
+              if pending:time.sleep(6 if before>len(pending) else 70)
+          print('END35',blocked,pending)
+          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
           PY
