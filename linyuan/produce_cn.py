@@ -4543,7 +4543,7 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         # Preserve the plain crop first. Only revisit rejected originals if
         # no normal crop worked. Reuse decoded pixels and OCR across layouts,
         # including direct stock replays, without another ffmpeg pass.
-        deferred={}
+        deferred={};observations={};qr_frames=set()
         def candidates():
             import signal
             for index in range(len(frames)):
@@ -4560,7 +4560,7 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 if corner_retry:
                     face=deferred[frame_index]
                 else:
-                    _,face,_=identify_cover([original])
+                    _,face,observations[frame_index]=identify_cover([original])
                 image=Image.open(original).convert('RGB');w,h=image.size
                 local=list(marks);frame=pixels[frame_index]
                 # Incidental side text belongs to this decoded frame. A
@@ -4585,6 +4585,7 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 has_qr=bool(found and points is not None and qr_is_plausible(points,w,h)
                             and qr_candidate_has_finders(frame,points))
                 if has_qr:
+                    qr_frames.add(frame_index)
                     pts=points.reshape(-1,2)
                     local.append((max(0,float(pts[:,0].min())/w-.01),max(0,float(pts[:,1].min())/h-.01),
                         min(1,float(pts[:,0].max())/w+.01),min(1,float(pts[:,1].max())/h+.01)))
@@ -4640,6 +4641,39 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 if not corner_retry and target is not None and '避开来源文字' in str(exc):
                     deferred[frame_index]=face
                 if target is not None:target.unlink(missing_ok=True)
+        if not cleaned and deferred and detector is not None and adjacent_to is None:
+            import signal
+            from native_corner_recovery import proposal,eye_detail
+            for index,face in deferred.items():
+                if index in qr_frames:continue
+                left=signal.getitimer(signal.ITIMER_REAL)[0] if hasattr(signal,'getitimer') else 0
+                if 0<left<120:break
+                original=frames[index]
+                target=original.with_name(original.stem+'.scene.png')
+                try:
+                    result=proposal(pixels[index],index,face,observations[index],
+                                    evidence,logos,border_proof,detector)
+                    if not result:continue
+                    candidate,box,zones,details=result
+                    candidate.save(target)
+                    _,check,proof=identify_cover([target])
+                    x,y,cw,ch=box
+                    if (proof['cosine_score']<.45 or proof['sharpness']<60 or check[2]<.10*cw
+                            or any(abs(check[k]+box[k]-face[k])>.15*face[k+2] for k in (0,1))):
+                        raise VisualQualityError('角标处理后原人物未通过复检')
+                    if check[2]>=200 and check[1]<check[3]*.22:
+                        contrast=eye_detail(cv2.imread(str(target)),check,detector)
+                        if contrast<50:raise VisualQualityError('近景眼部细节不足')
+                        details['eye_contrast']=contrast
+                    scene_crops[str(target)]=dict(input=list(pixels[index].shape[1::-1]),crop=list(box),
+                        source_frame_sha256=_file_sha256(original),method='real_crop_with_local_background_softening',
+                        source_second=frame_times[original],source_interval=[seg_start,seg_end],
+                        source_filter_applied=True,corner_review_version=3,corner_softening_boxes=zones,
+                        caption_gap_rechecked=False,black_border_measurement=border_proof,proposal_attempts=1,**details)
+                    cleaned.append(target)
+                except (ValueError,VisualQualityError,cv2.error) as exc:
+                    errors.append(str(exc))
+                    target.unlink(missing_ok=True)
         for original in frames:original.unlink(missing_ok=True)
         if not cleaned:raise VisualQualityError('现场封面原像素取景未通过：'+'；'.join(dict.fromkeys(errors)))
         frames=cleaned
@@ -4668,6 +4702,15 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
     initial_identity_error=None
     try:
         best_frame,best_face,identity_proof=identify_cover(frames)
+        if scene_crops.get(str(best_frame),{}).get('eye_contrast'):
+            # Among similarly matched tight closeups, favour detail in BOTH eyes.
+            strongest=identity_proof['cosine_score']
+            for frame in frames:
+                if scene_crops[str(frame)].get('eye_contrast',0)<=scene_crops[str(best_frame)]['eye_contrast']:
+                    continue
+                _,face,proof=identify_cover([frame])
+                if proof['cosine_score']>=strongest-.04 and proof.get('face_turn_ratio',1)<=.20:
+                    best_frame,best_face,identity_proof=frame,face,proof
     except VisualQualityError as exc:
         if clean_scene_crop or '未找到与林园参考照匹配的人脸' not in str(exc):
             raise
@@ -6197,13 +6240,26 @@ def make_review_assets(final, out, suffix, duration_sec):
 
 
 def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None,identity_region=None,
-                               dialogue_footer=False):
+                               dialogue_footer=False, dialogue_region=None):
     """Verify the actual moving window, excluding the template/reference portrait."""
     directory=Path(work)/f"final_identity{suffix}"
     directory.mkdir(exist_ok=True)
     frames=[]
     duration=float(probe(final,"format=duration"))
     times=target_times if target_times is not None else [duration*i/7 for i in range(1,7)]
+    role_evidence={}
+    if dialogue_region is not None:
+        if not dialogue_footer or target_times is not None or speaker!='林园' or identity_region is None:
+            raise VisualQualityError('短插图对谈必须核验全片')
+        from dialogue_roles import audit,midpoints
+        ref=_download_speaker_reference(speaker,Path(work))
+        track=audit(final,dialogue_region,ref,_local_face_models(),max(.45,LOCAL_FACE_COSINE_THRESHOLD))
+        if abs(track['samples']/track['fps']-duration)>.15:
+            raise VisualQualityError('对谈解码时长不完整')
+        # Preserve the six legacy observations. The independent, equal-bin
+        # midpoint check below also spans the entire film, including the host.
+        role_evidence=dict(role_review=track,legacy_times=times)
+        times=midpoints(duration)
     if len(times)!=6 or any(not 0<=t<duration for t in times):
         raise VisualQualityError('成片人物复检的实际时间点无效')
     rect=live_region or LIVE_REGION
@@ -6215,13 +6271,20 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
         motion_rect=window_for_meta(dict(layout_proof=portrait_review_layout('contrast',rect)))
     rect=identity_region or rect
     crop=f'crop={rect["width"]}:{rect["height"]}:{rect["x"]}:{rect["y"]}'
-    for i,t in enumerate(times,1):
+    for i,t in enumerate(times+role_evidence.get('legacy_times',[]),1):
         path=directory/f"frame_{i}.jpg"
         subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',str(t),
             '-i',str(final),'-vf',crop,'-frames:v','1',str(path)],
             check=True,timeout=45)
         frames.append(path)
     reference=_download_speaker_reference(speaker,Path(work))
+    if role_evidence:
+        legacy=_local_identity_verdict(reference,frames[6:],speaker,primary=True)
+        if (len(set(legacy['same_person_frames']))<4 or legacy.get('watermark_texts')
+                or legacy.get('confidence',0)<.75):
+            raise VisualQualityError('对谈全片交叉复核不足')
+        role_evidence.update(legacy_same=legacy['same_person_frames'],sampling_grid='six_equal_bin_centers')
+        frames=frames[:6]
     verdict=_local_identity_verdict(reference,frames,speaker,primary=True)
     if dialogue_footer:
         if target_times is not None or identity_region is None or speaker!='林园':
@@ -6229,7 +6292,7 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
         from wide_dialogue import recheck
         verdict=recheck(reference,frames,verdict,_local_face_models(),max(.45,LOCAL_FACE_COSINE_THRESHOLD))
     same={i for i in verdict.get('same_person_frames',[]) if type(i) is int and 1<=i<=6}
-    proof={**verdict,'version':1,'speaker':speaker,'sample_count':6,
+    proof={**verdict,**role_evidence,'version':1,'speaker':speaker,'sample_count':6,
            'primary_face':True,'media_sha256':_file_sha256(final),
            'sampling_scope':'verified_guest_turns' if target_times is not None else 'whole_timeline',
            'sample_times':times,'identity_region':rect}
@@ -6766,7 +6829,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 raise
             from wide_dialogue import plan
             strategy,crop_w,crop_h,border_proof,native_plan,landscape_proof=deferred_wide
-            proposal=plan(native_preview,crop_w,crop_h,native_landscape_detector)
+            def check_dialogue_roles():
+                from dialogue_roles import audit
+                return audit(native_preview,dict(width=crop_w,height=crop_h),
+                             _download_speaker_reference(speaker,work),_local_face_models(),
+                             max(.45,LOCAL_FACE_COSINE_THRESHOLD),preview=True)
+            proposal=plan(native_preview,crop_w,crop_h,native_landscape_detector,check_dialogue_roles)
             verify_review_tiled_source_marks(native_preview,0,geometry_duration,
                                              work/f'dialogue-marks{suffix}.json')
             landscape_proof={**landscape_proof,'dialogue_footer':proposal}
@@ -6935,7 +7003,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 final,work,speaker,api_key,suffix,
                 live_region=dict(x=0,y=0,width=final_w,height=int(final_h*.8)),
                 identity_region=dict(x=0,y=0,width=final_w,height=final_h),
-                **({'dialogue_footer':True} if dialogue_footer else {}))
+                **({'dialogue_footer':True,'dialogue_region':(
+                    proposal['source_region'] if proposal.get('role_review') else None)} if dialogue_footer else {}))
             live_checks['corner_review']=dict(version=2026091301,passed=True,sampled_frames=6,
                 media_sha256=_file_sha256(final),policy='platform_or_persistent_text')
     if external_logos:

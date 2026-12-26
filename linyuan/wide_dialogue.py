@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 
-def plan(preview, width, height, detector_factory):
+def plan(preview, width, height, detector_factory, role_check=None):
     """Keep all camera cuts. Add the existing one-line caption strip below the image."""
     import cv2
     from presentation import footer_layout_for
@@ -17,6 +17,7 @@ def plan(preview, width, height, detector_factory):
     detector=detector_factory()
     cap=cv2.VideoCapture(str(preview))
     seen=pairs=singles=0
+    gaps=[]
     try:
         expected=int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         while True:
@@ -25,6 +26,10 @@ def plan(preview, width, height, detector_factory):
             if frame.shape[:2]!=(height,width):
                 raise ValueError('横屏复核尺寸不一致')
             faces=detector(frame)
+            if (faces is None or len(faces)==0) and role_check and len(gaps)<2:
+                gaps.append(seen)
+                seen+=1
+                continue
             if faces is None or len(faces) not in (1,2):
                 raise ValueError('未能完整识别对谈人物')
             for face in faces:
@@ -39,7 +44,13 @@ def plan(preview, width, height, detector_factory):
         cap.release()
     if expected!=seen or seen<6 or pairs<2 or singles<2:
         raise ValueError('缺少完整对谈与近景证据')
-    return dict(mode='native_dialogue_footer_v1',samples=seen,pairs=pairs,
+    extra={}
+    if gaps:
+        audit=role_check()
+        if audit['samples']!=seen or audit['counts']['insert']!=len(gaps):
+            raise ValueError('插图时间与人物记录不符')
+        extra['role_review']=audit
+    return dict(**extra,mode='native_dialogue_footer_v1',samples=seen,pairs=pairs,
                 closeups=singles,source_region=layout['source_region'],canvas=layout['canvas'],
                 final_quality_approved=False)
 
