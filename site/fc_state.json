@@ -263751,7 +263751,40 @@
    "quality_reprocess_artifact_id": null,
    "last_retry": 1798271075,
    "reprocessing_quality": true,
-   "quality_failure": "同场多版本定位完整问答重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "同场多版本定位完整问答重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-story-replay-0e494a6351",
+    "run_id": 51917239523,
+    "artifact_id": 17901830579,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b724eedf69f8b08389b923d491b66216a02d2797373a20698f9ba7dfab1cdb9d",
+     "duration_sec": 2577.2,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Sm4y1L7hX"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51917239523,
+    "artifact_id": 17901830579,
+    "name": "production-reject-ly-story-replay-0e494a6351",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -426401,6 +426434,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
    "ts": 1798272571,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论白酒估值，此处‘万宝路’为烟草品牌，与‘陈饮食商品’（疑似‘成瘾性商品’）的类比逻辑断裂，且前句提及‘三十七倍’后直接跳至具体品牌名，缺乏过渡，极可能是语音识别将‘成瘾性’或类似发音误转为‘万宝路’。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单字母'p'在金融语境下无明确指代，结合上下文‘三十个’，应为‘PE（市盈率）’的误识，属于单位/术语不明。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"‘过一千股价茅台’语义不通，疑似将‘超过一千亿市值的茅台’或类似表达误转，存在截断数值和含义不明问题。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"‘赚泡沫的钱，不醉’中‘不醉’不符合口语习惯，应为‘不追’或‘不醉’的误听，但结合语境‘赚泡沫的钱’后接否定动作，更可能是‘不追’被误识为‘不醉’，属于实际矛盾数字或含义不明的否定。\"}]"
+  },
+  {
+   "slug": "ly-story-replay-0e494a6351",
+   "key": "ly-story-replay-0e494a6351",
+   "video_id": "BV1Sm4y1L7hX",
+   "ts": 1798273608,
+   "error": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
  "reviewed_third_video_0910": {
