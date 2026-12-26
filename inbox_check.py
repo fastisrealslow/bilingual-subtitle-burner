@@ -110,6 +110,7 @@ def deliver(c,rows,answers,record,history,delay=45):
     from platform_collections import CollectionError
     public=Client(os.environ['BILIBILI_COOKIES'])
     public.session.cookies.clear()
+    public.session.headers.update(c.session.headers)
     public.session.headers.update(Referer='https://www.bilibili.com/',Origin='https://www.bilibili.com')
     last=0
     stats={}
@@ -121,7 +122,7 @@ def deliver(c,rows,answers,record,history,delay=45):
         if r.get('state')!=0 or r.get('invisible') or r.get('reply_control',{}).get('is_garbage'):continue
         time.sleep(max(0,last+delay-time.monotonic()))
         try:
-            status=check(public,r)
+            status=check(c,r)
         except CollectionError as e:
             if str(e) not in ('api_-404','api_12002','api_12022','api_12009'):raise
             status='not_public'
