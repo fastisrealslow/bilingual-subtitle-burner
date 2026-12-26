@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798319591,
+  "updated_at": 1798319823,
   "inventory_updated_at": 1798319578,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8982,
+      "shortfall": 1018
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 24,
-    "active_or_recovering_sources": 10,
+    "active_or_recovering_sources": 9,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -951,19 +951,19 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798319588,
-    "records": 25635,
-    "video_records": 22942,
+    "updated_at": 1798319820,
+    "records": 25649,
+    "video_records": 22956,
     "initial_candidates": 238,
     "duration_eligible_records": 9,
     "candidate_count": 9,
     "known_duration_candidates": 3,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 12577,
+      "speaker_unconfirmed": 12590,
       "already_attempted_or_cooling": 6595,
       "noise": 66,
-      "clip_title": 2196,
+      "clip_title": 2197,
       "no_video": 2693,
       "unrelated": 121,
       "reference_only": 1082,
@@ -1062,16 +1062,16 @@
   },
   "counts": {
     "complete": 272,
-    "failed": 4181,
+    "failed": 4186,
     "paused": 12,
-    "interrupted": 54,
+    "interrupted": 50,
     "excluded": 138,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 224,
     "retry_queued": 8,
     "unknown": 2,
-    "running": 2
+    "running": 1
   },
   "tasks": [
     {
@@ -84285,24 +84285,6 @@
       "run_updated_at": "2026-12-18T17:39:32Z"
     },
     {
-      "slug": "ly-1218-379c50",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"它指数一直是在往上走，中国的股市现在你离这个六千点还早着呢，哎，对呀，你这个有点就是和中国的经济啊，不相符的，嗯啊，所以现在我们认为中就是确实股民，你去调做一个调查，大部分股民是没有赚钱，嗯嗯啊，按照人数来说的，嗯啊，所以这个股市啊，确实我也很可怜这个，是吧？\", \"suspect_quote\": \"六千点\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"上下文提到“离这个六千点还早着呢”，结合林园一贯观点及 A 股历史，此处极可能为语音识别将“两千点”误作“六千点”，属于实际矛盾数字污染。\"}, {\"sentence_id\": 3, \"quote\": \"它指数一直是在往上走，中国的股市现在你离这个六千点还早着呢，哎，对呀，你这个有点就是和中国的经济啊，不相符的，嗯啊，所以现在我们认为中就是确实股民，你去调做一个调查，大部分股民是没有赚钱，嗯嗯啊，按照人数来说的，嗯啊，所以这个股市啊，确实我也很可怜这个，是吧？\", \"suspect_quote\": \"你去调做一个调查\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"口语中应为“去做一个调查”或“去搞一个调查”，“调做”系识别污染，非有效动词搭配。\"}, {\"sentence_id\": 4, \"quote\": \"啊，觉得中国股市是有，我我心有余力不足啊，我希望来一个大牛，是长长期期的，比如说多少年，十几年或者几年，按照中国经济这么发展，那应该让股民也分享这个，这个这个经济发展的成果，那可股市应该转。\", \"suspect_quote\": \"那应该让股民也分享这个\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“分享这个”后接“经济发展的成果”，口语中“这个”为填充词，但连读时易与下一句“那可股市应该转”粘连，导致断句污染，需核验是否应为“分享经济发展成果，那股市应该涨”。\"}, {\"sentence_id\": 5, \"quote\": \"那么中国股市的正解在于，就是因为发行价太高，估值太高了，嗯啊，估值太高，都给了一级市场的人赚赚走了，是吧？\", \"suspect_quote\": \"都给了一级市场的人赚赚走了\", \"kind\": \"ambiguous_number_or_negation\", \"reason\": \"“赚赚走了”系口语重复填充，但自动转写未处理为正常口语冗余，且“一级市场的人”在语境中可能指代不明（是否含机构、个人？），需核验原音确认是否为“给一级市场的人赚走了”或“给一级市场都赚走了”。\"}]",
-      "signature": {
-        "ts": 1797616038,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50353218727,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50353218727",
-      "run_started_at": "2026-12-18T17:47:17Z",
-      "run_updated_at": "2026-12-18T18:19:56Z"
-    },
-    {
       "slug": "ly-1218-26d208",
       "status": "failed",
       "detail": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
@@ -93718,11 +93700,11 @@
     },
     {
       "slug": "ly-1226-7c633a",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无结构不完整问题。嘉宾从行业景气度、与基建地产的关系、泡沫判断、买入持有策略到回本期计算，论述链条完整，结尾以'回本期我们算了下，大概是十五年，我是有依据的啊，这个是数字说话的'自然收束。；原文问题：[[\"我是从六零七年、二零零七年以后，我们再，再不买入酒类的股票，基本上没有买入。\", \"'六零七年'疑为'二零零七年'的口误或识别错误，但紧接'二零零七年以后'已明确年份，不影响理解。\"], [\"啊，就是我们平时做一些观察，发现现在做酱酒的人多那么，这种龙香型的酒，当然还是肯定现在目前还是占这个主要的地位。\", \"'龙香型'疑为'浓香型'的同音识别错误，影响对酒类分类的理解，需听音确认。\"], [\"那么这就给龙香型的企业，它提出一个就是，要顺应市场。\", \"'龙香型'同上，疑为'浓香型'。\"], [\"啊，当年五粮液也搞了一个叫什么酒，酒反正是卖的也不便宜酱酒，后来就是不了了之了。\", \"'酒反正是卖的也不便宜酱酒'语序混乱，'酱酒'位置不自然，可能影响对五粮液酱酒项目描述的完整理解。\"], [\"啊，也不排除接下来两三年它还能临临跑这个。\", \"'临临跑'疑为'领跑'的识别错误，影响对酒类能否领跑A股判断的理解。\"], [\"那么，作用我们投资者到底现在应该不应该再去再去关注这个九类板块啊？\", \"'作用'疑为'作为'，'九类'疑为'酒类'，均为同音识别错误，影响理解。\"]]",
       "signature": {
         "ts": 1798318563,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93754,11 +93736,11 @@
     },
     {
       "slug": "ly-1218-47033b",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由和结论均完整呈现，从判断位置不高到解释牛市方向再到收束发基金原因，逻辑链完整，无切断或未回答问题。；原文问题：[[\"这个通过这一六年、一七年的这个运作，我们判断现在这个点位大概率事件是呃，牛熊交替的时候啊，接下来是牛熊，呃，熊市啊，牛市对。\", \"「接下来是牛熊，呃，熊市啊，牛市对」中「牛熊」与「熊市」「牛市」的交替表述存在口吃/自我纠正，但结合上下文（「往牛市里面走」）可判断嘉宾最终表达为将进入牛市，不影响理解。\"]]",
       "signature": {
         "ts": 1798318584,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93772,11 +93754,11 @@
     },
     {
       "slug": "ly-1218-3ac407",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾从回答'为什么贵'到给出持有理由（规模小、等长大就不是大老板），再到结论'我持有这是我坚定的'，逻辑链完整。后续关于市场风险与点位的讨论属于同主题延伸，不影响核心回答的完整性。；原文问题：[[\"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"'全全中国'中重复的'全'可能是口吃或字幕识别问题，不影响理解但需确认是否为'全中国'的误识别\"], [\"就我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小的。\", \"'全全就全球'中重复的'全'和'就'可能是口吃或识别问题，'跟全全就全球同样的公司级别的公司去比较'语义上应为'跟全球同样的公司级别的公司去比较'，重复词不影响理解但需确认\"], [\"我急涨，我等他长大了，我早不是大老板了。\", \"'我早不是大老板了'中'大老板'指代不明确——是指嘉宾自己还是指公司成为行业巨头？结合上下文应理解为'等它长大了，我早就不是（它的）大老板（股东）了'，但表述略模糊\"], [\"嗯，嗯，因为这个赚，这个市场啊，能够赚钱的公司太少。\", \"'这个赚'疑似不完整或识别错误，可能应为'这个赚（钱）'或'因为赚'，语义上可推断但存在识别疑点\"]]",
       "signature": {
         "ts": 1798318594,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93790,11 +93772,11 @@
     },
     {
       "slug": "ly-1218-b9b1de",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点句（2）本身同时包含判断标准和结论，理由与结论一体，无需额外总结句。后续句子（3-5）虽补充'过往判断没错误'，但属于同一论证的延伸，不影响核心表达的完整性。；原文问题：[[\"也前几年啊，我们看着香港楼市，套住的人啊，套住的是这眼前大白的不起。\", \"'套住的是这眼前大白的不起'语义不明，'眼前大白'疑似识别错误，可能指代特定人群或概念，影响该例证的理解。\"], [\"嗯，知道的，明天该是什么样，都是毕业的啊，明天是，这我们和你只有一个，毕业只有一个，我们都是，就是。\", \"'都是毕业的啊，明天是，这我们和你只有一个，毕业只有一个'语义完全不通，疑似严重识别错误，无法确定原意。\"], [\"但是我们判断不了底，问年代。\", \"'问年代'语义不明，可能为'稳年代'或其他同音误识别，影响该句理解。\"], [\"那么我们最主要的在牛市里面就是要持有，百分之十，这是有最关键的。\", \"'持有，百分之十'中'百分之十'指代不明，可能指仓位比例或特定品种，影响操作建议的理解。\"], [\"那么你可能就是说，在牛市初期、中期、晚期，它持有的品种或者炒作，就是我们讲炒作的品种，跟市场秩序区，这个区别啊，就是非常之巨大。\", \"'跟市场秩序区'语义不明，'秩序区'疑似识别错误，可能指'操作区间'或其他概念，影响牛市不同阶段区别这一关键论述的理解。\"]]",
       "signature": {
         "ts": 1798318605,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93826,11 +93808,11 @@
     },
     {
       "slug": "ly-1218-1154bd",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（阿里巴巴投资者亏损）、理由（发行价炒高→高位买入→强制私有化按发行价→全部亏损）和结论（都是亏损的记录）在片内完整呈现，无切断或未回答的新问题。；原文问题：[[\"他说：他儿子的妈，阿里巴巴亏了七八千万，那是深圳的老股民啊，很有钱的人，是吧？\", \"「他儿子的妈」表述明显不自然，疑为同音误识别（如「他儿子他妈」或「他儿子他妈的」等），该实体指代不清，可能影响对故事人物关系的理解，需听音确认。\"]]",
       "signature": {
         "ts": 1798319126,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93840,15 +93822,15 @@
       "run_id": 52008554040,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52008554040",
       "run_started_at": "2026-12-26T21:05:26Z",
-      "run_updated_at": "2026-12-26T21:05:35Z"
+      "run_updated_at": "2026-12-26T21:11:57Z"
     },
     {
       "slug": "ly-1218-da3f3e",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾完整回答了重回股市的时间节点、资金来源（房地产变现及股票上市）以及重回股市的原因（一直关注股市，感觉牛市要来）。虽然中间穿插了早期入市和深发展炒作的回忆，但整体叙事逻辑连贯，核心问题得到了回答。；原文问题：[[\"就把那个两百万深发展一给接了以后，这个当时深发展就几个月，加上除权，田权涨了三十二倍。\", \"“田权”疑似“填权”的误识，且“一千万四十了”表述不清，可能影响对具体收益数字的理解，需核对音频。\"]]",
       "signature": {
         "ts": 1798319137,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93858,7 +93840,25 @@
       "run_id": 52008576821,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52008576821",
       "run_started_at": "2026-12-26T21:05:37Z",
-      "run_updated_at": "2026-12-26T21:05:45Z"
+      "run_updated_at": "2026-12-26T21:12:06Z"
+    },
+    {
+      "slug": "ly-1218-379c50",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798319763,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 52009806695,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52009806695",
+      "run_started_at": "2026-12-26T21:16:02Z",
+      "run_updated_at": "2026-12-26T21:16:11Z"
     }
   ],
   "runs": {
@@ -140316,14 +140316,14 @@
       "display_title": "中文源出片 · ly-1218-2f77dd"
     },
     "ly-1218-379c50": {
-      "id": 50353218727,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-18T17:47:17Z",
-      "updated_at": "2026-12-18T18:19:56Z",
-      "run_started_at": "2026-12-18T17:47:17Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50353218727",
-      "run_number": 7398,
+      "id": 52009806695,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-26T21:16:02Z",
+      "updated_at": "2026-12-26T21:16:11Z",
+      "run_started_at": "2026-12-26T21:16:02Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52009806695",
+      "run_number": 8076,
       "display_title": "中文源出片 · ly-1218-379c50"
     },
     "ly-1218-00ac8c": {
@@ -146145,28 +146145,6 @@
       "run_number": 8068,
       "display_title": "中文源出片 · ly-1226-7c633a"
     },
-    "ly-1218-da3f3e": {
-      "id": 52008576821,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-26T21:05:37Z",
-      "updated_at": "2026-12-26T21:05:45Z",
-      "run_started_at": "2026-12-26T21:05:37Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52008576821",
-      "run_number": 8075,
-      "display_title": "中文源出片 · ly-1218-da3f3e"
-    },
-    "ly-1218-1154bd": {
-      "id": 52008554040,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-26T21:05:26Z",
-      "updated_at": "2026-12-26T21:05:35Z",
-      "run_started_at": "2026-12-26T21:05:26Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52008554040",
-      "run_number": 8074,
-      "display_title": "中文源出片 · ly-1218-1154bd"
-    },
     "ly-1218-47033b": {
       "id": 52007495859,
       "status": "completed",
@@ -146177,6 +146155,45 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52007495859",
       "run_number": 8070,
       "display_title": "中文源出片 · ly-1218-47033b"
+    },
+    "ly-1218-da3f3e": {
+      "id": 52008576821,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-26T21:05:37Z",
+      "updated_at": "2026-12-26T21:12:06Z",
+      "run_started_at": "2026-12-26T21:05:37Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52008576821",
+      "run_number": 8075,
+      "display_title": "中文源出片 · ly-1218-da3f3e"
+    },
+    "ly-1218-1154bd": {
+      "id": 52008554040,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-26T21:05:26Z",
+      "updated_at": "2026-12-26T21:11:57Z",
+      "run_started_at": "2026-12-26T21:05:26Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52008554040",
+      "run_number": 8074,
+      "display_title": "中文源出片 · ly-1218-1154bd"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 24,
+    "at_least_120s": 5,
+    "unknown_or_conflicting": 0,
+    "share": 0.20833333333333334,
+    "required_at_current_total": 15,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-19T21:17:03+00:00",
+      "end": "2026-12-26T21:17:03+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
