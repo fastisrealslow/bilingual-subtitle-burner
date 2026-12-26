@@ -261369,8 +261369,8 @@
    "publish_time": "2022-11-28T09:43:54+00:00",
    "production_failure_summary": {
     "slug": "ly-1226-3bd4ee",
-    "run_id": 51884831781,
-    "artifact_id": 17887794405,
+    "run_id": 51893901734,
+    "artifact_id": 17891551513,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -261390,15 +261390,15 @@
      },
      {
       "stage": "part-quality",
+      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+     },
+     {
+      "stage": "part-quality",
       "reason": "完整观点验收未通过：complete_argument；完整性理由：虽然包含个人经历描述和因果解释，但核心内容是对‘家庭支持’这一提问的回应，而非独立的观点判断或投资结论。结尾句‘那您从当年的八千元到二零零七年的时候，已经有了二十亿的规模。’是一个事实陈述，并非对前述经历的总结性判断或对未来/策略的完整表达。若作为独立成片，缺少明确的观点主张（如‘我认为风险意识很重要’或‘我当时的做法是……'），仅停留在回忆和解释层面，且结尾未形成完整的观点闭环，属于‘必要论述被切断’或‘缺乏核心观点’的情况。；原文问题：[]"
      },
      {
       "stage": "part-quality",
-      "reason": "该镜头未核实林园，不能切换到其他人"
-     },
-     {
-      "stage": "part-quality",
-      "reason": "该镜头未核实林园，不能切换到其他人"
+      "reason": "成片动态窗口目标人物不足5/6帧：4/6"
      },
      {
       "stage": "part-quality",
@@ -261422,11 +261422,12 @@
      }
     ]
    },
-   "source_check_report_id": 17887794405,
-   "source_check_run_id": 51884831781,
+   "source_check_report_id": 17891551513,
+   "source_check_run_id": 51893901734,
    "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1798260912
   },
   {
    "video_id": "https://f.video.weibocdn.com/4EH6a9Cjlx07KfVrwMfK0104120drTcV0E050.mp4",
@@ -261464,7 +261465,40 @@
    "quality_reprocess_artifact_id": 16679193154,
    "last_retry": 1798258074,
    "reprocessing_quality": true,
-   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-story-replay-178a0342f9",
+    "run_id": 51894601580,
+    "artifact_id": 17891293403,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c999632b30f21d1d066b2eb7b70faf64e9719623646bfa3fd0b72c57db75ec9d",
+     "duration_sec": 2282.92,
+     "resolution": {
+      "width": 1280,
+      "height": 626,
+      "short_edge": 626
+     },
+     "source_url": "https://m.weibo.cn/detail/4623469323489874"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51894601580,
+    "artifact_id": 17891293403,
+    "name": "production-reject-ly-story-replay-178a0342f9",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/m5KrEmDEgx086yvkgIiQ0104120avsB80E040.mp4",
@@ -261502,7 +261536,40 @@
    "quality_reprocess_artifact_id": 16684574574,
    "last_retry": 1798258322,
    "reprocessing_quality": true,
-   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-story-replay-e5047589da",
+    "run_id": 51895037736,
+    "artifact_id": 17891926347,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "249e3534c1d6ff00e2c439a0611c1b82c756d16c666fdb56a0e6bed31e06f8c7",
+     "duration_sec": 2522.45,
+     "resolution": {
+      "width": 1368,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/4917147392543509"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1964.24s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51895037736,
+    "artifact_id": 17891926347,
+    "name": "production-reject-ly-story-replay-e5047589da",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1964.24s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "BV1zYksY1EMN",
@@ -261642,7 +261709,40 @@
    "quality_reprocess_artifact_id": 16784702214,
    "last_retry": 1798258792,
    "reprocessing_quality": true,
-   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-story-replay-69b4bdfaa0",
+    "run_id": 51895864859,
+    "artifact_id": 17891109913,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c0952fb379717cb88e19344689b2ac16785b0ae72e8cb9fe850ff148b5ffaee3",
+     "duration_sec": 2225.42,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5262539200135475"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51895864859,
+    "artifact_id": 17891109913,
+    "name": "production-reject-ly-story-replay-69b4bdfaa0",
+    "retained": true
+   },
+   "last_error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -422879,6 +422979,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/N8H1hIeOlx08v42SLRN60104120aVsDZ0E040.mp4",
    "ts": 1798258590,
    "error": "单人取景仍包含其他人物"
+  },
+  {
+   "slug": "ly-story-replay-69b4bdfaa0",
+   "key": "ly-story-replay-69b4bdfaa0",
+   "video_id": "https://f.video.weibocdn.com/o0/N8H1hIeOlx08v42SLRN60104120aVsDZ0E040.mp4",
+   "ts": 1798259110,
+   "error": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+  },
+  {
+   "slug": "ly-story-replay-e5047589da",
+   "key": "ly-story-replay-e5047589da",
+   "video_id": "https://f.video.weibocdn.com/u0/m5KrEmDEgx086yvkgIiQ0104120avsB80E040.mp4",
+   "ts": 1798259111,
+   "error": "整段取景预检：源 1964.24s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-story-replay-178a0342f9",
+   "key": "ly-story-replay-178a0342f9",
+   "video_id": "https://f.video.weibocdn.com/4EH6a9Cjlx07KfVrwMfK0104120drTcV0E050.mp4",
+   "ts": 1798259111,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
