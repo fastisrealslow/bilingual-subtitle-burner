@@ -3931,6 +3931,20 @@ readable必须同时覆盖标题和封面：分别作为陌生观众读一遍，
     return prompt
 
 
+def story_title_units(lines, speaker):
+    """Read whole sentences for title evidence without changing the displayed cues."""
+    import jieba
+    from title_rewrite import answer_reading_units
+    # Jieba can label 美股 as a measure word. Tag the market abbreviations
+    # as abbreviations (j), never as company names. The guest evidence binder
+    # must still find the literal market in the selected speaker's answer.
+    text = ''.join(lines)
+    for market in ('美股', '港股', 'A股'):
+        if market in text:
+            jieba.add_word(market, tag='j')
+    return answer_reading_units(lines, speaker)
+
+
 def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
               existing_titles=None, require_quote=True, reviewed_title=None, reviewed_cover=None,
               source_sha256=None, prefer_reviewed_quote=False, story_evidence=None):
@@ -4068,8 +4082,11 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
         (work/f'title_response{suffix}-{title_call_number}.txt').write_text(response)
         return response
     try:
+        title_units=[cues[i]['text'] for i in sel]
+        if story_evidence and story_evidence.get('kind')=='personal_story':
+            title_units=story_title_units(title_units,speaker)
         d=generate(transcript_text,speaker,existing_titles or [],structured_model=title_model,
-                   preferred=reviewed_title,source_cues=[cues[i]['text'] for i in sel],
+                   preferred=reviewed_title,source_cues=title_units,
                    **({'editorial_focus':__import__('publishing_experiment').title_focus(story_evidence)} if story_evidence else {}),
                    **({'prefer_reviewed_quote':True} if prefer_reviewed_quote else {}),
                    **({'answer_focus':True,'answer_subject':os.environ.get('LINYUAN_TITLE_DRAFT_PROFILE')=='answer_subject'} if speaker=='林园' and os.environ.get('LINYUAN_TITLE_DRAFT_PROFILE') in ('answer_focus','answer_subject') else {}))
