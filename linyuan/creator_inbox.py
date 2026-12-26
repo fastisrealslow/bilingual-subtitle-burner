@@ -149,7 +149,7 @@ import base64,gzip,secrets
 from cryptography.hazmat.primitives import serialization,hashes
 from cryptography.hazmat.primitives.asymmetric import padding
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-def seal(report):
+def seal(report,tag='SEALED_REPORT'):
     pub=serialization.load_pem_public_key(b"""-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt2o4XpgttgORb1Ln649S
 URDA8UrdDH/RDR+rb8cqRh2waM2erA0SnjyujUi8dSLZUJ2sSjFhMCQDvdfwR/ko
@@ -165,7 +165,7 @@ kQIDAQAB
     iv=secrets.token_bytes(12)
     enc=AESGCM(key).encrypt(iv,gzip.compress(json.dumps(report,ensure_ascii=False).encode()),None)
     body=base64.b64encode(wrapped+iv+enc).decode()
-    for i in range(0,len(body),2400): print("SEALED_REPORT",body[i:i+2400])
+    for i in range(0,len(body),2400): print(tag,body[i:i+2400])
 
 def allowed(r,history):
     previous=history.get(receipt_key(r))
@@ -184,9 +184,20 @@ def report(rows,history,answers):
                         parent=(q.get('content') or {}).get('message','')))
     return out
 
+def post_feedback(response,**kwargs):
+    if response.request.method=='POST' and response.request.path_url.split('?')[0]=='/x/v2/reply/add':
+        try:
+            result=response.json()
+            if result.get('code')!=0:
+                print('submission rejected',result.get('code'),flush=True)
+                seal({'message':str(result.get('message',''))[:180]},'SEALED_ERROR')
+        except Exception:
+            print('no readable submission response',flush=True)
+
 def run():
     c=Client(os.environ['BILIBILI_COOKIES'])
     c.session.headers.update({'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'})
+    c.session.hooks['response'].append(post_feedback)
     rows=scan(c)
     history,record=ledger()
     answers=json.loads(Path('linyuan/creator_answers.json').read_bytes())
