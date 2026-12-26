@@ -63,3 +63,50 @@ def clean_corner(image, box, minor, face, detector):
         view.paste(patch.filter(ImageFilter.GaussianBlur(min(patch.size)*.38)),
                    zone,mask.filter(ImageFilter.GaussianBlur(radius)))
     return view,[list(z) for z in zones]
+
+
+def caption_gap(rows, frame_index):
+    """Localize changing speech captions only. Keep titles, credits and static text."""
+    def subtitle(row):
+        a,b,c,d=row['rect']
+        return (.80<=b<d<=.96 and d-b<=.10 and .30<(a+c)/2<.70
+                and c-a>=.12 and float(row['confidence'])>=.75
+                and len(re.findall(r'[\u4e00-\u9fff]',row['text']))>=4
+                and not re.search(r'[@©]|来源|版权|授权|禁止|转载|声明|风险|建议|未经|复利|视频|投资有|仅供',row['text']))
+    if any(r['frame']==frame_index and r['rect'][3]>.79
+           and r['rect'][0]<.73 and r['rect'][2]>.27 for r in rows):
+        return rows
+    candidates=[r for r in rows if subtitle(r)]
+    if (len({r['frame'] for r in candidates})<3 or len({r['text'] for r in candidates})<3
+            or max(r['rect'][1] for r in candidates)-min(r['rect'][1] for r in candidates)>.03):
+        return rows
+    from collections import Counter
+    count=Counter(r['text'] for r in candidates)
+    return [r for r in rows if not subtitle(r) or count[r['text']]>=len(candidates)/2]
+
+
+def check_caption_gap(frame, engine):
+    """Independently re-read the lower band at full resolution before accepting."""
+    band=frame[int(frame.shape[0]*.69):]
+    try:
+        result,_=engine(band,use_det=True,use_rec=True,use_cls=True)
+    except (RuntimeError,TypeError) as exc:
+        raise ValueError('字幕空档 OCR 未完成') from exc
+    for item in result or []:
+        if (len(item)!=3 or not isinstance(item[1],str) or
+                (float(item[2])>=.50 and re.search(r'\w',item[1]))):
+            raise ValueError('字幕空档复核仍有文字')
+
+
+def centered_window(box, face, width, height, marks, crop):
+    """Prefer a slightly tighter native frame if it recenters a displaced face."""
+    cx=face[0]+face[2]/2
+    def offset(b):
+        return abs((cx-b[0])/b[2]-.5)
+    if box[2]<=960 or offset(box)<.12:
+        return box
+    try:
+        smaller=crop(face,width,height,marks,maximum_width=960)
+    except ValueError:
+        return box
+    return smaller if offset(smaller)+.04<offset(box) else box

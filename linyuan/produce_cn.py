@@ -4253,7 +4253,8 @@ def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
     previous=max(matched,key=lambda r:(r[0],r[1],r[2]))
     def preference(row):
         if scene_quality:
-            return row[6] is not None and row[6]<=.20,row[0],row[1],row[2]
+            # Prefer a publishable match before comparing head pose.
+            return row[0]>=.45,row[6] is not None and row[6]<=.20,row[0],row[1],row[2]
         # Prefer detail within a narrow band of equally credible matches.
         # Never let a sharp but marginal identity displace a reliable one.
         return row[0] >= strongest-.04, min(row[1],110), row[0], row[2]
@@ -4395,19 +4396,6 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 return 'scene',None
             except VisualQualityError as exc:
                 errors.append('段内停顿：'+str(exc))
-    if (story_cues and retained_only and not allow_editorial_fallback and len(distinct_intervals)==1
-            and any('避开来源文字' in msg or '持久角标' in msg for msg in errors)):
-        import signal
-        left=signal.getitimer(signal.ITIMER_REAL)[0] if hasattr(signal,'getitimer') else 0
-        if not left or left>=120:
-            try:
-                make_cover(src,start,end,title,speaker,out_path,style='scene',
-                           reference_path=reference_path,clean_scene_crop=True,
-                           allow_editorial_fallback=False,story_corner_retry=True)
-                print('[现场封面] 原片角落复核通过，保留同段人脸及完整成片质检',flush=True)
-                return 'scene',None
-            except (ValueError,VisualQualityError) as exc:
-                errors.append('角落复检：'+str(exc))
     if source_duration and not retained_only:
         import signal
         ordered=sorted(distinct_intervals)
@@ -4466,7 +4454,7 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
 
 def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                video_filter="", preferred_time=None, reference_path=None, style="photo",
-               allow_editorial_fallback=False, clean_scene_crop=False, adjacent_to=None, story_corner_retry=False):
+               allow_editorial_fallback=False, clean_scene_crop=False, adjacent_to=None):
     """封面:抽帧 → 人脸检测裁切 → 16:9 → 底部渐变 → 标题大字。
 
     竖屏视频也输出 16:9 横屏封面(2026-08-23 修复):B站封面信息流是横屏显示,
@@ -4535,11 +4523,8 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         # The unchanged multi-frame OCR gate runs again on the actual crops.
         marks=detect_corner_logos_in_images(frames)
         evidence=json.loads((frames[0].parent/'corner_ocr.json').read_text())['evidence']
-        if story_corner_retry:
-            from story_corner_crop import exclusions, clean_corner
-            logos=list(marks)
-            detector=cv2.FaceDetectorYN.create(str(_local_face_models()[0]),'',(320,320),
-                                               score_threshold=.65,nms_threshold=.3,top_k=5000)
+        logos=list(marks)
+        detector=None
         marks+=source_edge_text_exclusions(evidence)
         # The video crop already handles encoded borders, but native covers
         # intentionally sample the ORIGINAL mother. Propose the same measured
@@ -4555,20 +4540,44 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
             raise VisualQualityError(f'现场封面黑边预检未通过：{exc}') from exc
         marks+=border_marks
         cleaned=[];errors=[]
-        for frame_index,original in enumerate(frames):
+        # Preserve the plain crop first. Only revisit rejected originals if
+        # no normal crop worked. Reuse decoded pixels and OCR across layouts,
+        # including direct stock replays, without another ffmpeg pass.
+        deferred={}
+        def candidates():
+            import signal
+            for index in range(len(frames)):
+                yield index,False
+            if cleaned or not deferred or adjacent_to is not None:return
+            for index in deferred:
+                left=signal.getitimer(signal.ITIMER_REAL)[0] if hasattr(signal,'getitimer') else 0
+                if 0<left<120:return
+                yield index,True
+        for frame_index,corner_retry in candidates():
+            original=frames[frame_index]
             target=None
             try:
-                _,face,_=identify_cover([original])
+                if corner_retry:
+                    face=deferred[frame_index]
+                else:
+                    _,face,_=identify_cover([original])
                 image=Image.open(original).convert('RGB');w,h=image.size
-                local=list(marks);frame=cv2.imread(str(original))
+                local=list(marks);frame=pixels[frame_index]
                 # Incidental side text belongs to this decoded frame. A
                 # projector/poster in a wide shot is not an overlay on the
-                # following close-up. Persistent logos, caption bands and
-                # measured borders and top/bottom writing remain shared;
-                # final OCR still runs.
+                # following close-up. Only changing captions can be localized
+                # after independent OCR. Logos and borders remain shared.
                 zones=[]
-                if story_corner_retry:
-                    local,minor=exclusions(evidence,frame_index,local,logos)
+                if corner_retry:
+                    import numpy as np
+                    from story_corner_crop import (exclusions, clean_corner, caption_gap,
+                                                   check_caption_gap, centered_window)
+                    if detector is None:
+                        detector=cv2.FaceDetectorYN.create(str(_local_face_models()[0]),'',(320,320),
+                            score_threshold=.65,nms_threshold=.3,top_k=5000)
+                    rows=caption_gap(evidence,frame_index)
+                    local=logos+border_marks+source_edge_text_exclusions(rows)
+                    local,minor=exclusions(rows,frame_index,local,logos)
                 else:
                     for rect in source_frame_edge_text_exclusions(evidence,frame_index):
                         if rect not in local:local.append(rect)
@@ -4593,8 +4602,13 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                                 or w<960 or h<540 or border_marks):
                             raise
                         x,y,cw,ch=0,0,w,h
-                    if story_corner_retry:
+                    if corner_retry:
+                        if rows is not evidence:
+                            x,y,cw,ch=centered_window((x,y,cw,ch),face,w,h,local,scene_cover_crop)
                         candidate,zones=clean_corner(image,(x,y,cw,ch),minor,face,detector)
+                        if rows is not evidence:
+                            check_caption_gap(cv2.cvtColor(np.asarray(candidate),
+                                                           cv2.COLOR_RGB2BGR),_ocr())
                         candidate.save(target)
                     else:
                         image.crop((x,y,x+cw,y+ch)).save(target)
@@ -4610,8 +4624,9 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                     source_frame_sha256=_file_sha256(original),method='measured_overlay_avoidance_real_pixels',
                     source_second=frame_times[original],source_interval=[seg_start,seg_end],
                     source_filter_applied=bool(video_filter))
-                if story_corner_retry:
-                    scene_crops[str(target)].update(corner_review_version=1,corner_softening_boxes=zones)
+                if corner_retry:
+                    scene_crops[str(target)].update(corner_review_version=2,corner_softening_boxes=zones,
+                        caption_gap_rechecked=rows is not evidence)
                     if zones:
                         scene_crops[str(target)].update(method='real_crop_with_local_background_softening',
                                                         source_filter_applied=True)
@@ -4622,8 +4637,10 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 cleaned.append(target)
             except (ValueError,VisualQualityError) as exc:
                 errors.append(str(exc))
+                if not corner_retry and target is not None and '避开来源文字' in str(exc):
+                    deferred[frame_index]=face
                 if target is not None:target.unlink(missing_ok=True)
-            finally:original.unlink(missing_ok=True)
+        for original in frames:original.unlink(missing_ok=True)
         if not cleaned:raise VisualQualityError('现场封面原像素取景未通过：'+'；'.join(dict.fromkeys(errors)))
         frames=cleaned
     # One dirty sample must not discard other clean, living expressions from
@@ -4645,12 +4662,14 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
             for frame in clean_frames:frame.unlink(missing_ok=True)
             raise VisualQualityError('封面组帧仍有无法安全逐帧排除的持久角标')
         frames=clean_frames
+        if not frames:
+            raise VisualQualityError('封面逐帧复检均有来源角标')
 
     initial_identity_error=None
     try:
         best_frame,best_face,identity_proof=identify_cover(frames)
     except VisualQualityError as exc:
-        if '未找到与林园参考照匹配的人脸' not in str(exc):
+        if clean_scene_crop or '未找到与林园参考照匹配的人脸' not in str(exc):
             raise
         initial_identity_error=exc
         identity_proof={}
@@ -4741,6 +4760,10 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 Path(str(out_path)+'.identity.json').write_text(json.dumps(
                     {**current_identity,'scene_candidates_tried':len(scene_attempts)+1},ensure_ascii=False,indent=2))
                 for frame in frames:frame.unlink(missing_ok=True)
+                repair=scene_crops.get(str(current_frame),{})
+                if repair.get('corner_review_version'):
+                    print(f"[封面] 同段复检通过 {repair['source_second']:.3f}s "
+                          f"局部柔化={len(repair['corner_softening_boxes'])} 字幕空档={repair['caption_gap_rechecked']}",flush=True)
                 print(f'[封面] {out_path.name} 使用本段核验现场画面')
                 return
         scene_fallback_reason=(scene_attempts[0]['error'] if scene_attempts
