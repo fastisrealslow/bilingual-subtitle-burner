@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Reassess original story after same-frame caption recovery
+      - name: Recover verified interview after host cut with new wide layout
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,37 +29,31 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python -m pytest -q tests/test_linyuan_story_corner_crop.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_production_history.py
+          python -m pytest -q tests/test_linyuan_wide_dialogue.py tests/test_linyuan_safe_portrait_preference.py tests/test_linyuan_story_corner_crop.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_production_history.py
           python - <<'PY'
           import sys, json, time, re, hashlib
           from pathlib import Path
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
           from source_admission_guard import restriction
-          targets=[["ly-1213-b976be","landscape","caption-gap-recovery-v2"]]
+          targets=[["ly-1214-b1c0de","landscape","wide-dialogue-v1"]]
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
           def recover():
               state=F.load_state()
               stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
               ready=F.source_inventory(state,stock)
-              if sum(ready["ordinary_ready"].values())<4 or not ready['inventory_fresh'] or sum(ready['experiment_ready'].values())>=2: return 'no deficit or stale'
+              if not ready['inventory_fresh'] or sum(ready['experiment_ready'].values())>=2: return 'no deficit or stale'
               for slug,layout,tag in targets:
                   e=next((a for a in reversed(state['dispatched']) if a['slug']==slug),None)
-                  delivery=next((r for r in json.loads(Path('linyuan/historical_queue.json').read_text()) if r['slug']==slug),None)
-                  if not e or not delivery or e.get('failed') or e.get('uploading') or e.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS or not F.publisher_code_is_current() or not F.experiment.production_preparing():
+                  delivery=next((r for r in stock['artifacts'] if r['slug']==slug),None)
+                  if not e or not delivery or not F.inventory_record_current(delivery) or e.get('failed') or e.get('uploading') or e.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS or slug in state.get('published',{}):
                       print('ineligible',slug);continue
                   url=e['source_url']
-                  h=delivery['source_sha256']
-                  if delivery['url']!=url or delivery['run_id']!=49128057227 or delivery['artifact_id']!=16684574574 or h!='249e3534c1d6ff00e2c439a0611c1b82c756d16c666fdb56a0e6bed31e06f8c7':
-                      print('not current',slug);continue
-                  if restriction(url,seeds) or e.get('author') in F.COMPETITOR_AUTHORS or any(x['slug'] in F.REVIEW_PAUSED_SLUGS or x.get('experiment_parent_slug') or x.get('uploading') for x in state['dispatched'] if x.get('source_url')==url):
+                  if restriction(url,seeds) or e.get('author') in F.COMPETITOR_AUTHORS:
                       print('source restricted',slug);continue
-                  published=state['published'].get(slug,{}).get('parts',[])
-                  if not published or not F.experiment_mother_feasible(dict(parts=published),h) or not all(p.get('bvid') and p.get('status')=='published' and p.get('source_sha256')==h and p.get('source_segments') for p in published): return 'ineligible receipt'
-                  if any(seg['start']<2089.24 and seg['end']>1958.84 for p in published for seg in p['source_segments']):return 'duplicate or active'
-                  if any(x.get('experiment_mother_sha256')==h for x in state['dispatched']):return 'duplicate or active'
-                  proof=F.gh('GET','/actions/artifacts/'+str(delivery['artifact_id']))
-                  if proof.get('expired') or proof['workflow_run']['id']!=delivery['run_id'] or proof['name']!='editorial-'+slug: return 'ineligible evidence'
+                  good=[p for p in delivery['parts'] if p['status']=='verified' and not F.inventory_publication_error(p,e,state)]
+                  if not good or not F.publisher_code_is_current():print('not current',slug);continue
+                  h=good[0]['source_sha256']
                   key='ly-story-'+hashlib.sha256((slug+'-'+tag).encode()).hexdigest()[:10]
                   related={a['slug'] for a in state['dispatched'] if a.get('source_url')==url or a.get('experiment_mother_sha256')==h}
                   active=[r for status in ('queued','in_progress') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
@@ -67,7 +61,7 @@ jobs:
                   if any(a['slug']==key for a in state['dispatched']) or any(r['display_title'].split(' · ')[-1] in related for r in active):
                       print('duplicate or active',slug);continue
                   child={k:e[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in e}
-                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.TREATMENT,output_layout=layout,ts=int(time.time()),delay_hours=0,experiment_parent_slug=slug,experiment_mother_sha256=h,cover_recovery_evidence=dict(rule=tag,original_slug=slug,original_run_id=delivery['run_id'],source_sha256=h,media_approved=False))
+                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.TREATMENT,output_layout=layout,ts=int(time.time()),delay_hours=0,experiment_parent_slug=slug,experiment_mother_sha256=h,title_recovery_evidence=dict(rule=tag,original_slug=slug,original_run_id=delivery['run_id'],source_sha256=h,media_approved=False))
                   state['dispatched'].append(child)
                   if F.save_state(state) is False: raise RuntimeError('intent not saved')
                   sent=F._request_quality_reprocess(state,child,key,'现场故事原片重选，沿用原始转写，重新核验标题、画面及查重',delivery['artifact_id'])
