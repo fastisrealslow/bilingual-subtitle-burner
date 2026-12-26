@@ -125,7 +125,52 @@ def fixed_patch(frames,box):
     return ref
 
 
-def background_portrait(cap,first,count,pane,faces,score,threshold):
+
+def direct_samples(cap,first,count,pane,faces,score,feature,threshold):
+    """Take twelve fixed observations from this pane. No indirect samples are admitted."""
+    import cv2
+    x,y,w,h=pane
+    result=[]
+    try:
+        for offset in sorted({int(count*(i+.5)/12) for i in range(12)}):
+            cap.set(cv2.CAP_PROP_POS_FRAMES,first+offset)
+            ok,image=cap.read()
+            if not ok:return []
+            region=image[y:y+h,x:x+w]
+            found=[b for b in faces(region) if min(b[2:4])>=80]
+            if len(found)!=1 or min(found[0][2:4])<96:continue
+            direct=score(region,found[0])
+            if max(.52,threshold)<=direct<=1.00001:
+                result.append((offset,direct,feature(region,found[0]).copy()))
+        return result
+    finally:
+        cap.set(cv2.CAP_PROP_POS_FRAMES,first)
+
+
+def corroboration(direct,threshold,feature,anchors,similarity,fps):
+    """Require two distinct, direct guest sightings separated by at least two seconds."""
+    if not max(.363,threshold)<=direct<.45 or not fps>0:return
+    matches=[]
+    for offset,score,vector in anchors:
+        if not .52<=score<=1.00001:continue
+        measured=similarity(vector,feature)
+        if .60<=measured<=1.00001:matches.append((offset,vector,measured))
+    for i,(a,left,u) in enumerate(matches):
+        for b,right,v in matches[i+1:]:
+            if abs(b-a)<2*fps:continue
+            cross=similarity(left,right)
+            if .60<=cross<.9999:
+                return dict(primary=round(direct,5),anchors=[a,b],similarities=[round(u,5),round(v,5)],
+                            agreement=round(cross,5))
+
+
+def confirmed(region,face,score,threshold,support):
+    direct=score(region,face)
+    if max(.45,threshold)<=direct<=1.00001:return True
+    return bool(support and min(face[2:4])>=96 and support(region,face,direct))
+
+
+def background_portrait(cap,first,count,pane,faces,score,threshold,support=None):
     # Fixed studio portraits are sometimes detected as a second copy of
     # the speaker. Require repeated, stationary, high-detail pixel patches.
     import cv2
@@ -141,7 +186,7 @@ def background_portrait(cap,first,count,pane,faces,score,threshold):
             sampled.append(region.copy())
             found=sorted(faces(region),key=lambda r:r[2]*r[3],reverse=True)
             if (not 1<=len(found)<=4 or min(found[0][2:4])<96
-                    or score(region,found[0])<max(.45,threshold)):return
+                    or not confirmed(region,found[0],score,threshold,support)):return
             guests.append(found[0][:4])
             for other in found[1:]:
                 if max(other[2:4])>min(72,.40*min(found[0][2:4])):return
@@ -174,7 +219,7 @@ def background_portrait(cap,first,count,pane,faces,score,threshold):
         cap.set(cv2.CAP_PROP_POS_FRAMES,first)
 
 
-def live_guest(region,people,plan,score,threshold):
+def live_guest(region,people,plan,score,threshold,support=None):
     # No erasing people, projecting identities across frames or synthesizing
     # pixels. A moving secondary face invalidates the entire proposal.
     for box,ref in getattr(plan,'sparse',()):
@@ -183,7 +228,7 @@ def live_guest(region,people,plan,score,threshold):
             raise ValueError('固定分屏仍有未核验人物或活动背景')
     found=sorted(people,key=lambda f:f[2]*f[3],reverse=True)
     if (not 1<=len(found)<=1+len(plan) or min(found[0][2:4])<96
-            or score(region,found[0])<max(.45,threshold)
+            or not confirmed(region,found[0],score,threshold,support)
             or any(max(f[2:4])>min(72,.40*min(found[0][2:4])) or not stationary_match(region,f,plan)
                    for f in found[1:])):
         raise ValueError('固定分屏仍有未核验人物或活动背景')

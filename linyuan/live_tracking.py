@@ -430,6 +430,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     geometry={}
     pane=None
     backdrop=None
+    anchors=[];supported=[]
     if guest_only and context_crop is None and output_size==(680,752):
         import guest_panel
         def primary_score(frame,face):
@@ -439,13 +440,20 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
             pane=guest_panel.propose(cap,first_frame,count,faces,primary_score,threshold)
             if pane:
                 active=guest_panel.fit(pane,output_size)
+                def pane_feature(region,face):
+                    return recognizer.feature(recognizer.alignCrop(region,face))
+                def similarity(a,b):
+                    return float(recognizer.match(a,b,cv2.FaceRecognizerSF_FR_COSINE))
+                anchors=guest_panel.direct_samples(cap,first_frame,count,pane,faces,primary_score,pane_feature,threshold)
+                def support(region,face,direct):
+                    return guest_panel.corroboration(direct,threshold,pane_feature(region,face),anchors,similarity,fps)
                 # A small framed portrait on the wall may look like another
                 # participant. Require fixed pixels and a separate moving face.
                 x,y,w,h=pane
                 ok,still=cap.read()
                 cap.set(cv2.CAP_PROP_POS_FRAMES,first_frame)
                 if ok and 2<=len(faces(still[y:y+h,x:x+w]))<=4:
-                    backdrop=guest_panel.background_portrait(cap,first_frame,count,pane,faces,primary_score,threshold)
+                    backdrop=guest_panel.background_portrait(cap,first_frame,count,pane,faces,primary_score,threshold,support)
         except BaseException:
             cap.release()
             raise
@@ -507,6 +515,10 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
         if pane:
             proof['framing']['fixed_panel']=dict(crop=list(pane),active_size=list(active),detection_area=list(detect_pane),
                 output_size=list(output_size),verified_frames=encoded,source_frames=count)
+        if supported:
+            proof['framing']['corroborated_guest']=dict(
+                samples=[[k,round(score,5)] for k,score,_ in anchors],frames=supported,
+                counted_as_direct=False)
         if backdrop:
             proof['framing']['static_portrait']=dict(boxes=[list(t[0]) for t in backdrop],reverified_frames=encoded)
         proof['source_border_geometry']=geometry.get('source_border_geometry')
@@ -569,8 +581,15 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     region=frame[y:y+h,x:x+w]
                     people=faces(region)
                     if backdrop:
-                        people=guest_panel.live_guest(region,people,backdrop,primary_score,threshold)
-                    if len(people)!=1 or primary_score(region,people[0])<max(.45,threshold):
+                        people=guest_panel.live_guest(region,people,backdrop,primary_score,threshold,support)
+                    direct=primary_score(region,people[0]) if len(people)==1 else -1.
+                    extra=None
+                    if (len(people)==1 and .363<=direct<.45 and min(people[0][2:4])>=96
+                            and not framing.pending_cut and missing+1<=round(fps)):
+                        extra=support(region,people[0],direct)
+                    if extra:
+                        supported.append(dict(frame=n,**extra))
+                    elif not max(.45,threshold)<=direct<=1.00001:
                         raise ValueError(f'固定分屏第{n}帧无法独立确认林园')
                     person=people[0].copy()
                     person[0]+=x
@@ -591,11 +610,11 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     bounds=[(0,0,x/width,1),((x+w)/width,0,1,1)]
                     if framing.update(pane,person,width,height,n,exclusions=source_exclusions+bounds)!=pane:
                         raise ValueError('分屏窗口不能保持稳定')
-                    if min(person[2:4])>=96:
+                    if min(person[2:4])>=96 and not extra:
                         matched+=1
                         missing=0
                     else:
-                        small_target_frames+=1
+                        if not extra:small_target_frames+=1
                         missing+=1
                         longest_missing=max(longest_missing,missing)
                     largest_target_short_edge=max(largest_target_short_edge,float(min(person[2:4])))

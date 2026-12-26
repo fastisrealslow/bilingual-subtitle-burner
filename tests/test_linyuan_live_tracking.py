@@ -340,3 +340,17 @@ def test_sparse_background_evidence_requires_a_fixed_textured_patch_even_when_un
     assert G.live_guest(im,[guest],plan,lambda *_:.68,.363)==[guest]
     with pytest.raises(ValueError):
         G.live_guest(255-im,[guest],plan,lambda *_:.68,.363)
+
+
+def test_panel_identity_support_requires_two_separated_direct_observations():
+    import guest_panel as G
+    anchors=[(10,.55,'left'),(85,.58,'right')]
+    def verify(direct=.41,bank=anchors,cross=.71,match=.66):
+        return G.corroboration(direct,.363,'frame',bank,lambda a,b:match if b=='frame' else cross,30)
+    assert verify()['anchors']==[10,85]
+    assert not verify(direct=.35) and not verify(direct=float('nan'))
+    assert not verify(bank=anchors[:1])
+    assert not verify(bank=[anchors[0],(69,.65,'right')])
+    assert not verify(bank=[anchors[0],(90,.48,'right')])
+    assert not verify(cross=1.) and not verify(cross=.53) and not verify(match=.58)
+    assert not G.confirmed(None,(5,5,75,110),lambda *_:.41,.363,lambda *_:True)
