@@ -262634,8 +262634,8 @@
    "publish_time": "2025-05-19T10:47:48+08:00",
    "production_failure_summary": {
     "slug": "ly-1226-baea55",
-    "run_id": 51899807444,
-    "artifact_id": 17893735330,
+    "run_id": 51909154742,
+    "artifact_id": 17896977162,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -262655,11 +262655,12 @@
      }
     ]
    },
-   "source_check_report_id": 17893735330,
-   "source_check_run_id": 51899807444,
+   "source_check_report_id": 17896977162,
+   "source_check_run_id": 51909154742,
    "last_error": "ASR 质量不合格：条内语速 1.43（阈值 3.0）且整段密度 0.35（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片",
    "failure_stage": "asr-density",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1798269016
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -263058,7 +263059,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-07-21T09:00:40+00:00"
+   "publish_time": "2023-07-21T09:00:40+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-2f2b9f",
+    "run_id": 51909258428,
+    "artifact_id": 17897630238,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c1564edc3a3c17fe042f6f28e8576b4a160dbe53051fa336a2031e982245f439",
+     "duration_sec": 42.17,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1SP41167ku"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "画内字幕在第 11 个抽检帧可能遮住人物面部"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51909258428,
+    "artifact_id": 17897630238,
+    "name": "production-reject-ly-1226-2f2b9f",
+    "retained": true
+   },
+   "last_error": "画内字幕在第 11 个抽检帧可能遮住人物面部",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -424400,6 +424434,13 @@
    "video_id": "https://f.video.weibocdn.com/001yaZIKgx07KqYeoeNN010412071vJV0E030.mp4",
    "ts": 1798266348,
    "error": "动态窗口缺少持续局部动作：疑似照片/背景板，不能作为真人视频发布"
+  },
+  {
+   "slug": "ly-1226-2f2b9f",
+   "key": "bilibili_search:BV1SP41167ku",
+   "video_id": "BV1SP41167ku",
+   "ts": 1798267215,
+   "error": "画内字幕在第 11 个抽检帧可能遮住人物面部"
   }
  ],
  "reviewed_third_video_0910": {
