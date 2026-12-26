@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Check repository API availability for publication recovery
+      - name: Confirm API recovery for scheduled jobs
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -22,3 +22,4 @@ jobs:
           gh api rate_limit --jq '.resources.core | {limit,remaining,used,reset}'
           curl -sS --max-time 20 -H "Authorization: Bearer $GH_TOKEN" -D "$RUNNER_TEMP/headers" -o /dev/null "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/linyuan/.automation/fc_state.json?ref=main"
           grep -iE '^(HTTP/|x-ratelimit-|retry-after:)' "$RUNNER_TEMP/headers"
+          echo "post-reset check complete"
