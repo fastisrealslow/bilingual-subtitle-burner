@@ -19,9 +19,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-c17a8d12f93903cfdeae54e03a3fc127781dacd87dc9891a2ab7527ee33f53ea-51900384822-1
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Cross check original questions against independent speech recognition windows
+      - name: Validate cached source hash and measure both speech windows with two offline recognizers
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -30,7 +34,7 @@ jobs:
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
           cd linyuan
-          pip install -q sherpa-onnx==1.12.40
+          pip install -q yt-dlp sherpa-onnx==1.12.40
           if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
           python -u - <<'PY'
           from pathlib import Path
@@ -41,9 +45,9 @@ jobs:
           from recheck_quotes import observe
           r=task('ly-story-replay-b41816afd9')
           d=Path('_src')
-          if not restore(r['url'],d,os.environ['GITHUB_REPOSITORY']):
+          if not list(d.glob('*.mp4')):
               subprocess.run(['python','ci_fetch_generic.py','--url',r['url'],'--directory','_src','--failure-report','quality8.json','--github-output','read8.outputs'],check=True)
-          v=d/'video.mp4'
+          v=next(d.glob('*.mp4'))
           with v.open('rb') as f:assert hashlib.file_digest(f,'sha256').hexdigest()==r['sha']
           subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',str(v),'-t','785','-vn','-ar','16000','-ac','1','-c:a','pcm_s16le','a.wav'],check=True)
           print('ORIGINAL8', r['sha'])
