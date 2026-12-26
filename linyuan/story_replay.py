@@ -12,10 +12,17 @@ from story_market_subject import market_event
 
 def task(slug):
     rows=json.loads(Path(__file__).with_name('story_replay_queue.json').read_text())
-    if slug=='ly-story-replay-178a0342f9-r3':slug=slug[:-3]
+    single=slug.endswith(('-p1-r2','-p2-r2'))
+    if single:
+        index=int(slug[-4])-1
+        slug=slug[:-6]
+    elif slug=='ly-story-replay-178a0342f9-r3':slug=slug[:-3]
     else:slug=slug.removesuffix('-r2')
     if slug not in rows:
         raise ValueError('没有对应的现场故事重试任务')
+    if single:
+        if len(rows[slug]['ranges'])!=2:raise ValueError('须对应原批次的两个独立选段')
+        return dict(rows[slug],ranges=[rows[slug]['ranges'][index]])
     return rows[slug]
 
 

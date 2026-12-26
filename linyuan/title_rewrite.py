@@ -1987,6 +1987,22 @@ def bound_story_literal_candidates(focus,units,subjects,guest_ids,speaker,attemp
     return result
 
 
+def story_draft_instructions(focus, guest_cues):
+    """Give the writer the same length and detail constraints as the reviewer."""
+    if not focus:return ''
+    guest=''.join(guest_cues.values())
+    details=[term for term in focus.get('details',[]) if term in guest]
+    subjects=[term for term in focus.get('subjects',[]) if term in guest]
+    if not details and not subjects:return ''
+    rules=['本次是现场故事。每条标题去掉人名前缀后连标点最多28字，尽量18至23字。',
+           '只选嘉宾一件亲历或一个判断，配一条直接细节。不要把年龄、背景、现在的选择都串进一句。',
+           '保留可能、约、当时、否定等必要限定。若超长就改选更小的完整事实，不能截短原话或拼接因果。']
+    if subjects:rules.append('前12字明确一个对象，原文候选词为'+json.dumps(subjects,ensure_ascii=False)+'。')
+    if details:rules.append('每个标题至少含一个具体细节原词，候选词为'+json.dumps(details,ensure_ascii=False)+'。')
+    rules.append('以上词只供定位。逐条以嘉宾原话为准，引用支持标题事实的原始编号。')
+    return ''.join(rules)+'\n'
+
+
 def generate(transcript, speaker='林园', existing_titles=(), model=None, preferred=None,
              structured_model=None, source_cues=None, answer_focus=False, answer_subject=False,
              prefer_reviewed_quote=False, editorial_focus=None):
@@ -2144,6 +2160,8 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
                     source_heading+='以下原文对象词及编号只用于定位上下文，不代表已经确定主回答对象；补足代词时须读取对应完整嘉宾句子并列入证据：'+json.dumps(subjects,ensure_ascii=False)+'\n'
                     if bound_subject:
                         source_heading+='阅读阶段确认的本回答对象及嘉宾原句：'+json.dumps(bound_subject,ensure_ascii=False)+'。每个候选的标题和封面都写明此对象，并引用主要回答和对象原句；不能只留下没买、这个位置等片段。\n'
+                if editorial_focus and '故事标题把过多背景' in last_error:
+                    source_heading+=story_draft_instructions(editorial_focus,draft_source)
                 if research_scope(''.join(draft_source.values())):
                     source_heading+='原话限定的是自己研究、调研的公司。若写业绩或股价，标题和封面各自保留研究公司范围，不能说成整个行业。短字幕里的范围也是事实，不能因字数短省掉。\n'
                 guest_text=''.join(draft_source.values())
