@@ -33,10 +33,12 @@ from datetime import datetime
 from pathlib import Path
 
 BASE = Path(__file__).parent
+LLM_CACHE_DIR = None
 # Also support importlib loaders used by the CPU ASR regression gate.
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 import editorial_policy as editorial
+import text_runtime
 from presentation import VIDEO_BRAND_SCALE
 PRESENTATION_RULES_VERSION = 4
 # 中文生产只允许本地 CPU 识别；不自动回退识别 API 或 large-v3。
@@ -56,9 +58,12 @@ FUNASR_LANG = os.environ.get("FUNASR_LANG") or "zh"
 SF_URL = "https://api.siliconflow.cn/v1/chat/completions"
 VISION_MODEL = os.environ.get("VISION_MODEL") or "Qwen/Qwen3-VL-8B-Instruct"
 TEXT_BACKEND = (os.environ.get("TEXT_BACKEND") or "local").strip().lower()
+# Workflow inputs use text_runtime.resolve_model. Allow explicit local lab tags too.
+LOCAL_LLM_MODEL = text_runtime.local_model(os.environ.get("LOCAL_LLM_MODEL"))
 LOCAL_LLM_URL = (os.environ.get("LOCAL_LLM_URL") or
-                 "http://127.0.0.1:11434/api/chat").strip()
-LOCAL_LLM_MODEL = (os.environ.get("LOCAL_LLM_MODEL") or "qwen3:8b").strip()
+                 (text_runtime.QWEN4_URL if LOCAL_LLM_MODEL == text_runtime.QWEN4_MODEL
+                  else "http://127.0.0.1:11434/api/chat")).strip()
+LOCAL_LLM_DIGEST = text_runtime.normalize_digest(os.environ.get("LOCAL_LLM_DIGEST")) if TEXT_BACKEND == 'local' else None
 LOCAL_FACE_MODEL_DIR = Path(os.environ.get("LOCAL_FACE_MODEL_DIR") or "/tmp/linyuan-face-models")
 LOCAL_FACE_DETECTOR_URL = ("https://github.com/opencv/opencv_zoo/raw/main/models/"
     "face_detection_yunet/face_detection_yunet_2023mar.onnx")
@@ -655,19 +660,64 @@ def verify_source_identity(src, work, speaker, api_key):
     return report
 
 
+def _check_qwen4():
+    if (TEXT_BACKEND != 'local' or LOCAL_LLM_URL != text_runtime.QWEN4_URL
+            or not re.fullmatch('[a-f0-9]{64}', LOCAL_LLM_DIGEST or '')):
+        raise LocalTextUnavailable('Qwen4 需要已验证的本地权重摘要和固定回环服务地址')
+
+
+def _qwen4_server(action, timeout):
+    """The job supervisor owns process identity, weight verification and readiness."""
+    _check_qwen4()
+    if not os.environ.get('LOCAL_LLM_SERVER_DIR'):
+        raise LocalTextUnavailable('缺少本次任务的 Qwen4 进程目录')
+    try:
+        subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] /
+                       'scripts' / 'prepare_linyuan_text.py'), action],
+                       env={**os.environ, 'LOCAL_LLM_MODEL': LOCAL_LLM_MODEL,
+                            'LOCAL_LLM_DIGEST': LOCAL_LLM_DIGEST},
+                       check=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise LocalTextUnavailable(f'Qwen4 本地服务 {action} 未完成') from exc
+
+
+def _text_identity():
+    if LOCAL_LLM_MODEL == text_runtime.QWEN4_MODEL:
+        _check_qwen4()
+    if TEXT_BACKEND != 'local':
+        return dict(backend=TEXT_BACKEND, model=MODELS)
+    info = dict(backend='local', model=LOCAL_LLM_MODEL)
+    if LOCAL_LLM_DIGEST:
+        info['model_digest'] = LOCAL_LLM_DIGEST
+    return info
+
+
+def _text_cache(path):
+    # Legacy arrays have no fields to check the model or weights on read.
+    return path.with_name(path.stem + '.' + text_runtime.request_hash(_text_identity()) + path.suffix)
+
+
 def llm(messages, api_key, temperature=0.3, max_tokens=2000, budget_sec=None,
         response_schema=None, read_cache=True):
-    """Use a loopback Ollama model by default; cloud requires explicit opt-in."""
-    cache_dir = BASE / ".llm_cache"
+    """Use the selected local CPU service; cloud requires explicit opt-in."""
+    cache_dir = LLM_CACHE_DIR or BASE / ".llm_cache"
     cache_dir.mkdir(exist_ok=True)
-    ckey = hashlib.sha256(json.dumps(
-        {"backend":TEXT_BACKEND,"model":LOCAL_LLM_MODEL if TEXT_BACKEND=='local' else MODELS,
-         "runtime_version":4,"m":messages,"t":temperature,"mt":max_tokens,"schema":response_schema},
-        ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    identity = _text_identity()
+    request_key = dict(backend=identity['backend'], model=identity['model'], runtime_version=4,
+                       m=messages, t=temperature, mt=max_tokens, schema=response_schema)
+    # Keep the v4 seed and historical key when no weight digest is available.
+    seed_key = text_runtime.request_hash(request_key)
+    ckey = text_runtime.request_hash({**request_key, **identity}) if 'model_digest' in identity else seed_key
     cf = cache_dir / f"{ckey}.json"
     if read_cache and cf.exists():
         try:
-            out = json.loads(cf.read_text(encoding="utf-8"))["content"]
+            saved = json.loads(cf.read_text(encoding="utf-8"))
+            if TEXT_BACKEND == 'local' and (
+                    saved['model'] != LOCAL_LLM_MODEL or saved['backend'] != 'local'
+                    or saved.get('model_digest') != LOCAL_LLM_DIGEST
+                    or saved.get('think', False) is not text_runtime.THINK):
+                raise ValueError('Cached CPU text model differs')
+            out = saved["content"]
             print("[llm-cache] 命中,不发请求")
             return out
         except (ValueError, KeyError, OSError):
@@ -682,36 +732,48 @@ def llm(messages, api_key, temperature=0.3, max_tokens=2000, budget_sec=None,
         if parsed.scheme!='http' or parsed.hostname not in {'127.0.0.1','localhost','::1'}:
             raise RuntimeError('LOCAL_LLM_URL 只允许本机回环地址，防止误用收费接口')
         remaining=max(1,deadline-time.monotonic())
-        payload=json.dumps({'model':LOCAL_LLM_MODEL,'messages':messages,'stream':False,
-                            'think':False,'format':response_schema or 'json','keep_alive':'24h',
-                            # Respect each caller's bounded output budget.
-                            # A shared 640-token cap truncated real editorial
-                            # reports long before their wall-clock deadline.
-                            'options':{'temperature':temperature,
-                                       # Stable per request: transport retries do
-                                       # not randomly change the editorial draft.
-                                       # A corrected prompt gets a different seed.
-                                       'seed':int(ckey[:8],16) & 0x7fffffff,
-                                       'num_ctx':16384,
-                                       'num_predict':max_tokens}}).encode()
         started = time.monotonic()
-        print(f'[local-llm] model={LOCAL_LLM_MODEL} chars={sum(len(m.get("content", "")) for m in messages)} budget={remaining:.0f}s ctx=16384', flush=True)
+        seed = int(seed_key[:8],16) & 0x7fffffff
+        context = 'llama.cpp' if LOCAL_LLM_MODEL == text_runtime.QWEN4_MODEL else 'ctx=16384'
+        print(f'[local-llm] model={LOCAL_LLM_MODEL} chars={sum(len(m.get("content", "")) for m in messages)} budget={remaining:.0f}s {context}', flush=True)
         try:
-            request=urllib.request.Request(LOCAL_LLM_URL,data=payload,
-                headers={'Content-Type':'application/json'})
-            with urllib.request.urlopen(request,timeout=min(1800,remaining)) as response:
-                data=json.loads(response.read().decode())
+            if LOCAL_LLM_MODEL == text_runtime.QWEN4_MODEL:
+                _qwen4_server('start', min(420, remaining))
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError('Qwen4 启动耗尽本次预算')
+                data = text_runtime.qwen4_chat(messages, temperature, max_tokens, seed,
+                                               response_schema, min(1800, left))
+            else:
+                payload=json.dumps({'model':LOCAL_LLM_MODEL,'messages':messages,'stream':False,
+                                    'think':text_runtime.THINK,'format':response_schema or 'json','keep_alive':'24h',
+                                    # Respect each caller's bounded output budget.
+                                    # A shared 640-token cap truncated real editorial
+                                    # reports long before their wall-clock deadline.
+                                    'options':{'temperature':temperature,
+                                               # Stable per request: transport retries do
+                                               # not randomly change the editorial draft.
+                                               # A corrected prompt gets a different seed.
+                                               'seed':seed,
+                                               'num_ctx':16384,
+                                               'num_predict':max_tokens}}).encode()
+                request=urllib.request.Request(LOCAL_LLM_URL,data=payload,
+                    headers={'Content-Type':'application/json'})
+                with urllib.request.urlopen(request,timeout=min(1800,remaining)) as response:
+                    data=json.loads(response.read().decode())
             metrics={k:data.get(k) for k in ('prompt_eval_count','prompt_eval_duration',
                      'eval_count','eval_duration','load_duration','done_reason')}
             metrics['wall_seconds']=round(time.monotonic()-started,2)
-            metrics['seed']=int(ckey[:8],16) & 0x7fffffff
+            metrics['seed']=seed
             print('[local-llm] '+json.dumps(metrics), flush=True)
             if data.get('done_reason') == 'length':
                 raise ValueError('本地模型输出达到长度上限，审核未完成')
             txt=str((data.get('message') or {}).get('content') or '').strip()
             if not txt:raise ValueError('本地模型返回空内容')
             txt=re.sub(r"<think>.*?</think>","",txt,flags=re.S).strip()
-            cf.write_text(json.dumps({'model':LOCAL_LLM_MODEL,'backend':'local','content':txt},
+            if LOCAL_LLM_MODEL == text_runtime.QWEN4_MODEL and not txt:
+                raise ValueError('本地模型未提供正文')
+            cf.write_text(json.dumps({**identity,'think':text_runtime.THINK,'content':txt},
                                      ensure_ascii=False),encoding='utf-8')
             return txt
         except Exception as exc:
@@ -913,6 +975,12 @@ def transcribe(src, work, api_key=None):
 def release_local_text_weights_for_asr(model_id):
     # Actual 1.7B float32 trial peaked near 13 GiB. Free the existing 9B
     # text weights during fresh recognition; its next call reloads unchanged.
+    if LOCAL_LLM_MODEL == text_runtime.QWEN4_MODEL:
+        # Even a small fresh ASR run needs room on a 16 GB CPU host.
+        # The first uncached text request will ask the supervisor to restart.
+        if os.environ.get('LOCAL_LLM_SERVER_DIR'):
+            _qwen4_server('stop', 60)
+        return
     if model_id=='Qwen/Qwen3-ASR-0.6B' or TEXT_BACKEND!='local':return
     cli=shutil.which('ollama')
     if cli:
@@ -1804,6 +1872,8 @@ def pick_highlights(cues, speaker, api_key, work, suffix="", target_sec=None, al
     source_first = os.environ.get('SOURCE_EDITORIAL_FIRST') == 'true'
     identity = {'editorial': editorial.plan_identity(cues, target),
                 'selector_version': selector_version, 'source_first': source_first}
+    if not source_first:
+        identity['text_runtime'] = _text_identity()
     cache = work / f"highlights{suffix}.json"
     if cache.exists():
         try:
@@ -1940,6 +2010,7 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix):
             if (saved.get('transcript_sha256')==digest and saved.get('review_prompt_version')==10
                     and (not automatic_only() or saved.get('automatic_only') is True)
                     and saved.get('review_model')==LOCAL_LLM_MODEL
+                    and saved.get('review_model_digest')==LOCAL_LLM_DIGEST
                     and saved.get('review_protocol')==(3 if omitted_text else 2)
                     and (not omitted_text or (saved.get('omitted_text_sha256')==editorial.text_digest(omitted_text)
                          and saved.get('omission_preserves_meaning') is True and saved.get('omitted_is_parenthetical') is True))
@@ -2114,6 +2185,8 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix):
         proof['requires_audio_review']=True
     proof.update(version=editorial.VERSION,transcript_sha256=digest,review_protocol=3 if omitted_text else 2,
                  review_prompt_version=10,review_model=LOCAL_LLM_MODEL)
+    if LOCAL_LLM_DIGEST:
+        proof['review_model_digest'] = LOCAL_LLM_DIGEST
     if automatic_only():
         proof.update(automatic_only=True,evidence_protocol='source_sentence_ranges_v1')
     if omitted_text:
@@ -2130,7 +2203,7 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix):
 
 
 def translate(texts, api_key, work):
-    cache = work / "translation.json"
+    cache = _text_cache(work / "translation.json")
     if cache.exists():
         cached = json.loads(cache.read_text(encoding="utf-8"))
         if len(cached) == len(texts):
@@ -2605,6 +2678,7 @@ def semantic_caption_entries(entries, api_key, layout, cache_path, reviewed_grou
     if edit_proof['edits']:
         reviewed_groups=None
     cache_path=cache_path.with_name(cache_path.stem+f'.readable-{READABILITY_VERSION}.json')
+    cache_path=_text_cache(cache_path)
     if reviewed_groups is not None:
         result=apply_semantic_groups(entries,reviewed_groups,capacity,layout.get('subtitle_font_px'))
         cache_path.write_text(json.dumps(reviewed_groups,ensure_ascii=False,indent=2))
@@ -3952,6 +4026,150 @@ def story_title_units(lines, speaker):
     return answer_reading_units(lines, speaker)
 
 
+
+class TitleDraftUnavailable(EditorialReviewUnavailable):
+    """No accepted title after drafting and review with the selected model."""
+
+
+def _unload_retry_model():
+    """Never leave both backends resident when a production part is retried."""
+    import http.client
+    subprocess.run(['ollama', 'stop', text_runtime.PREVIOUS_MODEL], check=False, timeout=30,
+                   stdout=subprocess.DEVNULL, env={**os.environ, 'OLLAMA_HOST':'http://127.0.0.1:11434'})
+    for _ in range(12):
+        client = http.client.HTTPConnection('127.0.0.1', 11434, timeout=3)
+        try:
+            client.request('GET','/api/ps')
+            reply = client.getresponse()
+            if reply.status != 200:
+                raise OSError('Ollama inventory unavailable')
+            if not json.load(reply)['models']:
+                return
+        finally:
+            client.close()
+        time.sleep(1)
+    raise OSError('Previous model did not unload')
+
+
+def _run_retry_worker(cmd, env, timeout):
+    import signal
+    # Include warmup subprocesses when the title or part budget expires.
+    with subprocess.Popen(cmd, env=env, start_new_session=True) as worker:
+        try:
+            status = worker.wait(timeout=timeout)
+        except BaseException:
+            try:
+                os.killpg(worker.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            worker.wait()
+            raise
+        if status:
+            raise subprocess.CalledProcessError(status, cmd)
+
+
+def _fresh_copy_retry(work, request):
+    import signal
+    import tempfile
+    import http.client
+    # Preserve enough time for the original renderer. Never extend the part deadline.
+    left = signal.getitimer(signal.ITIMER_REAL)[0] if hasattr(signal, 'getitimer') else 0
+    budget = min(1350, left - 660) if left else 1350
+    if budget < 420 or shutil.disk_usage(work).free < 12_000_000_000:
+        raise EditorialReviewUnavailable('剩余时间或空间不足，保留原选段等待文案重试')
+    root = Path(tempfile.mkdtemp(prefix='copy-retry-', dir=work)).resolve()
+    (root/'request.json').write_text(json.dumps(request, ensure_ascii=False))
+    child_env = {k:v for k,v in os.environ.items() if k in {
+        'PATH', 'HOME', 'LANG', 'TMPDIR', 'RUNNER_TEMP', 'RUNNER_TRACKING_ID',
+        'LOCAL_LLM_TIMEOUT_SEC', 'SOURCE_EDITORIAL_FIRST', 'LINYUAN_EDITORIAL_PROFILE',
+        'LINYUAN_TITLE_DRAFT_PROFILE', 'LINYUAN_TITLE_PACKAGING_EXPERIMENT',
+        'TEXT_BACKEND', 'LINYUAN_AUTOMATIC_ONLY'
+    }}
+    child_env.update(LINYUAN_COPY_RETRY_WORKER='1', TEXT_BACKEND='local', LINYUAN_AUTOMATIC_ONLY='true')
+    _qwen4_server('stop', 60)
+    try:
+        try:
+            _run_retry_worker([sys.executable, str(BASE.parent/'scripts'/'linyuan_copy_retry.py'), str(root)],
+                              child_env, budget)
+        finally:
+            _unload_retry_model()
+        result = json.loads((root/'result.json').read_text())
+        ident = result['copy_identity']
+        source = ''.join(request['cues'][i]['text'] for i in request['sel'])
+        if (ident['text_backend'] != 'local' or ident['text_model'] != text_runtime.PREVIOUS_MODEL
+                or ident['transcript_sha256'] != editorial.text_digest(source)
+                or ident.get('speaker') != request['speaker'] or ident.get('occasion') != request['occasion']
+                or ident.get('story_evidence') != request['story_evidence']
+                or not text_runtime.normalize_digest(ident.get('model_digest'))
+                or result.get('title_quality_verified') is not True):
+            raise ValueError('Unexpected CPU retry result')
+    except (OSError, ValueError, KeyError, TypeError, http.client.HTTPException, subprocess.SubprocessError) as exc:
+        raise EditorialReviewUnavailable('独立文案重试未获有效结果，保留原选段') from exc
+    result['copy_attempts'] = [dict(model=LOCAL_LLM_MODEL, model_digest=LOCAL_LLM_DIGEST, accepted=False),
+                               dict(model=ident['text_model'], model_digest=ident['model_digest'], accepted=True)]
+    print(f"[文案重试] actual={ident['text_model']} digest={ident['model_digest']}",flush=True)
+    return result
+
+
+def copywrite_for_render(cues, sel, speaker, occasion, api_key, work, suffix='', **kwargs):
+    """On a new automatic clip only, retry the entire copy with separate evidence."""
+    try:
+        return copywrite(cues, sel, speaker, occasion, api_key, work, suffix, **kwargs)
+    except (TitleDraftUnavailable, LocalTextUnavailable):
+        if (TEXT_BACKEND != 'local' or LOCAL_LLM_MODEL != text_runtime.QWEN4_MODEL
+                or os.environ.get('LINYUAN_AUTO_COPY_RETRY') != '1'
+                or os.environ.get('REQUESTED_TEXT_MODEL') != 'default'
+                or os.environ.get('TEXT_RUNTIME_UNAVAILABLE') == 'true'
+                or os.environ.get('LINYUAN_TITLE_HANDOFF') or not automatic_only()
+                or any(kwargs.get(k) for k in ('reviewed_title','reviewed_cover','prefer_reviewed_quote'))):
+            raise
+    request = dict(cues=cues, sel=list(sel), speaker=speaker, occasion=occasion, suffix=suffix,
+                   existing_titles=list(kwargs.get('existing_titles') or []),
+                   require_quote=kwargs.get('require_quote',True), source_sha256=kwargs.get('source_sha256'),
+                   story_evidence=kwargs.get('story_evidence'))
+    return _fresh_copy_retry(work, request)
+
+
+def _clip_text_metadata(meta):
+    identity = meta.get('copy_identity') or {}
+    model = identity.get('text_model') if identity.get('text_backend') == 'local' else None
+    digest = identity.get('model_digest') if model else LOCAL_LLM_DIGEST
+    return dict(llm=model or (LOCAL_LLM_MODEL if TEXT_BACKEND=='local' else MODELS[0]),
+                text_backend=TEXT_BACKEND,
+                **({'model_digest':digest} if digest else {}),
+                **({'think':text_runtime.THINK} if TEXT_BACKEND=='local' else {}))
+
+
+def _bounded_copy_prompt(prompt, schema, focus=None):
+    """Make production attribution and copy constraints explicit for the local GGUF writer."""
+    fields = schema.get('properties', {})
+    if 'c_candidates' in fields:
+        limits = ('只写一件事。优先嘉宾亲自解释的具体选择和原因，避免抽象自我评价。'
+                  '每个标题用第一人称，前缀后尽量16到24字，封面尽量8到12字，'
+                  '保留否定、范围、时间边界和原有的不确定性。数字沿用原话汉字。'
+                  '不把没有考虑过的风险写成已经发生的结果。'
+                  '复述嘉宾自己的表达，不要照抄主持人概括的判断。')
+        names = (focus or {}).get('subjects', [])
+        details = (focus or {}).get('details', [])
+        if names:
+            limits += ('三条标题分别检查。每个标题紧跟人名前缀的第一个短语就要出现完整对象名，'
+                       '从本段选题对象中选一个' + json.dumps(names, ensure_ascii=False) + '。'
+                       '不得用“产品、行业、家人”等泛称代替具体对象。问题中命名的对象只能给'
+                       '明确回答同一件事的嘉宾提供指代上下文，不得将提问的价格、假设或动作当作回答。'
+                       '证据编号依然只取嘉宾的话。')
+            if details:
+                limits += '每条至少保留一个具体细节原词' + json.dumps(details, ensure_ascii=False) + '。'
+        return prompt + '\n输出前逐条确认。' + limits
+    if 'reviews' in fields or 'c_guest_spans' in fields or 'c_sentence_roles' in fields:
+        limits = ('逐项用完整中文短句。a_guest_answer 用18到55个汉字写明嘉宾本人回答的核心与依据，'
+                  'b_question_premise 用至少六个汉字写问题前提，确实没有提问才填“无主持人提问”。')
+        if 'reviews' in fields:
+            limits += ('每个候选都分别填写上述内容，不能用空白或同上。c_reason 用20到60字，'
+                       '将标题和封面的具体主张与嘉宾原句对照，区分提问者的转述和回答本身。')
+        return prompt + '\n' + limits
+    return prompt
+
+
 def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
               existing_titles=None, require_quote=True, reviewed_title=None, reviewed_cover=None,
               source_sha256=None, prefer_reviewed_quote=False, story_evidence=None):
@@ -3977,10 +4195,13 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
     import title_rewrite as title_editor
     # A previous fluent-but-wrong claim can still satisfy structural checks.
     # Never reuse it after the title reader/reviewer or actual model changes.
+    if LOCAL_LLM_MODEL == text_runtime.QWEN4_MODEL:
+        _check_qwen4()
     copy_identity={'version':8,'transcript_sha256':editorial.text_digest(transcript_text),
                    'title_editor_sha256':_sha256_file(Path(title_editor.__file__)),
                    'text_backend':TEXT_BACKEND,
                    'text_model':LOCAL_LLM_MODEL if TEXT_BACKEND=='local' else list(MODELS),
+                   **({'model_digest':LOCAL_LLM_DIGEST} if LOCAL_LLM_DIGEST else {}),
                    'speaker':speaker,'occasion':occasion,'reviewed_title':reviewed_title,
                    **_copy_style_identity(speaker),
                    **({'story_evidence':story_evidence} if story_evidence else {}),
@@ -3990,8 +4211,10 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
     if handoff:
         from title_handoff import load_result
         try:
-            cached,proof=load_result(handoff,copy_identity,source_sha256,
-                os.environ.get('LINYUAN_TITLE_HANDOFF_MODEL_DIGEST'))
+            supplied_digest=text_runtime.normalize_digest(os.environ.get('LINYUAN_TITLE_HANDOFF_MODEL_DIGEST'))
+            if LOCAL_LLM_DIGEST and supplied_digest and LOCAL_LLM_DIGEST != supplied_digest:
+                raise ValueError('独立标题任务与本次模型权重摘要不一致')
+            cached,proof=load_result(handoff,copy_identity,source_sha256,LOCAL_LLM_DIGEST or supplied_digest)
             error=title_quality_error(cached.get('title'),speaker,transcript_text,
                 existing_titles,require_quote=require_quote,rewrite_proof=cached.get('title_rewrite'))
             if error:raise ValueError(error)
@@ -4068,6 +4291,8 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
                          '用原话对应的年份和完整动作，例如把句尾的“买的”自然表达为“买入”。'
                          '不写其他比例、仓位数字或主持人猜测的价格；不得把产品数量改成持仓占比。'
                          '只写有证据的过去经历，不得延伸成当下投资建议。')
+        if LOCAL_LLM_MODEL == text_runtime.QWEN4_MODEL:
+            prompt = _bounded_copy_prompt(prompt, schema, focus if story_evidence else None)
         drafting = 'c_candidates' in schema.get('properties', {})
         messages=[{'role':'user','content':prompt}]
         profile=os.environ.get('LINYUAN_TITLE_DRAFT_PROFILE','production') if speaker=='林园' else 'production'
@@ -4137,7 +4362,7 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
             problem=title_focus_error(d['title'],title_focus(story_evidence),speaker,d.get('cover_title'))
             if problem:raise ValueError(problem)
     except ValueError as exc:
-        raise EditorialReviewUnavailable('标题文案待重试：'+str(exc)) from exc
+        raise TitleDraftUnavailable('标题文案待重试：'+str(exc)) from exc
     d.setdefault('tags',[speaker])
     if suffix=='_full':
         minutes=max(1,round((cues[sel[-1]]['end']-cues[sel[0]]['start'])/60))
@@ -5846,7 +6071,7 @@ def _dedup_chunks_by_llm(chunks, cues, api_key, work):
     """
     if len(chunks) <= 1 or not api_key:
         return chunks
-    cache = work / "chunks_dedup.json"
+    cache = _text_cache(work / "chunks_dedup.json")
     if cache.exists():
         try:
             keep0 = json.loads(cache.read_text(encoding="utf-8"))
@@ -6556,6 +6781,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                         notes=[r for r in notes if not any(t['quote']==r['quote'] for t in timed)]+timed
                     audit=audit_transcript(original_text,speaker,LOCAL_LLM_MODEL,
                                            audit_call,work/f'transcript_audit{suffix}.json',
+                                           **({'model_digest':LOCAL_LLM_DIGEST} if LOCAL_LLM_DIGEST else {}),
                                            **({'observations':notes} if notes else {}))
                 except (ValueError,TypeError) as exc:
                     raise EditorialReviewUnavailable('独立文字识别疑点审核不可用：'+str(exc)) from exc
@@ -6575,7 +6801,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     failure.story_asr_issues=audit['issues']
                     raise failure
                 argument_review={**argument_review,'transcript_audit':audit}
-            cw = copywrite(
+            cw = copywrite_for_render(
                 cues, sel, speaker, occasion, api_key, work, pick_cache_suffix,
                 existing_titles=existing_titles,
                 require_quote=(pick_cache_suffix != "_full"),
@@ -7217,6 +7443,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                              if audio_card else None),
         "title_candidates":cw['title_candidates'],"packaging_version":cw['packaging_version'],
         "copy_identity":cw.get('copy_identity') or {},
+        **({'copy_attempts':cw['copy_attempts']} if cw.get('copy_attempts') else {}),
         "editorial_profile":'baseline',
         "editorial_selection":cw.get('editorial_selection'),
         **({'title_handoff':cw['title_handoff']} if cw.get('title_handoff') else {}),
@@ -7684,6 +7911,7 @@ def main():
                 def propose_call(prompt,schema,budget):
                     return llm([dict(role='user',content=prompt)],api_key,temperature=0,
                         max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
+                propose_call.text_runtime=_text_identity()
                 keynote_review=propose(cues,source_report,propose_call,work/'keynote_proposals.json',
                     **({'excluded':excluded} if excluded else {}))
                 if excluded:
@@ -7997,8 +8225,7 @@ def main():
                  "clean_filter_verified": bool(source_report.get("clean_filter_verified")),
                  "vertical": m["resolution"]["height"] > m["resolution"]["width"],
                  "asr_model": ASR_BACKEND,
-                 "llm": LOCAL_LLM_MODEL if TEXT_BACKEND=='local' else MODELS[0],
-                 "text_backend": TEXT_BACKEND,
+                 **_clip_text_metadata(m),
                  "generated_at": datetime.now().isoformat(timespec="seconds")}
                 for m in metas]
         rows, series = organize_interview_series(rows,
@@ -8318,6 +8545,7 @@ def main():
                                 cues=cues,groups=remaining_windows(cues,removed) if source_report['duration_sec']>810 else ())
                         except (ValueError,RuntimeError,OSError,VisualQualityError):
                             picture_samples=[]
+                    read_again.text_runtime=_text_identity()
                     retry=propose(cues,source_report,read_again,work/f'selection_diagnostics_{kind}.json',
                                   budget_sec=360,excluded=removed,picture_retry=not audit_ranges,
                                   audit_retry=bool(audit_ranges),picture_samples=picture_samples)
