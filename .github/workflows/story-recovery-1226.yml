@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Verify which of the eight unique production files entered scheduling after incremental review
+      - name: Trace the source and time of a rejection after a later successful portrait delivery
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -88,6 +88,14 @@ jobs:
              exact=(a['artifact_id'],v['index'],v.get('sha256')) in parts_ready
              ok=exact and F.automatic_cover_policy_current(v,time.time()) and any(F.content_fits_slot(v,e,F.publication_slot_time('2026-12-27 '+str(hr))) for hr in (10,16))
              print('FINAL39',v.get('sha256','')[:16],a['artifact_id'],v.get('index'),a['run_id'],v.get('status'),ok,F.inventory_publication_error(v,e,s),str(v.get('reason') or '')[:60],e.get('failed'),v.get('cover_style'),v.get('editorial_profile'))
-          print('TIME39',time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
+          entry=latest['ly-asr-959059aa4600-2']
+          print("FAULT39",entry.get("failure_evidence"),entry.get("failure_stage"),entry.get('ts'),entry.get("source_check_run_id"),entry.get('quality_reprocess_artifact_id'),entry.get("failed"),entry.get('source_quality_rejected'),entry.get('production_rules_version')==F.PRODUCTION_RULES_VERSION,len([r for r in s['dispatched'] if r.get("slug")==entry['slug']]),entry.get('reprocessing_quality'))
+          print("SLUG39",[(r.get("slug"),r.get('ts'),r.get('error')==entry.get('last_error')) for r in s.get('rejected',[]) if r.get("slug")==entry['slug']])
+          for ident in [51956629721,51954331569]:
+           r=F.gh('GET',f'/actions/runs/{ident}')
+           print("DETAIL39",r['display_title'],r['id'],r['event'],r['head_branch'],r['created_at'],r['conclusion'],r.get('run_attempt'),r.get("path"),r.get('actor',{}).get('login'))
+           for a in F.gh('GET',f'/actions/runs/{ident}/artifacts')['artifacts']:
+            if a['name'].startswith(('deliver-','production-reject-')):print('ARCHIVE39',a['id'],a['name'],a['created_at'],a.get('expired'),a.get('digest'))
+          print("TIME39",time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
           print('HELD39',[(name,str(s.get(name,''))[:90]) for name in s if 'lease' in name and type(s[name]) in (int,float)])
           PY
