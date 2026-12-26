@@ -7529,6 +7529,14 @@ def main():
                             max_tokens=1600,budget_sec=text_budget(240),response_schema=schema,read_cache=True)
                     story_review=choose_stories(cues,story_candidates,story_call,work/'story_selection.json')
                 selected_stories=story_review.get('selected',[])
+                if (selected_stories and automatic_only() and not args.only_selected_parts
+                        and not args.only_reviewed_parts and not args.include_full and not queued
+                        and not os.environ.get('REPAIR_BVID')):
+                    from story_market_subject import market_event
+                    corrected=[market_event(cues,pick) for pick in selected_stories]
+                    if corrected!=selected_stories:
+                        story_review['before_market_subject_review']=selected_stories
+                        story_review['selected']=selected_stories=corrected
                 story_review.update(requested_profile=TREATMENT,source_duration_sec=mother_seconds,
                     candidates=story_candidates,excluded_published=excluded)
                 (work/'story_selection.json').write_text(json.dumps(story_review,ensure_ascii=False,indent=2))
