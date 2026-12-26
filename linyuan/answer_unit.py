@@ -9,12 +9,17 @@ RISK=re.compile(r'^(?:那么)?(?:前提|但是|可是|只有|除非|不过|如�
 REASON=re.compile('因为|所以|比如|举个例子|举一个|你想|假设|通过|只有|原因|为什么|观察')
 CLOSURE=re.compile('实际|这就是|讲究|结论|这样|不会|我觉得|所以|不远|才叫|就会|说了|这么|这说明')
 
+TOPIC_SHIFT=re.compile(
+    r'^(?:好[的吧]?[，。]|那么|那|接下来|下面|然后|咱们?|我们|再|就){0,6}'
+    r'(?:聚焦|聊聊|聊|转到|换|说说|请教|谈谈|关注)(?:一下)?(?:您|大家|各位|我们)?(?:关注的|关心的)?'
+    r'(?:另外一个|另一个|下一个|另外一类|另一类)(?:话题|板块|行业|领域|问题|方面)')
 
 def alternatives(cues,a,b):
     out=[]
     for end in range(a+1,b):
         rest=''.join(x['text'] for x in cues[end+1:min(b+1,end+8)])
-        if not STOP.search(rest):
+        shift=TOPIC_SHIFT.search(rest) and re.search(r'[？?]',rest)
+        if not (shift or STOP.search(rest)):
             # If a short example follows an explicit conclusion, read it
             # with the handoff in context. No correction or restriction may
             # be omitted from the initial observation.
@@ -25,8 +30,9 @@ def alternatives(cues,a,b):
             body=''.join(x['text'] for x in cues[start:end+1])
             if start!=a and (not OBS.match(body) or not cues[start-1]['text'].endswith(('。','？','！'))):continue
             if not MIN_SECONDS<=cues[end]['end']-cues[start]['start']<=240:continue
-            if not (REASON.search(body) and CLOSURE.search(body[-60:])):continue
-            if start==a and ('？' not in body or not STOP.search(rest)):continue
+            if not (REASON.search(body) and CLOSURE.search(body[-60:])):
+                if not (shift and re.search(r'[？?]',body) and re.search(r'所以|就是|最重要|关键|原因|正是|结论|总之',body[-85:])):continue
+            if start==a and ('？' not in body or not (shift or STOP.search(rest))):continue
             pick=dict(start=start,end=end,selection_method='source_question_answer_v2')
             if not boundary_error(cues,pick) and not transcript_integrity_error(body):
                 out.append(pick)

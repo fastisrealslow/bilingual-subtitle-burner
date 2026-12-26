@@ -84,3 +84,19 @@ def test_host_change_needs_independent_context_and_unchanged_conclusion(monkeypa
     assert not run(choice=-1) and not run(choice=True)
     rows[-1]['text']='但是有一个前提，那就是消费仍然在减少。'
     assert not run()
+
+
+def test_new_subject_requires_explicit_handoff_and_question(monkeypatch):
+    import answer_unit as u
+    monkeypatch.setattr(u,'MIN_SECONDS',20)
+    monkeypatch.setattr(u,'boundary_error',lambda *a:None)
+    monkeypatch.setattr(u,'transcript_integrity_error',lambda *a:None)
+    def options(tail):
+        rows=[dict(start=0,end=9,text='您怎么了解一家公司的生意？'),
+              dict(start=9,end=32,text='我会自己去看消费，最重要的是亲自去。'),
+              dict(start=33,end=55,text=tail)]
+        return u.alternatives(rows,0,2)
+    assert options('我们再聊聊另外一个话题。您平常读什么书？')
+    for tail in ['我们再聊聊另外一个话题。','不过还有另一个问题，这个判断有什么前提？',
+                 '如果换一个行业，这个结论还成立吗？','我们再谈谈这个问题，风险在哪里？']:
+        assert not options(tail)
