@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Test both other split-screen sources for fixed photographic backgrounds and guest motion
+      - name: Compare confirmed interview-only panes on all three conversations at the standard live-face size
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -41,7 +41,7 @@ jobs:
           from sherpa_onnx import OfflineRecognizer
           import ci_fetch_generic
           import mother_media_cache,tempfile,concurrent.futures
-          rows=[{"url":"https://m.weibo.cn/detail/5316608176424681","digest":"5e4680586cd8bb9b39e294bc89de0c1bf0c66885ba9a9d0df171231946e54237","aid":16717440735,"windows":[[16,1177.24,1237.08],[17,2595.24,2714.44]]}]
+          rows=[{"url":"https://m.weibo.cn/detail/4615380955827855","digest":"c2f56ad73a5e9121b986081ea635a6ec20d6b0c3e61bb99ab596ec19b537dba4","aid":17083119334,"windows":[[1,2765.4,2814.36]]},{"url":"https://m.weibo.cn/detail/5316608176424681","digest":"5e4680586cd8bb9b39e294bc89de0c1bf0c66885ba9a9d0df171231946e54237","aid":16717440735,"windows":[[16,1177.24,1199.96],[17,2625.32,2660.6]]}]
           seeds=json.load(open("bilibili_seeds.json"))['seeds']
           def get(row):
            url=row['url']
@@ -75,7 +75,7 @@ jobs:
            return round(float(rec.match(identity,rec.feature(rec.alignCrop(f,b)),cv2.FaceRecognizerSF_FR_COSINE)),4)
           def stats(f):
            return [([int(x) for x in b[:4]],score(f,b)) for b in faces(f) if b[2]>42]
-          for row in rows[:1]:
+          for row in rows:
            try:
             f=get(row)
             z=zipfile.ZipFile(io.BytesIO(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(row['aid'])+'/zip'])))
@@ -114,7 +114,7 @@ jobs:
                          if not ok:return
                          region=f[y:y+h,x:x+w]
                          found=sorted(faces(region),key=lambda r:r[2]*r[3],reverse=True)
-                         if (not 1<=len(found)<=4 or min(found[0][2:4])<144
+                         if (not 1<=len(found)<=4 or min(found[0][2:4])<96
                                  or score(region,found[0])<max(.45,threshold)):return
                          guests.append(found[0][:4])
                          for other in found[1:]:
@@ -146,7 +146,7 @@ jobs:
                  # No erasing people, projecting identities across frames or synthesizing
                  # pixels. A moving secondary face invalidates the entire proposal.
                  found=sorted(people,key=lambda f:f[2]*f[3],reverse=True)
-                 if (not 1<=len(found)<=1+len(plan) or min(found[0][2:4])<144
+                 if (not 1<=len(found)<=1+len(plan) or min(found[0][2:4])<96
                          or score(region,found[0])<max(.45,threshold)
                          or any(max(f[2:4])>min(72,.40*min(found[0][2:4])) or not stationary_match(region,f,plan)
                                 for f in found[1:])):
@@ -158,13 +158,13 @@ jobs:
              if not plan:
               if pane:
                x,y,w,h=pane
-               for k in (0,count//2,count-1):
+               for k in sorted({0,*[int(count*(i+.5)/12) for i in range(12)]}):
                 cap.set(cv2.CAP_PROP_POS_FRAMES,first+k);ok,fr=cap.read();region=fr[y:y+h,x:x+w];print('SMALL39',i,k,[([int(j) for j in v[:4]],score(region,v)) for v in faces(region)])
               continue
              x,y,w,h=pane
              passed=0;miss={}
              cap.set(cv2.CAP_PROP_POS_FRAMES,first)
-             for no in range(0,count,25):
+             for no in range(0,count,15):
               cap.set(cv2.CAP_PROP_POS_FRAMES,first+no)
               ok,f=cap.read()
               reg=f[y:y+h,x:x+w]
