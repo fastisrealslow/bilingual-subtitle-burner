@@ -259512,7 +259512,8 @@
    },
    "last_error": "单人取景仍包含其他人物",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1rFSTzFEL6",
@@ -259558,7 +259559,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-10-11T00:23:35+00:00"
+   "publish_time": "2024-10-11T00:23:35+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-baa934",
+    "run_id": 51878114985,
+    "artifact_id": 17884867715,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "cd6d5f90c1992ec721cb171d49ab1d5b54e0173cbf0e47982f471b858c19682d",
+     "duration_sec": 49.67,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1HX2CYJEer"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51878114985,
+    "artifact_id": 17884867715,
+    "name": "production-reject-ly-1226-baa934",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5378722009979125",
@@ -259614,7 +259648,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 77%（BV1RCn76bE4M）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378470131794461",
@@ -420503,6 +420538,13 @@
    "video_id": "BV14R4y1w7vT",
    "ts": 1798249243,
    "error": "单人取景仍包含其他人物"
+  },
+  {
+   "slug": "ly-1226-baa934",
+   "key": "bilibili_search:BV1HX2CYJEer",
+   "video_id": "BV1HX2CYJEer",
+   "ts": 1798249617,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
