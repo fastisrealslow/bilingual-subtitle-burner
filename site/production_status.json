@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "updated_at": 1798251906,
+  "updated_at": 1798251985,
   "inventory_updated_at": 1798251890,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 10,
-      "shortfall": 890,
+      "verified": 9,
+      "shortfall": 891,
       "by_layout": {
-        "portrait": 7,
+        "portrait": 6,
         "landscape": 3
       },
       "layout_policy": "native_geometry_flexible_control_slots"
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8936,
+      "shortfall": 1064
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 10,
-    "active_or_recovering_sources": 3,
+    "active_or_recovering_sources": 4,
     "waiting_candidates": 27,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -711,7 +711,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798251903,
+    "updated_at": 1798251982,
     "records": 25558,
     "video_records": 22865,
     "initial_candidates": 263,
@@ -968,12 +968,12 @@
     "complete": 268,
     "failed": 4123,
     "paused": 12,
-    "interrupted": 49,
+    "interrupted": 48,
     "excluded": 135,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 209,
-    "retry_queued": 2,
+    "retry_queued": 3,
     "unknown": 2,
     "running": 1
   },
@@ -92092,14 +92092,14 @@
     },
     {
       "slug": "ly-1226-1d4e59",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1798250546,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1798252767,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -143414,5 +143414,22 @@
       "run_number": 7900,
       "display_title": "中文源出片 · ly-1226-d81909"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 5,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.6,
+    "required_at_current_total": 3,
+    "achieved": true,
+    "window": {
+      "start": "2026-12-19T02:26:25+00:00",
+      "end": "2026-12-26T02:26:25+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 0
   }
 }
