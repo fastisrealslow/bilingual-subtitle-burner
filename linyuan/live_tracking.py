@@ -486,6 +486,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     tight=None
     steady=0
 
+    detect_pane=pane
+
     def evidence(error=None):
         proof=dict(engine='yunet_sface_per_frame_cpu',source_start=start,duration=duration,
             source_first_frame=first_frame,encoded_duration=encoded/fps,
@@ -503,7 +505,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
             proof['framing']['caption_fit']=dict(active_size=list(caption_fit),output_size=list(output_size),
                                                  verified_frames=encoded,source_frames=count)
         if pane:
-            proof['framing']['fixed_panel']=dict(crop=list(pane),active_size=list(active),
+            proof['framing']['fixed_panel']=dict(crop=list(pane),active_size=list(active),detection_area=list(detect_pane),
                 output_size=list(output_size),verified_frames=encoded,source_frames=count)
         if backdrop:
             proof['framing']['static_portrait']=dict(boxes=[list(t[0]) for t in backdrop],reverified_frames=encoded)
@@ -563,7 +565,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                 if pane:
                     # Re-detect at native resolution, including the opening and every
                     # frame before the first confident full-scene match. Never extrapolate.
-                    x,y,w,h=pane
+                    x,y,w,h=detect_pane
                     region=frame[y:y+h,x:x+w]
                     people=faces(region)
                     if backdrop:
@@ -571,10 +573,18 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     if len(people)!=1 or primary_score(region,people[0])<max(.45,threshold):
                         raise ValueError(f'固定分屏第{n}帧无法独立确认林园')
                     person=people[0].copy()
-                    if not complete_face(person,w,h) or person[1]+person[3] >= (output_height-124)*h/active[1]:
-                        raise ValueError(f'固定分屏第{n}帧人脸或字幕余量不足')
                     person[0]+=x
                     person[1]+=y
+                    if n==0:
+                        pane=guest_panel.clean_pane(pane,person,width,height,source_exclusions,output_size)
+                        active=guest_panel.fit(pane,output_size)
+                    x,y,w,h=pane
+                    region=frame[y:y+h,x:x+w]
+                    local=person.copy()
+                    local[0]-=x
+                    local[1]-=y
+                    if not complete_face(local,w,h) or local[1]+local[3] >= (output_height-124)*h/active[1]:
+                        raise ValueError(f'固定分屏第{n}帧人脸或字幕余量不足')
                     if avoid_overlays(pane,person,width,height,source_exclusions)!=pane:
                         raise ValueError('分屏与来源标记重叠')
                     # The measured pane edges are also hard framing constraints.

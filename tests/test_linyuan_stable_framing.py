@@ -50,3 +50,14 @@ def test_single_guest_rounding_keeps_constrained_box_even_without_logo():
     assert box[0]+8<=face[0]
     check_guest_crop(box,face,[face])
     assert f.proof()['crop_samples'][-1]['crop']==list(box)
+
+
+def test_subpixel_pan_never_rounds_inside_a_guest_margin():
+    from live_tracking import check_guest_crop
+    f=StableFraming(30,(680,752),keep_face=True)
+    f.update((432,215,340,376),(470,282,162,247),1280,720,0)
+    face=(438.8,281,162,258)
+    # A legal float position of 430.64 rounds to an illegal pixel at 431.
+    box=f.update((432,215,340,376),face,1280,720,1)
+    check_guest_crop(box,face,[face])
+    assert box[0]<=430 and f.proof()['max_pan_output_px']>=4

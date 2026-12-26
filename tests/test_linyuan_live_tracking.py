@@ -309,3 +309,34 @@ def test_equal_pane_needs_seam_and_independent_single_target_in_both_observation
                    dict(local=.43),dict(box=(80,400,118,135)),dict(box=(130,430,85,135))]:
         assert not inspect(**change)
     assert not G.paired_guest(im,lambda fr:[(a,.75)],.363)
+
+
+def test_corners_are_cropped_inwards_without_switching_interview_windows():
+    from guest_panel import clean_pane
+    import pytest
+    pane=(800,60,440,520)
+    face=(920,180,148,155)
+    marks=[(1200/1280,0,1,.4)]
+    assert clean_pane(pane,face,1280,720,[])==pane
+    assert clean_pane(pane,face,1280,720,marks)==(800,60,396,520)
+    assert clean_pane(pane,face,1280,720,[(0,0,1,100/720)])==(800,104,440,476)
+    with pytest.raises(ValueError):
+        clean_pane(pane,face,1280,720,[(.6,.29,.82,.7)])
+
+
+def test_sparse_background_evidence_requires_a_fixed_textured_patch_even_when_undetected():
+    import numpy as np
+    import pytest
+    import guest_panel as G
+    im=np.random.default_rng(14).integers(0,255,size=(440,400,3),dtype='uint8')
+    small=(25,66,34,42)
+    guest=(105,98,121,165)
+    ref=G.fixed_patch([im]*13,small)
+    assert ref is not None
+    assert G.fixed_patch([im]*12+[255-im],small) is None
+    assert G.fixed_patch([im*0]*13,small) is None
+    plan=G.BackgroundPlan()
+    plan.append((small,ref));plan.sparse.append((small,ref))
+    assert G.live_guest(im,[guest],plan,lambda *_:.68,.363)==[guest]
+    with pytest.raises(ValueError):
+        G.live_guest(255-im,[guest],plan,lambda *_:.68,.363)

@@ -107,19 +107,38 @@ def stationary_match(image,face,plan):
     return False
 
 
+
+class BackgroundPlan(list):
+    """Sparse face detections need stronger proof from the underlying pixels."""
+    def __init__(self):
+        super().__init__()
+        self.sparse=[]
+
+
+def fixed_patch(frames,box):
+    import numpy as np
+    import cv2
+    patches=[portrait_core(f,box) for f in frames]
+    if not patches or min(patches[0].shape[:2])<8:return
+    ref=np.median(patches,axis=0).astype('uint8')
+    if ref.std()<8 or any(cv2.absdiff(r,ref).mean()>6 for r in patches):return
+    return ref
+
+
 def background_portrait(cap,first,count,pane,faces,score,threshold):
     # Fixed studio portraits are sometimes detected as a second copy of
     # the speaker. Require repeated, stationary, high-detail pixel patches.
     import cv2
     import numpy as np
     x,y,w,h=pane
-    small=[];guests=[]
+    small=[];guests=[];sampled=[]
     try:
         for offset in sorted({0,*[int(count*(i+.5)/12) for i in range(12)]}):
             cap.set(cv2.CAP_PROP_POS_FRAMES,first+offset)
             ok,f=cap.read()
             if not ok:return
             region=f[y:y+h,x:x+w]
+            sampled.append(region.copy())
             found=sorted(faces(region),key=lambda r:r[2]*r[3],reverse=True)
             if (not 1<=len(found)<=4 or min(found[0][2:4])<96
                     or score(region,found[0])<max(.45,threshold)):return
@@ -135,11 +154,17 @@ def background_portrait(cap,first,count,pane,faces,score,threshold):
                     small.append(track)
                 track.append((box,region.copy(),offset))
         if not 1<=len(small)<=3 or np.ptp(np.asarray(guests)[:,:2],axis=0).max()<10:return
-        plan=[]
+        plan=BackgroundPlan()
         for track in small:
             positions=[item[2] for item in track]
-            if len(set(positions))<4 or max(positions)-min(positions)<count*.6:return
+            if len(set(positions))<2:return
             box=tuple(map(int,np.median([item[0] for item in track],axis=0)))
+            if len(set(positions))<4 or max(positions)-min(positions)<count*.6:
+                ref=fixed_patch(sampled,box)
+                if ref is None:return
+                plan.append((box,ref))
+                plan.sparse.append((box,ref))
+                continue
             patches=[portrait_core(f,box) for _,f,_ in track]
             ref=np.median(patches,axis=0).astype('uint8')
             if ref.std()<8 or any(cv2.absdiff(r,ref).mean()>9 for r in patches):return
@@ -152,6 +177,10 @@ def background_portrait(cap,first,count,pane,faces,score,threshold):
 def live_guest(region,people,plan,score,threshold):
     # No erasing people, projecting identities across frames or synthesizing
     # pixels. A moving secondary face invalidates the entire proposal.
+    for box,ref in getattr(plan,'sparse',()):
+        import cv2
+        if cv2.absdiff(portrait_core(region,box),ref).mean()>6:
+            raise ValueError('固定分屏仍有未核验人物或活动背景')
     found=sorted(people,key=lambda f:f[2]*f[3],reverse=True)
     if (not 1<=len(found)<=1+len(plan) or min(found[0][2:4])<96
             or score(region,found[0])<max(.45,threshold)
@@ -233,3 +262,41 @@ def paired_verdict(reference, frames, original, models, threshold):
                 primary_scope='fixed_equal_interview_pane',direct_reason=original.get('reason'),
                 reason='对称双人分屏，全画面和同侧独立窗口逐帧核验均通过 6/6',
                 paired_guest=dict(samples=evidence,frame_sha256=hashes))
+
+
+def clean_pane(pane, face, width, height, exclusions, output=(680,752)):
+    """Fit a single window inside the guest pane, never translate into another pane."""
+    from live_tracking import avoid_overlays
+    boxes={pane}
+    for mark in exclusions:
+        a,b,c,d=(round(v*s,6) for v,s in zip(mark,(width,height,width,height)))
+        keep=set()
+        for x,y,w,h in boxes:
+            if x>=c or y>=d or x+w<=a or y+h<=b:
+                keep.add((x,y,w,h))
+                continue
+            left=math.ceil((c+4)/2)*2
+            right=math.floor((a-4)/2)*2
+            top=math.ceil((d+4)/2)*2
+            bottom=math.floor((b-4)/2)*2
+            for box in ((left,y,x+w-left,h),(x,y,right-x,h),
+                        (x,top,w,y+h-top),(x,y,w,bottom-y)):
+                if box[2]<256 or box[3]<376:continue
+                active=fit(box,output)
+                if active[0]<350 or active[1]<620:continue
+                try:
+                    if avoid_overlays(box,face,width,height,[mark])==box:keep.add(box)
+                except ValueError:
+                    continue
+        if not keep or len(keep)>64:raise ValueError('分屏与来源标记重叠')
+        boxes=keep
+    def preference(r):
+        x,y,w,h=r
+        fx,fy,fw,fh=map(float,face[:4])
+        # Spare head and jaw room is more useful than a few extra pixels
+        # of backdrop. Only compare boxes inside the original shot.
+        reserve=min((fx-x)/fw,(x+w-fx-fw)/fw,(fy-y)/fh-.22,(y+h-fy-fh)/fh)
+        return (-min(.15,reserve),-w*h,r)
+    for box in sorted(boxes,key=preference):
+        if avoid_overlays(box,face,width,height,exclusions)==box:return box
+    raise ValueError('分屏与来源标记重叠')

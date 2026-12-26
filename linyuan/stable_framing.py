@@ -78,6 +78,12 @@ class StableFraming:
         if exclusions or self.keep_face:
             from live_tracking import avoid_overlays
             self.box=avoid_overlays(self.box,face,width,height,exclusions)
+            if self.keep_face:
+                # Keep fractional pan state until rounding would actually
+                # violate a margin. Validate the exact pixels to be encoded.
+                pixels=tuple(round(v) for v in self.box)
+                safe=avoid_overlays(pixels,face,width,height,exclusions)
+                if safe!=pixels:self.box=safe
             # Include the actual constraint correction, not just the proposed
             # aesthetic pan, in the evidence seen by the quality gate.
             if not reset:
