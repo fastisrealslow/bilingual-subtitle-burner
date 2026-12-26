@@ -259818,7 +259818,8 @@
    },
    "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5379448041636319",
@@ -259841,7 +259842,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-24T00:37:01+08:00"
+   "publish_time": "2026-12-24T00:37:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-316ce2",
+    "run_id": 51879702019,
+    "artifact_id": 17886505639,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "83bf01203420b5cbc41c42983f02b4124b757e96365907ac8c77974875387c38",
+     "duration_sec": 162.61,
+     "resolution": {
+      "width": 1080,
+      "height": 1824,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5379448041636319"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 147.10s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"我今年六十一岁了，我要抓住这最后一次机会，我要看看，我能不能抓住这是人生的最后一大机会。\", \"suspect_quote\": \"六十一岁\", \"kind\": \"unintelligible_term\", \"reason\": \"无法确认‘六十一’是否为准确年龄，存在识别污染风险。\"}, {\"sentence_id\": 1, \"quote\": \"啊，我也给我们的员工说，我说我们最抓住这次机会，我们管理A股的财富最少是两千亿到一万亿之间。\", \"suspect_quote\": \"两千亿到一万亿\", \"kind\": \"ambiguou"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 25.93s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51879702019,
+    "artifact_id": 17886505639,
+    "name": "production-reject-ly-1226-316ce2",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 147.10s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5378893025378368",
@@ -259864,7 +259906,48 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-22T11:51:34+08:00"
+   "publish_time": "2026-12-22T11:51:34+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-c15343",
+    "run_id": 51879721067,
+    "artifact_id": 17884858937,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ef85e340a7201480dfcf501f03f0f8f4c3c5e7c2be9d77ddcf63b9cdbed2a15c",
+     "duration_sec": 197.56,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5378893025378368"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 167.43s，原始画面不足以保留完整人脸及头顶余量"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 27.60s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 84.23s，来源角标覆盖必须保留的人脸或头顶区域"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51879721067,
+    "artifact_id": 17884858937,
+    "name": "production-reject-ly-1226-c15343",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 167.43s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5379257282856710",
@@ -259920,7 +260003,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378609389769997",
@@ -420846,6 +420930,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/DuVGcCxklx08Dk4Ug9Pq010412005JRP0E010.mp4",
    "ts": 1798251196,
    "error": "与已发布内容文字指纹重复：转写片段重合 93%（BV1RCn76bE4M）"
+  },
+  {
+   "slug": "ly-1226-c15343",
+   "key": "weibo_search:5378893025378368",
+   "video_id": "https://f.video.weibocdn.com/o0/C1pxUigSlx08DkM1nJrO01041201nIFo0E010.mp4",
+   "ts": 1798251214,
+   "error": "整段取景预检：源 167.43s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-1226-316ce2",
+   "key": "weibo_search:5379448041636319",
+   "video_id": "https://f.video.weibocdn.com/o0/dGvNyoLKlx08Dn4UenrW01041201eKKn0E010.mp4",
+   "ts": 1798251214,
+   "error": "整段取景预检：源 147.10s，来源角标覆盖必须保留的人脸或头顶区域"
   }
  ],
  "reviewed_third_video_0910": {
