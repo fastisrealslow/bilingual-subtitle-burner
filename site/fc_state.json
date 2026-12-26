@@ -258950,7 +258950,39 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-21T10:48:59+08:00"
+   "publish_time": "2026-12-21T10:48:59+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-21f7cf",
+    "run_id": 51870940652,
+    "artifact_id": 17882600115,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b689d6c70e0ded91ccb4f127df8cac1152e7eddc4ec6e35368997708e332ca6a",
+     "duration_sec": 62.17,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5378514884232440"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "source_check_report_id": 17882600115,
+   "source_check_run_id": 51870940652,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798246662
   },
   {
    "key": "weibo_search:5378819901882564",
@@ -258997,6 +259029,29 @@
     "basis": "unknown"
    },
    "publish_time": "2026-12-23T17:31:00+08:00"
+  },
+  {
+   "key": "weibo_search:5379310382744602",
+   "video_id": "https://f.video.weibocdn.com/o0/82eClONFlx08DkxXzWGI01041200vhrG0E010.mp4",
+   "required_presentation_version": 2,
+   "production_rules_version": 2026090604,
+   "weekly_full_week": "",
+   "output_layout": "auto",
+   "editorial_profile": "baseline",
+   "slug": "ly-1226-f062b7",
+   "ts": 1798246006,
+   "source_url": "https://m.weibo.cn/detail/5379310382744602",
+   "asset_url": "https://m.weibo.cn/detail/5379310382744602",
+   "title": "在21世纪基金业年会上，林园谈到消费不振的根本原因，直言是年轻人沉迷游戏、中老年人狂刷短剧，大家被无聊企业绑架成了“精神",
+   "delay_hours": 0,
+   "source": "weibo_search",
+   "author": "圣叹财经",
+   "speech_date_context": {
+    "date": null,
+    "verified": false,
+    "basis": "unknown"
+   },
+   "publish_time": "2026-12-23T15:30:01+08:00"
   }
  ],
  "makeup_receipts": {
