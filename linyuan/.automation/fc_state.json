@@ -259451,7 +259451,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 73%（BV1RCn76bE4M）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378470131794461",
@@ -259585,7 +259586,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2022-05-26T12:07:00+00:00"
+   "publish_time": "2022-05-26T12:07:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-0e21e3",
+    "run_id": 51877192172,
+    "artifact_id": 17884761258,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e153407663ad49977e98fa5e4cec9566e07af2efc74242ecbe062ba5681bc05f",
+     "duration_sec": 222.8,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV14R4y1w7vT"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "单人取景仍包含其他人物"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "单人取景仍包含其他人物"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51877192172,
+    "artifact_id": 17884761258,
+    "name": "production-reject-ly-1226-0e21e3",
+    "retained": true
+   },
+   "last_error": "单人取景仍包含其他人物",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1rFSTzFEL6",
@@ -259654,7 +259692,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-22T00:32:02+08:00"
+   "publish_time": "2026-12-22T00:32:02+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-c3f608",
+    "run_id": 51878135063,
+    "artifact_id": 17885185265,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "52c98e7ab2d47860e7acded5dca2e8c5dae6b636fbbe4da574b186f04efb4c68",
+     "duration_sec": 50.67,
+     "resolution": {
+      "width": 720,
+      "height": 960,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5378722009979125"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 77%（BV1RCn76bE4M）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51878135063,
+    "artifact_id": 17885185265,
+    "name": "production-reject-ly-1226-c3f608",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 77%（BV1RCn76bE4M）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -420395,6 +420466,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/6iGNDhDhlx08DkCXwJZS01041200tRIA0E010.mp4",
    "ts": 1798248732,
    "error": "与已发布内容文字指纹重复：转写片段重合 73%（BV1RCn76bE4M）"
+  },
+  {
+   "slug": "ly-1226-c3f608",
+   "key": "weibo_search:5378722009979125",
+   "video_id": "https://f.video.weibocdn.com/o0/T9DUioOxlx08Dk4EXzhK010412009YSf0E010.mp4",
+   "ts": 1798249242,
+   "error": "与已发布内容文字指纹重复：转写片段重合 77%（BV1RCn76bE4M）"
+  },
+  {
+   "slug": "ly-1226-0e21e3",
+   "key": "bilibili_search:BV14R4y1w7vT",
+   "video_id": "BV14R4y1w7vT",
+   "ts": 1798249243,
+   "error": "单人取景仍包含其他人物"
   }
  ],
  "reviewed_third_video_0910": {
