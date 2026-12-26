@@ -262366,7 +262366,39 @@
    "quality_reprocess_artifact_id": 16802473256,
    "last_retry": 1798261301,
    "reprocessing_quality": true,
-   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-story-replay-63c96ad9e3",
+    "run_id": 51900213165,
+    "artifact_id": 17893783368,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "5d92a75ff73a360b6e1fe1b7332550e3af56299387157708dc59abd295c05354",
+     "duration_sec": 1437.66,
+     "resolution": {
+      "width": 1278,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5152524806654295"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇粘连或误识。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别"
+     }
+    ]
+   },
+   "source_check_report_id": 17893783368,
+   "source_check_run_id": 51900213165,
+   "last_error": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798263871
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -262437,7 +262469,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"对你包括您刚才说到这个糖尿病啊，就是现在包括在有些医药公司在发掘一些，比如像苗苗苗族的药啊，或者是藏药啊这种，你你会看吗？\", \"suspect_quote\": \"苗苗苗族\", \"kind\": \"unintelligible_term\", \"reason\": \"“苗苗苗族”疑似识别污染，应为“苗药”，需核实原音确认是否为重复填充或误识。\"}, {\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"多少支票\", \"kind\": \"unintelligible_term\", \"reason\": \"“支票”在医药组合语境下无意义，疑似将“股票”误识别为“支票”，需核对原音。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5379053697368099",
@@ -262493,7 +262526,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5378876857648971",
@@ -262539,7 +262573,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-08-16T04:46:24+00:00"
+   "publish_time": "2024-08-16T04:46:24+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-2dbd46",
+    "run_id": 51902115068,
+    "artifact_id": 17894655982,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ed75b434cf77d1712360c9c8ad7872277feeb5e24256737384668e712388cf03",
+     "duration_sec": 37.26,
+     "resolution": {
+      "width": 1920,
+      "height": 886,
+      "short_edge": 886
+     },
+     "source_url": "https://www.bilibili.com/video/BV1RueuetEMs"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51902115068,
+    "artifact_id": 17894655982,
+    "name": "production-reject-ly-1226-2dbd46",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5378630179882383",
@@ -262562,7 +262629,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-21T18:27:08+08:00"
+   "publish_time": "2026-12-21T18:27:08+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-e8a43e",
+    "run_id": 51902137537,
+    "artifact_id": 17893859475,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "7dbc2c8022cbfc27d88836a27fe28ec28b00400bce40a051d89a0ff0d393c33c",
+     "duration_sec": 29.05,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5378630179882383"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51902137537,
+    "artifact_id": 17893859475,
+    "name": "production-reject-ly-1226-e8a43e",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5378306130055265",
@@ -424006,6 +424106,20 @@
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
    "ts": 1798262258,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"对你包括您刚才说到这个糖尿病啊，就是现在包括在有些医药公司在发掘一些，比如像苗苗苗族的药啊，或者是藏药啊这种，你你会看吗？\", \"suspect_quote\": \"苗苗苗族\", \"kind\": \"unintelligible_term\", \"reason\": \"“苗苗苗族”疑似识别污染，应为“苗药”，需核实原音确认是否为重复填充或误识。\"}, {\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"多少支票\", \"kind\": \"unintelligible_term\", \"reason\": \"“支票”在医药组合语境下无意义，疑似将“股票”误识别为“支票”，需核对原音。\"}]"
+  },
+  {
+   "slug": "ly-1226-e8a43e",
+   "key": "weibo_search:5378630179882383",
+   "video_id": "https://f.video.weibocdn.com/o0/efx7YoxGlx08DjFB7XG8010412007eqd0E010.mp4",
+   "ts": 1798262965,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1226-2dbd46",
+   "key": "bilibili_search:BV1RueuetEMs",
+   "video_id": "BV1RueuetEMs",
+   "ts": 1798262965,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
