@@ -99,12 +99,83 @@ def measured_window(width,height,marks):
     return (x,int(.006*height)//2*2,w,h),zones
 
 
+def closeup_window(width,height,marks):
+    """Reserve a separate brand band for native cameras with little headroom.
+
+    Keep the source's entire top edge in the chosen window. The band is the
+    same solid color as the dedicated subtitle footer, never invented hair,
+    mirror padding or enlarged pixels. No banners on a face.
+    """
+    if height<640 or not 1.60<=width/height<=1.95:return
+    h=int(height*.75)//2*2
+    w=round(h*8/9)*2
+    top=[]
+    for l,t,r,b in marks:
+        if not 0<=l<r<=1 or not 0<=t<b<=1:return
+        if t>=.77:continue
+        if b>.20 or not (r<=.20 or l>=.80):return
+        top.append((l,t,r,b))
+    if not top or len(top)>4:return
+    right=all(l>=.80 for l,t,r,b in top)
+    if not right and not all(r<=.20 for l,t,r,b in top):return
+    x=(width-w)//2*2 if right else 0
+    a=max(1,int(min(r[0] for r in top)*width-.015*width))
+    b=max(1,int(min(r[1] for r in top)*height-.028*height))
+    c=min(width-2,int(max(r[2] for r in top)*width+.018*width))
+    d=min(height-2,int(max(r[3] for r in top)*height+.028*height))
+    if (c-a)*(d-b)>.05*w*h:return
+    return (x,0,w,h),[(a,b,c-a,d-b)],round(height*.064)*2
+
+
+def closeup_track(sample,crop,zones,detector,band):
+    """Require a complete detected face in the ORIGINAL at every sample."""
+    import cv2
+    import math
+    x,y,w,h=crop
+    cap=cv2.VideoCapture(str(sample))
+    count=tight=0
+    minimum=h
+    try:
+        expected=int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        while True:
+            ok,image=cap.read()
+            if not ok:break
+            count+=1
+            found=detector(image)
+            if found is None or not len(found):return
+            leads=0
+            for face in found:
+                u,v,a,b=map(float,face[:4])
+                if not all(map(math.isfinite,(u,v,a,b))):return
+                if min(a,b)<40:continue
+                if not (x<=u and u+a<=x+w and v>=0 and v+1.08*b<=h):return
+                if any(l<u+a+10 and l+cw>u-10 and t<v+b+6 and t+ch>v-.24*b
+                       for l,t,cw,ch in zones):return
+                if b<.35*h:continue
+                leads+=1
+                if len(face)<14 or not (.20*w<=u+a/2-x<=.80*w and v+band>=.22*b):return
+                eyes=[float(face[i]) for i in (5,7)]
+                lips=[float(face[i]) for i in (11,13)]
+                if not (v+.20*b<min(eyes)<=max(eyes)<min(lips)<=max(lips)<v+b):return
+                if any(not max(x,u-.02*a)<float(face[i])<min(x+w,u+1.02*a) for i in (4,6,8,10,12)):return
+                minimum=min(minimum,v)
+                tight+=int(v<.20*b)
+            if leads!=1:return
+    finally:
+        cap.release()
+    if count!=expected or count<20 or tight<count*.5:return
+    return dict(samples=count,people=count,source_min_top_px=minimum,
+                top_brand_band_px=band,tight_frames=tight,final_quality_approved=False)
+
+
 def propose(directory,source,width,height,lo,hi,detector,has_text,logos):
     spec=window(source.get('source_sha256'),width,height)
     if (source.get('passed') is not True or not isinstance(source.get('source_sha256'),str)
             or not re.fullmatch('[a-f0-9]{64}',source['source_sha256'])):return
     sample=Path(directory)/'source-sample.mp4'
     if not sample.is_file():return
+    track=None
+    band=0
     if not spec:
         import cv2
         cap=cv2.VideoCapture(str(sample))
@@ -115,13 +186,22 @@ def propose(directory,source,width,height,lo,hi,detector,has_text,logos):
         marks=logos(sample,frames=12,strict=True)
         if marks is None:return
         spec=measured_window(width,height,marks)
-        if not spec:return
+        if spec:
+            track=check(sample,*spec,detector())
+        if not track:
+            close=closeup_window(width,height,marks)
+            if not close:return
+            crop,zones,band=close
+            track=closeup_track(sample,crop,zones,detector(),band)
+            if not track:return
+            spec=crop,zones
     crop,zones=spec
     x,y,w,h=crop
     stage=source.get('source_sha256')==STAGE
-    track=check(sample,crop,zones,detector(),stage=stage)
+    if not track:track=check(sample,crop,zones,detector(),stage=stage)
     if not track or abs(track['samples']/2-(hi-lo))>.51:return
     vf=','.join([f'delogo=x={a}:y={b}:w={c}:h={d}' for a,b,c,d in zones]+[f'crop={w}:{h}:{x}:{y}'])
+    if band:vf+=f',pad={w}:{h+band}:0:{band}:color=0x101c2b'
     cleaned=Path(directory)/'fixed-context.mp4'
     subprocess.run(['ffmpeg','-nostdin','-loglevel','error','-y','-i',str(sample),
                     '-vf',vf,'-an','-c:v','libx264','-crf','18','-preset','ultrafast','-threads','2',
@@ -133,6 +213,9 @@ def propose(directory,source,width,height,lo,hi,detector,has_text,logos):
                fixed_camera_check=track,corner_zones=zones,sampled_frames=12,
                external_logos_removed=True,old_subtitles_removed=True,passed=True,
                caption_layout='dedicated_footer_single_line_v1')
+    if band:
+        proof.update(brand_band_px=band,source_pixels_xywh=[0,band,w,h])
+        h+=band
     if stage:
         if not evidence.get('moving_flag'):return
         proof.update(stage_prop=evidence)
