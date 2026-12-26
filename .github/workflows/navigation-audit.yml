@@ -1,0 +1,65 @@
+name: Check published navigation
+on:
+  push:
+    branches: [ops/navigation-audit-1226]
+    paths: [.github/workflows/navigation-audit.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  request:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7cf354f94d17b72995b5b4d073ae56b721e367ad
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install production readers
+        run: pip install -q requests pytest
+      - name: Read recent public descriptions player chapters and owner pins without editing
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(date -u +%Y%m%d)" = 20261226
+          python -u - <<'PY'
+          import os,sys,json,re,time,subprocess
+          from pathlib import Path
+          sys.path.insert(0,'linyuan')
+          from platform_collections import Client,CollectionError,theme_for
+          import platform_chapters as H,platform_comments as M
+          def api(s):return json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/workflows/'+s]))
+          for k in ('chapters','comments','platform-collections','publish-runner'):
+           w='linyuan-'+k+'.yml'; print('W39',w,api(w)['state'],[(r['id'],r['created_at'],r['conclusion']) for r in api(w+'/runs?per_page=3')['workflow_runs']])
+          state=json.loads((M.ROOT/'fc_state.json').read_text()); reg=json.loads((M.ROOT/'managed_collections.json').read_text())
+          print("REG39",[(r['source_url'],r.get('season_id'),r.get('status'),len(r['bvids'])) for r in reg['collections'].values() if r['source_url'].startswith("editorial-theme:")])
+          rows=H.recent(state,time.time()); print('DAY39',len(rows))
+          client=Client(os.environ['BILIBILI_COOKIES'])
+          try: print('USER39',client.identity())
+          except CollectionError as x: print('BLOCK39',x);quit()
+          for p in rows:
+           b=p['bvid']
+           try:
+            v=client.video(b)
+            season=v.get('ugc_season') or {}
+            print('VIDEO39',b,v['duration'],M.valid(v,p),season.get('id'),theme_for(p),len(H.plan(v['desc'],v['duration'])),len(re.findall('BV[a-zA-Z0-9]{10}',v['desc'])),repr(v['desc'][:138]))
+            ids=dict(aid=v['aid'],cid=v['cid'])
+            if b==rows[0]['bvid']:
+             print('SEASON39',list(season),len(season.get('sections',[])))
+             print("RULE39",str((client.call('/x/web/viewpoint/rule',params=dict(ids,bvid=b))or{}).get('chapters'))[:350])
+            play=client.call('/x/player/v2',public=True,params=ids)
+            print('PLAY39',b,len(play.get('view_points') or []),'view_points' in play)
+            data=client.call('/x/v2/reply/main',public=True,params=dict(type=1,oid=v['aid'],next=0,mode=2))
+            top=(data.get('top') or {}).get('upper') or {}
+            print('REPLY39',b,'top',bool(top),'count',(data.get('cursor') or {}).get('all_count'),'top_bv',('BV' in (top.get('content') or {}).get('message','')),'reserved',(M.ROOT/'comment_receipts'/(b+'.json')).exists())
+           except CollectionError as e:print('ERR39',b,str(e))
+           time.sleep(1)
+          PY
