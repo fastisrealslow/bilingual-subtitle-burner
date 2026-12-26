@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Read the newly committed inventory and reconcile incoming deliveries by full media hash
+      - name: Verify which of the eight unique production files entered scheduling after incremental review
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
