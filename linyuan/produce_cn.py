@@ -37,6 +37,7 @@ BASE = Path(__file__).parent
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 import editorial_policy as editorial
+import text_runtime
 from presentation import VIDEO_BRAND_SCALE
 PRESENTATION_RULES_VERSION = 4
 # 中文生产只允许本地 CPU 识别；不自动回退识别 API 或 large-v3。
@@ -58,7 +59,9 @@ VISION_MODEL = os.environ.get("VISION_MODEL") or "Qwen/Qwen3-VL-8B-Instruct"
 TEXT_BACKEND = (os.environ.get("TEXT_BACKEND") or "local").strip().lower()
 LOCAL_LLM_URL = (os.environ.get("LOCAL_LLM_URL") or
                  "http://127.0.0.1:11434/api/chat").strip()
-LOCAL_LLM_MODEL = (os.environ.get("LOCAL_LLM_MODEL") or "qwen3:8b").strip()
+# Workflow inputs use text_runtime.resolve_model. Allow explicit local lab tags too.
+LOCAL_LLM_MODEL = os.environ.get("LOCAL_LLM_MODEL", "").strip() or text_runtime.DEFAULT_MODEL
+LOCAL_LLM_DIGEST = text_runtime.normalize_digest(os.environ.get("LOCAL_LLM_DIGEST")) if TEXT_BACKEND == 'local' else None
 LOCAL_FACE_MODEL_DIR = Path(os.environ.get("LOCAL_FACE_MODEL_DIR") or "/tmp/linyuan-face-models")
 LOCAL_FACE_DETECTOR_URL = ("https://github.com/opencv/opencv_zoo/raw/main/models/"
     "face_detection_yunet/face_detection_yunet_2023mar.onnx")
@@ -655,19 +658,41 @@ def verify_source_identity(src, work, speaker, api_key):
     return report
 
 
+def _text_identity():
+    if TEXT_BACKEND != 'local':
+        return dict(backend=TEXT_BACKEND, model=MODELS)
+    info = dict(backend='local', model=LOCAL_LLM_MODEL)
+    if LOCAL_LLM_DIGEST:
+        info['model_digest'] = LOCAL_LLM_DIGEST
+    return info
+
+
+def _text_cache(path):
+    # Legacy arrays have no fields to check the model or weights on read.
+    return path.with_name(path.stem + '.' + text_runtime.request_hash(_text_identity()) + path.suffix)
+
+
 def llm(messages, api_key, temperature=0.3, max_tokens=2000, budget_sec=None,
         response_schema=None, read_cache=True):
     """Use a loopback Ollama model by default; cloud requires explicit opt-in."""
     cache_dir = BASE / ".llm_cache"
     cache_dir.mkdir(exist_ok=True)
-    ckey = hashlib.sha256(json.dumps(
-        {"backend":TEXT_BACKEND,"model":LOCAL_LLM_MODEL if TEXT_BACKEND=='local' else MODELS,
-         "runtime_version":4,"m":messages,"t":temperature,"mt":max_tokens,"schema":response_schema},
-        ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    identity = _text_identity()
+    request_key = dict(backend=identity['backend'], model=identity['model'], runtime_version=4,
+                       m=messages, t=temperature, mt=max_tokens, schema=response_schema)
+    # Keep the v4 seed and historical key when no weight digest is available.
+    seed_key = text_runtime.request_hash(request_key)
+    ckey = text_runtime.request_hash({**request_key, **identity}) if 'model_digest' in identity else seed_key
     cf = cache_dir / f"{ckey}.json"
     if read_cache and cf.exists():
         try:
-            out = json.loads(cf.read_text(encoding="utf-8"))["content"]
+            saved = json.loads(cf.read_text(encoding="utf-8"))
+            if TEXT_BACKEND == 'local' and (
+                    saved['model'] != LOCAL_LLM_MODEL or saved['backend'] != 'local'
+                    or saved.get('model_digest') != LOCAL_LLM_DIGEST
+                    or saved.get('think', False) is not text_runtime.THINK):
+                raise ValueError('Cached CPU text model differs')
+            out = saved["content"]
             print("[llm-cache] 命中,不发请求")
             return out
         except (ValueError, KeyError, OSError):
@@ -683,7 +708,7 @@ def llm(messages, api_key, temperature=0.3, max_tokens=2000, budget_sec=None,
             raise RuntimeError('LOCAL_LLM_URL 只允许本机回环地址，防止误用收费接口')
         remaining=max(1,deadline-time.monotonic())
         payload=json.dumps({'model':LOCAL_LLM_MODEL,'messages':messages,'stream':False,
-                            'think':False,'format':response_schema or 'json','keep_alive':'24h',
+                            'think':text_runtime.THINK,'format':response_schema or 'json','keep_alive':'24h',
                             # Respect each caller's bounded output budget.
                             # A shared 640-token cap truncated real editorial
                             # reports long before their wall-clock deadline.
@@ -691,7 +716,7 @@ def llm(messages, api_key, temperature=0.3, max_tokens=2000, budget_sec=None,
                                        # Stable per request: transport retries do
                                        # not randomly change the editorial draft.
                                        # A corrected prompt gets a different seed.
-                                       'seed':int(ckey[:8],16) & 0x7fffffff,
+                                       'seed':int(seed_key[:8],16) & 0x7fffffff,
                                        'num_ctx':16384,
                                        'num_predict':max_tokens}}).encode()
         started = time.monotonic()
@@ -704,14 +729,14 @@ def llm(messages, api_key, temperature=0.3, max_tokens=2000, budget_sec=None,
             metrics={k:data.get(k) for k in ('prompt_eval_count','prompt_eval_duration',
                      'eval_count','eval_duration','load_duration','done_reason')}
             metrics['wall_seconds']=round(time.monotonic()-started,2)
-            metrics['seed']=int(ckey[:8],16) & 0x7fffffff
+            metrics['seed']=int(seed_key[:8],16) & 0x7fffffff
             print('[local-llm] '+json.dumps(metrics), flush=True)
             if data.get('done_reason') == 'length':
                 raise ValueError('本地模型输出达到长度上限，审核未完成')
             txt=str((data.get('message') or {}).get('content') or '').strip()
             if not txt:raise ValueError('本地模型返回空内容')
             txt=re.sub(r"<think>.*?</think>","",txt,flags=re.S).strip()
-            cf.write_text(json.dumps({'model':LOCAL_LLM_MODEL,'backend':'local','content':txt},
+            cf.write_text(json.dumps({**identity,'think':text_runtime.THINK,'content':txt},
                                      ensure_ascii=False),encoding='utf-8')
             return txt
         except Exception as exc:
@@ -1804,6 +1829,8 @@ def pick_highlights(cues, speaker, api_key, work, suffix="", target_sec=None, al
     source_first = os.environ.get('SOURCE_EDITORIAL_FIRST') == 'true'
     identity = {'editorial': editorial.plan_identity(cues, target),
                 'selector_version': selector_version, 'source_first': source_first}
+    if not source_first:
+        identity['text_runtime'] = _text_identity()
     cache = work / f"highlights{suffix}.json"
     if cache.exists():
         try:
@@ -1940,6 +1967,7 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix):
             if (saved.get('transcript_sha256')==digest and saved.get('review_prompt_version')==10
                     and (not automatic_only() or saved.get('automatic_only') is True)
                     and saved.get('review_model')==LOCAL_LLM_MODEL
+                    and saved.get('review_model_digest')==LOCAL_LLM_DIGEST
                     and saved.get('review_protocol')==(3 if omitted_text else 2)
                     and (not omitted_text or (saved.get('omitted_text_sha256')==editorial.text_digest(omitted_text)
                          and saved.get('omission_preserves_meaning') is True and saved.get('omitted_is_parenthetical') is True))
@@ -2114,6 +2142,8 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix):
         proof['requires_audio_review']=True
     proof.update(version=editorial.VERSION,transcript_sha256=digest,review_protocol=3 if omitted_text else 2,
                  review_prompt_version=10,review_model=LOCAL_LLM_MODEL)
+    if LOCAL_LLM_DIGEST:
+        proof['review_model_digest'] = LOCAL_LLM_DIGEST
     if automatic_only():
         proof.update(automatic_only=True,evidence_protocol='source_sentence_ranges_v1')
     if omitted_text:
@@ -2130,7 +2160,7 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix):
 
 
 def translate(texts, api_key, work):
-    cache = work / "translation.json"
+    cache = _text_cache(work / "translation.json")
     if cache.exists():
         cached = json.loads(cache.read_text(encoding="utf-8"))
         if len(cached) == len(texts):
@@ -2605,6 +2635,7 @@ def semantic_caption_entries(entries, api_key, layout, cache_path, reviewed_grou
     if edit_proof['edits']:
         reviewed_groups=None
     cache_path=cache_path.with_name(cache_path.stem+f'.readable-{READABILITY_VERSION}.json')
+    cache_path=_text_cache(cache_path)
     if reviewed_groups is not None:
         result=apply_semantic_groups(entries,reviewed_groups,capacity,layout.get('subtitle_font_px'))
         cache_path.write_text(json.dumps(reviewed_groups,ensure_ascii=False,indent=2))
@@ -3981,6 +4012,7 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
                    'title_editor_sha256':_sha256_file(Path(title_editor.__file__)),
                    'text_backend':TEXT_BACKEND,
                    'text_model':LOCAL_LLM_MODEL if TEXT_BACKEND=='local' else list(MODELS),
+                   **({'model_digest':LOCAL_LLM_DIGEST} if LOCAL_LLM_DIGEST else {}),
                    'speaker':speaker,'occasion':occasion,'reviewed_title':reviewed_title,
                    **_copy_style_identity(speaker),
                    **({'story_evidence':story_evidence} if story_evidence else {}),
@@ -3990,8 +4022,10 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
     if handoff:
         from title_handoff import load_result
         try:
-            cached,proof=load_result(handoff,copy_identity,source_sha256,
-                os.environ.get('LINYUAN_TITLE_HANDOFF_MODEL_DIGEST'))
+            supplied_digest=text_runtime.normalize_digest(os.environ.get('LINYUAN_TITLE_HANDOFF_MODEL_DIGEST'))
+            if LOCAL_LLM_DIGEST and supplied_digest and LOCAL_LLM_DIGEST != supplied_digest:
+                raise ValueError('独立标题任务与本次模型权重摘要不一致')
+            cached,proof=load_result(handoff,copy_identity,source_sha256,LOCAL_LLM_DIGEST or supplied_digest)
             error=title_quality_error(cached.get('title'),speaker,transcript_text,
                 existing_titles,require_quote=require_quote,rewrite_proof=cached.get('title_rewrite'))
             if error:raise ValueError(error)
@@ -5846,7 +5880,7 @@ def _dedup_chunks_by_llm(chunks, cues, api_key, work):
     """
     if len(chunks) <= 1 or not api_key:
         return chunks
-    cache = work / "chunks_dedup.json"
+    cache = _text_cache(work / "chunks_dedup.json")
     if cache.exists():
         try:
             keep0 = json.loads(cache.read_text(encoding="utf-8"))
@@ -6556,6 +6590,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                         notes=[r for r in notes if not any(t['quote']==r['quote'] for t in timed)]+timed
                     audit=audit_transcript(original_text,speaker,LOCAL_LLM_MODEL,
                                            audit_call,work/f'transcript_audit{suffix}.json',
+                                           **({'model_digest':LOCAL_LLM_DIGEST} if LOCAL_LLM_DIGEST else {}),
                                            **({'observations':notes} if notes else {}))
                 except (ValueError,TypeError) as exc:
                     raise EditorialReviewUnavailable('独立文字识别疑点审核不可用：'+str(exc)) from exc
@@ -7684,6 +7719,7 @@ def main():
                 def propose_call(prompt,schema,budget):
                     return llm([dict(role='user',content=prompt)],api_key,temperature=0,
                         max_tokens=256,budget_sec=budget,response_schema=schema,read_cache=False)
+                propose_call.text_runtime=_text_identity()
                 keynote_review=propose(cues,source_report,propose_call,work/'keynote_proposals.json',
                     **({'excluded':excluded} if excluded else {}))
                 if excluded:
@@ -7999,6 +8035,8 @@ def main():
                  "asr_model": ASR_BACKEND,
                  "llm": LOCAL_LLM_MODEL if TEXT_BACKEND=='local' else MODELS[0],
                  "text_backend": TEXT_BACKEND,
+                 **({'model_digest':LOCAL_LLM_DIGEST} if LOCAL_LLM_DIGEST else {}),
+                 **({'think':text_runtime.THINK} if TEXT_BACKEND=='local' else {}),
                  "generated_at": datetime.now().isoformat(timespec="seconds")}
                 for m in metas]
         rows, series = organize_interview_series(rows,
@@ -8318,6 +8356,7 @@ def main():
                                 cues=cues,groups=remaining_windows(cues,removed) if source_report['duration_sec']>810 else ())
                         except (ValueError,RuntimeError,OSError,VisualQualityError):
                             picture_samples=[]
+                    read_again.text_runtime=_text_identity()
                     retry=propose(cues,source_report,read_again,work/f'selection_diagnostics_{kind}.json',
                                   budget_sec=360,excluded=removed,picture_retry=not audit_ranges,
                                   audit_retry=bool(audit_ranges),picture_samples=picture_samples)

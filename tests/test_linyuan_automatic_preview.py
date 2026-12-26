@@ -18,12 +18,16 @@ def test_production_text_model_keeps_cpu_only_explicit_rollback_and_quality_gate
     doc=yaml.safe_load(text)
     # PyYAML treats unquoted YAML 1.1 `on` as True.
     model=doc.get('on',doc.get(True))['workflow_dispatch']['inputs']['local_text_model']
-    assert model['default']=='qwen3.5:9b'
+    import text_runtime
+    assert model['default']=='default'
+    assert set(model['options'])=={'default',*text_runtime.SUPPORTED_MODELS}
     assert 'qwen3:8b' in model['options']
-    assert doc['env']['RUN_TEXT_MODEL']=="${{ inputs.local_text_model || 'qwen3.5:9b' }}"
+    assert doc['env']['REQUESTED_TEXT_MODEL']=="${{ inputs.local_text_model || 'default' }}"
     assert doc['env']['LINYUAN_AUTOMATIC_ONLY']=="${{ inputs.reviewed_parts == '' && (inputs.target_parts == '' || inputs.target_parts == '0') && 'true' || 'false' }}"
     assert 'CUDA_VISIBLE_DEVICES' in text
-    assert 'ollama-qwen35-9b-v1' in text
+    assert 'llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-' in text
+    assert 'python ../scripts/prepare_linyuan_text.py production' in text
+    assert text_runtime.PREVIOUS_MODEL=='qwen3.5:9b'
 
 
 def script(name):
@@ -57,7 +61,7 @@ def test_preview_matches_production_steps_and_has_no_publication_capability():
     assert doc['env']['LINYUAN_AUTOMATIC_ONLY']=='true'
     assert doc['env']['RUN_REVIEWED_PARTS']==''
     text=builder.TARGET.read_text()
-    for forbidden in ('ALIYUN_', 'fc/', 'workflow run', 'action-gh-release', 'publish_bilibili'):
+    for forbidden in ('ALIYUN_', 'fc/', 'workflow run', 'action-gh-release', 'publish_bilibili', 'private_bundle.py', 'private_upload'):
         assert forbidden not in text
     steps=doc['jobs']['preview']['steps']
     preflight=next(s for s in steps if s.get('name','').startswith('CPU离线ASR'))
@@ -133,8 +137,23 @@ def test_automatic_source_ranking_is_not_a_manual_editorial_override(monkeypatch
 def test_preview_supports_bounded_model_and_automatic_profile(model,profile):
     result=script('linyuan_preview_request').parse(dict(source='https://example.com/video',
         local_text_model=model,draft_profile=profile))
-    assert result['RUN_TEXT_MODEL']==model
+    assert result['RUN_TEXT_MODEL']==result['REQUESTED_TEXT_MODEL']==model
     assert result['LINYUAN_TITLE_DRAFT_PROFILE']==profile
+
+
+def test_preview_tracks_current_model_without_changing_explicit_trials():
+    import text_runtime
+    request=script('linyuan_preview_request')
+    result=request.parse(dict(source='https://example.com/video'))
+    assert result['RUN_TEXT_MODEL']==text_runtime.DEFAULT_MODEL
+    assert result['REQUESTED_TEXT_MODEL']=='default'
+    for name in text_runtime.SUPPORTED_MODELS:
+        row=request.parse(dict(source='https://example.com/video',local_text_model=name))
+        assert row['RUN_TEXT_MODEL']==row['REQUESTED_TEXT_MODEL']==name
+    doc=script('build_linyuan_automatic_preview').build()
+    assert 'main' not in doc['on']['push']['branches']
+    warm=next(step for step in doc['jobs']['preview']['steps'] if step.get('id')=='local_text')
+    assert 'prepare_linyuan_text.py verify' in warm['run']
 
 
 @pytest.mark.parametrize('field,value',[

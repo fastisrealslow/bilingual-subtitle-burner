@@ -140,9 +140,11 @@ def test_parallel_cases_require_both_passes_and_consistent_real_responses(tmp_pa
     rows=fixture_rows()
     source=tmp_path/'cases';output=tmp_path/'combined'
     for i,row in enumerate(rows):
+        row['runtime']=dict(model=model,model_digest='a'*64,think=False)
+        row['copy_identity']=dict(text_backend='local',text_model=model,model_digest='a'*64)
         folder=source/str(i);cache=folder/'linyuan/.llm_cache';cache.mkdir(parents=True)
         (folder/'title-claim-verification.json').write_text(json.dumps([row]))
-        (cache/f'response-{i}.json').write_text(json.dumps(dict(backend='local',model=model,content='unit-test raw response')))
+        (cache/f'response-{i}.json').write_text(json.dumps(dict(backend='local',**row['runtime'],content='unit-test raw response')))
     assert reuse.merge_reports(source,output,ROOT,model=model)==rows
     assert len(list((output/'linyuan/.llm_cache').glob('*.json')))==2
     second=source/'1/title-claim-verification.json'
@@ -154,8 +156,9 @@ def test_parallel_cases_require_both_passes_and_consistent_real_responses(tmp_pa
 
 def test_production_aggregation_requests_the_same_model_as_both_real_cases():
     workflow=(ROOT/'.github/workflows/fc-production-deploy.yml').read_text()
-    assert workflow.count('local_text_model: qwen3.5:9b')==2
-    assert "merge_reports('/tmp/title-cases','/tmp/title-combined',model='qwen3.5:9b')" in workflow
+    assert workflow.count('local_text_model: default')==2
+    assert "from text_runtime import DEFAULT_MODEL" in workflow
+    assert "merge_reports('/tmp/title-cases','/tmp/title-combined',model=DEFAULT_MODEL)" in workflow
 
 
 def test_increased_job_wall_clock_preserves_evidence_but_request_budget_does_not():

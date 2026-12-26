@@ -5,6 +5,9 @@ from pathlib import Path
 import sys
 from urllib.parse import urlparse
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'linyuan'))
+from text_runtime import resolve_model
+
 
 def parse(data):
     if not isinstance(data, dict) or set(data) - {'source', 'speaker', 'occasion', 'max_outputs', 'revision', 'local_text_model', 'draft_profile', 'editorial_profile', 'recovery_run_id', 'output_layout'}:
@@ -15,13 +18,16 @@ def parse(data):
     maximum = data.get('max_outputs', 1)
     if type(maximum) is not int or not 1 <= maximum <= 3:
         raise ValueError('Preview max_outputs must be 1–3')
-    model=data.get('local_text_model','qwen3:8b')
+    requested=data.get('local_text_model','default')
+    if not isinstance(requested,str) or not requested or requested!=requested.strip():
+        raise ValueError('Invalid preview model')
+    model=resolve_model(None if requested=='default' else requested)
     profile=data.get('draft_profile','production')
-    if model not in ('qwen3:8b','qwen3.5:9b') or profile not in ('production','answer_subject'):
+    if profile not in ('production','answer_subject'):
         raise ValueError('Unsupported preview model or automatic drafting profile')
     result = dict(RUN_SOURCE=source, RUN_SPEAKER=data.get('speaker', '林园'),
                   RUN_OCCASION=data.get('occasion', '访谈'), RUN_MAX_OUTPUTS=str(maximum),
-                  RUN_TEXT_MODEL=model,LINYUAN_TITLE_DRAFT_PROFILE=profile)
+                  RUN_TEXT_MODEL=model,REQUESTED_TEXT_MODEL=requested,LINYUAN_TITLE_DRAFT_PROFILE=profile)
     editorial=data.get('editorial_profile','baseline');layout=data.get('output_layout','auto')
     recovery=data.get('recovery_run_id','')
     if (editorial not in ('baseline','field-story-v1') or layout not in ('auto','portrait','landscape')
