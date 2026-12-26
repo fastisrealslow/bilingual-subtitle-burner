@@ -34,8 +34,13 @@ on:
         description: 'CPU离线文本模型；默认使用独立正反例和标题验收通过的版本，可显式回退'
         required: false
         type: choice
-        default: 'qwen3.5:9b'
+        default: 'default'
         options:
+          - 'default'
+          - 'qwen3.5:9b-q8_0'
+          - 'gemma4:12b-it-qat'
+          - 'gemma4:12b-it-q4_K_M'
+          - 'unsloth/Qwen4-35B-A3B-GGUF'
           - 'qwen3:8b'
           - 'qwen3.5:9b'
           - 'qwen3:4b'
@@ -105,7 +110,7 @@ on:
         type: boolean
 
 env:
-  RUN_TEXT_MODEL: ${{ inputs.local_text_model || 'qwen3.5:9b' }}
+  REQUESTED_TEXT_MODEL: ${{ inputs.local_text_model || 'default' }}
   RUN_SOURCE: ${{ inputs.source || 'https://www.bilibili.com/video/BV1tuCDBhE6C' }}
   RUN_SLUG: ${{ inputs.slug || 'ly-e2e-local-0908' }}
   RUN_SPEAKER: ${{ inputs.speaker || '林园' }}
@@ -359,15 +364,8 @@ jobs:
           tar xjf /tmp/sv.tar.bz2 -C sensevoice_model --strip-components=1
           ls -lh sensevoice_model/
 
-      - name: 复用 LLM 缓存
-        id: llm-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: linyuan/.llm_cache
-          key: llm-cn-${{ env.RUN_SLUG }}-${{ github.run_id }}
-          restore-keys: |
-            llm-cn-${{ env.RUN_SLUG }}-
-            llm-cn-
+      - name: 解析生产模型及显式覆盖
+        run: python ../scripts/prepare_linyuan_text.py select
 
       - name: Check free space before direct model acquisition
         run: |
@@ -401,6 +399,7 @@ jobs:
           tar --zstd -xf "$archive" -C "$runtime" --exclude='*/cuda*' --exclude='*/rocm*' --exclude='*/vulkan*' --exclude='*/mlx*'
           rm -f "$archive"
           export PATH="$runtime/bin:$PATH"
+          export OLLAMA_MODELS="$RUNNER_TEMP/production-ollama-models"
           test -x "$runtime/bin/ollama"
           df -h /
           OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=24h OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_NUM_PARALLEL=1 \
@@ -410,19 +409,20 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
-          case "$RUN_TEXT_MODEL" in
-            qwen3:4b|qwen3:4b-instruct-2507-q4_K_M|qwen3:8b|qwen3.5:9b) ;;
-            *) echo '只允许已列明的CPU离线模型' >&2; exit 1 ;;
-          esac
-          ollama pull "$RUN_TEXT_MODEL"
-          ollama show "$RUN_TEXT_MODEL" >/dev/null
-          # Pulling only downloads weights.  Warm them into RAM before the
-          # bounded CPU review budget begins.
-          python -c 'import json,os; print(json.dumps(dict(model=os.environ["RUN_TEXT_MODEL"],messages=[dict(role="user",content="Reply ready")],stream=False,think=False,options=dict(temperature=0,num_predict=8,num_ctx=16384))))' > /tmp/ollama-warmup.json
-          curl -fsS --max-time 600 http://127.0.0.1:11434/api/chat \
-            -H 'Content-Type: application/json' \
-            --data-binary @/tmp/ollama-warmup.json \
-            | python -c 'import json,sys; d=json.load(sys.stdin); assert (d.get("message") or {}).get("content")'
+          python ../scripts/prepare_linyuan_text.py production
+          # Make the same CLI available for the ASR memory-release step.
+          echo "$runtime/bin" >> "$GITHUB_PATH"
+
+      - name: 复用 LLM 缓存
+        id: llm-cache
+        if: steps.local_text.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/.llm_cache
+          key: llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-${{ github.run_id }}
+          restore-keys: |
+            llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-
+            llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-
 
       - name: Measure remaining render space
         run: df -h / /tmp
@@ -441,7 +441,8 @@ jobs:
           # Daily production follows main across visibility changes. Keep the push smoke test separate.
           LINYUAN_FIELD_DIALOGUE: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && vars.DISABLE_FIELD_DIALOGUE != '1' && '1' || '0' }}
           TEXT_RUNTIME_UNAVAILABLE: ${{ steps.local_text.outcome != 'success' }}
-          LOCAL_LLM_URL: http://127.0.0.1:11434/api/chat
+          # Only ordinary automatic dispatch can retry an entire unaccepted draft.
+          LINYUAN_AUTO_COPY_RETRY: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && env.REQUESTED_TEXT_MODEL == 'default' && inputs.repair_bvid == '' && inputs.reviewed_parts == '' && inputs.selected_parts == '' && (inputs.target_parts == '' || inputs.target_parts == '0') && '1' || '0' }}
           LOCAL_LLM_MODEL: ${{ env.RUN_TEXT_MODEL }}
           LOCAL_LLM_TIMEOUT_SEC: '600'
           # The title stage can use 30 minutes; the old whole-part deadline
@@ -516,7 +517,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: linyuan/.llm_cache
-          key: llm-cn-${{ env.RUN_SLUG }}-${{ github.run_id }}
+          key: llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-${{ github.run_id }}
 
       - name: 留存完整观点与原始ASR核验材料
         if: always() && steps.render.outcome != 'skipped'
@@ -781,3 +782,6 @@ jobs:
             args+=(--allow-archived-ordinary)
           fi
           python scripts/verify_linyuan_story_delivery.py "linyuan/deliver/$RUN_SLUG" "${args[@]}"
+      - name: 释放本次独立文本服务
+        if: always() && env.LOCAL_LLM_SERVER_DIR != ''
+        run: python ../scripts/prepare_linyuan_text.py stop
