@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Reconcile the proven stale failure after verifying actual MP4 source and a newer main delivery
+      - name: Validate the current receipt and reconcile only the superseded same-slug render rejection
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -111,7 +111,7 @@ jobs:
            s=F.load_state()
            assert s.get('published') and F.publisher_code_is_current() and key not in s['published']
            e,=[e for e in s['dispatched'] if e.get('slug')==key]
-           rejected,=[x for x in s.get('rejected',[]) if x['slug']==key]
+           rejected,=[x for x in s.get('rejected',[]) if x.get('slug')==key]
            assert rejected.get('error')==e.get('last_error') and e.get('source_url')==task['url']
            assert e.get('failed') and e.get('source_quality_rejected') and e.get('failure_stage')=='editorial-or-render'
            assert e['failure_evidence']['run_id']==prev and e['failure_evidence']['artifact_id']==negative['id']
