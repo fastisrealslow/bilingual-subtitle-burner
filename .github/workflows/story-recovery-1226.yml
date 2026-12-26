@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Retry the complete answer before a confirmed camera switch using normal admission checks
+      - name: Let current stock policy choose the native verified layout for the guest interview
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -36,9 +36,9 @@ jobs:
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
           from source_admission_guard import restriction
-          from transcript_retry import request as task
+          from transcript_retry import request as task, recovery_layout
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
-          pending=["ly-asr-dbfd7f2d5309-5"]
+          pending=["ly-asr-c2f56ad73a5e-6"]
           blocked=[]
           def active():
               return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
@@ -84,7 +84,7 @@ jobs:
                   old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
                   if not old or old['id']!=row['artifact_id']:print('NOASR35',slug);blocked.append(key);pending.remove(key);continue
                   child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
-                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.BASELINE,output_layout=parent.get('output_layout','auto'),ts=int(time.time()),delay_hours=0,
+                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.BASELINE,output_layout=recovery_layout(parent),ts=int(time.time()),delay_hours=0,
                            required_presentation_version=2,recovery_origin_run_id=row['run_id'],experiment_mother_sha256=row['source_sha256'],
                            transcript_retry_evidence=dict(rule='transcript-retry-v1',original_slug=slug,original_run_id=row['run_id'],source_sha256=row['source_sha256'],media_approved=False))
                   state['dispatched'].append(child)
