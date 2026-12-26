@@ -259589,7 +259589,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1HX2CYJEer",
@@ -259816,7 +259817,8 @@
    "failure_stage": "quality-service",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4989833428600851",
@@ -259839,7 +259841,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-01-13T21:27:39+08:00"
+   "publish_time": "2024-01-13T21:27:39+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-b82da6",
+    "run_id": 51879093877,
+    "artifact_id": 17885094035,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "6402fa83ab7ab60f9ef63d892384ddffc93db60d6cb73174e9efc953bb092518",
+     "duration_sec": 117.47,
+     "resolution": {
+      "width": 1080,
+      "height": 946,
+      "short_edge": 946
+     },
+     "source_url": "https://m.weibo.cn/detail/4989833428600851"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51879093877,
+    "artifact_id": 17885094035,
+    "name": "production-reject-ly-1226-b82da6",
+    "retained": true
+   },
+   "last_error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5379448041636319",
@@ -259908,7 +259943,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-23T11:59:01+08:00"
+   "publish_time": "2026-12-23T11:59:01+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-bbadcd",
+    "run_id": 51880118208,
+    "artifact_id": 17885865575,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b6ccfb08dbb8aee64bb42e706972bcdc84f6be76cc034cfedfebfdbdb2587016",
+     "duration_sec": 20.78,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5379257282856710"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51880118208,
+    "artifact_id": 17885865575,
+    "name": "production-reject-ly-1226-bbadcd",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -420677,6 +420745,20 @@
    "video_id": "BV1rFSTzFEL6",
    "ts": 1798249858,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1226-bbadcd",
+   "key": "weibo_search:5379257282856710",
+   "video_id": "https://f.video.weibocdn.com/o0/Lo7dekH9lx08DmoTBPRK010412005KnV0E010.mp4",
+   "ts": 1798250449,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1226-b82da6",
+   "key": "weibo_search:4989833428600851",
+   "video_id": "https://f.video.weibocdn.com/o0/V4i1L3kXlx08bIpQpZwA01041200dWNC0E010.mp4",
+   "ts": 1798250449,
+   "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
   }
  ],
  "reviewed_third_video_0910": {
