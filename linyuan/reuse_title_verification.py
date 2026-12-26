@@ -9,8 +9,11 @@ import shutil
 import subprocess
 import tempfile
 
+from text_runtime import DEFAULT_MODEL, THINK, normalize_digest, resolve_model
+
 TITLE_FILES = (
-    'linyuan/reuse_title_verification.py',
+    'linyuan/reuse_title_verification.py', 'linyuan/text_runtime.py', 'scripts/prepare_linyuan_text.py',
+    'scripts/qwen4_bootstrap.py', 'scripts/linyuan_copy_retry.py',
     'linyuan/produce_cn.py', 'linyuan/title_rewrite.py', 'linyuan/title_quantity_context.py',
     'linyuan/speaker_attribution.py',
     'linyuan/caption_readability.py', 'linyuan/headline_policy.py',
@@ -117,7 +120,27 @@ def model_evidence(directory, expected):
     return records
 
 
-def merge_reports(directory, destination, root=Path('.'), model='qwen3:8b'):
+def verify_runtime(directory, model, digest):
+    """Require exact weights and mode in both the case report and raw replies."""
+    digest=normalize_digest(digest)
+    if not digest:
+        raise ValueError('Missing actual model digest')
+    rows=json.loads((Path(directory)/'title-claim-verification.json').read_text())
+    evidence=model_evidence(directory,model)
+    for row in rows:
+        identity=row.get('copy_identity')
+        if row.get('passed') is True and (not isinstance(identity,dict) or identity.get('text_backend')!='local'
+                or identity.get('text_model')!=model or identity.get('model_digest')!=digest):
+            raise ValueError('Title copy used a different CPU model or digest')
+    identities=[row.get('runtime') or {} for row in rows]
+    identities.extend(json.loads(path.read_text()) for path in evidence)
+    if not rows or any(r.get('model')!=model or r.get('model_digest')!=digest
+                       or r.get('think') is not THINK for r in identities):
+        raise ValueError('Actual CPU model, digest or thinking mode differs')
+    return evidence
+
+
+def merge_reports(directory, destination, root=Path('.'), model=DEFAULT_MODEL):
     """Join independently verified cases; never accept a missing/failed case."""
     rows={}
     for path in Path(directory).rglob('title-claim-verification.json'):
@@ -130,7 +153,12 @@ def merge_reports(directory, destination, root=Path('.'), model='qwen3:8b'):
     if set(rows)!=set(expected):raise ValueError('Both exact real subtitle cases are required')
     ordered=[rows[name] for name in expected]
     validate_results(ordered,root)
-    evidence=model_evidence(directory,model)
+    digest=(ordered[0].get('runtime') or {}).get('model_digest')
+    evidence=[]
+    for report in Path(directory).rglob('title-claim-verification.json'):
+        evidence.extend(verify_runtime(report.parent,model,digest))
+    if set(evidence)!=set(model_evidence(directory,model)):
+        raise ValueError('CPU evidence not bound to a verified report')
     target=Path(destination);cache=target/'linyuan/.llm_cache';cache.mkdir(parents=True,exist_ok=True)
     for path in evidence:
         out=cache/path.name
@@ -167,6 +195,11 @@ def copy_response_checkpoints(directory,destination,model):
 
 def main():
     import base64
+    model=resolve_model(os.environ.get('RUN_TEXT_MODEL'))
+    digest=normalize_digest(os.environ.get('LOCAL_LLM_DIGEST'))
+    if not digest:
+        print('No weight identity available for title proof reuse')
+        return
     repo=os.environ['GITHUB_REPOSITORY'];current=os.environ['GITHUB_RUN_ID']
     def api(path):return json.loads(gh('api',f'repos/{repo}/'+path))
     local={line.split('\t',1)[1]:line.split()[2] for line in
@@ -203,10 +236,10 @@ def main():
                 if len(paths)!=1:continue
                 rows=json.loads(paths[0].read_text())
                 if passed:validate_results(rows)
-                evidence=model_evidence(directory,os.environ.get('RUN_TEXT_MODEL','qwen3:8b'))
+                evidence=verify_runtime(paths[0].parent,model,digest)
                 destination=Path('linyuan/.llm_cache');destination.mkdir(parents=True,exist_ok=True)
                 if not identical:
-                    copy_response_checkpoints(directory,destination,os.environ.get('RUN_TEXT_MODEL','qwen3:8b'))
+                    copy_response_checkpoints(paths[0].parent,destination,model)
                 else:
                     for path in evidence:shutil.copy2(path,destination/path.name)
             if resume or not identical:
@@ -214,7 +247,7 @@ def main():
                 # approvals. Both cases still execute all current validations;
                 # any unfinished request must run on the actual CPU model.
                 provenance=dict(resumed_from_run=run_id,tested_head=head,approved=False,
-                    model=os.environ.get('RUN_TEXT_MODEL','qwen3:8b'),responses=len(evidence),
+                    model=model,model_digest=digest,think=THINK,responses=len(evidence),
                     current_checks_required=True,code_identical=identical)
                 Path('title-proof-reuse.json').write_text(json.dumps(provenance,indent=2))
                 with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('resumed=true\n')
@@ -223,7 +256,7 @@ def main():
                 return
             Path('title-claim-verification.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
             provenance=dict(reused_from_run=run_id,tested_head=head,real_cpu_cases=2,
-                            model=os.environ.get('RUN_TEXT_MODEL','qwen3:8b'),
+                            model=model,model_digest=digest,think=THINK,
                             title_files={p:local[p] for p in TITLE_FILES})
             Path('title-proof-reuse.json').write_text(json.dumps(provenance,indent=2))
             with open(os.environ['GITHUB_OUTPUT'],'a') as output:output.write('reused=true\n')
