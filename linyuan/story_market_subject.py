@@ -9,10 +9,13 @@ def market_event(cues,pick):
             'event_quote','detail_quote','transcript_sha256'}):
         return pick
     subjects=story.title_focus(claim)['subjects']
-    if not subjects or set(subjects)-{'领域','方面','方向','板块','行业','类别'}:
+    audience_question=(subjects==['投资者'] and re.search('投资者.{0,8}问',claim['subject_quote'])
+                       and re.search('行业|板块|偏股|偏债|资产配置',claim['subject_quote'])
+                       and re.search('买了.{0,5}债|买入.{0,5}债券|买了.{0,5}股票',claim['event_quote']))
+    if not audience_question and (not subjects or set(subjects)-{'领域','方面','方向','板块','行业','类别'}):
         return pick
     event=claim['event_quote']
-    if (not re.search('我(?:们)?',event) or not re.search('港股|美股|A股',event)
+    if (not re.search('我(?:们)?',event) or (not audience_question and not re.search('港股|美股|A股',event))
             or not re.search('买入|卖出|持有|建仓|增持|买了|卖了',event)
             or not re.search('当时|以前|去年|前年|以来|过去|曾经|已经|开始|[零一二三四五六七八九〇0-9]{4}年',event)
             or re.search(r'您|你|他们|如果|没有|不会|计划|打算|明年|将来|准备|可能|建议|[？?]',event)

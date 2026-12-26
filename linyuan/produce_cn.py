@@ -8009,10 +8009,12 @@ def main():
             rejected.append(failure)
             checkpoint()
             # One nested complete turn per mother, only after an actual
-            # negative ASR audit. Insert before ordinary fallback. The next
+            # negative ASR audit or measured framing conflict. The next
             # iteration runs publication, batch, cover and media checks anew.
             issues=getattr(e,'story_asr_issues',None)
-            if (issues and not turn_cues and not baseline_backup and not queued
+            from story_turn import framing_failure
+            blocked_at=framing_failure(str(e))
+            if ((issues or blocked_at is not None) and not turn_cues and not baseline_backup and not queued
                     and editorial.CONTENT_POLICY=='reference_v1'
                     and automatic_only() and profile()==TREATMENT and args.require_live_video
                     and args.split_highlights and args.speaker=='林园' and not args.include_full
@@ -8021,9 +8023,10 @@ def main():
                     and publication_state and publication_state.get('published')
                     and source_report.get('passed') is True and inventory_path.is_file()
                     and len(preselected_picks or [])==1 and preselected_picks[0].get('story_selection')):
-                from story_turn import recover
+                from story_turn import recover,before_cutaway
                 try:
-                    turn=recover(seg_cues,preselected_picks[0],issues)
+                    turn=(recover(seg_cues,preselected_picks[0],issues) if issues else
+                          before_cutaway(seg_cues,preselected_picks[0],blocked_at))
                 except (TypeError,ValueError,KeyError,IndexError) as problem:
                     print('[完整问答] 无法核实新边界',type(problem).__name__,flush=True)
                     turn=None
@@ -8036,7 +8039,7 @@ def main():
                         if baseline_backup_start is not None:baseline_backup_start+=1
                         initial_work_count+=1
                         write_json(work/'story_turn.json',dict(original=[seg_cues[0]['start'],seg_cues[-1]['end']],
-                            interval=interval,proposal=pick,issues=issues,final_quality_approved=False))
+                            interval=interval,proposal=pick,issues=issues,blocked_at=blocked_at,final_quality_approved=False))
                         print('[完整问答] 保留原事件和细节，重新独立核验',interval,flush=True)
                         continue
             exhausted=()

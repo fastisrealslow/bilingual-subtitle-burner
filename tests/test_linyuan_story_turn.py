@@ -52,3 +52,39 @@ def test_exact_pause_or_no_split():
     row['caption_chars'][2][1]=1.33
     assert not sentence_edge(row,2)
 
+
+
+@pytest.mark.parametrize('later,retain',[
+    ('我记得有一年我去调研。',True),
+    ('不过我记得有一年我去调研。',False),
+    ('这笔投资有一个前提。',False),
+    ('我记得风险很大。',False)])
+def test_framing_break_only_after_a_finished_answer(later,retain):
+    from story_turn import before_cutaway,framing_failure
+    rows,p=example()
+    rows=rows[2:6]+[dict(start=42,end=47,text=later),dict(start=48,end=54,text='当时我去了贵州看了好几天。')]
+    q=dict(p['story_selection'],subject_quote=rows[0]['text'],
+           transcript_sha256=digest(''.join(x['text'] for x in rows)))
+    p=dict(p,end=5,story_selection=q)
+    cut=framing_failure('整段取景预检：源 46.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材')
+    assert cut==46.77 and framing_failure('无法确认说话人身份') is None
+    assert not before_cutaway(rows,p,37)
+    result=before_cutaway(rows,p,cut)
+    assert bool(result)==retain
+    if retain:
+        assert result[0]==rows[:4]
+        q['detail_quote']=rows[-1]['text']
+        assert not before_cutaway(rows,p,cut)
+
+
+def test_audience_member_is_not_a_company_and_cannot_authorize_forecasts():
+    from story_market_subject import market_event
+    subject='这位投资者想问一下您：您偏股还是偏债呢？'
+    detail='其实没有别的，因为我们对每一个公司要去搞清楚是不容易的。'
+    for event,kind in [('我们过去一年买了少量的债。','personal_story'),
+                       ('如果我们过去一年买了少量的债。','company_case')]:
+        text=subject+event+detail
+        pick=dict(start=0,end=0,story_selection=dict(version=VERSION,kind='company_case',
+            subject_quote=subject,event_quote=event,detail_quote=detail,transcript_sha256=digest(text)))
+        changed=market_event([dict(text=text,start=0,end=33)],pick)
+        assert changed['story_selection']['kind']==kind

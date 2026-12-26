@@ -83,3 +83,63 @@ def recover(cues, pick, issues):
         except (IndexError,ValueError):continue
         return portion,dict(validated,start=0,end=len(portion)-1)
 
+
+
+def framing_failure(message):
+    match = re.search(r'整段取景预检：源 (\d+(?:\.\d+)?)s，逐帧取景：来源角标无法避开且保留完整人脸', message)
+    if match:
+        return float(match[1])
+
+
+def before_cutaway(cues, pick, failure_time):
+    """Keep the full answer preceding a separate anecdote, never clip a claim.
+
+    Only consider a switch to a past personal anecdote with a measured pause,
+    after the final evidence sentence and before the actual framing failure.
+    The original question and all three quotes must still be present once.
+    """
+    claim = pick.get('story_selection') or {}
+    if (not cues or pick.get('selection_method') != 'source_question_answer_v2'
+            or pick['start'] != 0 or pick['end'] != len(cues)-1
+            or not cues[0]['start'] < failure_time < cues[-1]['end']
+            or claim.get('version') != story.VERSION or claim.get('company_holding_evidence_version')):
+        return
+    text = ''.join(c['text'] for c in cues)
+    if story.digest(text) != claim.get('transcript_sha256'):
+        return
+    quotes = {k:claim[k] for k in ('subject_quote','event_quote','detail_quote')}
+    if any(not q or text.count(q)!=1 for q in quotes.values()):
+        return
+    units = sentence_units(cues)
+    for i, unit in enumerate(units[:-2]):
+        end = unit['end']
+        if (cues[end]['end'] >= failure_time or not unit['text'].endswith(('。','！','!'))
+                or cues[end+1]['start']-cues[end]['end'] < .5
+                or cues[end+1]['start'] >= failure_time):
+            continue
+        # Require a distinct first-person episode, not a hedge, condition,
+        # qualification, interrupted answer or second half of an argument.
+        transition = units[i+1]['text'] + units[i+2]['text']
+        if (not re.search(r'别人.{0,5}(笑话|问|说|叫)我|我记得|我讲.{0,3}(例子|故事)|我想起', units[i+1]['text'])
+                or not re.search(r'过去|有一次|当时|当年|那时候|以前|那年',transition)
+                or re.search(r'但是|不过|其实',units[i+1]['text'])
+                or re.search(r'如果|假如|前提|并非|不是|风险|条件|除非|[？?]',transition)):
+            continue
+        portion = cues[:end+1]
+        raw = ''.join(c['text'] for c in portion)
+        if (not all(q in raw for q in quotes.values()) or not re.search('[？?]',raw[:120])
+                or not MIN_SECONDS <= cues[end]['end']-cues[0]['start'] <= 330
+                or re.search('建议大家|一定要买|保证收益|稳赚|推荐大家', raw)
+                or transcript_integrity_error(raw)):
+            continue
+        candidate = dict(start=0,end=end,selection_method=pick['selection_method'],
+                         reason='原问答及全部事实证据已结束，在后续独立往事之前按原声停顿收尾')
+        if boundary_error(cues,candidate):
+            continue
+        try:
+            choices = dict(choices=[dict(index=0,kind=claim['kind'],**quotes)])
+            verified = story.validate_choices(cues,[candidate],choices)[0]
+            from story_market_subject import market_event
+            return portion,market_event(cues,verified)
+        except (ValueError,IndexError):
+            continue
