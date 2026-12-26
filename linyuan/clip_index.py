@@ -148,6 +148,46 @@ def _anchors(rows, title):
             yield int(start), '观点小结', 1
 
 
+# Short answers may have one subject throughout. Label a different, audible
+# aspect of that subject only when the primary timeline found no second topic.
+_ASPECTS = (
+    (r'卖掉|卖出|我就卖|减仓|清仓|出手|卖了|抛掉', '卖出时机'),
+    (r'买入|买进|我就买|加仓|买了|建仓', '买入时机'),
+    (r'赚了?|亏了?|收益|回报|盈利|获利|赔了', '盈亏'),
+    (r'预测|预期|预计|估计|预判', '预期判断'),
+    (r'投资组合|组合|持仓|分散|重仓', '持仓组合'),
+    (r'上涨|下跌|暴涨|暴跌|涨多|跌多|涨了|跌了|大起大落|波动|翻[几一二三四五六七八九十百]+倍|涨.{0,3}倍', '涨跌幅度'),
+    (r'市场规律|有规律|周期|规律性', '市场规律'),
+    (r'价格|便宜|卖得?贵|很贵|还贵|贵得|提价|涨价|定价|降价', '价格'),
+    (r'竞争力|好公司|好企业|企业经营|公司经营|经营情况', '企业经营'),
+    (r'产品质量|产品|质量|品质|品牌', '产品'),
+    (r'客户|消费者|用户|需求|销量', '市场需求'),
+    (r'为什么|根本原因|原因是|道理是|理由是', '原因分析'),
+    (r'常识|原则|标准|依据|经验|逻辑|我的判断', '判断依据'),
+    (r'举例|比方|比如|举个例子', '举例说明'),
+    (r'但是|不过|反过来|另一方面|相反', '另一面'),
+    (r'所以说|由此可见|总结|总而言之', '小结'),
+)
+
+
+def _aspect_pair(rows, duration, opening):
+    options = []
+    for i, (start, end, text) in enumerate(rows):
+        following = rows[i+1][2] if i+1 < len(rows) and rows[i+1][0] - end < .5 else ''
+        for pattern, label in _ASPECTS:
+            hit = re.search(pattern, text + following)
+            if hit and hit.start() < len(text):
+                options.append((int(start), label))
+    if opening == '开场':
+        opening = next((label for s, label in options if s < 5), opening)
+    candidates = [(t, label) for t, label in options
+                  if label != opening and 6 <= t <= duration-6]
+    if not candidates:
+        return []
+    point = min(candidates, key=lambda item: abs(item[0] - duration/2))
+    return [(0, opening), point]
+
+
 def _select(rows, duration, title):
     candidates = list(_anchors(rows, title))
     limit = min(8, 2 + int(duration // 50))
@@ -171,7 +211,9 @@ def _select(rows, duration, title):
             break
         _, neg, label = max(options)
         selected.append((-neg, label))
-    return sorted(selected) if len(selected) >= 2 else []
+    if len(selected) >= 2:
+        return sorted(selected)
+    return _aspect_pair(rows, duration, selected[0][1])
 
 
 def build(desc, title, part, directory):

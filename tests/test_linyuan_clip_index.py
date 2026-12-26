@@ -80,3 +80,16 @@ class ClipIndexTest(unittest.TestCase):
         _, marks = self.build(tracks=[ass], duration_sec=300)
         self.assertIn({'from': 89, 'content': '现金流'}, marks)
         self.assertEqual(len(marks), 4)
+
+
+class SingleAnswerTest(unittest.TestCase):
+    def test_aspects_require_different_audible_evidence(self):
+        self.assertEqual(index._select([(0, 4, '产品怎么样'), (9, 14, '价格便宜')], 22, ''),
+                         [(0, '产品'), (9, '价格')])
+        self.assertEqual(index._select([(0, 4, '产品'), (9, 14, '产品')], 22, ''), [])
+        self.assertEqual(index._select([(0, 4, '产品'), (18, 20, '价格')], 22, ''), [])
+        self.assertEqual(index._select([(0, 4, '嗯'), (9, 14, '好了')], 22, '价格和收益'), [])
+
+    def test_preserve_better_timeline_with_aspect_words(self):
+        self.assertEqual(index._select([(0, 2, '医药产品'), (9, 12, '价格'), (14, 18, '茅台')], 22, ''),
+                         [(0, '医药'), (14, '茅台')])
