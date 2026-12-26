@@ -267467,8 +267467,8 @@
    "publish_time": "2024-10-23T00:45:01+00:00",
    "production_failure_summary": {
     "slug": "ly-1218-d8d198",
-    "run_id": 50257870381,
-    "artifact_id": 17208649773,
+    "run_id": 52010926365,
+    "artifact_id": 17936088273,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -267484,19 +267484,19 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"suspect_quote\": \"全全中国\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”疑似识别污染，应为“整个”或“全部”，属专名/量词错写。\"}, {\"sentence_id\": 2, \"quote\": \"对我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小。\", \"suspect_quote\": \"全全就全球\", \"kind\": \"unintelligible_term\", \"reason\""
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（持有最能赚钱的公司并坚定持有）有理由（规模小、等长大、不看涨跌）支撑，结尾以'赚钱机器太少，这是市场最大的风险'收束，自然完成回答。；原文问题：[[\"我急涨，我等他长大了，我找的很大老板。\", \"'我急涨'出现两次（句3、句4），语义不明，可能为'我急涨'（股价急涨）或其他同音词，影响对持有策略逻辑的理解。\"], [\"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"'全全中国'重复，可能为口吃或字幕识别问题，不影响理解但记录。\"]]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50257870381,
-    "artifact_id": 17208649773,
+    "run_id": 52010926365,
+    "artifact_id": 17936088273,
     "name": "production-reject-ly-1218-d8d198",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 1, \"quote\": \"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"suspect_quote\": \"全全中国\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”疑似识别污染，应为“整个”或“全部”，属专名/量词错写。\"}, {\"sentence_id\": 2, \"quote\": \"对我们指的是，他是跟全全就全球同样的公司级别的公司去比较，他是很小。\", \"suspect_quote\": \"全全就全球\", \"kind\": \"unintelligible_term\", \"reason\": \"“全全”疑似识别污染，应为“整个”或“全部”，属专名/量词错写。\"}, {\"sentence_id\": 3, \"quote\": \"我急涨，我等他长大了，我找的很大老板。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“急涨”语义不通，疑似将“等它涨了”或类似表达误识，属实际动作错写。\"}, {\"sentence_id\": 4, \"quote\": \"我急涨，我就拿着。\", \"suspect_quote\": \"我急涨\", \"kind\": \"unintelligible_term\", \"reason\": \"“急涨”语义不通，疑似将“等它涨了”或类似表达误识，属实际动作错写。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（持有最能赚钱的公司并坚定持有）有理由（规模小、等长大、不看涨跌）支撑，结尾以'赚钱机器太少，这是市场最大的风险'收束，自然完成回答。；原文问题：[[\"我急涨，我等他长大了，我找的很大老板。\", \"'我急涨'出现两次（句3、句4），语义不明，可能为'我急涨'（股价急涨）或其他同音词，影响对持有策略逻辑的理解。\"], [\"我拿着全全中国最能赚钱的公司，而且他们现在规模又不大，很小。\", \"'全全中国'重复，可能为口吃或字幕识别问题，不影响理解但记录。\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
