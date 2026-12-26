@@ -259946,8 +259946,8 @@
    "publish_time": "2026-12-21T17:04:31+08:00",
    "production_failure_summary": {
     "slug": "ly-1226-6c1480",
-    "run_id": 51877172221,
-    "artifact_id": 17884555412,
+    "run_id": 51881167774,
+    "artifact_id": 17885982495,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -259971,11 +259971,13 @@
      }
     ]
    },
-   "source_check_report_id": 17884555412,
-   "source_check_run_id": 51877172221,
+   "source_check_report_id": 17885982495,
+   "source_check_run_id": 51881167774,
    "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "failure_stage": "quality-service",
-   "source_check_attempts": 2
+   "source_check_attempts": 2,
+   "failed": true,
+   "source_check_exhausted": true
   },
   {
    "key": "weibo_search:5378722916206490",
@@ -259998,7 +260000,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-22T00:35:38+08:00"
+   "publish_time": "2026-12-22T00:35:38+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-04ed7c",
+    "run_id": 51881188138,
+    "artifact_id": 17885971353,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9737f62ceea40dab9ff73239cd7d3a7f472e3fdd12e829e8743b6a1f2ae16ee9",
+     "duration_sec": 30.44,
+     "resolution": {
+      "width": 720,
+      "height": 960,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5378722916206490"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 93%（BV1RCn76bE4M）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51881188138,
+    "artifact_id": 17885971353,
+    "name": "production-reject-ly-1226-04ed7c",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 93%（BV1RCn76bE4M）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5378671956202157",
@@ -420804,6 +420839,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/V4i1L3kXlx08bIpQpZwA01041200dWNC0E010.mp4",
    "ts": 1798250449,
    "error": "真人动态区仍有原素材字幕或免责声明条，不能只检查四角水印"
+  },
+  {
+   "slug": "ly-1226-04ed7c",
+   "key": "weibo_search:5378722916206490",
+   "video_id": "https://f.video.weibocdn.com/o0/DuVGcCxklx08Dk4Ug9Pq010412005JRP0E010.mp4",
+   "ts": 1798251196,
+   "error": "与已发布内容文字指纹重复：转写片段重合 93%（BV1RCn76bE4M）"
   }
  ],
  "reviewed_third_video_0910": {
