@@ -10,7 +10,7 @@ jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Wait for inventory writer before dispatching verified story repairs
+      - name: Use next free story production slots within six-run limit
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -67,8 +67,12 @@ jobs:
                   sent=F._request_quality_reprocess(state,child,key,'现场故事原片重选，沿用原始转写，重新核验标题、画面及查重',delivery['artifact_id'])
                   print('requested',slug,key,layout,sent,flush=True)
               return 'complete'
-          for i in range(28):
+          for i in range(66):
+              if len(F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status=in_progress&per_page=100')['workflow_runs'])>=F.MAX_ACTIVE_SOURCES:
+                  time.sleep(25);continue
               response=F.run_with_lease('dispatch',recover)
+              if response=='worker limit':
+                  time.sleep(25);continue
               print(response,flush=True)
               if not isinstance(response,dict) or not response.get('admission_busy'):break
               time.sleep(15)
