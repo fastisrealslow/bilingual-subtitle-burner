@@ -4,8 +4,8 @@ on:
     branches: [ops/story-recovery-20261226]
     paths: [.github/workflows/story-recovery-1226.yml]
 permissions:
-  actions: write
-  contents: write
+  actions: read
+  contents: read
 jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Validate the current receipt and reconcile only the superseded same-slug render rejection
+      - name: Verify exact media hashes and eligible slots against the saved inventory after the stale verdict fix
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,111 +29,66 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
-          python -u - <<'PY'
-          import sys,hashlib,time,json,zipfile,tempfile,datetime
-          from pathlib import Path
+          python - <<'PY'
+          import json,sys,time
           sys.path[:0]=['linyuan/fc','linyuan']
-          import index as F, source_supply as supply,transcript_retry as T
-          from source_admission_guard import restriction
-          inventory_record_current=F.inventory_record_current
-          
-          def _superseded_render_rejection(run, report, completed):
-              """A later completed producer can retire only an earlier render verdict.
-          
-              This never approves an artifact. The inventory reader still downloads and
-              verifies the exact MP4 before admission. Source and rights holds stand.
-              """
-              slug = str(run.get('display_title') or '').partition(' · ')[2].strip()
-              if (not slug or report.get('name') != 'production-reject-'+slug
-                      or run.get('conclusion') != 'failure' or not run.get('id')):
-                  return False
-              import datetime as dt
-              def stamp(raw):
-                  try:
-                      value=dt.datetime.fromisoformat(str(raw).replace('Z','+00:00'))
-                      return value.timestamp() if value.tzinfo else 0
-                  except (ValueError,OverflowError,OSError):
-                      return 0
-              rejected=stamp(report.get('created_at'))
-              if not rejected:return False
-              for fresh, files in completed:
-                  if (fresh.get('id')==run['id'] or not fresh.get('id')
-                          or fresh.get('display_title')!=run['display_title']
-                          or fresh.get('conclusion')!='success' or fresh.get('head_branch')!='main'
-                          or fresh.get('event')!='workflow_dispatch'
-                          or fresh.get('workflow_id')!=run.get('workflow_id') or not fresh.get('workflow_id')):
-                      continue
-                  started=stamp(fresh.get('created_at'))
-                  if started<=rejected:continue
-                  for artifact in files:
-                      if (artifact.get('name')=='deliver-'+slug and artifact.get('id')
-                              and (artifact.get('workflow_run') or {}).get('id',fresh['id'])==fresh['id']
-                              and artifact.get('expired') is False and inventory_record_current(artifact)
-                              and (artifact.get('size_in_bytes') or 0)>0
-                              and stamp(artifact.get('created_at'))>=started):
-                          return True
-              return False
-          
-          
-          key='ly-asr-959059aa4600-2'
-          task=T.request(key)
-          prev=51954331569
-          success=51956629721
-          aid=17915597045
-          def fetch(q):return F.gh('GET',q)
-          def files(i):return fetch(f'/actions/runs/{i}/artifacts')['artifacts']
-          bad=fetch(f'/actions/runs/{prev}')
-          good=fetch(f'/actions/runs/{success}')
-          negative=next(a for a in files(prev) if a['id']==17914617066)
-          artifacts=files(success)
-          assert _superseded_render_rejection(bad,negative,[(good,artifacts)])
-          assert good.get('path')=='.github/workflows/linyuan-produce-cn.yml'
-          assert good['display_title']=='中文源出片 · '+key
-          print('ORDER39',prev,success,True)
-          bundle=next(a for a in artifacts if a['id']==aid and a['name']=='deliver-'+key)
-          with tempfile.TemporaryDirectory() as tmp:
-           archive=Path(tmp)/'delivery.zip'
-           F.download_reviewed_zip(aid,archive,attempts=2)
-           assert hashlib.sha256(archive.read_bytes()).hexdigest()=='53886b8ca9b60e6a441aad2d7e9b89ab0f13ef7521b4effe85e7d9f04b35ba8e'
-           with zipfile.ZipFile(archive) as z:
-            for f in z.namelist():
-             assert Path(f).name==f and f!='delivery.zip'
-             (Path(tmp)/f).write_bytes(z.read(f))
-           p=json.loads((Path(tmp)/'meta.json').read_text())
-           assert p['slug']==key and p['source_sha256']==task['source_sha256']
-           assert p['fingerprints']['sha256']=='c944579cd2a12acd13f5999816b7d44656d49b1e55394e79257a119860aed6ab'
-           result=supply.validate_part(p,tmp)
-           print('VERIFY39',result);assert not result
-           p.update(sha256=p['fingerprints']['sha256'],motion=p['final_live_identity']['motion'],cover_style=p['cover_proof']['style'])
-           assert F.automatic_cover_policy_current(p,time.time())
-          def reconcile():
-           s=F.load_state()
-           assert s.get('published') and F.publisher_code_is_current() and key not in s['published']
-           e,=[e for e in s['dispatched'] if e.get('slug')==key]
-           rejected,=[x for x in s.get('rejected',[]) if x.get('slug')==key]
-           assert rejected.get('error')==e.get('last_error') and e.get('source_url')==task['url']
-           assert e.get('failed') and e.get('source_quality_rejected') and e.get('failure_stage')=='editorial-or-render'
-           assert e['failure_evidence']['run_id']==prev and e['failure_evidence']['artifact_id']==negative['id']
-           assert e.get('reprocessing_quality') and e.get('quality_reprocess_artifact_id')==17912407232 and e.get('experiment_mother_sha256')==p['source_sha256']
-           assert not e.get('uploading') and not e.get('publication_quarantined') and key not in F.REVIEW_PAUSED_SLUGS
-           assert not e.get('source_version_unresolved') and e.get('author') not in F.COMPETITOR_AUTHORS
-           assert not restriction(task['url'],json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds'])
-           assert not F.inventory_publication_error(p,e,s) and F._has_unpublished_part(e,s) and not F.processed_part_indices(e)
-           assert not F.catchup_deficit(s)
-           newest=next(r for r in fetch(f'/actions/workflows/{F.WF_PRODUCE}/runs?per_page=75')['workflow_runs'] if r['display_title']==good['display_title'])
-           assert newest['id']==success and newest['conclusion']=='success'
-           started=int(datetime.datetime.fromisoformat(good['created_at'].replace('Z','+00:00')).timestamp())
-           assert e['ts']<started
-           e.setdefault('superseded_render_failures',[]).append(dict(previous_ts=e['ts'],rejection=rejected,proof=e['failure_evidence'],stage=e['failure_stage'],replacing_run=success,delivery=aid))
-           e.update(ts=started,failed=False,source_quality_rejected=False)
-           for k in ('failure_evidence','last_error','failure_stage'):e.pop(k,None)
-           s['rejected'].remove(rejected)
-           assert F.save_state(s) is not False
-           print('RESTORE39',key,success,'await independent inventory acceptance')
-           return True
-          if F.run_with_lease('dispatch',reconcile) is True:
-           F.gh('POST','/actions/workflows/linyuan-source-inventory.yml/dispatches',{'ref':'main'})
-           print('REQUEST39','inventory')
-          else:print('BUSY39','inventory transaction busy')
+          import index as F
+          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
+          import subprocess,source_supply as supply
+          print('LIMIT35',json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']['remaining'])
+          s=F.load_state()
+          for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
+           if 'ly-asr-' in r['display_title']:print('STATUS35',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
+          for e in s['dispatched']:
+           if e['slug'].startswith('ly-asr-'):
+            print('STATUS35',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
+          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+          parts_ready=set()
+          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
+          print('CHECK35 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
+          for slug,info in s['published'].items():
+           for part in info.get('parts') or [info]:
+            t=part.get('ts') or info.get('ts') or 0
+            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
+             print('CHECK35 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
+          for record in stock['artifacts']:
+           for v in record.get('parts',[]):
+            if record['slug'].startswith('ly-asr-') and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
+             print('CHECK35 ready',record['slug'],record.get('run_id'),record['artifact_id'],v['status'],F.inventory_record_current(record),F.automatic_cover_policy_current(v,time.time()),[(seg['start'],seg['end']) for seg in v.get('segments')],v.get('title','')[:40])
+          print('CHECK35 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
+          latest={e['slug']:e for e in F._latest_dispatches(s)}
+          for hr in (16,21):
+           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
+           fits=[]
+           for record in stock['artifacts']:
+            for v in record.get('parts',[]):
+             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
+             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
+              fits.append((F.experiment.actual_profile(v),record['slug']))
+           print('CHECK35 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:12])
+          print('CHECK35 inventory', 'release',F.publisher_code_is_current())
+          for status in ('queued','in_progress'):
+           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
+            print('CHECK35 active',r['id'],r['display_title'],r['head_sha'][:8])
+          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
+           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
+            print('INV35',w,r['id'],r['status'],r['conclusion'],r['created_at'])
+          for a in stock['artifacts']:
+           if not a['slug'].startswith('ly-asr-'):continue
+           for v in a['parts']:
+            print('REC35',a['slug'],a.get('run_id'),a['artifact_id'],v['status'],F.inventory_record_current(a),F.automatic_cover_policy_current(v,time.time()),(a['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready,v.get('editorial_profile'),v.get('source_sha256','')[:12],[(seg['start'],seg['end']) for seg in v.get('segments',[])],v.get('sha256','')[:12],v.get('title','')[:45])
+          print('CHECK36',F.catchup_deficit(s),F.MAX_ACTIVE_SOURCES)
+          for k in ['ly-asr-7f1c7265e317-1','ly-asr-9fa1721be684-1','ly-asr-c2f56ad73a5e-1']:
+           e=latest[k];print('RETRIES36',k,[key for key in e if any(x in key for x in ('retry','fail','reprocess','old','status','recovery'))])
+          print('COUNT39',len(stock['artifacts']),sum(len(a['parts']) for a in stock['artifacts']),stock.get('validation_sha256')==supply.validation_signature(),time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
+          for a in stock['artifacts']:
+           if a['slug'].startswith('ly-asr-'):
+            for v in a.get('parts',[]):
+             e=latest.get(a['slug'],{})
+             exact=(a['artifact_id'],v['index'],v.get('sha256')) in parts_ready
+             ok=exact and F.automatic_cover_policy_current(v,time.time()) and any(F.content_fits_slot(v,e,F.publication_slot_time('2026-12-27 '+str(hr))) for hr in (10,16))
+             print('DIGEST39',v.get('sha256',''),a['artifact_id'],v.get('index'),ok)
+             print('FINAL39',v.get('sha256','')[:16],a['artifact_id'],v.get('index'),a['run_id'],v.get('status'),ok,F.inventory_publication_error(v,e,s),str(v.get('reason') or '')[:60],e.get('failed'),v.get('cover_style'),v.get('editorial_profile'))
+          print('TIME39',time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
+          print('HELD39',[(name,str(s.get(name,''))[:90]) for name in s if 'lease' in name and type(s[name]) in (int,float)])
           PY
