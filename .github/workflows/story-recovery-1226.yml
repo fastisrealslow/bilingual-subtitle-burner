@@ -4,8 +4,8 @@ on:
     branches: [ops/story-recovery-20261226]
     paths: [.github/workflows/story-recovery-1226.yml]
 permissions:
-  actions: read
-  contents: read
+  actions: write
+  contents: write
 jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Locate original rejected transcripts and compare against current releases and verified reserve
+      - name: Reprocess six exact transcript selections under normal production checks without publishing
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,37 +29,71 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
+          python -m pytest -q tests/test_linyuan_transcript_retry.py tests/test_linyuan_transcript_impact.py tests/test_linyuan_production_history.py
           python -u - <<'PY'
-          import json,sys,time,subprocess,os,zipfile,io,hashlib
+          import sys,time,json,hashlib
+          from pathlib import Path
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
           from source_admission_guard import restriction
-          s=F.load_state();pool={e['slug']:e for e in s['dispatched']}
-          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-          seeds=json.load(open('linyuan/bilibili_seeds.json'))['seeds']
-          rows=json.loads('[{"slug":"ly-1217-b79214","key":"_tmp/transcript_audit_1.json","start":2765.4,"end":2814.36,"text_sha":"61ee850cf81f4e17dd33da0f0111a6e1ff8272151cfd9fbbe96bffb15afdae2a","source_sha256":"c2f56ad73a5e9121b986081ea635a6ec20d6b0c3e61bb99ab596ec19b537dba4","clear":true,"idx":1},{"slug":"ly-1217-b79214","key":"_tmp/transcript_audit_2.json","start":3482.04,"end":3628.28,"text_sha":"add3bc88eb218422f951618fd7af85662b7d594f60086b5dc248d7105a988b45","source_sha256":"c2f56ad73a5e9121b986081ea635a6ec20d6b0c3e61bb99ab596ec19b537dba4","clear":false,"idx":2},{"slug":"ly-1214-1b1cde","key":"_tmp/transcript_audit_2.json","start":1449.88,"end":1718.84,"text_sha":"103e29ec1771d7146fe8bd98178302de0385a36c18b635c7ccd229b613bf8c48","source_sha256":"815eae3a58df8c6174e5b107433efdd6073c547f8704287c20931b7ebbc3d38d","clear":false,"idx":3},{"slug":"ly-1214-a20ecb","key":"_tmp/transcript_audit_4.json","start":925.08,"end":1093.48,"text_sha":"e60599222737878f6e126424fa1a76d1d5963639bcd573ea46d429a51019b66e","source_sha256":"d8f3d817d0a5d8a141eec25fba7de06b4e75eb1a6a435ae4dc1fe3396cbd2974","clear":true,"idx":4},{"slug":"ly-1213-561e55","key":"_tmp/transcript_audit_1.json","start":3180.04,"end":3244.84,"text_sha":"7b3f7f8d656ced6ad72975b89b43bd7087c69cf24614d8a1fa032ce8f98f67ca","source_sha256":"f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f","clear":true,"idx":5},{"slug":"ly-1213-561e55","key":"_tmp/transcript_audit_10.json","start":3343.88,"end":3374.84,"text_sha":"5d7c36515adcd93bc222c3db3d9d59b5bf8e06023881febd7f70710ed6b225bd","source_sha256":"f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f","clear":true,"idx":6},{"slug":"ly-1213-561e55","key":"_tmp/transcript_audit_3.json","start":3394.68,"end":3580.04,"text_sha":"69dff948eb658a74c0b6bd2d4f0e56b987e2f3ba18828b42451ddca0b3b8506c","source_sha256":"f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f","clear":false,"idx":7},{"slug":"ly-1214-c6647e","key":"_tmp/transcript_audit_7.json","start":2169.56,"end":2267.32,"text_sha":"96cfc5be025ca2d71cc3160e6bc83599c5d1039792c580b49a4c18f740e916ad","source_sha256":"0909335e63ac18eae19e6e294eb465a9c7fffd7a537af09035133213d55c100a","clear":false,"idx":8},{"slug":"ly-1214-99b9d3","key":"_tmp/transcript_audit_15.json","start":2281.64,"end":2389.96,"text_sha":"c452b5bde3561636f7e6964183e860b3615c66033ebaf7095838a6ec61a77a55","source_sha256":"9fa1721be684ca923a7f3740d95a9e5308c53f6248bb8d9e490d1501da91cc13","clear":true,"idx":9},{"slug":"ly-1213-e1034c","key":"_tmp/transcript_audit_2.json","start":307.64,"end":559.96,"text_sha":"c1d2901fa1fb4de181d394817eea0c4c371c06de9d5b821003474bf60b2ce353","source_sha256":"7f1c7265e3175e607d827ade5605e19240e28d90db2d88901fddccf38090f0f3","clear":true,"idx":10},{"slug":"ly-1213-e1034c","key":"_tmp/transcript_audit_3.json","start":1358.68,"end":1596.44,"text_sha":"2452ebb4563097d25c32f3c38bdeb938b4364ce06eae4d58d8d07673f5ac9644","source_sha256":"7f1c7265e3175e607d827ade5605e19240e28d90db2d88901fddccf38090f0f3","clear":false,"idx":11},{"slug":"ly-story-80a8ffca42","key":"_tmp/transcript_audit_1.json","start":1845,"end":2010.12,"text_sha":"66be53eac6dd65995c6bbae6fab6ac399b4ad6f5b799a065af4b0fbb2208e08b","source_sha256":"815eae3a58df8c6174e5b107433efdd6073c547f8704287c20931b7ebbc3d38d","clear":false,"idx":12},{"slug":"ly-story-80a8ffca42","key":"_tmp/transcript_audit_4.json","start":2017.88,"end":2066.04,"text_sha":"ad39a3db6f57cd063a7a03c0a1a86a0935482b9dfd07d44841a9e5c29fafbbab","source_sha256":"815eae3a58df8c6174e5b107433efdd6073c547f8704287c20931b7ebbc3d38d","clear":false,"idx":13},{"slug":"ly-1214-3c45c6","key":"_tmp/transcript_audit_3.json","start":1069.56,"end":1265.16,"text_sha":"e3250e70caf507afdff2c784a0803fd7a872ea5919007bfca31836f49c5d345e","source_sha256":"959059aa46000fec22be2bd82a112094ab0645989e7d6fc2201b45bb2806981c","clear":false,"idx":14},{"slug":"ly-1214-89ee42","key":"_tmp/transcript_audit_19.json","start":1637.16,"end":1660.28,"text_sha":"fc0449ba09298c0d796569e310c071754c6e1cd0c347f41beded0005a9058d85","source_sha256":"2220d9ac21745d82f898b693d1312c569c1d0bc4549fb5573f5449ffea0b9d10","clear":false,"idx":15},{"slug":"ly-1214-539476","key":"_tmp/transcript_audit_15.json","start":1177.24,"end":1237.08,"text_sha":"b7851af681eaf105e1ed9a0cc863e0c2f47534a1d3795388dc9b482ef2ec516c","source_sha256":"5e4680586cd8bb9b39e294bc89de0c1bf0c66885ba9a9d0df171231946e54237","clear":false,"idx":16},{"slug":"ly-1214-539476","key":"_tmp/transcript_audit_6.json","start":2595.24,"end":2714.44,"text_sha":"d4927fea5827893d1445db2200333c2682706ad707cb9fcbb0c6f93f02b4d75a","source_sha256":"5e4680586cd8bb9b39e294bc89de0c1bf0c66885ba9a9d0df171231946e54237","clear":false,"idx":17},{"slug":"ly-1219-0e49e9","key":"_tmp/transcript_audit_4.json","start":2278.68,"end":2531.88,"text_sha":"e5405a1778d2117c7e853df0dce0fd387c47ead36a0379669ed447569bfa58c5","source_sha256":"dbfd7f2d53096fd153d506ecdb5206e93757325125d478978e96cc0111ee047c","clear":false,"idx":18},{"slug":"ly-1213-d54fab","key":"_tmp/transcript_audit_7.json","start":38.52,"end":183,"text_sha":"e7e2b4791231784a7dcdcc80bfff39a5ef45203bb365bbded1e6d10d9a23ce21","source_sha256":"f40ba58cda0ecf74266cbc1c2e204113e28bf869840310be8736aa89c5c54951","clear":false,"idx":19}]')
-          def api(path):
-           return subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/'+path],timeout=90)
-          for slug in dict.fromkeys(r['slug'] for r in rows):
-           e=pool.get(slug) or {}
-           url=e.get('source_url','');targets=[r for r in rows if r['slug']==slug]
-           dig=targets[0]['source_sha256'];matches=[]
-           for a in json.loads(api('artifacts?name=editorial-'+slug+'&per_page=12'))['artifacts']:
-            if a['expired'] or a['name']!='editorial-'+slug:continue
-            try:
-             z=zipfile.ZipFile(io.BytesIO(api('artifacts/'+str(a['id'])+'/zip')))
-             if json.loads(z.read('_tmp/source_quality.json'))['source_sha256']==dig and all(json.loads(z.read(r['key']))['transcript_sha256']==r['text_sha'] for r in targets):
-              matches.append([a['workflow_run']['id'],a['id']]);break
-            except Exception:continue
-           print('ROW35',json.dumps([slug,url,e.get('failed'),e.get('source_quality_rejected'),e.get('editorial_profile'),e.get('output_layout'),e.get('author') in F.COMPETITOR_AUTHORS,restriction(url,seeds) if url else 'missing',slug in F.REVIEW_PAUSED_SLUGS,matches],ensure_ascii=False))
-           for t in targets:
-            hits=[]
-            for origin,parts in [('stock',[(rec['slug'],v) for rec in stock['artifacts'] for v in rec.get('parts',[]) if v.get('status')=='verified']),('published',[(k,p) for k,v in s['published'].items() for p in v.get('parts') or [v]])]:
-             for k,p in parts:
-              if (p.get('source_sha256')!=dig and pool.get(k,{}).get('source_url')!=url) or not url:continue
-              for seg in p.get('segments',[]) or []:
-               if min(seg['end'],t['end'])>max(seg['start'],t['start']):hits.append([origin,k,seg['start'],seg['end'],p.get('bvid')])
-            print('HIT35',t['idx'],json.dumps(hits))
-          for st in ('in_progress','queued'):
-           print('ACTIVE35',[(a['id'],a['display_title'])for a in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={st}&per_page=100')['workflow_runs']])
+          from transcript_retry import request as task
+          seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
+          pending=["ly-asr-7f1c7265e317-1","ly-asr-9fa1721be684-1","ly-asr-f459b22e1fe0-1","ly-asr-d8f3d817d0a5-1","ly-asr-c2f56ad73a5e-1"]
+          blocked=[]
+          def active():
+              return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
+          def work():
+              state=F.load_state()
+              pool={e['slug']:e for e in state['dispatched']}
+              if not state.get('published') or not F.publisher_code_is_current():raise ValueError('No validated publication state')
+              inventory=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+              for key in list(pending):
+                  if key in pool:
+                      print('EXISTS35',key);pending.remove(key);continue
+                  row=task(key)
+                  url=row['url'];slug=row['parent'];parent=pool.get(slug)
+                  if (not parent or url!=parent.get('source_url') or parent.get('uploading')
+                      or parent.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS
+                      or parent.get('author') in F.COMPETITOR_AUTHORS or restriction(url,seeds)):
+                      print('RESTRICT35',key,slug);blocked.append(key);pending.remove(key);continue
+                  related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['source_sha256']}
+                  running=active()
+                  if len(running)>=F.MAX_ACTIVE_SOURCES:return
+                  if any(r['display_title'].split(' · ')[-1] in related for r in running):continue
+                  matched=[]
+                  for record in inventory['artifacts']:
+                      if record['slug'] not in related or not F.inventory_record_current(record):continue
+                      for p in record.get('parts',[]):
+                          if p['status']!='verified' or p.get('source_sha256')!=row['source_sha256']:continue
+                          if F.inventory_publication_error(p,pool[record['slug']],state):continue
+                          for r in row['ranges']:
+                              if any(min(v['end'],r['end'])-max(v['start'],r['start'])>1 for v in p['segments']):matched.append((r['start'],record['slug']))
+                  if len(set(k for k,_ in matched))==len(row['ranges']):
+                      print('READY35',key,matched)
+                      if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
+                      pending.remove(key);continue
+                  artifacts=F.gh('GET',f"/actions/runs/{row['run_id']}/artifacts?per_page=100")['artifacts']
+                  old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
+                  if not old or old['id']!=row['artifact_id']:print('NOASR35',slug);blocked.append(key);pending.remove(key);continue
+                  child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
+                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.BASELINE,output_layout=parent.get('output_layout','auto'),ts=int(time.time()),delay_hours=0,
+                           required_presentation_version=2,recovery_origin_run_id=row['run_id'],experiment_mother_sha256=row['source_sha256'],
+                           transcript_retry_evidence=dict(rule='transcript-retry-v1',original_slug=slug,original_run_id=row['run_id'],source_sha256=row['source_sha256'],media_approved=False))
+                  state['dispatched'].append(child)
+                  if F.save_state(state) is False:raise RuntimeError('dispatch intent conflict')
+                  sent=F._request_quality_reprocess(state,child,key,'历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收',old['id'])
+                  print('REQUEST35',slug,key,len(row['ranges']),sent)
+                  if not sent:blocked.append(key)
+                  pending.remove(key)
+                  return
+          stop=time.monotonic()+68*60
+          while pending and time.monotonic()<stop:
+              before=len(pending)
+              if len(active())<F.MAX_ACTIVE_SOURCES and not F.catchup_deficit(F.load_state()):
+                  F.run_with_lease('dispatch',work)
+                  F.flush_logs()
+              print('WAIT35',pending)
+              if pending:time.sleep(6 if before>len(pending) else 70)
+          print('END35',blocked,pending)
+          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
           PY
