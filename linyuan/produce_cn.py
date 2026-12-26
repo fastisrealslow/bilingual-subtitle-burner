@@ -4395,6 +4395,19 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 return 'scene',None
             except VisualQualityError as exc:
                 errors.append('段内停顿：'+str(exc))
+    if (story_cues and retained_only and not allow_editorial_fallback and len(distinct_intervals)==1
+            and any('避开来源文字' in msg or '持久角标' in msg for msg in errors)):
+        import signal
+        left=signal.getitimer(signal.ITIMER_REAL)[0] if hasattr(signal,'getitimer') else 0
+        if not left or left>=120:
+            try:
+                make_cover(src,start,end,title,speaker,out_path,style='scene',
+                           reference_path=reference_path,clean_scene_crop=True,
+                           allow_editorial_fallback=False,story_corner_retry=True)
+                print('[现场封面] 原片角落复核通过，保留同段人脸及完整成片质检',flush=True)
+                return 'scene',None
+            except (ValueError,VisualQualityError) as exc:
+                errors.append('角落复检：'+str(exc))
     if source_duration and not retained_only:
         import signal
         ordered=sorted(distinct_intervals)
@@ -4453,7 +4466,7 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
 
 def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                video_filter="", preferred_time=None, reference_path=None, style="photo",
-               allow_editorial_fallback=False, clean_scene_crop=False, adjacent_to=None):
+               allow_editorial_fallback=False, clean_scene_crop=False, adjacent_to=None, story_corner_retry=False):
     """封面:抽帧 → 人脸检测裁切 → 16:9 → 底部渐变 → 标题大字。
 
     竖屏视频也输出 16:9 横屏封面(2026-08-23 修复):B站封面信息流是横屏显示,
@@ -4522,6 +4535,11 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         # The unchanged multi-frame OCR gate runs again on the actual crops.
         marks=detect_corner_logos_in_images(frames)
         evidence=json.loads((frames[0].parent/'corner_ocr.json').read_text())['evidence']
+        if story_corner_retry:
+            from story_corner_crop import exclusions, clean_corner
+            logos=list(marks)
+            detector=cv2.FaceDetectorYN.create(str(_local_face_models()[0]),'',(320,320),
+                                               score_threshold=.65,nms_threshold=.3,top_k=5000)
         marks+=source_edge_text_exclusions(evidence)
         # The video crop already handles encoded borders, but native covers
         # intentionally sample the ORIGINAL mother. Propose the same measured
@@ -4548,8 +4566,12 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                 # following close-up. Persistent logos, caption bands and
                 # measured borders and top/bottom writing remain shared;
                 # final OCR still runs.
-                for rect in source_frame_edge_text_exclusions(evidence,frame_index):
-                    if rect not in local:local.append(rect)
+                zones=[]
+                if story_corner_retry:
+                    local,minor=exclusions(evidence,frame_index,local,logos)
+                else:
+                    for rect in source_frame_edge_text_exclusions(evidence,frame_index):
+                        if rect not in local:local.append(rect)
                 found,points=cv2.QRCodeDetector().detect(frame)
                 has_qr=bool(found and points is not None and qr_is_plausible(points,w,h)
                             and qr_candidate_has_finders(frame,points))
@@ -4571,7 +4593,11 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                                 or w<960 or h<540 or border_marks):
                             raise
                         x,y,cw,ch=0,0,w,h
-                    image.crop((x,y,x+cw,y+ch)).save(target)
+                    if story_corner_retry:
+                        candidate,zones=clean_corner(image,(x,y,cw,ch),minor,face,detector)
+                        candidate.save(target)
+                    else:
+                        image.crop((x,y,x+cw,y+ch)).save(target)
                     # Re-detection may move the face box by a few pixels. A
                     # proposal exactly at the 10% limit can then fail. Try a
                     # bounded tighter REAL crop, not a lower quality limit.
@@ -4584,6 +4610,11 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                     source_frame_sha256=_file_sha256(original),method='measured_overlay_avoidance_real_pixels',
                     source_second=frame_times[original],source_interval=[seg_start,seg_end],
                     source_filter_applied=bool(video_filter))
+                if story_corner_retry:
+                    scene_crops[str(target)].update(corner_review_version=1,corner_softening_boxes=zones)
+                    if zones:
+                        scene_crops[str(target)].update(method='real_crop_with_local_background_softening',
+                                                        source_filter_applied=True)
                 if adjacent_to is not None:
                     scene_crops[str(target)]['adjacent_to_retained_interval']=list(adjacent_to)
                 scene_crops[str(target)]['black_border_measurement']=border_proof
