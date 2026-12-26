@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Dispatch the eight verified source intervals for full production
+      - name: Recheck full original summit answer through daily production
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python -m pytest -q tests/test_linyuan_story_replay.py tests/test_linyuan_native_recovery.py tests/test_linyuan_production_history.py
+          python -m pytest -q tests/test_linyuan_story_replay.py tests/test_linyuan_stage_flag.py tests/test_linyuan_native_recovery.py tests/test_linyuan_production_history.py
           python -u - <<'PY'
           import sys,time,json,hashlib
           from pathlib import Path
@@ -39,7 +39,7 @@ jobs:
           from story_replay import task
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
           plan=json.loads(Path('linyuan/story_replay_queue.json').read_text())
-          pending=list(plan)
+          pending=["ly-story-replay-178a0342f9-r2"]
           blocked=[]
           def active():
               return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
