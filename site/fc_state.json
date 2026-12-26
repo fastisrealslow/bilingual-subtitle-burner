@@ -263784,7 +263784,8 @@
    },
    "last_error": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -264079,7 +264080,8 @@
    "failure_stage": "source-fetch",
    "source_check_attempts": 2,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "BV1Sm4y1L7hX",
@@ -264117,7 +264119,44 @@
    "quality_reprocess_artifact_id": 17901457438,
    "last_retry": 1798273256,
    "reprocessing_quality": true,
-   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-story-replay-0e494a6351-r2",
+    "run_id": 51921055377,
+    "artifact_id": 17901728313,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b724eedf69f8b08389b923d491b66216a02d2797373a20698f9ba7dfab1cdb9d",
+     "duration_sec": 2577.2,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Sm4y1L7hX"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "画内字幕在第 1 个抽检帧可能遮住人物面部"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51921055377,
+    "artifact_id": 17901728313,
+    "name": "production-reject-ly-story-replay-0e494a6351-r2",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:4771779211428322",
@@ -264143,8 +264182,8 @@
    "publish_time": "2022-05-22T04:18:02+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-76c7c8",
-    "run_id": 50151699367,
-    "artifact_id": 17162181679,
+    "run_id": 51921798081,
+    "artifact_id": 17901623978,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -264164,15 +264203,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50151699367,
-    "artifact_id": 17162181679,
+    "run_id": 51921798081,
+    "artifact_id": 17901623978,
     "name": "production-reject-ly-1217-76c7c8",
     "retained": true
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -264210,8 +264249,8 @@
    "publish_time": "2025-11-04T20:10:46+08:00",
    "production_failure_summary": {
     "slug": "ly-1217-412ece",
-    "run_id": 50147504601,
-    "artifact_id": 17159698645,
+    "run_id": 51921816244,
+    "artifact_id": 17902196112,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -264231,15 +264270,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 50147504601,
-    "artifact_id": 17159698645,
+    "run_id": 51921816244,
+    "artifact_id": 17902196112,
     "name": "production-reject-ly-1217-412ece",
     "retained": true
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -426478,6 +426517,13 @@
    "key": "ly-story-replay-0e494a6351",
    "video_id": "BV1Sm4y1L7hX",
    "ts": 1798273608,
+   "error": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-story-replay-0e494a6351-r2",
+   "key": "ly-story-replay-0e494a6351-r2",
+   "video_id": "BV1Sm4y1L7hX",
+   "ts": 1798274229,
    "error": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
   }
  ],
