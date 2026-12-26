@@ -38,3 +38,11 @@ def test_failed_source_never_authorizes_a_reframe(tmp_path):
     assert not propose(tmp_path,dict(source_sha256=row['sha'],passed=False),1280,720,
                        0,60,None,None,None)
 
+
+
+def test_interview_preserves_both_seats_and_stops_above_original_name_banner():
+    row=task('ly-story-replay-13e2c0dcae')
+    (x,y,w,h),zones=window(row['sha'],1280,720)
+    assert x<=120 and x+w>=1120 and y+h<580
+    assert h>=560 and abs(w-h*16/9)<2
+    assert zones and window(row['sha'],1280,710) is None

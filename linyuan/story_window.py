@@ -16,7 +16,7 @@ def window(sha,width,height):
     if (width,height)==(1278,720) and sha=='5d92a75ff73a360b6e1fe1b7332550e3af56299387157708dc59abd295c05354':
         return (10,0,736,502),[(1,1,164,76),(566,88,102,78)]
     if (width,height)==(1280,720) and sha=='803136a57d531d8615ba630acf5792ed09eb6e362b536501c80f9dfc1fc325d7':
-        return (142,4,1008,480),[(946,1,233,149)]
+        return (116,4,1010,568),[(946,1,233,149)]
 
 
 def check(sample,crop,zones,detector,*,stage=False):
