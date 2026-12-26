@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Check remaining actual inventory and ordinary and story slot compatibility after the second receipt
+      - name: Verify daily checks and compare latest delivery IDs with accepted inventory without dispatch
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,51 +29,22 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
+          python -m pytest -q tests/test_linyuan_daily_story_windows.py tests/test_linyuan_inventory_arrivals.py tests/test_linyuan_archived_story_dispatch.py tests/test_linyuan_story_motion.py
           python - <<'PY'
           import json,sys,time
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
-          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
+          import inventory_arrivals as A
+          import verified_story_title_recovery as old
           s=F.load_state()
-          for r in F.gh('GET','/actions/workflows/linyuan-source-inventory.yml/runs?per_page=12')['workflow_runs']:
+          for slug in (old.CHILD,old.ASR_CHILD,old.DOCUMENTARY_CHILD,old.TIMELINE_CHILD):
+           print('CHECK8 inventory old',slug,any(e.get('slug')==slug for e in s['dispatched']),slug in s['published'])
+          for i in [old.CPU_RUN,44975262087]:
+           print('CHECK8 inventory old',i,[(a['name'],a['expired']) for a in F.gh('GET',f'/actions/runs/{i}/artifacts').get('artifacts',[])][:3])
+          for r in F.gh('GET','/actions/workflows/linyuan-source-inventory.yml/runs?per_page=6')['workflow_runs']:
            print('STATUS8',r['id'],r['event'],r['status'],r.get('conclusion'),r['created_at'])
-          for e in s['dispatched']:
-           if 'story-replay' in e['slug']:
-            print('STATUS8',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
           stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-          parts_ready=set()
-          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
-          print('CHECK8 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
-          for slug,info in s['published'].items():
-           for part in info.get('parts') or [info]:
-            t=part.get('ts') or info.get('ts') or 0
-            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
-             print('CHECK8 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
-          for record in stock['artifacts']:
-           for v in record.get('parts',[]):
-            if F.experiment.actual_profile(v)==F.experiment.TREATMENT and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
-             print('CHECK8 ready',record['slug'],record.get('run_id'),v.get('index'),F.automatic_cover_policy_current(v,time.time()),v.get('segments'),v.get('title','')[:40])
-          print('CHECK8 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
-          latest={e['slug']:e for e in F._latest_dispatches(s)}
-          for hr in (16,21):
-           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
-           fits=[]
-           for record in stock['artifacts']:
-            for v in record.get('parts',[]):
-             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
-             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
-              fits.append((F.experiment.actual_profile(v),record['slug']))
-           print('CHECK8 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:3])
-          print('CHECK8 inventory', 'release',F.publisher_code_is_current())
-          for status in ('queued','in_progress'):
-           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
-            print('CHECK8 active',r['id'],r['display_title'],r['head_sha'][:8])
-          for t in []:
-           a=[e for e in s['dispatched'] if e['slug']==t]
-           if not a:print('CHECK8 noentry',t);continue
-           for e in [r for r in s['dispatched'] if r.get('source_url')==a[-1].get('source_url')][-8:]:
-            parts=[r for r in stock['artifacts'] if r['slug']==e['slug']]
-            print('CHECK8 source',t,e['slug'],e.get('editorial_profile'),e.get('failed'),e.get('source_quality_rejected'),e.get('uploading'),bool(e["slug"] in s['published']),str(e.get('quality_failure',''))[:60])
-            for p in parts[-1:]:
-             print('CHECK8 record',p['slug'],p.get('run_id'),p.get('artifact_id'),F.inventory_record_current(p),[(v.get('status'),v.get('editorial_profile'),str(v.get('segments'))[:70],str(v.get('source_sha256',''))[:12]) for v in p.get('parts',[])[:7]])
+          print('CHECK8 inventory',stock['updated_at'],len(stock['artifacts']),stock['validation_sha256']==A.supply.validation_signature())
+          print('CHECK8 inventory late since snapshot',A.arrivals(stock,stock['updated_at'],A.supply.api))
+          print('CHECK8 inventory late since previous check',A.arrivals(stock,int(time.time())-180,A.supply.api))
           PY
