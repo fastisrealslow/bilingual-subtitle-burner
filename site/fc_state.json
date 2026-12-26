@@ -262052,7 +262052,35 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2025-05-19T10:47:48+08:00"
+   "publish_time": "2025-05-19T10:47:48+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-baea55",
+    "run_id": 51899807444,
+    "artifact_id": 17893735330,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b5e05d2198f41f52bcafcd0edbd097a2eaf969904d5f3f1fb926e75ff02388d7",
+     "duration_sec": 31.16,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5167967237310686"
+    },
+    "failures": [
+     {
+      "stage": "asr-density",
+      "reason": "ASR 质量不合格：条内语速 1.43（阈值 3.0）且整段密度 0.35（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片"
+     }
+    ]
+   },
+   "source_check_report_id": 17893735330,
+   "source_check_run_id": 51899807444,
+   "last_error": "ASR 质量不合格：条内语速 1.43（阈值 3.0）且整段密度 0.35（阈值 1.8）双双偏低。音频可能是现场嘈杂/口音重/削顶失真，字幕大概率是乱码，放弃出片",
+   "failure_stage": "asr-density",
+   "source_check_retry_after": 1798262443
   },
   {
    "key": "bilibili_search:BV1xukMBqEMT",
@@ -262075,7 +262103,17 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-01-19T13:38:45+00:00"
+   "publish_time": "2026-01-19T13:38:45+00:00",
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51899824302,
+    "artifact_id": 17893615882,
+    "name": "source-reject-ly-1226-ccefa6",
+    "retained": true
+   },
+   "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[6, 13]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{6: -0.0147, 13: -0.0452}",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "video_id": "https://f.video.weibocdn.com/001yaZIKgx07KqYeoeNN010412071vJV0E030.mp4",
@@ -423468,6 +423506,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/IlQRH4qGlx08DkjsGECY010412005U850E010.mp4",
    "ts": 1798260965,
    "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-1226-ccefa6",
+   "key": "bilibili_search:BV1xukMBqEMT",
+   "video_id": "BV1xukMBqEMT",
+   "ts": 1798261543,
+   "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[6, 13]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{6: -0.0147, 13: -0.0452}"
   }
  ],
  "reviewed_third_video_0910": {
