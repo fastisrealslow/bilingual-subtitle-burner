@@ -264740,7 +264740,25 @@
    "quality_reprocess_artifact_id": 16766522276,
    "last_retry": 1798283813,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-9fa1721be684-1",
+    "run_id": 51939944413,
+    "artifact_id": 17909442818,
+    "accepted": 0,
+    "source_context": null,
+    "failures": [
+     {
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+     }
+    ]
+   },
+   "source_check_report_id": 17909442818,
+   "source_check_run_id": 51939944413,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798286360
   },
   {
    "video_id": "BV1CP411Q724",
@@ -264815,7 +264833,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "BV1NrxaexEiR",
@@ -264853,7 +264872,40 @@
    "quality_reprocess_artifact_id": 16762760721,
    "last_retry": 1798283882,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-d8f3d817d0a5-1",
+    "run_id": 51940070142,
+    "artifact_id": 17910076339,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d8f3d817d0a5d8a141eec25fba7de06b4e75eb1a6a435ae4dc1fe3396cbd2974",
+     "duration_sec": 2140.77,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1NrxaexEiR"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"医院\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论国家层面杠杆资金与股市，'医院'在此处语义不通，疑似将人名或机构名误识别为通用词。\"}, {\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"光杠杆资金\", \"kind"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51940070142,
+    "artifact_id": 17910076339,
+    "name": "production-reject-ly-asr-d8f3d817d0a5-1",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"医院\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论国家层面杠杆资金与股市，'医院'在此处语义不通，疑似将人名或机构名误识别为通用词。\"}, {\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"光杠杆资金\", \"kind\": \"unintelligible_term\", \"reason\": \"'光'字在此处语义不明，疑似漏听否定词或助动词导致短语断裂，无法确定实际含义。\"}, {\"sentence_id\": 17, \"quote\": \"就是假设一个单位啊，一个一个家庭五个人，兄弟姊妹，这个父母，啊，这个人没钱了，拿父母的钱来画画有什么问题？\", \"suspect_quote\": \"画画\", \"kind\": \"unintelligible_term\", \"reason\": \"'画画'在讨论家庭资产调配的语境下语义不通，疑似将人名或动词误识别为通用词。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
@@ -427608,6 +427660,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
    "ts": 1798285448,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'语义不通且无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇错误拼接。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，上下文讨论白酒估值对比，'万宝路'（香烟品牌）在此处作为对标对象极不合理，疑似将'五粮液'或其他白酒品牌误识为发音相近的'万宝路'。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单位/符号识别污染，口语中通常说'PE'或'市盈率'，单独出现字母'p'不符合金融语境下的标准表达，疑似截断或误识。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/实体识别污染，'过一千股价茅台'语法混乱且含义不明，疑似将'超过一千亿市值的茅台'或类似表述错误转写。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/语义识别污染，'赚泡沫的钱，不醉'中'不醉'疑似将'不追'、'不赌'或'不醉生梦死'等完整短语截断或误识，导致逻辑断裂。\"}]"
+  },
+  {
+   "slug": "ly-asr-d8f3d817d0a5-1",
+   "key": "ly-asr-d8f3d817d0a5-1",
+   "video_id": "BV1NrxaexEiR",
+   "ts": 1798285459,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"医院\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论国家层面杠杆资金与股市，'医院'在此处语义不通，疑似将人名或机构名误识别为通用词。\"}, {\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"光杠杆资金\", \"kind\": \"unintelligible_term\", \"reason\": \"'光'字在此处语义不明，疑似漏听否定词或助动词导致短语断裂，无法确定实际含义。\"}, {\"sentence_id\": 17, \"quote\": \"就是假设一个单位啊，一个一个家庭五个人，兄弟姊妹，这个父母，啊，这个人没钱了，拿父母的钱来画画有什么问题？\", \"suspect_quote\": \"画画\", \"kind\": \"unintelligible_term\", \"reason\": \"'画画'在讨论家庭资产调配的语境下语义不通，疑似将人名或动词误识别为通用词。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
