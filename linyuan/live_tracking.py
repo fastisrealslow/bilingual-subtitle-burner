@@ -461,6 +461,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     target_times=[];roles=[];context_frames=0;picture_frames=0;unmatched_detections=0
     from stable_framing import StableFraming
     framing = StableFraming(fps, output_size)
+    caption_fit=None
     source_exclusions=list(exclusions)
     from replay_evidence import guest_window
     tight=None
@@ -479,6 +480,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
             passed=error is None and (context_frames/count>=.7 and len(target_times)>=6
                 if context_crop is not None else matched/count>=.8),matched_ratio=matched/count)
         proof['framing'] = framing.proof()
+        if caption_fit:
+            proof['framing']['caption_fit']=dict(active_size=list(caption_fit),output_size=list(output_size),
+                                                 verified_frames=encoded,source_frames=count)
         if pane:
             proof['framing']['fixed_panel']=dict(crop=list(pane),active_size=list(active),
                 output_size=list(output_size),verified_frames=encoded,source_frames=count)
@@ -611,7 +615,19 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         box=framing.update(tight,face,width,height,n,exclusions=source_exclusions)
                         tight=None
                     else:
-                        box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
+                        try:
+                            box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
+                        except ValueError as problem:
+                            if (n!=0 or not guest_only or output_size!=(680,752) or not source_exclusions
+                                    or '来源角标无法避开' not in str(problem)):raise
+                            # Keep the full width. As for fixed interview panes, use
+                            # the reserved caption strip for edge extension only.
+                            caption_fit=(680,640)
+                            framing=StableFraming(fps,caption_fit)
+                            framing.observe(frame,n)
+                            tight=None
+                            box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
+                            print('[取景] 保持完整原比例，在字幕带上方保留真人画面',box,flush=True)
                     previous=box
                     role='guest';context_frames+=1
                     if primary>=threshold+.03:target_times.append((n+.5)/fps)
@@ -649,7 +665,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                             box=(0,0,width,height);role='source_illustration'
                         else:box=previous
                 x,y,w,h=box
-                if role in {'guest','participant'} and (w < output_width/2 or h < output_height/2):
+                real_width,real_height=caption_fit or output_size
+                if role in {'guest','participant'} and (w < real_width/2 or h < real_height/2):
                     raise ValueError(f'真人取景源区域仅{w}x{h}像素，超过2倍放大上限，疑似远景小头像')
                 if guest_only:
                     check_guest_crop(box, face, detected)
@@ -670,7 +687,12 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     result=cv2.copyMakeBorder(fitted,(output_height-rh)//2,output_height-rh-(output_height-rh)//2,
                         (output_width-rw)//2,output_width-rw-(output_width-rw)//2,cv2.BORDER_CONSTANT,value=(250,250,250))
                 else:
-                    result=cv2.resize(region,output_size,interpolation=cv2.INTER_LANCZOS4)
+                    if caption_fit:
+                        if (face[1]+face[3]-y)*caption_fit[1]/h >= output_height-124:
+                            raise ValueError('真人区下颌与字幕余量不足')
+                        result=guest_panel.extend(region,caption_fit,output_size)
+                    else:
+                        result=cv2.resize(region,output_size,interpolation=cv2.INTER_LANCZOS4)
                 if context_crop is not None:
                     if roles and roles[-1]['role']==role:roles[-1]['end_frame']=n+1
                     else:roles.append(dict(role=role,start_frame=n,end_frame=n+1))

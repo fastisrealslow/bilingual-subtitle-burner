@@ -250,3 +250,19 @@ def test_editorial_cards_preserve_timeline_and_do_not_count_as_people(tmp_path,m
         graphics.clean_interview_graphics(source,proof,cues,'test',tmp_path/'reject')
     with pytest.raises(ValueError,match='超出已复检画面范围'):
         graphics.clean_interview_graphics(source,{**proof,'duration':11},cues,'test',tmp_path/'outside')
+
+
+def test_portrait_caption_band_can_fit_clean_guest_without_upscaling_past_two():
+    import live_tracking as L
+    import pytest
+    from stable_framing import StableFraming
+    marks=[(0,0,1,76/480),(0,441/480,1,1),(.67,.14,.94,.29)]
+    face=(196,200,98,126)
+    with pytest.raises(ValueError):L.checked_shot_crop(StableFraming(30,(680,752)),face,852,480,0,marks,0,30)
+    box=L.checked_shot_crop(StableFraming(30,(680,640)),face,852,480,0,marks,0,30)
+    x,y,w,h=box
+    assert w>=340 and h>=320 and y>=76 and y+h<=441
+    L.check_guest_crop(box,face,[face])
+    with pytest.raises(ValueError):L.check_guest_crop(box,face,[face,(x+20,y+10,50,50)])
+    with pytest.raises(ValueError):L.checked_shot_crop(StableFraming(30,(680,640)),face,852,480,0,
+                                                       marks+[(0,0,1,.6)],0,30)
