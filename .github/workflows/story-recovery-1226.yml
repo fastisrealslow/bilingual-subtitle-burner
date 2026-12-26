@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Review early complete answer with new subject boundary detection and full stock checks
+      - name: Recover fixed-pane margins and correct rounded positions in interrupted interview deliveries
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -38,7 +38,7 @@ jobs:
           from source_admission_guard import restriction
           from transcript_retry import request as task
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
-          pending=["ly-asr-815eae3a58df-2"]
+          pending=["ly-asr-dbfd7f2d5309-4","ly-asr-c2f56ad73a5e-5"]
           blocked=[]
           def active():
               return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
