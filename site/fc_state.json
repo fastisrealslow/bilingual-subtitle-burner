@@ -266670,7 +266670,8 @@
    },
    "last_error": "嵌入字幕的成片不能充当无字原画",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "BV1oM1QYtEZS",
@@ -266745,7 +266746,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
@@ -266816,7 +266818,8 @@
    },
    "last_error": "嵌入字幕的成片不能充当无字原画",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
@@ -266892,7 +266895,44 @@
    "quality_reprocess_artifact_id": 17912407232,
    "last_retry": 1798291649,
    "reprocessing_quality": true,
-   "quality_failure": "仅替换不可排期的旧版竖屏分屏，重新逐帧、标题、字幕、查重验收"
+   "quality_failure": "仅替换不可排期的旧版竖屏分屏，重新逐帧、标题、字幕、查重验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-959059aa4600-2",
+    "run_id": 51954331569,
+    "artifact_id": 17914617066,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "959059aa46000fec22be2bd82a112094ab0645989e7d6fc2201b45bb2806981c",
+     "duration_sec": 2670.7,
+     "resolution": {
+      "width": 720,
+      "height": 1280,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1qfigBJEfm"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 18, \"quote\": \"好的，那李远总的看法可能还是长期持有，我们就是深耕股市。\", \"suspect_quote\": \"李远总\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，此处‘李远’系专名识别污染，无法确认是否为口误或真实姓名变更。\"}, {\"sentence_id\": 23, \"quote\": \"没有说你就持有，比如说这道琼市指数，你就随便持有，它也比所有的你干什么这个这个生意。\", \"suspect_quote\": \"琼市指数\", \"kind\": \"unintelligible_te"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "固定分屏第2174帧无法独立确认林园"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51954331569,
+    "artifact_id": 17914617066,
+    "name": "production-reject-ly-asr-959059aa4600-2",
+    "retained": true
+   },
+   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 18, \"quote\": \"好的，那李远总的看法可能还是长期持有，我们就是深耕股市。\", \"suspect_quote\": \"李远总\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，此处‘李远’系专名识别污染，无法确认是否为口误或真实姓名变更。\"}, {\"sentence_id\": 23, \"quote\": \"没有说你就持有，比如说这道琼市指数，你就随便持有，它也比所有的你干什么这个这个生意。\", \"suspect_quote\": \"琼市指数\", \"kind\": \"unintelligible_term\", \"reason\": \"‘琼市’非标准金融专名，疑似‘沪深 300'、‘上证’或‘道琼斯’等词识别错误，无法确定实体。\"}, {\"sentence_id\": 24, \"quote\": \"我可以可以占是你百分之九十以上的生意的。\", \"suspect_quote\": \"占是你百分之九十\", \"kind\": \"unintelligible_term\", \"reason\": \"‘占是你’语义不通且不符合口语习惯，疑似‘占据你’或‘占有你’的识别污染，导致含义不明。\"}]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/7SJ5ksCXgx08yUGGfzaM0104120b7kkf0E040.mp4",
@@ -267006,7 +267046,44 @@
    "quality_reprocess_artifact_id": 17301061591,
    "last_retry": 1798292204,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-dbfd7f2d5309-6",
+    "run_id": 51955373907,
+    "artifact_id": 17916485247,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dbfd7f2d53096fd153d506ecdb5206e93757325125d478978e96cc0111ee047c",
+     "duration_sec": 4243.83,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1oM1QYtEZS"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面黑边预检未通过：持续黑区超过安全裁边范围；带字原片封面：封面组帧仍有无法安全逐帧排除的持久角标"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51955373907,
+    "artifact_id": 17916485247,
+    "name": "production-reject-ly-asr-dbfd7f2d5309-6",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "BV1CP411Q724",
@@ -429920,6 +429997,20 @@
    "video_id": "BV1CP411Q724",
    "ts": 1798291896,
    "error": "嵌入字幕的成片不能充当无字原画"
+  },
+  {
+   "slug": "ly-asr-dbfd7f2d5309-6",
+   "key": "ly-asr-dbfd7f2d5309-6",
+   "video_id": "BV1oM1QYtEZS",
+   "ts": 1798296807,
+   "error": "该镜头未核实林园，不能切换到其他人"
+  },
+  {
+   "slug": "ly-asr-959059aa4600-2",
+   "key": "ly-asr-959059aa4600-2",
+   "video_id": "BV1qfigBJEfm",
+   "ts": 1798296808,
+   "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 18, \"quote\": \"好的，那李远总的看法可能还是长期持有，我们就是深耕股市。\", \"suspect_quote\": \"李远总\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为林园，此处‘李远’系专名识别污染，无法确认是否为口误或真实姓名变更。\"}, {\"sentence_id\": 23, \"quote\": \"没有说你就持有，比如说这道琼市指数，你就随便持有，它也比所有的你干什么这个这个生意。\", \"suspect_quote\": \"琼市指数\", \"kind\": \"unintelligible_term\", \"reason\": \"‘琼市’非标准金融专名，疑似‘沪深 300'、‘上证’或‘道琼斯’等词识别错误，无法确定实体。\"}, {\"sentence_id\": 24, \"quote\": \"我可以可以占是你百分之九十以上的生意的。\", \"suspect_quote\": \"占是你百分之九十\", \"kind\": \"unintelligible_term\", \"reason\": \"‘占是你’语义不通且不符合口语习惯，疑似‘占据你’或‘占有你’的识别污染，导致含义不明。\"}]"
   }
  ],
  "reviewed_third_video_0910": {
