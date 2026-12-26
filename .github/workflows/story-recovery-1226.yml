@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Use next free story production slots within six-run limit
+      - name: Retry natural frames from retained stories after pause search tests
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,14 +29,14 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python -m pytest -q tests/test_linyuan_personal_story_units.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_production_history.py
+          python -m pytest -q tests/test_linyuan_story_pause_cover.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_production_history.py
           python - <<'PY'
           import sys, json, time, re, hashlib
           from pathlib import Path
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
           from source_admission_guard import restriction
-          targets=[["ly-1214-b1c0de","landscape","story-units-v1"],["ly-1213-7c2303","portrait","story-units-v1"]]
+          targets=[["ly-1214-ed5f5f","portrait","story-pauses-v1"],["ly-1214-8fc225","landscape","story-pauses-v1"]]
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
           def recover():
               state=F.load_state()
