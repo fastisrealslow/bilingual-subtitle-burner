@@ -4103,6 +4103,20 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
                    max_tokens=2300,budget_sec=title_inference_budget(prompt,suffix=='_full'),response_schema=schema,
                    read_cache=not any(k in schema.get('properties',{}) for k in ('a_reading','c_guest_spans','c_sentence_roles','b_focus','c_candidates')))
         (work/f'title_response{suffix}-{title_call_number}.txt').write_text(response)
+        if 'reviews' in schema.get('properties',{}) and profile=='production':
+            from title_quote_retry import retry_request,bind_response
+            retry=retry_request(response,schema,transcript_text,title_units,messages)
+            if retry:
+                request,form=retry
+                print('[标题引文] 复核理由引文未逐字对应，重新独立审核并按编号取回原句',flush=True)
+                (work/f'title_citation_request{suffix}-{title_call_number}.json').write_text(
+                    json.dumps(dict(messages=request,schema=form),ensure_ascii=False))
+                raw=llm(request,api_key,temperature=0,max_tokens=2300,
+                        budget_sec=title_inference_budget(prompt,suffix=='_full'),response_schema=form,
+                        read_cache=False)
+                (work/f'title_citation_response{suffix}-{title_call_number}.txt').write_text(raw)
+                try:response=bind_response(raw,title_units)
+                except (ValueError,KeyError,TypeError):pass
         return response
     try:
         title_units=[cues[i]['text'] for i in sel]
