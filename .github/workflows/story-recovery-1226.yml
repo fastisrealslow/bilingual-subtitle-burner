@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Restore missing first-person episodes on verified original interviews
+      - name: Resume verified source when a worker is free and check for duplicate dispatch
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,53 +29,49 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python -m pytest -q tests/test_linyuan_event_proposals.py tests/test_linyuan_publishing_experiment.py tests/test_linyuan_production_history.py
+          python -m pytest -q tests/test_linyuan_story_corner_crop.py tests/test_linyuan_event_proposals.py tests/test_linyuan_personal_story_units.py
           python - <<'PY'
-          import sys, json, time, re, hashlib
+          import sys,json,time
           from pathlib import Path
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
           from source_admission_guard import restriction
-          targets=[["ly-1214-9f62f6","landscape","story-events-v1"],["ly-1214-419f8d","landscape","story-events-v1"]]
-          seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
-          def recover():
+          parent='ly-1214-8fc225'
+          key='ly-story-a0ed151571'
+          def active():
+              return [r for status in ('queued','in_progress') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
+          def resume():
               state=F.load_state()
               stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
               ready=F.source_inventory(state,stock)
-              if not ready['inventory_fresh'] or sum(ready['experiment_ready'].values())>=2: return 'no deficit or stale'
-              for slug,layout,tag in targets:
-                  e=next((a for a in reversed(state['dispatched']) if a['slug']==slug),None)
-                  delivery=next((r for r in stock['artifacts'] if r['slug']==slug),None)
-                  if not e or not delivery or not F.inventory_record_current(delivery) or e.get('failed') or e.get('uploading') or e.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS or slug in state.get('published',{}):
-                      print('ineligible',slug);continue
-                  url=e['source_url']
-                  if restriction(url,seeds) or e.get('author') in F.COMPETITOR_AUTHORS:
-                      print('source restricted',slug);continue
-                  good=[p for p in delivery['parts'] if p['status']=='verified' and not F.inventory_publication_error(p,e,state)]
-                  if not good or not F.publisher_code_is_current():print('not current',slug);continue
-                  h=good[0]['source_sha256']
-                  key='ly-story-'+hashlib.sha256((slug+'-'+tag).encode()).hexdigest()[:10]
-                  related={a['slug'] for a in state['dispatched'] if a.get('source_url')==url or a.get('experiment_mother_sha256')==h}
-                  active=[r for status in ('queued','in_progress') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
-                  if len(active)>=F.MAX_ACTIVE_SOURCES: return 'worker limit'
-                  if any(a['slug']==key for a in state['dispatched']) or any(r['display_title'].split(' · ')[-1] in related for r in active):
-                      print('duplicate or active',slug);continue
-                  child={k:e[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in e}
-                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.TREATMENT,output_layout=layout,ts=int(time.time()),delay_hours=0,experiment_parent_slug=slug,experiment_mother_sha256=h,title_recovery_evidence=dict(rule=tag,original_slug=slug,original_run_id=delivery['run_id'],source_sha256=h,media_approved=False))
-                  state['dispatched'].append(child)
-                  if F.save_state(state) is False: raise RuntimeError('intent not saved')
-                  sent=F._request_quality_reprocess(state,child,key,'现场故事原片重选，沿用原始转写，重新核验标题、画面及查重',delivery['artifact_id'])
-                  print('requested',slug,key,layout,sent,flush=True)
-              return 'complete'
-          for i in range(66):
-              if len(F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status=in_progress&per_page=100')['workflow_runs'])>=F.MAX_ACTIVE_SOURCES:
-                  time.sleep(25);continue
-              response=F.run_with_lease('dispatch',recover)
-              if response=='worker limit':
-                  time.sleep(25);continue
-              print(response,flush=True)
-              if not isinstance(response,dict) or not response.get('admission_busy'):break
-              time.sleep(15)
-          else:raise RuntimeError("dispatch lease busy")
+              if not ready['inventory_fresh'] or (sum(ready['experiment_ready'].values())>=2 and ready['experiment_ready']['landscape']):return 'no deficit or stale'
+              entries={e['slug']:e for e in F._latest_dispatches(state)}
+              e=entries[key]
+              old=entries[parent]
+              assert e['experiment_parent_slug']==parent and e['source_url']==old['source_url'] and e['editorial_profile']==F.experiment.TREATMENT
+              if any(s in state.get('published',{}) or s in F.REVIEW_PAUSED_SLUGS or any(entries[s].get(k) for k in ('failed','uploading','source_quality_rejected')) for s in (parent,key)):return 'ineligible'
+              if e.get('quality_retries') or e.get('reprocessing_quality') or e.get('source_check_run_id') or e.get('last_retry'):return 'duplicate or active'
+              assert not restriction(e['source_url'],json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds'])
+              assert old.get('author') not in F.COMPETITOR_AUTHORS
+              r=next(r for r in stock['artifacts'] if r['slug']==parent)
+              assert F.inventory_record_current(r) and any(p['status']=='verified' and not F.inventory_publication_error(p,old,state) and p['source_sha256']==e['experiment_mother_sha256'] for p in r['parts'])
+              if not F.publisher_code_is_current():return 'not current'
+              runs=active()
+              if len(runs)>=F.MAX_ACTIVE_SOURCES:return 'busy'
+              for a in runs:
+                  s=a['display_title'].split(' · ')[-1]
+                  if s==key or entries.get(s,{}).get('source_url')==e['source_url']:return 'duplicate or active'
+              prior=F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?per_page=100')['workflow_runs']
+              if any(a['display_title'].endswith(' · '+key) for a in prior):return 'duplicate or active'
+              sent=F._request_quality_reprocess(state,e,key,'原片角落取景已修复，按新规则重新检查，不沿用任何历史放行',r['artifact_id'])
+              print('requested',parent,key,sent,flush=True)
+              return 'complete' if sent else 'busy'
+          for i in range(65):
+              if len(active())<F.MAX_ACTIVE_SOURCES:
+                  result=F.run_with_lease('dispatch',resume)
+                  if result!='busy' and not isinstance(result,dict):
+                      print(result);break
+              time.sleep(25)
+          else:raise RuntimeError('worker limit')
           F.flush_logs()
           PY
