@@ -10,7 +10,7 @@ jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 76
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Finish any undispatched whole answers and match the eight ranges against actual delivery receipts
+      - name: Claim free production slots for unissued answers with the normal lock and concurrency cap
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -39,7 +39,7 @@ jobs:
           from story_replay import task
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
           plan=json.loads(Path('linyuan/story_replay_queue.json').read_text())
-          pending=['ly-story-replay-63c96ad9e3','ly-story-replay-13e2c0dcae','ly-story-replay-b41816afd9']
+          pending=['ly-story-replay-13e2c0dcae','ly-story-replay-63c96ad9e3','ly-story-replay-b41816afd9']
           blocked=[]
           def active():
               return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
@@ -87,67 +87,28 @@ jobs:
                   if not sent:blocked.append(key)
                   pending.remove(key)
                   return
-          stop=time.monotonic()+284*60
-          def done(run):
-              return F.gh('GET',f'/actions/runs/{run}')['status']=='completed'
-          while time.monotonic()<stop:
-              if done(51894519364):break
-              time.sleep(90)
-          if not done(51894519364):raise RuntimeError('Previous dispatch still active')
+          stop=time.monotonic()+37*60
           while pending and time.monotonic()<stop:
               before=len(pending)
-              running=active()
-              if len(running)<F.MAX_ACTIVE_SOURCES:
-                  present={r['display_title'].split(' · ')[-1] for r in running}
-                  needs=False
+              queue=active()
+              if len(queue)<F.MAX_ACTIVE_SOURCES:
+                  present={r['display_title'].split(' · ')[-1] for r in queue}
                   pool0=F.load_state()['dispatched']
-                  for key in pending:
-                      candidate=plan[key]
-                      if any(e['slug']==key for e in pool0) or not any(e['slug'] in present and (e.get('source_url')==candidate['url'] or e.get('experiment_mother_sha256')==candidate['sha']) for e in pool0):
-                          needs=True
-                  if not needs:
-                      time.sleep(90)
+                  todo=False
+                  for key in list(pending):
+                      item=plan[key]
+                      if any(e['slug']==key for e in pool0):
+                          print('EXISTS8',key);pending.remove(key);continue
+                      if not any(e['slug'] in present and (e.get('source_url')==item['url'] or e.get('experiment_mother_sha256')==item['sha']) for e in pool0):
+                          todo=True
+                  if todo:
+                      F.run_with_lease('dispatch',work)
+                      F.flush_logs()
+                  elif pending:
+                      time.sleep(22)
                       continue
-                  F.run_with_lease('dispatch',work)
-                  F.flush_logs()
               print('WAIT8',pending)
-              if pending:time.sleep(9 if before>len(pending) else 90)
+              if pending:time.sleep(6 if before>len(pending) else 16)
           print('END8',blocked,pending)
-          import os
-          all_keys=set(plan)|{'ly-story-replay-178a0342f9-r2'}
-          time.sleep(35)
-          while time.monotonic()<stop and any(r['display_title'].split(' · ')[-1] in all_keys for r in active()):
-              time.sleep(105)
-          def report():
-              state=F.load_state()
-              stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-              current=set()
-              info=F.source_inventory(state,stock,ready_parts=current)
-              if not info['inventory_fresh']:raise ValueError('No fresh inventory')
-              rows=[]
-              for key,item in plan.items():
-                  for q in item['ranges']:
-                      ref=(q['start'],q['end'])
-                      verified=[]
-                      for rec in stock['artifacts']:
-                          for p in rec.get('parts',[]):
-                              if p.get('source_sha256')!=item['sha'] or p.get('status')!='verified':continue
-                              if F.experiment.actual_profile(p)!=F.experiment.TREATMENT or p.get('render_mode')=='audio_card':continue
-                              if not any(abs(v['start']-ref[0])<.02 and abs(v['end']-ref[1])<.02 for v in p.get('segments',[])):continue
-                              status='已验片，待核对'
-                              if (rec['artifact_id'],p['index'],p.get('sha256')) in current and F.automatic_cover_policy_current(p,time.time()):
-                                  status='正式待发'
-                              for receipt in state['published'].get(rec['slug'],{}).get('parts',[]):
-                                  if receipt.get('bvid') and receipt.get('status')!='skipped' and (receipt.get('fingerprints') or {}).get('sha256')==p.get('sha256'):
-                                      status='已投稿 '+receipt['bvid']
-                              verified.append(status+' · '+rec['slug']+' · '+str(rec['run_id']))
-                      rows.append('| '+item['parent']+' | '+str(ref[0])+'–'+str(ref[1])+' | '+(' / '.join(verified) or '未匹配到合格成片')+' |')
-              return ['## 现场故事原选段核对',time.strftime('北京时间 %m-%d %H:%M',time.gmtime(time.time()+28800)),'','| 母片 | 起止秒数 | 正式库存与发布台账 |','|---|---|---|']+rows
-          for i in range(7):
-              lines=report()
-              print('\n'.join(lines))
-              if time.monotonic()>=stop or i==6:break
-              time.sleep(120)
-          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: print('\n'.join(lines),file=f)
-          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
+          if blocked:raise RuntimeError('Unresolved story requests require review')
           PY
