@@ -264552,7 +264552,96 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2024-03-31T11:36:45+00:00"
+   "publish_time": "2024-03-31T11:36:45+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-83f4ca",
+    "run_id": 51934320480,
+    "artifact_id": 17910061898,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "9abe6083e57e41fd243575c3a2875eaaf22d6701721a620bf0995da3a9c498af",
+     "duration_sec": 2607.77,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1ZZ421t7hR"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；现场封面未找到与林园参考照匹配的人脸；段内停顿：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；段内停顿：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 74%（BV1cv446EEcj）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：嘉宾未形成独立观点或结论，全段仅为对概念的困惑陈述及他人（李彦宏）态度的转述，缺乏针对问题的实质性回答或判断。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：complete_argument；完整性理由：片段以主持人发起的新话题（关于喝酒）作为结尾，导致嘉宾关于‘持续盈利’这一核心投资逻辑的论述在自然结束前被强行切断，属于未回答完当前问题即进入新话题的情况。；原文问题：[]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 56%（BV15Enj6oEkm）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 66%（BV16Aaz6xEV9）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 64%（BV14Pa46TE7k）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51934320480,
+    "artifact_id": 17910061898,
+    "name": "production-reject-ly-1226-83f4ca",
+    "retained": true
+   },
+   "last_error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；现场封面未找到与林园参考照匹配的人脸；段内停顿：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；段内停顿：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -264849,7 +264938,8 @@
    },
    "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"医院\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论国家层面杠杆资金与股市，'医院'在此处语义不通，疑似将人名或机构名误识别为通用词。\"}, {\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"光杠杆资金\", \"kind\": \"unintelligible_term\", \"reason\": \"'光'字在此处语义不明，疑似漏听否定词或助动词导致短语断裂，无法确定实际含义。\"}, {\"sentence_id\": 17, \"quote\": \"就是假设一个单位啊，一个一个家庭五个人，兄弟姊妹，这个父母，啊，这个人没钱了，拿父母的钱来画画有什么问题？\", \"suspect_quote\": \"画画\", \"kind\": \"unintelligible_term\", \"reason\": \"'画画'在讨论家庭资产调配的语境下语义不通，疑似将人名或动词误识别为通用词。\"}]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
@@ -264979,7 +265069,8 @@
     "name": "production-reject-ly-story-replay-63c96ad9e3-p2-r3",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -265053,7 +265144,8 @@
     "name": "production-reject-ly-story-replay-63c96ad9e3-p2-r4",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "BV1CP411Q724",
@@ -265128,7 +265220,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/KHeJGM5llx08tmHFlrdK0104120hfVhx0E070.mp4",
@@ -265237,7 +265330,8 @@
    },
    "last_error": "固定分屏第0帧无法独立确认林园",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/0ncUnCIugx08t9osgKs80104120mzxmo0E080.mp4",
@@ -265351,7 +265445,40 @@
    "quality_reprocess_artifact_id": 17301061591,
    "last_retry": 1798285398,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-dbfd7f2d5309-1",
+    "run_id": 51942799640,
+    "artifact_id": 17909623728,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dbfd7f2d53096fd153d506ecdb5206e93757325125d478978e96cc0111ee047c",
+     "duration_sec": 4243.83,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1oM1QYtEZS"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "单人取景可能裁切林园"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51942799640,
+    "artifact_id": 17909623728,
+    "name": "production-reject-ly-asr-dbfd7f2d5309-1",
+    "retained": true
+   },
+   "last_error": "单人取景可能裁切林园",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "BV1CP411Q724",
@@ -265389,7 +265516,44 @@
    "quality_reprocess_artifact_id": 16696676399,
    "last_retry": 1798285694,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-f459b22e1fe0-3",
+    "run_id": 51943327750,
+    "artifact_id": 17910468189,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f",
+     "duration_sec": 4500.87,
+     "resolution": {
+      "width": 852,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV1CP411Q724"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3394.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3343.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51943327750,
+    "artifact_id": 17910468189,
+    "name": "production-reject-ly-asr-f459b22e1fe0-3",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 3394.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/7SJ5ksCXgx08yUGGfzaM0104120b7kkf0E040.mp4",
@@ -427751,6 +427915,27 @@
    "video_id": "BV1NrxaexEiR",
    "ts": 1798285459,
    "error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"医院\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文讨论国家层面杠杆资金与股市，'医院'在此处语义不通，疑似将人名或机构名误识别为通用词。\"}, {\"sentence_id\": 3, \"quote\": \"现在国家的这个医院，从国家这个层面，实际上都是光杠杆资金，他印点钞票让你给你贷，是吧？\", \"suspect_quote\": \"光杠杆资金\", \"kind\": \"unintelligible_term\", \"reason\": \"'光'字在此处语义不明，疑似漏听否定词或助动词导致短语断裂，无法确定实际含义。\"}, {\"sentence_id\": 17, \"quote\": \"就是假设一个单位啊，一个一个家庭五个人，兄弟姊妹，这个父母，啊，这个人没钱了，拿父母的钱来画画有什么问题？\", \"suspect_quote\": \"画画\", \"kind\": \"unintelligible_term\", \"reason\": \"'画画'在讨论家庭资产调配的语境下语义不通，疑似将人名或动词误识别为通用词。\"}]"
+  },
+  {
+   "slug": "ly-asr-f459b22e1fe0-3",
+   "key": "ly-asr-f459b22e1fe0-3",
+   "video_id": "BV1CP411Q724",
+   "ts": 1798286242,
+   "error": "整段取景预检：源 3394.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-asr-dbfd7f2d5309-1",
+   "key": "ly-asr-dbfd7f2d5309-1",
+   "video_id": "BV1oM1QYtEZS",
+   "ts": 1798286243,
+   "error": "单人取景可能裁切林园"
+  },
+  {
+   "slug": "ly-1226-83f4ca",
+   "key": "bilibili_search:BV1ZZ421t7hR",
+   "video_id": "BV1ZZ421t7hR",
+   "ts": 1798286261,
+   "error": "封面生成/人物/角标复检失败：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；现场封面未找到与林园参考照匹配的人脸；段内停顿：现场封面原像素取景未通过：现场封面匹配人脸原始像素不足96，禁止用小头像放大替代；段内停顿：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面"
   }
  ],
  "reviewed_third_video_0910": {
