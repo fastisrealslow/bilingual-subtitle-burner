@@ -217713,17 +217713,17 @@
    "recovery_origin_run_id": 50016380155,
    "production_failure_summary": {
     "slug": "ly-hist2b-1201-bbbeca",
-    "run_id": 50016380155,
-    "artifact_id": 17099363299,
+    "run_id": 50048375861,
+    "artifact_id": 17118371796,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文显示说话人正在回应“胡总”的提问，此处“听总”极可能是“胡总”的识别污染或口误，且无其他语境支持该称呼。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"“负一下"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文显示说话人正在回应“林总”（目标嘉宾），此处识别为“听总”属于明显的专名错写，且无其他合理实体可替代。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语语义"
      },
      {
       "stage": "part-quality",
-      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区"
      }
     ]
    },
@@ -217854,8 +217854,8 @@
    "publish_time": "2026-05-19T03:54:00+00:00",
    "production_failure_summary": {
     "slug": "ly-1214-8933f1",
-    "run_id": 50021340471,
-    "artifact_id": 17111180530,
+    "run_id": 50050179374,
+    "artifact_id": 17122352053,
     "accepted": 0,
     "failures": [
      {
@@ -217985,8 +217985,8 @@
    "publish_time": "2020-08-06T16:38:28+08:00",
    "production_failure_summary": {
     "slug": "ly-1103-ea2f72",
-    "run_id": 49856703230,
-    "artifact_id": 17032390875,
+    "run_id": 50051890611,
+    "artifact_id": 17121241406,
     "accepted": 0,
     "failures": [
      {
@@ -424032,7 +424032,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1798092050,
- "rule_recovery_page": 9,
+ "rule_recovery_page": 10,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -424365,5 +424365,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 418
+ "medium_history_cursor": 421
 }
