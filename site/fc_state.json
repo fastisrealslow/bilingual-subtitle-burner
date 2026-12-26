@@ -264400,8 +264400,8 @@
    "reprocessing_quality": true,
    "production_failure_summary": {
     "slug": "ly-story-a0ed151571",
-    "run_id": 51918735025,
-    "artifact_id": 17903400472,
+    "run_id": 51928754359,
+    "artifact_id": 17906331370,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -264433,7 +264433,7 @@
      },
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 14, \"quote\": \"一般组合里面会有多少支票？\", \"suspect_quote\": \"组合里面会有多少支票？\", \"kind\": \"unintelligible_term\", \"reason\": \"‘支票’在医药投资语境下语义不通，极可能是‘支数’（股票数量）的听写错误。虽四次原文一致，但属真实专名/数值单位错误，必须依赖音频确认。\"}, {\"sentence_id\": 15, \"quote\": \"啊，一般来说会多少支票？\", \"suspect_quote\": \"啊，一般来说会多少支票？\", \"kind\": \"unintelligible_te"
+      "reason": "该镜头未核实林园，不能切换到其他人"
      },
      {
       "stage": "part-quality",
@@ -264501,13 +264501,13 @@
      }
     ]
    },
-   "source_check_report_id": 17903400472,
-   "source_check_run_id": 51918735025,
+   "source_check_report_id": 17906331370,
+   "source_check_run_id": 51928754359,
    "last_error": "标题文案待重试：故事标题尚未通过对象和理由检查，保留重试；不回退到其他话题摘句",
    "failure_stage": "quality-service",
    "source_check_attempts": 3,
-   "failed": false,
-   "source_check_exhausted": false,
+   "failed": true,
+   "source_check_exhausted": true,
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 51918735025,
@@ -264633,7 +264633,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-09-21T09:51:15+00:00"
+   "publish_time": "2023-09-21T09:51:15+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-895e01",
+    "run_id": 51932815127,
+    "artifact_id": 17906054098,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "48fa96d3949675a7d5e3826bb1b3248bea92a533ccf01a45fee7a6a7402363fa",
+     "duration_sec": 45.6,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1dh4y1h7ZH"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51932815127,
+    "artifact_id": 17906054098,
+    "name": "production-reject-ly-1226-895e01",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1a94y1z72r",
@@ -264656,7 +264689,44 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2023-08-24T09:38:13+00:00"
+   "publish_time": "2023-08-24T09:38:13+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-f7a3ee",
+    "run_id": 51932833662,
+    "artifact_id": 17906397202,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "82b65dca7bd7ec433e1b1221f20c223cc073303b53e43f6950ba115e51165fec",
+     "duration_sec": 41.23,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1a94y1z72r"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 3.73s，来源角标覆盖必须保留的人脸或头顶区域"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 13.50s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51932833662,
+    "artifact_id": 17906397202,
+    "name": "production-reject-ly-1226-f7a3ee",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 3.73s，来源角标覆盖必须保留的人脸或头顶区域",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -426860,6 +426930,20 @@
    "video_id": "BV1Sm4y1L7hX",
    "ts": 1798275360,
    "error": "整段取景预检：源 2040.77s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+  },
+  {
+   "slug": "ly-1226-f7a3ee",
+   "key": "bilibili_search:BV1a94y1z72r",
+   "video_id": "BV1a94y1z72r",
+   "ts": 1798280575,
+   "error": "整段取景预检：源 3.73s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1226-895e01",
+   "key": "bilibili_search:BV1dh4y1h7ZH",
+   "video_id": "BV1dh4y1h7ZH",
+   "ts": 1798280576,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
