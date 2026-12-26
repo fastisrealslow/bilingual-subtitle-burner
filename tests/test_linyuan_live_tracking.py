@@ -266,3 +266,19 @@ def test_portrait_caption_band_can_fit_clean_guest_without_upscaling_past_two():
     with pytest.raises(ValueError):L.check_guest_crop(box,face,[face,(x+20,y+10,50,50)])
     with pytest.raises(ValueError):L.checked_shot_crop(StableFraming(30,(680,640)),face,852,480,0,
                                                        marks+[(0,0,1,.6)],0,30)
+
+
+def test_stationary_portrait_rejects_motion_missing_identity_or_overlap():
+    import pytest
+    import numpy as np
+    import guest_panel as G
+    im=np.random.default_rng(3).integers(0,255,(680,540,3),dtype='uint8')
+    small=(120,135,48,60)
+    guest=(180,130,205,230)
+    plan=[(small,G.portrait_core(im,small).copy())]
+    good=G.live_guest(im,[guest,small],plan,lambda *args:.8,.45)
+    assert good==[guest]
+    for people in ([small],[],[guest,(160,141,48,60)],[guest,small,guest],[(140,130,90,130),small]):
+        with pytest.raises(ValueError):G.live_guest(im,people,plan,lambda *args:.8,.45)
+    with pytest.raises(ValueError):G.live_guest(im,[guest,small],plan,lambda *args:.44,.45)
+    with pytest.raises(ValueError):G.live_guest(255-im,[guest,small],plan,lambda *args:.8,.45)

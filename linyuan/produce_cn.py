@@ -8157,7 +8157,8 @@ def main():
             issues=getattr(e,'story_asr_issues',None)
             # Only after full-answer failure. Re-test a self-contained turn
             # within the same original segment through every production gate.
-            unit_only=str(e).startswith(('完整观点验收未通过：','ASR中的完整嘉宾称呼与目标姓名不一致'))
+            unit_only=str(e).startswith(('完整观点验收未通过：','ASR中的完整嘉宾称呼与目标姓名不一致',
+                                         '固定分屏第','固定分屏仍有未核验人物','单人取景可能裁切林园'))
             if (standard_answer and answer_retries<2 and (not output_limit or len(metas)<output_limit)
                     and (unit_only or issues or str(e)=='该镜头未核实林园，不能切换到其他人')):
                 answer_retries+=1

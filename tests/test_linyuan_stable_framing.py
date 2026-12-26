@@ -40,3 +40,13 @@ def test_walking_subject_uses_bounded_pan_and_fixed_scale():
     assert boxes[-1][0]>boxes[0][0]
     assert framing.proof()['max_pan_output_px']<=632*.12/30+.0001
     assert all(0<=x<=1280-w and 0<=y<=720-h for x,y,w,h in boxes)
+
+
+def test_single_guest_rounding_keeps_constrained_box_even_without_logo():
+    from live_tracking import check_guest_crop
+    f=StableFraming(30,(680,752),keep_face=True)
+    face=(207.85,180,120,170)
+    box=f.update((200,110,340,376),face,800,640,0)
+    assert box[0]+8<=face[0]
+    check_guest_crop(box,face,[face])
+    assert f.proof()['crop_samples'][-1]['crop']==list(box)

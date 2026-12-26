@@ -418,6 +418,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     output=Path(output); log=output.with_suffix('.ffmpeg.log')
     geometry={}
     pane=None
+    backdrop=None
     if guest_only and context_crop is None and output_size==(680,752):
         import guest_panel
         def primary_score(frame,face):
@@ -427,6 +428,13 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
             pane=guest_panel.propose(cap,first_frame,count,faces,primary_score,threshold)
             if pane:
                 active=guest_panel.fit(pane,output_size)
+                # A small framed portrait on the wall may look like another
+                # participant. Require fixed pixels and a separate moving face.
+                x,y,w,h=pane
+                ok,still=cap.read()
+                cap.set(cv2.CAP_PROP_POS_FRAMES,first_frame)
+                if ok and 2<=len(faces(still[y:y+h,x:x+w]))<=4:
+                    backdrop=guest_panel.background_portrait(cap,first_frame,count,pane,faces,primary_score,threshold)
         except BaseException:
             cap.release()
             raise
@@ -460,7 +468,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     last_target_time=None
     target_times=[];roles=[];context_frames=0;picture_frames=0;unmatched_detections=0
     from stable_framing import StableFraming
-    framing = StableFraming(fps, output_size)
+    framing = StableFraming(fps, output_size, keep_face=guest_only)
     caption_fit=None
     source_exclusions=list(exclusions)
     from replay_evidence import guest_window
@@ -486,6 +494,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
         if pane:
             proof['framing']['fixed_panel']=dict(crop=list(pane),active_size=list(active),
                 output_size=list(output_size),verified_frames=encoded,source_frames=count)
+        if backdrop:
+            proof['framing']['static_portrait']=dict(boxes=[list(t[0]) for t in backdrop],reverified_frames=encoded)
         proof['source_border_geometry']=geometry.get('source_border_geometry')
         proof['reference_gallery']=dict(primary_sha256=hashlib.sha256(Path(reference).read_bytes()).hexdigest(),
             feature_count=len(identities),samples=gallery_evidence,
@@ -545,6 +555,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     x,y,w,h=pane
                     region=frame[y:y+h,x:x+w]
                     people=faces(region)
+                    if backdrop:
+                        people=guest_panel.live_guest(region,people,backdrop,primary_score,threshold)
                     if len(people)!=1 or primary_score(region,people[0])<max(.45,threshold):
                         raise ValueError(f'固定分屏第{n}帧无法独立确认林园')
                     person=people[0].copy()
@@ -623,7 +635,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                             # Keep the full width. As for fixed interview panes, use
                             # the reserved caption strip for edge extension only.
                             caption_fit=(680,640)
-                            framing=StableFraming(fps,caption_fit)
+                            framing=StableFraming(fps,caption_fit,keep_face=True)
                             framing.observe(frame,n)
                             tight=None
                             box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)

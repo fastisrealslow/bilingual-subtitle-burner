@@ -91,3 +91,71 @@ def extend(image, size, output):
     roi=blur[:h,x:x+w]
     roi[:]=picture*alpha+roi*(1-alpha)
     return blur
+
+
+def portrait_core(image,box):
+    x,y,w,h=box
+    return image[y+h//4:y+3*h//4,x+w//4:x+3*w//4]
+
+
+def stationary_match(image,face,plan):
+    import cv2
+    for box,patch in plan:
+        if max(abs(a-b) for a,b in zip(face[:4],box))<=8:
+            region=portrait_core(image,box)
+            if region.shape==patch.shape and cv2.absdiff(region,patch).mean()<=9:return True
+    return False
+
+
+def background_portrait(cap,first,count,pane,faces,score,threshold):
+    # Fixed studio portraits are sometimes detected as a second copy of
+    # the speaker. Require repeated, stationary, high-detail pixel patches.
+    import cv2
+    import numpy as np
+    x,y,w,h=pane
+    small=[];guests=[]
+    try:
+        for offset in sorted({0,*[int(count*(i+.5)/12) for i in range(12)]}):
+            cap.set(cv2.CAP_PROP_POS_FRAMES,first+offset)
+            ok,f=cap.read()
+            if not ok:return
+            region=f[y:y+h,x:x+w]
+            found=sorted(faces(region),key=lambda r:r[2]*r[3],reverse=True)
+            if (not 1<=len(found)<=4 or min(found[0][2:4])<96
+                    or score(region,found[0])<max(.45,threshold)):return
+            guests.append(found[0][:4])
+            for other in found[1:]:
+                if max(other[2:4])>min(72,.40*min(found[0][2:4])):return
+                box=tuple(map(int,other[:4]))
+                a,b,u,v=box
+                if min(u,v)<20 or a<4 or b<4 or a+u>w-4 or b+v>h-4:return
+                track=next((xs for xs in small if max(abs(j-k) for j,k in zip(box,xs[0][0]))<=8),None)
+                if track is None:
+                    track=[]
+                    small.append(track)
+                track.append((box,region.copy(),offset))
+        if not 1<=len(small)<=3 or np.ptp(np.asarray(guests)[:,:2],axis=0).max()<10:return
+        plan=[]
+        for track in small:
+            positions=[item[2] for item in track]
+            if len(set(positions))<4 or max(positions)-min(positions)<count*.6:return
+            box=tuple(map(int,np.median([item[0] for item in track],axis=0)))
+            patches=[portrait_core(f,box) for _,f,_ in track]
+            ref=np.median(patches,axis=0).astype('uint8')
+            if ref.std()<8 or any(cv2.absdiff(r,ref).mean()>9 for r in patches):return
+            plan.append((box,ref))
+        return plan
+    finally:
+        cap.set(cv2.CAP_PROP_POS_FRAMES,first)
+
+
+def live_guest(region,people,plan,score,threshold):
+    # No erasing people, projecting identities across frames or synthesizing
+    # pixels. A moving secondary face invalidates the entire proposal.
+    found=sorted(people,key=lambda f:f[2]*f[3],reverse=True)
+    if (not 1<=len(found)<=1+len(plan) or min(found[0][2:4])<96
+            or score(region,found[0])<max(.45,threshold)
+            or any(max(f[2:4])>min(72,.40*min(found[0][2:4])) or not stationary_match(region,f,plan)
+                   for f in found[1:])):
+        raise ValueError('固定分屏仍有未核验人物或活动背景')
+    return found[:1]

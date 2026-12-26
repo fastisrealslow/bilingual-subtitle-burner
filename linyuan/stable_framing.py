@@ -10,7 +10,8 @@ class StableFraming:
     Camera cuts come from source pixels, never a fluctuating face box. Floating
     point pan positions avoid the old two-pixel rounding feedback loop.
     """
-    def __init__(self, fps, output_size=(632, 470)):
+    def __init__(self, fps, output_size=(632, 470), *, keep_face=False):
+        self.keep_face = keep_face
         self.fps = fps
         self.output_size = output_size
         self.previous_image = None
@@ -72,7 +73,9 @@ class StableFraming:
             self.pan_frames += int(movement > .001)
             self.held_frames += int(movement <= .001)
             self.box = (nx, ny, w, h)
-        if exclusions:
+        # The final person check examines the rounded box, even when the
+        # source has no logos. Project it back inside the same face margins.
+        if exclusions or self.keep_face:
             from live_tracking import avoid_overlays
             self.box=avoid_overlays(self.box,face,width,height,exclusions)
             # Include the actual constraint correction, not just the proposed
