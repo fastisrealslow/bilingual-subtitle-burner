@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Verify disjoint ranges before processing the independent third interview answer
+      - name: Render summit answer with verified complete last sentence
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,7 +29,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python -m pytest -q tests/test_linyuan_story_replay.py tests/test_linyuan_native_recovery.py tests/test_linyuan_production_history.py
+          python -m pytest -q tests/test_linyuan_story_replay.py tests/test_linyuan_stage_flag.py tests/test_linyuan_native_recovery.py tests/test_linyuan_production_history.py
           python -u - <<'PY'
           import sys,time,json,hashlib
           from pathlib import Path
@@ -39,7 +39,7 @@ jobs:
           from story_replay import task
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
           plan=json.loads(Path('linyuan/story_replay_queue.json').read_text())
-          pending=['ly-story-replay-b41816afd9']
+          pending=["ly-story-replay-178a0342f9-r3"]
           blocked=[]
           def active():
               return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
@@ -60,21 +60,7 @@ jobs:
                   related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['sha']}
                   running=active()
                   if len(running)>=F.MAX_ACTIVE_SOURCES:return
-                  overlap=False
-                  for run in running:
-                      name=run['display_title'].split(' · ')[-1]
-                      if name not in related:continue
-                      if name!='ly-story-replay-63c96ad9e3' or run['id']!=51900213165:
-                          overlap=True
-                          continue
-                      peer=task(name)
-                      if not all(peer[f]==row[f] for f in ('parent','url','sha','run_id')):raise RuntimeError('Source mismatch')
-                      for a in peer['ranges']:
-                          for b in row['ranges']:
-                              gap=max(a['start'],b['start'])-min(a['end'],b['end'])
-                              if gap<200 or a['text_sha']==b['text_sha']:raise RuntimeError('Unproven disjoint answers')
-                              print('SEPARATE8',a['start'],b['start'],gap)
-                  if overlap:continue
+                  if any(r['display_title'].split(' · ')[-1] in related for r in running):continue
                   matched=[]
                   for record in inventory['artifacts']:
                       if record['slug'] not in related or not F.inventory_record_current(record):continue
@@ -101,7 +87,7 @@ jobs:
                   if not sent:blocked.append(key)
                   pending.remove(key)
                   return
-          stop=time.monotonic()+25*60
+          stop=time.monotonic()+68*60
           while pending and time.monotonic()<stop:
               before=len(pending)
               if len(active())<F.MAX_ACTIVE_SOURCES:
