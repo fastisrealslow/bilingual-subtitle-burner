@@ -6551,6 +6551,15 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 'proposed_logos':[(1728/W,52/H,1824/W,148/H)],
                 'caption_footer':_native_cleanup_retry}
                if proposed_native else {}))
+        if (not native_plan and not proposed_native and story_treatment
+                and os.environ.get('RUN_SLUG','').startswith('ly-story-replay-')):
+            from story_window import propose as reframe
+            try:
+                native_plan=reframe(work/f'native{suffix}',source_report,W,H,
+                    cues[picks[0]['start']]['start'],cues[picks[0]['end']]['end'],
+                    native_landscape_detector,has_existing_subtitles,detect_corner_logos)
+            except (VisualQualityError,ValueError,OSError,subprocess.SubprocessError) as exc:
+                print('[原片复核] 固定机位未通过，继续检查动态取景',str(exc)[:100],flush=True)
         if proposed_native and not native_plan:
             raise VisualQualityError('已确认原新闻字幕条残留；重新取景未通过，禁止复用旧原画方案')
         if native_plan:
