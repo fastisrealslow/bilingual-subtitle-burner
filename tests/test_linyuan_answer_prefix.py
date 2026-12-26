@@ -65,3 +65,22 @@ def test_handoff_requires_prior_thanks_and_fresh_question(monkeypatch):
     for t in ['上一个问题。','但是还有风险。','上一问呢？谢谢林总的回答。']:
         rows[0]['text']=t
         assert not ap.after_handoff(rows)
+
+
+def test_host_change_needs_independent_context_and_unchanged_conclusion(monkeypatch):
+    import answer_unit as u
+    monkeypatch.setattr(u,'MIN_SECONDS',20)
+    monkeypatch.setattr(u,'boundary_error',lambda *a:None)
+    monkeypatch.setattr(u,'transcript_integrity_error',lambda *a:None)
+    rows=[dict(start=10,end=16,text='您能不能举个例子？'),
+          dict(start=16,end=41,text='举一个例子，你想这就说明需求下降了，所以我认为不行。'),
+          dict(start=42,end=58,text='好，那接下来我想问另一个嘉宾。')]
+    approved=dict(reason='原先的问题已经完整作答，后面是下一个嘉宾的话题。',choice=0,guest_clear=True,
+                  whole_thought=True,same_meaning=True,all_qualifications=True,no_missing_context=True)
+    def run(**v):return u.independent(rows,0,2,lambda *_:json.dumps(dict(approved,**v)))
+    assert run()['end']==1
+    for k,v in approved.items():
+        if v is True:assert not run(**{k:False})
+    assert not run(choice=-1) and not run(choice=True)
+    rows[-1]['text']='但是有一个前提，那就是消费仍然在减少。'
+    assert not run()

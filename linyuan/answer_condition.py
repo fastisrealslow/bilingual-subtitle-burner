@@ -110,7 +110,7 @@ def recover(src,cues,a,b,work):
 
 # A spoken copula and a decade can be mistaken for a teen age. Require
 # the exact whole first-person clause in all windows. No inferred biography.
-AGE=re.compile(r'我(?:毕竟|已经|也是|都)?十([三四五六七八九])岁的人')
+AGE=re.compile(r'我(?:毕竟|已经|也|都)?十([三四五六七八九])岁的人')
 
 
 def age_candidate(cues,a,b):

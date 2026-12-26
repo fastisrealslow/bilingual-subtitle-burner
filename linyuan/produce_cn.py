@@ -7995,8 +7995,8 @@ def main():
     from exhausted_stories import exhausted_ranges
     turn_cues={}
     # Automatic, non-curated interview answers only. Never rewrite a story,
-    # an explicit repair or a manually requested part. At most one of each
-    # optional recovery per mother, with normal per-part verification.
+    # an explicit repair or a manually requested part. At most two bounded turn
+    # recoveries per mother, with normal per-part verification.
     answer_route=(automatic_only() and (not queued or transcript_retry)
         and not replay and args.speaker=='林园' and args.require_live_video
         and args.split_highlights and not args.include_full and not args.target_parts
@@ -8004,7 +8004,8 @@ def main():
         and retry_parts is None and curated is None and bool(source_picks)
         and editorial.CONTENT_POLICY=='reference_v1' and source_report.get('passed') is True
         and publication_state and publication_state.get('published') and inventory_path.is_file())
-    condition_checked=shorter_checked=age_checked=False
+    condition_checked=age_checked=False
+    answer_retries=0
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
@@ -8156,9 +8157,10 @@ def main():
             issues=getattr(e,'story_asr_issues',None)
             # Only after full-answer failure. Re-test a self-contained turn
             # within the same original segment through every production gate.
-            if (standard_answer and not shorter_checked and (not output_limit or len(metas)<output_limit)
-                    and (issues or str(e)=='该镜头未核实林园，不能切换到其他人')):
-                shorter_checked=True
+            unit_only=str(e).startswith(('完整观点验收未通过：','ASR中的完整嘉宾称呼与目标姓名不一致'))
+            if (standard_answer and answer_retries<2 and (not output_limit or len(metas)<output_limit)
+                    and (unit_only or issues or str(e)=='该镜头未核实林园，不能切换到其他人')):
+                answer_retries+=1
                 from answer_prefix import recover as recover_answer
                 def check_prefix(prompt,schema):
                     return llm([dict(role='user',content=prompt)],api_key,temperature=0,
@@ -8166,7 +8168,7 @@ def main():
                 try:
                     shorter=recover_answer(cues,a,b,preselected_picks[0],issues,
                         source_report.get('source_sha256'),os.environ.get('SOURCE_ORIGIN_URL',''),
-                        publication_state,json.loads(inventory_path.read_text()),time.time(),check_prefix)
+                        publication_state,json.loads(inventory_path.read_text()),time.time(),check_prefix,unit_only=unit_only)
                 except (ValueError,TypeError,KeyError,IndexError,RuntimeError,OSError,subprocess.SubprocessError) as exc:
                     print('[问答复核] 无法核实边界，保留原判',type(exc).__name__,flush=True)
                     shorter=None
@@ -8174,7 +8176,7 @@ def main():
                     offset=shorter['start']
                     retained=seg_cues[offset:shorter['end']+1]
                     interval=[retained[0]['start'],retained[-1]['end']]
-                    write_json(work/'answer_prefix.json',dict(
+                    write_json(work/f'answer_prefix_{ci+1}.json',dict(
                         original=[seg_cues[0]['start'],seg_cues[-1]['end']],
                         original_text_sha256=hashlib.sha256(''.join(c['text'] for c in seg_cues).encode()).hexdigest(),
                         source_sha256=source_report['source_sha256'],issues=issues,

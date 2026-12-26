@@ -84,7 +84,7 @@ def after_handoff(rows):
                     reason='上一答已致谢，在主持人明确切换的下一问开始，保留全部原答')
 
 
-def recover(cues, start, end, original, issues, digest, url, state, inventory, now, call):
+def recover(cues, start, end, original, issues, digest, url, state, inventory, now, call, *, unit_only=False):
     """Recheck text, original timeline and stock for an independently proposed shorter answer."""
     from historical_sections import discovery_state, fingerprint, fresh
     if (not url or not re.fullmatch('[a-f0-9]{64}',digest or '') or not state.get('published')
@@ -95,7 +95,12 @@ def recover(cues, start, end, original, issues, digest, url, state, inventory, n
             or not 0<=start<end<len(cues)):
         return
     rows=cues[start:end+1]
-    proposal=(before_handoff(rows,issues) or propose(rows,issues,call)) if issues else after_handoff(rows)
+    proposal=None
+    if not unit_only:
+        proposal=(before_handoff(rows,issues) or propose(rows,issues,call)) if issues else after_handoff(rows)
+    if not proposal:
+        from answer_unit import independent
+        proposal=independent(cues,start,end,call)
     if not proposal:return
     absolute=dict(proposal,start=start+proposal['start'],end=start+proposal['end'])
     ledger=discovery_state(state,inventory,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(now)))
