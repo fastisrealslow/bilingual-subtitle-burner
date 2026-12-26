@@ -14,14 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 7cf354f94d17b72995b5b4d073ae56b721e367ad
+          ref: d397e4200b00e15276a07e15b04579abef6af62b
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install production readers
-        run: pip install -q requests pytest
-      - name: Inspect section membership without modifications
+        run: pip install -q requests pytest jieba==0.42.1
+      - name: Validate bundled runtime and release checks
+        run: python -m pytest -q tests/test_linyuan_{navigation,new_episode,linked_pin,platform_chapters,clip_index,platform_collections,platform_comments,ci_upload,upload_reconciliation,daily_collections,fc_package}.py
+      - name: Replay archived deliveries against public series without writes
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
@@ -31,44 +33,58 @@ jobs:
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
           python -u - <<'PY'
-          import os,sys,json,re,time,subprocess
+          import sys,time,os,json,hashlib,subprocess,zipfile,tempfile,io
           from pathlib import Path
-          sys.path.insert(0,'linyuan')
-          from platform_collections import Client,CollectionError,theme_for
-          import platform_chapters as H,platform_comments as M
-          def api(s):return json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/workflows/'+s]))
-          for k in ('chapters','comments','platform-collections','publish-runner'):
-           w='linyuan-'+k+'.yml'; print('W39',w,api(w)['state'],[(r['id'],r['created_at'],r['conclusion']) for r in api(w+'/runs?per_page=3')['workflow_runs']])
-          state=json.loads((M.ROOT/'fc_state.json').read_text()); reg=json.loads((M.ROOT/'managed_collections.json').read_text())
-          print("REG39",[(r['source_url'],r.get('season_id'),r.get('status'),len(r['bvids'])) for r in reg['collections'].values() if r['source_url'].startswith("editorial-theme:")])
-          rows=H.recent(state,time.time()); print('DAY39',len(rows))
+          sys.path[:0]=['linyuan','linyuan/fc']
+          import index as F, clip_index, navigation_plan as N, platform_chapters as H, linked_pin as L, new_episode as E
+          from platform_collections import Client, CollectionError
+          from audience_copy import dated_description
+          from ci_upload import command_values
+          state=json.loads(Path('linyuan/.automation/fc_state.json').read_text())
+          reg=N.registry_reader(F.gh)
           client=Client(os.environ['BILIBILI_COOKIES'])
-          try: print('USER39',client.identity())
-          except CollectionError as x: print('BLOCK39',x);quit()
-          import platform_collections as C
-          seasons={s['season']['id']:s for s in client.seasons()}
-          rset={}
-          for plan in C.plans(state,reg):
-           if not plan['source_url'].startswith(C.THEME_SOURCE):continue
-           binding=reg['collections'].get(plan['key']) or {}
-           sid=binding.get('season_id')
-           if not sid or sid not in seasons: continue
-           ss=C.section_id(seasons[sid]);episodes=client.episodes(ss)
-           print("SET39",sid,ss,seasons[sid]['season'].get('title'),len(episodes),list(episodes[0])[:20],len(plan['bvids']))
-           misses=[]
-           for e in episodes:
-            if e.get('archiveState')!=0 or not e.get('bvid') or e.get('bvid') not in binding['bvids']: misses.append((e.get('bvid'),e.get('aid'),e.get('archiveState'),e.get('state')))
-           print('MISS39',sid,misses[:5])
-           if sid!=9733492:continue
-           for ep in episodes:
-            b=ep['bvid']
-            try:
-             v=client.video(b)
-             if v.get('_existing_season') != sid or v.get('state')!=0:
-              d=client.session.get('https://member.bilibili.com/x2/creative/web/season/section/episode/verify',params={'aid':v['aid'],'from':0},timeout=15,allow_redirects=False).json()
-              print('ELIG39',b,ep.get('archiveState'),v.get('state'),v.get('_existing_season'),d.get('code'),str(d.get('message')or '')[:54])
-            except CollectionError as e:
-             print('ERR39',b,e)
-             if str(e) not in ('api_-404','api_62002','api_62012'):break
-            time.sleep(.5)
+          print('ID39',client.identity())
+          seen={}
+          def lookup(b):
+           if b not in seen:seen[b]=N.public_video(b)
+           return seen[b]
+          def deny(*args): raise AssertionError('no writes')
+          def test(zid,z):
+            raw=json.loads(z.read('meta.json'))
+            for i,p in enumerate(raw if type(raw)==list else [raw]):
+             assert hashlib.sha256(z.read(p['final'])).hexdigest()==p['fingerprints']['sha256']
+             with tempfile.TemporaryDirectory() as td:
+              for s in p['subtitle_files']:
+               assert Path(s).name==s and s.endswith('.ass')
+               Path(td,s).write_bytes(z.read(s))
+              t=p['title']
+              d=dated_description(F.clean_publish_desc(p['desc']),p)
+              d=F.editorial.clip_navigation(d,t,p,Path(td))
+              before=len(H.plan(d,int(p['duration_sec'])))
+              d,marks=clip_index.build(d,t,p,td)
+              result,nav=N.prepare(d,t,p,marks,state,lambda:reg,lookup)
+              cmd=['-u','dummy','upload',p['final'],'--title',t,'--tid','207','--copyright','3','--source','公开访谈资料','--desc',result,'--tag','林园','--limit','1','--submit','web','--cover','cover.jpg']
+              desc=command_values(cmd)[2]['--desc']
+              assert desc==result
+              for a in (desc,'#活动#\n'+desc):
+               cards=H.plan(a,int(p['duration_sec']))
+               assert len(cards)>=2 and [{k:r[k] for k in ('from','content')} for r in cards]==marks
+              ids=[x['bvid'] for x in nav['targets']]
+              print('CASE39',zid,i+1,before,len(marks),nav.get('theme'),nav.get('season_id'),len(ids),','.join(ids))
+              if ids:print('TEXT39',zid,i+1,desc.replace('\n','|')[:700])
+          for zid in [17915031697,17915303753,17917116447,17909539785,17911185685,17915597045,17915990384]:
+           z=subprocess.run(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(zid)+'/zip'],capture_output=True)
+           if z.returncode:print('MISSING39',zid);continue
+           test(zid,zipfile.ZipFile(io.BytesIO(z.stdout)))
+          print('LOOKUP39',len(seen),sum(bool(v) for v in seen.values()))
+          for p in H.recent(state,time.time()):
+           if not p.get('editorial_profile')=='field-story-v1':continue
+           v=client.video(p['bvid']); bind=N.binding_for(reg,'field-story')
+           ep=E.ensure(client,v,bind,apply=False,reserve=deny)
+           print('JOIN39',p['bvid'],ep)
+           if ep.get('status')=='verified':
+            options=N.targets(state,bind,p['title'],[],lookup,exclude=p['bvid'])
+            if options:
+             t=options[0];m='同合集「林园｜现场故事」还可以看这条\n'+t['title']+'\n'+N.url(t['bvid'])
+             print('PIN39',t['bvid'],L.ensure(client,v,m,apply=False,reserve=deny))
           PY
