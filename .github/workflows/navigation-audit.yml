@@ -14,14 +14,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6d94ce3d778597f16ddacaa4b64d7e4618bf8866
+          ref: dbb1320ceac25c45545f8d26a97f8d8e9f94b8a8
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Install production readers
-        run: pip install -q requests jieba==0.42.1
-      - name: Check every scheduled eligible delivery excluding the cover repair queue
+        run: pip install -q requests pytest jieba==0.42.1
+      - name: Validate release navigation
+        run: python -m pytest -q tests/test_linyuan_{navigation,clip_index,platform_chapters}.py
+      - name: Validate short answer chapters on all currently eligible uploads
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
@@ -70,8 +72,9 @@ jobs:
                if [{k:r[k] for k in ('from','content')} for r in cards]!=marks:print("DIFF39",zid,i+1,len(cards),len(marks))
               ids=[x['bvid'] for x in nav['targets']]
               print('CASE39',zid,i+1,before,len(marks),nav.get('theme'),nav.get('season_id'),len(ids),','.join(ids))
-              if ids:print('TEXT39',zid,i+1,desc.replace('\n','|')[:700])
+              if ids and not before:print('TEXT39',zid,i+1,desc.replace('\n','|')[:700])
               assert all(N.url(b) in desc for b in ids)
+              print('MARK39',zid,i+1,[(mark['from'],mark['content']) for mark in marks])
               print('MODE39',zid,i+1,p.get('editorial_profile'),p.get('duration_sec'),len(marks),len(ids),p.get('title')[:48])
           stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
           parts_ready=set()
