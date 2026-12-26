@@ -178,7 +178,24 @@ def closeup_track(sample,crop,zones,detector,band):
 
 
 def propose(directory,source,width,height,lo,hi,detector,has_text,logos):
-    spec=window(source.get('source_sha256'),width,height)
+    # New masters and previously reviewed interviews take the same route.
+    # Existing verified layouts remain a fallback. The summit camera has a
+    # separate moving-microphone check and must never skip it.
+    args=(directory,source,width,height,lo,hi,detector,has_text,logos)
+    legacy=window(source.get('source_sha256'),width,height)
+    if source.get('source_sha256')!=STAGE:
+        try:
+            candidate=_attempt(*args)
+        except (ValueError, OSError, subprocess.SubprocessError):
+            if not legacy:raise
+            candidate=None
+        if candidate:return candidate
+    if legacy:
+        return _attempt(*args,spec=legacy)
+
+
+def _attempt(directory,source,width,height,lo,hi,detector,has_text,logos,*,seat_only=False,spec=None):
+    measured=False
     if (source.get('passed') is not True or not isinstance(source.get('source_sha256'),str)
             or not re.fullmatch('[a-f0-9]{64}',source['source_sha256'])):return
     sample=Path(directory)/'source-sample.mp4'
@@ -194,9 +211,15 @@ def propose(directory,source,width,height,lo,hi,detector,has_text,logos):
             cap.release()
         marks=logos(sample,frames=12,strict=True)
         if marks is None:return
-        spec=measured_window(width,height,marks)
+        spec=None if seat_only else measured_window(width,height,marks)
         if spec:
             track=check(sample,*spec,detector())
+            measured=bool(track)
+        if not track:
+            import story_seat
+            seat=story_seat.propose(sample,width,height,marks,detector(),logos)
+            if seat:spec,track=seat
+        if seat_only and not track:return
         if not track:
             close=closeup_window(width,height,marks)
             if not close:return
@@ -216,7 +239,10 @@ def propose(directory,source,width,height,lo,hi,detector,has_text,logos):
                     '-vf',vf,'-an','-c:v','libx264','-crf','18','-preset','ultrafast','-threads','2',
                     str(cleaned)],check=True,timeout=120)
     evidence={}
-    if has_text(cleaned,frames=12,strict=True,**({'mic':evidence} if stage else {})) or logos(cleaned,frames=12,strict=True):return
+    if has_text(cleaned,frames=12,strict=True,**({'mic':evidence} if stage else {})) or logos(cleaned,frames=12,strict=True):
+        if measured:
+            return _attempt(directory,source,width,height,lo,hi,detector,has_text,logos,seat_only=True)
+        return
     proof=dict(version=1,source_start=lo,source_end=hi,source_resolution=[width,height],
                crop_xywh=list(crop),source_sha256=source['source_sha256'],video_filter=vf,
                fixed_camera_check=track,corner_zones=zones,sampled_frames=12,
