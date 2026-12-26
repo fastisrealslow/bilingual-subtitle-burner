@@ -263642,11 +263642,12 @@
     "basis": "source_metadata_unverified"
    },
    "publish_time": "2019-08-12T12:01:31+08:00",
-   "source_check_report_id": 17898755427,
-   "source_check_run_id": 51912493396,
+   "source_check_report_id": 17899217272,
+   "source_check_run_id": 51915738873,
    "last_error": "微博下载器未能取得媒体",
    "failure_stage": "source-fetch",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1798272627
   },
   {
    "key": "bilibili_search:BV1xGShzuEHX",
@@ -263669,7 +263670,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-26T06:11:00+00:00"
+   "publish_time": "2026-12-26T06:11:00+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-730aad",
+    "run_id": 51915765506,
+    "artifact_id": 17899981232,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e787528727d9d292568ffb14369481d76fda186c03ab6d23607c82ed59a3c456",
+     "duration_sec": 57.4,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1xGShzuEHX"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51915765506,
+    "artifact_id": 17899981232,
+    "name": "production-reject-ly-1226-730aad",
+    "retained": true
+   },
+   "last_error": "该镜头未核实林园，不能切换到其他人",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -425511,6 +425545,13 @@
    "video_id": "BV1W541197g6",
    "ts": 1798270120,
    "error": "完整观点验收未通过：complete_argument；完整性理由：嘉宾在提出两个选项后，未选择其中任何一个作为答案，而是将话题转向'赚钱是多样的'这一模糊陈述，并补充了关于研究经验的背景信息，缺乏对核心问题的实质性回应或最终判断。；原文问题：[]"
+  },
+  {
+   "slug": "ly-1226-730aad",
+   "key": "bilibili_search:BV1xGShzuEHX",
+   "video_id": "BV1xGShzuEHX",
+   "ts": 1798270826,
+   "error": "该镜头未核实林园，不能切换到其他人"
   }
  ],
  "reviewed_third_video_0910": {
