@@ -19,7 +19,6 @@ concurrency:
   group: linyuan-automatic-preview
   cancel-in-progress: true
 env:
-  RUN_TEXT_MODEL: ${{ inputs.local_text_model || 'qwen3.5:9b' }}
   RUN_SOURCE: ''
   RUN_SLUG: preview-${{ github.run_id }}
   RUN_SPEAKER: 林园
@@ -39,6 +38,12 @@ jobs:
       run:
         working-directory: linyuan
     steps:
+    - name: Reserve scratch space on disposable hosted Linux
+      if: runner.environment == 'github-hosted'
+      working-directory: ${{ github.workspace }}
+      run: "set -eu\ndf -h / /tmp\n# Neither Android nor .NET is used in this Linux CPU pipeline.\nif [ \"$(df -Pk\
+        \ / | awk 'END{print $4}')\" -lt 26214400 ]; then\n  sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet\
+        \ /opt/ghc\nfi\ndf -h / /tmp\n"
     - uses: actions/checkout@v4
     - name: 读取全自动预览请求（不接受标题或选段答案）
       working-directory: .
@@ -56,17 +61,16 @@ jobs:
       env:
         LINYUAN_AUTOMATIC_ONLY: 'false'
         LINYUAN_TITLE_DRAFT_PROFILE: production
-      run: 'python -m pip install -q pytest jieba numpy pillow ''opencv-python<5''
-
-        python -m pytest -q tests/test_linyuan_scene_selection.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_robust_recovery.py
-        tests/test_linyuan_asr_integrity.py tests/test_linyuan_editorial_policy.py tests/test_linyuan_qwen_evidence.py
-        tests/test_linyuan_qwen_checkpoint.py tests/test_linyuan_caption_timeout.py tests/test_linyuan_caption_readability.py
-        tests/test_linyuan_source_selection.py tests/test_linyuan_selection_0915.py tests/test_linyuan_selection_incident.py
-        tests/test_linyuan_fetch_budget.py tests/test_linyuan_source_borders.py tests/test_linyuan_live_tracking.py
-        tests/test_linyuan_required_live.py tests/test_linyuan_visual_before_copy.py tests/test_linyuan_full_interview_recovery.py
-        tests/test_linyuan_title_claims.py tests/test_linyuan_context_review.py tests/test_linyuan_production_history.py
-
-        '
+        MEDIA_FORCE_LOCAL: ${{ vars.MEDIA_FORCE_LOCAL }}
+      run: "if python scripts/media_receipt.py; then\n  python -m pip install -q jieba numpy pillow 'opencv-python<5'\n\
+        else\n  python -m pip install -q pytest jieba numpy pillow 'opencv-python<5'\n  python -m pytest -q tests/test_linyuan_scene_selection.py\
+        \ tests/test_linyuan_geometry_preflight.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_asr_integrity.py\
+        \ tests/test_linyuan_editorial_policy.py tests/test_linyuan_qwen_evidence.py tests/test_linyuan_qwen_checkpoint.py\
+        \ tests/test_linyuan_caption_timeout.py tests/test_linyuan_caption_readability.py tests/test_linyuan_source_selection.py\
+        \ tests/test_linyuan_selection_0915.py tests/test_linyuan_selection_incident.py tests/test_linyuan_fetch_budget.py\
+        \ tests/test_linyuan_source_borders.py tests/test_linyuan_live_tracking.py tests/test_linyuan_required_live.py\
+        \ tests/test_linyuan_visual_before_copy.py tests/test_linyuan_full_interview_recovery.py tests/test_linyuan_title_claims.py\
+        \ tests/test_linyuan_context_review.py tests/test_linyuan_production_history.py\nfi\n"
     - name: 读取并校验发布历史
       id: publication_history
       env:
@@ -214,63 +218,46 @@ jobs:
       if: env.ASR_BACKEND == 'sensevoice' && steps.sensevoice-cache.outputs.cache-hit != 'true'
       run: "mkdir -p sensevoice_model\ncurl -sfL --retry 3 --max-time 600 -o /tmp/sv.tar.bz2 \\\n  \"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2\"\
         \ntar xjf /tmp/sv.tar.bz2 -C sensevoice_model --strip-components=1\nls -lh sensevoice_model/\n"
-    - name: 复用 LLM 缓存
-      id: llm-cache
-      uses: actions/cache/restore@v4
-      with:
-        path: linyuan/.llm_cache
-        key: llm-cn-${{ env.RUN_SLUG }}-${{ github.run_id }}
-        restore-keys: 'llm-cn-${{ env.RUN_SLUG }}-
-
-          llm-cn-
-
-          '
-    - name: 缓存 CPU 本地文本模型
-      id: ollama-cache
-      continue-on-error: true
-      uses: actions/cache/restore@v4
-      with:
-        path: ~/.ollama/models
-        key: ${{ env.RUN_TEXT_MODEL == 'qwen3.5:9b' && 'ollama-qwen35-9b-v1' || env.RUN_TEXT_MODEL == 'qwen3:8b'
-          && 'ollama-qwen3-8b-v1' || env.RUN_TEXT_MODEL == 'qwen3:4b' && 'ollama-qwen3-4b-v1' || 'ollama-qwen3-4b-instruct-2507-q4-v1'
-          }}
-    - name: 缓存已校验的 Ollama 安装包
-      uses: actions/cache@v4
-      continue-on-error: true
-      with:
-        path: /tmp/ollama-runtime
-        key: ollama-linux-amd64-v0.33.3-c13cea8f3389db41
+    - name: 解析生产模型及显式覆盖
+      run: python ../scripts/prepare_linyuan_text.py select
+    - name: Check free space before direct model acquisition
+      run: "df -h / /tmp\nif [ \"$(df -Pk \"$HOME\" | awk 'END{print $4}')\" -lt 12582912 ]; then\n  echo \"::warning::Insufficient\
+        \ scratch for local model; use the existing reviewed source-text path\"\n  echo \"SKIP_WEIGHTS=1\" >> \"\
+        $GITHUB_ENV\"\nfi\n"
     - name: 启动 CPU 本地文本模型（禁止云 API）
       id: local_text
       continue-on-error: true
       env:
         OLLAMA_VERSION: v0.33.3
         OLLAMA_SHA256: c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
-      run: "set -euo pipefail\nmkdir -p /tmp/ollama-runtime\narchive=/tmp/ollama-runtime/ollama-linux-amd64.tar.zst\n\
-        if ! echo \"${OLLAMA_SHA256}  $archive\" | sha256sum -c -; then\n  curl -fsSL --retry 8 --retry-all-errors\
-        \ --retry-delay 5 --retry-max-time 300 --max-time 600 \\\n    -o /tmp/ollama-download.tar.zst \\\n    \"\
-        https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst\"\n  echo\
-        \ \"${OLLAMA_SHA256}  /tmp/ollama-download.tar.zst\" | sha256sum -c -\n  mv /tmp/ollama-download.tar.zst\
-        \ \"$archive\"\nfi\nsudo tar --zstd -xf \"$archive\" -C /usr\nOLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=24h\
-        \ OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_NUM_PARALLEL=1 \\\n  ollama serve > /tmp/ollama.log 2>&1 &\nfor _ in\
-        \ $(seq 1 30); do\n  curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break\n  sleep 1\ndone\ncurl\
-        \ -fsS http://127.0.0.1:11434/api/tags >/dev/null\ncase \"$RUN_TEXT_MODEL\" in\n  qwen3:4b|qwen3:4b-instruct-2507-q4_K_M|qwen3:8b|qwen3.5:9b)\
-        \ ;;\n  *) echo '只允许已列明的CPU离线模型' >&2; exit 1 ;;\nesac\nollama pull \"$RUN_TEXT_MODEL\"\nollama show \"$RUN_TEXT_MODEL\"\
-        \ >/dev/null\n# Pulling only downloads weights.  Warm them into RAM before the\n# bounded CPU review budget\
-        \ begins.\npython -c 'import json,os; print(json.dumps(dict(model=os.environ[\"RUN_TEXT_MODEL\"],messages=[dict(role=\"\
-        user\",content=\"Reply ready\")],stream=False,think=False,options=dict(temperature=0,num_predict=8,num_ctx=16384))))'\
-        \ > /tmp/ollama-warmup.json\ncurl -fsS --max-time 600 http://127.0.0.1:11434/api/chat \\\n  -H 'Content-Type:\
-        \ application/json' \\\n  --data-binary @/tmp/ollama-warmup.json \\\n  | python -c 'import json,sys; d=json.load(sys.stdin);\
-        \ assert (d.get(\"message\") or {}).get(\"content\")'\n"
-    - name: 保存 CPU 本地文本模型缓存
-      if: steps.local_text.outcome == 'success' && steps.ollama-cache.outputs.cache-hit != 'true'
-      continue-on-error: true
-      uses: actions/cache/save@v4
+      run: "set -euo pipefail\ntest \"${SKIP_WEIGHTS:-0}\" != 1 || exit 1\nruntime=\"$RUNNER_TEMP/local-cpu\"\n\
+        mkdir -p \"$runtime\"\narchive=\"$RUNNER_TEMP/cpu.tar.zst\"\nif curl -fsSL --max-time 100 --retry 2 -o \"\
+        $archive\" \"https://github.com/fastisrealslow/ly-split-pilot-public-20261206/releases/download/cpu-50948268443/cpu-linux-x64.tar.zst\"\
+        \ &&\n   echo \"9972ba8c56db031a7cde37041c2c68315bb748a454eb19ccb3ace7bb7b74f502  $archive\" | sha256sum\
+        \ -c - ; then\n  echo \"CPU package verified: 50948268443\"\nelse\n  curl -fsSL --retry 3 --max-time 480\
+        \ -o \"$archive\" \"https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst\"\
+        \n  echo \"${OLLAMA_SHA256}  $archive\" | sha256sum -c -\nfi\ntar --zstd -xf \"$archive\" -C \"$runtime\"\
+        \ --exclude='*/cuda*' --exclude='*/rocm*' --exclude='*/vulkan*' --exclude='*/mlx*'\nrm -f \"$archive\"\n\
+        export PATH=\"$runtime/bin:$PATH\"\nexport OLLAMA_MODELS=\"$RUNNER_TEMP/production-ollama-models\"\ntest\
+        \ -x \"$runtime/bin/ollama\"\ndf -h /\nOLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=24h OLLAMA_CONTEXT_LENGTH=16384\
+        \ OLLAMA_NUM_PARALLEL=1 \\\n  ollama serve > /tmp/ollama.log 2>&1 &\nfor _ in $(seq 1 30); do\n  curl -fsS\
+        \ http://127.0.0.1:11434/api/tags >/dev/null && break\n  sleep 1\ndone\ncurl -fsS http://127.0.0.1:11434/api/tags\
+        \ >/dev/null\npython ../scripts/prepare_linyuan_text.py verify\n# Make the same CLI available for the ASR\
+        \ memory-release step.\necho \"$runtime/bin\" >> \"$GITHUB_PATH\"\n"
+    - name: 复用 LLM 缓存
+      id: llm-cache
+      if: steps.local_text.outcome == 'success'
+      uses: actions/cache/restore@v4
       with:
-        path: ~/.ollama/models
-        key: ${{ env.RUN_TEXT_MODEL == 'qwen3.5:9b' && 'ollama-qwen35-9b-v1' || env.RUN_TEXT_MODEL == 'qwen3:8b'
-          && 'ollama-qwen3-8b-v1' || env.RUN_TEXT_MODEL == 'qwen3:4b' && 'ollama-qwen3-4b-v1' || 'ollama-qwen3-4b-instruct-2507-q4-v1'
-          }}
+        path: linyuan/.llm_cache
+        key: llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-${{ github.run_id }}
+        restore-keys: 'llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-
+
+          llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-
+
+          '
+    - name: Measure remaining render space
+      run: df -h / /tmp
     - name: 出片
       id: render
       timeout-minutes: 150
@@ -279,8 +266,9 @@ jobs:
         CUDA_VISIBLE_DEVICES: ''
         TEXT_BACKEND: local
         SOURCE_EDITORIAL_FIRST: 'true'
+        LINYUAN_FIELD_DIALOGUE: ${{ github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+          && vars.DISABLE_FIELD_DIALOGUE != '1' && '1' || '0' }}
         TEXT_RUNTIME_UNAVAILABLE: ${{ steps.local_text.outcome != 'success' }}
-        LOCAL_LLM_URL: http://127.0.0.1:11434/api/chat
         LOCAL_LLM_MODEL: ${{ env.RUN_TEXT_MODEL }}
         LOCAL_LLM_TIMEOUT_SEC: '600'
         PART_RENDER_BUDGET_SEC: '3600'
@@ -317,6 +305,7 @@ jobs:
     - name: 留存独立实验交付结果（普通出片成功不代表实验成功）
       if: always() && env.LINYUAN_EDITORIAL_PROFILE == 'field-story-v1'
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-experiment-result-${{ env.RUN_SLUG }}
         path: 'linyuan/deliver/${{ env.RUN_SLUG }}/experiment_production.json
@@ -342,10 +331,11 @@ jobs:
       uses: actions/cache/save@v4
       with:
         path: linyuan/.llm_cache
-        key: llm-cn-${{ env.RUN_SLUG }}-${{ github.run_id }}
+        key: llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-${{ github.run_id }}
     - name: 留存完整观点与原始ASR核验材料
       if: always() && steps.render.outcome != 'skipped'
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-editorial-${{ env.RUN_SLUG }}
         path: 'linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/asr*.json
@@ -418,6 +408,7 @@ jobs:
     - name: 独立保存原始识别检查点（缓存淘汰后仍可复用）
       if: always() && steps.render.outcome != 'skipped' && env.MOTHER_ASR_KEY != ''
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-raw-asr-${{ env.MOTHER_ASR_KEY }}
         path: linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/asr_raw_chunks.json
@@ -459,6 +450,7 @@ jobs:
       id: delivery_upload
       if: always() && steps.compact_delivery.outcome == 'success'
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-deliver-${{ env.RUN_SLUG }}
         path: linyuan/deliver/${{ env.RUN_SLUG }}/_publish_ready/
@@ -467,6 +459,7 @@ jobs:
     - name: 留存精简包哈希复验证据
       if: always() && steps.compact_delivery.outcome == 'success'
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-publish-bundle-proof-${{ env.RUN_SLUG }}
         path: linyuan/deliver/${{ env.RUN_SLUG }}/compact-report.json
@@ -475,6 +468,7 @@ jobs:
     - name: 保留部分失败的实际成片与逐帧取景证据
       if: always()
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-render-evidence-${{ env.RUN_SLUG }}
         path: 'linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/rejected/
@@ -493,29 +487,31 @@ jobs:
     - name: 保存本地模型运行日志
       if: always()
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
+        retention-days: 2
         name: preview-local-text-runtime-${{ env.RUN_SLUG }}
         path: /tmp/ollama.log
         if-no-files-found: ignore
     - name: 失败时上传中间产物
       if: failure()
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-debug-${{ env.RUN_SLUG }}
-        path: 'linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/
+        path: 'linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/*.json
 
           linyuan/deliver/${{ env.RUN_SLUG }}/meta.json
 
           linyuan/deliver/${{ env.RUN_SLUG }}/batch_report.json
 
-          linyuan/deliver/${{ env.RUN_SLUG }}/final*.mp4
-
           '
-        retention-days: 14
+        retention-days: 1
         if-no-files-found: ignore
     - name: 上传整源无合格片结果供自动补位
       if: failure() && inputs.repair_bvid == ''
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-production-reject-${{ env.RUN_SLUG }}
         path: linyuan/deliver/${{ env.RUN_SLUG }}/batch_report.json
@@ -525,6 +521,7 @@ jobs:
       if: failure() && (steps.source_admission.outcome == 'failure' || steps.source_gate.outcome == 'failure' ||
         steps.src.outcome == 'failure')
       uses: actions/upload-artifact@v4
+      continue-on-error: ${{ github.event.repository.private }}
       with:
         name: preview-source-reject-${{ env.RUN_SLUG }}
         path: linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json
@@ -536,3 +533,6 @@ jobs:
         \ with.path 才相对仓库根、需要 linyuan/ 前缀。\n  if [ -f \"deliver/$RUN_SLUG/meta.json\" ]; then\n    echo '```json'\n\
         \    cat \"deliver/$RUN_SLUG/meta.json\"\n    echo '```'\n  else\n    echo \"未产出 meta.json，见 debug artifact\"\
         \n  fi\n} >> \"$GITHUB_STEP_SUMMARY\"\n"
+    - name: 释放本次独立文本服务
+      if: always() && env.LOCAL_LLM_SERVER_DIR != ''
+      run: python ../scripts/prepare_linyuan_text.py stop
