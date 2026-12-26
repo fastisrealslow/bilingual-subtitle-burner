@@ -7589,7 +7589,15 @@ def main():
     stock=None if automatic_only() else stock_ranges(cues,source_report.get('source_sha256'),args.slug)
     if stock is not None:curated=stock
     from historical_queue import task, exact
-    queued = task(args.slug)
+    transcript_retry=args.slug.startswith('ly-asr-')
+    if transcript_retry:
+        import transcript_retry as retry_reader
+        queued=retry_reader.request(args.slug)
+        if (not automatic_only() or not args.require_live_video or args.dry_run or args.speaker!='林园'
+                or args.only_reviewed_parts or os.environ.get('REPAIR_BVID') or curated is not None):
+            raise VisualQualityError('字幕重试必须走正式真人出片流程')
+    else:
+        queued = task(args.slug)
     replay=args.slug.startswith('ly-story-replay-')
     source_picks=[]
     keynote_review={}
@@ -7670,10 +7678,15 @@ def main():
         if queued:
             if not prefer_complete or requested_profile()==treatment_profile:
                 raise VisualQualityError('历史补产只允许独立长段常规生产')
-            source_picks,issues = exact(cues,queued,source_report.get('source_sha256'),
-                os.environ.get('SOURCE_ORIGIN_URL',''),publication_state,
-                json.loads((BASE/'.automation'/'source_inventory.json').read_text()),
-                time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
+            if transcript_retry:
+                source_picks,issues=retry_reader.select_bound(cues,source_picks,queued,source_report,
+                    os.environ.get('SOURCE_ORIGIN_URL',''),publication_state,
+                    json.loads((BASE/'.automation'/'source_inventory.json').read_text()),time.time())
+            else:
+                source_picks,issues = exact(cues,queued,source_report.get('source_sha256'),
+                    os.environ.get('SOURCE_ORIGIN_URL',''),publication_state,
+                    json.loads((BASE/'.automation'/'source_inventory.json').read_text()),
+                    time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
             diagnostics['historical_queue_rejected'] = issues
             print('[历史补产]',json.dumps(dict(selected=len(source_picks),rejected=issues),ensure_ascii=False))
         elif prefer_complete and publication_state and not args.dry_run:
@@ -7687,7 +7700,7 @@ def main():
                     time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()))
                 diagnostics['historical_candidates'] = extra
                 source_picks = source_picks + extra
-        if (source_picks and automatic_only() and not args.include_full
+        if (not transcript_retry and source_picks and automatic_only() and not args.include_full
                 and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')):
             from source_selection import prepare_question_openings
             cues,source_picks=prepare_question_openings(
@@ -7726,7 +7739,9 @@ def main():
                 **rank_options)
         (work/'selection_diagnostics.json').write_text(json.dumps(diagnostics,ensure_ascii=False,indent=2))
         (work/'source_question_answers.json').write_text(json.dumps(source_picks,ensure_ascii=False,indent=2))
-    if queued and (not source_picks or any(
+    if transcript_retry:
+        retry_reader.verify_result(cues,source_picks,queued)
+    elif queued and (not source_picks or any(
             p.get('selection_method')!='historical_argument_v1' for p in source_picks)):
         raise VisualQualityError('历史补产没有通过复核的指定候选，禁止改用其他段落')
     from publishing_experiment import profile, TREATMENT, MIN_MOTHER_SECONDS, choose_stories
