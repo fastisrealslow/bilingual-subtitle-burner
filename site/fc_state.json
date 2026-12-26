@@ -263344,8 +263344,8 @@
    "publish_time": "2023-12-01T13:11:44+08:00",
    "production_failure_summary": {
     "slug": "ly-1218-4a2374",
-    "run_id": 50593829865,
-    "artifact_id": 17353822502,
+    "run_id": 51914819006,
+    "artifact_id": 17900735308,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -263373,17 +263373,17 @@
      },
      {
       "stage": "part-quality",
-      "reason": "成片动态窗口目标人物不足5/6帧：3/6"
+      "reason": "整段取景预检：源 131.70s，原始画面不足以保留完整人脸及头顶余量"
      }
     ]
    },
-   "source_check_report_id": 17353822502,
-   "source_check_run_id": 50593829865,
+   "source_check_report_id": 17900735308,
+   "source_check_run_id": 51914819006,
    "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
    "failure_stage": "quality-service",
    "source_check_attempts": 4,
-   "failed": false,
-   "source_check_exhausted": false,
+   "failed": true,
+   "source_check_exhausted": true,
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 50418017375,
@@ -263595,7 +263595,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:4404434560074750",
@@ -263685,7 +263686,8 @@
    },
    "last_error": "该镜头未核实林园，不能切换到其他人",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/0yxO7bujlx08nguyF7tC01041205qUyv0E020.mp4",
@@ -263787,8 +263789,8 @@
    "publish_time": "2024-08-16T04:46:24+00:00",
    "production_failure_summary": {
     "slug": "ly-1226-2dbd46",
-    "run_id": 51902115068,
-    "artifact_id": 17894655982,
+    "run_id": 51917061256,
+    "artifact_id": 17900057384,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -263808,15 +263810,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 51902115068,
-    "artifact_id": 17894655982,
+    "run_id": 51917061256,
+    "artifact_id": 17900057384,
     "name": "production-reject-ly-1226-2dbd46",
     "retained": true
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
