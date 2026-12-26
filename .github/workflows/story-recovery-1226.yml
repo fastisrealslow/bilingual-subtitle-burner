@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Check actual stock after tight portrait delivery and record publication progress
+      - name: Independently compare two speech models on disputed phrases from a hash-verified source
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,54 +29,35 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python - <<'PY'
-          import json,sys,time
-          sys.path[:0]=['linyuan/fc','linyuan']
-          import index as F
-          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
-          s=F.load_state()
-          for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
-           if 'story-replay' in r['display_title'] and r['id']>51916000000:print('STATUS8',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
-          for e in s['dispatched']:
-           if e['slug'].endswith(('-p2-r2','-r3','69b4bdfaa0-r2')):
-            print('STATUS8',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
-          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-          parts_ready=set()
-          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
-          print('CHECK8 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
-          for slug,info in s['published'].items():
-           for part in info.get('parts') or [info]:
-            t=part.get('ts') or info.get('ts') or 0
-            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
-             print('CHECK8 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
-          for record in stock['artifacts']:
-           for v in record.get('parts',[]):
-            if F.experiment.actual_profile(v)==F.experiment.TREATMENT and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
-             print('CHECK8 ready',record['slug'],record.get('run_id'),v.get('index'),F.automatic_cover_policy_current(v,time.time()),v.get('segments'),v.get('title','')[:40])
-          print('CHECK8 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
-          latest={e['slug']:e for e in F._latest_dispatches(s)}
-          for hr in (16,21):
-           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
-           fits=[]
-           for record in stock['artifacts']:
-            for v in record.get('parts',[]):
-             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
-             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
-              fits.append((F.experiment.actual_profile(v),record['slug']))
-           print('CHECK8 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:3])
-          print('CHECK8 inventory', 'release',F.publisher_code_is_current())
-          for status in ('queued','in_progress'):
-           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
-            print('CHECK8 active',r['id'],r['display_title'],r['head_sha'][:8])
-          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
-           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
-            print('INV28',w,r['id'],r['status'],r['conclusion'],r['created_at'])
-          for t in ['ly-story-replay-0e494a6351','ly-story-replay-b41816afd9-r3','ly-story-replay-69b4bdfaa0-r2','ly-story-replay-63c96ad9e3-p2-r2']:
-           a=[e for e in s['dispatched'] if e['slug']==t]
-           if not a:print('CHECK8 noentry',t);continue
-           for e in [r for r in s['dispatched'] if r.get('source_url')==a[-1].get('source_url')][-8:]:
-            parts=[r for r in stock['artifacts'] if r['slug']==e['slug']]
-            print('CHECK8 source',t,e['slug'],e.get('editorial_profile'),e.get('failed'),e.get('source_quality_rejected'),e.get('uploading'),bool(e["slug"] in s['published']),str(e.get('quality_failure',''))[:60])
-            for p in parts[-1:]:
-             print('CHECK8 record',p['slug'],p.get('run_id'),p.get('artifact_id'),F.inventory_record_current(p),[(v.get('status'),v.get('editorial_profile'),str(v.get('segments'))[:70],str(v.get('source_sha256',''))[:12]) for v in p.get('parts',[])[:7]])
+          cd linyuan
+          pip install -q sherpa-onnx==1.12.40 yt-dlp
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python -u - <<'PY'
+          import json,subprocess,sys,os,hashlib,wave,numpy as np
+          from pathlib import Path
+          from story_replay import task
+          from source_admission_guard import restriction
+          from number_readback import prepare
+          from sherpa_onnx import OfflineRecognizer
+          import ci_fetch_generic
+          row=task('ly-story-replay-63c96ad9e3-p2-r2')
+          assert not restriction(row['url'],json.loads(Path('bilibili_seeds.json').read_text())['seeds'])
+          assert row['url'].startswith('https://m.weibo.cn/detail/')
+          Path('_src').mkdir(exist_ok=True)
+          src=ci_fetch_generic.fetch(row['url'],'_src','report.json',budget_sec=360)
+          assert hashlib.sha256(Path(src).read_bytes()).hexdigest()==row['sha']
+          print('VOICE28 verified original')
+          prepare(Path('reader'))
+          subprocess.run(['ffmpeg','-v','error','-i',str(src),'-vn','-t','180','-ar','16000','-ac','1','-c:a','pcm_s16le','listen.wav'],check=True)
+          with wave.open('listen.wav') as f:
+           samples=np.frombuffer(f.readframes(f.getnframes()),dtype='<i2').astype(np.float32)/32768
+          for name,model in [
+           ('sensevoice',OfflineRecognizer.from_sense_voice(model='reader/sv/model.int8.onnx',tokens='reader/sv/tokens.txt',num_threads=2,provider='cpu',use_itn=False,language='zh')),
+           ('paraformer',OfflineRecognizer.from_paraformer(paraformer='reader/para/model.int8.onnx',tokens='reader/para/tokens.txt',num_threads=2))]:
+           for start,end in [(121,135),(132,144),(141,153)]:
+            for margin in [0,2]:
+             stream=model.create_stream()
+             stream.accept_waveform(16000,samples[(start-margin)*16000:(end+margin)*16000])
+             model.decode_stream(stream)
+             print('VOICE28',name,start,margin,stream.result.text[:110])
           PY
