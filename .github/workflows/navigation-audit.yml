@@ -21,9 +21,11 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest jieba==0.42.1 pyyaml pillow opencv-python-headless setuptools==80.9.0
-      - name: Check dialogue production and slots
-        run: python -m pytest -q tests/test_dialogue_slots.py tests/test_dialogue_receipts.py tests/test_field_dialogue.py tests/test_linyuan_{clip_index,navigation,required_treatment_slots,fc_package}.py
-      - name: Check daily field dialogue against verified deliveries without posting
+      - name: Verify published media dependencies and regression cases
+        run: |
+          bash linyuan/ci_install_media_tools.sh
+          python -m pytest -q tests/test_dialogue_slots.py tests/test_dialogue_receipts.py tests/test_field_dialogue.py tests/test_linyuan_{clip_index,navigation,required_treatment_slots,publishing_experiment,source_supply,inventory_backlog_targets,daily_two_treatment,missed_slots,makeup_slot,cost_monitor,daily_audit,production_status,source_admission,reserve_integrity,inventory_arrivals,inventory_index_recovery,inventory_api_retry,pending_portrait_runs,runner_dispatch,artifact_range,real_clip_publication,daily_landscape,quality_gates}.py
+      - name: Verify subtitle timecodes links and MP4s in real inventory
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
@@ -102,35 +104,5 @@ jobs:
            try:test(zid,zipfile.ZipFile(io.BytesIO(z.stdout)),{i:h for a,i,h in parts_ready if a==zid})
            except Exception as e:print('FAIL39',zid,type(e).__name__,e.__traceback__.tb_next.tb_lineno if e.__traceback__.tb_next else 0)
           print('LOOKUP39',len(seen),sum(bool(v) for v in seen.values()))
-          from unittest.mock import patch
-          import copy
-          pr=F.source_inventory(state,stock)
-          print('READY39',pr['dialogue_ready'],pr['dialogue_only_ready'],pr['daily_mix_usable'])
-          for day in ('2026-12-27','2026-12-28'):
-           sim=copy.deepcopy(state)
-           snap=copy.deepcopy(stock)
-           sim['daily_publish']=dict(date=day,count=0,published_hours=[])
-           used=set()
-           for hour in [10,14,16,21]:
-            slot=day+' '+str(hour)
-            stamp=F.publication_slot_time(slot)+300
-            snap['updated_at']=stamp
-            with patch.object(F.time,'time',return_value=stamp):
-             req=F.inventory_catchup_request(sim,snap,stamp,only_slot=slot)
-             if not req:
-              print('EMPTY39',slot);continue
-             h=req['expected_sha256']
-             rec=next(r for r in snap['artifacts'] if r['slug']==req['batch_slug'] and r['artifact_id']==req['artifact_id'])
-             part=next(p for p in rec['parts'] if p['sha256']==h)
-             entry=next(e for e in F._latest_dispatches(sim) if e['slug']==req['batch_slug'])
-             k=F.inventory_part_index(entry,req['artifact_id'],F.bound_slot_records([rec],h),sim['daily_publish'],stamp,weekly_fallback=bool(req.get('weekly_full_fallback')),publication_state=sim)
-             assert k==part['index'] and h not in used
-             used.add(h)
-             plan=F.experiment.production_assignment(stamp)
-             row=F.experiment.receipt(D.for_slot(part,plan),stamp)
-             print('SLOT39',slot,rec['artifact_id'],k+1,row.get('actual_column') or row['actual'],row.get('compliant'),part.get('content_type'),part['title'][:62])
-             F.mark_part_processed(entry,k)
-             F.record_publication_slot(sim,{},stamp,planned_slot=slot)
-             rec['parts']=[p for p in rec['parts'] if p['sha256']!=h]
-           print('DAY39',day,len(used))
+          print('TOTAL39',len(parts_ready),sum(D.eligible(p) for p in cache.values()))
           PY
