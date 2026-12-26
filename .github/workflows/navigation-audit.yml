@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 6219ba2a27f27859f12371c1e7d7bc033e6c9399
+          ref: 6d94ce3d778597f16ddacaa4b64d7e4618bf8866
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -23,7 +23,7 @@ jobs:
         run: pip install -q requests pytest jieba==0.42.1
       - name: Validate bundled runtime and release checks
         run: python -m pytest -q tests/test_fc_uploader_architecture.py tests/test_linyuan_{navigation,new_episode,linked_pin,platform_chapters,clip_index,platform_collections,platform_comments,ci_upload,upload_reconciliation,daily_collections,fc_package}.py
-      - name: Verify creator session and real same series targets without mutations
+      - name: Check final upload copy and pin readiness with nested replies
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
@@ -59,10 +59,9 @@ jobs:
                Path(td,s).write_bytes(z.read(s))
               t=p['title']
               d=dated_description(F.clean_publish_desc(p['desc']),p)
-              d=F.editorial.clip_navigation(d,t,p,Path(td))
-              before=len(H.plan(d,int(p['duration_sec'])))
-              d,marks=clip_index.build(d,t,p,td)
-              result,nav=N.prepare(d,t,p,marks,state,lambda:reg,lookup)
+              before=len(H.plan(F.editorial.clip_navigation(d,t,p,Path(td)),int(p['duration_sec'])))
+              result,nav=N.for_upload(d,t,p,Path(td),state,lambda:reg,lookup)
+              marks=nav['marks']
               cmd=['-u','dummy','upload',p['final'],'--title',t,'--tid','207','--copyright','3','--source','公开访谈资料','--desc',result,'--tag','林园','--limit','1','--submit','web','--cover','cover.jpg']
               desc=command_values(cmd)[2]['--desc']
               assert desc==result
@@ -72,6 +71,7 @@ jobs:
               ids=[x['bvid'] for x in nav['targets']]
               print('CASE39',zid,i+1,before,len(marks),nav.get('theme'),nav.get('season_id'),len(ids),','.join(ids))
               if ids:print('TEXT39',zid,i+1,desc.replace('\n','|')[:700])
+              assert len(ids)==2 and all(N.url(b) in desc for b in ids)
           for zid in [17915031697,17915303753,17917116447,17909539785,17911185685,17915597045,17915990384]:
            z=subprocess.run(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(zid)+'/zip'],capture_output=True)
            if z.returncode:print('MISSING39',zid);continue
@@ -82,6 +82,10 @@ jobs:
            v=client.video(p['bvid']); bind=N.binding_for(reg,'field-story')
            ep=E.ensure(client,v,bind,apply=False,reserve=deny)
            print('JOIN39',p['bvid'],ep)
+           try:
+            x=H.sync(client,p['bvid'],apply=False,receipt=p)
+            print("CHAP39",p['bvid'],x['status'],x.get('reason'))
+           except CollectionError as e: print("READ39",p['bvid'],str(e))
            if ep.get('status')=='verified':
             options=N.targets(state,bind,p['title'],[],lookup,exclude=p['bvid'])
             if options:
