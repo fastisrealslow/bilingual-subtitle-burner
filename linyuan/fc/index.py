@@ -5222,6 +5222,45 @@ def _recover_rule_backlog(st, by_slug):
     return restored
 
 
+
+def _superseded_render_rejection(run, report, completed):
+    """A later completed producer can retire only an earlier render verdict.
+
+    This never approves an artifact. The inventory reader still downloads and
+    verifies the exact MP4 before admission. Source and rights holds stand.
+    """
+    slug = str(run.get('display_title') or '').partition(' · ')[2].strip()
+    if (not slug or report.get('name') != 'production-reject-'+slug
+            or run.get('conclusion') != 'failure' or not run.get('id')):
+        return False
+    import datetime as dt
+    def stamp(raw):
+        try:
+            value=dt.datetime.fromisoformat(str(raw).replace('Z','+00:00'))
+            return value.timestamp() if value.tzinfo else 0
+        except (ValueError,OverflowError,OSError):
+            return 0
+    rejected=stamp(report.get('created_at'))
+    if not rejected:return False
+    for fresh, files in completed:
+        if (fresh.get('id')==run['id'] or not fresh.get('id')
+                or fresh.get('display_title')!=run['display_title']
+                or fresh.get('conclusion')!='success' or fresh.get('head_branch')!='main'
+                or fresh.get('event')!='workflow_dispatch'
+                or fresh.get('workflow_id')!=run.get('workflow_id') or not fresh.get('workflow_id')):
+            continue
+        started=stamp(fresh.get('created_at'))
+        if started<=rejected:continue
+        for artifact in files:
+            if (artifact.get('name')=='deliver-'+slug and artifact.get('id')
+                    and (artifact.get('workflow_run') or {}).get('id',fresh['id'])==fresh['id']
+                    and artifact.get('expired') is False and inventory_record_current(artifact)
+                    and (artifact.get('size_in_bytes') or 0)>0
+                    and stamp(artifact.get('created_at'))>=started):
+                return True
+    return False
+
+
 def _collect_source_rejections(st):
     """读取失败工作流的素材质检报告，立即淘汰，避免无成片干等 6 小时。"""
     prefixes = ("source-reject-", "production-reject-")
@@ -5237,10 +5276,11 @@ def _collect_source_rejections(st):
         if current is None or float(entry.get("ts") or 0) >= float(current.get("ts") or 0):
             by_slug[slug] = entry
     _recover_rule_backlog(st,by_slug)
+    # Inspect the same bounded page once. API order is not an outcome order.
+    completed = [(r, gh("GET", f"/actions/runs/{r['id']}/artifacts").get(
+        "artifacts", [])) for r in runs]
     seen_preflight_slugs = set()
-    for run in runs:
-        artifacts = gh("GET", f"/actions/runs/{run['id']}/artifacts").get(
-            "artifacts", [])
+    for run, artifacts in completed:
         run_slug = str(run.get('display_title') or '').partition(' · ')[2].strip()
         if run_slug and run_slug not in seen_preflight_slugs:
             seen_preflight_slugs.add(run_slug)
@@ -5298,6 +5338,10 @@ def _collect_source_rejections(st):
                 if failures and version_conflict(failures[0].get('reason')):
                     reason=failures[0]['reason'];report['retryable']=False
                     report['failure_stage']='source-version'
+                if (prefix=='production-reject-' and report.get('slug')==slug
+                        and report.get('failure_stage') not in ('source-quality','source-version')
+                        and _superseded_render_rejection(run,artifact,completed)):
+                    continue
                 if (prefix=='production-reject-' and report.get('slug')==slug
                         and type(report.get('accepted')) is int and report['accepted']==0):
                     # A mother can fail ASR in part1 but only a repairable bar
