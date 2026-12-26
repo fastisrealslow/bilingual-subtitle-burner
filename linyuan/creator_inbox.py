@@ -105,7 +105,7 @@ def submit(c,r,msg):
     reply=c.call('/x/v2/reply/add',public=True,form=True,payload=data)
     return int(reply['rpid'])
 
-def deliver(c,rows,answers,record,history,delay=42):
+def deliver(c,rows,answers,record,history,delay=20):
     from platform_collections import CollectionError
     public=Client(os.environ['BILIBILI_COOKIES'])
     public.session.cookies.clear()
@@ -113,7 +113,9 @@ def deliver(c,rows,answers,record,history,delay=42):
     public.session.headers.update(Referer='https://www.bilibili.com/',Origin='https://www.bilibili.com')
     last=0
     stats={}
+    closed=set()
     for r in pending(rows):
+        if r['oid'] in closed:continue
         msg=answers.get(digest(r))
         key=receipt_key(r)
         if not msg or not allowed(r,history):continue
@@ -124,7 +126,8 @@ def deliver(c,rows,answers,record,history,delay=42):
             status=check(c,r,public)
         except CollectionError as e:
             if str(e) not in ('api_-404','api_12002','api_12022','api_12009','api_62012','api_62002'):raise
-            status='not_public'
+            status='unavailable' if str(e) in ('api_12022','api_12009','api_-404') else 'not_public'
+        if status=='not_public':closed.add(r['oid'])
         print('check',key[:10],status,flush=True)
         if status!='ready':continue
         record(key,'reserved')
