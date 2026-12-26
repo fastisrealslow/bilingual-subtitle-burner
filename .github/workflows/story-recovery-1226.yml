@@ -4,8 +4,8 @@ on:
     branches: [ops/story-recovery-20261226]
     paths: [.github/workflows/story-recovery-1226.yml]
 permissions:
-  actions: write
-  contents: write
+  actions: read
+  contents: read
 jobs:
   request:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Let current stock policy choose the native verified layout for the guest interview
+      - name: Verify portrait source coverage and eligible stock before the evening publication
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,85 +29,189 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python -m pytest -q tests/test_linyuan_transcript_retry.py tests/test_linyuan_transcript_impact.py tests/test_linyuan_production_history.py
-          python -u - <<'PY'
-          import sys,time,json,hashlib
-          from pathlib import Path
+          python - <<'PY'
+          import json,sys,time
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
+          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
+          s=F.load_state()
+          for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
+           if 'ly-asr-' in r['display_title']:print('STATUS35',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
+          for e in s['dispatched']:
+           if e['slug'].startswith('ly-asr-'):
+            print('STATUS35',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
+          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+          parts_ready=set()
+          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
+          print('CHECK35 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
+          for slug,info in s['published'].items():
+           for part in info.get('parts') or [info]:
+            t=part.get('ts') or info.get('ts') or 0
+            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
+             print('CHECK35 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
+          for record in stock['artifacts']:
+           for v in record.get('parts',[]):
+            if record['slug'].startswith('ly-asr-') and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
+             print('CHECK35 ready',record['slug'],record.get('run_id'),record['artifact_id'],v['status'],F.inventory_record_current(record),F.automatic_cover_policy_current(v,time.time()),[(seg['start'],seg['end']) for seg in v.get('segments')],v.get('title','')[:40])
+          print('CHECK35 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
+          latest={e['slug']:e for e in F._latest_dispatches(s)}
+          for hr in (16,21):
+           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
+           fits=[]
+           for record in stock['artifacts']:
+            for v in record.get('parts',[]):
+             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
+             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
+              fits.append((F.experiment.actual_profile(v),record['slug']))
+           print('CHECK35 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:12])
+          print('CHECK35 inventory', 'release',F.publisher_code_is_current())
+          for status in ('queued','in_progress'):
+           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
+            print('CHECK35 active',r['id'],r['display_title'],r['head_sha'][:8])
+          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
+           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
+            print('INV35',w,r['id'],r['status'],r['conclusion'],r['created_at'])
+          for a in stock['artifacts']:
+           if not a['slug'].startswith('ly-asr-'):continue
+           for v in a['parts']:
+            print('REC35',a['slug'],a.get('run_id'),a['artifact_id'],v['status'],F.inventory_record_current(a),F.automatic_cover_policy_current(v,time.time()),(a['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready,v.get('editorial_profile'),v.get('source_sha256','')[:12],[(seg['start'],seg['end']) for seg in v.get('segments',[])],v.get('sha256','')[:12],v.get('title','')[:45])
+          print('CHECK36',F.catchup_deficit(s),F.MAX_ACTIVE_SOURCES)
+          for k in ['ly-asr-7f1c7265e317-1','ly-asr-9fa1721be684-1','ly-asr-c2f56ad73a5e-1']:
+           e=latest[k];print('RETRIES36',k,[key for key in e if any(x in key for x in ('retry','fail','reprocess','old','status','recovery'))])
+          print('TIME39',time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
+          print('HELD39',[(name,str(s.get(name,''))[:90]) for name in s if 'lease' in name and type(s[name]) in (int,float)])
+          PY
+          cd linyuan
+          pip install -q sherpa-onnx==1.13.7 yt-dlp fonttools rapidocr-onnxruntime
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python -u - <<'PY'
+          import json,subprocess,sys,os,hashlib,wave,numpy as np
+          from pathlib import Path
+          from story_replay import task
           from source_admission_guard import restriction
-          from transcript_retry import request as task, recovery_layout
-          seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
-          pending=["ly-asr-c2f56ad73a5e-6"]
-          blocked=[]
-          def active():
-              return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
-          def work():
-              state=F.load_state()
-              pool={e['slug']:e for e in state['dispatched']}
-              if not state.get('published') or not F.publisher_code_is_current():raise ValueError('No validated publication state')
-              inventory=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-              for key in list(pending):
-                  if key in pool:
-                      print('EXISTS35',key);pending.remove(key);continue
-                  row=task(key)
-                  url=row['url'];slug=row['parent'];parent=pool.get(slug)
-                  if (not parent or url!=parent.get('source_url') or parent.get('uploading')
-                      or parent.get('source_quality_rejected') or slug in F.REVIEW_PAUSED_SLUGS
-                      or parent.get('author') in F.COMPETITOR_AUTHORS or restriction(url,seeds)):
-                      print('RESTRICT35',key,slug);blocked.append(key);pending.remove(key);continue
-                  related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['source_sha256']}
-                  running=active()
-                  if len(running)>=F.MAX_ACTIVE_SOURCES:return
-                  if any(r['display_title'].split(' · ')[-1] in related for r in running):continue
-                  recent=F.gh("GET",f"/actions/workflows/{F.WF_PRODUCE}/runs?per_page=60")['workflow_runs']
-                  def already_produced(r):
-                      candidate=r['display_title'].split(' · ')[-1]
-                      if candidate not in related or candidate==key or not candidate.startswith('ly-asr-') or r.get('conclusion')!='success':return False
-                      prior=task(candidate)
-                      return all(z in prior['ranges'] for z in row['ranges'])
-                  if any(already_produced(r) for r in recent):
-                      print('COVERED35',key);pending.remove(key);continue
-                  matched=[]
-                  for record in inventory['artifacts']:
-                      if record['slug'] not in related or not F.inventory_record_current(record):continue
-                      for p in record.get('parts',[]):
-                          if p['status']!='verified' or p.get('source_sha256')!=row['source_sha256']:continue
-                          if F.inventory_publication_error(p,pool[record['slug']],state):continue
-                          for r in row['ranges']:
-                              if any(min(v['end'],r['end'])-max(v['start'],r['start'])>1 for v in p['segments']):matched.append((r['start'],record['slug']))
-                  if len(set(k for k,_ in matched))==len(row['ranges']):
-                      print('READY35',key,matched)
-                      if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
-                      pending.remove(key);continue
-                  artifacts=F.gh('GET',f"/actions/runs/{row['run_id']}/artifacts?per_page=100")['artifacts']
-                  old=next((a for a in artifacts if a['name']=='editorial-'+slug and not a['expired']),None)
-                  if not old or old['id']!=row['artifact_id']:print('NOASR35',slug);blocked.append(key);pending.remove(key);continue
-                  child={k:parent[k] for k in ('video_id','source_url','source','author','title','speech_date_context','publish_time','required_presentation_version','production_rules_version','experiment_selection_revision') if k in parent}
-                  child.update(slug=key,key=key,asset_url=url,editorial_profile=F.experiment.BASELINE,output_layout=recovery_layout(parent),ts=int(time.time()),delay_hours=0,
-                           required_presentation_version=2,recovery_origin_run_id=row['run_id'],experiment_mother_sha256=row['source_sha256'],
-                           transcript_retry_evidence=dict(rule='transcript-retry-v1',original_slug=slug,original_run_id=row['run_id'],source_sha256=row['source_sha256'],media_approved=False))
-                  state['dispatched'].append(child)
-                  if F.save_state(state) is False:raise RuntimeError('dispatch intent conflict')
-                  sent=F._request_quality_reprocess(state,child,key,'历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收',old['id'])
-                  print('REQUEST35',slug,key,len(row['ranges']),sent)
-                  if not sent:blocked.append(key)
-                  pending.remove(key)
-                  return
-          stop=time.monotonic()+68*60
-          while pending and time.monotonic()<stop:
-              import subprocess
-              limit=json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']
-              remaining=limit['remaining']
-              print('LIMIT35',remaining,limit['limit'],time.strftime('%H:%M:%S',time.gmtime(limit['reset'])))
-              if remaining<min(420,limit['limit']*.6):
-                  print('Low API capacity - reserving for the publisher');break
-              before=len(pending)
-              if len(active())<F.MAX_ACTIVE_SOURCES and not F.catchup_deficit(F.load_state()):
-                  F.run_with_lease('dispatch',work)
-                  F.flush_logs()
-              print('WAIT35',pending)
-              if pending:time.sleep(6 if before>len(pending) else 155)
-          print('END35',blocked,pending)
-          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
+          from number_readback import prepare
+          from sherpa_onnx import OfflineRecognizer
+          import ci_fetch_generic
+          import mother_media_cache,tempfile,concurrent.futures
+          rows=[{"url":"https://www.bilibili.com/video/BV1qfigBJEfm","aid":16742838313,"digest":"959059aa46000fec22be2bd82a112094ab0645989e7d6fc2201b45bb2806981c","windows":[[14,1069.56,1183.96]]}]
+          seeds=json.load(open("bilibili_seeds.json"))['seeds']
+          def get(row):
+           url=row['url']
+           folder=Path(tempfile.mkdtemp())
+           if restriction(url,seeds):raise ValueError("restricted")
+           f=folder/'video.mp4'
+           if not mother_media_cache.restore(url,folder,os.environ['GITHUB_REPOSITORY']):
+            if "bilibili.com/video/" in url:
+             subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(f),'--budget-seconds','1100','--failure-report',str(folder/'report.json')],check=True,timeout=1200,capture_output=True)
+            else:
+             f=Path(ci_fetch_generic.fetch(url,folder,str(folder/'report.json'),budget_sec=310))
+           with open(f,'rb') as rf:
+            if hashlib.file_digest(rf,'sha256').hexdigest()!=row['digest']:raise ValueError("hash")
+           return f
+          
+          def clean_pane(pane, face, width, height, exclusions, output=(680,752)):
+              """Fit a single window inside the guest pane, never translate into another pane."""
+              from live_tracking import avoid_overlays
+              boxes={pane}
+              for mark in exclusions:
+                  a,b,c,d=(round(v*s,6) for v,s in zip(mark,(width,height,width,height)))
+                  keep=set()
+                  for x,y,w,h in boxes:
+                      if x>=c or y>=d or x+w<=a or y+h<=b:
+                          keep.add((x,y,w,h))
+                          continue
+                      left=math.ceil((c+4)/2)*2
+                      right=math.floor((a-4)/2)*2
+                      top=math.ceil((d+4)/2)*2
+                      bottom=math.floor((b-4)/2)*2
+                      for box in ((left,y,x+w-left,h),(x,y,right-x,h),
+                                  (x,top,w,y+h-top),(x,y,w,bottom-y)):
+                          if box[2]<256 or box[3]<376:continue
+                          active=guest_panel.fit(box,output)
+                          if active[0]<350 or active[1]<620:continue
+                          try:
+                              if avoid_overlays(box,face,width,height,[mark])==box:keep.add(box)
+                          except ValueError:
+                              continue
+                  if not keep or len(keep)>64:raise ValueError('分屏与来源标记重叠')
+                  boxes=keep
+              for box in sorted(boxes,key=lambda r:(-r[2]*r[3],r)):
+                  if avoid_overlays(box,face,width,height,exclusions)==box:return box
+              raise ValueError('分屏与来源标记重叠')
+          
+          import math
+          import produce_cn as P, cv2, live_tracking as L, guest_panel,io,zipfile
+          cv2.setNumThreads(2)
+          work=Path(tempfile.mkdtemp())
+          models=P._local_face_models()
+          det=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.8,nms_threshold=.3,top_k=5000)
+          rec=cv2.FaceRecognizerSF.create(str(models[1]),'')
+          def faces(f):
+           h,w=f.shape[:2];sc=min(1,960/max(w,h));new=cv2.resize(f,(round(w*sc),round(h*sc))) if sc<1 else f
+           det.setInputSize((new.shape[1],new.shape[0]));_,boxes=det.detect(new)
+           if boxes is None:return []
+           boxes[:,:14]/=sc
+           return list(boxes)
+          ref=cv2.imread(str(P._download_speaker_reference('林园',work)))
+          identity=rec.feature(rec.alignCrop(ref,max(faces(ref),key=lambda b:b[2]*b[3])))
+          def score(f,b):
+           return round(float(rec.match(identity,rec.feature(rec.alignCrop(f,b)),cv2.FaceRecognizerSF_FR_COSINE)),4)
+          def stats(f):
+           return [([int(x) for x in b[:4]],score(f,b)) for b in faces(f) if b[2]>42]
+          
+          def dual_portrait(cap, first, count, faces, score, threshold):
+              """Measure the verified guest's own side of a native vertical call."""
+              import cv2
+              def observe(image):
+                  return [(b,score(image,b)) for b in faces(image)]
+              rows=[]
+              try:
+                  for i in range(6):
+                      cap.set(cv2.CAP_PROP_POS_FRAMES,first+int(count*(i+1)/7))
+                      ok,frame=cap.read()
+                      if not ok:return
+                      h,w=frame.shape[:2]
+                      row=guest_panel.paired_guest(frame,observe,threshold)
+                      if not row or rows and row[0]!=rows[0][0]:return
+                      rows.append(row)
+                  x=(w//2+9)//2*2 if rows[0][0] else 8
+                  width=(w//2-16)//2*2
+                  height=int(width*1.36)//2*2
+                  if width<316 or height<376:return
+                  y=int(min(b[1]-.84*b[3] for _,b,_ in rows))//2*2
+                  if y<0 or y+height>h:return
+                  if any(b[0]<x+8 or b[0]+b[2]+8>x+width or b[1]+b[3]+12>y+height for _,b,_ in rows):return
+                  return x,y,width,height
+              finally:
+                  cap.set(cv2.CAP_PROP_POS_FRAMES,first)
+          
+          for row in rows:
+           try:
+            f=get(row)
+            z=zipfile.ZipFile(io.BytesIO(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(row['aid'])+'/zip'])))
+            q=json.loads(z.read('_tmp/source_quality.json'));assert q['source_sha256']==row['digest']
+            cap=cv2.VideoCapture(str(f));fps=cap.get(cv2.CAP_PROP_FPS)
+            for i,a,b in row['windows']:
+             first,count=L.frame_interval(a,b-a,fps,round(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+             pane=dual_portrait(cap,first,count,faces,score,.363)
+             print("PANE39",i,pane)
+             if not pane:continue
+             x,y,w,h=pane
+             marks=P.selected_segment_exclusions(f,a,b-a,work/'sel',q.get('detected_corner_logos') or (),[])
+             print("MARK39",i,len(marks))
+             failed=[];mis=[];low=[]
+             cap.set(1,first)
+             for n in range(count):
+              ok,fr=cap.read();assert ok
+              im=fr[y:y+h,x:x+w]
+              people=faces(im)
+              if len(people)!=1:failed.append(n);continue
+              s=score(im,people[0])
+              if s<.45:mis.append([n,s])
+              if min(people[0][2:4])<96:low.append(n)
+              if n==0:
+               v=people[0].copy();v[0]+=x;v[1]+=y
+               print("PANEL39",guest_panel.clean_pane(pane,v,fr.shape[1],fr.shape[0],marks))
+             print("END39",i,count,len(failed),failed[:3],len(mis),mis[:3],len(low))
+           except Exception as e:print("FAIL39",type(e).__name__,str(e)[:68] if isinstance(e,(ValueError,AttributeError)) else '')
           PY
