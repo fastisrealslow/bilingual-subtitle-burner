@@ -34,8 +34,11 @@ def scan(c):
             if int(r['type']) != 1: raise ValueError('unexpected type')
             rows[int(r['rpid'])] = r
         if len(rows)>=total: break
-        if not batch: raise ValueError('incomplete inbox')
-        time.sleep(1)
+        if not batch:
+            if n == 1 and total:raise ValueError('empty inbox')
+            print('summary creator total',total,'returned',len(rows),flush=True)
+            break
+        time.sleep(3)
     else: raise ValueError('incomplete inbox')
     return sorted(rows.values(),key=lambda r:(int(r['ctime']),int(r['rpid'])),reverse=True)
 
@@ -146,7 +149,9 @@ answers={"cf285973efb3d196aa3e0a6bc191f5616ae50cf1d7511864e76ff68573186a09": "çŸ
 if __name__=='__main__':
     c=Client(os.environ['BILIBILI_COOKIES'])
     c.session.headers.update({'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'})
-    rows=scan(c)
+    c.identity()
+    c.session.headers.update(Referer='https://member.bilibili.com/platform/inter-active/comment')
+    rows=c.call('/x/v2/reply/up/fulllist',public=True,params=dict(pn=1,ps=20,type=1,order=1,filter=-1,charge_plus_filter='false'))['list']
     print('summary scanned',len(rows),'unanswered',len(pending(rows)),flush=True)
     history,record=ledger()
     deliver(c,rows,answers,record,history)
