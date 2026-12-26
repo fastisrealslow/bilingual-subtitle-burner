@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Measure the same speaker panel across direct references and check receipt health
+      - name: Quantify frame continuity across a transient loss with direct reference matches on both sides
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,60 +29,6 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python - <<'PY'
-          import json,sys,time
-          sys.path[:0]=['linyuan/fc','linyuan']
-          import index as F
-          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
-          import subprocess
-          print('LIMIT35',json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']['remaining'])
-          s=F.load_state()
-          for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
-           if 'ly-asr-' in r['display_title']:print('STATUS35',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
-          for e in s['dispatched']:
-           if e['slug'].startswith('ly-asr-'):
-            print('STATUS35',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
-          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-          parts_ready=set()
-          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
-          print('CHECK35 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
-          for slug,info in s['published'].items():
-           for part in info.get('parts') or [info]:
-            t=part.get('ts') or info.get('ts') or 0
-            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
-             print('CHECK35 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
-          for record in stock['artifacts']:
-           for v in record.get('parts',[]):
-            if record['slug'].startswith('ly-asr-') and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
-             print('CHECK35 ready',record['slug'],record.get('run_id'),record['artifact_id'],v['status'],F.inventory_record_current(record),F.automatic_cover_policy_current(v,time.time()),[(seg['start'],seg['end']) for seg in v.get('segments')],v.get('title','')[:40])
-          print('CHECK35 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
-          latest={e['slug']:e for e in F._latest_dispatches(s)}
-          for hr in (16,21):
-           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
-           fits=[]
-           for record in stock['artifacts']:
-            for v in record.get('parts',[]):
-             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
-             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
-              fits.append((F.experiment.actual_profile(v),record['slug']))
-           print('CHECK35 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:12])
-          print('CHECK35 inventory', 'release',F.publisher_code_is_current())
-          for status in ('queued','in_progress'):
-           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
-            print('CHECK35 active',r['id'],r['display_title'],r['head_sha'][:8])
-          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
-           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
-            print('INV35',w,r['id'],r['status'],r['conclusion'],r['created_at'])
-          for a in stock['artifacts']:
-           if not a['slug'].startswith('ly-asr-'):continue
-           for v in a['parts']:
-            print('REC35',a['slug'],a.get('run_id'),a['artifact_id'],v['status'],F.inventory_record_current(a),F.automatic_cover_policy_current(v,time.time()),(a['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready,v.get('editorial_profile'),v.get('source_sha256','')[:12],[(seg['start'],seg['end']) for seg in v.get('segments',[])],v.get('sha256','')[:12],v.get('title','')[:45])
-          print('CHECK36',F.catchup_deficit(s),F.MAX_ACTIVE_SOURCES)
-          for k in ['ly-asr-7f1c7265e317-1','ly-asr-9fa1721be684-1','ly-asr-c2f56ad73a5e-1']:
-           e=latest[k];print('RETRIES36',k,[key for key in e if any(x in key for x in ('retry','fail','reprocess','old','status','recovery'))])
-          print('TIME39',time.strftime('%H:%M:%S',time.gmtime(stock.get('updated_at'))))
-          print('HELD39',[(name,str(s.get(name,''))[:90]) for name in s if 'lease' in name and type(s[name]) in (int,float)])
-          PY
           cd linyuan
           pip install -q sherpa-onnx==1.13.7 yt-dlp fonttools rapidocr-onnxruntime
           python -u - <<'PY'
@@ -120,27 +66,23 @@ jobs:
           pane=G.dual_portrait(cap,first,count,faces,score,.363)
           x,y,w,h=pane
           anchors=G.direct_samples(cap,first,count,pane,faces,score,feat,.363)
-          more=[];failed=[];orig=[];weak=[]
-          for n in range(count):
+          
+          cap.set(1,first+2110)
+          obs={}
+          for n in range(2110,2241):
            ok,fr=cap.read();assert ok
            r=fr[y:y+h,x:x+w]
            people=faces(r)
-           if len(people)!=1:failed.append(n);continue
-           b=people[0];direct=score(r,b)
-           if n in {int(count*(j+.5)/36) for j in range(36)} and direct>=.52 and min(b[2:4])>=96:
-            more.append((n,direct,feat(r,b)))
-           if direct>=.45:continue
-           v=feat(r,b)
-           if G.corroboration(direct,.363,v,anchors,sim,fps):continue
-           orig.append((n,round(direct,5),round(max([sim(z,v) for _,_,z in anchors]+[0]),4)))
-           # same pixels and same person from the native full speaker half, with complete box alignment
-           other=fr[:,fr.shape[1]//2:] if x>fr.shape[1]//3 else fr[:,:fr.shape[1]//2]
-           candidates=faces(other)
-           value=None
-           if len(candidates)==1:
-            z=candidates[0];value=[round(score(other,z),4),round(sim(v,feat(other,z)),4),[round(float(t)) for t in z[:4]]]
-           weak.append((n,direct,v,value))
-          print('PANE39',pane,count,len(anchors),len(more),len(failed),len(weak))
-          print('MISS39',orig[:16])
-          print('ALT39',[(n,value,bool(G.corroboration(d,.363,v,more,sim,fps))) for n,d,v,value in weak][:14])
+           if len(people)!=1:continue
+           b=people[0]
+           obs[n]=(score(r,b),feat(r,b),[int(t) for t in b[:4]],cv2.cvtColor(r,cv2.COLOR_BGR2GRAY))
+          def aff(j,k):return round(sim(obs[j][1],obs[k][1]),4)
+          pre=[n for n in obs if n<2174 and obs[n][0]>=.52]
+          post=[n for n in obs if n>2181 and obs[n][0]>=.52]
+          print('PAIR39',pre[-1],post[0],aff(pre[-1],post[0]))
+          for n in range(2170,2187):
+           _,_,bb,gray=obs[n]
+           px,py,pw,ph=bb
+           d=cv2.absdiff(gray,obs[n-1][3])
+           print('EDGE39',n,round(obs[n][0],4),aff(n-1,n),aff(n,pre[-1]),aff(n,post[0]),bb,round(d.mean(),2),round(d[py:py+ph,px:px+pw].mean(),2))
           PY
