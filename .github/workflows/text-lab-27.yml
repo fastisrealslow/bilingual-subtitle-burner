@@ -1,0 +1,71 @@
+name: Text backend integration tests
+on:
+  push:
+    branches: ['lab/text-backend-1227-native4']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    timeout-minutes: 108
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {label: realQ4, model: 'default', mode: direct, batch: '0'}
+          - {label: auditQ4, model: 'default', mode: direct, batch: '0'}
+    env:
+      CHECK_LABEL: ${{ matrix.label }}
+      VARIANT: ${{ matrix.mode }}
+      REQUESTED_TEXT_MODEL: ${{ matrix.model }}
+      OLLAMA_CONTEXT_LENGTH: '16384'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_HOST: 127.0.0.1:11434
+      LINYUAN_TITLE_DRAFT_PROFILE: production
+      TEXT_BACKEND: local
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      SOURCE_EDITORIAL_FIRST: 'true'
+      LOCAL_LLM_TIMEOUT_SEC: '600'
+      SECOND: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read published test fixtures only
+        run: |
+          pip install -q jieba==0.42.1 requests numpy pillow pyyaml setuptools==80.9.0
+      - name: Check default production selection
+        run: |
+          python scripts/prepare_linyuan_text.py select
+          df -h /; free -m
+      - name: Start and verify pinned CPU weights
+        run: |
+          start=$SECONDS
+          python scripts/prepare_linyuan_text.py verify
+          echo "PULL27 $((SECONDS-start))"
+      - name: Verify ASR memory release and reload without new model download
+        run: |
+          test "$LOCAL_LLM_MODEL" = "unsloth/Qwen4-35B-A3B-GGUF"
+          test "$LOCAL_LLM_DIGEST" = "c2d7425019ff78b96848400feb217e3517f1d9a71e07d1f7cc136836f51ceaf9"
+          PYTHONPATH=linyuan python -c 'import produce_cn as p; p.release_local_text_weights_for_asr("Qwen/Qwen3-ASR-0.6B")'
+          test ! -e "$LOCAL_LLM_SERVER_DIR/pid.json"
+          free -m; df -h /
+          python scripts/prepare_linyuan_text.py start
+          curl -fsS http://127.0.0.1:8080/health; free -m
+      - name: Production path with verified weights
+        run: python -u scripts/text_lab_27.py
+      - name: Release text weights
+        if: always() && env.LOCAL_LLM_SERVER_DIR != ''
+        run: python scripts/prepare_linyuan_text.py stop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-${{ matrix.label }}
+          path: bench.jsonl
+          retention-days: 3
