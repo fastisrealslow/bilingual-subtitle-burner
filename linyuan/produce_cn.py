@@ -7491,6 +7491,7 @@ def main():
     if stock is not None:curated=stock
     from historical_queue import task, exact
     queued = task(args.slug)
+    replay=args.slug.startswith('ly-story-replay-')
     source_picks=[]
     keynote_review={}
     if (curated is None and args.split_highlights and not args.target_parts
@@ -7633,7 +7634,28 @@ def main():
     initial_profile=profile()
     story_review={}
     baseline_backup_start=None
-    if profile()==TREATMENT and source_picks:
+    if replay:
+        from story_replay import task as replay_task,select_ranges
+        if (not automatic_only() or profile()!=TREATMENT or not args.require_live_video
+                or not args.split_highlights or not publication_state or not publication_state.get('published')
+                or args.speaker!='林园' or args.include_full or queued or curated is not None
+                or args.only_selected_parts or args.only_reviewed_parts or args.target_parts
+                or args.dry_run or os.environ.get('REPAIR_BVID')):
+            raise VisualQualityError('现场故事重试要求完整日常真人生产流程与发布台账')
+        row=replay_task(args.slug)
+        url=os.environ.get('SOURCE_ORIGIN_URL','')
+        from source_selection import select
+        proposed=select(cues,whole_source=True,limit=None,diagnostics={},prefer_complete=True)
+        selected,issues=select_ranges(row,source_report,url,cues,proposed)
+        source_picks,excluded=story_selection_inputs(cues,selected,source_report,url,publication_state)
+        story_review=dict(requested_profile=TREATMENT,source_duration_sec=source_report['duration_sec'],
+            parent=row['parent'],original_run_id=row['run_id'],requested=row['ranges'],
+            candidates=selected,selected=source_picks,excluded_published=excluded,unresolved=issues)
+        (work/'story_selection.json').write_text(json.dumps(story_review,ensure_ascii=False,indent=2))
+        print('[指定现场故事] 重新核验',len(row['ranges']),'段，通过选题和历史',len(source_picks),
+              '段，拦截',issues,excluded,flush=True)
+        if not source_picks:raise VisualQualityError('指定故事没有通过原文或历史核验，不替换选段')
+    elif profile()==TREATMENT and source_picks:
         mother_seconds=float(source_report.get('duration_sec') or 0)
         if mother_seconds>=MIN_MOTHER_SECONDS:
             try:
@@ -7934,7 +7956,7 @@ def main():
             rejected.append(failure)
             checkpoint()
             exhausted=()
-            if (not queued and ci+1==initial_work_count and source_picks and not metas and not selection_failures
+            if (not replay and not queued and ci+1==initial_work_count and source_picks and not metas and not selection_failures
                     and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                     and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
                     and args.require_live_video
