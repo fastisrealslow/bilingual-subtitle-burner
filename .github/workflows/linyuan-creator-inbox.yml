@@ -1,0 +1,43 @@
+name: 园来滚雪球 · 全部视频观众评论
+on:
+  schedule:
+    - cron: '0 14 * * *'
+  workflow_dispatch:
+  push:
+    branches: [ops/creator-inbox-nightly]
+    paths: ['.creator-inbox/answers.json', '.creator-inbox/request.txt']
+permissions:
+  contents: write
+concurrency:
+  group: creator-inbox-275211725
+  cancel-in-progress: false
+jobs:
+  inbox:
+    if: >-
+      github.repository == 'fastisrealslow/bilingual-subtitle-burner' &&
+      ((github.event_name != 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' && github.actor == github.repository_owner &&
+       github.ref == 'refs/heads/ops/creator-inbox-nightly'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Load reviewed responses as data only
+        if: github.event_name == 'push'
+        run: |
+          git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          if git cat-file -e "$GITHUB_SHA:.creator-inbox/answers.json"; then
+            git show "$GITHUB_SHA:.creator-inbox/answers.json" > "$RUNNER_TEMP/answers.json"
+            echo "APPROVED_FILE=$RUNNER_TEMP/answers.json" >> "$GITHUB_ENV"
+          fi
+      - name: Verify inbox and reply routing
+        run: |
+          python -m pip install -q requests cryptography
+          python -m unittest discover -s tests -p test_creator_inbox.py
+      - name: Reconcile all creator video comments and confirm direct replies
+        env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+          APPLY: 'yes'
+        run: python linyuan/creator_inbox.py
