@@ -3,19 +3,19 @@ on:
   push:
     branches: [ops/inbox-20261226]
 permissions:
-  contents: read
+  contents: write
 concurrency: creator-inbox-275211725
 jobs:
   inbox:
     if: github.actor == github.repository_owner && github.run_attempt == 1
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
       - run: python -m pip install -q requests cryptography
-      - name: Check owner and read creator comments
+      - name: Confirm target and submit individual replies
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: python inbox_check.py
