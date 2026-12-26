@@ -102,6 +102,10 @@ def delivery_metrics(state, *, start_ms, end_ms, experiment_id, experiment_versi
             and proof.get('delivery_policy_id')==delivery_policy_id
             and proof.get('delivery_policy_version')==delivery_policy_version
             and not proof.get('experiment_id'))))
+        if identity and 'planned_column' in proof:
+            from publishing_experiment import delivered_field_column
+            treatment+=int(bool(delivered_field_column(proof)))
+            continue
         treatment+=int(identity and proof.get('actual')=='field-story-v1'
             and proof.get('planned')=='field-story-v1' and proof.get('compliant') is True
             and proof.get('slot_number') in (2,4))

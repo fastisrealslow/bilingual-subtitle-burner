@@ -53,7 +53,7 @@ def connect(client, state, part, registry, *, apply, persist, claim=reserve):
         return dict(row, comment='description_changed')
     # A transient lookup outage at submission need not also cost the pinned link.
     candidates = expected or nav.targets(state, binding, part['title'], plan.get('marks') or [],
-                                         client.video, exclude=bvid)
+                                         client.video, exclude=bvid, column=plan.get('column'))
     for target in candidates:
         other = target['bvid']
         if other == bvid or not nav.BV.fullmatch(other) or other not in binding['bvids']:
@@ -69,7 +69,8 @@ def connect(client, state, part, registry, *, apply, persist, claim=reserve):
         short = nav.label(dest['title'])
         if not short or short != target['title']:
             continue
-        message = f"同合集「{nav.NAMES[theme]}」还可以看这条\n{short}\n{nav.url(other)}"
+        prefix = '现场对话 · ' if plan.get('column') == 'field-dialogue-v1' else ''
+        message = f"{prefix}同合集「{nav.NAMES[theme]}」还可以看这条\n{short}\n{nav.url(other)}"
         result = linked_pin.ensure(client, video, message, apply=apply, reserve=claim)
         return dict(row, comment=result['status'], target=other,
                     jump_verified=result.get('link_recognized') is True)

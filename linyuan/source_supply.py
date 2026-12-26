@@ -15,6 +15,8 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).parent/'fc'))
 import index as fc
+import dialogue_policy
+import clip_index
 import source_outcomes
 import headline_policy
 import live_motion
@@ -232,7 +234,8 @@ def find_deliveries(candidates, api, runs, previous=()):
 
 
 def validation_signature():
-    return hashlib.sha256(Path(__file__).read_bytes()+Path(source_outcomes.__file__).read_bytes()+Path(fc.editorial.__file__).read_bytes()
+    return hashlib.sha256(Path(__file__).read_bytes()+Path(source_outcomes.__file__).read_bytes()
+        +Path(dialogue_policy.__file__).read_bytes()+Path(clip_index.__file__).read_bytes()+Path(fc.editorial.__file__).read_bytes()
         +Path(fc.experiment.__file__).read_bytes()+Path(fc.__file__).read_bytes()+Path(headline_policy.__file__).read_bytes()+Path(live_motion.__file__).read_bytes()+Path(title_rewrite.__file__).read_bytes()+Path(stage_context.__file__).read_bytes()+Path(caption_readability.__file__).read_bytes()+Path(upgrade_cover_delivery.__file__).read_bytes()
         +Path(source_timeline.__file__).read_bytes()+source_timeline.REGISTRY.read_bytes()
         +Path(fc.upload_recovery.__file__).read_bytes()+Path(__file__).with_name("bili_archive_status.py").read_bytes()
@@ -338,7 +341,9 @@ def main():
                 for i,m in enumerate(metas):
                     if i in fc.processed_part_indices(candidates[slug]):continue
                     error=validate_part(m,tmp)
+                    column = {} if error else dialogue_policy.inspect(m, tmp)
                     record['parts'].append(dict(index=i,final=m.get('final'),title=m.get('title'),
+                        **column,
                         duration_sec=m.get('duration_sec'),render_mode=m.get('render_mode'),
                         content_type=m.get('content_type'),resolution=m.get('resolution') or {},
                         source_sha256=m.get('source_sha256'),segments=m.get('segments'),

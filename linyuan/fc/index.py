@@ -41,6 +41,7 @@ if str(Path(__file__).resolve().parent.parent) not in sys.path:
 import editorial_policy as editorial
 import retired_mothers as retired
 import publishing_experiment as experiment
+import dialogue_policy as dialogue
 import experiment_observation_dispatch as observation_clock
 import upload_recovery
 import fc_cost_policy
@@ -522,7 +523,8 @@ def content_fits_slot(meta, entry=None, now=None, weekly_fallback=False):
     if meta.get('render_mode') == 'audio_card':
         return False
     plan=experiment.production_assignment(time.time() if now is None else now)
-    if required_treatment_slot(plan) and experiment.actual_profile(meta)!=experiment.TREATMENT:
+    is_exchange = bool(plan and plan.get('planned_column') == dialogue.COLUMN and dialogue.eligible(meta))
+    if required_treatment_slot(plan) and not is_exchange and experiment.actual_profile(meta)!=experiment.TREATMENT:
         return False
     local = time.gmtime((time.time() if now is None else now) + 8 * 3600)
     # Keep the weekly full interview in a control slot during this experiment;
@@ -537,6 +539,8 @@ def content_fits_slot(meta, entry=None, now=None, weekly_fallback=False):
         return not is_landscape(meta) and meta.get('render_mode') != 'audio_card'
     if full_slot or full:
         return full == full_slot
+    if is_exchange:
+        return True  # Only after the weekly full-interview and media exclusions.
     # A verified native story can fill the evening treatment slot without
     # recropping it or passing a baseline off as the experiment. Portrait
     # treatment remains preferred by the publisher's layout ranking below.
@@ -2556,6 +2560,8 @@ def treatment_wait_until(stock,plan,now=None):
     ready=stock.get('experiment_ready') or {}
     wide=int(ready.get('landscape') or 0);portrait=int(ready.get('portrait') or 0)
     number=plan.get('slot_number')
+    if (plan.get('planned_column') == dialogue.COLUMN and stock.get('dialogue_ready', 0) > 0):
+        return None
     if (number==2 and wide>0) or (number==4 and wide+portrait>0):return None
     if number not in (2,4):return None
     start=publication_slot_time(plan['slot'])
@@ -2571,27 +2577,45 @@ def bound_slot_records(records, digest):
             for r in records]
 
 
-def inventory_catchup_request(st, payload, now=None):
+def delivery_candidates(st, payload, now):
+    # Apply the inventory's canonical choice when two cuts cover the same
+    # footage. Otherwise a redundant story can consume the evening Q&A at 14.
+    today = time.strftime('%Y-%m-%d', time.gmtime(now + 8*3600))
+    records = payload.get('artifacts', [])
+    if today < experiment.DIALOGUE_SINCE:
+        return source_inventory(st, payload), records
+    ready = set()
+    stock = source_inventory(st, payload, ready_parts=ready)
+    # Keep batch identities (even if fully used) so they are never mistaken
+    # for missing deliveries. Cover repair candidates still need the cover gate.
+    return stock, [dict(r,parts=[p for p in r.get('parts',[])
+                     if (r.get('artifact_id'),p.get('index'),p.get('sha256')) in ready])
+                   for r in records]
+
+
+def inventory_catchup_request(st, payload, now=None, *, only_slot=None):
     """Select the oldest due slot, ranking actual remaining parts globally."""
     now = time.time() if now is None else now
     if not catchup_deficit(st, now):return None
-    stock=source_inventory(st,payload)
+    stock, records=delivery_candidates(st,payload,now)
     if not stock['inventory_fresh']:
         return None
     from source_priority import TopicPublicationPriority
     topic_priority = None
     latest = {e['slug']: e for e in _latest_dispatches(st)}
     for slot in due_publication_slots(st, now):
+        if only_slot and slot != only_slot:continue
         if treatment_wait_until(stock,experiment.production_assignment(now,slot),now):continue
         if topic_priority is None:
             topic_priority = TopicPublicationPriority(st, now, payload.get("reader_feedback"))
         for fallback in (False, True):
             plan=experiment.production_assignment(now,slot)
             candidates=[]
-            for record in payload.get('artifacts', []):
+            for record in records:
                 if not inventory_record_current(record,now):continue
                 entry=latest.get(record.get('slug'))
                 if (not entry or entry.get('failed') or entry.get('uploading')
+                        or entry.get('publication_quarantined') or not _has_unpublished_part(entry,st)
                         or record['slug'] in REVIEW_PAUSED_SLUGS):continue
                 done=processed_part_indices(entry)
                 for part in record.get('parts',[]):
@@ -2601,7 +2625,7 @@ def inventory_catchup_request(st, payload, now=None):
                         candidates.append((record,entry,part))
             # Rank PARTS, not batches: a consumed or ineligible story in one
             # batch must never promote its baseline sibling above a real T.
-            candidates.sort(key=lambda row: (experiment.rank(row[2], plan),
+            candidates.sort(key=lambda row: (dialogue.rank(row[2], plan),
                 topic_priority.rank(row[2]), cover_source_rank(row[2])))
             for record,entry,part in candidates:
                 if (inventory_publication_error(part,entry,st)
@@ -2643,7 +2667,7 @@ def publish_catchup(event, context=None):
     if not request:
         return {'published':0,'no_verified_content_for_due_slots':1}
     log_event('catchup', '补发未完成时段 '+request['makeup_slot'], request['batch_slug'])
-    return publish_handler({**event,**request,'force_publish':True},context)
+    return publish_handler({**event,**request,'force_publish':True,'_auto_slot':_AUTO_SLOT},context)
 
 
 def proven_recall_source_error(part,entry):
@@ -2760,6 +2784,7 @@ def source_inventory(st, payload=None, *, ready_parts=None):
            and time.time()-float(payload.get('updated_at') or 0)<3*3600)
     latest={e['slug']:e for e in _latest_dispatches(st)}
     due_times=[publication_slot_time(slot) for slot in due_publication_slots(st)]
+    dialogue_ready=dialogue_only_ready=0
     live=audio=landscape=portrait=weekly=0
     experiment_ready=dict(portrait=0,landscape=0)
     ordinary_ready=dict(portrait=0,landscape=0)
@@ -2817,6 +2842,9 @@ def source_inventory(st, payload=None, *, ready_parts=None):
                         classified=(experiment_ready if experiment.actual_profile(part)==experiment.TREATMENT
                                     else ordinary_ready)
                         classified['landscape' if is_landscape(part) else 'portrait']+=1
+                        if dialogue.eligible(part):
+                            dialogue_ready += 1
+                            dialogue_only_ready += int(classified is ordinary_ready)
                 if part.get('render_mode')!='audio_card':
                     slot_choices.append([i for i,stamp in enumerate(due_times)
                                          if content_fits_slot(part,e,stamp,weekly_fallback=True)])
@@ -2838,6 +2866,7 @@ def source_inventory(st, payload=None, *, ready_parts=None):
         assign(i,set())
     publishable=max(0,min(len(assigned),MAX_PUBLISH_PER_DAY-int(daily.get('count') or 0)))
     return dict(**({'reader_feedback':payload['reader_feedback']} if valid and payload.get('reader_feedback') else {}),
+                dialogue_ready=dialogue_ready,dialogue_only_ready=dialogue_only_ready,
                 verified_live=live,verified_audio_card=audio,verified_landscape=landscape,
                 verified_portrait=portrait,verified_weekly_full=weekly,
                 portrait_target=TARGET_PORTRAIT_RESERVE,
@@ -3637,7 +3666,7 @@ def inventory_part_index(entry, artifact_id, records, daily, now=None, weekly_fa
                       and int(p['index']) not in processed_part_indices(entry)
                       and (publication_state is None
                            or not inventory_publication_error(p,entry,publication_state))),
-                     key=lambda p:(experiment.rank(p,experiment.production_assignment(now)) if now is not None else 0,
+                     key=lambda p:(dialogue.rank(p,experiment.production_assignment(now)) if now is not None else 0,
                                    slot_layout_rank(p,now) if now is not None else 0,
                                    topic_priority.rank(p) if topic_priority else 0,
                                    cover_source_rank(p) if now is not None and publication_state is not None else 0,
@@ -5667,16 +5696,41 @@ def _request_quality_reprocess(st, e, slug, reason, artifact_id=None):
     return True
 
 
+# An external or manually locked request cannot opt in to automatic reselection.
+_AUTO_SLOT = object()
+
+
 def _continue_after_rejection(event, context, slug, result, cleanup_dir=None):
     """本候选被拦后在同一时段换下一条，仍保证最多实际上传一条。"""
     if cleanup_dir:
         shutil.rmtree(cleanup_dir, ignore_errors=True)
     attempted = set((event or {}).get("_attempted_slugs") or []) \
         if isinstance(event, dict) else set()
-    attempted.add(slug)
-    if len(attempted) >= REJECT_REFILL_LIMIT:
-        return result
     next_event = dict(event or {}) if isinstance(event, dict) else {}
+    slot = next_event.get('makeup_slot') or next_event.get('_timer_slot')
+    if (next_event.get('_auto_slot') is _AUTO_SLOT and slot and
+            (experiment.production_assignment(makeup_slot=slot) or {}).get('planned_column') == dialogue.COLUMN):
+        # Only pre-submit rejections reach here. Retry a different verified
+        # file, including a sibling in the same batch, under the same lease.
+        rejected = set(next_event.get('_rejected_parts') or [])
+        rejected.add(next_event.get('expected_sha256') or next_event.get('_timer_sha'))
+        if None in rejected or len(rejected) + len(attempted) >= REJECT_REFILL_LIMIT:
+            return result
+        state = load_state()
+        if makeup_request_error(next_event, state):
+            return result
+        payload = json.loads(gh('GET', f'/contents/{SOURCE_INVENTORY_KEY}?ref=main', raw=True, timeout=20))
+        payload['artifacts'] = [dict(r,parts=[p for p in r.get('parts',[]) if p.get('sha256') not in rejected])
+                                for r in payload.get('artifacts', []) if r.get('slug') not in attempted]
+        replacement = inventory_catchup_request(state, payload, only_slot=slot)
+        if not replacement:
+            return result
+        next_event = dict(replacement, force_publish=True, _auto_slot=_AUTO_SLOT,
+                          _rejected_parts=sorted(rejected))
+    else:
+        attempted.add(slug)
+        if len(attempted) >= REJECT_REFILL_LIMIT:
+            return result
     next_event["_attempted_slugs"] = sorted(attempted)
     follow = publish_handler(next_event, context)
     merged = dict(result)
@@ -5882,8 +5936,9 @@ def publish_handler(event=None, context=None):
                         art_ids[slug_key] = a["id"]
         try:
             reserve=json.loads(gh('GET',f'/contents/{SOURCE_INVENTORY_KEY}?ref=main',raw=True,timeout=20))
-            if source_inventory(st,reserve)['inventory_fresh']:
-                reserve_records=reserve.get('artifacts',[])
+            fresh, candidates = delivery_candidates(st,reserve,now)
+            if fresh['inventory_fresh']:
+                reserve_records=candidates
                 apply_inspected_delivery_index(arts,art_ids,reserve_records)
         except Exception as exc:
             log.warning('Reserve artifact index unavailable: %s',type(exc).__name__)
@@ -5902,7 +5957,7 @@ def publish_handler(event=None, context=None):
                     and not inventory_publication_error(p,entry,st)
                     and content_fits_slot(p,entry,publication_slot_time(makeup_slot) if makeup_slot else now)]
             slot_time=publication_slot_time(makeup_slot) if makeup_slot else now
-            return min(((experiment.rank(p,publication_plan), slot_layout_rank(p,slot_time),
+            return min(((dialogue.rank(p,publication_plan), slot_layout_rank(p,slot_time),
                          topic_priority.rank(p), cover_source_rank(p))
                         for p in usable),default=(2,0,4,1))
         pending.sort(key=pending_rank)
@@ -6057,6 +6112,12 @@ def publish_handler(event=None, context=None):
         log.info(f"{slug} 的 {parts_total} 条已全部投完")
         shutil.rmtree(tmp, ignore_errors=True)
         return {"published": 0}
+    # Rebuild the selected column from the downloaded file. The inventory is a
+    # ranking hint only. Do not change the accepted artifact or its fingerprints.
+    if publication_plan and publication_plan.get('planned_column') == dialogue.COLUMN:
+        for item in parts:
+            if not item.get('column') and item.get('editorial_profile') == experiment.TREATMENT:
+                item.update(dialogue.inspect(item, tmp / slug))
     # Rebind caption-free motion measurements before either selection path.
     # Earlier large cards stored motion for the complete picture (including text).
     for record in reserve_records:
@@ -6077,8 +6138,15 @@ def publish_handler(event=None, context=None):
                           and r.get('artifact_id') == art_ids.get(slug)), None)
         verified = ({int(p['index']) for p in inspected.get('parts', [])
                      if p.get('status') == 'verified'} if inspected else set(range(len(parts))))
+        # A range download includes the complete metadata but only ONE file.
+        # Never switch to a sibling with different captions or video evidence.
+        if (not force_publish and publication_plan and publication_plan.get('planned_column') == dialogue.COLUMN
+                and inspected and k in verified and (parts[k].get('fingerprints') or {}).get('sha256')):
+            event = dict(event, _auto_slot=_AUTO_SLOT, _timer_slot=publication_plan['slot'],
+                         _timer_sha=parts[k]['fingerprints']['sha256'])
         usable = [i for i, item in enumerate(parts)
-                  if i not in processed_part_indices(e)
+                  if (not used_release or i == selected_part_index)
+                  and i not in processed_part_indices(e)
                   and i in verified
                   and automatic_cover_policy_current(item,now)
                   and content_fits_slot(item, e, now)
@@ -6086,11 +6154,11 @@ def publish_handler(event=None, context=None):
         if not usable:
             return _continue_after_rejection(event, context, slug,
                 {'published': 0, 'no_content_for_slot': 1}, tmp)
-        usable.sort(key=lambda i: (experiment.rank(parts[i], publication_plan),
+        usable.sort(key=lambda i: (dialogue.rank(parts[i], publication_plan),
             slot_layout_rank(parts[i], now), topic_priority.rank(parts[i]) if topic_priority else 0,
             cover_source_rank(parts[i])))
         k = usable[0] if publication_plan else k if k in usable else usable[0]
-    part = parts[k]
+    part = dialogue.for_slot(parts[k], publication_plan)
     if now >= REAL_CLIP_SINCE and not portrait_release_ready(part):
         return _continue_after_rejection(event, context, slug,
             {'published': 0, 'portrait_upgrade_pending': 1}, tmp)
@@ -6338,6 +6406,10 @@ def publish_handler(event=None, context=None):
         publishing_experiment=experiment.receipt(part,now,makeup_slot) if publication_plan else None,
         **({'scheduled_slot':publication_plan['slot']} if publication_plan else {}),
         **({'makeup_slot':makeup_slot} if makeup_slot else {}))
+    column_receipt = {}
+    if dialogue.eligible(part):
+        column_receipt = dict(column=dialogue.COLUMN, field_dialogue=part['field_dialogue'])
+        e['upload_receipt_intent'].update(column_receipt)
     publication_topic = topic_priority.receipt({**part, 'title': title}) if topic_priority else None
     if publication_topic:
         e['upload_receipt_intent']['publication_topic'] = publication_topic
@@ -6475,6 +6547,7 @@ def publish_handler(event=None, context=None):
                           "ts": int(time.time()),
                           "fingerprints": meta_info.get("fingerprints") or {}})
         parts_log[-1]['navigation'] = navigation
+        parts_log[-1].update(column_receipt)
         if publication_topic:
             parts_log[-1]['publication_topic'] = publication_topic
         if topic:

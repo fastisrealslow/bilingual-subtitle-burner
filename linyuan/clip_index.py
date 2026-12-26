@@ -216,6 +216,29 @@ def _select(rows, duration, title):
     return _aspect_pair(rows, duration, selected[0][1])
 
 
+def _dialogue_marks(part, rows, duration, topics):
+    """Use the production cut's relative response time, never a source timestamp."""
+    proof = part.get('field_dialogue')
+    source = part.get('source_sha256')
+    if (part.get('column') != 'field-dialogue-v1' or not isinstance(proof, dict)
+            or type(proof.get('version')) is not int or proof['version'] != 1
+            or not isinstance(source, str) or not re.fullmatch(r'[a-fA-F0-9]{64}', source)
+            or proof.get('source_sha256') != source):
+        return topics
+    answer = proof.get('answer_sec')
+    # The player uses whole seconds. Never move a boundary to make it eligible.
+    if (type(answer) not in (int, float) or not 1 <= answer < duration
+            or duration - int(answer) < 5 or not rows[0][0] < answer < rows[-1][1]):
+        return topics
+    label = '林园回应' if part.get('speaker') == '林园' else '问题回应'
+    marks = [(0, '现场提问'), (int(answer), label)]
+    for start, topic in topics:
+        if (start - marks[-1][0] >= 5 and duration - start >= 5
+                and topic not in {'现场提问', '问题回应', '林园回应', '开场'}):
+            marks.append((start, topic))
+    return marks
+
+
 def build(desc, title, part, directory):
     """Return upload description and zero-based marks, or preserve copy on failure."""
     try:
@@ -225,7 +248,8 @@ def build(desc, title, part, directory):
         rows = _timeline(part, directory, duration)
         marks = _existing(desc, duration)
         if marks is None:
-            marks = _select(rows, duration, title or '')
+            topics = _select(rows, duration, title or '')
+            marks = _dialogue_marks(part, rows, duration, topics)
             if not marks:
                 return desc, []
             block = '\n'.join(f'{t//60:02}:{t%60:02}  {label}' for t, label in marks)

@@ -82,6 +82,47 @@ class ClipIndexTest(unittest.TestCase):
         self.assertEqual(len(marks), 4)
 
 
+    def dialogue(self, answer=5.75, **changes):
+        metadata = dict(column='field-dialogue-v1', speaker='林园', source_sha256='a'*64,
+                        field_dialogue=dict(version=1, answer_sec=answer, source_sha256='a'*64))
+        metadata.update(changes)
+        return self.build(**metadata)
+
+    def test_production_response_beats_topics_and_retains_later_anchor(self):
+        desc, marks = self.dialogue()
+        self.assertEqual(marks, [{'from': 0, 'content': '现场提问'},
+                                 {'from': 5, 'content': '林园回应'},
+                                 {'from': 12, 'content': '现金流'}])
+        self.assertTrue(desc.endswith(self.desc))
+        self.assertEqual(self.dialogue(desc=desc), (desc, marks))
+        self.assertEqual(self.dialogue(9, speaker='访谈嘉宾')[1],
+                         [marks[0], {'from': 9, 'content': '问题回应'}])
+
+    def test_dialogue_without_topic_and_with_existing_manual_marks(self):
+        ass = cue(0, 2, '这个情况呢') + cue(2, 19, '我想是这样的')
+        self.assertEqual(self.dialogue(2, tracks=[ass])[1],
+                         [{'from': 0, 'content': '现场提问'}, {'from': 2, 'content': '林园回应'}])
+        manual = '00:00 行业背景\n00:10 经营现状\n\n原始说明'
+        self.assertEqual(self.dialogue(desc=manual), self.build(desc=manual))
+        self.assertEqual(self.dialogue(desc='00:00 手工时间点'), ('00:00 手工时间点', []))
+
+    def test_dialogue_invalid_evidence_keeps_ordinary_timeline(self):
+        ordinary = self.build()
+        for answer in (True, None, '7', -1, 0, .7, 16, 20, float('inf'), float('nan')):
+            self.assertEqual(self.dialogue(answer), ordinary)
+        for sha in ('b'*64, 'a'*63, 'g'*64, None):
+            self.assertEqual(self.dialogue(source_sha256=sha), ordinary)
+        for sha in ('a'*63, 'g'*64, None):
+            self.assertEqual(self.dialogue(source_sha256=sha, field_dialogue=dict(
+                version=1, answer_sec=5, source_sha256=sha)), ordinary)
+        for version in (True, '1', 2, None):
+            self.assertEqual(self.dialogue(field_dialogue=dict(
+                version=version, answer_sec=5, source_sha256='a'*64)), ordinary)
+        self.assertEqual(self.dialogue(column='preview'), ordinary)
+        self.assertEqual(self.dialogue(subtitle_text_sha256='wrong'), (self.desc, []))
+        self.assertEqual(self.dialogue(tracks=[cue(0, 4, '没有回答')]), (self.desc, []))
+
+
 class SingleAnswerTest(unittest.TestCase):
     def test_aspects_require_different_audible_evidence(self):
         self.assertEqual(index._select([(0, 4, '产品怎么样'), (9, 14, '价格便宜')], 22, ''),

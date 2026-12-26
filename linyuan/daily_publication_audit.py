@@ -44,7 +44,8 @@ def public_treatment_day(state,creator,day,now):
     result=E.daily_requirement(filtered,observed)
     due=2 if day<now.date().isoformat() else result['expected_by_now']
     return dict(date=day,expected_by_now=due,confirmed_same_day_treatment=result['actual_treatment'],
-        passed=result['actual_treatment']>=due,unconfirmed_clocks=unconfirmed,
+        confirmed_story=result['actual_story'],confirmed_dialogue=result['actual_dialogue'],
+        story_fallbacks=result['story_fallbacks'],passed=result['actual_treatment']>=due,unconfirmed_clocks=unconfirmed,
         basis='authenticated_creator_publication_clock_and_distinct_receipt_file_slots')
 
 
@@ -52,9 +53,7 @@ def prior_treatment_bvids(state,day):
     import publishing_experiment as E
     return list(dict.fromkeys(p['bvid'] for batch in (state.get('published') or {}).values()
         for p in batch.get('parts') or [] if p.get('status')=='published' and p.get('bvid')
-        and E.delivery_receipt_matches(p.get('publishing_experiment'))
-        and p['publishing_experiment'].get('actual')==E.TREATMENT
-        and p['publishing_experiment'].get('compliant') is True
+        and E.delivered_field_column(p.get('publishing_experiment'))
         and p['publishing_experiment']['slot'][:10]==day))
 
 
@@ -73,21 +72,27 @@ def experiment_receipts(state,now):
                     and E.delivery_receipt_matches(row)):
                 actual[row.get('slot')]=dict(row,bvid=part['bvid'],
                     file_sha256=(part.get('fingerprints') or {}).get('sha256'))
-    missing=[];bad=[];treatments=0;seen=set()
+    missing=[];bad=[];columns=[];fallbacks=[];seen=set()
     for plan in expected:
         row=actual.get(plan['slot'])
         if not row:missing.append(plan['slot']);continue
         identity=(row['bvid'],row.get('file_sha256'))
-        if (row.get('planned')!=plan['planned'] or row.get('actual')!=plan['planned']
-                or row.get('compliant') is not True or not identity[1]
+        column=E.delivered_field_column(row)
+        compliant=(bool(column) if plan['planned']==E.TREATMENT else
+                   row.get('actual')==plan['planned'] and row.get('compliant') is True)
+        if (not compliant or not identity[1]
                 or any(identity[0]==old[0] or identity[1]==old[1] for old in seen)):
             bad.append(dict(slot=plan['slot'],actual=row.get('actual'),
                             reason=row.get('reason') or 'group_or_file_mismatch'))
         else:
             seen.add(identity)
-            treatments+=plan['planned']==E.TREATMENT
+            if column:columns.append(column)
+            if column==E.TREATMENT and plan.get('planned_column')==E.DIALOGUE:
+                fallbacks.append(plan['slot'])
     return dict(active=E.production_preparing(now.timestamp()),expected_slots=[p['slot'] for p in expected],
-        missing_slots=missing,noncompliant_slots=bad,treatment_published=treatments,
+        missing_slots=missing,noncompliant_slots=bad,treatment_published=len(columns),
+        story_published=columns.count(E.TREATMENT),dialogue_published=columns.count(E.DIALOGUE),
+        story_fallback_slots=fallbacks,
         passed=not missing and not bad)
 
 
@@ -123,7 +128,7 @@ def opening_stock_check(receipts, stock, now):
     ready=int(stock.get('daily_mix_usable', stock.get('verified_live') or 0))
     wide=int(stock.get('verified_landscape') or 0)
     portrait=int(stock.get('verified_portrait', max(0, ready-wide)))
-    # Only Sunday's 21:00 slot may consume one reserved full interview.
+    # Only Sunday's 16:00 slot may consume one reserved full interview.
     # It cannot cover another day's deficit or several daily slots at once.
     full=int(now.weekday()==6 and needed>wide_needed and stock.get('verified_weekly_full',0)>0)
     ready+=full
@@ -154,13 +159,15 @@ def experiment_stock_check(stock, now):
     ready=stock.get('experiment_ready') or {}
     wide=int(ready.get('landscape') or 0)
     portrait=int(ready.get('portrait') or 0)
+    # A story that also qualifies as dialogue is already counted above.
+    extra=int(21 in remaining and day>=E.DIALOGUE_SINCE and int(stock.get('dialogue_only_ready') or 0)>0)
     required_wide=int(14 in remaining)
     return dict(remaining_slots=[f'{day} {hour:02d}' for hour in remaining],
-        required_distinct_drafts=len(remaining),verified_distinct_drafts=wide+portrait,
+        required_distinct_drafts=len(remaining),verified_distinct_drafts=wide+portrait+extra,
         required_landscape=required_wide,verified_landscape=wide,verified_portrait=portrait,
         inventory_fresh=stock.get('inventory_fresh') is True,
         passed=(stock.get('inventory_fresh') is True and wide>=required_wide
-                and wide+portrait>=len(remaining)))
+                and wide+portrait+extra>=len(remaining)))
 
 
 def experiment_recovery_needed(report):
@@ -218,14 +225,16 @@ def main():
     print(summary,flush=True)
     if report['experiment']['active']:
         trial=report['experiment']
-        summary+=(f" 实验片实际发布 {trial['treatment_published']} 条；"
+        summary+=(f" 现场稿实际发布 {trial['treatment_published']} 条，其中故事 {trial['story_published']} 条、对话 {trial['dialogue_published']} 条。"
                   f"缺失时段 {trial['missing_slots']}；分组未达标 {trial['noncompliant_slots']}。")
+        if trial['story_fallback_slots']:
+            summary+=' 晚档无可用对话，已用现场故事兜底。'
         print(json.dumps(trial,ensure_ascii=False),flush=True)
         visibility=report['today_treatment_visibility']
-        summary+=f" 当日公开时钟已核实的实验稿 {visibility['confirmed_same_day_treatment']}/2 条。"
+        summary+=f" 当日公开时钟已核实的现场稿 {visibility['confirmed_same_day_treatment']}/2 条。"
     if prior_active:
         closing=report['previous_complete_day_treatment']
-        summary+=f" 上一完整日 {closing['date']} 公开实验稿 {closing['confirmed_same_day_treatment']}/2 条。"
+        summary+=f" 上一完整日 {closing['date']} 公开现场稿 {closing['confirmed_same_day_treatment']}/2 条。"
     if report.get('experiment_drafts'):
         drafts=report['experiment_drafts']
         summary+=(f" 待发实验稿需 {drafts['required_distinct_drafts']} 条独立成片，"

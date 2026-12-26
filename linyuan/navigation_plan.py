@@ -25,7 +25,7 @@ THEMES = (
 
 
 def theme_for(part):
-    if part.get('editorial_profile') == 'field-story-v1':
+    if part.get('editorial_profile') == 'field-story-v1' or part.get('column') == 'field-dialogue-v1':
         return 'field-story'
     nav = part.get('navigation') or {}
     if nav.get('version') == 1 and nav.get('theme') in NAMES:
@@ -117,7 +117,7 @@ def public_video(bvid):
         return (data.get('data') or {}) if data.get('code') == 0 else {}
 
 
-def targets(state, binding, title, marks, lookup, exclude=None):
+def targets(state, binding, title, marks, lookup, exclude=None, *, column=None):
     ids = set(binding['bvids'])
     terms = _terms(title + ' ' + ' '.join(m['content'] for m in marks))
     ranked = {}
@@ -127,7 +127,8 @@ def targets(state, binding, title, marks, lookup, exclude=None):
             name = p.get('title') or ''
             if (b in ids and BV.fullmatch(b) and b != exclude and p.get('status') == 'published'
                     and name and name != title and type(p.get('ts')) in (int, float)):
-                ranked[b] = (len(terms & _terms(name)), p['ts'])
+                same_column = column == 'field-dialogue-v1' and p.get('column') == column
+                ranked[b] = (same_column, len(terms & _terms(name)), p['ts'])
     results = []
     deadline = time.monotonic()+7
     for b in sorted(ranked, key=ranked.get, reverse=True)[:5]:
@@ -154,6 +155,11 @@ def url(bvid):
 def prepare(desc, title, part, marks, state, read_registry, lookup=public_video):
     """Fail independently of the upload lease if readers or the platform are down."""
     nav = dict(version=1, marks=marks, targets=[], theme=None)
+    if part.get('column') == 'field-dialogue-v1':
+        nav['column'] = part['column']
+        # Retain the initial contiguous time index, including official activity prefixes.
+        if '现场对话' not in desc and len(desc.encode('utf8')) <= 1790:
+            desc = desc.rstrip() + '\n\n现场对话 · 林园'
     try:
         nav['theme'] = theme = choose(dict(part, title=title), marks)
         if not theme:
@@ -163,7 +169,7 @@ def prepare(desc, title, part, marks, state, read_registry, lookup=public_video)
             return desc, nav
         nav['season_id'] = binding['season_id']
         output = desc
-        for row in targets(state, binding, title, marks, lookup):
+        for row in targets(state, binding, title, marks, lookup, column=nav.get('column')):
             if row['bvid'] in desc:
                 continue
             header = '' if nav['targets'] else '\n\n同系列推荐 · ' + NAMES[theme]

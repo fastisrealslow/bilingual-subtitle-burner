@@ -273,3 +273,112 @@ def test_daily_full_answer_and_tint(monkeypatch,tmp_path):
     monkeypatch.setattr(policy,'source_reuse_error',lambda *a:'重复')
     with pytest.raises(ValueError,match='重复'):
         fd.production_picks(None,{'source_sha256':'abc'},data,[p],{},'https://example.org/test')
+
+
+def story_case(monkeypatch):
+    # Published words and story evidence, with a synthetic clock for the ASS test.
+    d = json.loads((Path(__file__).parent / 'fixtures' /
+                    'linyuan_actual_holding_company_context.json').read_text())
+    rows = [dict(text=text, start=20 + i * 3, end=23 + i * 3,
+                 caption_chars=[[ch, 20 + i * 3 + j * 3 / len(text), 20 + i * 3 + (j + 1) * 3 / len(text)]
+                                for j, ch in enumerate(text)]) for i, text in enumerate(d['units'])]
+    pick = dict(start=0, end=len(rows) - 1, selection_method='source_question_answer_v2',
+                story_selection=d['selection'])
+    monkeypatch.setenv('LINYUAN_AUTOMATIC_ONLY', 'true')
+    monkeypatch.setenv('LINYUAN_FIELD_DIALOGUE', '1')
+    monkeypatch.delenv('REPAIR_BVID', raising=False)
+    monkeypatch.delenv('LINYUAN_LAYOUT_REVIEW', raising=False)
+    return rows, pick, dict(source_sha256=d['source_sha256'], passed=True)
+
+
+@pytest.mark.parametrize('width,height', [(1280,720), (720,1280)])
+def test_story_ass_and_published_proof(monkeypatch, tmp_path, width, height):
+    import publishing_experiment as experiment
+    import editorial_policy as policy
+    from landscape import read_captions
+    rows, pick, report = story_case(monkeypatch)
+    path = tmp_path / 'story.ass'
+    entries = [dict(pc.cue_caption_entry(r, 20), semantic_group=True) for r in rows]
+    pc.make_ass(entries, path, width, height)
+    before = read_captions(tmp_path, [path.name])
+    text = policy.subtitle_files_text(tmp_path, [path.name])
+    proof = pc._story_dialogue(rows, pick, path, tmp_path, '林园', report, True)
+    assert proof == dict(version=1, answer_sec=3.0, source_sha256=report['source_sha256'])
+    assert 'field_dialogue' not in pick
+    assert read_captions(tmp_path, [path.name]) == before
+    assert policy.subtitle_files_text(tmp_path, [path.name]) == text
+    lines = [s for s in path.read_text().splitlines() if s.startswith('Dialogue:')]
+    assert r'\1c&H46CFFF&' in lines[0]
+    assert all(('46CFFF' in line) == (row['end_sec'] <= 3.04) for line, row in zip(lines, before))
+    meta = json.loads((Path(__file__).parent / 'fixtures' /
+                       'linyuan_actual_published_holding_20261024.json').read_text())['meta']
+    original = meta['experiment_proof']
+    combined = experiment.attach_proof(dict(meta, column='field-dialogue-v1', field_dialogue=proof),
+                                       rows, pick['story_selection'], original['source_duration_sec'])
+    assert combined['experiment_proof'] == original
+    assert combined['field_dialogue'] == proof
+    assert experiment.actual_profile(combined) == 'field-story-v1'
+
+
+@pytest.mark.parametrize('case', ['disabled', 'review', 'manual', 'repair', 'preview', 'card',
+                                  'other', 'source', 'clock', 'mixed', 'subject', 'event',
+                                  'digest', 'method', 'self', 'followup'])
+def test_story_uncertain_retains_original(monkeypatch, tmp_path, case):
+    import publishing_experiment as experiment
+    rows, pick, report = story_case(monkeypatch)
+    path = tmp_path / 'original.ass'
+    question = rows[0]['text']
+    answer = rows[1]['text']
+    if case == 'disabled':
+        monkeypatch.setenv('LINYUAN_FIELD_DIALOGUE', '0')
+    if case == 'review':
+        monkeypatch.setenv('LINYUAN_LAYOUT_REVIEW', '1')
+    if case == 'manual':
+        monkeypatch.setenv('LINYUAN_AUTOMATIC_ONLY', 'false')
+    if case == 'repair':
+        monkeypatch.setenv('REPAIR_BVID', 'BV1234567890')
+    if case == 'source':
+        report['passed'] = False
+    if case == 'clock':
+        rows[1]['caption_chars'] = []
+    if case == 'subject':
+        pick['story_selection']['subject_quote'] = answer
+    if case == 'event':
+        pick['story_selection']['event_quote'] = question
+    if case == 'digest':
+        pick['story_selection']['transcript_sha256'] = '0' * 64
+    if case == 'method':
+        pick['selection_method'] = 'speech'
+    if case in ('self', 'followup'):
+        if case == 'self':
+            question = rows[0]['text'] = '为什么要投资茅台？'
+            pick['story_selection']['subject_quote'] = question
+            rows[0]['caption_chars'] = [[ch, 20+j*.1,20+(j+1)*.1] for j,ch in enumerate(question)]
+        else:
+            rows[-1]['text'] = '那您还想投资哪些公司？'
+        pick['story_selection']['transcript_sha256'] = experiment.digest(''.join(r['text'] for r in rows))
+    if case == 'mixed':
+        question += answer
+    path.write_text(f'Dialogue: 0,0:00:00.00,0:00:03.00,ZH,,0,0,0,,{{\\an5}}{question}\n'
+                    f'Dialogue: 0,0:00:03.00,0:00:06.00,ZH,,0,0,0,,{{\\an5}}{answer}\n')
+    before = path.read_bytes()
+    assert not pc._story_dialogue(rows, pick, path, tmp_path / ('preview-x' if case == 'preview' else 'live'),
+                                  '其他人' if case == 'other' else '林园', report, case != 'card')
+    assert path.read_bytes() == before
+
+
+def test_story_contiguous_multi_question(monkeypatch):
+    import publishing_experiment as experiment
+    rows, pick, report = story_case(monkeypatch)
+    q='您还会再买吗？'
+    rows.insert(1,dict(text=q,start=23,end=26,
+        caption_chars=[[ch,23+j*.2,23+(j+1)*.2] for j,ch in enumerate(q)]))
+    for row in rows[2:]:
+        row['start']+=3
+        row['end']+=3
+        row['caption_chars']=[[ch,a+3,b+3] for ch,a,b in row['caption_chars']]
+    pick['end']+=1
+    pick['story_selection']['transcript_sha256']=experiment.digest(''.join(r['text'] for r in rows))
+    from field_dialogue import _story_question
+    question,proof=_story_question(rows,pick,report['source_sha256'])
+    assert question==rows[0]['text']+q and proof['answer_sec']==6

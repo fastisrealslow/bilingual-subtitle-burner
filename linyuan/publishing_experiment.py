@@ -17,6 +17,9 @@ SELECTION_REVISION = 2026102201
 EXPERIMENT_ID = 'field-story-30d-20261018'
 BASELINE = 'baseline'
 TREATMENT = 'field-story-v1'
+DIALOGUE = 'field-dialogue-v1'
+DIALOGUE_SINCE = '2026-12-27'
+STORY_FALLBACK = 'dialogue_unavailable_story_fallback'
 START = '2026-10-18'
 END_EXCLUSIVE = '2026-11-17'
 HOURS = (10, 14, 16, 21)
@@ -81,8 +84,12 @@ def production_assignment(now=None,makeup_slot=None):
             return None
     except (ValueError,TypeError):return None
     ordinal=HOURS.index(parsed.hour)+1
-    return dict(delivery_policy_id=DELIVERY_POLICY_ID,delivery_policy_version=DELIVERY_POLICY_VERSION,
+    plan=dict(delivery_policy_id=DELIVERY_POLICY_ID,delivery_policy_version=DELIVERY_POLICY_VERSION,
         slot=slot,slot_number=ordinal,planned=TREATMENT if ordinal in (2,4) else BASELINE)
+
+    if ordinal==4 and slot[:10]>=DIALOGUE_SINCE:
+        plan['planned_column']=DIALOGUE
+    return plan
 
 
 def delivery_receipt_matches(row):
@@ -93,13 +100,30 @@ def delivery_receipt_matches(row):
     identity=(('experiment_id','version') if 'experiment_id' in plan else
               ('delivery_policy_id','delivery_policy_version'))
     return (all(row.get(k)==plan[k] for k in (*identity,'slot','slot_number','planned'))
+        and row.get('planned_column')==plan.get('planned_column')
         and (not row.get('experiment_id') if 'experiment_id' not in plan else True))
+
+
+def delivered_field_column(row):
+    """Return the verified receipt category without changing the editorial profile."""
+    if (not delivery_receipt_matches(row) or row.get('planned')!=TREATMENT
+            or row.get('compliant') is not True or row.get('content_type')=='full_interview'):
+        return None
+    if row.get('planned_column')==DIALOGUE:
+        if row.get('actual') in (BASELINE,TREATMENT) and row.get('actual_column')==DIALOGUE and not row.get('reason'):
+            return DIALOGUE
+        if (row.get('actual')==TREATMENT and row.get('actual_column')==TREATMENT
+                and row.get('reason')==STORY_FALLBACK):
+            return TREATMENT
+        return None
+    if row.get('actual')==TREATMENT and row.get('actual_column',TREATMENT)==TREATMENT:
+        return TREATMENT
 
 
 def daily_requirement(state,now=None):
     """Two distinct actual same-day T deliveries; seven complete days to stabilize.
 
-    Old comparison records remain untouched. Counter-only/pending/fallback,
+    Old comparison records remain untouched. Counter-only/pending/ordinary,
     duplicate BVID/file or cross-day make-up receipts never fill today's SLA.
     """
     stamp=time.time() if now is None else now
@@ -108,29 +132,33 @@ def daily_requirement(state,now=None):
         for part in batch.get('parts') or []:
             row=part.get('publishing_experiment');bvid=part.get('bvid');ts=part.get('ts')
             sha=(part.get('fingerprints') or {}).get('sha256')
-            if (part.get('status')!='published' or not bvid or not delivery_receipt_matches(row)
-                    or row.get('planned')!=TREATMENT or row.get('actual')!=TREATMENT
-                    or row.get('compliant') is not True or row.get('content_type')=='full_interview'
+            column=delivered_field_column(row)
+            if (part.get('status')!='published' or not bvid or not column
                     or type(ts) not in (int,float) or not math.isfinite(ts) or not 0<ts<=stamp
                     or not re.fullmatch('[a-f0-9]{64}',str(sha or ''))):continue
             actual_day=datetime.fromtimestamp(ts,CST).date().isoformat()
             if actual_day!=row['slot'][:10]:continue
-            signature=(actual_day,row['slot'],sha)
+            signature=(actual_day,row['slot'],sha,column)
             if bvid in by_video and by_video[bvid]!=signature:conflicts.add(bvid)
             else:by_video[bvid]=signature
     by_day={};seen_files=set()
-    for bvid,(day,slot,sha) in sorted(by_video.items(),key=lambda item:item[1]):
+    for bvid,(day,slot,sha,column) in sorted(by_video.items(),key=lambda item:item[1]):
         if bvid in conflicts or sha in seen_files:continue
-        seen_files.add(sha);by_day.setdefault(day,set()).add(slot)
+        seen_files.add(sha);by_day.setdefault(day,{}).setdefault(slot,column)
+    def breakdown(day):
+        slots=by_day.get(day,{})
+        return dict(actual_dialogue=sum(c==DIALOGUE for c in slots.values()),
+                    actual_story=sum(c==TREATMENT for c in slots.values()),
+                    story_fallbacks=int(day>=DIALOGUE_SINCE and slots.get(day+' 21')==TREATMENT))
     days=[]
     for offset in range(7,0,-1):
         day=(today-timedelta(days=offset)).isoformat();count=len(by_day.get(day,()))
-        days.append(dict(date=day,actual_treatment=count,target=2,passed=count>=2))
+        days.append(dict(date=day,actual_treatment=count,target=2,passed=count>=2,**breakdown(day)))
     count=len(by_day.get(today.isoformat(),()))
     due=sum(local.hour>=hour for hour in (14,21)) if production_preparing(stamp) else 0
     return dict(policy_id=DELIVERY_POLICY_ID,policy_version=DELIVERY_POLICY_VERSION,
         active=production_preparing(stamp),date=today.isoformat(),daily_target=2,
-        actual_treatment=count,expected_by_now=due,gap_by_now=max(0,due-count),
+        actual_treatment=count,**breakdown(today.isoformat()),expected_by_now=due,gap_by_now=max(0,due-count),
         remaining_today=max(0,2-count),today_passed=count>=2,
         stable_7_complete_days=all(d['passed'] for d in days),complete_days=days,
         conflicting_bvids=len(conflicts),basis='distinct_same_day_published_bvid_and_file_receipts')
@@ -602,15 +630,18 @@ def operational_status(state, ready, now=None):
     planned=sorted((r for r in receipts.values() if r.get('planned')==TREATMENT),key=lambda r:r['slot'])
     streak=0
     for row in reversed(planned):
-        if row.get('actual')==TREATMENT and row.get('compliant'):break
+        if delivered_field_column(row):break
         streak+=1
     daily=[]
     for day in sorted({r['slot'][:10] for r in receipts.values()}):
         rows=[r for r in receipts.values() if r['slot'].startswith(day)]
-        treatment=sum(r.get('planned')==TREATMENT and r.get('actual')==TREATMENT and r.get('compliant') for r in rows)
+        columns=[delivered_field_column(r) for r in rows]
+        treatment=sum(bool(c) for c in columns)
         controls=sum(r.get('planned')==BASELINE and r.get('actual')==BASELINE and r.get('compliant')
                      and r.get('content_type')!='full_interview' for r in rows)
         daily.append(dict(date=day,published=len(rows),treatment=treatment,controls=controls,
+            story=columns.count(TREATMENT),dialogue=columns.count(DIALOGUE),
+            story_fallbacks=sum(r.get('reason')==STORY_FALLBACK for r in rows),
             fallback=sum(not r.get('compliant') for r in rows),valid_comparison=START<=day<END_EXCLUSIVE
                 and len(rows)==4 and treatment==2 and controls==2))
     fresh=ready is not None
@@ -624,7 +655,7 @@ def operational_status(state, ready, now=None):
     return dict(experiment_id=EXPERIMENT_ID,selection_revision=SELECTION_REVISION,
         active=production_preparing(now),comparison_active=preparing(now),
         daily_requirement=requirement,verified_treatment=ready,consecutive_fallbacks=streak,
-        actual_treatment_published=sum(r.get('compliant') and r.get('actual')==TREATMENT for r in planned),
+        actual_treatment_published=sum(d['treatment'] for d in daily),
         valid_comparison_days=sum(d['valid_comparison'] for d in daily),daily=daily,
         status='inactive' if not production_preparing(now) else 'needs_attention' if alert else 'ready',alert=alert)
 
@@ -1046,8 +1077,18 @@ def receipt(meta, now=None, makeup_slot=None):
     width,height=size.get('width'),size.get('height')
     layout=('landscape' if width>height else 'portrait') if (
         type(width) is int and type(height) is int and min(width,height)>0 and width!=height) else None
-    return {**plan,'actual':actual,'compliant':actual==plan['planned'],
-            'reason':None if actual==plan['planned'] else 'qualified_stock_fallback',
+    compliant=actual==plan['planned']
+    reason=None if compliant else 'qualified_stock_fallback'
+    if plan.get('planned_column')==DIALOGUE:
+        from dialogue_policy import eligible
+        if eligible(meta):
+            plan['actual_column']=DIALOGUE
+            compliant=True
+            reason=None
+        elif actual==TREATMENT:
+            plan['actual_column']=TREATMENT
+            reason=STORY_FALLBACK
+    return {**plan,'actual':actual,'compliant':compliant,'reason':reason,
             'layout':layout,
             'layout_fallback':('native_treatment_for_evening' if actual==TREATMENT
                                and plan['slot_number']==4 and layout=='landscape' else None),

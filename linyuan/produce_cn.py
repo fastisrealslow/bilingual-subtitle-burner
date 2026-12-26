@@ -6442,6 +6442,18 @@ def burn_review_captions(plate, ass, target, timeout, *, fade='null'):
                    check=True, timeout=timeout)
 
 
+def _story_dialogue(cues, pick, ass, out, speaker, source_report, require_live_video):
+    """Decorate only the final, already selected automatic story. Never alter its range."""
+    if (os.environ.get('LINYUAN_FIELD_DIALOGUE') != '1' or not require_live_video
+            or speaker != '林园' or not automatic_only() or os.environ.get('REPAIR_BVID')
+            or os.environ.get('LINYUAN_LAYOUT_REVIEW') == '1'
+            or Path(out).name.startswith(('preview-', 'ly-recut-'))
+            or (source_report or {}).get('passed') is not True):
+        return None
+    from field_dialogue import accent_story
+    return accent_story(cues, pick, ass, source_report.get('source_sha256'))
+
+
 def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                  existing_subtitles, W, H, suffix, pick_cache_suffix="", target_sec=None,
                  allow_empty=False, visual_report=None, source_report=None,
@@ -7015,6 +7027,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     parts = []
     render_audio=audio_render_prefix(audio_policy(_sha256_file(src)))
     interview_tracking=None
+    story_dialogue=None
     framing_proofs=[]
     for n, p in enumerate(picks, 1):
         idx = list(range(p["start"], p["end"] + 1))
@@ -7028,6 +7041,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         if p.get('field_dialogue'):
             from field_dialogue import accent_question
             accent_question(ass,p['field_dialogue'])
+        elif story_treatment and (strategy != 'audio_card' or use_live_video):
+            story_dialogue=_story_dialogue(cues,p,ass,out,speaker,source_report,require_live_video)
         seg = work / f"seg{suffix}{n}.mp4"
         vertical = H > W
         seg_dur = s1 - s0
@@ -7252,9 +7267,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                      for p in picks],
     }
     meta['source_sha256']=source_report.get('source_sha256')
-    if len(picks)==1 and picks[0].get('field_dialogue'):
-        proof=picks[0]['field_dialogue']
-        if (story_treatment or meta['render_mode']=='audio_card' or not require_live_video
+    if story_treatment:
+        # A negative decision on a new delivery must survive inventory refresh.
+        meta['dialogue_review_version'] = 1
+    if len(picks)==1 and (story_dialogue or picks[0].get('field_dialogue')):
+        proof=story_dialogue or picks[0]['field_dialogue']
+        if ((story_treatment and not story_dialogue) or meta['render_mode']=='audio_card' or not require_live_video
                 or proof['source_sha256']!=meta['source_sha256']):
             raise VisualQualityError('现场对话必须使用同一原片并通过正式真人画面复检')
         meta['field_dialogue']=proof

@@ -709,9 +709,98 @@ def accent_question(path, proof):
     """Tint only complete question captions, preserving every character and timestamp."""
     end=float(proof['answer_sec'])
     lines=Path(path).read_text(encoding='utf-8-sig').splitlines(keepends=True)
+    tinted = False
     for i,line in enumerate(lines):
         if not line.startswith('Dialogue:'):continue
         h,m,s=line.split(',',3)[2].split(':')
         if int(h)*3600+int(m)*60+float(s)<=end+0.04:
-            lines[i]=line.replace('}',r'\1c&H46CFFF&}',1) if ',,{' in line else line
-    Path(path).write_text(''.join(lines),encoding='utf-8-sig')
+            if ',,{' not in line or '}' not in line:
+                return False
+            lines[i]=line.replace('}',r'\1c&H46CFFF&}',1)
+            tinted = True
+    if tinted:
+        Path(path).write_text(''.join(lines),encoding='utf-8-sig')
+    return tinted
+
+
+def _story_question(cues, pick, source_sha256):
+    """Recognize one intact opening turn without selecting or shortening anything."""
+    from publishing_experiment import VERSION, digest
+    from source_selection import boundary_error, question_unit, sentence_units, STOP
+    from speaker_attribution import named_handoffs
+
+    story = pick.get('story_selection') or {}
+    if (pick.get('selection_method') != 'source_question_answer_v2'
+            or story.get('version') != VERSION or story.get('kind') not in ('company_case', 'personal_story')
+            or not re.fullmatch('[a-f0-9]{64}', source_sha256 or '')
+            or not 0 <= pick['start'] < pick['end'] < len(cues) or boundary_error(cues, pick)):
+        return
+    rows = cues[pick['start']:pick['end'] + 1]
+    units = sentence_units(rows)
+    if len(units) < 2 or units[-1]['end'] != len(rows) - 1:
+        return
+    from dialogue_policy import followup
+    question = units[0]['text']
+    split = 1
+    while split < len(units) - 1:
+        extra = units[split]['text']
+        if (not re.fullmatch(r'[^。！？!?]{2,40}[？?]', extra) or not followup(extra)
+                or rows[units[split]['start']]['start'] - rows[units[split-1]['end']]['end'] > 1.5):
+            break
+        split += 1
+    # No intra-cue split, reported speech, guest self-question or later handoff.
+    if (not re.fullmatch(r'[^。！？!?]{3,140}[？?]', question) or not question_unit(question)
+            or re.search(r'别人问|有人问|问我|我说|自问|[“”「」]', question)
+            or any(t['cue'] > units[split-1]['end'] or not t['target']
+                   for t in named_handoffs([r['text'] for r in rows]))):
+        return
+    question = ''.join(u['text'] for u in units[:split])
+    answer = ''.join(u['text'] for u in units[split:])
+    text = question + answer
+    if (digest(text) != story['transcript_sha256'] or not story['subject_quote']
+            or story['subject_quote'] not in question or len(answer) < 28
+            or not re.search('我', answer[:48]) or not STOP.search(answer)
+            or any(question_unit(u['text']) for u in units[split:])
+            or re.search('[？?]', re.sub(r'(?:是吧|对吧|对不对)[？?]', '', answer))
+            or story['event_quote'] == story['detail_quote']
+            or any(not story[k] or answer.count(story[k]) != 1 for k in ('event_quote', 'detail_quote'))):
+        return
+    first = units[split]['start']
+    # Only use original aligned speech, never character-count interpolation.
+    for row in rows[:first + 1]:
+        marks = row['caption_chars']
+        if not marks or ''.join(x[0] for x in marks) != row['text']:
+            return
+        previous = row['start'] - .04
+        for _, start, end in marks:
+            if not previous <= start <= end <= row['end'] + .04:
+                return
+            previous = end
+    at = rows[first]['caption_chars'][0][1]
+    if not rows[first - 1]['end'] <= at or not rows[first]['start'] <= at < rows[first]['end']:
+        return
+    offset = round(float(at - rows[0]['start']), 3)
+    if not 1 <= offset <= rows[-1]['end'] - rows[0]['start'] - 5:
+        return
+    return question, dict(version=1, answer_sec=offset, source_sha256=source_sha256)
+
+
+def accent_story(cues, pick, path, source_sha256):
+    """A mixed question/answer screen or missing evidence keeps the original story."""
+    from caption_readability import display_payload_text
+    from landscape import read_captions
+
+    try:
+        found = _story_question(cues, pick, source_sha256)
+        if not found:
+            return
+        question, proof = found
+        captions = read_captions(Path(path).parent, [Path(path).name])
+        prefix = [r for r in captions if r['end_sec'] <= proof['answer_sec'] + .04]
+        if (not prefix or len(prefix) == len(captions)
+                or display_payload_text(''.join(r['zh'] for r in prefix)) != display_payload_text(question)):
+            return
+    except (ValueError, TypeError, KeyError, AttributeError, IndexError):
+        return
+    if accent_question(path, proof):
+        return proof
