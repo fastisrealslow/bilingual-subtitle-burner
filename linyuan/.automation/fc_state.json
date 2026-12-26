@@ -265825,7 +265825,25 @@
    "quality_reprocess_artifact_id": 17301061591,
    "last_retry": 1798287013,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-dbfd7f2d5309-2",
+    "run_id": 51945706221,
+    "artifact_id": 17911196634,
+    "accepted": 0,
+    "source_context": null,
+    "failures": [
+     {
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：unreported_workflow_step"
+     }
+    ]
+   },
+   "source_check_report_id": 17911196634,
+   "source_check_run_id": 51945706221,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：unreported_workflow_step",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798289412
   },
   {
    "video_id": "BV1qfigBJEfm",
@@ -265939,7 +265957,40 @@
    "quality_reprocess_artifact_id": 17083119334,
    "last_retry": 1798287909,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-c2f56ad73a5e-4",
+    "run_id": 51947376322,
+    "artifact_id": 17911941338,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "c2f56ad73a5e9121b986081ea635a6ec20d6b0c3e61bb99ab596ec19b537dba4",
+     "duration_sec": 4380.65,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/4615380955827855"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "分屏与来源标记重叠"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51947376322,
+    "artifact_id": 17911941338,
+    "name": "production-reject-ly-asr-c2f56ad73a5e-4",
+    "retained": true
+   },
+   "last_error": "分屏与来源标记重叠",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "BV1oM1QYtEZS",
@@ -265977,7 +266028,40 @@
    "quality_reprocess_artifact_id": 17301061591,
    "last_retry": 1798287959,
    "reprocessing_quality": true,
-   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收"
+   "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
+   "production_failure_summary": {
+    "slug": "ly-asr-dbfd7f2d5309-3",
+    "run_id": 51947470783,
+    "artifact_id": 17911669976,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dbfd7f2d53096fd153d506ecdb5206e93757325125d478978e96cc0111ee047c",
+     "duration_sec": 4243.83,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1oM1QYtEZS"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "单人取景可能裁切林园"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51947470783,
+    "artifact_id": 17911669976,
+    "name": "production-reject-ly-asr-dbfd7f2d5309-3",
+    "retained": true
+   },
+   "last_error": "单人取景可能裁切林园",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/0ncUnCIugx08t9osgKs80104120mzxmo0E080.mp4",
@@ -428310,6 +428394,20 @@
    "video_id": "https://f.video.weibocdn.com/u0/7SJ5ksCXgx08yUGGfzaM0104120b7kkf0E040.mp4",
    "ts": 1798286853,
    "error": "固定分屏第0帧无法独立确认林园"
+  },
+  {
+   "slug": "ly-asr-dbfd7f2d5309-3",
+   "key": "ly-asr-dbfd7f2d5309-3",
+   "video_id": "BV1oM1QYtEZS",
+   "ts": 1798288511,
+   "error": "单人取景可能裁切林园"
+  },
+  {
+   "slug": "ly-asr-c2f56ad73a5e-4",
+   "key": "ly-asr-c2f56ad73a5e-4",
+   "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
+   "ts": 1798288511,
+   "error": "分屏与来源标记重叠"
   }
  ],
  "reviewed_third_video_0910": {
