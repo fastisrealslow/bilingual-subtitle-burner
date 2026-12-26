@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Check live stock and reconciled daily slots after new story requests
+      - name: Verify retained turns against the formal inventory and daily delivery schedule
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -68,6 +68,9 @@ jobs:
           for status in ('queued','in_progress'):
            for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
             print('CHECK8 active',r['id'],r['display_title'],r['head_sha'][:8])
+          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
+           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
+            print('INV28',w,r['id'],r['status'],r['conclusion'],r['created_at'])
           for t in ['ly-story-replay-0e494a6351','ly-story-replay-b41816afd9-r3','ly-story-replay-69b4bdfaa0-r2','ly-story-replay-63c96ad9e3-p2-r2']:
            a=[e for e in s['dispatched'] if e['slug']==t]
            if not a:print('CHECK8 noentry',t);continue
