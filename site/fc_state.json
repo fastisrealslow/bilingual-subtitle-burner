@@ -267116,33 +267116,23 @@
    "quality_failure": "指定现场故事完整问答重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-story-replay-63c96ad9e3-p2-r4",
-    "run_id": 51941328418,
-    "artifact_id": 17909920798,
+    "run_id": 52020976215,
+    "artifact_id": 17940876751,
     "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "5d92a75ff73a360b6e1fe1b7332550e3af56299387157708dc59abd295c05354",
-     "duration_sec": 1437.66,
-     "resolution": {
-      "width": 1278,
-      "height": 720,
-      "short_edge": 720
-     },
-     "source_url": "https://m.weibo.cn/detail/5152524806654295"
-    },
+    "source_context": null,
     "failures": [
      {
-      "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇粘连或误识。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别"
+      "stage": "workflow-runtime",
+      "reason": "工作流步骤失败，未形成素材不合格结论：render"
      }
     ]
    },
-   "source_check_report_id": 17906674093,
-   "source_check_run_id": 51941328418,
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 2, \"quote\": \"我刚才说了，全世界的这个这个陈饮食商品的话，应该是。\", \"suspect_quote\": \"陈饮食商品\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，'陈饮食商品'无法对应任何已知实体或行业术语，疑似将人名（如'陈'）与无关词汇粘连或误识。\"}, {\"sentence_id\": 4, \"quote\": \"对，就是万宝路那个烟啊。\", \"suspect_quote\": \"万宝路\", \"kind\": \"unintelligible_term\", \"reason\": \"专名识别污染，上下文讨论白酒估值对比，'万宝路'（香烟品牌）在此处逻辑不通，疑似将'五粮液'或其他酒类名称误识为发音相近的'万宝路'。\"}, {\"sentence_id\": 7, \"quote\": \"那个它那个，p也都是现现在目前的p也是三十个。\", \"suspect_quote\": \"p\", \"kind\": \"unintelligible_term\", \"reason\": \"单位/符号识别污染，金融语境下讨论估值对比时，'p'非标准财务指标缩写（应为 PE/PB），疑似将'PE'误识为'p'。\"}, {\"sentence_id\": 13, \"quote\": \"啊，过一千股价茅台。\", \"suspect_quote\": \"过一千股价茅台\", \"kind\": \"unintelligible_term\", \"reason\": \"数值/实体识别污染，'过一千股价茅台'语义混乱，疑似将'超过一千亿市值的茅台'或类似表达误识，数字与名词粘连导致含义不明。\"}, {\"sentence_id\": 29, \"quote\": \"哎，那个我不不不，不去探讨了，反正是泡沫啊，我们就是赚泡沫的钱，不醉。\", \"suspect_quote\": \"不醉\", \"kind\": \"unintelligible_term\", \"reason\": \"否定/词汇识别污染，'不醉'在此处不符合口语表达习惯，疑似将'不追'（不追逐泡沫）或'不赘'等词误识。\"}]",
-   "failure_stage": "editorial-or-render",
+   "source_check_report_id": 17940876751,
+   "source_check_run_id": 52020976215,
+   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
+   "failure_stage": "quality-service",
    "source_check_attempts": 3,
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
     "run_id": 51941328418,
     "artifact_id": 17909920798,
@@ -267157,7 +267147,7 @@
      "ts": 1798325415
     }
    },
-   "source_check_exhausted": false,
+   "source_check_exhausted": true,
    "recovery_origin_run_id": 51941328418
   },
   {
