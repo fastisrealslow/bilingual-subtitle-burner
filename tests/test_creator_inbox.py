@@ -77,3 +77,19 @@ class TestInbox(unittest.TestCase):
         public.call.return_value=dict(root=row(1),page={'count':0},replies=[])
         self.assertEqual(inbox.check(client,r,public),'unavailable')
         client.call.assert_not_called()
+
+    @patch('creator_inbox.Client')
+    @patch.dict('os.environ',{'BILIBILI_COOKIES':'test'})
+    @patch('creator_inbox.check',return_value='ready')
+    @patch('creator_inbox.submit')
+    def test_skip_blocked_without_changing_relations(self,post,*_):
+        from platform_collections import CollectionError
+        post.side_effect=CollectionError('api_12054')
+        r=row(3)
+        h={}
+        def record(key,status):h[key]=dict(status=status)
+        args=(Mock(),[r],{inbox.digest(r):'谢谢提醒'},record,h)
+        inbox.deliver(*args)
+        self.assertEqual(h[inbox.receipt_key(r)]['status'],'blacklisted')
+        inbox.deliver(*args)
+        post.assert_called_once()

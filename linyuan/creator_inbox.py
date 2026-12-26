@@ -131,6 +131,11 @@ def deliver(c,rows,answers,record,history,delay=42):
         try:
             rid=submit(c,r,msg)
         except CollectionError as e:
+            if str(e)=='api_12054':
+                record(key,'blacklisted')
+                last=time.monotonic()
+                print('blocked by existing account blacklist',key[:10],flush=True)
+                continue
             if str(e) in ('api_-509','api_-799'):
                 record(key,'rate_rejected')
             raise
@@ -190,7 +195,8 @@ def post_feedback(response,**kwargs):
             result=response.json()
             if result.get('code')!=0:
                 print('submission rejected',result.get('code'),flush=True)
-                seal({'message':str(result.get('message',''))[:180]},'SEALED_ERROR')
+                if result.get('code')!=12054:
+                    seal({'message':str(result.get('message',''))[:180]},'SEALED_ERROR')
         except Exception:
             print('no readable submission response',flush=True)
 
