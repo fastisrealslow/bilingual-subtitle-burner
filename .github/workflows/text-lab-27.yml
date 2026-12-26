@@ -1,0 +1,120 @@
+name: Text backend integration tests
+on:
+  push:
+    branches: ['lab/text-backend-1227-q38tail']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    timeout-minutes: 75
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {label: extraQ38, model: 'unsloth/Qwen3.8-27B-GGUF', file: 'Qwen3.8-27B-UD-IQ3_XXS.gguf', rev: 4af51b3542f775b0a8e4b310bfb3f17e01c306c9, sha: c0b7c3038681ed2e3040456c1dd45f9858b6c2290bed172c70388a94874f3eee, extra: '', mode: think, batch: '0'}
+    env:
+      ENGINE: llama
+      LOCAL_LLM_MODEL: ${{ matrix.model }}
+      VARIANT: ${{ matrix.mode }}
+      OLLAMA_CONTEXT_LENGTH: '16384'
+      OLLAMA_NUM_PARALLEL: '1'
+      OLLAMA_HOST: 127.0.0.1:11434
+      LINYUAN_TITLE_DRAFT_PROFILE: production
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      SOURCE_EDITORIAL_FIRST: 'true'
+      TEXT_BACKEND: local
+      LOCAL_LLM_TIMEOUT_SEC: '600'
+      SECOND: ${{ matrix.batch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read published test fixtures only
+        run: |
+          pip install -q jieba==0.42.1 requests numpy pillow pyyaml setuptools==80.9.0
+      - name: Verify official llama.cpp CPU build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api 'repos/ggml-org/llama.cpp/releases?per_page=14' > /tmp/builds.json
+          python - <<'PY'
+          import json,re
+          for r in json.load(open('/tmp/builds.json')):
+           if not re.fullmatch('b[0-9]+',r['tag_name']) or int(r['tag_name'][1:])<12847:continue
+           for a in r['assets']:
+            if re.fullmatch(r'llama-b[0-9]+-bin-ubuntu-x64\.tar\.(gz|zst)',a['name']) and a.get('digest','').startswith('sha256:'):
+             assert a['browser_download_url'].startswith('https://github.com/ggml-org/llama.cpp/releases/download/')
+             print('ENGINE27',r['tag_name'],a['name'],a['digest'])
+             open('/tmp/bin-link','w').write(a['browser_download_url'])
+             open('/tmp/bin-sha','w').write(a['digest'][7:]+'  /tmp/bin.cpu\n')
+             exit(0)
+          print([r['tag_name'] for r in json.load(open('/tmp/builds.json'))])
+          print([a['name'] for a in json.load(open('/tmp/builds.json'))[0]['assets'] if 'ubuntu' in a['name']])
+          exit(1)
+          PY
+          curl -fLsS --max-time 120 --retry 2 "$(cat /tmp/bin-link)" -o /tmp/bin.cpu
+          sha256sum -c /tmp/bin-sha
+      - name: Start a local CPU text server with pinned weights
+        env:
+          EXTRA: ${{ matrix.extra }}
+          SHA: ${{ matrix.sha }}
+          MODEL_FILE: ${{ matrix.file }}
+          REV: ${{ matrix.rev }}
+        run: |
+          set -euo pipefail
+          begin=$SECONDS
+          mkdir -p /tmp/runtime
+          tar -xf /tmp/bin.cpu -C /tmp/runtime
+          tool=$(find /tmp/runtime -type f -name llama-server | head -1)
+          test -x "$tool"
+          export LD_LIBRARY_PATH="$(dirname "$tool")"
+          free -m; df -h /tmp
+          file="/tmp/${MODEL_FILE##*/}"
+          test "$(df --output=avail -k /tmp | tail -1)" -gt 25000000
+          curl -fsSL --retry 3 --max-time 720 "https://huggingface.co/$LOCAL_LLM_MODEL/resolve/$REV/$MODEL_FILE" -o "$file"
+          echo "$SHA  $file" | sha256sum -c -
+          if [ -n "$EXTRA" ]; then
+            second="${MODEL_FILE/00001-of/00002-of}"
+            other="/tmp/${second##*/}"
+            curl -fsSL --retry 3 --max-time 720 "https://huggingface.co/$LOCAL_LLM_MODEL/resolve/$REV/$second" -o "$other"
+            echo "$EXTRA  $other" | sha256sum -c -
+          fi
+          echo "PULL27 $((SECONDS-begin))"
+          "$tool" -m "$file" -a "$LOCAL_LLM_MODEL" -c 4096 -np 1 -ngl 0 -t 4 -fa on --jinja --min-p 0 --host 127.0.0.1 --port 8080 > /tmp/server.log 2>&1 &
+          pid=$!
+          for i in $(seq 1 160); do
+            if curl -fs http://127.0.0.1:8080/health; then break; fi
+            if ! kill -0 "$pid"; then tail -18 /tmp/server.log; exit 1; fi
+            sleep 1
+          done
+          grep -E '[Ll]azy|model size|model type|n_ctx |file type' /tmp/server.log | head -12 || true
+      - name: Compare grounding and actual long-source selector
+        run: |
+          python -u scripts/text_lab_27.py quick
+      - name: Check runtime
+        if: always()
+        run: free -m; df -h /; grep -E "error|[Ll]azy|model size|model type|prompt eval time" /tmp/server.log | head -26 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quick-${{ matrix.label }}
+          path: bench.jsonl
+          retention-days: 3
+      - name: Production copywriter and reviewer
+        if: matrix.batch == '1'
+        timeout-minutes: 33
+        run: python -u scripts/text_lab_27.py published
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.batch == '1'
+        with:
+          name: full-${{ matrix.label }}
+          path: bench.jsonl
+          retention-days: 3
