@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Check title retry deduplication and source availability before the next slot
+      - name: Verify all distinct field story records against the refreshed stock and daily receipts
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -34,6 +34,12 @@ jobs:
           sys.path[:0]=['linyuan/fc','linyuan']
           import index as F
           targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
+          for cycle in range(11):
+           stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+           found=[a for a in stock['artifacts'] if a.get('artifact_id')==17907313431]
+           if found:break
+           print('WAIT_STOCK',cycle,stock.get('updated_at'),flush=True)
+           if cycle<10:time.sleep(100)
           s=F.load_state()
           for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
            if ('story-replay' in r['display_title'] and r['id']>51920000000) or r['id']==51918735025:print('STATUS8',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
@@ -52,7 +58,7 @@ jobs:
           for record in stock['artifacts']:
            for v in record.get('parts',[]):
             if F.experiment.actual_profile(v)==F.experiment.TREATMENT and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
-             print('CHECK8 ready',record['slug'],record.get('run_id'),v.get('index'),F.automatic_cover_policy_current(v,time.time()),v.get('segments'),v.get('title','')[:40])
+             print('CHECK8 ready',record['slug'],record.get('run_id'),record['artifact_id'],v['status'],F.inventory_record_current(record),F.automatic_cover_policy_current(v,time.time()),[(seg['start'],seg['end']) for seg in v.get('segments')],v.get('title','')[:40])
           print('CHECK8 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
           latest={e['slug']:e for e in F._latest_dispatches(s)}
           for hr in (16,21):
@@ -63,7 +69,7 @@ jobs:
              if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
              if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
               fits.append((F.experiment.actual_profile(v),record['slug']))
-           print('CHECK8 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:3])
+           print('CHECK8 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:12])
           print('CHECK8 inventory', 'release',F.publisher_code_is_current())
           for status in ('queued','in_progress'):
            for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
