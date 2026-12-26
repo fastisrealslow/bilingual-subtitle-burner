@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798326739,
+  "updated_at": 1798326986,
   "inventory_updated_at": 1798326721,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8992,
+      "shortfall": 1008
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -951,7 +951,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798326735,
+    "updated_at": 1798326983,
     "records": 25651,
     "video_records": 22958,
     "initial_candidates": 238,
@@ -1062,9 +1062,9 @@
   },
   "counts": {
     "complete": 272,
-    "failed": 4185,
+    "failed": 4184,
     "paused": 12,
-    "interrupted": 50,
+    "interrupted": 51,
     "excluded": 138,
     "validation_failed": 42,
     "experiment_fallback": 218,
@@ -90171,24 +90171,6 @@
       "run_updated_at": "2026-12-20T08:45:55Z"
     },
     {
-      "slug": "ly-recut-c83c47ba320a9349bb8497be",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 0, \"quote\": \"非常感谢林岩导师为我们呈现的压轴的大咖分享啊。\", \"suspect_quote\": \"林岩\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，ASR 识别为“林岩”属于专名错写，需核实原音。\"}, {\"sentence_id\": 1, \"quote\": \"那林岩导师，我们也申请一下，我们请呃申请几个名额，我们现场给您提一些问题，好不好？\", \"suspect_quote\": \"呃申请\", \"kind\": \"unintelligible_term\", \"reason\": \"口语填充词“呃”与动词“申请”粘连，需核实原音确认是否为口误或重复。\"}, {\"sentence_id\": 3, \"quote\": \"来，我这干巴巴的讲啊，他有个体会不一样，所以你就你们就把跟我讲的就是体会不一样的，你说出来，我都能给你解答。\", \"suspect_quote\": \"干巴巴的讲啊\", \"kind\": \"unintelligible_term\", \"reason\": \"口语表达松散，需核实原音确认具体措辞及语境。\"}, {\"sentence_id\": 4, \"quote\": \"好，我们现场互动起来，来举手，我们这位，韩，来，话筒递给韩总，韩总啊。\", \"suspect_quote\": \"韩总\", \"kind\": \"unintelligible_term\", \"reason\": \"仅识别出姓氏“韩”，未识别全名，需核实原音确认完整称呼。\"}, {\"sentence_id\": 8, \"quote\": \"因为以往老师讲的全部都是高科技，AR这个股票基金。\", \"suspect_quote\": \"AR这个股票基金\", \"kind\": \"unintelligible_term\", \"reason\": \"“高科技”与\", \"reported_suspect_quote\": \"AR 这个股票基金\", \"quote_binding\": \"unique_contiguous_cjk_latin_layout_space\"}]",
-      "signature": {
-        "ts": 1797749898,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50593861702,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50593861702",
-      "run_started_at": "2026-12-20T06:58:18Z",
-      "run_updated_at": "2026-12-20T09:13:58Z"
-    },
-    {
       "slug": "ly-recut-efac26d77653a1f3b50402df",
       "status": "failed",
       "detail": "与已发布内容文字指纹重复：转写片段重合 91%（BV1cz1AzVEJK）",
@@ -90457,24 +90439,6 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50615388000",
       "run_started_at": "2026-12-20T10:48:52Z",
       "run_updated_at": "2026-12-20T11:30:22Z"
-    },
-    {
-      "slug": "ly-recut-20ca735ba79b3bbe0f7bbb5d",
-      "status": "failed",
-      "detail": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 8, \"quote\": \"啊，谢谢林云老师。\", \"suspect_quote\": \"林云\", \"kind\": \"unintelligible_term\", \"reason\": \"目标嘉宾为“林园”，识别成“林云”属于专名错写，需复核原音。\"}]",
-      "signature": {
-        "ts": 1797764838,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 50617174922,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50617174922",
-      "run_started_at": "2026-12-20T11:07:18Z",
-      "run_updated_at": "2026-12-20T11:39:29Z"
     },
     {
       "slug": "ly-recut-c275ae5e89d0321508f3bb85",
@@ -93844,11 +93808,11 @@
     },
     {
       "slug": "ly-story-replay-b41816afd9",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由、结论均有完整原话支撑，结尾'最后就选的是金子'是完整判断，自然收束。；原文问题：[[\"组合我应该有二十支。\", \"'支票'疑为'支股'或'支票'的同音误识，影响对组合具体构成的理解\"]]",
       "signature": {
         "ts": 1798326363,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93858,7 +93822,7 @@
       "run_id": 52022431286,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52022431286",
       "run_started_at": "2026-12-26T23:06:03Z",
-      "run_updated_at": "2026-12-26T23:06:12Z"
+      "run_updated_at": "2026-12-26T23:12:22Z"
     },
     {
       "slug": "ly-1226-11b16b",
@@ -93880,8 +93844,8 @@
     },
     {
       "slug": "ly-1226-c6acb4",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1798326385,
         "failed": null,
@@ -93894,7 +93858,43 @@
       "run_id": 52022472075,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52022472075",
       "run_started_at": "2026-12-26T23:06:25Z",
-      "run_updated_at": "2026-12-26T23:06:47Z"
+      "run_updated_at": "2026-12-26T23:16:05Z"
+    },
+    {
+      "slug": "ly-recut-20ca735ba79b3bbe0f7bbb5d",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798326917,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 52023476031,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52023476031",
+      "run_started_at": "2026-12-26T23:15:17Z",
+      "run_updated_at": "2026-12-26T23:15:26Z"
+    },
+    {
+      "slug": "ly-recut-c83c47ba320a9349bb8497be",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798326927,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 52023497298,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52023497298",
+      "run_started_at": "2026-12-26T23:15:27Z",
+      "run_updated_at": "2026-12-26T23:15:42Z"
     }
   ],
   "runs": {
@@ -144004,14 +144004,14 @@
       "display_title": "中文源出片 · ly-recut-a9c61fca93b2af6c7eb33a03"
     },
     "ly-recut-c83c47ba320a9349bb8497be": {
-      "id": 50593861702,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-20T06:58:18Z",
-      "updated_at": "2026-12-20T09:13:58Z",
-      "run_started_at": "2026-12-20T06:58:18Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50593861702",
-      "run_number": 7812,
+      "id": 52023497298,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-26T23:15:27Z",
+      "updated_at": "2026-12-26T23:15:42Z",
+      "run_started_at": "2026-12-26T23:15:27Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52023497298",
+      "run_number": 8088,
       "display_title": "中文源出片 · ly-recut-c83c47ba320a9349bb8497be"
     },
     "ly-recut-662902946aa7a3f701e32cf0": {
@@ -144158,14 +144158,14 @@
       "display_title": "中文源出片 · ly-recut-6ac83afa64dce0526d230009"
     },
     "ly-recut-20ca735ba79b3bbe0f7bbb5d": {
-      "id": 50617174922,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-20T11:07:18Z",
-      "updated_at": "2026-12-20T11:39:29Z",
-      "run_started_at": "2026-12-20T11:07:18Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/50617174922",
-      "run_number": 7831,
+      "id": 52023476031,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-26T23:15:17Z",
+      "updated_at": "2026-12-26T23:15:26Z",
+      "run_started_at": "2026-12-26T23:15:17Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52023476031",
+      "run_number": 8087,
       "display_title": "中文源出片 · ly-recut-20ca735ba79b3bbe0f7bbb5d"
     },
     "ly-1220-20c589": {
@@ -146205,10 +146205,10 @@
     },
     "ly-1226-c6acb4": {
       "id": 52022472075,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-26T23:06:25Z",
-      "updated_at": "2026-12-26T23:06:47Z",
+      "updated_at": "2026-12-26T23:16:05Z",
       "run_started_at": "2026-12-26T23:06:25Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52022472075",
       "run_number": 8086,
@@ -146227,14 +146227,31 @@
     },
     "ly-story-replay-b41816afd9": {
       "id": 52022431286,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-26T23:06:03Z",
-      "updated_at": "2026-12-26T23:06:12Z",
+      "updated_at": "2026-12-26T23:12:22Z",
       "run_started_at": "2026-12-26T23:06:03Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52022431286",
       "run_number": 8084,
       "display_title": "中文源出片 · ly-story-replay-b41816afd9"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 23,
+    "at_least_120s": 4,
+    "unknown_or_conflicting": 0,
+    "share": 0.17391304347826086,
+    "required_at_current_total": 14,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-19T23:16:26+00:00",
+      "end": "2026-12-26T23:16:26+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
