@@ -1,3 +1,7 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"linyuan"))
 import cv2
 import numpy as np
 import story_window as window
@@ -62,7 +66,6 @@ def test_mother_crop_rejection_reaches_a_fresh_story_interval(monkeypatch,tmp_pa
 def test_retry_suffix_never_overrides_a_source_or_interval():
     import pytest,story_replay as replay
     import json
-    from pathlib import Path
     rows=json.loads(Path(replay.__file__).with_name('story_replay_queue.json').read_text())
     for key,row in rows.items():
         assert replay.task(key+'-r4')==row
