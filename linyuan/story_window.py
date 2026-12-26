@@ -1,5 +1,6 @@
 """Measured fixed-camera layouts for rechecking failed whole-answer windows."""
 from pathlib import Path
+import re
 import subprocess
 
 
@@ -57,11 +58,64 @@ def check(sample,crop,zones,detector,*,stage=False):
     return dict(samples=seen,people=matched,final_quality_approved=False)
 
 
+def measured_window(width,height,marks):
+    """Try one wide two-seat crop above the usual lower third. Every
+    candidate still needs full face tracks and a second, strict OCR pass.
+    """
+    if height<600 or not 1.45<=width/height<=2.1:return
+    h=int(height*.79)//2*2
+    w=min(width,round(h*8/9)*2)//2*2
+    x=(width-w)//4*2
+    if w<800 or h<470:return
+    zones=[]
+    for l,t,r,b in marks:
+        if not (0<=l<r<=1 and 0<=t<b<=1):return
+        if t*height>=h+.01*height:continue
+        if b>.22 or not (r<=.24 or l>=.76):return
+        left=max(1,int(l*width)-int(width*.012))
+        top=max(1,int(t*height)-int(height*.02))
+        right=min(width-2,int(r*width)+int(width*.012))
+        bottom=min(height-2,int(b*height)+int(height*.02))
+        # Join adjacent lines of the same corner inscription.
+        for a,c,d,e in zones[:]:
+            if a>right or c>bottom or d<left or e<top:continue
+            zones.remove((a,c,d,e))
+            left,top,right,bottom=min(a,left),min(c,top),max(d,right),max(e,bottom)
+        zones.append((left,top,right,bottom))
+    # An icon often adjoins a two-line corner credit on the inside.
+    # Reserve at most one adjacent square, constrained by the face track.
+    if len(zones)==1:
+        a,b,c,d=zones[0]
+        right_side=a>width/2
+        if d-b>.14*height and c-a>.08*width:
+            pad=min(int(.07*width),int(.65*(d-b)))
+            if right_side:a-=pad
+            else:c+=pad
+            zones=[(a,b,c,d)]
+        shift=min(x,int(.015*width)//2*2)
+        x+=-shift if right_side else shift
+    zones=[(a,b,c-a,d-b) for a,b,c,d in zones]
+    if len(zones)>2 or sum(c*d for a,b,c,d in zones)>.05*width*height:return
+    return (x,int(.006*height)//2*2,w,h),zones
+
+
 def propose(directory,source,width,height,lo,hi,detector,has_text,logos):
     spec=window(source.get('source_sha256'),width,height)
-    if not spec or source.get('passed') is not True:return
+    if (source.get('passed') is not True or not isinstance(source.get('source_sha256'),str)
+            or not re.fullmatch('[a-f0-9]{64}',source['source_sha256'])):return
     sample=Path(directory)/'source-sample.mp4'
     if not sample.is_file():return
+    if not spec:
+        import cv2
+        cap=cv2.VideoCapture(str(sample))
+        try:
+            if (cap.get(3),cap.get(4))!=(width,height) or abs(cap.get(5)-2)>.01:return
+        finally:
+            cap.release()
+        marks=logos(sample,frames=12,strict=True)
+        if marks is None:return
+        spec=measured_window(width,height,marks)
+        if not spec:return
     crop,zones=spec
     x,y,w,h=crop
     stage=source.get('source_sha256')==STAGE

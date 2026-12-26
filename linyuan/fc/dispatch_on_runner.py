@@ -93,7 +93,7 @@ def main():
             if not task or task.status != 'Succeeded':
                 raise RuntimeError('Domestic transfer unresolved; retain task ID and hourly timer')
         if ((result.get('experiment_supply') or {}).get('status')=='stalled'
-                and os.environ.get('GITHUB_EVENT_NAME')=='schedule'
+                and os.environ.get('GITHUB_EVENT_NAME') in {'schedule','workflow_run'}
                 and os.environ.get('METERED_BACKGROUND')=='false'):
             # Archive discovery never runs instead of ordinary admission.
             # Preserve the stalled alert unless a new story job was accepted.

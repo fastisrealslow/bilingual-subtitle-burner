@@ -6250,7 +6250,7 @@ def make_review_assets(final, out, suffix, duration_sec):
 
 
 def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None,identity_region=None,
-                               dialogue_footer=False, dialogue_region=None):
+                               dialogue_footer=False, dialogue_region=None, story_motion_review=False):
     """Verify the actual moving window, excluding the template/reference portrait."""
     directory=Path(work)/f"final_identity{suffix}"
     directory.mkdir(exist_ok=True)
@@ -6315,7 +6315,7 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
     motion = verify_window(final, motion_rect)
     if (not motion['passed'] and speaker=='林园' and target_times is None
             and identity_region is not None and motion_rect['width']>motion_rect['height']
-            and os.environ.get('RUN_SLUG','').startswith('ly-story-replay-')):
+            and story_motion_review):
         # Native interviews can place both people outside the canvas center.
         # Repeat on the encoded faces, keeping the original measurements too.
         from story_motion import recheck as recheck_motion
@@ -6569,8 +6569,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 'proposed_logos':[(1728/W,52/H,1824/W,148/H)],
                 'caption_footer':_native_cleanup_retry}
                if proposed_native else {}))
-        if (not native_plan and not proposed_native and story_treatment
-                and os.environ.get('RUN_SLUG','').startswith('ly-story-replay-')):
+        if not native_plan and not proposed_native and story_treatment:
             from story_window import propose as reframe
             try:
                 native_plan=reframe(work/f'native{suffix}',source_report,W,H,
@@ -7036,6 +7035,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 final,work,speaker,api_key,suffix,
                 live_region=dict(x=0,y=0,width=final_w,height=int(final_h*.8)),
                 identity_region=dict(x=0,y=0,width=final_w,height=final_h),
+                **({'story_motion_review':True} if story_treatment and not dialogue_footer else {}),
                 **({'dialogue_footer':True,'dialogue_region':(
                     proposal['source_region'] if proposal.get('role_review') else None)} if dialogue_footer else {}))
             live_checks['corner_review']=dict(version=2026091301,passed=True,sampled_frames=6,

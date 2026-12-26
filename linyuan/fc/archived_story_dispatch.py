@@ -77,9 +77,16 @@ def proven(parent, rec, digest):
 
 
 def capacity(stock, state, running, now):
+    # Match the dispatcher's two-day operating floor. A pool of portrait
+    # stories alone cannot cover either afternoon.
+    stories=stock.get('experiment_ready') or {}
+    ordinary=stock.get('ordinary_ready') or {}
+    if any(type(bucket.get(k)) is not int or bucket[k]<0
+           for bucket in (stories,ordinary) for k in ('portrait','landscape')):
+        return False
     if (not stock.get('inventory_fresh') or not fc.experiment.production_preparing()
             or sum(stock['ordinary_ready'].values())<fc.MAX_PUBLISH_PER_DAY
-            or sum(stock['experiment_ready'].values())>=2
+            or (sum(stories.values())>=4 and stories['landscape']>=2)
             or len(running)>=fc.MAX_ACTIVE_SOURCES):
         return False
     date=int((now+28800)//86400)
@@ -121,7 +128,7 @@ def recover():
             if not match:return None
             slug='ly-story-'+fc.experiment.digest(['archive-event-v1',digest])[:14]
             if any(x['slug']==slug for x in state['dispatched']):return None
-            layout='landscape' if not ready['experiment_ready']['landscape'] else 'portrait'
+            layout='landscape' if ready['experiment_ready']['landscape']<2 else 'portrait'
             child={k:match[k] for k in ('video_id','source_url','source','title','author','speech_date_context','publish_time') if k in match}
             child.update(slug=slug,key=slug,ts=int(time.time()),asset_url=match['source_url'],delay_hours=0,
                 required_presentation_version=2,production_rules_version=fc.PRODUCTION_RULES_VERSION,
