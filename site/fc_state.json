@@ -216569,8 +216569,8 @@
    "publish_time": "2026-02-06T17:51:31+08:00",
    "production_failure_summary": {
     "slug": "ly-1216-3aa05c",
-    "run_id": 49928984882,
-    "artifact_id": 17061181315,
+    "run_id": 50029923918,
+    "artifact_id": 17104222466,
     "accepted": 0,
     "failures": [
      {
@@ -217659,17 +217659,17 @@
    "recovery_origin_run_id": 50031620370,
    "production_failure_summary": {
     "slug": "ly-hist2-1201-bbbeca",
-    "run_id": 50031620370,
-    "artifact_id": 17106646191,
+    "run_id": 50048342667,
+    "artifact_id": 17117285725,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文显示说话人正在回应“胡总”的提问，此处“听总”极可能是“胡总”的识别污染或口误，且无其他语境支持该称呼。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"“负一下"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"疑似将人名“林总”误识别为“听总”，且后文出现“去去去去，去”等无意义填充词，导致语义不通。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语在上下文中含义不明，"
      },
      {
       "stage": "part-quality",
-      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区"
      }
     ]
    },
@@ -217720,17 +217720,17 @@
    "recovery_origin_run_id": 50016380155,
    "production_failure_summary": {
     "slug": "ly-hist2b-1201-bbbeca",
-    "run_id": 50016380155,
-    "artifact_id": 17099363299,
+    "run_id": 50048375861,
+    "artifact_id": 17118371796,
     "accepted": 0,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文显示说话人正在回应“胡总”的提问，此处“听总”极可能是“胡总”的识别污染或口误，且无其他语境支持该称呼。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"“负一下"
+      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 4, \"quote\": \"呃，听总，那就没有办法去去去去，去。\", \"suspect_quote\": \"听总\", \"kind\": \"unintelligible_term\", \"reason\": \"上下文显示说话人正在回应“林总”（目标嘉宾），此处识别为“听总”属于明显的专名错写，且无其他合理实体可替代。\"}, {\"sentence_id\": 15, \"quote\": \"你去负一下年限，你就一下就明白了。\", \"suspect_quote\": \"负一下年限\", \"kind\": \"unintelligible_term\", \"reason\": \"该短语语义"
      },
      {
       "stage": "part-quality",
-      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场封面原像素取景未通过：原始像素中没有避开来源文字且保留完整人物的清晰现场封面；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：封面主体或标题超出信息流中心安全区"
      }
     ]
    },
@@ -431445,7 +431445,7 @@
  },
  "source_refresh_requested_at": 1796396388,
  "inventory_refresh_requested_at": 1798290431,
- "rule_recovery_page": 10,
+ "rule_recovery_page": 1,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -431778,5 +431778,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 64
+ "medium_history_cursor": 67
 }
