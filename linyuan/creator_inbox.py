@@ -19,9 +19,10 @@ def pending(rows):
     replied = {(int(r['oid']),parent(r)) for r in rows if own(r)}
     return [r for r in rows if not own(r) and (int(r['oid']),int(r['rpid'])) not in replied]
 
-def scan(c):
+def scan(c,targets=None):
     c.identity()
     c.session.headers.update(Referer='https://member.bilibili.com/platform/inter-active/comment')
+    needed=set(targets or [])
     rows = {}
     for n in range(1,5002):
         data = c.call('/x/v2/reply/up/fulllist',public=True,
@@ -31,12 +32,14 @@ def scan(c):
         for r in batch:
             if int(r['type']) != 1: raise ValueError('unexpected type')
             rows[int(r['rpid'])] = r
+            if needed:needed.discard(digest(r))
+        if targets and not needed:break
         if len(rows)>=total or len(batch)<int(data['page']['size']) and n*int(data['page']['size'])>=total: break
         if not batch:
             if n == 1 and total:raise ValueError('empty inbox')
             print('summary creator total',total,'returned',len(rows),flush=True)
             break
-        time.sleep(3)
+        time.sleep(6)
     else: raise ValueError('incomplete inbox')
     return sorted(rows.values(),key=lambda r:(int(r['ctime']),int(r['rpid'])),reverse=True)
 
@@ -207,11 +210,17 @@ def run():
     c=Client(os.environ['BILIBILI_COOKIES'])
     c.session.headers.update({'User-Agent':'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'})
     c.session.hooks['response'].append(post_feedback)
-    rows=scan(c)
     history,record=ledger()
     answers=json.loads(Path('linyuan/creator_answers.json').read_bytes())
+    targets=None
     if os.environ.get('APPROVED_FILE'):
-        answers.update(json.loads(Path(os.environ['APPROVED_FILE']).read_bytes()))
+        extra=json.loads(Path(os.environ['APPROVED_FILE']).read_bytes())
+        answers.update(extra)
+        # A reviewed follow-up can finish reading once every new target is found.
+        # Scheduled scans and explicit full reconciliations always exhaust the inbox.
+        if os.environ.get('FOLLOW_UP')=='yes':
+            targets=extra
+    rows=scan(c,targets)
     new=report(rows,history,answers)
     print('summary scanned',len(rows),'unanswered',len(pending(rows)),'new',len(new),flush=True)
     seal(dict(scanned_at=int(time.time()),rows=new))

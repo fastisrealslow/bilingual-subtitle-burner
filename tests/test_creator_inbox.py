@@ -93,3 +93,12 @@ class TestInbox(unittest.TestCase):
         self.assertEqual(h[inbox.receipt_key(r)]['status'],'blacklisted')
         inbox.deliver(*args)
         post.assert_called_once()
+
+    @patch('creator_inbox.time.sleep')
+    def test_follow_up_matches_digest_not_video_age(self,sleep):
+        c=Mock()
+        c.call.side_effect=[dict(page=dict(total=4,size=1),list=[row(5)]),
+                            dict(page=dict(total=4,size=1),list=[row(3)])]
+        rows=inbox.scan(c,[inbox.digest(row(3))])
+        self.assertEqual([x['rpid'] for x in rows],[5,3])
+        self.assertEqual(c.call.call_count,2)

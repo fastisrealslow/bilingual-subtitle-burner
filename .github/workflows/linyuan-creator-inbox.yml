@@ -40,4 +40,5 @@ jobs:
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           APPLY: 'yes'
+          FOLLOW_UP: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Follow-up:') && 'yes' || 'no' }}
         run: python linyuan/creator_inbox.py
