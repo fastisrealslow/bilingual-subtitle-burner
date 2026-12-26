@@ -438,6 +438,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
             return float(recognizer.match(identity,feature,cv2.FaceRecognizerSF_FR_COSINE))
         try:
             pane=guest_panel.propose(cap,first_frame,count,faces,primary_score,threshold)
+            if pane is None and cap.get(cv2.CAP_PROP_FRAME_HEIGHT)>cap.get(cv2.CAP_PROP_FRAME_WIDTH):
+                pane=guest_panel.dual_portrait(cap,first_frame,count,faces,primary_score,threshold)
             if pane:
                 active=guest_panel.fit(pane,output_size)
                 def pane_feature(region,face):

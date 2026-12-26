@@ -116,3 +116,29 @@ def duplicate_result(slug, row, rejected):
                   error_type='TranscriptDuplicate',retryable=False,
                   **r)
                   for i,r in enumerate(rejected,1)])
+
+
+def replacement_view(inventory, state, slug, digest):
+    """During an in-place layout repair, only the single quarantined self receipt is replaceable."""
+    from source_supply import fc
+    entry=next((e for e in fc._latest_dispatches(state) if e.get('slug')==slug),{})
+    old=entry.get('quality_reprocess_artifact_id')
+    if (not old or slug in state.get('published',{}) or not entry.get('reprocessing_quality')
+            or entry.get('uploading') or entry.get('publication_quarantined') or not digest):
+        return inventory
+    rows=[]
+    for rec in inventory['artifacts']:
+        parts=rec.get('parts') or []
+        if rec.get('slug')==slug and rec.get('artifact_id')==old and len(parts)==1:
+            part=parts[0]
+            proof=part.get('final_live_identity') or {}
+            if (part.get('status')=='verified' and part.get('source_sha256')==digest
+                    and part.get('sha256') and proof.get('media_sha256')==part['sha256']
+                    and proof.get('primary_scope')=='fixed_equal_interview_pane'
+                    and not fc.portrait_release_ready(part)
+                    and not fc.automatic_cover_policy_current(part,time.time())
+                    and not fc.editorial.framing_hold(part)):
+                print('[同稿重制] 仅替换本稿已隔离的不兼容竖版',old,flush=True)
+                continue
+        rows.append(rec)
+    return dict(inventory,artifacts=rows)

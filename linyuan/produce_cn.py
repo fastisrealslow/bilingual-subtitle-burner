@@ -6649,7 +6649,17 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     clean_resolution = source_report.get("clean_output_resolution") or {}
     crop_w = int(clean_resolution.get("width") or (W // 2 * 2))
     crop_h = int(clean_resolution.get("height") or (H // 2 * 2))
-    if portrait_story or (_wide_retry and strategy=='audio_card'):
+    dual_crop=None
+    if (H>W and strategy!='audio_card' and not layout_review and not story_treatment
+            and speaker=='林园' and prefer_live_video and require_live_video and automatic_only()
+            and len(picks)==1 and os.environ.get('LINYUAN_LAYOUT_RELEASE')=='1'
+            and not os.environ.get('REPAIR_BVID') and os.environ.get('OUTPUT_LAYOUT','auto')!='landscape'):
+        from guest_panel import portrait_preview
+        start=cues[picks[0]['start']]['start']
+        dual_crop=portrait_preview(src,start,cues[picks[0]['end']]['end']-start,
+                                  _download_speaker_reference(speaker,work),_local_face_models(),
+                                  LOCAL_FACE_COSINE_THRESHOLD)
+    if portrait_story or dual_crop or (_wide_retry and strategy=='audio_card'):
         strategy='audio_card'
         crop_w,crop_h=AUDIO_CARD_WIDTH,AUDIO_CARD_HEIGHT
     border_proof = None
@@ -6764,7 +6774,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         preview_start=cues[preview_pick['start']]['start']
         preview_duration=cues[preview_pick['end']]['end']-preview_start
         reviewed_crop=reviewed_source_live_crop(source_report,W,H)
-        candidate_crop = (reviewed_crop or
+        candidate_crop = (reviewed_crop or dual_crop or
                           audio_card_live_crop(W, H, src, preview_start, _logos,
                               _download_speaker_reference(speaker,work),_local_face_models(),
                               preview_duration))
@@ -7684,9 +7694,12 @@ def main():
             if not prefer_complete or requested_profile()==treatment_profile:
                 raise VisualQualityError('历史补产只允许独立长段常规生产')
             if transcript_retry:
+                retry_stock=retry_reader.replacement_view(
+                    json.loads((BASE/'.automation'/'source_inventory.json').read_text()),
+                    publication_state,args.slug,source_report.get('source_sha256'))
                 source_picks,issues=retry_reader.select_bound(cues,source_picks,queued,source_report,
                     os.environ.get('SOURCE_ORIGIN_URL',''),publication_state,
-                    json.loads((BASE/'.automation'/'source_inventory.json').read_text()),time.time())
+                    retry_stock,time.time())
             else:
                 source_picks,issues = exact(cues,queued,source_report.get('source_sha256'),
                     os.environ.get('SOURCE_ORIGIN_URL',''),publication_state,
@@ -8173,7 +8186,8 @@ def main():
                 try:
                     shorter=recover_answer(cues,a,b,preselected_picks[0],issues,
                         source_report.get('source_sha256'),os.environ.get('SOURCE_ORIGIN_URL',''),
-                        publication_state,json.loads(inventory_path.read_text()),time.time(),check_prefix,unit_only=unit_only,
+                        publication_state,retry_stock if transcript_retry else json.loads(inventory_path.read_text()),
+                        time.time(),check_prefix,unit_only=unit_only,
                         picture_limit=getattr(e,'guest_end_limit',None))
                 except (ValueError,TypeError,KeyError,IndexError,RuntimeError,OSError,subprocess.SubprocessError) as exc:
                     print('[问答复核] 无法核实边界，保留原判',type(exc).__name__,flush=True)

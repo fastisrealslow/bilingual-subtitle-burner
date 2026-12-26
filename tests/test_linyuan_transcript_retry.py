@@ -79,3 +79,31 @@ def test_new_ordinary_recovery_does_not_inherit_an_obsolete_wide_quota(monkeypat
     assert R.recovery_layout(dict(output_layout='portrait'))=='portrait'
     monkeypatch.setattr(policy,'active',lambda:False)
     assert R.recovery_layout(wide)=='landscape'
+
+
+def test_reframe_can_replace_only_quarantined_single_same_slug_unusable_copy(monkeypatch):
+    import source_supply
+    f=source_supply.fc
+    entry=dict(slug='old',quality_reprocess_artifact_id=51,reprocessing_quality=True)
+    part=dict(source_sha256='source',sha256='mp4',status='verified',
+              final_live_identity=dict(media_sha256='mp4',primary_scope='fixed_equal_interview_pane'))
+    previous=dict(parts=[part],artifact_id=51,slug='old')
+    other=dict(previous,slug='other',artifact_id=52)
+    stock=dict(artifacts=[previous,other])
+    state=dict(published={})
+    monkeypatch.setattr(f,'_latest_dispatches',lambda _: [entry])
+    monkeypatch.setattr(f,'automatic_cover_policy_current',lambda *a:False)
+    monkeypatch.setattr(f,'portrait_release_ready',lambda m:False)
+    monkeypatch.setattr(f.editorial,'framing_hold',lambda p:False)
+    def run():return R.replacement_view(stock,state,'old','source')['artifacts']
+    assert run()==[other] and len(stock['artifacts'])==2
+    for change in [dict(quality_reprocess_artifact_id=54),dict(reprocessing_quality=False),
+                   dict(uploading=True),dict(publication_quarantined=True)]:
+        with monkeypatch.context() as m:
+            for k,v in change.items():m.setitem(entry,k,v)
+            assert run()==stock['artifacts']
+    state['published']['old']={}
+    assert run()==stock['artifacts']
+    state['published'].clear()
+    monkeypatch.setattr(f,'portrait_release_ready',lambda m:True)
+    assert run()==stock['artifacts']

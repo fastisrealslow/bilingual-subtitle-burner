@@ -354,3 +354,20 @@ def test_panel_identity_support_requires_two_separated_direct_observations():
     assert not verify(bank=[anchors[0],(90,.48,'right')])
     assert not verify(cross=1.) and not verify(cross=.53) and not verify(match=.58)
     assert not G.confirmed(None,(5,5,75,110),lambda *_:.41,.363,lambda *_:True)
+
+
+def test_native_dual_portrait_requires_the_same_active_side_six_times(monkeypatch):
+    import guest_panel as G
+    import numpy as np
+    class Reader:
+        def read(self):return True,np.zeros((1280,720,3),dtype='uint8')
+        def set(self,key,n):self.last=n
+    cap=Reader()
+    def check(seq):
+        sides=iter(seq)
+        monkeypatch.setattr(G,'paired_guest',lambda *_:(next(sides),[516,418,105,148],.61))
+        result=G.dual_portrait(cap,45,900,None,None,.363)
+        assert cap.last==45
+        return result
+    assert check([1]*6)==(368,292,344,466)
+    assert not check([1]*5+[0])

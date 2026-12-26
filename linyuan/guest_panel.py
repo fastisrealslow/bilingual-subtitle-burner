@@ -345,3 +345,58 @@ def clean_pane(pane, face, width, height, exclusions, output=(680,752)):
     for box in sorted(boxes,key=preference):
         if avoid_overlays(box,face,width,height,exclusions)==box:return box
     raise ValueError('分屏与来源标记重叠')
+
+
+def dual_portrait(cap, first, count, faces, score, threshold):
+    """Measure the verified guest's own side of a native vertical call."""
+    import cv2
+    def observe(image):
+        return [(b,score(image,b)) for b in faces(image)]
+    rows=[]
+    try:
+        for i in range(6):
+            cap.set(cv2.CAP_PROP_POS_FRAMES,first+int(count*(i+1)/7))
+            ok,frame=cap.read()
+            if not ok:return
+            h,w=frame.shape[:2]
+            row=paired_guest(frame,observe,threshold)
+            if not row or rows and row[0]!=rows[0][0]:return
+            rows.append(row)
+        x=(w//2+9)//2*2 if rows[0][0] else 8
+        width=(w//2-16)//2*2
+        height=int(width*1.36)//2*2
+        if width<316 or height<376:return
+        y=int(min(b[1]-.84*b[3] for _,b,_ in rows))//2*2
+        if y<0 or y+height>h:return
+        if any(b[0]<x+8 or b[0]+b[2]+8>x+width or b[1]+b[3]+12>y+height for _,b,_ in rows):return
+        return x,y,width,height
+    finally:
+        cap.set(cv2.CAP_PROP_POS_FRAMES,first)
+
+
+def portrait_preview(src,start,duration,reference,models,threshold):
+    import cv2
+    from live_tracking import frame_interval
+    detector=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.80,nms_threshold=.3,top_k=5000)
+    rec=cv2.FaceRecognizerSF.create(str(models[1]),'')
+    def detect(image):
+        h,w=image.shape[:2]
+        scale=min(1,960/max(w,h))
+        small=cv2.resize(image,(round(w*scale),round(h*scale))) if scale<1 else image
+        detector.setInputSize(small.shape[1::-1])
+        _,boxes=detector.detect(small)
+        if boxes is None:return []
+        boxes[:,:14]/=scale
+        return list(boxes)
+    ref=cv2.imread(str(reference))
+    refs=detect(ref) if ref is not None else []
+    if not refs:return
+    identity=rec.feature(rec.alignCrop(ref,max(refs,key=lambda f:f[2]*f[3])))
+    def score(image,face):
+        return float(rec.match(identity,rec.feature(rec.alignCrop(image,face)),cv2.FaceRecognizerSF_FR_COSINE))
+    cap=cv2.VideoCapture(str(src))
+    try:
+        first,count=frame_interval(start,duration,cap.get(cv2.CAP_PROP_FPS),round(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
+        return dual_portrait(cap,first,count,detect,score,threshold)
+    finally:
+        cap.release()
