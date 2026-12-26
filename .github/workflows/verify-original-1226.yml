@@ -4,7 +4,7 @@ on:
     branches: [ops/verify-original-20261226]
     paths: [.github/workflows/verify-original-1226.yml]
 permissions:
-  actions: write
+  actions: read
   contents: read
 jobs:
   request:
@@ -12,17 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Read due slots and verified stock without posting before the first slot
+      - name: Check repository API availability for publication recovery
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          name=linyuan-publish-runner.yml
-          busy=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$name/runs?per_page=10" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
-          if [ "$busy" -eq 0 ] && [ "$(date -u +%H)" = 00 ]; then
-            gh workflow run "$name" --ref main --repo "$GITHUB_REPOSITORY" -f preview=true -f canary=false
-          else
-            echo 'Automatic publishing has priority, skipping this check'
-          fi
+          gh api rate_limit --jq '.resources.core | {limit,remaining,used,reset}'
+          curl -sS --max-time 20 -H "Authorization: Bearer $GH_TOKEN" -D "$RUNNER_TEMP/headers" -o /dev/null "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/linyuan/.automation/fc_state.json?ref=main"
+          grep -iE '^(HTTP/|x-ratelimit-|retry-after:)' "$RUNNER_TEMP/headers"
