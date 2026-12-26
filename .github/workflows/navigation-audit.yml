@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests jieba==0.42.1
-      - name: Read only coverage audit for every ready delivery including field stories
+      - name: Check every scheduled eligible delivery excluding the cover repair queue
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           GH_TOKEN: ${{ github.token }}
@@ -70,12 +70,13 @@ jobs:
                if [{k:r[k] for k in ('from','content')} for r in cards]!=marks:print("DIFF39",zid,i+1,len(cards),len(marks))
               ids=[x['bvid'] for x in nav['targets']]
               print('CASE39',zid,i+1,before,len(marks),nav.get('theme'),nav.get('season_id'),len(ids),','.join(ids))
-              if ids and nav.get('theme')=='field-story':print('TEXT39',zid,i+1,desc.replace('\n','|')[:700])
+              if ids:print('TEXT39',zid,i+1,desc.replace('\n','|')[:700])
               assert all(N.url(b) in desc for b in ids)
               print('MODE39',zid,i+1,p.get('editorial_profile'),p.get('duration_sec'),len(marks),len(ids),p.get('title')[:48])
           stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
           parts_ready=set()
           ready=F.source_inventory(state,stock,ready_parts=parts_ready)
+          parts_ready={(r['artifact_id'],p['index'],p['sha256']) for r in stock['artifacts'] for p in r.get('parts',[]) if (r['artifact_id'],p['index'],p.get('sha256')) in parts_ready and F.automatic_cover_policy_current(p,time.time()) and p.get('render_mode')!='audio_card' and p.get('content_type')!='full_interview'}
           print("INV39",ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],len(parts_ready),F.publisher_code_is_current())
           for zid in sorted({a for a,i,h in parts_ready},reverse=True)[:36]:
            z=subprocess.run(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(zid)+'/zip'],capture_output=True)
