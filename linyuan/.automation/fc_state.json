@@ -259211,8 +259211,8 @@
    "publish_time": "2026-12-21T10:48:59+08:00",
    "production_failure_summary": {
     "slug": "ly-1226-21f7cf",
-    "run_id": 51870940652,
-    "artifact_id": 17882600115,
+    "run_id": 51874742428,
+    "artifact_id": 17883243091,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -259236,11 +259236,12 @@
      }
     ]
    },
-   "source_check_report_id": 17882600115,
-   "source_check_run_id": 51870940652,
+   "source_check_report_id": 17883243091,
+   "source_check_run_id": 51874742428,
    "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
    "failure_stage": "quality-service",
-   "source_check_attempts": 1
+   "source_check_attempts": 1,
+   "source_check_retry_after": 1798249320
   },
   {
    "key": "weibo_search:5378686075539324",
@@ -259263,7 +259264,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-21T22:09:14+08:00"
+   "publish_time": "2026-12-21T22:09:14+08:00",
+   "production_failure_summary": {
+    "slug": "ly-1226-aa010f",
+    "run_id": 51874762938,
+    "artifact_id": 17883108454,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1fb772a69ddd93fdc3432c0cdd2a78c2ff8b6b47dfcd5f762c52ed4e0b949032",
+     "duration_sec": 106.32,
+     "resolution": {
+      "width": 576,
+      "height": 804,
+      "short_edge": 576
+     },
+     "source_url": "https://m.weibo.cn/detail/5378686075539324"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 94%（BV1Hzhy6VEmg）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 51874762938,
+    "artifact_id": 17883108454,
+    "name": "production-reject-ly-1226-aa010f",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 94%（BV1Hzhy6VEmg）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1344y1W7Wt",
@@ -419992,6 +420026,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/IGZOEPiVlx08DotBjb5u01041200Cqo70E010.mp4",
    "ts": 1798246877,
    "error": "整段取景预检：源 2.96s，来源角标覆盖必须保留的人脸或头顶区域"
+  },
+  {
+   "slug": "ly-1226-aa010f",
+   "key": "weibo_search:5378686075539324",
+   "video_id": "https://f.video.weibocdn.com/u0/PTfj4a6kgx08DjUL4a3K01041200iP660E010.mp4",
+   "ts": 1798247519,
+   "error": "与已发布内容文字指纹重复：转写片段重合 94%（BV1Hzhy6VEmg）"
   }
  ],
  "reviewed_third_video_0910": {
