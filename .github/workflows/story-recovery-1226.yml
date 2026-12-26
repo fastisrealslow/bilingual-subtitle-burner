@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Check fixed panel matches against two independent direct references and every source pixel margin
+      - name: Verify admission of the equal-pane interview and current eligible reserve
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,142 +29,56 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          cd linyuan
-          pip install -q sherpa-onnx==1.13.7 yt-dlp fonttools rapidocr-onnxruntime
-          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
-          python -u - <<'PY'
-          import json,subprocess,sys,os,hashlib,wave,numpy as np
-          from pathlib import Path
-          from story_replay import task
-          from source_admission_guard import restriction
-          from number_readback import prepare
-          from sherpa_onnx import OfflineRecognizer
-          import ci_fetch_generic
-          import mother_media_cache,tempfile,concurrent.futures
-          rows=[{"url":"https://m.weibo.cn/detail/4615380955827855","aid":17083119334,"digest":"c2f56ad73a5e9121b986081ea635a6ec20d6b0c3e61bb99ab596ec19b537dba4","windows":[[1,2765.4,2814.36]]},{"url":"https://m.weibo.cn/detail/5316608176424681","aid":16717440735,"digest":"5e4680586cd8bb9b39e294bc89de0c1bf0c66885ba9a9d0df171231946e54237","windows":[[16,1177.24,1199.96],[17,2625.32,2660.6]]}]
-          seeds=json.load(open("bilibili_seeds.json"))['seeds']
-          def get(row):
-           url=row['url']
-           folder=Path(tempfile.mkdtemp())
-           if restriction(url,seeds):raise ValueError("restricted")
-           f=folder/'video.mp4'
-           if not mother_media_cache.restore(url,folder,os.environ['GITHUB_REPOSITORY']):
-            if "bilibili.com/video/" in url:
-             subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(f),'--budget-seconds','1100','--failure-report',str(folder/'report.json')],check=True,timeout=1200,capture_output=True)
-            else:
-             f=Path(ci_fetch_generic.fetch(url,folder,str(folder/'report.json'),budget_sec=310))
-           with open(f,'rb') as rf:
-            if hashlib.file_digest(rf,'sha256').hexdigest()!=row['digest']:raise ValueError("hash")
-           return f
-          
-          def clean_pane(pane, face, width, height, exclusions, output=(680,752)):
-              """Fit a single window inside the guest pane, never translate into another pane."""
-              from live_tracking import avoid_overlays
-              boxes={pane}
-              for mark in exclusions:
-                  a,b,c,d=(round(v*s,6) for v,s in zip(mark,(width,height,width,height)))
-                  keep=set()
-                  for x,y,w,h in boxes:
-                      if x>=c or y>=d or x+w<=a or y+h<=b:
-                          keep.add((x,y,w,h))
-                          continue
-                      left=math.ceil((c+4)/2)*2
-                      right=math.floor((a-4)/2)*2
-                      top=math.ceil((d+4)/2)*2
-                      bottom=math.floor((b-4)/2)*2
-                      for box in ((left,y,x+w-left,h),(x,y,right-x,h),
-                                  (x,top,w,y+h-top),(x,y,w,bottom-y)):
-                          if box[2]<256 or box[3]<376:continue
-                          active=guest_panel.fit(box,output)
-                          if active[0]<350 or active[1]<620:continue
-                          try:
-                              if avoid_overlays(box,face,width,height,[mark])==box:keep.add(box)
-                          except ValueError:
-                              continue
-                  if not keep or len(keep)>64:raise ValueError('分屏与来源标记重叠')
-                  boxes=keep
-              for box in sorted(boxes,key=lambda r:(-r[2]*r[3],r)):
-                  if avoid_overlays(box,face,width,height,exclusions)==box:return box
-              raise ValueError('分屏与来源标记重叠')
-          
-          import math
-          import produce_cn as P, cv2, live_tracking as L, guest_panel,io,zipfile
-          cv2.setNumThreads(2)
-          work=Path(tempfile.mkdtemp())
-          models=P._local_face_models()
-          det=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.8,nms_threshold=.3,top_k=5000)
-          rec=cv2.FaceRecognizerSF.create(str(models[1]),'')
-          def faces(f):
-           h,w=f.shape[:2];sc=min(1,960/max(w,h));new=cv2.resize(f,(round(w*sc),round(h*sc))) if sc<1 else f
-           det.setInputSize((new.shape[1],new.shape[0]));_,boxes=det.detect(new)
-           if boxes is None:return []
-           boxes[:,:14]/=sc
-           return list(boxes)
-          ref=cv2.imread(str(P._download_speaker_reference('林园',work)))
-          identity=rec.feature(rec.alignCrop(ref,max(faces(ref),key=lambda b:b[2]*b[3])))
-          def score(f,b):
-           return round(float(rec.match(identity,rec.feature(rec.alignCrop(f,b)),cv2.FaceRecognizerSF_FR_COSINE)),4)
-          def stats(f):
-           return [([int(x) for x in b[:4]],score(f,b)) for b in faces(f) if b[2]>42]
-          for row in rows:
-           try:
-            f=get(row)
-            z=zipfile.ZipFile(io.BytesIO(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(row['aid'])+'/zip'])))
-            q=json.loads(z.read('_tmp/source_quality.json'));assert q['source_sha256']==row['digest']
-            cap=cv2.VideoCapture(str(f));fps=cap.get(cv2.CAP_PROP_FPS)
-            for i,a,b in row['windows']:
-             first,count=L.frame_interval(a,b-a,fps,round(cap.get(cv2.CAP_PROP_FRAME_COUNT)))
-             pane=guest_panel.propose(cap,first,count,faces,score,P.LOCAL_FACE_COSINE_THRESHOLD)
-             print('PANE39',i,pane,fps,P.LOCAL_FACE_COSINE_THRESHOLD)
-             if not pane:continue
-             x,y,w,h=pane
-             marks=P.selected_segment_exclusions(f,a,b-a,work/f'ocr{i}',q.get('detected_corner_logos') or (),[])
-             cap.set(cv2.CAP_PROP_POS_FRAMES,first)
-             ok,fr=cap.read();h0,w0=fr.shape[:2]
-             marks+=list(P.selected_frame_logos(fr,work/f'ocr{i}',first,shot_local=True))
-             print('MARK39',i,sorted(set(tuple(round(x*d) for x,d in zip(bb,[w0,h0,w0,h0])) for bb in marks))[:12])
-             def feature(fr,b):
-              return rec.feature(rec.alignCrop(fr,b)).copy()
-             def sim(a,b):
-              return float(rec.match(a,b,cv2.FaceRecognizerSF_FR_COSINE))
-             anchors=[]
-             for off in [int(count*(i+.5)/12) for i in range(12)]:
-              cap.set(cv2.CAP_PROP_POS_FRAMES,first+off);ok,fr=cap.read()
-              im=fr[y:y+h,x:x+w]
-              big=[r for r in faces(im) if min(r[2:4])>=80]
-              if len(big)!=1 or min(big[0][2:4])<96:continue
-              b=big[0]
-              if score(im,b)>=.52:
-               anchors.append((off,feature(im,b)))
-             def anchored(im,g):
-              primary=score(im,g)
-              if primary>=.45:return primary
-              feat=feature(im,g)
-              if primary>=.363 and min(g[2:4])>=96:
-               high=[(a,f) for a,f in anchors if sim(f,feat)>=.60]
-               if any(abs(a-b)>=fps*2 and .60<=sim(f,u)<.9999 for a,f in high for b,u in high):return .45
-              return primary
-             plan=guest_panel.background_portrait(cap,first,count,pane,faces,anchored,.363)
-             print('PLAN39',i,[x[0] for x in (plan or [])],len(anchors))
-             cap.set(cv2.CAP_PROP_POS_FRAMES,first)
-             lost=[];miss=[];margin=[];need=[];regions=[]
-             for off in range(count):
-              ok,fr=cap.read();assert ok
-              im=fr[y:y+h,x:x+w];people=sorted(faces(im),key=lambda p:p[2]*p[3],reverse=True)
-              if not people:lost.append(off);continue
-              guest=people[0]
-              primary=score(im,guest)
-              if primary<.45:
-               need.append(off)
-               if anchored(im,guest)<.45:miss.append([off,primary,max([sim(feat,feature(im,guest)) for _,feat in anchors] or [0])])
-              try:guest_panel.live_guest(im,people,plan or [],anchored,.363)
-              except ValueError:lost.append(off)
-              g=guest.copy();g[0]+=x;g[1]+=y
-              if off==0:win=guest_panel.clean_pane(pane,g,w0,h0,marks)
-              try:
-               xx,yy,ww,hh=win
-               if L.avoid_overlays(win,g,w0,h0,marks)!=win or g[1]+g[3]-yy >= 628*hh/guest_panel.fit(win,(680,752))[1]:margin.append(off)
-              except ValueError:margin.append(off)
-             print('END39',i,count,len(need),len(miss),miss[:2],len(lost),lost[:4],win,len(margin),margin[:4])
-           except Exception as e:print('FAILED39',type(e).__name__,str(e)[:75] if type(e) in (ValueError,AttributeError) else '')
+          python - <<'PY'
+          import json,sys,time
+          sys.path[:0]=['linyuan/fc','linyuan']
+          import index as F
+          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
+          for n in range(9):
+           stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+           if any(r['artifact_id']==17912407232 for r in stock['artifacts']):break
+           if n<8:time.sleep(72)
+          import subprocess
+          print('LIMIT35',json.loads(subprocess.check_output(['gh','api','rate_limit']))['resources']['core']['remaining'])
+          s=F.load_state()
+          for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
+           if 'ly-asr-' in r['display_title']:print('STATUS35',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
+          for e in s['dispatched']:
+           if e['slug'].startswith('ly-asr-'):
+            print('STATUS35',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
+          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+          parts_ready=set()
+          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
+          print('CHECK35 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
+          for slug,info in s['published'].items():
+           for part in info.get('parts') or [info]:
+            t=part.get('ts') or info.get('ts') or 0
+            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
+             print('CHECK35 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
+          for record in stock['artifacts']:
+           for v in record.get('parts',[]):
+            if record['slug'].startswith('ly-asr-') and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
+             print('CHECK35 ready',record['slug'],record.get('run_id'),record['artifact_id'],v['status'],F.inventory_record_current(record),F.automatic_cover_policy_current(v,time.time()),[(seg['start'],seg['end']) for seg in v.get('segments')],v.get('title','')[:40])
+          print('CHECK35 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
+          latest={e['slug']:e for e in F._latest_dispatches(s)}
+          for hr in (16,21):
+           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
+           fits=[]
+           for record in stock['artifacts']:
+            for v in record.get('parts',[]):
+             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
+             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
+              fits.append((F.experiment.actual_profile(v),record['slug']))
+           print('CHECK35 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:12])
+          print('CHECK35 inventory', 'release',F.publisher_code_is_current())
+          for status in ('queued','in_progress'):
+           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
+            print('CHECK35 active',r['id'],r['display_title'],r['head_sha'][:8])
+          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
+           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
+            print('INV35',w,r['id'],r['status'],r['conclusion'],r['created_at'])
+          for a in stock['artifacts']:
+           if not a['slug'].startswith('ly-asr-'):continue
+           for v in a['parts']:
+            print('REC35',a['slug'],a.get('run_id'),a['artifact_id'],v['status'],F.inventory_record_current(a),F.automatic_cover_policy_current(v,time.time()),(a['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready,v.get('editorial_profile'),v.get('source_sha256','')[:12],[(seg['start'],seg['end']) for seg in v.get('segments',[])],v.get('sha256','')[:12],v.get('title','')[:45])
           PY
