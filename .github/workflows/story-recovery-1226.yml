@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Check corrected delivery and remaining scheduled publication slots
+      - name: Reassess deduplicated past transcript rejections using the deployed daily policy
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -29,54 +29,88 @@ jobs:
         run: |
           set -euo pipefail
           test "$(date -u +%Y%m%d)" = 20261226
-          python - <<'PY'
-          import json,sys,time
-          sys.path[:0]=['linyuan/fc','linyuan']
-          import index as F
-          targets=["ly-1213-27dd6f","ly-1213-b976be","ly-1214-8fc225","ly-1214-ed5f5f","ly-1226-7c61f3"]
-          s=F.load_state()
-          for r in F.gh('GET','/actions/workflows/linyuan-produce-cn.yml/runs?per_page=65')['workflow_runs']:
-           if 'story-replay' in r['display_title'] and r['id']>51916000000:print('STATUS8',r['id'],r['display_title'],r['status'],r.get('conclusion'),r['created_at'])
-          for e in s['dispatched']:
-           if e['slug'].endswith(('-p2-r2','-r3','69b4bdfaa0-r2')):
-            print('STATUS8',e['slug'],e.get('failed'),e.get('uploading'),e.get('source_quality_rejected'),str(e.get('last_error') or '')[:52])
-          stock=json.loads(F.gh('GET','/contents/'+F.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
-          parts_ready=set()
-          ready=F.source_inventory(s,stock,ready_parts=parts_ready)
-          print('CHECK8 daily',s.get('daily_publish',{}).get('published_hours'),F.due_publication_slots(s))
-          for slug,info in s['published'].items():
-           for part in info.get('parts') or [info]:
-            t=part.get('ts') or info.get('ts') or 0
-            if time.strftime('%Y%m%d',time.gmtime(t+28800))=='20261226':
-             print('CHECK8 day',slug,part.get('bvid'),part.get('status'),part.get('editorial_profile'),part.get('scheduled_slot'),(part.get('title') or '')[:55])
-          for record in stock['artifacts']:
-           for v in record.get('parts',[]):
-            if F.experiment.actual_profile(v)==F.experiment.TREATMENT and (record['artifact_id'],v.get('index'),v.get('sha256')) in parts_ready:
-             print('CHECK8 ready',record['slug'],record.get('run_id'),v.get('index'),F.automatic_cover_policy_current(v,time.time()),v.get('segments'),v.get('title','')[:40])
-          print('CHECK8 inventory',ready['inventory_fresh'],ready['experiment_ready'],ready['ordinary_ready'],ready['daily_mix_usable'],ready['publishable_now'])
-          latest={e['slug']:e for e in F._latest_dispatches(s)}
-          for hr in (16,21):
-           stamp=F.publication_slot_time(time.strftime('%Y-%m-%d',time.gmtime(time.time()+28800))+' '+str(hr))
-           fits=[]
-           for record in stock['artifacts']:
-            for v in record.get('parts',[]):
-             if (record['artifact_id'],v.get('index'),v.get('sha256')) not in parts_ready:continue
-             if F.content_fits_slot(v,latest[record['slug']],stamp) and F.automatic_cover_policy_current(v,stamp):
-              fits.append((F.experiment.actual_profile(v),record['slug']))
-           print('CHECK8 inventory',hr,len(fits),sum(p==F.experiment.TREATMENT for p,slug in fits),[slug for p,slug in fits][:3])
-          print('CHECK8 inventory', 'release',F.publisher_code_is_current())
-          for status in ('queued','in_progress'):
-           for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']:
-            print('CHECK8 active',r['id'],r['display_title'],r['head_sha'][:8])
-          for w in ['linyuan-source-inventory.yml','linyuan-publish-runner.yml']:
-           for r in F.gh('GET',f'/actions/workflows/{w}/runs?per_page=4')['workflow_runs']:
-            print('INV28',w,r['id'],r['status'],r['conclusion'],r['created_at'])
-          for t in ['ly-story-replay-0e494a6351','ly-story-replay-b41816afd9-r3','ly-story-replay-69b4bdfaa0-r2','ly-story-replay-63c96ad9e3-p2-r2']:
-           a=[e for e in s['dispatched'] if e['slug']==t]
-           if not a:print('CHECK8 noentry',t);continue
-           for e in [r for r in s['dispatched'] if r.get('source_url')==a[-1].get('source_url')][-8:]:
-            parts=[r for r in stock['artifacts'] if r['slug']==e['slug']]
-            print('CHECK8 source',t,e['slug'],e.get('editorial_profile'),e.get('failed'),e.get('source_quality_rejected'),e.get('uploading'),bool(e["slug"] in s['published']),str(e.get('quality_failure',''))[:60])
-            for p in parts[-1:]:
-             print('CHECK8 record',p['slug'],p.get('run_id'),p.get('artifact_id'),F.inventory_record_current(p),[(v.get('status'),v.get('editorial_profile'),str(v.get('segments'))[:70],str(v.get('source_sha256',''))[:12]) for v in p.get('parts',[])[:7]])
+          export OLLAMA_VERSION=v0.33.3
+          export OLLAMA_SHA256=c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
+          export RUN_TEXT_MODEL='qwen3.5:9b'
+          export LOCAL_LLM_MODEL="$RUN_TEXT_MODEL" TEXT_BACKEND=local
+          set -euo pipefail
+          test "${SKIP_WEIGHTS:-0}" != 1 || exit 1
+          runtime="$RUNNER_TEMP/local-cpu"
+          mkdir -p "$runtime"
+          archive="$RUNNER_TEMP/cpu.tar.zst"
+          if curl -fsSL --max-time 100 --retry 2 -o "$archive" "https://github.com/fastisrealslow/ly-split-pilot-public-20261206/releases/download/cpu-50948268443/cpu-linux-x64.tar.zst" &&
+             echo "9972ba8c56db031a7cde37041c2c68315bb748a454eb19ccb3ace7bb7b74f502  $archive" | sha256sum -c - ; then
+            echo "CPU package verified: 50948268443"
+          else
+            curl -fsSL --retry 3 --max-time 480 -o "$archive" "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+            echo "${OLLAMA_SHA256}  $archive" | sha256sum -c -
+          fi
+          tar --zstd -xf "$archive" -C "$runtime" --exclude='*/cuda*' --exclude='*/rocm*' --exclude='*/vulkan*' --exclude='*/mlx*'
+          rm -f "$archive"
+          export PATH="$runtime/bin:$PATH"
+          test -x "$runtime/bin/ollama"
+          df -h /
+          OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=24h OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_NUM_PARALLEL=1 \
+            ollama serve > /tmp/ollama.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
+          case "$RUN_TEXT_MODEL" in
+            qwen3:4b|qwen3:4b-instruct-2507-q4_K_M|qwen3:8b|qwen3.5:9b) ;;
+            *) echo '只允许已列明的CPU离线模型' >&2; exit 1 ;;
+          esac
+          ollama pull "$RUN_TEXT_MODEL"
+          ollama show "$RUN_TEXT_MODEL" >/dev/null
+          
+          cd linyuan
+          python -u - <<'PY'
+          import glob,zipfile,json,hashlib
+          from transcript_impact import assess
+          from pathlib import Path
+          def recover(z):
+           c=json.loads(z.read('_tmp/cues_raw.json'))
+           for k in z.namelist():
+            if 'transcript_audit' not in k or not k.endswith('.json'):continue
+            a=json.loads(z.read(k))
+            if a.get('passed'):continue
+            val=a['issues'][0]['quote']
+            found=None
+            for i,row in enumerate(c):
+             text=''
+             for e in c[i:i+210]:
+              text+=e['text']
+              if len(text)>2600:break
+              if val in text and hashlib.sha256(text.encode()).hexdigest()==a['transcript_sha256']:
+               found=text;break
+             if found:break
+            yield k,a,found
+          
+          import subprocess,os,io
+          from produce_cn import llm
+          planned=[["editorial-ly-1217-b79214","_tmp/transcript_audit_1.json","61ee850cf81f4e17dd33da0f0111a6e1ff8272151cfd9fbbe96bffb15afdae2a"],["editorial-ly-1217-b79214","_tmp/transcript_audit_2.json","add3bc88eb218422f951618fd7af85662b7d594f60086b5dc248d7105a988b45"],["editorial-ly-1214-1b1cde","_tmp/transcript_audit_2.json","103e29ec1771d7146fe8bd98178302de0385a36c18b635c7ccd229b613bf8c48"],["editorial-ly-1214-a20ecb","_tmp/transcript_audit_4.json","e60599222737878f6e126424fa1a76d1d5963639bcd573ea46d429a51019b66e"],["editorial-ly-1213-561e55","_tmp/transcript_audit_1.json","7b3f7f8d656ced6ad72975b89b43bd7087c69cf24614d8a1fa032ce8f98f67ca"],["editorial-ly-1213-561e55","_tmp/transcript_audit_10.json","5d7c36515adcd93bc222c3db3d9d59b5bf8e06023881febd7f70710ed6b225bd"],["editorial-ly-1213-561e55","_tmp/transcript_audit_3.json","69dff948eb658a74c0b6bd2d4f0e56b987e2f3ba18828b42451ddca0b3b8506c"],["editorial-ly-1214-c6647e","_tmp/transcript_audit_7.json","96cfc5be025ca2d71cc3160e6bc83599c5d1039792c580b49a4c18f740e916ad"],["editorial-ly-1214-99b9d3","_tmp/transcript_audit_15.json","c452b5bde3561636f7e6964183e860b3615c66033ebaf7095838a6ec61a77a55"],["editorial-ly-1213-e1034c","_tmp/transcript_audit_2.json","c1d2901fa1fb4de181d394817eea0c4c371c06de9d5b821003474bf60b2ce353"],["editorial-ly-1213-e1034c","_tmp/transcript_audit_3.json","2452ebb4563097d25c32f3c38bdeb938b4364ce06eae4d58d8d07673f5ac9644"],["editorial-ly-story-80a8ffca42","_tmp/transcript_audit_1.json","66be53eac6dd65995c6bbae6fab6ac399b4ad6f5b799a065af4b0fbb2208e08b"],["editorial-ly-story-80a8ffca42","_tmp/transcript_audit_4.json","ad39a3db6f57cd063a7a03c0a1a86a0935482b9dfd07d44841a9e5c29fafbbab"],["editorial-ly-1214-3c45c6","_tmp/transcript_audit_3.json","e3250e70caf507afdff2c784a0803fd7a872ea5919007bfca31836f49c5d345e"],["editorial-ly-1214-89ee42","_tmp/transcript_audit_19.json","fc0449ba09298c0d796569e310c071754c6e1cd0c347f41beded0005a9058d85"],["editorial-ly-1216-f6d94a","_tmp/transcript_audit_1.json","66be53eac6dd65995c6bbae6fab6ac399b4ad6f5b799a065af4b0fbb2208e08b"],["editorial-ly-1216-f6d94a","_tmp/transcript_audit_4.json","ad39a3db6f57cd063a7a03c0a1a86a0935482b9dfd07d44841a9e5c29fafbbab"],["editorial-ly-1214-539476","_tmp/transcript_audit_15.json","b7851af681eaf105e1ed9a0cc863e0c2f47534a1d3795388dc9b482ef2ec516c"],["editorial-ly-1214-539476","_tmp/transcript_audit_6.json","d4927fea5827893d1445db2200333c2682706ad707cb9fcbb0c6f93f02b4d75a"],["editorial-ly-1219-0e49e9","_tmp/transcript_audit_4.json","e5405a1778d2117c7e853df0dce0fd387c47ead36a0379669ed447569bfa58c5"],["editorial-ly-1213-d54fab","_tmp/transcript_audit_7.json","e7e2b4791231784a7dcdcc80bfff39a5ef45203bb365bbded1e6d10d9a23ce21"]]
+          def api(path):
+           return subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/actions/'+path],timeout=90)
+          def call(prompt,schema):
+           return llm([dict(role='user',content=prompt)],None,temperature=0,max_tokens=1200,budget_sec=360,response_schema=schema)
+          done=set()
+          by_text={}
+          for name in dict.fromkeys(r[0]for r in planned):
+           try:
+            for row in json.loads(api('artifacts?name='+name+'&per_page=10'))['artifacts']:
+             if row.get('expired') or row['name']!=name or row['size_in_bytes']>10000000:continue
+             z=zipfile.ZipFile(io.BytesIO(api('artifacts/'+str(row['id'])+'/zip')))
+             if '_tmp/cues_raw.json' not in z.namelist():continue
+             for k,a,t in recover(z):
+              key=[name,k,a['transcript_sha256']]
+              if not t or key not in planned or tuple(key) in done:continue
+              if key[2] not in by_text:by_text[key[2]]=assess(t,a,call)
+              new=by_text[key[2]]
+              done.add(tuple(key))
+              print('HISTORY29',name,k,new['passed'],len(new.get('minor_issues',[])))
+             if all(tuple(r) in done for r in planned if r[0]==name):break
+           except Exception as exc:print('MISSING29',name,type(exc).__name__)
+          print('TOTAL29',len(done),len(planned),len(by_text),sum(v['passed'] for v in by_text.values()))
+          assert len(done)==len(planned)
           PY
