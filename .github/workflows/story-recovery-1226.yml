@@ -21,7 +21,7 @@ jobs:
           python-version: '3.11'
       - name: Install production readers
         run: pip install -q requests pytest pyyaml jieba numpy pillow 'opencv-python-headless<5'
-      - name: Claim free production slots for unissued answers with the normal lock and concurrency cap
+      - name: Verify disjoint ranges before processing the independent third interview answer
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
@@ -39,7 +39,7 @@ jobs:
           from story_replay import task
           seeds=json.loads(Path('linyuan/bilibili_seeds.json').read_text())['seeds']
           plan=json.loads(Path('linyuan/story_replay_queue.json').read_text())
-          pending=['ly-story-replay-13e2c0dcae','ly-story-replay-63c96ad9e3','ly-story-replay-b41816afd9']
+          pending=['ly-story-replay-b41816afd9']
           blocked=[]
           def active():
               return [r for status in ('in_progress','queued') for r in F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
@@ -60,7 +60,21 @@ jobs:
                   related={name for name,e in pool.items() if e.get('source_url')==url or e.get('experiment_mother_sha256')==row['sha']}
                   running=active()
                   if len(running)>=F.MAX_ACTIVE_SOURCES:return
-                  if any(r['display_title'].split(' · ')[-1] in related for r in running):continue
+                  overlap=False
+                  for run in running:
+                      name=run['display_title'].split(' · ')[-1]
+                      if name not in related:continue
+                      if name!='ly-story-replay-63c96ad9e3' or run['id']!=51900213165:
+                          overlap=True
+                          continue
+                      peer=task(name)
+                      if not all(peer[f]==row[f] for f in ('parent','url','sha','run_id')):raise RuntimeError('Source mismatch')
+                      for a in peer['ranges']:
+                          for b in row['ranges']:
+                              gap=max(a['start'],b['start'])-min(a['end'],b['end'])
+                              if gap<200 or a['text_sha']==b['text_sha']:raise RuntimeError('Unproven disjoint answers')
+                              print('SEPARATE8',a['start'],b['start'],gap)
+                  if overlap:continue
                   matched=[]
                   for record in inventory['artifacts']:
                       if record['slug'] not in related or not F.inventory_record_current(record):continue
@@ -69,7 +83,7 @@ jobs:
                           if F.inventory_publication_error(p,pool[record['slug']],state):continue
                           for r in row['ranges']:
                               if any(abs(v['start']-r['start'])<.02 and abs(v['end']-r['end'])<.02 for v in p['segments']):matched.append((r['start'],record['slug']))
-                  if matched and len(set(k for k,_ in matched))==len(row['ranges']):
+                  if matched:
                       print('READY8',key,matched)
                       if len(set(k for k,_ in matched))<len(row['ranges']):blocked.append(key)
                       pending.remove(key);continue
@@ -87,28 +101,14 @@ jobs:
                   if not sent:blocked.append(key)
                   pending.remove(key)
                   return
-          stop=time.monotonic()+37*60
+          stop=time.monotonic()+25*60
           while pending and time.monotonic()<stop:
               before=len(pending)
-              queue=active()
-              if len(queue)<F.MAX_ACTIVE_SOURCES:
-                  present={r['display_title'].split(' · ')[-1] for r in queue}
-                  pool0=F.load_state()['dispatched']
-                  todo=False
-                  for key in list(pending):
-                      item=plan[key]
-                      if any(e['slug']==key for e in pool0):
-                          print('EXISTS8',key);pending.remove(key);continue
-                      if not any(e['slug'] in present and (e.get('source_url')==item['url'] or e.get('experiment_mother_sha256')==item['sha']) for e in pool0):
-                          todo=True
-                  if todo:
-                      F.run_with_lease('dispatch',work)
-                      F.flush_logs()
-                  elif pending:
-                      time.sleep(22)
-                      continue
+              if len(active())<F.MAX_ACTIVE_SOURCES:
+                  F.run_with_lease('dispatch',work)
+                  F.flush_logs()
               print('WAIT8',pending)
-              if pending:time.sleep(6 if before>len(pending) else 16)
+              if pending:time.sleep(6 if before>len(pending) else 70)
           print('END8',blocked,pending)
-          if blocked:raise RuntimeError('Unresolved story requests require review')
+          if pending or blocked:raise RuntimeError('Unresolved story requests require review')
           PY
