@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798384045,
+  "updated_at": 1798384263,
   "inventory_updated_at": 1798384027,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9031,
+      "shortfall": 969
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 22,
-    "active_or_recovering_sources": 11,
+    "active_or_recovering_sources": 10,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -962,7 +962,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798384041,
+    "updated_at": 1798384260,
     "records": 25767,
     "video_records": 23070,
     "initial_candidates": 239,
@@ -1073,16 +1073,16 @@
   },
   "counts": {
     "complete": 276,
-    "failed": 4200,
+    "failed": 4203,
     "paused": 12,
-    "interrupted": 52,
+    "interrupted": 50,
     "excluded": 143,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 217,
     "retry_queued": 8,
     "unknown": 2,
-    "running": 3
+    "running": 2
   },
   "tasks": [
     {
@@ -94161,11 +94161,11 @@
     },
     {
       "slug": "ly-1227-fd48a0",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾从否定标签到给出定位、解释区别、阐述长期与短期价值的看法，最后以讽刺空谈者收尾，回答自然完整，无需主持人总结。；原文问题：[[\"那么，炒股啊，十让什么价值，那都没用。\", \"'十让什么价值'语义不通，疑似识别错误，可能原意为'死搬什么价值'或'只讲什么价值'，影响对'炒股套用价值无用'这一论点的理解。\"]]",
       "signature": {
         "ts": 1798382983,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94179,11 +94179,11 @@
     },
     {
       "slug": "ly-1227-088ad8",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1798382995,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94197,11 +94197,11 @@
     },
     {
       "slug": "ly-1227-a9c8e8",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾对\"好募集\"给出了判断（能源、地产），主持人追问原因后嘉宾以\"啊\"确认，逻辑链完整；结尾句\"没钱的就募集\"是对难募集话题的收束性判断，自然结束。；原文问题：[[\"那就是这个，呃，能源、地产。\", \"\\\"好募集\\\"在语境中疑为\\\"好融资\\\"的同音误识别，\\\"募集\\\"与\\\"融资\\\"含义不同，可能影响对嘉宾观点的理解。\"], [\"嗯，难募集这个也还没有。\", \"\\\"难募集这个也还没有\\\"语义不清晰，\\\"这个\\\"指代不明，句子结构不完整，可能影响理解。\"]]",
       "signature": {
         "ts": 1798383009,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94211,7 +94211,7 @@
       "run_id": 52125488462,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52125488462",
       "run_started_at": "2026-12-27T14:50:09Z",
-      "run_updated_at": "2026-12-27T14:50:16Z"
+      "run_updated_at": "2026-12-27T15:05:12Z"
     },
     {
       "slug": "ly-1227-cc53ef",
@@ -146725,6 +146725,17 @@
       "run_number": 8137,
       "display_title": "中文源出片 · ly-1227-088ad8"
     },
+    "ly-1227-fd48a0": {
+      "id": 52125433012,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-27T14:49:42Z",
+      "updated_at": "2026-12-27T15:03:13Z",
+      "run_started_at": "2026-12-27T14:49:42Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52125433012",
+      "run_number": 8136,
+      "display_title": "中文源出片 · ly-1227-fd48a0"
+    },
     "ly-1227-cc53ef": {
       "id": 52125515650,
       "status": "in_progress",
@@ -146738,25 +146749,14 @@
     },
     "ly-1227-a9c8e8": {
       "id": 52125488462,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-27T14:50:09Z",
-      "updated_at": "2026-12-27T14:50:16Z",
+      "updated_at": "2026-12-27T15:05:12Z",
       "run_started_at": "2026-12-27T14:50:09Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52125488462",
       "run_number": 8138,
       "display_title": "中文源出片 · ly-1227-a9c8e8"
-    },
-    "ly-1227-fd48a0": {
-      "id": 52125433012,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-27T14:49:42Z",
-      "updated_at": "2026-12-27T15:03:13Z",
-      "run_started_at": "2026-12-27T14:49:42Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52125433012",
-      "run_number": 8136,
-      "display_title": "中文源出片 · ly-1227-fd48a0"
     },
     "ly-1227-543bdc": {
       "id": 52125407908,
@@ -146769,5 +146769,22 @@
       "run_number": 8135,
       "display_title": "中文源出片 · ly-1227-543bdc"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 20,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.15,
+    "required_at_current_total": 12,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-20T15:11:03+00:00",
+      "end": "2026-12-27T15:11:03+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
