@@ -1,0 +1,166 @@
+"""Second opinions on disputed, timed text. Never grants content approval."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import wave
+
+from audio_consensus import _pair, correct
+from audio_preprocessing import asr_args, policy
+from editorial_policy import text_digest
+from transcript_impact import protected, ACTION, VALUE
+
+
+def _spans(rows, issues):
+    text = ''.join(c['text'] for c in rows)
+    if not issues:
+        return []
+    spans = []
+    for item in issues:
+        q = item.get('quote')
+        term = item.get('suspect_quote', q)
+        if (not isinstance(q, str) or not q or not term or term not in q
+                or not item.get('reason') or text.count(q) != 1):
+            return []
+        spans.append((text.index(q), text.index(q) + len(q)))
+    return spans
+
+
+def windows(rows, issues):
+    """Only decode implicated groups. Both widths refer to the same source clock."""
+    spans = _spans(rows, issues)
+    offset = 0
+    for i in range(0, len(rows), 3):
+        group = rows[i:i+3]
+        end = offset + sum(len(c['text']) for c in group)
+        if any(offset < b and end > a for a, b in spans):
+            yield i
+        offset = end
+
+
+def _decode(wav, observations, root):
+    import numpy as np
+    from sherpa_onnx import OfflineRecognizer
+    from number_readback import prepare
+    prepare(root)
+    for name in ('sv', 'para'):
+        folder = root/name
+        opts = dict(tokens=str(folder/'tokens.txt'), num_threads=4, provider='cpu')
+        model_file = str(folder/'model.int8.onnx')
+        model = (OfflineRecognizer.from_sense_voice(model=model_file, use_itn=False,
+                 language='zh', **opts) if name == 'sv' else
+                 OfflineRecognizer.from_paraformer(paraformer=model_file, **opts))
+        with wave.open(str(wav)) as raw:
+            for row in observations:
+                raw.setpos(row['lo'])
+                chunk = raw.readframes(row['hi'] - row['lo'])
+                row['hash'] = hashlib.sha256(chunk).hexdigest()
+                stream = model.create_stream()
+                stream.accept_waveform(16000, np.frombuffer(chunk, dtype='<i2').astype(np.float32)/32768)
+                model.decode_stream(stream)
+                row[name] = stream.result.text
+                del stream
+        del model
+
+
+def observe(src, rows, issues, work, sha, release):
+    indices = list(windows(rows, issues))
+    if not indices or len(indices) > 16 or not re.fullmatch('[0-9a-f]{64}', sha or ''):
+        raise ValueError('Unbound audio windows')
+    with Path(src).open('rb') as fh:
+        if hashlib.file_digest(fh, 'sha256').hexdigest() != sha:
+            raise ValueError('Source changed')
+    chunks = json.loads((work/'asr_raw_chunks.json').read_text())
+    digests = {r.get('source_pcm_sha256') for r in chunks}
+    if len(digests) != 1 or not next(iter(digests)):
+        raise ValueError('No common recognition clock')
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        wav = root/'source.wav'
+        subprocess.run(['ffmpeg','-v','error','-i',str(src),'-vn','-ar','16000',
+                        *asr_args(policy(sha)), '-c:a','pcm_s16le',str(wav)], check=True, timeout=180)
+        pcm = hashlib.sha256()
+        with wave.open(str(wav)) as raw:
+            if (raw.getframerate(), raw.getnchannels(), raw.getsampwidth()) != (16000, 1, 2):
+                raise ValueError('Invalid audio clock')
+            size = raw.getnframes()
+            while block := raw.readframes(160000):
+                pcm.update(block)
+        if pcm.hexdigest() not in digests:
+            raise ValueError('Recognition audio changed')
+        observations = []
+        for i in indices:
+            group = rows[i:i+3]
+            for pad in (1, 3):
+                lo = max(0, round((group[0]['start'] - pad)*16000))
+                hi = min(size, round((group[-1]['end'] + pad)*16000))
+                if not 0 <= lo < hi <= size or hi-lo > 45*16000:
+                    raise ValueError('Invalid time range')
+                observations.append(dict(i=i, lo=lo, hi=hi, pad=pad))
+        release('source_readback')
+        _decode(wav, observations, root)
+    return dict(sha=sha, pcm=pcm.hexdigest(), obs=observations,
+                transcript_sha256=text_digest(''.join(c['text'] for c in rows)))
+
+
+def _speech(text):
+    # A recording cannot decide between the two written personal pronouns.
+    return re.sub(r'[\W_]', '', text).replace('她', '他')
+
+
+def _supports(quote, reading):
+    q, s = _speech(quote), _speech(reading)
+    if len(q) < 8:
+        return False
+    if s.count(q) == 1:
+        return True
+    # Permit one extra function word in a single noisy read, never a
+    # substitution, omitted source word or change of number/polarity.
+    return any(s.count(q[:j]+extra+q[j:]) == 1
+               for extra in '啊嗯呃在的' for j in range(2, len(q)-1))
+
+
+def corroborated(rows, issues, obs):
+    """Evidence for another full review, never an override of a negative verdict."""
+    spans = _spans(rows, issues)
+    if not spans:
+        return False
+    for item, (a,b) in zip(issues, spans):
+        q = item['quote']
+        if (protected(dict(suspect_quote=q, reason=item['reason'])) or ACTION.search(q)
+                or VALUE.search(q) or re.search(r'百分之|千分之|[0-9%％]|毫克|剂量',q)
+                or re.search('否定|方向|金额|比例|数字|专有名词|归属|医疗|用量|风险条件|说话人',item['reason'])):
+            return False
+        offset = 0
+        for i in range(0,len(rows),3):
+            group = rows[i:i+3]
+            stop = offset + sum(len(c['text']) for c in group)
+            if offset <= a and b <= stop:
+                pair = _pair([r for r in obs if r.get('i') == i], group,
+                             round(rows[-1]['end']*16000))
+                if not pair:
+                    return False
+                readings = [r[k] for r in pair for k in ('sv','para')]
+                if (sum(_speech(s).count(_speech(q)) == 1 for s in readings) < 3
+                        or not all(_supports(q,s) for s in readings)):
+                    return False
+                break
+            offset = stop
+        else:
+            return False
+    return True
+
+
+def repairs(rows, issues, obs):
+    """Keep substitutions confined to a uniquely located disputed quotation."""
+    spans = _spans(rows, issues)
+    proposed, changes = correct(rows, obs)
+    for change in changes:
+        i = change['cue_index']
+        offset = sum(len(r['text']) for r in rows[:i])
+        if not any(a <= offset+change['char_start'] and offset+change['char_end'] <= b
+                   for a,b in spans):
+            return rows, []
+    return proposed, changes
