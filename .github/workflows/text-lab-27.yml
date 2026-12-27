@@ -1,0 +1,30 @@
+name: Text backend production validation
+on:
+  push:
+    branches: ['lab/readback-1227-check']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Confirm four failed sources and latest capacity
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/inputs.json" <<'END_OF_LIST'
+          [{"slug":"ly-1219-ba7e55","url":"https://m.weibo.cn/detail/5088631172369855","run":51998933664,"sourceDigest":"3cfa00cf1fc000a77d494ade16d97fb1cd64d220742b2e0a91c26d69ee612b8a"},{"slug":"ly-1219-4af4ba","url":"https://m.weibo.cn/detail/5179408110323005","run":51998956229,"sourceDigest":"b83e3ed8d9697ac82bd5b03a4bed707e2a6ecfaa4eb0bd5a070daac3584fe8a6"},{"slug":"ly-1219-6fcc6e","url":"https://m.weibo.cn/detail/5324948119751828","run":52000327174,"sourceDigest":"1db23c087c25430f8f2126221f3cd901a244d1f1cb12d360dca9255f420cc5ab"},{"slug":"ly-1219-96c94e","url":"https://m.weibo.cn/detail/5184421784192095","run":52000306739,"sourceDigest":"a4632f5bbe190e2811936a3caefa786ad427418110c3be4f6fd72a3a48f6db0e"}]
+          END_OF_LIST
+          python -u scripts/text_lab_27.py --min-sha b9fd41ea4abf96c37c426af0edb67142363e67d5 --inputs "$RUNNER_TEMP/inputs.json" 
