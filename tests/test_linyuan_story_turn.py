@@ -88,3 +88,29 @@ def test_audience_member_is_not_a_company_and_cannot_authorize_forecasts():
             subject_quote=subject,event_quote=event,detail_quote=detail,transcript_sha256=digest(text)))
         changed=market_event([dict(text=text,start=0,end=33)],pick)
         assert changed['story_selection']['kind']==kind
+
+
+@pytest.mark.parametrize('bad',['none','warning','unbound','inside','joined','revised','short','repeated'])
+def test_complete_followup_between_two_disputed_turns(bad):
+    lines=['前面那句指代有误。','现在我们经常讨论什么时候应该做决定。',
+           '选择产品的时候怎么判断要继续还是停止呢？',
+           '我自己有过这样的经历。','那时我一直拿着没动。','我还留着当年的单据。',
+           '好，今天嘉宾分享了这些经历，结尾称谓有误。']
+    if bad=='warning':lines[-1]='好，今天嘉宾分享了这些经历，但要注意风险。'
+    if bad=='repeated':lines[3]=lines[0]
+    rows=[dict(start=i*7,end=i*7+6,text=t) for i,t in enumerate(lines)]
+    if bad=='joined':rows[-1]['start']=rows[-2]['end']
+    if bad=='short':
+        for r in rows:r.update(start=r['start']/2,end=r['end']/2)
+    claim=dict(version=VERSION,subject_quote=lines[3],event_quote=lines[4],detail_quote=lines[5],
+               kind='personal_story',transcript_sha256=digest(''.join(lines)))
+    pick=dict(start=0,end=6,story_selection=claim,selection_method='source_question_answer_v2')
+    issues=[dict(quote=lines[0]),dict(quote=lines[-1])]
+    if bad=='unbound':issues[0]['quote']='未出现的另一句。'
+    if bad=='inside':issues.append(dict(quote=lines[4]))
+    if bad=='revised':rows[0]['text']='修改过的文字。'
+    result=recover(rows,pick,issues)
+    assert bool(result)==(bad=='none')
+    if result:
+        assert result[0]==rows[1:-1]
+        assert result[1]['story_selection']['transcript_sha256']==digest(''.join(lines[1:-1]))

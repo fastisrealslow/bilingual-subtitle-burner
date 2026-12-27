@@ -220,6 +220,59 @@ def _unresolved_ambiguity(reason, term):
     return term.count(left + right) != 1 or bool(re.search(r'[两半勿别莫禁止买卖]', left + right))
 
 
+def _repeated_phrase(rows, item, span, obs):
+    """Two clear verdicts. Verify the completed word and surrounding clause.
+
+    The first attempt at a repeated word may contain a stumble. Do not change
+    the original text, supply a new word or reinterpret a substantive dispute.
+    """
+    from transcript_audit import CRITICAL_TOKEN
+    reason, quote = item['reason'], item['quote']
+    if (_critical(item) or not re.search('不影响(?:理解|整体理解|核心意思)', reason)
+            or not re.search('无需(?:听音|复听|听取音频)', reason)
+            or re.search('可能|疑|歧义|歧意|误|不清|不明|错误|混淆|矛盾|风险|否定|专名|实体|歪曲|相反|存争议', reason)):
+        return []
+    terms = re.findall(r"""['"“「‘]([一-鿿]{2,4})\1['"”」’](?:是|为|属于|存在)?(?:口语)?重复""", reason)
+    if len(terms)!=1:
+        return []
+    word=terms[0]
+    if (CRITICAL_TOKEN.search(word) or re.search('买|卖|涨|跌|增|减|风险|药|剂量|禁止|建议|保证|必须|否认|仅限',word)
+            or quote.count(word*2)!=1 or quote.count(word)!=2):
+        return []
+    left,right=map(_speech,quote.split(word*2))
+    if min(len(left),len(right))<6:
+        return []
+    i,end,extra=_bounds(rows,span)
+    pair=_pair([r for r in obs if r.get('i')==i
+                and r.get('sentence_end')==(end if extra else None)],
+               rows[i:end],round(rows[-1]['end']*16000))
+    if not pair:
+        return []
+    # Require the same local audio in both windows from both recognizers.
+    readings=[_speech(r[k]) for r in pair for k in ('sv','para')]
+    excerpts=[]
+    for line in readings:
+        if line.count(left)!=1 or line.count(right)!=1:
+            return []
+        middle=line.split(left)[1].partition(right)
+        if not middle[1]:
+            return []
+        excerpts.append(middle[0])
+    if len(set(excerpts))!=1:
+        return []
+    spoken=excerpts[0].rstrip('嗯呃啊')
+    if not spoken.endswith(word):
+        return []
+    first=spoken[:-len(word)]
+    if first!=word:
+        if (len(first)!=len(word)+1 or first[0]!=word[0] or first[-1]!=word[-1]
+                or not any(first[:j]+first[j+1:]==word for j in range(1,len(first)-1))
+                or CRITICAL_TOKEN.search(first) or re.search('买卖|[买卖涨跌增减防禁勿须应别莫]|条件|风险',first)):
+            return []
+    return [dict(term=word*2,source_context=left+excerpts[0]+right,reads=4,
+                 basis='repeated_word_with_clear_completion')]
+
+
 def confirmed_restarts(rows, proof, audit, obs):
     """Recognize an explicitly non-blocking spoken restart, with no text edit.
 
@@ -237,6 +290,10 @@ def confirmed_restarts(rows, proof, audit, obs):
     spans = _spans(rows, issues)
     if not spans or [r['quote'] for r in issues] != proof.get('issues'):
         return []
+    if len(issues)==1:
+        repetition=_repeated_phrase(rows,issues[0],spans[0],obs)
+        if repetition:
+            return repetition
     matches = []
     for item,(a,_) in zip(issues,spans):
         reason, quote = item['reason'],item['quote']
