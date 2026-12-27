@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798415134,
+  "updated_at": 1798415400,
   "inventory_updated_at": 1798415120,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9034,
+      "shortfall": 966
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 24,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -962,7 +962,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798415131,
+    "updated_at": 1798415397,
     "records": 25780,
     "video_records": 23083,
     "initial_candidates": 239,
@@ -1073,7 +1073,7 @@
   },
   "counts": {
     "complete": 276,
-    "failed": 4208,
+    "failed": 4209,
     "paused": 12,
     "interrupted": 50,
     "excluded": 143,
@@ -1081,8 +1081,7 @@
     "experiment_fallback": 219,
     "ready": 218,
     "retry_queued": 8,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -94323,11 +94322,11 @@
     },
     {
       "slug": "ly-story-c08bb255156f87",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（房子有风险不投）、理由（资金都往上面投、直觉不对劲儿）、结论（今天新质生产领域没有这种现象，投资非常审慎）均有完整表述，自然收束；原文问题：[[\"你说几年前，大概在一五一六年，我都是房子有风险有风险，我们不投。\", \"「一五一六年」疑似「一五、一六年」或「一五年一六年」的口语连读，具体年份存在同音歧义，但不影响核心判断（几年前房子有风险不投）的理解\"], [\"甚至很多投这些东西呢，那时候提出了是有砖头有石头，我们都要投，对吧？\", \"「提出了是有砖头有石头」表述不自然，疑似「提出来是有砖头有石头」或「提出来就是砖头石头」，语义上指当时有人主张投实物资产，虽表述粗糙但不妨碍理解核心对比\"], [\"所有的资资金都往上面投。\", \"「资资金」为口吃重复，属正常口语现象，不影响理解\"]]",
       "signature": {
         "ts": 1798408895,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94337,7 +94336,7 @@
       "run_id": 52178026786,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52178026786",
       "run_started_at": "2026-12-27T22:01:35Z",
-      "run_updated_at": "2026-12-27T22:01:44Z"
+      "run_updated_at": "2026-12-27T23:14:36Z"
     }
   ],
   "runs": {
@@ -146934,14 +146933,31 @@
     },
     "ly-story-c08bb255156f87": {
       "id": 52178026786,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-27T22:01:35Z",
-      "updated_at": "2026-12-27T22:01:44Z",
+      "updated_at": "2026-12-27T23:14:36Z",
       "run_started_at": "2026-12-27T22:01:35Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52178026786",
       "run_number": 8147,
       "display_title": "中文源出片 · ly-story-c08bb255156f87"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 22,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.13636363636363635,
+    "required_at_current_total": 14,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-20T23:50:00+00:00",
+      "end": "2026-12-27T23:50:00+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
