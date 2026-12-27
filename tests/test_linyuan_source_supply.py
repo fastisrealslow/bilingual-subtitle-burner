@@ -285,7 +285,8 @@ def test_publisher_uses_later_live_part_and_keeps_earlier_audio_artifact(monkeyp
     today=time.strftime('%Y-%m-%d',time.gmtime(time.time()+8*3600))
     entry=dict(slug='mother',published_parts=0,ts=time.time(),source_url='')
     state=dict(dispatched=[entry],published={},daily_publish=dict(date=today,count=0))
-    metas=[dict(final=f'final_{i}.mp4',title=f'林园：完整观点{i}',
+    digest=hashlib.sha256(b'unit-test-video').hexdigest()
+    metas=[dict(fingerprints=dict(sha256=digest),final=f'final_{i}.mp4',title=f'林园：完整观点{i}',
                 render_mode='audio_card' if i==0 else 'live_video_card') for i in range(2)]
     reserve=payload([dict(index=i,status='verified',render_mode=m['render_mode'])
                      for i,m in enumerate(metas)])
@@ -309,8 +310,15 @@ def test_publisher_uses_later_live_part_and_keeps_earlier_audio_artifact(monkeyp
         (dest/'final_1.mp4').write_bytes(b'unit-test-video')
         return True
     monkeypatch.setattr(fc,'gh',gh)
-    monkeypatch.setattr(fc,'load_state',lambda:state)
-    monkeypatch.setattr(fc,'save_state',lambda value:None)
+    # Real writes and reads cross a JSON boundary. A mutation on a staged
+    # copy must not be mistaken for a committed remote receipt.
+    def save(value):
+        snapshot=json.loads(json.dumps(value))
+        state.clear()
+        state.update(snapshot)
+        return True
+    monkeypatch.setattr(fc,'load_state',lambda:fc.StateSnapshot(json.loads(json.dumps(state))))
+    monkeypatch.setattr(fc,'save_state',save)
     monkeypatch.setattr(fc,'_collect_source_rejections',lambda value:0)
     monkeypatch.setattr(fc,'download_inventory_part',download)
     monkeypatch.setattr(fc,'mp4_duration',lambda path:180)
@@ -324,6 +332,7 @@ def test_publisher_uses_later_live_part_and_keeps_earlier_audio_artifact(monkeyp
     monkeypatch.setattr(fc.subprocess,'run',lambda *a,**kw:SimpleNamespace(
         returncode=0,stdout='BV1234567890',stderr=''))
     assert fc.publish_handler(dict(force_publish=True))['published']==1
+    entry=state['dispatched'][0]
     assert entry['published_parts']==0
     assert entry['processed_part_indices']==[1]
     assert state['published']['mother']['parts'][0]['part_index']==1
