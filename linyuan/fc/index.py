@@ -2542,11 +2542,59 @@ def fixed_panel_size_valid(framing, crop):
         return False
 
 
+def _large_picture_landscape_ready(meta):
+    """Verify the wide rendition of the current large portrait window.
+
+    A verified inventory projection retains both motion measurements, but
+    only the complete delivery carries the input plate and corner review.
+    Require those again when the actual package is opened for publication.
+    """
+    import presentation
+    source=presentation.PORTRAIT_LARGE_LIVE_REGION
+    w=4*round(source['width']*720/source['height']/4)
+    area=dict(x=(1280-w)//2,y=0,width=w,height=720)
+    captions=dict(x=area['x']+16,y=584,width=w-32,height=136)
+    layout=meta.get('layout_proof') or {}
+    proof=meta.get('final_live_identity') or {}
+    sha=(meta.get('fingerprints') or {}).get('sha256')
+    if (meta.get('interview_context') or meta.get('layout_review_only')
+            or layout.get('template')!='landscape-live-in-picture-v1'
+            or layout.get('mode')!='landscape' or layout.get('subtitle_position')!='in_picture'
+            or layout.get('canvas')!=dict(width=1280,height=720)
+            or layout.get('live_region')!=area or layout.get('subtitle_region')!=captions
+            or layout.get('subtitle_max_lines') not in (1,2)
+            or proof.get('identity_region')!=area or proof.get('primary_face') is not True
+            or proof.get('sampling_scope')!='whole_timeline'
+            or not re.fullmatch('[0-9a-f]{64}',str(sha)) or proof.get('media_sha256')!=sha
+            or not final_person_verified(meta,delivery=True)):
+        return False
+    for key,window in [('full_window_motion',area),('motion',dict(area,height=captions['y']))]:
+        measured=proof.get(key) or {}
+        if (measured.get('passed') is not True or measured.get('version')!=2026091201
+                or measured.get('window')!=window):return False
+    if 'landscape_reframe' not in meta and 'presentation_version' not in meta:
+        return (meta.get('status')=='verified' and meta.get('sha256')==sha
+                and meta.get('motion')==proof['motion'])
+    frame=meta.get('landscape_reframe') or {}
+    audit=meta.get('corner_review') or {}
+    fingerprints=[frame.get('input_sha256'),frame.get('source_plate_sha256'),
+                  audit.get('caption_free_plate_sha256'),sha]
+    return (frame.get('version')==6 and frame.get('style')=='quiet'
+            and frame.get('source_window')==source and frame.get('output_window')==area
+            and frame.get('subtitle_timing_preserved') is True
+            and audit.get('media_sha256')==sha and audit.get('passed') is True
+            and audit.get('ocr_scope')=='whole_picture_before_generated_captions'
+            and all(isinstance(h,str) and re.fullmatch('[0-9a-f]{64}',h) for h in fingerprints)
+            and len(set(fingerprints))==4)
+
+
 def portrait_release_ready(meta):
     """Use the encoded canvas, never the requested layout or the cover version."""
     try:
         size = meta.get('resolution') or {}
         live = meta.get('render_mode') == 'live_video_card'
+        if live and (size.get('width'),size.get('height'))==(1280,720):
+            return _large_picture_landscape_ready(meta)
         if not live and size.get('width',0) >= size.get('height',0):
             return True
         if not live or (size.get('width'),size.get('height')) != (720,1280):
