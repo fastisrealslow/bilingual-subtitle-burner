@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798372968,
+  "updated_at": 1798373149,
   "inventory_updated_at": 1798372956,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9020,
+      "shortfall": 980
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -962,7 +962,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798372966,
+    "updated_at": 1798373146,
     "records": 25741,
     "video_records": 23047,
     "initial_candidates": 239,
@@ -1073,9 +1073,9 @@
   },
   "counts": {
     "complete": 275,
-    "failed": 4199,
+    "failed": 4200,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 142,
     "validation_failed": 42,
     "experiment_fallback": 218,
@@ -94124,11 +94124,11 @@
     },
     {
       "slug": "ly-1121-e719d1",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "完整观点验收未通过：standalone_opening；完整性理由：无结构不完整问题。嘉宾回答从布局时间到投资范围到策略，表达完整自然结束。；原文问题：[[\"嗯啊，只只那是只卖不买，只只只买不卖。\", \"「只只那是只卖不买，只只只买不卖」中「只卖不买」与「只买不卖」前后矛盾，口吃/重复导致核心投资方向（买入还是卖出）存在歧义，实际妨碍理解，需听音确认。\"], [\"对凌云老师分析说：这个未来大健康行业，这个可能会随着人口基数的变化产生一些投资机会，大家可以审慎的观察一下，怎么跟上林元老师的这个节奏。\", \"「凌云老师」与嘉宾「林园」不一致，「林元老师」与「林园」不一致，均为同音疑点，影响对人物身份的识别。\"]]",
       "signature": {
         "ts": 1798366155,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -146623,5 +146623,22 @@
       "run_number": 8131,
       "display_title": "中文源出片 · ly-1121-e719d1"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 20,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.15,
+    "required_at_current_total": 12,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-20T12:05:49+00:00",
+      "end": "2026-12-27T12:05:49+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
