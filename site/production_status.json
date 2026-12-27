@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798330608,
+  "updated_at": 1798330875,
   "inventory_updated_at": 1798330595,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 8992,
+      "shortfall": 1008
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 24,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 10,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -951,7 +951,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798330605,
+    "updated_at": 1798330872,
     "records": 25651,
     "video_records": 22958,
     "initial_candidates": 238,
@@ -1062,7 +1062,7 @@
   },
   "counts": {
     "complete": 272,
-    "failed": 4188,
+    "failed": 4187,
     "paused": 12,
     "interrupted": 50,
     "excluded": 138,
@@ -1071,7 +1071,7 @@
     "ready": 224,
     "retry_queued": 8,
     "unknown": 2,
-    "running": 1
+    "running": 2
   },
   "tasks": [
     {
@@ -93609,24 +93609,6 @@
       "run_updated_at": "2026-12-26T21:05:50Z"
     },
     {
-      "slug": "ly-1218-b13573",
-      "status": "failed",
-      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-      "signature": {
-        "ts": 1798318615,
-        "failed": true,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": null,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 52007552248,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52007552248",
-      "run_started_at": "2026-12-26T20:56:55Z",
-      "run_updated_at": "2026-12-26T21:01:18Z"
-    },
-    {
       "slug": "ly-1218-1154bd",
       "status": "failed",
       "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（阿里巴巴投资者亏损）、理由（发行价炒高→高位买入→强制私有化按发行价→全部亏损）和结论（都是亏损的记录）在片内完整呈现，无切断或未回答的新问题。；原文问题：[[\"他说：他儿子的妈，阿里巴巴亏了七八千万，那是深圳的老股民啊，很有钱的人，是吧？\", \"「他儿子的妈」表述明显不自然，疑为同音误识别（如「他儿子他妈」或「他儿子他妈的」等），该实体指代不清，可能影响对故事人物关系的理解，需听音确认。\"]]",
@@ -93895,6 +93877,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52026167190",
       "run_started_at": "2026-12-26T23:39:07Z",
       "run_updated_at": "2026-12-26T23:44:09Z"
+    },
+    {
+      "slug": "ly-1218-b13573",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798330812,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 52030677900,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52030677900",
+      "run_started_at": "2026-12-27T00:20:12Z",
+      "run_updated_at": "2026-12-27T00:20:21Z"
     }
   ],
   "runs": {
@@ -146006,14 +146006,14 @@
       "display_title": "中文源出片 · ly-1219-ba7e55"
     },
     "ly-1218-b13573": {
-      "id": 52007552248,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-26T20:56:55Z",
-      "updated_at": "2026-12-26T21:01:18Z",
-      "run_started_at": "2026-12-26T20:56:55Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52007552248",
-      "run_number": 8073,
+      "id": 52030677900,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-27T00:20:12Z",
+      "updated_at": "2026-12-27T00:20:21Z",
+      "run_started_at": "2026-12-27T00:20:12Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52030677900",
+      "run_number": 8090,
       "display_title": "中文源出片 · ly-1218-b13573"
     },
     "ly-1218-b9b1de": {
@@ -146236,5 +146236,22 @@
       "run_number": 8085,
       "display_title": "中文源出片 · ly-1226-11b16b"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 23,
+    "at_least_120s": 4,
+    "unknown_or_conflicting": 0,
+    "share": 0.17391304347826086,
+    "required_at_current_total": 14,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-20T00:21:15+00:00",
+      "end": "2026-12-27T00:21:15+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
