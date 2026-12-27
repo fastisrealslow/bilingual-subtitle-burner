@@ -1,0 +1,31 @@
+name: Text backend production dispatch
+on:
+  push:
+    branches: ['lab/readback-1227-field32a']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  check:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Confirm failed field sources and latest capacity
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install -q jieba==0.42.1 setuptools==80.9.0 requests
+          cat > "$RUNNER_TEMP/inputs.json" <<'END_OF_LIST'
+          [{"slug":"ly-1214-1ab78c","url":"https://m.weibo.cn/detail/5201829061465473","run":52070001624,"sourceDigest":"bbe8e93ad122b1870744971b54de67f8937cea7e20e5d3f154c6e0be4bce7098"}]
+          END_OF_LIST
+          python -u scripts/text_lab_27.py --min-sha 8514bfd26a1ab947e1d6cb9c1a113aabe4085fd7 --inputs "$RUNNER_TEMP/inputs.json" --apply
