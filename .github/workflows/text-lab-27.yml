@@ -1,0 +1,30 @@
+name: Text backend production dispatch
+on:
+  push:
+    branches: ['lab/readback-1227-field31a']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  check:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Confirm failed field sources and latest capacity
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/inputs.json" <<'END_OF_LIST'
+          [{"slug":"ly-1214-e40736","url":"https://m.weibo.cn/detail/5232505550806632","run":49201099827,"sourceDigest":"beab0e8b212b485fd034235672d877f3c6a23cd1b27aa7dae1b7c81e858ea372"},{"slug":"ly-1121-e719d1","url":"https://m.weibo.cn/detail/5306100496991735","run":44847916714,"sourceDigest":"205ade54672489c0b05efc93ce57671e95b6e09601b7f4d9932f14a82de69671"},{"slug":"ly-1218-0896f0","url":"https://m.weibo.cn/detail/5260747111141288","run":50382788841,"sourceDigest":"414209882994332f9c367d4da2896392dd7f0fe3d2632da6c563580a0875d54b"},{"slug":"ly-1214-1ab78c","url":"https://m.weibo.cn/detail/5201829061465473","run":49322520065,"sourceDigest":"bbe8e93ad122b1870744971b54de67f8937cea7e20e5d3f154c6e0be4bce7098"},{"slug":"ly-1214-3e4c68","url":"https://m.weibo.cn/detail/5268439028729797","run":49391870719,"sourceDigest":"8644edb86cc64a60b3647b9ee5ac42347d0f501da856c392b8fec48a4a1b49fe"},{"slug":"ly-1214-9ef0a0","url":"https://m.weibo.cn/detail/5146753678709965","run":49359226621,"sourceDigest":"032bcfdd02d4500e44c6aa0ba4f73305c2361e299bdc4a813625766062d1da79"}]
+          END_OF_LIST
+          python -u scripts/text_lab_27.py --min-sha 4c22297f5ec5d4ec62d492aa34e54b1f2c320c59 --inputs "$RUNNER_TEMP/inputs.json" --apply
