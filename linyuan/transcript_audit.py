@@ -20,6 +20,15 @@ ENTITY_CONTAMINATION = re.compile(
     r'(?:专名|专有名词|公司名|企业名|人名|机构名)(?:识别)?(?:污染|错写|乱码|粘连|错误|疑点)')
 
 
+# After an independent retry, an exact quote may still have the wrong
+# category. Preserve concrete objections as negative evidence only. A
+# mere stylistic comment, a fabricated quote or a guessed ID cannot bind.
+MISLABELLED_FACT = re.compile(
+    r'(?:专名|人名|公司名|机构名|企业名|年份|金额|剂型|单位|否定词)[^。！？]{0,48}'
+    r'(?:识别为|错写|不一致|误识|误转写|识别污染|疑为|无法确定|不明|混淆)|'
+    r'(?:误识别|疑为|不一致|无法确定)[^。！？]{0,32}(?:专名|公司名|年份|人名|金额|剂型|否定词)')
+
+
 def bind_layout_quote(quote,unit):
     """Bind a NEGATIVE quote with Latin/CJK layout spaces, never edit source.
 
@@ -252,6 +261,11 @@ def review(text, speaker, model, call, path, *, observations=None, model_digest=
                         bound.append({**evidence,'kind':'unintelligible_term',
                             'reported_kind':item['kind'],
                             'kind_binding':'explicit_entity_contamination_negative_only'})
+                        continue
+                    if attempt and MISLABELLED_FACT.search(reason):
+                        bound.append({**evidence,'kind':'unintelligible_term',
+                            'reported_kind':item['kind'],
+                            'kind_binding':'mislabelled_fact_negative_only'})
                         continue
                     independent_evidence_retry=True
                     invalid.append({**evidence,'invalid_reason':

@@ -500,6 +500,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     interval=(guest_panel.PoseInterval(fps,count,similarity)
               if pane and not backdrop and threshold==.363 else None)
 
+    frame_identity=None
     def evidence(error=None):
         proof=dict(engine='yunet_sface_per_frame_cpu',source_start=start,duration=duration,
             source_first_frame=first_frame,encoded_duration=encoded/fps,
@@ -552,6 +553,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                 samples.append(dict(file=name,source_time=(first_frame+index)/fps))
             if frame is not None:
                 cv2.imwrite(str(directory/'failure.jpg'),frame)
+            if frame_identity is not None and frame_identity['frame']==first_frame+n:
+                proof['failure_identity']=frame_identity
             proof.update(error=str(error),failure_source_time=(first_frame+n)/fps,
                 failure_relative_time=n/fps,last_target_source_time=last_target_time,
                 consecutive_no_face_seconds=blank_streak/fps,
@@ -641,7 +644,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     tight=guest_window(geometry.get('samples',[]),source_exclusions,width,height,output_size)
                 if framing.pending_cut:
                     tight=None
-                detected=faces(frame);small_target=False;dip=None
+                detected=faces(frame);small_target=False;dip=None;identity_matches=0
                 for face in detected:
                     try:
                         feature=recognizer.feature(recognizer.alignCrop(frame,face))
@@ -650,6 +653,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     except cv2.error:
                         continue
                     if score>=threshold:
+                        identity_matches+=1
                         edge=float(min(face[2:4]))
                         largest_target_short_edge=max(largest_target_short_edge,edge)
                         small_target=small_target or edge<96
@@ -665,6 +669,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     elif participant is not None:
                         other_score=float(recognizer.match(participant,feature,cv2.FaceRecognizerSF_FR_COSINE))
                         if other_score>=threshold:other_candidates.append((other_score,face))
+                frame_identity=dict(frame=first_frame+n,detected=len(detected),
+                    matched=identity_matches,eligible=len(candidates),guest_only=guest_only,
+                    output_size=list(output_size))
                 small_target_frames+=int(small_target and not candidates)
                 if guest_only and len(candidates)!=1 and dip is None:
                     exc=ValueError('该镜头未核实林园，不能切换到其他人')

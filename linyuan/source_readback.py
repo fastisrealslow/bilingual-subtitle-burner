@@ -1,4 +1,5 @@
 """Second opinions on disputed, timed text. Never grants content approval."""
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -9,28 +10,50 @@ import wave
 
 from audio_consensus import _pair, correct
 from audio_preprocessing import asr_args, policy
+from editorial_evidence import sentences
 from editorial_policy import text_digest
 from transcript_impact import protected, ACTION, VALUE
 
 
 def _spans(rows, issues):
+    """Keep one entry per objection. Only evidence collection may skip None."""
     text = ''.join(c['text'] for c in rows)
     if not issues:
         return []
+    # Use the reviewer's sentence boundaries. Repeated punctuation can leave
+    # gaps between units, so their lengths alone do not give source offsets.
+    units = []
+    cursor = 0
+    for unit in sentences(text):
+        start = text.index(unit, cursor)
+        cursor = start + len(unit)
+        units.append((start, cursor))
     spans = []
     for item in issues:
+        spans.append(None)
+        if not isinstance(item, dict):
+            continue
         q = item.get('quote')
         term = item.get('suspect_quote', q)
         if (not isinstance(q, str) or not q or not isinstance(term, str) or not term or term not in q
-                or not item.get('reason') or text.count(q) != 1):
-            return []
-        spans.append((text.index(q), text.index(q) + len(q)))
+                or not isinstance(item.get('reason'), str) or not item['reason'].strip()):
+            continue
+        if 'sentence_id' in item:
+            ident = item['sentence_id']
+            if type(ident) is int and 0 <= ident < len(units):
+                a,b = units[ident]
+                if text[a:b] == q:
+                    spans[-1] = (a,b)
+        else:
+            start = text.find(q)
+            if start >= 0 and start == text.rfind(q):
+                spans[-1] = (start, start + len(q))
     return spans
 
 
 def windows(rows, issues):
     """Only decode implicated groups. Both widths refer to the same source clock."""
-    spans = _spans(rows, issues)
+    spans = [span for span in _spans(rows, issues) if span is not None]
     offset = 0
     for i in range(0, len(rows), 3):
         group = rows[i:i+3]
@@ -59,7 +82,7 @@ def _bounds(rows, span):
 def _critical(item):
     q = item['quote']
     term = item.get('suspect_quote',q)
-    return (protected(dict(suspect_quote=term,reason=item['reason']))
+    return (protected(dict(item,suspect_quote=term))
             or ACTION.search(q) or VALUE.search(q)
             or re.search(r'百分之|千分之|[0-9%％]|毫克|剂量|[买卖]|(?:不|没|无|未|非|禁止|勿|莫)', q)
             or re.search('否定|方向|金额|比例|数字|专有名词|归属|医疗|用量|风险条件|说话人',item['reason']))
@@ -69,7 +92,11 @@ def _decode(wav, observations, root):
     import numpy as np
     from sherpa_onnx import OfflineRecognizer
     from number_readback import prepare
-    prepare(root)
+    # Only mark complete after both pinned archives have passed verification.
+    ready = root/'models-ready'
+    if not ready.exists():
+        prepare(root)
+        ready.touch()
     for name in ('sv', 'para'):
         folder = root/name
         opts = dict(tokens=str(folder/'tokens.txt'), num_threads=4, provider='cpu')
@@ -92,24 +119,37 @@ def _decode(wav, observations, root):
 
 def observe(src, rows, issues, work, sha, release):
     indices = [(i,min(len(rows),i+3),False) for i in windows(rows,issues)]
-    for span, item in zip(_spans(rows,issues),issues):
+    spans = _spans(rows,issues)
+    for span, item in zip(spans,issues):
+        if span is None:
+            continue
         bounds = _bounds(rows,span)
         if bounds[2] and bounds not in indices and not _critical(item):
             indices.append(bounds)
     if not indices or len(indices) > 16 or not re.fullmatch('[0-9a-f]{64}', sha or ''):
         raise ValueError('Unbound audio windows')
-    with Path(src).open('rb') as fh:
+    evidence = _observe_windows(src, rows, indices, work, sha, release)
+    if None in spans:
+        return dict(evidence, unresolved_issue_indices=[i for i,s in enumerate(spans) if s is None])
+    return evidence
+
+
+def _file_key(path):
+    stat = path.stat()
+    return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns
+
+
+@lru_cache(maxsize=1)
+def _session(job, src, identity, sha, expected, filters, models):
+    """One private temporary PCM per worker. Never persist a review decision."""
+    with src.open('rb') as fh:
         if hashlib.file_digest(fh, 'sha256').hexdigest() != sha:
             raise ValueError('Source changed')
-    chunks = json.loads((work/'asr_raw_chunks.json').read_text())
-    digests = {r.get('source_pcm_sha256') for r in chunks}
-    if len(digests) != 1 or not next(iter(digests)):
-        raise ValueError('No common recognition clock')
-    with tempfile.TemporaryDirectory() as d:
-        root = Path(d)
-        wav = root/'source.wav'
+    folder = tempfile.TemporaryDirectory(prefix='source-readback-')
+    try:
+        wav = Path(folder.name)/'source.wav'
         subprocess.run(['ffmpeg','-v','error','-i',str(src),'-vn','-ar','16000',
-                        *asr_args(policy(sha)), '-c:a','pcm_s16le',str(wav)], check=True, timeout=180)
+                        *filters, '-c:a','pcm_s16le',str(wav)], check=True, timeout=180)
         pcm = hashlib.sha256()
         with wave.open(str(wav)) as raw:
             if (raw.getframerate(), raw.getnchannels(), raw.getsampwidth()) != (16000, 1, 2):
@@ -117,23 +157,60 @@ def observe(src, rows, issues, work, sha, release):
             size = raw.getnframes()
             while block := raw.readframes(160000):
                 pcm.update(block)
-        if pcm.hexdigest() not in digests:
+        if pcm.hexdigest() != expected or _file_key(src) != identity:
             raise ValueError('Recognition audio changed')
-        observations = []
-        for i,end,extra in indices:
-            group = rows[i:end]
-            for pad in (1, 3):
-                lo = max(0, round((group[0]['start'] - pad)*16000))
-                hi = min(size, round((group[-1]['end'] + pad)*16000))
-                if not 0 <= lo < hi <= size or hi-lo > 45*16000:
-                    raise ValueError('Invalid time range')
-                entry = dict(i=i, lo=lo, hi=hi, pad=pad)
-                if extra:
-                    entry['sentence_end'] = end
-                observations.append(entry)
+        return folder, wav, _file_key(wav), size, {}
+    except Exception:
+        folder.cleanup()
+        raise
+
+
+def _observe_windows(src, rows, indices, work, sha, release):
+    from number_readback import MODELS
+    chunks = json.loads((work/'asr_raw_chunks.json').read_text())
+    digests = {r.get('source_pcm_sha256') for r in chunks}
+    if len(digests) != 1 or not next(iter(digests)):
+        raise ValueError('No common recognition clock')
+    expected = digests.pop()
+    src = Path(src).resolve()
+    identity = _file_key(src)
+    folder, wav, stamp, size, cache = _session(
+        work.resolve(), src, identity, sha, expected, tuple(asr_args(policy(sha))),
+        tuple(sorted(MODELS.items())))
+    if not wav.is_file() or _file_key(wav) != stamp:
+        _session.cache_clear()
+        raise ValueError('Recognition audio changed')
+    observations, missing = [], {}
+    for i,end,extra in indices:
+        group = rows[i:end]
+        for pad in (1, 3):
+            lo = max(0, round((group[0]['start'] - pad)*16000))
+            hi = min(size, round((group[-1]['end'] + pad)*16000))
+            if not 0 <= lo < hi <= size or hi-lo > 45*16000:
+                raise ValueError('Invalid time range')
+            entry = dict(i=i, lo=lo, hi=hi, pad=pad)
+            if extra:
+                entry['sentence_end'] = end
+            observations.append(entry)
+            if (lo,hi) not in cache:
+                missing.setdefault((lo,hi), entry)
+    if missing:
         release('source_readback')
-        _decode(wav, observations, root)
-    return dict(sha=sha, pcm=pcm.hexdigest(), obs=observations,
+        _decode(wav, list(missing.values()), Path(folder.name))
+        if _file_key(wav) != stamp or _file_key(src) != identity:
+            _session.cache_clear()
+            raise ValueError('Recognition audio changed')
+        for key, row in missing.items():
+            values = tuple(row.get(k) for k in ('hash','sv','para'))
+            if all(isinstance(v,str) for v in values) and re.fullmatch('[a-f0-9]{64}',values[0]):
+                cache[key] = values
+    for item in observations:
+        evidence = cache.get((item['lo'],item['hi']))
+        if evidence:
+            item['hash'],item['sv'],item['para'] = evidence
+    while len(cache)>512:
+        cache.pop(next(iter(cache)))
+    return dict(sha=sha, pcm=expected, obs=observations,
                 transcript_sha256=text_digest(''.join(c['text'] for c in rows)))
 
 
@@ -157,7 +234,7 @@ def _supports(quote, reading):
 def corroborated(rows, issues, obs):
     """Evidence for another full review, never an override of a negative verdict."""
     spans = _spans(rows, issues)
-    if not spans:
+    if not spans or None in spans:
         return False
     for item, span in zip(issues, spans):
         if _critical(item):
@@ -179,7 +256,10 @@ def corroborated(rows, issues, obs):
 def repairs(rows, issues, obs):
     """Keep substitutions confined to a uniquely located disputed quotation."""
     spans = []
-    for item,(a,_) in zip(issues,_spans(rows,issues)):
+    bindings = _spans(rows,issues)
+    if None in bindings:
+        return rows, []
+    for item,(a,_) in zip(issues,bindings):
         q = item['quote']
         term = item.get('suspect_quote',q)
         if _critical(item) or q.count(term) != 1:
@@ -288,7 +368,7 @@ def confirmed_restarts(rows, proof, audit, obs):
         return []
     issues = proof.get('audio_issues')
     spans = _spans(rows, issues)
-    if not spans or [r['quote'] for r in issues] != proof.get('issues'):
+    if not spans or None in spans or [r['quote'] for r in issues] != proof.get('issues'):
         return []
     if len(issues)==1:
         repetition=_repeated_phrase(rows,issues[0],spans[0],obs)

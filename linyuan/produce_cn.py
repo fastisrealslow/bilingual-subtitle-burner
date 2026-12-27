@@ -6554,7 +6554,8 @@ def make_review_assets(final, out, suffix, duration_sec):
 
 
 def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None,identity_region=None,
-                               dialogue_footer=False, dialogue_region=None, story_motion_review=False):
+                               dialogue_footer=False, dialogue_region=None, story_motion_review=False,
+                               independent_dialogue=False):
     """Verify the actual moving window, excluding the template/reference portrait."""
     directory=Path(work)/f"final_identity{suffix}"
     directory.mkdir(exist_ok=True)
@@ -6562,12 +6563,15 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
     duration=float(probe(final,"format=duration"))
     times=target_times if target_times is not None else [duration*i/7 for i in range(1,7)]
     role_evidence={}
+    if independent_dialogue and dialogue_region is None:
+        raise VisualQualityError('独立对谈缺少完整原画复核区域')
     if dialogue_region is not None:
         if not dialogue_footer or target_times is not None or speaker!='林园' or identity_region is None:
             raise VisualQualityError('短插图对谈必须核验全片')
         from dialogue_roles import audit,midpoints
         ref=_download_speaker_reference(speaker,Path(work))
-        track=audit(final,dialogue_region,ref,_local_face_models(),max(.45,LOCAL_FACE_COSINE_THRESHOLD))
+        track=audit(final,dialogue_region,ref,_local_face_models(),max(.45,LOCAL_FACE_COSINE_THRESHOLD),
+                    allow_no_insert=independent_dialogue)
         if abs(track['samples']/track['fps']-duration)>.15:
             raise VisualQualityError('对谈解码时长不完整')
         # Preserve the six legacy observations. The independent, equal-bin
@@ -7036,6 +7040,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     # 质检与成片严格复用同一份清理计划，避免门禁验证 A、实际编码却执行 B。
     source_report = source_report or {}
     strategy = source_report.get("clean_strategy", "direct")
+    from field_framing import eligible as dialogue_eligible
+    independent_dialogue=dialogue_eligible(source_report,picks,story=story_treatment,
+        speaker=speaker,width=W,height=H,live=require_live_video,review=layout_review,
+        portrait=portrait_story,repair=os.environ.get('REPAIR_BVID'),
+        duration=cover_intervals[0][1]-cover_intervals[0][0])
+    dialogue_crop=None
     native_plan=None;interview_plan=None;participant_reference=None
     proposed_native=(reviewed_native_cleanup(source_report,W,H,
         cues[picks[0]['start']]['start'],cues[picks[0]['end']]['end'],
@@ -7069,6 +7079,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     native_landscape_detector,has_existing_subtitles,detect_corner_logos)
             except (VisualQualityError,ValueError,OSError,subprocess.SubprocessError) as exc:
                 print('[原片复核] 固定机位未通过，继续检查动态取景',str(exc)[:100],flush=True)
+        if independent_dialogue and not native_plan and not proposed_native:
+            from field_framing import lower_band_crop
+            dialogue_crop=lower_band_crop(work/f'native{suffix}'/'native-plan.json',W,H,*cover_intervals[0])
+            if dialogue_crop:
+                native_plan=selected_native_clean_plan(src,work/f'native-dialogue{suffix}',W,H,
+                    *cover_intervals[0],proposed_crop=dialogue_crop,caption_footer=True)
         if proposed_native and not native_plan:
             raise VisualQualityError('已确认原新闻字幕条残留；重新取景未通过，禁止复用旧原画方案')
         if native_plan:
@@ -7145,7 +7161,33 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 flag_review['second_pass']=extra['mic']
             if detect_corner_logos(native_preview,strict=True,frames=12):
                 raise VisualQualityError('选段原画仍有来源角标')
-            check_native_headroom(native_preview,crop_w,crop_h)
+            # A clean full-width conversation can be too wide for in-picture
+            # captions. Test the original composition before asking a single
+            # guest tracker to find a portrait window on a host cut.
+            if independent_dialogue and crop_w>2.1*crop_h and not proposed_native:
+                from field_framing import propose
+                from dialogue_roles import audit
+                def field_roles():
+                    return audit(native_preview,dict(width=crop_w,height=crop_h),
+                        _download_speaker_reference(speaker,work),_local_face_models(),
+                        max(.45,LOCAL_FACE_COSINE_THRESHOLD),preview=True,allow_no_insert=True)
+                proposal=propose(native_preview,crop_w,crop_h,native_landscape_detector,
+                    field_roles,lambda:verify_review_tiled_source_marks(native_preview,0,
+                        geometry_duration,work/f'dialogue-marks{suffix}.json'),
+                    work/f'dialogue-route{suffix}.json',source_sha256=source_report['source_sha256'],
+                    start=cover_intervals[0][0],duration=geometry_duration,
+                    geometry_reason=landscape_proof.get('reason'))
+                if proposal:
+                    landscape_proof={**landscape_proof,'dialogue_footer':proposal}
+                    (work / f'landscape_geometry{suffix}.json').write_text(
+                        json.dumps(landscape_proof,ensure_ascii=False,indent=2))
+                    source_report={**source_report,'use_caption_footer':True}
+                    dialogue_footer=True
+                    print('[横屏对谈] 原画双人、角色和来源标识预检通过，成片仍须逐帧复核',flush=True)
+            if dialogue_crop and not dialogue_footer:
+                raise VisualQualityError('现场对谈原画未通过双人核验，重新取景')
+            if not dialogue_footer:
+                check_native_headroom(native_preview,crop_w,crop_h)
         except (ValueError,VisualQualityError) as exc:
             # Only a deterministic picture rejection selects another framing.
             # Runtime/OCR outages remain recoverable errors, never approval.
@@ -7186,7 +7228,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             # in-picture captions. Keep it only as a last resort after the
             # established portrait tracker actually rejects the host cut.
             if (str(exc)=='选段横屏过宽，重新取景' and native_plan and not proposed_native
-                    and not layout_review and len(picks)==1 and speaker=='林园'
+                    and not independent_dialogue and not layout_review and len(picks)==1 and speaker=='林园'
                     and (landscape_proof or {}).get('reason')=='missing_or_multiple_faces'):
                 deferred_wide=(strategy, crop_w, crop_h, border_proof, native_plan, landscape_proof)
             strategy='audio_card';border_proof=None
@@ -7583,7 +7625,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 live_region=dict(x=0,y=0,width=final_w,height=int(final_h*.8)),
                 identity_region=dict(x=0,y=0,width=final_w,height=final_h),
                 **({'story_motion_review':True} if story_treatment and not dialogue_footer else {}),
-                **({'dialogue_footer':True,'dialogue_region':(
+                **({'dialogue_footer':True,'independent_dialogue':bool(proposal.get('independent')),
+                    'dialogue_region':(
                     proposal['source_region'] if proposal.get('role_review') else None)} if dialogue_footer else {}))
             live_checks['corner_review']=dict(version=2026091301,passed=True,sampled_frames=6,
                 media_sha256=_file_sha256(final),policy='platform_or_persistent_text')
@@ -8500,11 +8543,18 @@ def main():
     readback_parts=set()
     corner_attempted=readback_attempted=readback_accepted=False
     answer_retries=0
+    # Only collect measured failures here. Explore them after the existing
+    # story, normal and backup queues have all failed, without shifting ids.
+    failed_story_frames=[]
+    story_answer_parts=set()
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         if readback_accepted and ci in readback_parts:
             continue
-        baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start)
+        if ci in story_answer_parts and metas:
+            break
+        baseline_backup=(baseline_backup_start is not None and ci>=baseline_backup_start
+                         and ci not in story_answer_parts)
         # Story candidates keep priority. Only a mother with ZERO accepted
         # outputs tries its original normal candidates, stopping after one
         # baseline acceptance. Requested T and actual C remain separate.
@@ -8688,7 +8738,19 @@ def main():
                     continue
             from story_turn import framing_failure
             blocked_at=framing_failure(str(e))
-            if ((issues or blocked_at is not None) and not turn_cues and not baseline_backup and not queued
+            if (answer_route and not queued and not baseline_backup and profile()==TREATMENT
+                    and not metas and not selection_failures and not failure['retryable']
+                    and ci not in turn_cues and ci not in story_answer_parts
+                    and story_review.get('selection_completed') is True
+                    and len(preselected_picks or [])==1 and b-a+1==len(seg_cues)
+                    and preselected_picks[0].get('story_selection')):
+                from story_answer_retry import picture_blocked
+                root_pick=dict(preselected_picks[0],start=a,end=b)
+                if (root_pick in story_review.get('selected',[])
+                        and picture_blocked(e,seg_cues[0]['start'],seg_cues[-1]['end'])):
+                    failed_story_frames.append(root_pick)
+            if ((issues or blocked_at is not None) and not turn_cues and ci not in story_answer_parts
+                    and not baseline_backup and not queued
                     and editorial.CONTENT_POLICY=='reference_v1'
                     and automatic_only() and profile()==TREATMENT and args.require_live_video
                     and args.split_highlights and args.speaker=='林园' and not args.include_full
@@ -8879,6 +8941,27 @@ def main():
                         lo,hi=backup['start'],backup['end']
                         work_items.append((lo,hi,[{**backup,'start':0,'end':hi-lo}]))
                     checkpoint()
+            if (ci+1==len(work_items) and failed_story_frames and not metas and not story_answer_parts):
+                from story_answer_retry import candidate, unpublished, reselect, append_retries
+                try:
+                    inventory=json.loads(inventory_path.read_text())
+                    pending=[]
+                    for original in failed_story_frames:
+                        proposed=candidate(cues,original)
+                        if proposed:
+                            pending.append((original,proposed))
+                        if len(pending)==2:break
+                    def select_answer(original,proposed):
+                        if not unpublished(cues,proposed,source_report,os.environ.get('SOURCE_ORIGIN_URL',''),
+                                publication_state,inventory,verified_stock_ranges,story_selection_inputs,time.time()):
+                            return
+                        path=work/f"story_answer_retry_{original['start']}.json"
+                        return reselect(cues,proposed,original,story_call,path)
+                    story_answer_parts=append_retries(work_items,pending,select_answer)
+                    if story_answer_parts:
+                        print('[现场故事] 原有候选均未通过，新增完整回答独立复核',len(story_answer_parts),flush=True)
+                except (ValueError,KeyError,IndexError,TypeError,RuntimeError,OSError) as problem:
+                    print('[现场故事] 无法核实独立回答，保留原判',type(problem).__name__,flush=True)
             continue
         if m is not None:
             m["part"] = ci + 1
