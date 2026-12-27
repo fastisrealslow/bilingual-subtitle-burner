@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798362279,
+  "updated_at": 1798362453,
   "inventory_updated_at": 1798362266,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9014,
+      "shortfall": 986
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -962,7 +962,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798362276,
+    "updated_at": 1798362451,
     "records": 25739,
     "video_records": 23045,
     "initial_candidates": 239,
@@ -1073,9 +1073,9 @@
   },
   "counts": {
     "complete": 275,
-    "failed": 4192,
+    "failed": 4193,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 142,
     "validation_failed": 42,
     "experiment_fallback": 218,
@@ -94089,11 +94089,11 @@
     },
     {
       "slug": "ly-1214-1ab78c",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的回答从观点（关注锭剂）到理由（老字号历史、创新产品虽好但非投资重点）到结论（我还是喜欢锭剂）完整闭合。句7是主持人开启新话题的提问，不属于嘉宾回答，不影响完整性。；原文问题：[[\"但是我们作为一种投资者，我们还是关注他这个骗仔皇的盯记。\", \"「骗仔皇的盯记」应为「片仔癀的锭剂」，两处同音误识别影响理解：「骗仔皇」非真实品牌名，「盯记」非剂型名称，需听音确认。\"], [\"嗯，那我还是喜欢那个盯记。\", \"「盯记」应为「锭剂」，同上同音误识别，需听音确认具体指哪种剂型。\"]]",
       "signature": {
         "ts": 1798361021,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -146566,5 +146566,22 @@
       "run_number": 8109,
       "display_title": "中文源出片 · ly-1121-e719d1"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 20,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.15,
+    "required_at_current_total": 12,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-20T09:07:33+00:00",
+      "end": "2026-12-27T09:07:33+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
