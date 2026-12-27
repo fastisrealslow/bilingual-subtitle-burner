@@ -178,6 +178,8 @@ def test_mid_render_failure_keeps_exact_source_frames(tmp_path,monkeypatch,initi
     accepted_initial=initial_face and face_width>=96
     assert proof['failure_source_time']==pytest.approx(1.9 if accepted_initial else 1.8)
     assert proof['encoded_frames']==proof['decoded_frames']==(10 if accepted_initial else 9)
+    assert proof['failure_identity']==dict(frame=19 if accepted_initial else 18,detected=0,
+        matched=0,eligible=0,guest_only=False,output_size=[632,470])
     assert proof['consecutive_no_face_seconds']==pytest.approx(.8 if initial_face and face_width<96 else .9)
     assert proof['identity_matched_below_min_size_frames']==int(initial_face and face_width<96)
     assert proof['largest_identity_matched_short_edge']==(face_width if initial_face else 0)

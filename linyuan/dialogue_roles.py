@@ -1,4 +1,4 @@
-"""Independent, dense role check for conversations containing one brief insert.
+"""Independent, dense role check for conversations with at most one brief insert.
 
 All observations are in presentation order. No model features are persisted.
 A participant appearing with the verified guest never counts as the guest.
@@ -8,12 +8,14 @@ import math
 from pathlib import Path
 
 
-def classify(rows, fps, similarity, threshold):
+def classify(rows, fps, similarity, threshold, *, allow_no_insert=False):
     n=len(rows)
     if not (1<=fps<=60 and 20<=n/fps<=120 and .45<=threshold<=1):
         raise ValueError('对谈时长、帧率或阈值无效')
     missing=[i for i,r in enumerate(rows) if not r]
-    if (not missing or missing[0]==0 or missing[-1]==n-1
+    if not missing and not allow_no_insert:
+        raise ValueError('插图必须是对谈内部的单个短切镜')
+    if missing and (missing[0]==0 or missing[-1]==n-1
             or missing[-1]-missing[0]+1!=len(missing) or len(missing)>min(2*fps,.10*n)):
         raise ValueError('插图必须是对谈内部的单个短切镜')
     # Two independent views of a participant next to a directly matched guest.
@@ -54,7 +56,7 @@ def classify(rows, fps, similarity, threshold):
                 threshold=threshold,final_quality_approved=False)
 
 
-def audit(path, region, reference, models, threshold, *, preview=False):
+def audit(path, region, reference, models, threshold, *, preview=False, allow_no_insert=False):
     import cv2
     cap=cv2.VideoCapture(str(path))
     detector=cv2.FaceDetectorYN.create(str(models[0]),'',(320,320),score_threshold=.80,
@@ -100,7 +102,7 @@ def audit(path, region, reference, models, threshold, *, preview=False):
     finally:
         cap.release()
     if len(rows)!=expected:raise ValueError('对谈解码不完整')
-    return dict(**classify(rows,fps,similarity,threshold),
+    return dict(**classify(rows,fps,similarity,threshold,allow_no_insert=allow_no_insert),
                 reference_sha256=hashlib.sha256(Path(reference).read_bytes()).hexdigest(),
                 scope='preview_1fps' if preview else 'encoded_every_frame')
 
