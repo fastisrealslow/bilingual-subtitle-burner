@@ -187,6 +187,22 @@ def crop_box(face, width, height, ratio=632/470, exclusions=(), output_size=(632
         except ValueError:
             continue
     if candidates:return min(candidates,key=lambda row:row[0])[1]
+    # Adjacent scale presets can straddle a clean corridor. Only after
+    # those fail, search the remaining even-pixel sizes down to the real
+    # face + margins. An impossible source region cannot improve by zoom.
+    if exclusions and not geometry_obstruction(face,width,height,exclusions):
+        lower=max(minimum_h,h+max(8,h*.22)+2,(w+16)/ratio)
+        upper=min(height,max(h*2.1,minimum_h),width/ratio)
+        for ch in range(int(upper)//2*2,math.ceil(lower)-1,-2):
+            cw=int(ch*ratio)//2*2
+            if cw<output_size[0]/2 or cw<w+16:continue
+            left=max(0,min(width-cw,x+w/2-cw/2))
+            top=max(0,min(height-ch,y-h*.48))
+            try:
+                return avoid_overlays((int(left)//2*2,int(top)//2*2,cw,ch),
+                                      face,width,height,exclusions)
+            except ValueError:
+                continue
     raise ValueError('来源角标无法避开且保留完整人脸，须换取景或素材')
 
 
