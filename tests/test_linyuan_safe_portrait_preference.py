@@ -115,7 +115,9 @@ def test_same_complete_picture_and_final_gates_are_still_required():
     body=inspect.getsource(P._produce_one)
     assert "if not portrait_story and (proposed_native" in body
     assert "suffix=f'{suffix}_portrait'" in body
-    assert body.index("_picture_phase['copy_started']=True")<body.index('audit=audit_transcript(')
+    assert body.index("_picture_phase['copy_started']=True")<body.index('audit=_independent_transcript(')
+    assert 'audit=audit_transcript(' in inspect.getsource(P._independent_transcript)
+    assert 'audit=_independent_transcript(' in inspect.getsource(P._argument_with_readback)
     assert 'if strategy == "audio_card" and not use_live_video and require_live_video:' in body
     for check in ('render_tracked(','verify_live_region_after_render(',
                   'verify_prepared_live_motion(','verify_final_live_identity(','attach_proof('):

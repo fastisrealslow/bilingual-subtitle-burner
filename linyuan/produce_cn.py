@@ -6630,14 +6630,14 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
     return proof
 
 
-def verify_prepared_live_motion(tracked, proof_path):
+def verify_prepared_live_motion(tracked, proof_path, *, visible_rect=None):
     """Reject a static prepared window before expensive title/caption inference.
 
     This is additional early rejection only. The final, composed video still
     goes through verify_final_live_identity and the unchanged motion policy.
     """
     from live_motion import verify_window
-    rect=dict(x=0,y=0,width=632,height=470)
+    rect=visible_rect or dict(x=0,y=0,width=632,height=470)
     try:
         motion=verify_window(tracked,rect)
     except ValueError as exc:
@@ -6646,8 +6646,52 @@ def verify_prepared_live_motion(tracked, proof_path):
            'source_sha256':_file_sha256(tracked),'final_checks_required':True}
     Path(proof_path).write_text(json.dumps(proof,ensure_ascii=False,indent=2))
     if not motion['passed']:
-        raise VisualQualityError('标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算')
+        error=VisualQualityError('标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算')
+        error.motion_objection=proof
+        raise error
     return proof
+
+
+def _portrait_motion_retry(tracked,tracking,region,prior,work,suffix):
+    """One layout retry for a continuously matched, moving single guest.
+
+    The original motion check samples a legacy 632 x 470 patch. Measure
+    the actual caption-free window used by both render and stock inspection.
+    Face movement alone may nominate a refit but never certifies a plate.
+    """
+    from presentation import PORTRAIT_LARGE_LIVE_REGION,portrait_review_layout
+    from live_motion import window_for_meta,verify_window
+    from story_motion import recheck
+    from guest_panel import clear_caption_band
+    from batch_delivery import write_json
+    frames=tracking.get('frames')
+    if (region!=PORTRAIT_LARGE_LIVE_REGION or tracking.get('passed') is not True
+            or type(frames) is not int or frames<=0
+            or not all(tracking.get(k)==frames for k in ('decoded_frames','encoded_frames','matched_frames'))
+            or tracking.get('other_face_frames') or tracking.get('mode')
+            or (tracking.get('framing') or {}).get('caption_fit')
+            or prior.get('passed') is not False or prior.get('source_sha256')!=_file_sha256(tracked)):
+        return None
+    layout=portrait_review_layout(os.environ.get('LIVE_CARD_THEME','contrast'),region)
+    rect=dict(window_for_meta(dict(layout_proof=layout)),x=0,y=0)
+    actual=verify_window(tracked,rect)
+    if actual['passed']:
+        # Authoritative crop with no changing glyphs, same temporal threshold.
+        write_json(work/f'tracked-motion-visible{suffix}.json',dict(actual,
+            source_sha256=prior['source_sha256'],final_checks_required=True))
+        return tracked
+    movement=recheck(tracked,rect,native_landscape_detector(),actual)
+    write_json(work/f'tracked-motion-face{suffix}.json',dict(movement,
+        source_sha256=prior['source_sha256'],final_checks_required=True))
+    if not movement['passed']:
+        return None
+    adjusted=tracked.with_name(tracked.stem+'-motion-fit.mp4')
+    clear_caption_band(tracked,adjusted,tracking,region,layout['subtitle_region']['y'])
+    verify_live_region_after_render(adjusted,live_region=dict(region,x=0,y=0))
+    verify_prepared_live_motion(adjusted,work/f'tracked-motion-fit{suffix}.json',visible_rect=rect)
+    write_json(adjusted.with_suffix('.json'),tracking)
+    print('[原片动作复核] 同一真人画面避让字幕，实际可视区通过动作复检，仍需复验成片',flush=True)
+    return adjusted
 
 
 def _independent_transcript(cues,sel,speaker,api_key,work,suffix,source_report):
@@ -7291,7 +7335,18 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 tracked=repair
                 if clipped_caption(source_text,tracking,H):
                     raise VisualQualityError('修复后真人动态区仍有截断的来源字幕')
-            verify_prepared_live_motion(tracked,work/f'tracked-motion{suffix}{n}.json')
+            try:
+                verify_prepared_live_motion(tracked,work/f'tracked-motion{suffix}{n}.json')
+            except VisualQualityError as motion_error:
+                if (not getattr(motion_error,'motion_objection',None) or not portrait_in_picture
+                        or not portrait_release or layout_review or interview_plan or len(picks)!=1
+                        or speaker!='林园' or not automatic_only() or os.environ.get('REPAIR_BVID')):
+                    raise
+                recovered=_portrait_motion_retry(tracked,tracking,region,motion_error.motion_objection,
+                                                  work,f'{suffix}{n}')
+                if not recovered:
+                    raise
+                tracked=recovered
             if portrait_in_picture:
                 from portrait_replay import validate_enlargement
                 from presentation import portrait_review_layout
