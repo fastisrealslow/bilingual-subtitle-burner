@@ -4657,7 +4657,7 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                          clean_filter='', preferred_time=None, reference_path=None,
                          style='scene', automatic=True, allow_editorial_fallback=True,
                          source_duration=None, source_url=None, retained_only=False,
-                         story_cues=None):
+                         story_cues=None, archive_context=None):
     """Search retained intervals, then adjacent original frames before adding text."""
     start,end=intervals[0]
     options=dict(clean_filter=clean_filter,preferred_time=preferred_time,
@@ -4730,6 +4730,10 @@ def make_new_video_cover(src, tracked, intervals, title, speaker, out_path, *,
                 # Optional recovery must not disable the existing fallback.
                 errors.append(f'邻近镜头：{type(exc).__name__}: {exc}')
     fallback_reason='；'.join(dict.fromkeys(errors))
+    if archive_context and speaker=='林园' and automatic_only() and retained_only and fallback_reason:
+        from portrait_library import render
+        if render(out_path,reference_path,*archive_context,fallback_reason,select_verified_cover_face):
+            return 'scene',fallback_reason
     if not allow_editorial_fallback:
         # Strict story and stage jobs may retry a real scene but may never
         # change their cover contract by accepting an editorial portrait.
@@ -6931,6 +6935,12 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     # before argument/audit/title/caption inference and full-body encoding.
     # Its native scene is independent of the preferred body layout; a cover
     # failure must not trigger a second native-body attempt.
+    archive_context=None
+    if (automatic_only() and require_live_video and speaker=='林园' and not layout_review
+            and os.environ.get('COVER_STYLE','auto')=='auto' and not os.environ.get('REPAIR_BVID')
+            and (source_report or {}).get('passed') is True and not out.name.startswith('preview-')):
+        archive_context=(source_report.get('source_sha256'),
+                         ''.join(cues[j]['text'] for p in picks for j in range(p['start'],p['end']+1)))
     prepared_scene_cover=None
     prepared_scene_cover_sha=None
     if story_treatment:
@@ -6950,7 +6960,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 preferred_time=(visual_report or {}).get('best_cover_time'),
                 reference_path=_download_speaker_reference(speaker,work),
                 style='scene',allow_editorial_fallback=False,retained_only=True,
-                story_cues=cues[p0['start']:p0['end']+1],
+                archive_context=archive_context,story_cues=cues[p0['start']:p0['end']+1],
                 source_url=os.environ.get('SOURCE_ORIGIN_URL'),
                 source_duration=(source_report or {}).get('duration_sec'))
         except Exception as exc:
@@ -7608,6 +7618,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 preferred_time=(visual_report or {}).get("best_cover_time"),
                 reference_path=work / "speaker_reference.jpg",style=selected_cover_style,
                 automatic=not story_treatment and requested_cover=='auto',retained_only=True,
+                archive_context=archive_context,
                 source_url=os.environ.get('SOURCE_ORIGIN_URL'),
                 source_duration=source_report.get('duration_sec'))
             cover_person_image_source = "verified_source_frame"
@@ -7714,6 +7725,9 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         print('[横版] 保留已核验真人窗口与完整音频，重新排字幕并复检实际成片',flush=True)
         meta=optional_reframe(meta,out,work/f'landscape{suffix}',speaker,api_key,
                               requested=requested)
+    if meta['cover_proof'].get('source_kind')=='verified_archive_portrait':
+        from portrait_library import bind
+        bind(meta)
     if layout_review:
         meta['layout_review_only'] = True
     if story_treatment:

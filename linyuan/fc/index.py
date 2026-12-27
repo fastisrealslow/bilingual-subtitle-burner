@@ -2510,10 +2510,19 @@ def portrait_release_ready(meta):
         return False
 
 
+def eligible_person_cover(meta):
+    from portrait_library import KIND, valid
+    proof=meta.get('cover_proof') or {}
+    if meta.get('cover_person_image_source')==KIND or proof.get('source_kind')==KIND:
+        return (valid(meta) and not cover_quality_error(proof)
+                and final_person_verified(meta,delivery=True))
+    return retained_person_cover(meta)
+
+
 def automatic_cover_policy_current(meta, now):
     """Require the new selection policy for automatic slots after the cutover."""
     if editorial.framing_hold(meta):return False
-    if now >= REAL_CLIP_SINCE and not (portrait_release_ready(meta) and retained_person_cover(meta) and final_person_verified(meta)):
+    if now >= REAL_CLIP_SINCE and not (portrait_release_ready(meta) and eligible_person_cover(meta) and final_person_verified(meta)):
         return False
     if now < 1797042600:  # 2026-12-12 10:30:00 Asia/Shanghai
         return True
@@ -4231,6 +4240,12 @@ def presentation_quality_error(meta):
     return cover_quality_error(meta.get("cover_proof") or {})
 
 
+def archive_pixels(cover):
+    from portrait_library import KIND, CARDS
+    return (cover.get('source_kind')==KIND and cover.get('archive_key') in CARDS
+            and cover.get('sha256')==CARDS[cover['archive_key']]['asset'])
+
+
 def cover_quality_error(cover):
     # Existing verified inventory predates the feed-square receipt. New
     # renderers always emit feed_safe_crop, which makes the stronger gate
@@ -4259,7 +4274,7 @@ def cover_quality_error(cover):
         resolution = cover.get('source_resolution') or {}
         try:
             good = (cover.get('canvas') == dict(width=1280,height=720)
-                and cover.get('source_kind') == 'verified_source_frame'
+                and (cover.get('source_kind') == 'verified_source_frame' or archive_pixels(cover))
                 and cover.get('headline_lines') == [] and cover.get('text_boxes') == []
                 and cover.get('font_px') == 0 and cover.get('thumbnail_font_px') == 0
                 and all(cover.get(k) is True for k in ('no_added_text','no_overflow',
@@ -4447,8 +4462,12 @@ def artifact_quality_error(meta):
     if meta.get("cover_person_image_verified") is not True:
         return "封面没有已核验真人图证明"
     if meta.get("cover_person_image_source") not in {
-            "authority_reference", "verified_source_frame"}:
+            "authority_reference", "verified_source_frame", "verified_archive_portrait"}:
         return "封面人物图来源不可验证"
+    if (meta.get('cover_person_image_source')=='verified_archive_portrait'
+            or (meta.get('cover_proof') or {}).get('source_kind')=='verified_archive_portrait'):
+        if not eligible_person_cover(meta):
+            return '资料人像与原片、成片或实际出镜人不匹配'
     from headline_policy import complete, body
     from title_rewrite import metadata_error as rewrite_error, summary_heading
     if summary_heading(meta.get('title')):
@@ -6162,7 +6181,7 @@ def publish_handler(event=None, context=None):
     if now >= REAL_CLIP_SINCE and not portrait_release_ready(part):
         return _continue_after_rejection(event, context, slug,
             {'published': 0, 'portrait_upgrade_pending': 1}, tmp)
-    if now >= REAL_CLIP_SINCE and not (retained_person_cover(part) and final_person_verified(part,delivery=True)):
+    if now >= REAL_CLIP_SINCE and not (eligible_person_cover(part) and final_person_verified(part,delivery=True)):
         return _continue_after_rejection(event, context, slug,
             {'published': 0, 'missing_final_person_or_retained_cover': 1}, tmp)
     if publication_plan and not automatic_cover_policy_current(part,now):

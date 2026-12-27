@@ -959,11 +959,12 @@ def proof_error(meta):
                        ('cover_sha256',cover.get('sha256'))):
         if not actual or p.get(key)!=actual or (key!='title' and not re.fullmatch('[a-f0-9]{64}',str(actual))):
             return 'Story proof binding mismatch: '+key
-    if (meta.get('cover_person_image_source')!='verified_source_frame'
+    from portrait_library import valid as verified_archive
+    if ((meta.get('cover_person_image_source')!='verified_source_frame' and not verified_archive(meta))
             or meta.get('cover_person_image_verified') is not True
             or cover.get('style')!='scene' or cover.get('no_added_text') is not True
             or cover.get('feed_safe_face') is not True):
-        return 'Treatment requires an approved natural scene cover, not a stock-portrait fallback'
+        return 'Treatment requires a verified natural scene or approved archive portrait'
     return None
 
 
