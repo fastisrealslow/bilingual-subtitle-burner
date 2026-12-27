@@ -223,3 +223,52 @@ def confirm_conclusion(cues, proposal, original, call, path):
     if (isinstance(result['reason'],str) and 6<=len(result['reason'].strip())<=120
             and all(result[k] is True for k in fields if k!='reason')):
         return proposal
+
+
+def camera_turn(cues,pick,review):
+    """After an unrelated cutaway, retry the complete Q&A up to a new host turn.
+
+    Keep both ends of the quoted evidence. A second reader still has to
+    establish a real topic change; this check never approves an edit.
+    """
+    old=pick.get('story_selection') or {}
+    if (pick.get('selection_method')!='source_question_answer_v2' or pick.get('field_dialogue')
+            or not 0<=pick['start']<pick['end']<len(cues)
+            or old.get('version')!=story.VERSION or old.get('kind') not in ('personal_story','company_case')
+            or review.get('automatic_only') is not True or review.get('review_protocol')!=2
+            or review.get('requires_audio_review') is not False or review.get('issues')
+            or editorial.review_error(review)):
+        return
+    rows=cues[pick['start']:pick['end']+1]
+    text=''.join(t['text'] for t in rows)
+    if (old.get('transcript_sha256')!=story.digest(text)
+            or review.get('transcript_sha256')!=editorial.text_digest(text)):
+        return
+    quotes=[old.get(k) for k in ('subject_quote','event_quote','detail_quote')]
+    quotes.extend(review.get(k) for k in ('claim_quote','reasoning_quote','conclusion_quote'))
+    if not all(q and text.count(q)==1 for q in quotes):return
+    stop=text.index(quotes[-1])+len(quotes[-1])
+    keep,tail=text[:stop],text[stop:]
+    if (not keep.endswith(('。','！','!')) or not all(q in keep for q in quotes)
+            or not re.match(r'^(?:嗯|好|那么|那|，|。)*(?:接下来|最近|我们再|另外|再来|还有|下面|现在|再请教|换个话题).{0,15}您',tail)
+            or re.search('但是|不过|更正|纠正|错误|说错|刚才|其实不|除非|条件|前提|风险|补充|例外|不构成|仅供|免责声明|如果|并非|并不是',tail)
+            or editorial.transcript_integrity_error(keep)):
+        return
+    length=0
+    for i,r in enumerate(rows):
+        length+=len(r['text'])
+        if length>=stop:break
+    if (length!=stop or i+1>=len(rows) or rows[i+1]['start']-rows[i]['end']<.25
+            or not editorial.MIN_SECONDS<=rows[i]['end']-rows[0]['start']<=180
+            or any(not r['end']>r['start'] for r in rows)
+            or any(a['end']>b['start'] for a,b in zip(rows,rows[1:]))):
+        return
+    proposal=dict(start=pick['start'],end=pick['start']+i,selection_method='story_camera_turn_v1',
+                  reason='切镜后主持人另起话题，保留完整原问答重新验收')
+    if boundary_error(cues,proposal):return
+    choice=dict(index=0,**{k:old[k] for k in ('kind','subject_quote','event_quote','detail_quote')})
+    try:
+        result=story.validate_choices(cues,[proposal],dict(choices=[choice]))
+    except ValueError:
+        return
+    if len(result)==1:return result[0]
