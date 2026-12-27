@@ -1,0 +1,30 @@
+name: Text backend production dispatch
+on:
+  push:
+    branches: ['lab/readback-1227-portrait-live']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  check:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Confirm both rejected sources and latest capacity
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/inputs.json" <<'END_OF_LIST'
+          [{"slug":"ly-1219-4af4ba","url":"https://m.weibo.cn/detail/5179408110323005","run":52034499024,"sourceDigest":"b83e3ed8d9697ac82bd5b03a4bed707e2a6ecfaa4eb0bd5a070daac3584fe8a6"},{"slug":"ly-1219-96c94e","url":"https://m.weibo.cn/detail/5184421784192095","run":52038021479,"sourceDigest":"a4632f5bbe190e2811936a3caefa786ad427418110c3be4f6fd72a3a48f6db0e"}]
+          END_OF_LIST
+          python -u scripts/text_lab_27.py --min-sha bbf5ee55fe8eeb3266b6e52720c60cd28e3fa83a --inputs "$RUNNER_TEMP/inputs.json" --apply
