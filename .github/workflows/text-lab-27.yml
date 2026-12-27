@@ -1,0 +1,69 @@
+name: Text backend original audio checks
+on:
+  push:
+    branches: ['lab/readback-1227-corners']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    if: github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: fourth, task: '52033206048', slug: 'ly-1219-96c94e', media: 'https://m.weibo.cn/detail/5184421784192095', sha: 'a4632f5bbe190e2811936a3caefa786ad427418110c3be4f6fd72a3a48f6db0e', text: 'e9e0db42db457067de7e09f116065998ab14cba4d113b661188c336d6d014e77'}
+    env:
+      RUN_SOURCE: ${{ matrix.media }}
+      SOURCE_HASH: ${{ matrix.sha }}
+      TEXT_HASH: ${{ matrix.text }}
+      PYTHONPATH: linyuan
+      LINYUAN_AUTOMATIC_ONLY: "true"
+      VISION_BACKEND: local
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.task }}
+          name: editorial-${{ matrix.slug }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.task }}
+          name: render-evidence-${{ matrix.slug }}
+          path: ${{ runner.temp }}/render
+      - name: Verified media cache key
+        id: src
+        run: |
+          python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.src.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-download-v1-${{ steps.src.outputs.key }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+      - name: Prepare CPU-only tools
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          echo "LOCAL_FACE_MODEL_DIR=$RUNNER_TOOL_CACHE/linyuan-face-models" >> "$GITHUB_ENV"
+          pip install -q rapidocr-onnxruntime 'opencv-python<5' sherpa-onnx==1.13.7 yt-dlp numpy jieba pillow requests setuptools==80.9.0
+      - name: Retest native geometry with the existing predicates
+        run: python -u scripts/text_lab_27.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corner-samples
+          path: contact.jpg
+          retention-days: 1
