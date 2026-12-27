@@ -294,3 +294,22 @@ def test_do_not_guess_a_question_end_within_a_cue():
     assert questions(lines)==[(0.,2.),(5.,7.)]
     lines[1]['text']='见谁？我见了同学。'
     assert not questions(lines)
+
+
+@pytest.mark.parametrize('problem',['ok','conflict','short','once','reversed','changed','other','weak','absent'])
+def test_time_contrast_needs_independent_restatement(problem):
+    import spoken_impact as sp
+    term='以前跟现在它就不同了'
+    lines=[term+'，目前在家就能办手续。','以前要跑两个地方办理手续。']
+    evidence=[dict(term=term,exact=3,sentence_id=0)]
+    if problem=='conflict':lines[-1]+='不过我说错了。'
+    if problem=='short':lines[1]='以前也行。'
+    if problem=='once':lines.pop()
+    if problem=='reversed':lines[-1]='现在需要去两次才可以办理。'
+    if problem=='changed':lines[0]=lines[0].replace('以前','那时候')
+    if problem=='other':evidence*=2
+    if problem=='weak':evidence[0]['exact']=2
+    if problem=='absent':lines[0]=term+'，其实我并不清楚。'
+    found=sp.repeated_comparison(lines,evidence)
+    assert bool(found)==(problem=='ok')
+    if found:assert all(v in lines[int(k)] and term not in v for k,v in found.items())

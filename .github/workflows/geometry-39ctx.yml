@@ -1,0 +1,237 @@
+name: Repeat fresh model reviews on measured speech evidence
+on:
+  push:
+    branches: ['lab/field-reframe-1228-39ctx']
+    paths: ['.github/workflows/geometry-39ctx.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chapter-regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate publication, stock and production
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+        run: |
+          pip install -q pytest numpy pyyaml pillow 'opencv-python-headless<5' jieba==0.42.1 setuptools==80.9.0 requests
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pytest -q tests/test_camera_recovery.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_live_tracking.py tests/test_linyuan_story_window.py tests/test_linyuan_field_framing.py tests/test_spoken_impact.py tests/test_partial_quote_readback.py tests/test_linyuan_transcript_audit.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_transcript_impact.py tests/test_source_readback.py tests/test_readback_binding_and_impact.py tests/test_readback_cache.py tests/test_linyuan_answer_prefix.py tests/test_linyuan_story_readback.py tests/test_audio_consensus.py tests/test_linyuan_story_answer_retry.py
+  isolated:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    needs: chapter-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      max-parallel: 6
+      fail-fast: false
+      matrix:
+        include: [{"slug":"ly-1214-09537c","url":"https://m.weibo.cn/detail/5149971041226103","prior":"52073845608","title":"林园：我从来是以貌取人！看什么内在？就喜欢美","platform":"weibo","digest":"f8d10d5925ac7aba7535293324a261e0c7f0ff7571da3563b36093bfdd97417d","profile":"field-story-v1","layout":"landscape"}]
+    name: Field ${{ matrix.slug }}
+    defaults:
+      run:
+        working-directory: linyuan
+    env:
+      REQUESTED_TEXT_MODEL: default
+      RUN_SOURCE: ${{ matrix.url }}
+      RUN_SLUG: ${{ matrix.slug }}
+      RUN_SPEAKER: 林园
+      RUN_OCCASION: ${{ matrix.title }}
+      RUN_SOURCE_PLATFORM: ${{ matrix.platform }}
+      RUN_REVIEWED_PARTS: ''
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      EXPECTED_DIGEST: ${{ matrix.digest }}
+    steps:
+      - name: Reserve scratch space on disposable hosted Linux
+        if: runner.environment == 'github-hosted'
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -eu
+          df -h / /tmp
+          # Neither Android nor .NET is used in this Linux CPU pipeline.
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+          df -h / /tmp
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      # fonts-noto-cjk 必装：缺了中文字体，字幕会烧成一排豆腐块
+      - name: 安装 ffmpeg 与中文字体
+        id: media_setup
+        timeout-minutes: 15
+        run: bash ci_install_media_tools.sh
+
+      - name: CPU离线ASR与完整观点规则回归（失败不进入实产）
+        working-directory: .
+        env:
+          # Tests explicitly exercise both legacy and automatic modes.
+          LINYUAN_AUTOMATIC_ONLY: 'false'
+          LINYUAN_TITLE_DRAFT_PROFILE: 'production'
+          MEDIA_FORCE_LOCAL: ${{ vars.MEDIA_FORCE_LOCAL }}
+        run: |
+          if python scripts/media_receipt.py; then
+            python -m pip install -q jieba numpy pillow 'opencv-python<5'
+          else
+            python -m pip install -q pytest jieba numpy pillow 'opencv-python<5'
+            python -m pytest -q tests/test_linyuan_scene_selection.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_asr_integrity.py tests/test_linyuan_editorial_policy.py tests/test_linyuan_qwen_evidence.py tests/test_linyuan_qwen_checkpoint.py tests/test_linyuan_caption_timeout.py tests/test_linyuan_caption_readability.py tests/test_linyuan_source_selection.py tests/test_linyuan_selection_0915.py tests/test_linyuan_selection_incident.py tests/test_linyuan_fetch_budget.py tests/test_linyuan_source_borders.py tests/test_linyuan_live_tracking.py tests/test_linyuan_required_live.py tests/test_linyuan_visual_before_copy.py tests/test_linyuan_full_interview_recovery.py tests/test_linyuan_title_claims.py tests/test_linyuan_context_review.py tests/test_linyuan_production_history.py
+          fi
+
+      - name: 读取并校验发布历史
+        id: publication_history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python publication_history.py --out _publication_state.json
+
+      - name: 安装素材质检依赖
+        run: |
+          python -m pip install --upgrade pip
+          # opencv 必须锁 <5：OpenCV 5.0 移除了 cv2.CascadeClassifier，会静默打断封面人脸检测
+          # （2026-09-01 实测：装到 5.0.0 后人脸检测全失败，封面退化成取第一帧）
+          pip install yt-dlp pillow 'opencv-python<5' rapidocr-onnxruntime
+
+      - name: Prepare caption dependencies
+        run: pip install fonttools jieba==0.42.1 setuptools==80.9.0
+      - name: 解析生产模型及显式覆盖
+        run: python ../scripts/prepare_linyuan_text.py select
+
+      - name: Check free space before direct model acquisition
+        run: |
+          df -h / /tmp
+          if [ "$(df -Pk "$HOME" | awk 'END{print $4}')" -lt 12582912 ]; then
+            echo "::warning::Insufficient scratch for local model; use the existing reviewed source-text path"
+            echo "SKIP_WEIGHTS=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: 启动 CPU 本地文本模型（禁止云 API）
+        id: local_text
+        # Source Q&A selection and source caption grouping work without Ollama.
+        # A failed optional download must not prevent those paths from running.
+        continue-on-error: true
+        env:
+          OLLAMA_VERSION: v0.33.3
+          OLLAMA_SHA256: c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
+        run: |
+          set -euo pipefail
+          test "${SKIP_WEIGHTS:-0}" != 1 || exit 1
+          runtime="$RUNNER_TEMP/local-cpu"
+          mkdir -p "$runtime"
+          archive="$RUNNER_TEMP/cpu.tar.zst"
+          if curl -fsSL --max-time 100 --retry 2 -o "$archive" "https://github.com/fastisrealslow/ly-split-pilot-public-20261206/releases/download/cpu-50948268443/cpu-linux-x64.tar.zst" &&
+             echo "9972ba8c56db031a7cde37041c2c68315bb748a454eb19ccb3ace7bb7b74f502  $archive" | sha256sum -c - ; then
+            echo "CPU package verified: 50948268443"
+          else
+            curl -fsSL --retry 3 --max-time 480 -o "$archive" "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+            echo "${OLLAMA_SHA256}  $archive" | sha256sum -c -
+          fi
+          tar --zstd -xf "$archive" -C "$runtime" --exclude='*/cuda*' --exclude='*/rocm*' --exclude='*/vulkan*' --exclude='*/mlx*'
+          rm -f "$archive"
+          export PATH="$runtime/bin:$PATH"
+          export OLLAMA_MODELS="$RUNNER_TEMP/production-ollama-models"
+          test -x "$runtime/bin/ollama"
+          df -h /
+          OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=24h OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_NUM_PARALLEL=1 \
+            ollama serve > /tmp/ollama.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
+          python ../scripts/prepare_linyuan_text.py production
+          # Make the same CLI available for the ASR memory-release step.
+          echo "$runtime/bin" >> "$GITHUB_PATH"
+
+      - name: 复用 LLM 缓存
+        id: llm-cache
+        if: steps.local_text.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/.llm_cache
+          key: llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-${{ github.run_id }}
+          restore-keys: |
+            llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-
+            llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-
+
+      - name: Measure remaining render space
+        run: df -h / /tmp
+
+      - name: Recheck the same real raw observations three times
+        id: render
+        # Stop this step before the whole 4h job expires, so accepted
+        # checkpoints still have time for full media validation and delivery.
+        timeout-minutes: 16
+        env:
+          # 字幕识别与清理只在本地 CPU 运行，禁止 API 改写转写结果
+          ASR_CPU_THREADS: '2'
+          CUDA_VISIBLE_DEVICES: ''
+          TEXT_BACKEND: local
+          SOURCE_EDITORIAL_FIRST: 'true'
+          # Daily production follows main across visibility changes. Keep the push smoke test separate.
+          LINYUAN_FIELD_DIALOGUE: ${{ vars.DISABLE_FIELD_DIALOGUE != '1' && '1' || '0' }}
+          TEXT_RUNTIME_UNAVAILABLE: ${{ steps.local_text.outcome != 'success' }}
+          # Only ordinary automatic dispatch can retry an entire unaccepted draft.
+          LINYUAN_AUTO_COPY_RETRY: ${{ env.REQUESTED_TEXT_MODEL == 'default' && inputs.repair_bvid == '' && inputs.reviewed_parts == '' && inputs.selected_parts == '' && (inputs.target_parts == '' || inputs.target_parts == '0') && '1' || '0' }}
+          LOCAL_LLM_MODEL: ${{ env.RUN_TEXT_MODEL }}
+          LOCAL_LLM_TIMEOUT_SEC: '600'
+          # The title stage can use 30 minutes; the old whole-part deadline
+          # was also 30 minutes. Run p54 finished its title and 275s tracking,
+          # then was killed before encoding. Leave a separate bounded render
+          # allowance while retaining per-part isolation and the 4h job cap.
+          PART_RENDER_BUDGET_SEC: '3600'
+          SENSEVOICE_MODEL_DIR: sensevoice_model
+          # ubuntu runner 没有 Microsoft YaHei/Arial，libass 找不到会烧成豆腐块
+          ZH_FONT: Noto Sans CJK SC
+          EN_FONT: DejaVu Sans
+          # auto：干净原画用实景封面，资料卡在浅色/深色间按标题稳定选择。
+          COVER_STYLE: ${{ vars.COVER_STYLE || 'auto' }}
+          REVIEWED_PARTS: ${{ env.RUN_REVIEWED_PARTS }}
+          SELECTED_PARTS: ${{ inputs.selected_parts }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ORIGIN_URL: ${{ env.RUN_SOURCE }}
+          PUBLICATION_STATE_PATH: _publication_state.json
+          REPAIR_BVID: ${{ inputs.repair_bvid }}
+          RENDER_SLUG: ${{ env.RUN_SLUG }}
+          OUTPUT_LAYOUT: ${{ matrix.layout || 'auto' }}
+          LINYUAN_LAYOUT_RELEASE: '1'
+          LINYUAN_EDITORIAL_PROFILE: ${{ matrix.profile || 'baseline' }}
+        run: |
+          gh run download 52165123835 --name "editorial-$RUN_SLUG-cam39" -D context
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          import produce_cn as pc, spoken_impact as sp
+          def get(name):
+              return json.loads(Path('context/_tmp',name+'.json').read_text())
+          data=get('asr_recheck_6')
+          assert data['source_sha256']==get('source_quality')['source_sha256']=='f8d10d5925ac7aba7535293324a261e0c7f0ff7571da3563b36093bfdd97417d'
+          cues=get('cues_raw')
+          story=next(r for r in get('story_selection')['selected'] if pc.editorial.text_digest(''.join(x['text'] for x in cues[r['start']:r['end']+1]))==data['transcript_sha256'])
+          rows=cues[story['start']:story['end']+1]
+          obs=data['observations']['obs']
+          evidence=sp.prepare(rows,data['first'],data['independent'],obs)
+          assert evidence and sp.repeated_comparison(sp.sentences(''.join(r['text'] for r in rows)),evidence)
+          def assess(prompt,schema):
+              result=pc.llm([dict(role='user',content=prompt)],None,temperature=0,max_tokens=1050,budget_sec=pc.text_budget(180),response_schema=schema,read_cache=False)
+              print('CONTEXT-REVIEW',json.dumps(json.loads(result),ensure_ascii=False),flush=True)
+              return result
+          for i in range(3):
+              outcome=sp.assess(rows,data['first'],data['independent'],obs,assess)
+              print('MEASURED',i,bool(outcome),flush=True)
+          PY
+      - name: 释放本次独立文本服务
+        if: always() && env.LOCAL_LLM_SERVER_DIR != ''
+        run: python ../scripts/prepare_linyuan_text.py stop
