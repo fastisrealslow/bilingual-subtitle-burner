@@ -395,3 +395,52 @@ def test_cropped_interview_proof_follows_the_same_video_to_the_queue(case):
     if case=='noaudit':ctx['passed']=False
     for delivery in (True,False):
         assert fc.final_person_verified(meta,delivery=delivery)==(case=='good')
+
+
+@pytest.mark.parametrize('change',['full','queue','old','caption','newframe','window','small','time',
+                                  'wrong_hash','missing','no_motion','full_only','primary','angle','ocr',
+                                  'cut','tag','substituted','stale','context','no_plate','part','face'])
+def test_large_picture_landscape_is_the_checked_full_height_conversion(change):
+    from fc import index as fc
+    import presentation,landscape
+    source=dict(presentation.PORTRAIT_LARGE_LIVE_REGION)
+    layout=landscape.in_picture_layout(source,'quiet')
+    area=layout['live_region']
+    sha='a'*64
+    motion=dict(version=2026091201,passed=True,window=dict(area,height=layout['subtitle_region']['y']))
+    face=dict(primary_face=True,media_sha256=sha,identity_region=area,sampling_scope='whole_timeline',
+              motion=motion,full_window_motion=dict(motion,window=area),
+              engine='opencv_yunet_sface_cpu',confidence=.9,speaker='林园',sample_count=6,
+              same_person_frames=[1,2,3,4,5,6])
+    frame=dict(input_sha256='b'*64,source_plate_sha256='c'*64,version=6,style='quiet',
+               source_window=source,output_window=area,subtitle_timing_preserved=True)
+    audit=dict(media_sha256=sha,passed=True,caption_free_plate_sha256='d'*64,
+               ocr_scope='whole_picture_before_generated_captions')
+    a=dict(resolution=dict(width=1280,height=720),render_mode='live_video_card',layout_proof=layout,
+           final_live_identity=face,fingerprints=dict(sha256=sha),landscape_reframe=frame,corner_review=audit,
+           presentation_version=4)
+    if change in ('queue','tag','part','stale'):
+        a.pop('presentation_version');a.pop('landscape_reframe');a.pop('corner_review')
+        a.update(sha256=sha,status='verified',motion=motion)
+    if change=='old':layout['template']='landscape-live-v5-quiet-readable-footer'
+    if change=='caption':layout['subtitle_position']='footer'
+    if change=='newframe':frame['output_window']={}
+    if change=='window':face['identity_region']={}
+    if change=='small':layout['live_region']=dict(area,width=968)
+    if change=='time':frame['subtitle_timing_preserved']=False
+    if change=='wrong_hash':face['media_sha256']='c'*64
+    if change=='missing':face.pop('full_window_motion')
+    if change=='no_motion':face['full_window_motion']['passed']=False
+    if change=='full_only':motion['window']=area
+    if change=='primary':face['primary_face']=False
+    if change=='angle':face['sampling_scope']='verified_guest_turns'
+    if change=='ocr':audit['passed']=False
+    if change=='cut':layout['subtitle_region']['y']-=12
+    if change=='tag':a['status']='rejected'
+    if change=='substituted':frame['source_plate_sha256']=sha
+    if change=='stale':a['sha256']='b'*64
+    if change=='context':a['interview_context']={'roles':['participant']}
+    if change=='no_plate':a.pop('landscape_reframe')
+    if change=='part':a.pop('motion')
+    if change=='face':face['same_person_frames']=[1,2,3,4]
+    assert fc.portrait_release_ready(a)==(change in ('full','queue'))
