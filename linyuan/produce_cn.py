@@ -2205,6 +2205,7 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix, *, rea
                 raise EditorialReviewUnavailable('观点审核服务未提供可对照的实际原文证据：'+str(exc)) from exc
             prompt+='\n上次响应的具体错误：'+str(exc)+'。请重新独立审核并修正证据范围，只从实际保留原话取证，不要复制审核规则。'
     if proof.get('issues'):
+        proof['model_requires_audio_review']=proof.get('requires_audio_review')
         proof['requires_audio_review']=True
     proof.update(version=editorial.VERSION,transcript_sha256=digest,review_protocol=3 if omitted_text else 2,
                  review_prompt_version=10,review_model=LOCAL_LLM_MODEL)
@@ -6684,7 +6685,7 @@ def _independent_transcript(cues,sel,speaker,api_key,work,suffix,source_report):
 
 def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_report, failure, audit):
     """Reconcile the two real verdicts against this source, never by voting."""
-    from source_readback import observe, corroborated, repairs
+    from source_readback import observe, corroborated, repairs, confirmed_restarts
     proof=getattr(failure,'audio_objection',None)
     issues=list(proof['audio_issues']) if proof else []
     issues.extend(audit.get('issues') or [])
@@ -6716,8 +6717,9 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
             raise failure
         eligible=(proof and all(proof.get(k) is True for k in (
                       'standalone_opening','complete_argument','reasoning_present','natural_ending'))
-                  and audit['passed'] is True and audit.get('issues')==[]
-                  and corroborated(rows,issues,evidence['obs']))
+                  and audit['passed'] is True and audit.get('issues')==[])
+        restarts=confirmed_restarts(rows,proof,audit,evidence['obs']) if eligible else []
+        eligible=eligible and (restarts or corroborated(rows,issues,evidence['obs']))
         save()
     except VisualQualityError:
         raise
@@ -6730,19 +6732,25 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
     if not eligible:
         print('[原声复核] 存在未消除的实质疑点，保留原判',flush=True)
         raise failure
-    context=[dict(quote=x['quote'],reason=x['reason']) for x in issues]
-    try:
-        new=review_complete_argument(cues,picks,speaker,api_key,work,suffix+'_recheck',
-                                     readback_context=context)
-    except EditorialReviewUnavailable:
-        raise
-    except VisualQualityError as exc:
-        new_issues=getattr(exc,'audio_objection',{}).get('audio_issues',[])
-        exc.story_asr_issues=issues+new_issues
-        raise
+    if restarts:
+        # Reconcile the wrapper with two explicit clear verdicts only after
+        # the exact reported speech is heard four times. Keep the raw record.
+        new=dict(proof,requires_audio_review=False,audio_issues=[],issues=[],issue_details=[],
+                 confirmed_speech_restarts=restarts)
+    else:
+        context=[dict(quote=x['quote'],reason=x['reason']) for x in issues]
+        try:
+            new=review_complete_argument(cues,picks,speaker,api_key,work,suffix+'_recheck',
+                                         readback_context=context)
+        except EditorialReviewUnavailable:
+            raise
+        except VisualQualityError as exc:
+            new_issues=getattr(exc,'audio_objection',{}).get('audio_issues',[])
+            exc.story_asr_issues=issues+new_issues
+            raise
     if new.get('issues') or new.get('transcript_sha256')!=digest or editorial.review_error(new):
         raise failure
-    record.update(decision='reassessed_unchanged',final=new)
+    record.update(decision='confirmed_restart' if restarts else 'reassessed_unchanged',final=new)
     save()
     print('[原声复核] 原话保留，两道审核均已通过',flush=True)
     return dict(new,transcript_audit=audit,source_readback=dict(

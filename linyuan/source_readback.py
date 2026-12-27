@@ -196,3 +196,53 @@ def repairs(rows, issues, obs):
                    for a,b in spans):
             return rows, []
     return proposed, changes
+
+
+def confirmed_restarts(rows, proof, audit, obs):
+    """Recognize an explicitly non-blocking spoken restart, with no text edit.
+
+    The model's raw verdict, its explanation and the independent review must
+    all agree. Require identical, locally anchored speech in all four reads.
+    No inference about another word elsewhere in the sentence is authorized.
+    """
+    from transcript_audit import CRITICAL_TOKEN
+    if (not proof or proof.get('model_requires_audio_review') is not False
+            or audit.get('passed') is not True or audit.get('verdict') != 'clear'
+            or audit.get('issues') != [] or audit.get('minor_issues')
+            or audit.get('invalid_issue_evidence') or audit.get('model_verdict') != 'clear'):
+        return []
+    issues = proof.get('audio_issues')
+    spans = _spans(rows, issues)
+    if not spans or [r['quote'] for r in issues] != proof.get('issues'):
+        return []
+    matches = []
+    for item,(a,_) in zip(issues,spans):
+        reason, quote = item['reason'],item['quote']
+        if (not re.search(r'口吃|结巴|复说|口头重复|口语重复|重复发音|重复用词',reason)
+                or not re.search(r'不(?:会)?(?:影响|妨碍)(?:整体|核心|实际|原意|语义|观众|正常|对原文的|句意|内容|基本|表达|意思|理解|判断)',reason)
+                or protected(dict(suspect_quote=quote,reason=reason))
+                or re.search(r'否定|方向|金额|比例|数字|专名|归属|医疗|用量|风险|说话人|矛盾|歧义|无法确定',reason)
+                or ACTION.search(quote) or VALUE.search(quote)
+                or re.search(r'[买卖0-9%％]|百分之|千分之|剂量',quote)):
+            return []
+        terms = re.findall(r"""['"“「‘]([一-鿿]{2,32})['"”」’]""",reason)
+        terms = {s for s in terms if quote.count(s) == 1 and re.search(
+            r'([一-鿿]{1,4})(?:啊|嗯|呃|会|就|又|了|呢|也|的)?\1',s)}
+        if not terms:
+            return []
+        term = max(terms,key=len)
+        if CRITICAL_TOKEN.search(term) or any(other not in term for other in terms):
+            return []
+        pos = quote.index(term)
+        i,end,extra = _bounds(rows,(a+pos,a+pos+len(term)))
+        pair = _pair([r for r in obs if r.get('i') == i
+                      and r.get('sentence_end') == (end if extra else None)],
+                     rows[i:end],round(rows[-1]['end']*16000))
+        if not pair:
+            return []
+        local = re.sub(r'[\W_]','',quote[max(0,pos-8):pos+len(term)+8])
+        if len(local)<max(9,len(term)+3) or not all(
+                re.sub(r'[\W_]','',r[k]).count(local)==1 for r in pair for k in ('sv','para')):
+            return []
+        matches.append(dict(term=term,source_context=local,reads=4))
+    return matches

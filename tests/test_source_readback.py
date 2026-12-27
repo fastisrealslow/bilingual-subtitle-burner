@@ -141,3 +141,44 @@ def test_crossing_sentence_requires_a_separate_matching_audio_pair():
     assert sr.corroborated(rows,ISSUES,obs)
     obs[0]['hi']-=1
     assert not sr.corroborated(rows,ISSUES,obs)
+
+
+@pytest.mark.parametrize('change', ['none','audio','unknown','raw','audit','weak','value','negative','name','missing','ambiguous'])
+def test_restart_is_only_for_confirmed_speech(change):
+    term={'value':'三三个月','negative':'没没有听见'}.get(change,'看看这个东西')
+    q='有机会的时候大家'+term+'就明白了。'
+    rows=[dict(ROWS[0],text=q)]
+    obs=readings(q)
+    reason=f'「{term}」口语重复，不影响整体理解。'
+    if change=='name':reason+='但有疑似人名。'
+    if change=='weak':reason='重复发音。'
+    if change=='audio':obs[0]['para']=q.replace(term,term[1:])
+    if change=='ambiguous':obs[1]['sv']=q+q
+    if change=='missing':obs.pop()
+    proof=dict(issues=[q],audio_issues=[dict(quote=q,reason=reason)],model_requires_audio_review=False)
+    if change=='raw':proof['model_requires_audio_review']=True
+    if change=='unknown':del proof['model_requires_audio_review']
+    audit=dict(passed=True,issues=[],verdict='clear',model_verdict='clear')
+    if change=='audit':audit.update(model_verdict='needs_audio',minor_issues=[{'reason':'不确定'}])
+    assert bool(sr.confirmed_restarts(rows,proof,audit,obs))==(change=='none')
+
+
+def test_raw_model_verdict_cannot_be_lost(monkeypatch,tmp_path):
+    q='比如大家都知道的那个故事，你再读读这个故事就能明白了。'
+    rows=[dict(ROWS[0],text=q)]
+    item=dict(quote=q,reason='「读读这个故事」是口语重复，不影响整体理解')
+    proof=dict(standalone_opening=True,complete_argument=True,reasoning_present=True,
+        natural_ending=True,requires_audio_review=True,model_requires_audio_review=False,
+        audio_issues=[item],issues=[q],summary='重读故事有助于理解',version=pc.editorial.VERSION,
+        transcript_sha256=sr.text_digest(q))
+    audit=dict(passed=True,issues=[],model_verdict='clear',verdict='clear',transcript_sha256=sr.text_digest(q))
+    error=pc.VisualQualityError('pending')
+    error.audio_objection=proof
+    monkeypatch.setattr(sr,'observe',lambda *a:dict(sha='a'*64,pcm='b'*64,obs=readings(q),transcript_sha256=sr.text_digest(q)))
+    result=pc._resolve_audio(None,rows,[dict(start=0,end=0)],'林园','',tmp_path,'',
+                             dict(passed=True,source_sha256='a'*64),error,audit)
+    assert result['source_readback']['decision']=='confirmed_restart'
+    assert result['issues']==[] and not pc.editorial.review_error(result)
+    assert result['transcript_sha256']==sr.text_digest(q)
+    assert proof['requires_audio_review'] and proof['issues']==[q]
+    assert json.loads((tmp_path/'asr_recheck.json').read_text())['first']==proof
