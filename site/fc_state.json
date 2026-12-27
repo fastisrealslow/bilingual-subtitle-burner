@@ -268883,7 +268883,8 @@
    },
    "last_error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 8, 9, 11, 13, 14]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0322, 2: 0.1728, 3: 0.1239, 4: 0.2033, 5: 0.1527, 6: 0.1594, 8: 0.1159, 9: 0.2556, 11: 0.0958, 13: -0.0593, 14: 0.0194}",
    "source_quality_rejected": true,
-   "failure_stage": "source-quality"
+   "failure_stage": "source-quality",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1EoSVzLEgT",
@@ -268943,7 +268944,8 @@
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无结构不完整问题。嘉宾回答从判断到理由到例证完整展开，最后一句以开店成本高的具体表现自然收束，无需主持人总结或新话题过渡。；原文问题：[[\"这个很简单，就云浪杯啊，它投入是小的。\", \"「云浪杯」在日化/牙膏语境中明显不自然，疑为「云南白药」的同音误识别，该实体是嘉宾判断的核心对象，影响理解。\"], [\"那开店的成本是大的，你算过吗？\", \"「那开店的成本是大的」中「那」疑为「但」的同音误识别，影响转折逻辑的理解。\"], [\"那算过，一定真的。\", \"「那算过，一定真的」语义不清晰，疑为「那算过，一定很贵」或其他表达的同音误识别，影响理解。\"], [\"比如说，投就是一套生产牙膏或者是一个这这种设备啊，它生产可能多少年，它都是这一套设备。\", \"「投就是一套」中「投」疑为「就」或「投入」的误识别，句意不通顺，影响理解。\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5329459645515773",
@@ -269459,8 +269461,8 @@
    "publish_time": "2025-08-20T21:22:36+08:00",
    "production_failure_summary": {
     "slug": "ly-1214-1ab78c",
-    "run_id": 52079011105,
-    "artifact_id": 17964930892,
+    "run_id": 52083160216,
+    "artifact_id": 17966470184,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -269552,15 +269554,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 52079011105,
-    "artifact_id": 17964930892,
+    "run_id": 52083160216,
+    "artifact_id": 17966470184,
     "name": "production-reject-ly-1214-1ab78c",
     "retained": true
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的回答从观点（关注锭剂）到理由（老字号历史、创新产品虽好但非投资重点）到结论（我还是喜欢锭剂）完整闭合。句7是主持人开启新话题的提问，不属于嘉宾回答，不影响完整性。；原文问题：[[\"但是我们作为一种投资者，我们还是关注他这个骗仔皇的盯记。\", \"「骗仔皇的盯记」应为「片仔癀的锭剂」，两处同音误识别影响理解：「骗仔皇」非真实品牌名，「盯记」非剂型名称，需听音确认。\"], [\"嗯，那我还是喜欢那个盯记。\", \"「盯记」应为「锭剂」，同上同音误识别，需听音确认具体指哪种剂型。\"]]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "field-archive-recovery-20261227": {
