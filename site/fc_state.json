@@ -267559,8 +267559,8 @@
    "publish_time": "2025-06-20T00:29:45+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-4af4ba",
-    "run_id": 52030834989,
-    "artifact_id": 17944487361,
+    "run_id": 52034499024,
+    "artifact_id": 17946003413,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -267584,19 +267584,19 @@
      },
      {
       "stage": "part-quality",
-      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+      "reason": "封面生成/人物/角标复检失败：原片无字封面：现场原画封面人物身份或清晰度不足；现场封面原像素取景未通过：原始画面不足以提供清晰横向现场封面；带字原片封面：文字封面源人物清晰度不足，不能靠排版掩盖模糊人脸"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 52030834989,
-    "artifact_id": 17944487361,
+    "run_id": 52034499024,
+    "artifact_id": 17946003413,
     "name": "production-reject-ly-1219-4af4ba",
     "retained": true
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无；原文问题：[[\"这这王光春以前就是在说：这五粮液就是印钞机。\", \"人名\"], [\"就是乔红那时候提出来多卖酒，乔红是一一个劲儿的多卖酒，多卖酒。\", \"人名\"], [\"啊，不管怎么说，政府倡导的，还有这个现在这个这个五亿币也需要钱。\", \"疑似\"]]",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -267694,7 +267694,40 @@
     "verified": false,
     "basis": "unknown"
    },
-   "publish_time": "2026-12-26T19:42:22+00:00"
+   "publish_time": "2026-12-26T19:42:22+00:00",
+   "production_failure_summary": {
+    "slug": "ly-1227-5d9a94",
+    "run_id": 52034995449,
+    "artifact_id": 17946188642,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "a4a9f34621b9b5d23db9b5a3469985e2ac073217311f6f2f20d9d33f314568c3",
+     "duration_sec": 34.92,
+     "resolution": {
+      "width": 1260,
+      "height": 926,
+      "short_edge": 926
+     },
+     "source_url": "https://www.bilibili.com/video/BV1bu2GzmEHi"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：结构完整：观点（0-1）→理由/应对方式（2-3）→具体例子（4-5），自然结束，无切断、无未答新问题、无无关拼凑。；原文问题：[[\"这把你忍不住了，你来了，黄冈，鱼儿鱼儿上钩。\", \"'黄冈'在此语境中明显不自然，与'鱼儿上钩'的钓鱼比喻无关联，疑为同音误识别（如'黄桶'或其他），影响理解，需听音确认。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52034995449,
+    "artifact_id": 17946188642,
+    "name": "production-reject-ly-1227-5d9a94",
+    "retained": true
+   },
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：结构完整：观点（0-1）→理由/应对方式（2-3）→具体例子（4-5），自然结束，无切断、无未答新问题、无无关拼凑。；原文问题：[[\"这把你忍不住了，你来了，黄冈，鱼儿鱼儿上钩。\", \"'黄冈'在此语境中明显不自然，与'鱼儿上钩'的钓鱼比喻无关联，疑为同音误识别（如'黄桶'或其他），影响理解，需听音确认。\"]]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5184421784192095",
@@ -430614,6 +430647,13 @@
    "video_id": "BV1Cq4y1X7jM",
    "ts": 1798327432,
    "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（老年人存银行别折腾）+理由（开店不适合、风险一样）+结论（生意买卖都有风险，和实验室风险一样）在句0-2内完整表达，无需额外总结。；原文问题：[[\"生意买卖都是有风险的，一样的，它和实验室风险是一样的，同等的。\", \"「它和实验室风险是一样的」中「实验室」在投资语境下明显不自然，疑为同音误识别（如「股市」或其他投资相关词），影响对风险比较对象的理解，需回听确认。\"]]"
+  },
+  {
+   "slug": "ly-1227-5d9a94",
+   "key": "bilibili_search:BV1bu2GzmEHi",
+   "video_id": "BV1bu2GzmEHi",
+   "ts": 1798334032,
+   "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：结构完整：观点（0-1）→理由/应对方式（2-3）→具体例子（4-5），自然结束，无切断、无未答新问题、无无关拼凑。；原文问题：[[\"这把你忍不住了，你来了，黄冈，鱼儿鱼儿上钩。\", \"'黄冈'在此语境中明显不自然，与'鱼儿上钩'的钓鱼比喻无关联，疑为同音误识别（如'黄桶'或其他），影响理解，需听音确认。\"]]"
   }
  ],
  "reviewed_third_video_0910": {
