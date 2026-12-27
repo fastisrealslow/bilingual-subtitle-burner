@@ -46,3 +46,16 @@ def test_interview_preserves_both_seats_and_stops_above_original_name_banner():
     assert x<=120 and x+w>=1120 and y+h<580
     assert h>=560 and abs(w-h*16/9)<2
     assert zones and window(row['sha'],1280,710) is None
+
+
+@pytest.mark.parametrize('right,possible',[(.018,True),(.098,False)])
+def test_only_fully_cropped_corner_marks_are_outside_the_repair_budget(right,possible):
+    from story_window import measured_window
+    marks=[(.001,.06,right,.09),(.135,.06,.18,.09),(.83,.06,.95,.11)]
+    plan=measured_window(1600,900,marks)
+    assert bool(plan) is possible
+    if possible:
+        (x,y,w,h),zones=plan
+        assert len(zones)==2 and all(a<x+w and a+c>x for a,b,c,d in zones)
+        assert x>right*1600 and sum(c*d for a,b,c,d in zones)<.05*1600*900
+        assert measured_window(1600,900,marks+[(.31,.07,.42,.10)]) is None

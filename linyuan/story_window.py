@@ -94,7 +94,10 @@ def measured_window(width,height,marks):
             zones=[(a,b,c,d)]
         shift=min(x,int(.015*width)//2*2)
         x+=-shift if right_side else shift
-    zones=[(a,b,c-a,d-b) for a,b,c,d in zones]
+    # This proposal already removes both side strips. Only marks inside
+    # the actual output can require repair. Keep the full padded rectangle
+    # even for a one-pixel overlap and recheck the rendered crop as usual.
+    zones=[(a,b,c-a,d-b) for a,b,c,d in zones if a<x+w and c>x]
     if len(zones)>2 or sum(c*d for a,b,c,d in zones)>.05*width*height:return
     return (x,int(.006*height)//2*2,w,h),zones
 
