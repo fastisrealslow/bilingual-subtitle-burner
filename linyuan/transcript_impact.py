@@ -11,7 +11,19 @@ from editorial_policy import text_digest
 from transcript_review_evidence import AUDIO_ACCESS_CLAIM
 
 # A disagreement over the value itself, speaker or direction requires evidence.
+# Both the initial objection and the proposed waiver must respect these
+# conflicts, even if the reviewer chose the generic "unintelligible" label.
+_SUBJECT = r'(?:否定|买卖|方向|金额|剂型|专名|关键单位)'
+_DISPUTE = (r'(?:颠倒|反转|相反|矛盾|冲突|缺失|漏掉|遗漏|漏识|漏字|缺漏|丢失|误识|'
+            r'错识|识别错|识别有误|错误|识别疑点|识别污染|不清|不明|混淆|歧义|存疑|不确定|异常)')
+_MISHEARD = r"""[”」’"']?(?:听成|误听成|识别为|误识为|错写成|误写为)[“「‘"']?"""
 CONTRADICTION = re.compile(
+    _SUBJECT + r'[^。！？；，]{0,8}' + _DISPUTE + '|' +
+    _DISPUTE + r'[^。！？；，]{0,6}' + _SUBJECT + '|' +
+    r'买(?:入)?' + _MISHEARD + r'卖|卖(?:出)?' + _MISHEARD + r'买|' +
+    r"""(?:漏|少|多|缺|遗漏|丢失|漏掉|误加|误删)了?(?:一个)?[“「‘"'](?:不|没|未|无)|"""
+    r'(?:漏|少了|多了|缺了|遗漏|丢失|漏掉|误加|误删)了?(?:一个)?(?:不|没|未|无)字|'
+    r'(?:疑为|疑似|可能是|无法确定)(?:关键)?(?:否定词|专名)(?:$|[，。/])|'
     '数值矛盾|数字矛盾|数量级|数量相差|单位错误|单位错[写误]|否定颠倒|买卖颠倒|方向相反|'
     '人名错|公司名错|错认|专名错|专名识别污染|名字错误|单位误识|数量相反|疑似将.{1,18}(?:人名|公司名)|剂量|药量|胰岛素用量|实际年龄')
 VALUE = re.compile(r'[零〇一二两三四五六七八九十百千万亿0-9]{1,12}(?:万|亿|倍|元|块|股|支|只|毫升|毫克|单位|岁|年|个百分点|%|％)')
@@ -70,7 +82,10 @@ def echoed_question(issue, units):
 def protected(issue):
     q,why=issue['suspect_quote'],issue['reason']
     if CONTRADICTION.search(why):return True
-    if (re.fullmatch(r'[不无未没非否]+',q) or ACTION.fullmatch(q)
+    if (re.fullmatch(r'[不无未没非否]+',q) or ACTION.search(q)
+            or re.fullmatch(r'(?:不再|没有|不能|不应|不要|不|没|未|别|禁止)?[买卖]',q)
+            or (issue.get('kind')=='ambiguous_number_or_negation'
+                and (re.search(r'[不没未无非否]',q) or VALUE.search(q)))
             or re.search('人名|公司名|企业名|机构名|疑似专名|具体公司|单位混淆',why)):
         return True
     # A standalone value or trading instruction cannot become a harmless
@@ -118,7 +133,8 @@ def assess(text, audit, call):
         i=row.get('sentence_id')
         q=row.get('suspect_quote')
         if (type(i)!=int or not 0<=i<len(units) or units[i]!=row.get('quote') or not q
-                or q not in units[i] or not row.get('reason') or AUDIO_ACCESS_CLAIM.search(row['reason'])):
+                or q not in units[i] or not row.get('reason') or AUDIO_ACCESS_CLAIM.search(row['reason'])
+                or CONTRADICTION.search(row['reason'])):
             return audit
         restart=repeated_year(row,units)
         role=generic_role(row,units)
