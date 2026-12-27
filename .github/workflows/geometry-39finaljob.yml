@@ -1,0 +1,105 @@
+name: Request standard production for revalidated sources
+on:
+  push:
+    branches: ['lab/field-reframe-1228-39finaljob']
+    paths: ['.github/workflows/geometry-39finaljob.yml']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  check:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Request standard production for revalidated sources
+        working-directory: linyuan
+        env:
+          PYTHONPATH: .:fc
+        run: |
+          pip install -q -r fc/runtime-requirements.txt
+          python - <<'PY'
+          import json, time, subprocess
+          from pathlib import Path
+          from fc import index as F
+          from source_admission_guard import restriction
+          plans = [{"slug":"ly-1214-09537c","url":"https://m.weibo.cn/detail/5149971041226103","prior":"52167954078","title":"林园：我从来是以貌取人！看什么内在？就喜欢美","platform":"weibo","digest":"f8d10d5925ac7aba7535293324a261e0c7f0ff7571da3563b36093bfdd97417d","profile":"field-story-v1","layout":"landscape","validated":52163796421,"new":"ly-1214-09537c-frame39","id":17997458907,"bundle":"sha256:1dd574b353f8610f4a2d67879e9ae56f268cbde5cdc07565480504f848bf7d99"}]
+          hashes = {"linyuan/spoken_impact.py":"37af5cd0bf4b2fe24cabb6a32f2e003f7eabdcf7","linyuan/camera_recovery.py":"b7a145ea91db1b8bd0cc0751da43e8b4119f3a90","linyuan/live_tracking.py":"0f2299e8f545b73aaa2c4d8737d323fefcef89e8","linyuan/produce_cn.py":"6fe8d373d8499de52d8556887febefdd9c1b62f1","tests/test_camera_recovery.py":"d9b571e4bcd431ac83d1c141f98b82092d8a7d65","linyuan/source_caption_reframe.py":"348956afb1a4db582fca6987add7f2436a507b59","linyuan/story_answer_retry.py":"8b537ce866ec66779f00737287320487a549fa40","linyuan/landscape.py":"2797fccf4bfc3cc43bab7d1826cf5de529f4852e","linyuan/title_quote_retry.py":"d46dc73555f2f1445766b525ff108f8b16fefddb","linyuan/camera_turns.py":"1d7a6193eaa4bfd784779b7b950b5af3f6ac5371"}
+          for path,sha in hashes.items():
+              assert subprocess.check_output(['git','hash-object','../'+path],text=True).strip()==sha, path
+          assert F.publisher_code_is_current()
+          assert F.gh('GET','/actions/runs/52173149946')['conclusion']=='success'
+          assert F.gh('GET','/actions/runs/52166940438')['conclusion']=='success'
+          assert F.gh('GET','/actions/runs/52164637381')['conclusion']=='success'
+          def artifacts(run):
+              return {v['name']:v for v in F.gh('GET',f'/actions/runs/{run}/artifacts?per_page=100')['artifacts'] if not v['expired']}
+          seeds=json.loads(Path('bilibili_seeds.json').read_text())['seeds']
+          for m in plans:
+              a=artifacts(m['validated'])['view-only-'+m['slug']]
+              assert a['id']==m['id'] and a['digest']==m['bundle'] and a['size_in_bytes']>0
+              a=artifacts(m['prior'])
+              assert 'editorial-'+m['slug']+'-ctx39' in a, m['slug']
+          def issue(m):
+              state=F.load_state()
+              old=m['slug']
+              slug=m['new']
+              current={v['slug']:v for v in F._latest_dispatches(state)}
+              if slug in current:
+                  return dict(slug=slug,existing=current[slug].get('production_dispatch_run_id'))
+              parent=current[old]
+              failed=current[old+'-ctx39']
+              assert failed.get('failed') and failed.get('production_dispatch_run_id')==52167954078
+              failure=parent.get('production_failure_summary') or {}
+              context=failure.get('source_context') or {}
+              if (not parent.get('failed') or parent.get('source_url')!=m['url']
+                  or parent.get('editorial_profile')!=F.experiment.TREATMENT
+                  or parent.get('production_rules_version')!=F.PRODUCTION_RULES_VERSION
+                  or parent.get('failure_stage') not in {'editorial-or-render','quality-service'}
+                  or context.get('passed') is not True or context.get('source_sha256')!=m['digest']
+                  or failure.get('accepted')!=0 or parent.get('weekly_full_week')
+                  or parent.get('uploading_ts') or parent.get('repair_bvid')
+                  or old in state.get('published',{}) or old in F.REVIEW_PAUSED_SLUGS
+                  or F.platform_of(parent.get('source'))!=m['platform'] or restriction(m['url'],seeds)):
+                  return dict(slug=slug,blocked='parent_or_policy_changed')
+              related={k:v for k,v in current.items() if v.get('source_url')==m['url'] or m['digest'] in
+                  (v.get('source_sha256'),v.get('experiment_mother_sha256'))}
+              if any(not v.get('failed') or k in state.get('published',{}) or k in F.REVIEW_PAUSED_SLUGS for k,v in related.items()):
+                  return dict(slug=slug,blocked='other_active_or_held')
+              active=[]
+              for status in ('in_progress','queued','waiting','requested'):
+                  active.extend(F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs'])
+              if len(active)>=F.MAX_ACTIVE_SOURCES or any(r['display_title'].split(' · ')[-1] in {*related,slug} for r in active):
+                  return dict(slug=slug,busy=1)
+              child={k:parent[k] for k in ('video_id','source_url','title','source','author','speech_date_context','publish_time') if k in parent}
+              child.update(key=slug,slug=slug,ts=int(time.time()),asset_url=m['url'],delay_hours=0,
+                  required_presentation_version=2,production_rules_version=F.PRODUCTION_RULES_VERSION,
+                  editorial_profile=F.experiment.TREATMENT,output_layout='landscape',
+                  experiment_selection_revision=F.experiment.SELECTION_REVISION,
+                  experiment_mother_sha256=m['digest'],experiment_parent_slug=old,recovery_origin_run_id=int(m['prior']),
+                  geometry_recovery_evidence={'original_slug':old,'test_run':m['validated'],'media_approved':False})
+              state['dispatched'].append(child)
+              assert F.save_state(state) is not False
+              response=F.gh('POST',f'/actions/workflows/{F.WF_PRODUCE}/dispatches',{'return_run_details':True,'ref':'main','inputs':{
+                   'source':parent['source_url'],'slug':slug,'speaker':'林园','occasion':m['title'],
+                   'source_platform':m['platform'],'auto_publish':'false','include_full':'false','output_layout':'landscape',
+                   **F.experiment.workflow_input(child),'recovery_run_id':m['prior']}})
+              F._save_production_receipt(state,child,response)
+              return dict(slug=slug,submitted=True,run_id=child.get('production_dispatch_run_id'))
+          for m in plans:
+              for _ in range(13):
+                  result=F.run_with_lease('dispatch',lambda:issue(m))
+                  if not(result.get('admission_busy') or result.get('busy')):break
+                  time.sleep(10)
+              print('REQUESTED',json.dumps(result),flush=True)
+          
+          PY
