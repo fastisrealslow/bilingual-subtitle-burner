@@ -1,6 +1,7 @@
 """Repeat a malformed citation review once, never turn a veto into approval."""
 from copy import deepcopy
 import json
+import re
 
 from title_rewrite import CHECKS, compact, review_source_quote_error
 
@@ -11,13 +12,21 @@ def retry_request(raw, schema, transcript, units, messages):
         n=schema['properties']['reviews']['minItems']
         rows=json.loads(raw)['reviews']
         if (not isinstance(rows,list) or len(rows)!=n or
+                any(type(row['b_verdict']['index'])!=int for row in rows) or
                 sorted(row['b_verdict']['index'] for row in rows)!=list(range(n))):return
+        placeholder=False
         for row in rows:
             verdict=row['b_verdict']
+            reading=row['a_analysis']
+            why=reading['c_reason']
+            stub=(isinstance(why,str) and re.fullmatch(r'(?:候选[0-9一二三]+)?标题',why.strip())
+                  and all(isinstance(reading.get(key),str) and len(compact(reading[key]))>=limit
+                          for key,limit in [('a_guest_answer',12),('b_question_premise',4)]))
             if (any(verdict[k] is not True for k in CHECKS)
                     or type(verdict['appeal'])!=int or not 3<=verdict['appeal']<=5
-                    or not review_source_quote_error(row['a_analysis']['c_reason'],transcript)):
+                    or not (stub or review_source_quote_error(why,transcript))):
                 return
+            placeholder=placeholder or bool(stub)
     except (KeyError,IndexError,TypeError,ValueError):return
     # All sentences are available. Do not tell the reviewer which speaker,
     # evidence or verdict to choose. Keep the first response for inspection.
@@ -26,6 +35,13 @@ def retry_request(raw, schema, transcript, units, messages):
     analysis['properties']['d_source_id']=dict(type='integer',minimum=0,maximum=len(units)-1)
     analysis['required'].append('d_source_id')
     query=deepcopy(messages)
+    if placeholder:
+        # Require an independent justification, never fill one from a title
+        # or promote a previously ungrounded boolean response.
+        analysis['properties']['c_reason'].update(minLength=20,maxLength=100)
+        analysis['properties']={'d_source_id':analysis['properties']['d_source_id'],**analysis['properties']}
+        analysis['required'].insert(0,analysis['required'].pop())
+        query[-1]['content']+='\n先确定引用编号。逐项说明具体词语是否忠于发言人的回答及限制条件。理由必须是一句完整的分析，不能只填项目名或序号。'
     query[-1]['content']+=(
         '\n独立逐项核对，不参考之前任何结果。每一项在 d_source_id 填最相关的完整字幕编号，'
         '由程序逐字引用该句。c_reason 保留候选短语并用自己的话分析它与该句及上下文是否一致。'
