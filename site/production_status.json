@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798336585,
+  "updated_at": 1798336781,
   "inventory_updated_at": 1798336569,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9001,
+      "shortfall": 999
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 24,
-    "active_or_recovering_sources": 11,
+    "active_or_recovering_sources": 10,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -951,7 +951,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798336582,
+    "updated_at": 1798336778,
     "records": 25727,
     "video_records": 23033,
     "initial_candidates": 239,
@@ -1062,16 +1062,16 @@
   },
   "counts": {
     "complete": 272,
-    "failed": 4191,
+    "failed": 4194,
     "paused": 12,
-    "interrupted": 52,
+    "interrupted": 50,
     "excluded": 138,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 224,
     "retry_queued": 8,
     "unknown": 2,
-    "running": 3
+    "running": 2
   },
   "tasks": [
     {
@@ -93880,11 +93880,11 @@
     },
     {
       "slug": "ly-1227-517fd1",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "与已发布内容文字指纹重复：转写片段重合 91%（BV1Aan96CEyB）",
       "signature": {
         "ts": 1798333165,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93988,11 +93988,11 @@
     },
     {
       "slug": "ly-1227-199ee5",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无；原文问题：[[\"这实际上是糖尿病就有，实际上已经治了。\", \"'这实际上是糖尿病就有'语义不通顺，疑似漏字或识别错误（如'这实际上是糖尿病就有药'或'这实际上是糖尿病就有治'），影响对胰岛素发明意义这一关键论述的理解。\"], [\"然后他出现这个这个症状了以后，我们只比如说糖尿病一些并发症啊，眼底什么，这个这个肾病是吧，心脏病，到他就血糖高都会引起这些东西。\", \"'到他就血糖高都会引起这些东西'中'到他就'语义不清，疑似识别错误（如'导致'或'到他'），影响对糖尿病并发症因果链的理解。\"]]",
       "signature": {
         "ts": 1798334720,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94002,15 +94002,15 @@
       "run_id": 52037795926,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52037795926",
       "run_started_at": "2026-12-27T01:25:20Z",
-      "run_updated_at": "2026-12-27T01:25:29Z"
+      "run_updated_at": "2026-12-27T01:56:03Z"
     },
     {
       "slug": "ly-1219-96c94e",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（把握住了每一次机会）有理由支撑（大浪中把握住的必然是好的），结论（百分之一百正确才能成功）有解释（犯错误就说不清楚），整体表达完整。；原文问题：[[\"那么我们对一些行业的判断，那就是精准的把握的，就是百分之一。\", \"「就是百分之一」与后文句20「百分之一百」矛盾，疑似漏字或误识别，影响对判断精准程度的理解\"], [\"我一本新手，就是对这个书的一个就是真地板。\", \"「我一本新手，就是对这个书的一个就是真地板」语义不明，无法确定所指实体或含义\"], [\"我说你就要写未来，未来我们的方向一定要给这个读者啊，灌酸意毒，就说我们说了的，你再去检验看对不对。\", \"「灌酸意毒」疑似同音误识别，无法确定实际表达内容\"], [\"我叫股催，大家都能炒股，不炒股有什么用呢？\", \"「我叫股催」语义不明，疑似专有名词误识别，影响理解\"]]",
       "signature": {
         "ts": 1798334851,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -146395,12 +146395,23 @@
       "run_number": 8105,
       "display_title": "中文源出片 · ly-1219-96c94e"
     },
+    "ly-1227-517fd1": {
+      "id": 52034961575,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-27T00:59:25Z",
+      "updated_at": "2026-12-27T01:50:35Z",
+      "run_started_at": "2026-12-27T00:59:25Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52034961575",
+      "run_number": 8097,
+      "display_title": "中文源出片 · ly-1227-517fd1"
+    },
     "ly-1227-199ee5": {
       "id": 52037795926,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-27T01:25:20Z",
-      "updated_at": "2026-12-27T01:25:29Z",
+      "updated_at": "2026-12-27T01:56:03Z",
       "run_started_at": "2026-12-27T01:25:20Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52037795926",
       "run_number": 8104,
@@ -146427,17 +146438,23 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52036663362",
       "run_number": 8101,
       "display_title": "中文源出片 · ly-1227-fbaa67"
-    },
-    "ly-1227-517fd1": {
-      "id": 52034961575,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-27T00:59:25Z",
-      "updated_at": "2026-12-27T01:50:35Z",
-      "run_started_at": "2026-12-27T00:59:25Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52034961575",
-      "run_number": 8097,
-      "display_title": "中文源出片 · ly-1227-517fd1"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 23,
+    "at_least_120s": 4,
+    "unknown_or_conflicting": 0,
+    "share": 0.17391304347826086,
+    "required_at_current_total": 14,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-20T01:59:41+00:00",
+      "end": "2026-12-27T01:59:41+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
