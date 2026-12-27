@@ -1,0 +1,73 @@
+name: Production camera and publication regression
+on:
+  push:
+    branches: ['lab/field-reframe-1228-39face2']
+    paths: ['.github/workflows/geometry-39face2.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the production Linux media tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          python -m pip install -q pytest numpy pyyaml pillow 'opencv-python-headless<5' jieba==0.42.1 setuptools==80.9.0 requests fonttools
+          python - <<'PY'
+          from fontTools.ttLib import TTCollection
+          collection=TTCollection('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc')
+          sc=next(f for f in collection.fonts if f['name'].getDebugName(6)=='NotoSansCJKsc-Regular')
+          sc.save('/tmp/NotoSansCJKsc-Regular.otf')
+          PY
+          sudo install -Dm644 /tmp/NotoSansCJKsc-Regular.otf /usr/local/share/fonts/noto-cjk/NotoSansCJKsc-Regular.otf
+          sudo fc-cache -f
+      - name: Check camera, stock, publishing and quality rules
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+        run: |
+          python -m pytest -q -rs --disable-warnings tests/test_audio_consensus.py tests/test_continuous_rescue.py tests/test_dialogue_receipts.py tests/test_dialogue_slots.py tests/test_field_dialogue.py tests/test_linyuan_abandoned_answer.py tests/test_linyuan_actual_story_self_assessment.py tests/test_linyuan_answer_clock.py tests/test_linyuan_answer_condition.py tests/test_linyuan_answer_prefix.py tests/test_linyuan_answer_subject.py tests/test_linyuan_archived_story_dispatch.py tests/test_linyuan_artifact_range.py tests/test_linyuan_asr_integrity.py tests/test_linyuan_backlog_transfer_budget.py tests/test_linyuan_batch_isolation.py tests/test_linyuan_caption_lines.py tests/test_linyuan_caption_readability.py tests/test_linyuan_caption_timeout.py tests/test_linyuan_clean_source_plan.py tests/test_linyuan_constrained_framing.py tests/test_linyuan_context_readback.py tests/test_linyuan_context_review.py tests/test_linyuan_cover_conditions.py tests/test_linyuan_curated_editorial.py tests/test_linyuan_daily_story_windows.py tests/test_linyuan_documented_company_story.py tests/test_linyuan_editorial_evidence.py tests/test_linyuan_editorial_iteration.py tests/test_linyuan_editorial_policy.py tests/test_linyuan_editorial_rendition.py tests/test_linyuan_experiment_duration_probe.py tests/test_linyuan_experiment_replenishment.py tests/test_linyuan_fetch_budget.py tests/test_linyuan_field_framing.py tests/test_linyuan_full_interview_recovery.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_headline_policy.py tests/test_linyuan_inventory_backlog_targets.py tests/test_linyuan_landscape.py tests/test_linyuan_daily_landscape.py tests/test_linyuan_live_tracking.py tests/test_linyuan_netease_ci_admission.py tests/test_linyuan_optional_layout.py tests/test_linyuan_personal_story_units.py tests/test_linyuan_presentation.py tests/test_linyuan_production_history.py tests/test_linyuan_quality_gates.py tests/test_linyuan_qwen_checkpoint.py tests/test_linyuan_qwen_evidence.py tests/test_linyuan_real_clip_publication.py tests/test_linyuan_receipt_recovery.py tests/test_linyuan_required_live.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_runner_dispatch.py tests/test_linyuan_scene_selection.py tests/test_linyuan_seed_replenishment.py tests/test_linyuan_selection_0915.py tests/test_linyuan_selection_incident.py tests/test_linyuan_short_reaction.py tests/test_linyuan_source_borders.py tests/test_linyuan_source_selection.py tests/test_linyuan_source_supply.py tests/test_linyuan_stable_framing.py tests/test_linyuan_story_answer_retry.py tests/test_linyuan_story_corner_crop.py tests/test_linyuan_story_draft_target.py tests/test_linyuan_story_future_detail.py tests/test_linyuan_story_literal_proposals.py tests/test_linyuan_story_market_subject.py tests/test_linyuan_story_motion.py tests/test_linyuan_story_pause_cover.py tests/test_linyuan_story_platform.py tests/test_linyuan_story_production_backups.py tests/test_linyuan_story_readback.py tests/test_linyuan_story_reliability.py tests/test_linyuan_story_replay.py tests/test_linyuan_story_source_feasibility.py tests/test_linyuan_story_tense_title_guards.py tests/test_linyuan_story_title_cpu_replay.py tests/test_linyuan_story_title_recovery.py tests/test_linyuan_story_turn.py tests/test_linyuan_story_window.py tests/test_linyuan_title_answer_focus.py tests/test_linyuan_title_batch_regressions.py tests/test_linyuan_title_claims.py tests/test_linyuan_title_concessive_answer.py tests/test_linyuan_transcript_audit.py tests/test_linyuan_transcript_control_transport.py tests/test_linyuan_transcript_impact.py tests/test_linyuan_transcript_retry.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_trim_history.py tests/test_linyuan_verified_story_title_recovery.py tests/test_linyuan_visual_before_copy.py tests/test_linyuan_visual_gate.py tests/test_linyuan_wide_dialogue.py tests/test_partial_quote_readback.py tests/test_spoken_impact.py tests/test_production_dispatch_receipt.py tests/test_publication_commit_receipt.py tests/test_readback_binding_and_impact.py tests/test_readback_cache.py tests/test_source_readback.py tests/test_camera_recovery.py tests/test_linyuan_title_quote_retry.py tests/test_linyuan_clipped_caption.py -k 'not test_review_paused_batch_cannot_publish'
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+      - name: Re-evaluate every frame of the rejected production video
+        working-directory: linyuan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+          PYTHONPATH: .:fc
+        run: |
+          gh run download 52167954078 -n editorial-ly-1214-09537c-ctx39 -D prior
+          gh run download 52167954078 -n render-evidence-ly-1214-09537c-ctx39 -D media
+          python - <<'PY'
+          from pathlib import Path
+          import json, camera_turns as ct,produce_cn as pc
+          from fc import index as F
+          p=Path('media/rejected/6/final_6.mp4')
+          assert pc._file_sha256(p)=='e5bb2b63e673a096a87c0a7f502a02adf142c42202f32421dacef8cfb082cb5d'
+          work=Path('measurement')
+          work.mkdir()
+          def get(name):
+              return json.loads(Path('prior/_tmp',name+'.json').read_text())
+          h=get('source_quality')['source_sha256']
+          assert h=='f8d10d5925ac7aba7535293324a261e0c7f0ff7571da3563b36093bfdd97417d'
+          cues=get('cues_raw')
+          data=get('asr_recheck_6')
+          story=next(r for r in get('story_selection')['selected'] if pc.editorial.text_digest(''.join(x['text'] for x in cues[r['start']:r['end']+1]))==data['transcript_sha256'])
+          rows=cues[story['start']:story['end']+1]
+          q=ct.audit(p,pc._download_speaker_reference('林园',work),pc._local_face_models(),rows,h,dict(width=972,height=654))
+          v=pc.verify_final_live_identity(p,work,'林园',None,'-rerun',q['target_sample_times'],dict(x=0,y=0,width=972,height=int(770*.8)),dict(x=0,y=0,width=972,height=770))
+          assert v['media_sha256']==q['media_sha256'] and len(v['same_person_frames'])==6
+          assert not F.final_live_identity_error(dict(render_mode='live_video_card',final_live_identity=v,interview_context=q,source_sha256=h,duration_sec=22.08))
+          print('REAL_FRAMES',q['frames'],q['matched_frames'],q['other_face_frames'],len(q['single_frame_rechecks']),v['same_person_frames'])
+          PY
