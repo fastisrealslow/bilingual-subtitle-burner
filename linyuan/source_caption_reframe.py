@@ -49,3 +49,49 @@ def clipped_caption(rows, tracking, height):
             if y < top * height and (top + .006) * height + 1 < y + h < (bottom - .006) * height:
                 return True
     return False
+
+
+def measured_footer(evidence, height):
+    """Distinguish a measured recurring line from a broad edge-text guess.
+
+    Only one changing, highly confident, horizontally centred lower line may
+    supply a retry. Preserve the existing proposed_bands safety margin and the
+    smallest observed top, including short lines that OCR didn't flag as wide.
+    """
+    if height<600 or not evidence:return
+    lines=proposed_bands(evidence)
+    if len(lines)!=1:return
+    _,top,_,bottom=lines[0]
+    if not .81<=top<bottom<.98 or bottom-top>.12:return
+    matching=[]
+    for row in evidence:
+        l,t,r,b=row['rect']
+        if t>=bottom or b<=top:continue
+        if not l<=.5<=r:continue
+        if (row.get('image_height')!=height or min(t-top,bottom-b)<.003 or
+                abs((l+r)/2-.5)>.08 or float(row.get('confidence') or 0)<.90):
+            return
+        matching.append(row)
+    if len({v['frame'] for v in matching})<4 or not changing_text_tracks(matching):return
+    if (max(v['rect'][1] for v in matching)-min(v['rect'][1] for v in matching))*height>4:return
+    # Never move a safety edge past a measured subtitle, even by rounding.
+    edge=math.floor(min(top,min(v['rect'][1] for v in matching)-.006)*height)/height
+    return edge,tuple(v['rect'][1]-.015 for v in matching)
+
+
+def refit(marks, measurement, immutable, *, local_rows=(), height=0):
+    """Only replace a known padded caption. Preserve unrelated exclusions."""
+    edge,prior=measurement
+    # A cut probe can see a different glyph with a one-pixel taller box.
+    # Require the same centred line in this frame, not just a nearby y value.
+    if local_rows and height>=600 and prior:
+        for row in local_rows:
+            l,t,r,b=row['rect']
+            if (row.get('image_height')==height and l<=.5<=r and abs((l+r)/2-.5)<=.08
+                    and .018<=b-t<=.09 and float(row.get('confidence') or 0)>=.90
+                    and min(prior)<=t-.015<=max(prior) and t-edge>=.006):
+                prior=(*prior,t-.015)
+    fixed={tuple(v) for v in immutable}
+    return [(0,edge,1,1) if (l==0 and r==1 and b==1 and t<edge and
+            (l,t,r,b) not in fixed and any(abs(t-y)<1.e-8 for y in prior))
+            else (l,t,r,b) for l,t,r,b in marks]
