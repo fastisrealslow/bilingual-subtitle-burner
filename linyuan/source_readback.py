@@ -198,6 +198,28 @@ def repairs(rows, issues, obs):
     return proposed, changes
 
 
+def _unresolved_ambiguity(reason, term):
+    """Only reconcile a reported split between two consecutive spoken fragments.
+
+    Both fragments must occur together inside the same flagged restart. This
+    predicate never authorizes substitutions or resolves a choice of words.
+    """
+    if '歧义' not in reason:
+        return False
+    if reason.count('歧义') != 1 or re.search(
+            '改变|相反|缺失|省略|遗漏|不确定|无法判断|含义不同|关键信息|人名|姓名|专有|单位|时间|条件', reason):
+        return True
+    split = re.search(
+        r"""['"“「‘]([一-鿿]{1,4})['"”」’]\s*(?:与|和|或)\s*"""
+        r"""['"“「‘]([一-鿿]{1,5})['"”」’](?:之间)?的歧义""", reason)
+    if not split:
+        return True
+    left, right = split.groups()
+    if not re.fullmatch(r'(?:啊|嗯|呃|会|就|又|了|呢|也|的)?' + re.escape(left), right):
+        return True
+    return term.count(left + right) != 1 or bool(re.search(r'[两半勿别莫禁止买卖]', left + right))
+
+
 def confirmed_restarts(rows, proof, audit, obs):
     """Recognize an explicitly non-blocking spoken restart, with no text edit.
 
@@ -221,7 +243,7 @@ def confirmed_restarts(rows, proof, audit, obs):
         if (not re.search(r'口吃|结巴|复说|口头重复|口语重复|重复发音|重复用词',reason)
                 or not re.search(r'不(?:会)?(?:影响|妨碍)(?:整体|核心|实际|原意|语义|观众|正常|对原文的|句意|内容|基本|表达|意思|理解|判断)',reason)
                 or protected(dict(suspect_quote=quote,reason=reason))
-                or re.search(r'否定|方向|金额|比例|数字|专名|归属|医疗|用量|风险|说话人|矛盾|歧义|无法确定',reason)
+                or re.search(r'否定|方向|金额|比例|数字|专名|归属|医疗|用量|风险|说话人|矛盾|无法确定',reason)
                 or ACTION.search(quote) or VALUE.search(quote)
                 or re.search(r'[买卖0-9%％]|百分之|千分之|剂量',quote)):
             return []
@@ -231,7 +253,8 @@ def confirmed_restarts(rows, proof, audit, obs):
         if not terms:
             return []
         term = max(terms,key=len)
-        if CRITICAL_TOKEN.search(term) or any(other not in term for other in terms):
+        if (CRITICAL_TOKEN.search(term) or any(other not in term for other in terms)
+                or _unresolved_ambiguity(reason,term)):
             return []
         pos = quote.index(term)
         i,end,extra = _bounds(rows,(a+pos,a+pos+len(term)))
