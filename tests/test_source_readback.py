@@ -182,3 +182,26 @@ def test_raw_model_verdict_cannot_be_lost(monkeypatch,tmp_path):
     assert result['transcript_sha256']==sr.text_digest(q)
     assert proof['requires_audio_review'] and proof['issues']==[q]
     assert json.loads((tmp_path/'asr_recheck.json').read_text())['first']==proof
+
+
+@pytest.mark.parametrize('detail,accepted', [
+    ("存在'看'与'会看'的歧义", True),
+    ('「看」和「会看」之间的歧义', True),
+    ('仍有歧义', False),
+    ('“看”和“会想”的歧义', False),
+    ('“说”和“会说”的歧义', False),
+    ('“看”和“会看”的歧义，另有歧义', False),
+    ('“看”和“会看”的歧义，含义不同', False),
+    ('“看”和“会看”的歧义，缺失条件', False),
+    ('“看”和“会看”的歧义，否定方向不明', False),
+])
+def test_restart_only_when_both_fragments_are_spoken(detail,accepted):
+    q='在这个时候我们大家看会看得很清楚。'
+    rows=[dict(ROWS[0],text=q)]
+    reason=f'「看会看得很清楚」疑似口吃，{detail}，不影响整体理解。'
+    proof=dict(issues=[q],audio_issues=[dict(quote=q,reason=reason)],model_requires_audio_review=False)
+    audit=dict(passed=True,issues=[],verdict='clear',model_verdict='clear')
+    obs=readings(q)
+    assert bool(sr.confirmed_restarts(rows,proof,audit,obs)) is accepted
+    obs[1]['para']=q.replace('看会看','会看')
+    assert not sr.confirmed_restarts(rows,proof,audit,obs)
