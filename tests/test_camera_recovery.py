@@ -1,0 +1,258 @@
+import sys
+from pathlib import Path
+import pytest
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"linyuan"))
+from live_tracking import crop_box, geometry_obstruction, avoid_overlays
+
+
+def test_gap_between_two_zoom_levels():
+    # The old 1.3x preset is too wide, but the face still fits in this corridor.
+    face=(560,200,160,230)
+    marks=[(0,0,444/1280,1),(836/1280,0,1,1)]
+    crop=crop_box(face,1280,720,exclusions=marks)
+    x,y,w,h=crop
+    assert 444<=x and x+w<=836 and 316<=w and 235<=h
+    assert y+.22*230<=200 and y+h>=432 and all(p%2==0 for p in crop)
+    assert avoid_overlays(crop,face,1280,720,marks)==crop
+
+
+@pytest.mark.parametrize("face,marks",[
+    ((560,200,160,230),[(0,0,.48,1)]),
+    ((560,32,160,230),[(0,0,.12,1)]),
+    ((560,200,160,230),[(0,0,500/1280,1),(790/1280,0,1,1)]),
+    ((560,200,160,230),[(0,0,1,.24)]),
+])
+def test_no_resize_or_padding_over_a_real_obstruction(face,marks):
+    with pytest.raises(ValueError,match="来源角标无法避开"):
+        crop_box(face,1280,720,exclusions=marks)
+
+
+import camera_recovery as camera
+
+def face(x=405,y=60,w=300,h=395):
+    return (x,y,w,h,x+.3*w,y+.3*h,x+.7*w,y+.3*h,x+.5*w,y+.5*h,
+            x+.3*w,y+.72*h,x+.7*w,y+.72*h)
+
+
+def shots(groups=None, marks=None):
+    if groups is None:groups=[[face()],[face(574,122,316,367)]]*13
+    if marks is None:marks=[(.81,.03,.98,.13),(.88,.135,.98,.16)]
+    return list(camera.windows(1280,720,marks,groups))
+
+
+def test_preserve_both_camera_angles_and_top_pixels():
+    assert shots()
+    for (x,y,w,h),band,proof in shots():
+        assert not proof['final_quality_approved']
+        assert proof['people']==proof['samples']==26
+        assert y==0 and x+w<=1280*.81 and x<=405 and x+w>=890
+        assert 60+band>=395*.22 and 0<band<115 and 528<=h<590
+        assert not any(i%2 for i in (x,y,w,h,band))
+
+
+def test_no_extra_band_on_centered_face_and_mirror():
+    assert shots([[face(450,133,260,305)]]*24,[(.03,.04,.16,.12)])
+    assert all(not band and x>=.16*1280 for (x,y,w,h),band,_ in
+               shots([[face(450,133,260,305)]]*24,[(.03,.04,.16,.12)]))
+
+
+@pytest.mark.parametrize('bad',[[],[face(y=-1)],[face(x=945)],[face(h=538)],
+    [face(x=420),face(x=1040,w=170)],[face()[:4]],[face(x=float("nan"))]])
+def test_one_failed_camera_can_never_be_cropped_away(bad):
+    assert not shots([[face()]]*24+[bad])
+
+
+@pytest.mark.parametrize('mark',[(0,.01,1,.12),(.72,.02,.69,.04),(.3,.23,.65,.38),(.16,.42,.66,.75)])
+def test_never_cover_a_face_or_crop_through_a_title(mark):
+    assert not shots(marks=[(.81,.03,.96,.13),mark])
+
+
+def test_retry_scope_does_not_include_text_or_identity():
+    assert camera.recoverable(ValueError('整段取景预检：源 4.80s，原始画面不足以保留完整人脸及头顶余量'))
+    for error in ['该镜头未核实林园，不能切换到其他人','原话存在影响观点的识别歧义','封面人物核验失败','字幕校验失败','任务超时']:
+        assert not camera.recoverable(ValueError(error))
+
+
+from source_caption_reframe import measured_footer,refit
+
+
+def captions():
+    return [dict(frame=i,image_height=720,confidence=.99,text=s,rect=[.25,.89,.75,.94])
+            for i,s in enumerate(['对价格敏感的人','我过去就有这样的习惯','回报取决于买价','从供需两边来看'])]
+
+
+def test_remeasure_only_the_extra_margin():
+    data=captions()
+    measurement=measured_footer(data,720)
+    assert measurement and .88<measurement[0]<.89
+    regular=(0,.875,1,1)
+    different=(0,.866,1,1)
+    right=(.84,.875,1,1)
+    assert refit([regular,different,right],measurement,[])==[(0,measurement[0],1,1),different,right]
+    assert refit([regular],measurement,[regular])==[regular]
+
+
+@pytest.mark.parametrize('fault',['image_height','repeat','confidence','movement','short','side'])
+def test_no_precision_retry_for_unreliable_location(fault):
+    rows=captions()
+    if fault=='image_height':rows[0]['image_height']=600
+    if fault=='repeat':
+        for r in rows:r['text']=rows[0]['text']
+    if fault=='confidence':rows[2]['confidence']=.78
+    if fault=='movement':rows[2]['rect'][1]-=.011
+    if fault=='short':rows.pop()
+    if fault=='side':rows[3]['rect']=[.1,.89,.32,.94]
+    assert not measured_footer(rows,720)
+
+
+@pytest.mark.parametrize('bad',['moved','mark','text','small','unknown','ok'])
+def test_embedded_interview_keeps_real_pixels(bad):
+    import numpy as np
+    frame=np.zeros((1280,1080,3),dtype=np.uint8)
+    frame[350:1004]=170
+    edges=[camera.embedded_edges(frame)]*50
+    coverage=[0]*100
+    coverage[69:73]=[.85]*4
+    marks=[(.85,.07,.97,.12)]
+    if bad=='moved':edges[-1]=(270,990)
+    if bad=='unknown':edges[2]=None
+    if bad=='mark':marks.append((.82,.44,.98,.57))
+    if bad=='text':coverage=[0]*100
+    if bad=='small':coverage[58:62]=[.8]*4
+    result=camera.embedded_box(1080,1280,edges,coverage,marks)
+    if bad=='ok':
+        x,y,w,h=result
+        assert w>=960 and h>=480 and 350<y and y+h<.69*1280 and not any(q%2 for q in result)
+    else:assert not result
+
+
+@pytest.mark.parametrize('danger',['valid','pause','refutes','condition','not_new','wrong_hash','prior_issue','host'])
+def test_new_host_turn_after_camera_loss(monkeypatch,danger):
+    import story_answer_retry as sr
+    import editorial_policy as ed
+    import publishing_experiment as story
+    monkeypatch.setattr(ed,'MIN_SECONDS',20)
+    q='请问您第一次认识这家企业是什么时候？'
+    event='我第一次看到这家企业的产品是在商场。'
+    detail='我又去了别的城市的商场调查它的市场份额。'
+    tail='最近您去做直播了，能讲讲吗？'
+    if danger=='refutes':tail+='不过前面的话说错了。'
+    if danger=='condition':tail+='条件是什么？'
+    if danger=='not_new':tail='我还去了另外一家商店。'
+    lines=[q,event,detail,tail]
+    cues=[dict(start=i*10.,end=i*10.+9.5,text=s) for i,s in enumerate(lines)]
+    if danger=='pause':cues[3]['start']=29.6
+    text=''.join(lines)
+    story_proof=dict(version=story.VERSION,kind='personal_story',transcript_sha256=story.digest(text),
+                     subject_quote=q,event_quote=event,detail_quote=detail)
+    picked=dict(start=0,end=3,selection_method='source_question_answer_v2',story_selection=story_proof)
+    proof=dict(automatic_only=True,review_protocol=2,requires_audio_review=False,issues=[],
+               transcript_sha256=ed.text_digest(text),claim_quote=event,reasoning_quote=event,conclusion_quote=detail)
+    if danger=='wrong_hash':proof['transcript_sha256']='0'*64
+    if danger=='prior_issue':proof['requires_audio_review']=True
+    if danger=='host':picked['field_dialogue']=True
+    monkeypatch.setattr(ed,'review_error',lambda p:None)
+    shortened=sr.camera_turn(cues,picked,proof)
+    if danger=='valid':
+        assert shortened['start']==0 and shortened['end']==2
+        assert shortened['story_selection']==dict(story_proof,transcript_sha256=story.digest(q+event+detail))
+    else:assert not shortened
+
+
+@pytest.mark.parametrize('problem',['ok','complete_story','new_topic','unchanged_meaning',
+                                    'no_omitted_qualification','bad_flag','short_reason','stale'])
+def test_separate_answer_and_boundary_review(tmp_path,problem):
+    import json
+    import story_answer_retry as sr
+    a,b='您怎么认识的？当年我们做市场调查时认识，一起做了三个项目。','另外您今年还旅行吗？'
+    cues=[dict(text=q) for q in (a,b)]
+    original=dict(start=0,end=1,story_selection=dict(transcript_sha256=sr.story.digest(a+b)))
+    candidate=dict(start=0,end=0,selection_method='story_camera_turn_v1',
+                   story_selection=dict(transcript_sha256=sr.story.digest(a)))
+    if problem=='stale':cues[1]['text']+='还有别的条件。'
+    calls=[]
+    def verify(prompt,schema):
+        assert a in prompt and (b in prompt)==bool(calls)
+        calls.append(prompt)
+        result={k:k!=problem for k in schema['required']}
+        result['reason']='已完整交代关系由来。' if problem!='short_reason' else '好'
+        if problem=='bad_flag':result['no_omitted_qualification']=1
+        return json.dumps(result)
+    report=tmp_path/'confirmation.json'
+    actual=sr.confirm_conclusion(cues,candidate,original,verify,report)
+    assert (actual==candidate)==(problem=='ok')
+    if problem=='stale':assert not calls
+    if problem=='ok':
+        assert len(calls)==2
+        assert json.loads(report.read_text())['final_quality_approved'] is False
+
+
+def test_probe_requires_independent_line_placement():
+    data=captions()
+    data[0]['rect'][1]=.892
+    proof=measured_footer(data,720)
+    line=(0,.876,1,1)
+    assert refit([line],proof,[])==[line]
+    new=dict(data[0],rect=[.29,.891,.71,.93])
+    assert refit([line],proof,[],local_rows=[new],height=720)==[(0,proof[0],1,1)]
+    for row in (dict(new,confidence=.82),dict(new,rect=[.15,.891,.35,.93]),dict(new,image_height=1080)):
+        assert refit([line],proof,[],local_rows=[row],height=720)==[line]
+
+
+@pytest.mark.parametrize('change',['ok','modified','image','wrong_input','scope','template','window','alias','other'])
+def test_only_reframe_the_inspected_pre_caption_plate(tmp_path,change):
+    import hashlib
+    from landscape import verified_plate_window,source_window
+    from presentation import PORTRAIT_LARGE_LIVE_REGION,portrait_review_layout
+    plate=tmp_path/'plate.mp4'
+    original=tmp_path/'out.mp4'
+    plate.write_bytes(b'source picture')
+    original.write_bytes(b'captioned picture')
+    spec=portrait_review_layout('contrast',PORTRAIT_LARGE_LIVE_REGION)
+    proof=dict(passed=True,ocr_scope='whole_picture_before_generated_captions',
+        media_sha256=hashlib.sha256(original.read_bytes()).hexdigest(),
+        caption_free_plate_sha256=hashlib.sha256(plate.read_bytes()).hexdigest())
+    meta=dict(layout_proof=spec,corner_review=proof)
+    with pytest.raises(ValueError):source_window(meta)
+    if change=='modified':plate.write_bytes(b'another image')
+    if change=='image':proof['passed']=False
+    if change=='wrong_input':original.write_bytes(b'different')
+    if change=='scope':proof.pop('ocr_scope')
+    if change=='template':spec['template']='landscape-live-in-picture-v1'
+    if change=='window':spec['live_region']['width']-=4
+    if change=='alias':plate=original
+    if change=='other':meta['interview_context']={'illustration_cards':[{}]}
+    if change=='ok':
+        assert verified_plate_window(meta,plate,original)==PORTRAIT_LARGE_LIVE_REGION
+    else:
+        with pytest.raises(ValueError):verified_plate_window(meta,plate,original)
+
+
+@pytest.mark.parametrize('error',['ok','placeholder','veto','score','missing','short_reason','boolean_index','mixed'])
+def test_independent_retry_for_empty_title_label(error):
+    from title_rewrite import review_schema, CHECKS
+    from title_quote_retry import retry_request
+    import json
+    sentences=['当年是怎么做的？','我们每隔一周就去门店观察一次。']
+    rows=[]
+    for i in range(2):
+        analysis=dict(a_guest_answer='他以前每隔一周就到门店去观察一次。',b_question_premise='问过去的做法',
+                      c_reason='候选1标题' if error=='placeholder' else '标题')
+        verdict=dict.fromkeys(CHECKS,True)
+        verdict.update(index=i,appeal=4)
+        rows.append(dict(a_analysis=analysis,b_verdict=verdict))
+    if error=='veto':verdict['source_supported']=False
+    if error=='score':verdict['appeal']=2
+    if error=='missing':analysis.pop('a_guest_answer')
+    if error=='short_reason':analysis['c_reason']='没有依据'
+    if error=='mixed':analysis['c_reason']='标题把每隔一周到店观察的频率写清楚了。'
+    if error=='boolean_index':verdict['index']=True
+    schema=review_schema(2)
+    res=retry_request(json.dumps(dict(reviews=rows)),schema,''.join(sentences),sentences,[dict(content='独立审核')])
+    if error in ('ok','placeholder'):
+        query,revised=res
+        assert 'd_source_id' in str(revised) and 'd_source_id' not in str(schema)
+        assert 'minLength' in str(revised) and 'minLength' not in str(schema)
+        assert analysis['a_guest_answer'] not in str(query)
+    else:assert not res

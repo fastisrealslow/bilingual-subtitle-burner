@@ -4378,7 +4378,7 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
             retry=retry_request(response,schema,transcript_text,title_units,messages)
             if retry:
                 request,form=retry
-                print('[标题引文] 复核理由引文未逐字对应，重新独立审核并按编号取回原句',flush=True)
+                print('[标题引文] 复核依据缺失或引文未逐字对应，重新独立审核并按编号取回原句',flush=True)
                 (work/f'title_citation_request{suffix}-{title_call_number}.json').write_text(
                     json.dumps(dict(messages=request,schema=form),ensure_ascii=False))
                 raw=llm(request,api_key,temperature=0,max_tokens=2300,
@@ -6937,7 +6937,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                  prefer_live_video=False, existing_titles=None,
                  preselected_picks=None, require_live_video=False,
                  _portrait_attempt=False, _picture_phase=None, _native_cleanup_retry=False,
-                 verified_stock_ranges=(), _wide_retry=False):
+                 verified_stock_ranges=(), _wide_retry=False, _camera_plan=None):
     """出一段视频。suffix='' 或 '_2' 等。target_sec 控制时长（短金句 180 / 中视频 420）。
     返回 meta dict；allow_empty=True 且本段没有够格金句时返回 None（不出片）。"""
     prefer_live_video = prefer_live_video or require_live_video
@@ -7085,7 +7085,21 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     proposed_native=(reviewed_native_cleanup(source_report,W,H,
         cues[picks[0]['start']]['start'],cues[picks[0]['end']]['end'],
         automatic_proposal=_native_cleanup_retry) if len(picks)==1 and not portrait_story else None)
-    if _wide_retry:
+    camera_source=source_report
+    if (not _camera_plan and story_treatment and not layout_review and require_live_video
+            and H>W and automatic_only() and not proposed_native and not os.environ.get('REPAIR_BVID')
+            and picks[0].get('selection_method')=='story_camera_turn_v1'
+            and os.environ.get('OUTPUT_LAYOUT','auto')!='portrait'):
+        from camera_recovery import embedded
+        _camera_plan=embedded(src,work/f'camera{suffix}',source_report,W,H,*cover_intervals[0],
+                              ocr_row_coverage,has_existing_subtitles,detect_corner_logos,
+                              check_native_headroom,VisualQualityError)
+    if _camera_plan:
+        native_plan=_camera_plan
+        source_report={**camera_source,**native_plan}
+        source_report.pop('geometry_source',None)
+        strategy=native_plan['clean_strategy']
+    elif _wide_retry:
         from story_window import fresh_interval
         try:
             native_plan=fresh_interval(src,work/f'wide-retry{suffix}',source_report,W,H,
@@ -7245,7 +7259,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     source_report=source_report,prefer_live_video=prefer_live_video,
                     existing_titles=existing_titles,preselected_picks=picks,require_live_video=require_live_video,
                     _portrait_attempt=_portrait_attempt,_picture_phase=_picture_phase,_native_cleanup_retry=True)
-            if (not _wide_retry and story_treatment and not portrait_story and not layout_review
+            if (not _wide_retry and not _camera_plan and story_treatment and not portrait_story and not layout_review
                     and not native_plan and not proposed_native and not _native_cleanup_retry
                     and len(picks)==1 and str(exc)=='选段横屏过宽，重新取景'):
                 # A cached mother crop can enter here without ever visiting
@@ -7303,9 +7317,31 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             # through per-frame identity/geometry/OCR and final-window gates.
             live_crop=candidate_crop
             print('[动态取景] 找到原始匹配人脸；进入全选段逐帧核验，尚未通过画面门禁',flush=True)
+    def retry_camera(problem):
+        from camera_recovery import recoverable, propose as plan_camera
+        if (_camera_plan or not recoverable(problem) or _native_cleanup_retry or proposed_native
+                or portrait_story or layout_review or not require_live_video or not automatic_only()
+                or speaker!='林园' or len(picks)!=1 or W<=H or os.environ.get('REPAIR_BVID')
+                or os.environ.get('OUTPUT_LAYOUT','auto')=='portrait'):
+            raise problem
+        try:
+            plan=plan_camera(src,work/f'camera{suffix}',camera_source,W,H,*cover_intervals[0],
+                             native_landscape_detector,has_existing_subtitles,detect_corner_logos,
+                             check_native_headroom,VisualQualityError)
+        except (ValueError,VisualQualityError,subprocess.SubprocessError,OSError) as exc:
+            print('[镜头复核] 未能核对新画框，保留原判',type(exc).__name__,flush=True)
+            raise problem from exc
+        if not plan:raise problem
+        print('[镜头复核] 保留原片上沿，按选段实测重试横屏和独立字幕区',plan['clean_video_filter'],flush=True)
+        return _produce_one(src,work,out,cues,speaker,occasion,api_key,existing_subtitles,W,H,suffix,
+            pick_cache_suffix=pick_cache_suffix,target_sec=target_sec,allow_empty=allow_empty,
+            visual_report=visual_report,source_report=camera_source,prefer_live_video=prefer_live_video,
+            existing_titles=existing_titles,preselected_picks=picks,require_live_video=require_live_video,
+            _picture_phase=_picture_phase,verified_stock_ranges=verified_stock_ranges,_camera_plan=plan)
+
     use_live_video = bool(live_crop)
     if strategy == "audio_card" and not use_live_video and require_live_video:
-        raise VisualQualityError('原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片')
+        return retry_camera(VisualQualityError('原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片'))
     if strategy == "audio_card" and prefer_live_video and not use_live_video:
         print("[自动版式] 原画无法安全清理，使用已核验人物资料卡兜底")
 
@@ -7336,20 +7372,44 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             source_text=[]
             source_marks=selected_segment_exclusions(src,s0,seg_dur,
                 work/f'source-corners{suffix}{n}',source_report.get('detected_corner_logos') or (),source_text)
-            def render_window(path, marks):
+            immutable_marks=source_report.get('detected_corner_logos') or ()
+            def render_window(path, marks, measurement=None):
+                def overlays(frame,index):
+                    rects=selected_frame_logos(frame,work/f'source-corners{suffix}{n}',index,shot_local=True)
+                    if measurement:
+                        from source_caption_reframe import refit
+                        local=work/f'source-corners{suffix}{n}'/'corner_ocr.json'
+                        rows=json.loads(local.read_text())['evidence']
+                        return refit(rects,measurement,immutable_marks,local_rows=rows,height=H)
+                    return rects
                 return render_tracked(src,s0,seg_dur,path,
                     _download_speaker_reference(speaker,work),_local_face_models(),
                     LOCAL_FACE_COSINE_THRESHOLD,
                     exclusions=marks,
-                    overlay_probe=lambda frame,index:selected_frame_logos(
-                        frame,work/f'source-corners{suffix}{n}',index,shot_local=True),
+                    overlay_probe=overlays,
                     context_crop=(interview_plan['native_context_proof']['crop_xywh'] if interview_plan else None),
                     participant_reference=participant_reference,
                     reference_samples=source_reference_samples(work,source_report),
                     guest_only=bool(portrait_release and portrait_in_picture),
                     output_size=(region['width'], region['height']))
             from source_caption_reframe import clipped_caption
-            tracking=render_window(tracked,source_marks)
+            try:
+                tracking=render_window(tracked,source_marks)
+            except ValueError as initial:
+                from camera_recovery import recoverable
+                if (not recoverable(initial) or not automatic_only() or layout_review or interview_plan
+                        or os.environ.get('REPAIR_BVID') or len(picks)!=1 or not require_live_video):
+                    raise
+                from source_caption_reframe import measured_footer,refit
+                measurement=measured_footer(source_text,H)
+                if not measurement:raise
+                precise=refit(source_marks,measurement,immutable_marks)
+                if precise==list(map(tuple,source_marks)):raise
+                alt=tracked.with_name(tracked.stem+'-caption-edge.mp4')
+                print('[字幕边界] 根据多帧文字轨迹复核下沿，保留整段逐帧质检',flush=True)
+                tracking=render_window(alt,precise,measurement)
+                tracked=alt
+                source_marks=precise
             # The prepared moving window is the exact one composed below.
             # Check its subtitles, logos, QR, borders and face geometry now,
             # before title/caption inference. Final checks still run again.
@@ -7478,7 +7538,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             prepared_live = prepare_live_windows(live_region, '-large-')
         except ValueError as exc:
             if not deferred_wide or str(exc)!='该镜头未核实林园，不能切换到其他人':
-                raise
+                return retry_camera(exc)
             from wide_dialogue import plan
             strategy,crop_w,crop_h,border_proof,native_plan,landscape_proof=deferred_wide
             def check_dialogue_roles():
@@ -7499,7 +7559,10 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             print(f"[横屏对谈] 保留完整横向画面，双人同框 {proposal['pairs']}/{proposal['samples']}，"
                   "字幕独立排版，仍须完整核验成片",flush=True)
     elif use_live_video:
-        prepared_live = prepare_live_windows(live_region)
+        try:
+            prepared_live = prepare_live_windows(live_region)
+        except ValueError as exc:
+            return retry_camera(exc)
     cw = get_copy()
 
     brand = brand_watermark_path()
@@ -7802,7 +7865,10 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
     if not os.environ.get('REPAIR_BVID') and selected(meta,requested):
         print('[横版] 保留已核验真人窗口与完整音频，重新排字幕并复检实际成片',flush=True)
         meta=optional_reframe(meta,out,work/f'landscape{suffix}',speaker,api_key,
-                              requested=requested)
+                              requested=requested,
+                              **({'source_plate':caption_free_plate} if requested=='landscape'
+                                  and portrait_in_picture and portrait_release and automatic_only()
+                                  and caption_free_plate is not None else {}))
     if meta['cover_proof'].get('source_kind')=='verified_archive_portrait':
         from portrait_library import bind
         bind(meta)
@@ -8581,6 +8647,7 @@ def main():
     # Only collect measured failures here. Explore them after the existing
     # story, normal and backup queues have all failed, without shifting ids.
     failed_story_frames=[]
+    cutaway_reviews={}
     disputed_story_tails=[]
     story_answer_parts=set()
     initial_work_count=len(work_items)
@@ -8785,6 +8852,11 @@ def main():
                 if (root_pick in story_review.get('selected',[])
                         and picture_blocked(e,seg_cues[0]['start'],seg_cues[-1]['end'])):
                     failed_story_frames.append(root_pick)
+                    if str(e)=='该镜头未核实林园，不能切换到其他人':
+                        try:
+                            cutaway_reviews[(a,b)]=json.loads((work/f'editorial_review{suffix}.json').read_text())
+                        except (ValueError,OSError):
+                            pass
                 elif (root_pick in story_review.get('selected',[]) and issues
                         and getattr(e,'disputed_tail_checked',False)):
                     disputed_story_tails.append((root_pick,getattr(e,'audio_objection',None),issues))
@@ -8983,7 +9055,7 @@ def main():
             if (ci+1==len(work_items) and (failed_story_frames or disputed_story_tails)
                     and not metas and not story_answer_parts):
                 from story_answer_retry import (candidate, unpublished, reselect, append_retries,
-                                                after_conclusion, confirm_conclusion)
+                                                after_conclusion, confirm_conclusion, camera_turn)
                 try:
                     inventory=json.loads(inventory_path.read_text())
                     pending=[]
@@ -9000,12 +9072,21 @@ def main():
                             continue
                         if proposed:
                             pending.append((original,proposed))
+                    for original in failed_story_frames:
+                        if len(pending)>=2:break
+                        prior=cutaway_reviews.get((original['start'],original['end']))
+                        if not isinstance(prior,dict):continue
+                        try:
+                            proposed=camera_turn(cues,original,prior)
+                        except (ValueError,TypeError,KeyError,IndexError):
+                            continue
+                        if proposed:pending.append((original,proposed))
                     def select_answer(original,proposed):
                         if not unpublished(cues,proposed,source_report,os.environ.get('SOURCE_ORIGIN_URL',''),
                                 publication_state,inventory,verified_stock_ranges,story_selection_inputs,time.time()):
                             return
                         path=work/f"story_answer_retry_{original['start']}.json"
-                        if proposed.get('selection_method')=='story_conclusion_v1':
+                        if proposed.get('selection_method') in ('story_conclusion_v1','story_camera_turn_v1'):
                             try:
                                 return confirm_conclusion(cues,proposed,original,story_call,path)
                             except (ValueError,KeyError,IndexError,TypeError,RuntimeError,OSError):

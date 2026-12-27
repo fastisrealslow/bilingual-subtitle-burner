@@ -217,7 +217,7 @@ def delivery_motion(target, spec, identity):
 
 
 def optional_reframe(meta, directory, work, speaker='林园', api_key=None,
-                     requested='auto'):
+                     requested='auto', *, source_plate=None):
     """An optional format must not discard a byte-identical verified portrait.
 
     Explicit landscape requests still fail closed. A rejected landscape is
@@ -246,7 +246,8 @@ def optional_reframe(meta, directory, work, speaker='林园', api_key=None,
             or hashes[meta['final']] != meta['corner_review'].get('media_sha256')):
         raise producer.VisualQualityError('可选横版转换前竖版指纹与验收证明不一致')
     try:
-        return reframe(copy.deepcopy(meta), directory, work, speaker, api_key)
+        plate_args = {'source_plate':source_plate} if source_plate is not None and requested=='landscape' else {}
+        return reframe(copy.deepcopy(meta), directory, work, speaker, api_key, **plate_args)
     except producer.VisualQualityError as exc:
         if requested != 'auto':
             raise
@@ -263,8 +264,30 @@ def optional_reframe(meta, directory, work, speaker='林园', api_key=None,
             retained_asset_sha256=hashes, rejected_layout_accepted=False)}
 
 
+def verified_plate_window(meta, plate, original):
+    """Only the already inspected, pre-ASS picture from this render is eligible."""
+    from presentation import PORTRAIT_LARGE_LIVE_REGION
+    from produce_cn import _file_sha256
+    spec=meta.get('layout_proof') or {}
+    audit=meta.get('corner_review') or {}
+    plate=Path(plate)
+    if (spec.get('template')!='live-card-in-picture-v1'
+            or spec.get('canvas')!={'width':720,'height':1280}
+            or spec.get('live_region')!=PORTRAIT_LARGE_LIVE_REGION
+            or spec.get('subtitle_position')!='in_picture'
+            or meta.get('interview_context') or meta.get('layout_review_only')
+            or audit.get('passed') is not True
+            or audit.get('ocr_scope')!='whole_picture_before_generated_captions'
+            or not plate.is_file() or plate.is_symlink() or plate.samefile(original)
+            or audit.get('media_sha256')!=_file_sha256(original)
+            or audit.get('caption_free_plate_sha256')!=_file_sha256(plate)
+            or audit['media_sha256']==audit['caption_free_plate_sha256']):
+        raise ValueError('横版转换缺少同次出片、验收过的无字底片')
+    return dict(PORTRAIT_LARGE_LIVE_REGION)
+
+
 def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top_trim=0,
-            edge_gradient=False, edge_blur=False):
+            edge_gradient=False, edge_blur=False, source_plate=None):
     """Reuse verified source pixels/audio and timing, then verify the actual new file."""
     import produce_cn as producer
     import presentation
@@ -273,10 +296,18 @@ def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top
     if meta.get('render_mode')!='live_video_card':raise ValueError('横版真人模板需要实际动态画面')
     if meta['layout_proof']['canvas'] not in ({'width':720,'height':1280}, {'width':1280,'height':720}):
         raise ValueError('横版重排输入不是支持的真人窗口布局')
-    window=source_window(meta)  # Validate a known caption-free window before writing.
     original=directory/meta['final']
     if producer._file_sha256(original)!=meta['fingerprints']['sha256']:
         raise ValueError('横版重排输入视频指纹变化')
+    picture_source=original
+    if source_plate is None:
+        window=source_window(meta)
+    else:
+        if (review_top_trim or edge_gradient or edge_blur or os.environ.get('LINYUAN_LAYOUT_REVIEW')=='1'
+                or os.environ.get('LINYUAN_LAYOUT_RELEASE')!='1' or style_name()!='quiet'):
+            raise ValueError('无字底片仅用于正式横版原画重排')
+        window=verified_plate_window(meta,source_plate,original)
+        picture_source=Path(source_plate)
     work.mkdir(parents=True,exist_ok=True)
     # Existing illustrated chart footers have source-bound coordinates. Keep
     # their proven layout until a separate chart layout has been verified.
@@ -299,6 +330,8 @@ def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top
                 and os.environ.get('LINYUAN_LAYOUT_RELEASE') == '1')
     in_picture = layout_review or released
     spec = in_picture_layout(window, chosen_style) if in_picture else layout(chosen_style)
+    if source_plate is not None:
+        spec['line_capacity']=min(spec['line_capacity'],int((spec['subtitle_region']['width']-32)/(spec['subtitle_font_px']*1.05)))
     region=spec['live_region']
     edge_blur = edge_blur or (released and region['x'] > 0)
     font=os.environ.get('ZH_FONT','Noto Sans CJK SC')
@@ -335,7 +368,7 @@ def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top
     scaled_picture = (f'[0:v]crop={window["width"]}:{window["height"]}:{window["x"]}:{window["y"]},'
                       f'scale={region["width"]}:{region["height"]}:flags=lanczos,setsar=1{card_footer}')
     side_gutter = CANVAS[0] - (region['x'] + region['width'])
-    inputs = ['-i', str(original)]
+    inputs = ['-i', str(picture_source)]
     if edge_blur:
         if min(region['x'], side_gutter) <= 0 or region['y'] != 0 or region['height'] != CANVAS[1]:
             raise ValueError('模糊延展需要满高画面且左右均有留白')
@@ -412,6 +445,7 @@ def reframe(meta, directory, work, speaker='林园', api_key=None, *, review_top
             'preview_30s':preview,'contact_sheet_6':sheet,
             'subtitle_timing_verified':True,'subtitle_timing_proof':timeline,
             'landscape_reframe':dict(version=6 if chosen_style=='quiet' else 4,style=chosen_style,input_sha256=original_sha,source_window=window,
+                **({'source_plate_sha256':meta['corner_review']['caption_free_plate_sha256']} if source_plate is not None else {}),
                 output_window=region,review_top_trim=review_top_trim,
                 **({'gutter_fill': 'muted_source_edge_gradient'} if edge_gradient else {}),
                 **({'gutter_fill': 'soft_source_edge_extension'} if edge_blur else {}),
