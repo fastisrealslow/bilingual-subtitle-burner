@@ -270185,7 +270185,80 @@
     "basis": "source_metadata_unverified"
    },
    "publish_time": "2024-02-20T03:31:49+00:00",
-   "production_dispatch_run_id": 52125407908
+   "production_dispatch_run_id": 52125407908,
+   "production_failure_summary": {
+    "slug": "ly-1227-543bdc",
+    "run_id": 52125407908,
+    "artifact_id": 17983484948,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "590897b84532c352b0b7221fa2474826ad9465fe80af20db9bbbc25f8f4a2426",
+     "duration_sec": 1493.43,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1DZ42117GX"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 83%（BV1Aan96CEyB）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 64%（BV1MEe46yE8F）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 77%（BV1sm1ezMEsD）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 75%（BV1kSYk6yEx7）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 80%（BV1YAn46mEgJ）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 77%（BV1iRC4zaERC）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 69%（BV1cHeE66Euf）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：该段围绕'这类公司在A股多不多'这一问题，嘉宾给出判断（不多非常少）并提供了供求关系和估值两个层面的理由，最后一条解释自然收束，构成完整表达。但需注意：该段开头承接前文话题（'这样的公司'），且结尾处主持人突然转向新话题（产品浮亏和舆情），嘉宾未对该新问题作出任何回应，以主持人提问结尾。；原文问题：[[\"啊，我们公司不是选择选择出来的，它是知道那个东西，没有可以选择。\", \"'我们公司不是选择选择出来的，它是知道那个东西，没有可以选择'——此处'我们公司'在语境中疑为口误或识别错误，结合上下文讨论的是某类稀缺公司的特征，'我们公司'与前后文讨论的对象不一致，可能实"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾对主持人提问给出了明确回答（看了财务功底），并以自身能力作对比支撑，最后一句虽以'呃'转折但属于同主题延伸，不构成未回答的新问题结尾。整体表达自然完成。；原文问题：[[\"我们说财务思维怎么来的，这方面我们，我敢跟任，我去做做做任何一个财务教教科书的教授，都都是绝对合格的。\", \"'我敢跟任'中'任'疑为同音误识，可能指'任何人'或某位具体人物，该实体直接影响'绝对合格'这一判断的比较对象，存在理解歧义。\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "完整观点验收未通过：standalone_opening；完整性理由：嘉宾对主持人提出的'对国外投资大师怎么看'这一新问题，仅以一句'方法应该都是对的'作答，未展开任何理由、例子或进一步解释，属于未回答的新问题结尾，不构成完整表达。；原文问题：[[\"对对对，那也是比较讨讨讨厌的，选对了股票的话，啊，他每个人的这个做法是不一样的，你要一让我去给别人提供这个，那我觉得还是不对的，所以比如说对国外的一些投资大师啊，这个巴菲特呀、索罗斯这些啊，您怎么看？\", \"'讨讨讨厌的'存在重复口吃，属口语现象，不影响理解，不单独列为问题。\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 86%（BV1Y9Wk6zEzp）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52125407908,
+    "artifact_id": 17983484948,
+    "name": "production-reject-ly-1227-543bdc",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1Aan96CEyB）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV11p2jzsEi6",
@@ -270432,7 +270505,8 @@
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（基本一致）+ 两个理由（不靠此生活、自有资金无负债）完整呈现，最后一句'第二个就是我的钱都是自有资金，没有去借钱，我没有负债'是第二条理由的完整解释，自然收束。；原文问题：[[\"不靠它，差了一点，百分之，这三或者对我总资金量的百分之三，百分之二，我我我无所谓，亏完也就那么回事了，是吧？\", \"'这三或者'存在同音疑点，可能为'这百分之三'的口语吞音或识别错误，影响对具体比例的理解，但不影响整体论证逻辑。\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   }
  ],
  "makeup_receipts": {
@@ -435291,6 +435365,13 @@
    "video_id": "BV11j25zDEhx",
    "ts": 1798384762,
    "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（基本一致）+ 两个理由（不靠此生活、自有资金无负债）完整呈现，最后一句'第二个就是我的钱都是自有资金，没有去借钱，我没有负债'是第二条理由的完整解释，自然收束。；原文问题：[[\"不靠它，差了一点，百分之，这三或者对我总资金量的百分之三，百分之二，我我我无所谓，亏完也就那么回事了，是吧？\", \"'这三或者'存在同音疑点，可能为'这百分之三'的口语吞音或识别错误，影响对具体比例的理解，但不影响整体论证逻辑。\"]]"
+  },
+  {
+   "slug": "ly-1227-543bdc",
+   "key": "bilibili_search:BV1DZ42117GX",
+   "video_id": "BV1DZ42117GX",
+   "ts": 1798385839,
+   "error": "与已发布内容文字指纹重复：转写片段重合 83%（BV1Aan96CEyB）"
   }
  ],
  "reviewed_third_video_0910": {
