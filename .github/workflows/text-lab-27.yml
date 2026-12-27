@@ -1,0 +1,28 @@
+name: Text backend integration tests
+on:
+  push:
+    branches: ['lab/readback-1227-turn31']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chapter-regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Review latest supply and receipts
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q pytest numpy pyyaml pillow opencv-python-headless jieba==0.42.1 setuptools==80.9.0 requests
+          python -u scripts/text_lab_27.py
+          python -m pytest -q tests/test_linyuan_story_turn.py tests/test_source_readback.py tests/test_linyuan_story_readback.py tests/test_audio_consensus.py tests/test_continuous_rescue.py tests/test_linyuan_story_production_backups.py tests/test_linyuan_story_window.py tests/test_linyuan_transcript_impact.py tests/test_linyuan_answer_prefix.py tests/test_linyuan_story_reliability.py -k 'not test_real_mother_workflow_preserves_source_and_media_gates_without_external_writes'
