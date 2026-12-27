@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798360565,
+  "updated_at": 1798360785,
   "inventory_updated_at": 1798360553,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9014,
+      "shortfall": 986
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -962,7 +962,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798360562,
+    "updated_at": 1798360783,
     "records": 25739,
     "video_records": 23045,
     "initial_candidates": 239,
@@ -1073,16 +1073,16 @@
   },
   "counts": {
     "complete": 275,
-    "failed": 4188,
+    "failed": 4192,
     "paused": 12,
-    "interrupted": 54,
+    "interrupted": 50,
     "excluded": 142,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 219,
-    "retry_queued": 10,
+    "retry_queued": 9,
     "unknown": 2,
-    "running": 4
+    "running": 5
   },
   "tasks": [
     {
@@ -93908,24 +93908,6 @@
       "run_updated_at": "2026-12-27T07:27:38Z"
     },
     {
-      "slug": "ly-1214-9ef0a0",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1798353580,
-        "failed": false,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1798360119,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 52070112162,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52070112162",
-      "run_started_at": "2026-12-27T06:39:40Z",
-      "run_updated_at": "2026-12-27T07:48:32Z"
-    },
-    {
       "slug": "ly-1214-09537c",
       "status": "failed",
       "detail": "独立文字识别疑点审核不可用：Text plausibility reviewer returned invalid evidence: 数字或否定疑点必须摘录实际的数字或否定字，不能把一般口语重复归入此类",
@@ -93944,30 +93926,12 @@
       "run_updated_at": "2026-12-27T08:18:10Z"
     },
     {
-      "slug": "ly-story-99d1fbd899",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1798356576,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1798360461,
-        "weekly_full_week": null
-      },
-      "history_count": 1,
-      "run_id": 52075264321,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52075264321",
-      "run_started_at": "2026-12-27T07:29:36Z",
-      "run_updated_at": "2026-12-27T08:17:25Z"
-    },
-    {
       "slug": "ly-1214-17b2d0",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无结构不完整问题。开场自然引出话题，中间论述层层递进，结尾以完整判断收束。；原文问题：[[\"李院长是我对话的第一个投资圈大咖，第一个选他其实是刻意的，主要就是因为相比投资圈那些学历背景都高高在上的人，林元绝对是个普通人。\", \"'林元'疑为'林园'的同音误识别，该句首次出现嘉宾姓名，影响对指代对象的确认。\"], [\"林远总的不普通在于，他用一套简洁可行的路径，一套普通人其实都能够重复模拟的路径，在股市这个进入门槛其实很低的场所，把自己变成了一个大富人。\", \"'林远总'疑为'林园总'的同音误识别，影响对人物称谓的理解。\"], [\"连自己的父母和孩子都给不了富足的生活，却整天大义凛然、喊大喊杀，那是什么？\", \"'喊大喊杀'语义不明，疑为'喊打喊杀'的误识别，影响该反问句的理解。\"]]",
       "signature": {
         "ts": 1798356908,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -93999,11 +93963,11 @@
     },
     {
       "slug": "ly-1214-1ab78c",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的回答从观点（关注锭剂）到理由（老字号历史、创新产品虽好但非投资重点）到结论（我还是喜欢锭剂）完整闭合。句7是主持人开启新话题的提问，不属于嘉宾回答，不影响完整性。；原文问题：[[\"但是我们作为一种投资者，我们还是关注他这个骗仔皇的盯记。\", \"「骗仔皇的盯记」应为「片仔癀的锭剂」，两处同音误识别影响理解：「骗仔皇」非真实品牌名，「盯记」非剂型名称，需听音确认。\"], [\"嗯，那我还是喜欢那个盯记。\", \"「盯记」应为「锭剂」，同上同音误识别，需听音确认具体指哪种剂型。\"]]",
       "signature": {
         "ts": 1798358740,
-        "failed": false,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94035,11 +93999,11 @@
     },
     {
       "slug": "ly-1227-945c10",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 4, 5, 6, 8, 9, 11, 13, 14]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: 0.0322, 2: 0.1728, 3: 0.1239, 4: 0.2033, 5: 0.1527, 6: 0.1594, 8: 0.1159, 9: 0.2556, 11: 0.0958, 13: -0.0593, 14: 0.0194}",
       "signature": {
         "ts": 1798359641,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94053,11 +94017,11 @@
     },
     {
       "slug": "ly-1227-f87ef4",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无结构不完整问题。嘉宾回答从判断到理由到例证完整展开，最后一句以开店成本高的具体表现自然收束，无需主持人总结或新话题过渡。；原文问题：[[\"这个很简单，就云浪杯啊，它投入是小的。\", \"「云浪杯」在日化/牙膏语境中明显不自然，疑为「云南白药」的同音误识别，该实体是嘉宾判断的核心对象，影响理解。\"], [\"那开店的成本是大的，你算过吗？\", \"「那开店的成本是大的」中「那」疑为「但」的同音误识别，影响转折逻辑的理解。\"], [\"那算过，一定真的。\", \"「那算过，一定真的」语义不清晰，疑为「那算过，一定很贵」或其他表达的同音误识别，影响理解。\"], [\"比如说，投就是一套生产牙膏或者是一个这这种设备啊，它生产可能多少年，它都是这一套设备。\", \"「投就是一套」中「投」疑为「就」或「投入」的误识别，句意不通顺，影响理解。\"]]",
       "signature": {
         "ts": 1798359660,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94067,7 +94031,7 @@
       "run_id": 52080682439,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52080682439",
       "run_started_at": "2026-12-27T08:21:00Z",
-      "run_updated_at": "2026-12-27T08:21:07Z"
+      "run_updated_at": "2026-12-27T08:34:08Z"
     },
     {
       "slug": "ly-1214-01e371",
@@ -94089,14 +94053,14 @@
     },
     {
       "slug": "ly-1202-68a153",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1798360043,
         "failed": false,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1798362435,
         "weekly_full_week": ""
       },
       "history_count": 1,
@@ -94104,6 +94068,42 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52081384266",
       "run_started_at": "2026-12-27T08:27:23Z",
       "run_updated_at": "2026-12-27T08:31:26Z"
+    },
+    {
+      "slug": "ly-1214-9ef0a0",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798360719,
+        "failed": false,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 52082614156,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52082614156",
+      "run_started_at": "2026-12-27T08:38:39Z",
+      "run_updated_at": "2026-12-27T08:38:47Z"
+    },
+    {
+      "slug": "ly-story-99d1fbd899",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798360730,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52082632357,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52082632357",
+      "run_started_at": "2026-12-27T08:38:50Z",
+      "run_updated_at": "2026-12-27T08:39:09Z"
     }
   ],
   "runs": {
@@ -146424,14 +146424,14 @@
       "display_title": "中文源出片 · ly-1214-3e4c68"
     },
     "ly-1214-9ef0a0": {
-      "id": 52070112162,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-27T06:39:40Z",
-      "updated_at": "2026-12-27T07:48:32Z",
-      "run_started_at": "2026-12-27T06:39:40Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52070112162",
-      "run_number": 8113,
+      "id": 52082614156,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-27T08:38:39Z",
+      "updated_at": "2026-12-27T08:38:47Z",
+      "run_started_at": "2026-12-27T08:38:39Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52082614156",
+      "run_number": 8124,
       "display_title": "中文源出片 · ly-1214-9ef0a0"
     },
     "ly-1227-016455": {
@@ -146457,14 +146457,14 @@
       "display_title": "中文源出片 · ly-1214-e40736"
     },
     "ly-story-99d1fbd899": {
-      "id": 52075264321,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-27T07:29:36Z",
-      "updated_at": "2026-12-27T08:17:25Z",
-      "run_started_at": "2026-12-27T07:29:36Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52075264321",
-      "run_number": 8115,
+      "id": 52082632357,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-27T08:38:50Z",
+      "updated_at": "2026-12-27T08:39:09Z",
+      "run_started_at": "2026-12-27T08:38:50Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52082632357",
+      "run_number": 8125,
       "display_title": "中文源出片 · ly-story-99d1fbd899"
     },
     "ly-1214-09537c": {
@@ -146535,10 +146535,10 @@
     },
     "ly-1227-f87ef4": {
       "id": 52080682439,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-27T08:21:00Z",
-      "updated_at": "2026-12-27T08:21:07Z",
+      "updated_at": "2026-12-27T08:34:08Z",
       "run_started_at": "2026-12-27T08:21:00Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52080682439",
       "run_number": 8121,
@@ -146566,5 +146566,22 @@
       "run_number": 8109,
       "display_title": "中文源出片 · ly-1121-e719d1"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 21,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.14285714285714285,
+    "required_at_current_total": 13,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-20T08:39:45+00:00",
+      "end": "2026-12-27T08:39:45+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
