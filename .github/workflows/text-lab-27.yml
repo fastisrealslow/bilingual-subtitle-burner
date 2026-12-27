@@ -1,0 +1,40 @@
+name: Text backend and field story verification
+on:
+  push:
+    branches: ['lab/readback-1227-release35']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chapter-regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate publication, stock and production
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+        run: |
+          pip install -q pytest numpy pyyaml pillow 'opencv-python-headless<5' jieba==0.42.1 setuptools==80.9.0 requests
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          python -m pytest -q tests/test_readback_cache.py tests/test_source_readback.py tests/test_readback_binding_and_impact.py tests/test_publication_commit_receipt.py tests/test_production_dispatch_receipt.py tests/test_linyuan_archived_story_dispatch.py tests/test_linyuan_runner_dispatch.py tests/test_linyuan_experiment_replenishment.py tests/test_linyuan_backlog_transfer_budget.py tests/test_linyuan_inventory_backlog_targets.py tests/test_linyuan_netease_ci_admission.py tests/test_linyuan_field_framing.py tests/test_linyuan_wide_dialogue.py tests/test_dialogue_slots.py tests/test_dialogue_receipts.py tests/test_linyuan_story_turn.py tests/test_linyuan_story_readback.py tests/test_audio_consensus.py tests/test_continuous_rescue.py tests/test_linyuan_story_window.py tests/test_linyuan_transcript_impact.py tests/test_linyuan_answer_prefix.py tests/test_linyuan_story_reliability.py tests/test_linyuan_receipt_recovery.py tests/test_linyuan_experiment_duration_probe.py tests/test_linyuan_production_history.py tests/test_field_dialogue.py tests/test_linyuan_{afternoon_treatment_layout,archive_admission,blocked_treatment_mother_reuse,constrained_framing,context_readback,daily_landscape,daily_two_treatment,dispatch_retry,fresh_six_publisher,landscape,observation_dispatch_clock,publish_preflight,publishing_experiment,required_treatment_slots,source_supply,stable_framing,supply_integrity,transcript_review_evidence,treatment_admission_evidence,treatment_fallback_window,treatment_only_admission,treatment_public_day,unknown_probe_dispatch_window,story_production_backups,scene_selection,geometry_preflight,robust_recovery,asr_integrity,editorial_policy,qwen_evidence,qwen_checkpoint,caption_timeout,caption_readability,source_selection,selection_0915,selection_incident,fetch_budget,source_borders,live_tracking,required_live,visual_before_copy,full_interview_recovery,title_claims,context_review}.py tests/test_fc_deploy_code.py
+          python -u scripts/text_lab_27.py
+          unset PYTHONPATH
+          python -m pytest -q tests/test_linyuan_guarded_copy.py tests/test_linyuan_copy_retry.py tests/test_qwen4_bootstrap.py tests/test_linyuan_text_workflows.py tests/test_text_runtime.py tests/test_linyuan_draft_dates.py tests/test_linyuan_title_response_checkpoints.py
+          python -m pytest -q tests/test_linyuan_clip_index.py tests/test_linyuan_navigation.py tests/test_dialogue_slots.py tests/test_dialogue_receipts.py
+          python -m pytest -q tests/test_linyuan_fc_cost.py tests/test_linyuan_ci_upload.py
+          python -m pytest -q tests/test_linyuan_audience_copy.py tests/test_linyuan_interview_series.py
+          python -m pytest -q tests/test_linyuan_source_admission.py tests/test_linyuan_candidate_gate.py tests/test_linyuan_dispatch_retry.py
+          python -m pytest -q tests/test_linyuan_reserve_integrity.py tests/test_linyuan_daily_audit.py
+          python -m pytest -q tests/test_linyuan_scene_selection.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_state_merge.py tests/test_linyuan_batch_isolation.py tests/test_linyuan_asr_integrity.py tests/test_linyuan_editorial_policy.py tests/test_linyuan_qwen_evidence.py tests/test_linyuan_source_supply.py tests/test_linyuan_real_clip_publication.py tests/test_linyuan_media_revision.py tests/test_linyuan_daily_landscape.py tests/test_linyuan_title_proof_reuse.py tests/test_linyuan_preflight_recovery.py tests/test_linyuan_archive_admission.py
+          python -m pytest -q tests/test_linyuan_reviewed_updates.py tests/test_linyuan_reviewed_download.py tests/test_linyuan_artifact_range.py tests/test_linyuan_stage_revision.py
+          python -m pytest -q tests/test_linyuan_third_video.py tests/test_fc_deploy_code.py tests/test_linyuan_fc_package.py tests/test_linyuan_config_health.py tests/test_linyuan_subtitle_edit_delivery.py
+          python -m pytest -q tests/test_linyuan_receipt_recovery.py tests/test_linyuan_required_live.py tests/test_linyuan_makeup_slot.py tests/test_linyuan_missed_slots.py tests/test_linyuan_title_claims.py tests/test_linyuan_title_revision.py
+          python -m pytest -q tests/test_stock_upgrade.py
