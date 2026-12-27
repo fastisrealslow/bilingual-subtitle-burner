@@ -24,6 +24,38 @@ def sentence_edge(cue, offset):
     return dict(cue,text=text[:offset],end=end,caption_chars=chars[:offset])
 
 
+def _outer_turn(cues, claim, faults, text, first, last):
+    """Keep an intact follow-up between a disputed earlier turn and a host outro."""
+    starts = []
+    end = len(text)
+    for unit in sentence_units(cues):
+        i = unit['start']
+        if not i or cues[i]['start'] - cues[i-1]['end'] < .16:
+            continue
+        prefix = ''.join(c['text'] for c in cues[:i])
+        if not prefix.endswith(('。','！','!')):
+            continue
+        line = unit['text']
+        if len(prefix) >= last:
+            tail = text[len(prefix):]
+            # Only a final host recap. Never drop a condition, amount or warning.
+            if (line == tail and len(tail) <= 96 and any(q in tail for q in faults)
+                    and re.match(r'^(?:好[的了]?[，,]?|那么[，,]?)今天.{1,24}(?:谈了|讲了|聊了|分享了)',tail)
+                    and not re.search(r'[？?0-9%％]|风险|注意|但|条件|如果|除非|前提|买|卖|建议|保证|不|没有|禁止|仅供|只能|切勿|提醒',tail)):
+                end = len(prefix)
+            if end != len(text):
+                break
+        following = text[len(prefix)+len(line):len(prefix)+len(line)+76].split('。')[0]
+        if (claim['kind']=='personal_story' and len(prefix)+len(line) <= first
+                and any(q in prefix for q in faults)
+                and (re.match(r'^(?:那|那么|请问)?(?:您|你觉得|你认为|想问)',line) and line.endswith(('？','?'))
+                     or re.match(r'^现在我们.{2,55}(?:什么时[候间]|如何|怎么)',line)
+                     and re.search(r'如何|怎么|是否',following)
+                     and '？' in following)):
+            starts.append((i,claim['subject_quote']))
+    return end,starts
+
+
 def recover(cues, pick, issues):
     claim=pick.get('story_selection') or {}
     if (not issues or pick.get('selection_method')!='source_question_answer_v2'
@@ -32,14 +64,21 @@ def recover(cues, pick, issues):
         return
     text=''.join(c['text'] for c in cues)
     if story.digest(text)!=claim.get('transcript_sha256'):return
-    faults=[r.get('suspect_quote') for r in issues]
+    # Some reviewers identify the entire disputed sentence instead of a word.
+    # Only discard a whole, uniquely located quote outside the retained answer.
+    faults=[]
+    for item in issues:
+        q=item.get('suspect_quote',item.get('quote'))
+        if not isinstance(q,str) or not q:return
+        if 'suspect_quote' not in item and (len(q)<5 or text.count(q)!=1):return
+        faults.append(q)
     if any(not q or q not in text for q in faults):return
     event,detail=claim['event_quote'],claim['detail_quote']
     if any(text.count(q)!=1 for q in (event,detail)):return
     first=min(text.index(q) for q in (event,detail))
     last=max(text.index(q)+len(q) for q in (event,detail))
     # Keep all text through the answer. Only exit at a new interview question.
-    end=len(text)
+    end,nested=_outer_turn(cues,claim,faults,text,first,last)
     for m in re.finditer(r'(?<=[。！!])(?:哎|那|嗯|好|啊|，|,)*(?:您|请问|那么您|一般.{0,18}多少|接下来|还有一个问题)',text):
         if m.start()<last:continue
         q=text[m.start():]
@@ -66,7 +105,7 @@ def recover(cues, pick, issues):
             if rows[u['start']]['start']-rows[u['start']-1]['end']<.16:continue
             if len(''.join(c['text'] for c in rows[:u['end']+1]))>first:continue
             options.append((u['start'],u['text']))
-    for start,subject in options:
+    for start,subject in options+nested:
         portion=rows[start:]
         original=''.join(c['text'] for c in portion)
         if (original==text or not text[:end].endswith(original)

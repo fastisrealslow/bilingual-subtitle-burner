@@ -205,3 +205,24 @@ def test_restart_only_when_both_fragments_are_spoken(detail,accepted):
     assert bool(sr.confirmed_restarts(rows,proof,audit,obs)) is accepted
     obs[1]['para']=q.replace('看会看','会看')
     assert not sr.confirmed_restarts(rows,proof,audit,obs)
+
+
+@pytest.mark.parametrize('bad',['none','model','second','clock','different','risk','warning','changed','ambiguous'])
+def test_repeated_word_requires_clear_completion_and_consensus(bad):
+    word='减持' if bad=='risk' else '经验'
+    q='这里说的是平时积累的'+word*2+'，后来我们一直都记在心里。'
+    reason='「'+word*2+'」重复，不影响理解，无需听音复核。'
+    if bad=='warning':reason+='但风险没有说清。'
+    rows=[dict(ROWS[0],text=q)]
+    proof=dict(issues=[q],audio_issues=[dict(quote=q,reason=reason)],model_requires_audio_review=bad=='model')
+    audit=dict(passed=True,issues=[],verdict='clear',model_verdict='clear')
+    if bad=='second':audit['model_verdict']='needs_audio'
+    stumble={'ambiguous':'经不验','changed':'经历'}.get(bad,'经呀验')
+    obs=readings(q.replace(word*2,stumble+word+'嗯'))
+    if bad=='clock':obs[1]['lo']-=1
+    if bad=='different':obs[1]['para']=q
+    result=sr.confirmed_restarts(rows,proof,audit,obs)
+    assert bool(result)==(bad=='none')
+    if result:
+        assert result[0]['reads']==4
+        assert rows[0]['text']==q and proof['issues']==[q]
