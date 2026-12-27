@@ -1,0 +1,27 @@
+name: Text backend integration tests
+on:
+  push:
+    branches: ['lab/readback-1227-check36']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chapter-regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Review latest supply and receipts
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q pytest numpy pyyaml pillow opencv-python-headless jieba==0.42.1 setuptools==80.9.0 requests
+          python -u scripts/text_lab_27.py
