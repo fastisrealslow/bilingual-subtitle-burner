@@ -1,0 +1,59 @@
+name: Text backend original audio checks
+on:
+  push:
+    branches: ['lab/readback-1227-observe']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    if: github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: phone, task: '51998933664', slug: 'ly-1219-ba7e55', media: 'https://m.weibo.cn/detail/5088631172369855', sha: '3cfa00cf1fc000a77d494ade16d97fb1cd64d220742b2e0a91c26d69ee612b8a', text: '046152d2941738be43c321b9f7a22d00b445ccecd9bc21bd424eaa51b5309cff'}
+          - {label: wine, task: '51998956229', slug: 'ly-1219-4af4ba', media: 'https://m.weibo.cn/detail/5179408110323005', sha: 'b83e3ed8d9697ac82bd5b03a4bed707e2a6ecfaa4eb0bd5a070daac3584fe8a6', text: 'b4f9ecaa5751d7b807a7edabe5d25fbe04fb0208489c1bbd5bfdb94ada439939'}
+          - {label: mind, task: '52000327174', slug: 'ly-1219-6fcc6e', media: 'https://m.weibo.cn/detail/5324948119751828', sha: '1db23c087c25430f8f2126221f3cd901a244d1f1cb12d360dca9255f420cc5ab', text: 'f07d16476226c0e0391729d81f2d6ff0187ecf7a01abf4c1697b1b65834ab4b1'}
+          - {label: fourth, task: '52000306739', slug: 'ly-1219-96c94e', media: 'https://m.weibo.cn/detail/5184421784192095', sha: 'a4632f5bbe190e2811936a3caefa786ad427418110c3be4f6fd72a3a48f6db0e', text: 'e9e0db42db457067de7e09f116065998ab14cba4d113b661188c336d6d014e77'}
+    env:
+      RUN_SOURCE: ${{ matrix.media }}
+      SOURCE_HASH: ${{ matrix.sha }}
+      TEXT_HASH: ${{ matrix.text }}
+      PYTHONPATH: linyuan
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.task }}
+          name: editorial-${{ matrix.slug }}
+          path: ${{ runner.temp }}/prior
+      - name: Verified media cache key
+        id: src
+        run: |
+          python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.src.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-download-v1-${{ steps.src.outputs.key }}-
+      - name: Prepare CPU-only tools
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q sherpa-onnx==1.13.7 yt-dlp numpy jieba pillow requests setuptools==80.9.0
+      - name: Hash-bound rereading of original audio
+        run: python -u scripts/text_lab_27.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.label }}
+          path: windows.json
+          retention-days: 2
