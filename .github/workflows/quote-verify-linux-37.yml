@@ -21,7 +21,15 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
-          python -m pip install -q pytest numpy pyyaml pillow 'opencv-python-headless<5' jieba==0.42.1 setuptools==80.9.0 requests
+          python -m pip install -q pytest numpy pyyaml pillow 'opencv-python-headless<5' jieba==0.42.1 setuptools==80.9.0 requests fonttools
+          # Give the local CJK cover test the real SC typeface in its named location.
+          python - <<'PY'
+          from fontTools.ttLib import TTCollection
+          collection=TTCollection('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc')
+          sc=next(f for f in collection.fonts if f['name'].getDebugName(6)=='NotoSansCJKsc-Regular')
+          sc.save('/tmp/NotoSansCJKsc-Regular.otf')
+          PY
+          sudo install -Dm644 /tmp/NotoSansCJKsc-Regular.otf /usr/local/share/fonts/noto-cjk/NotoSansCJKsc-Regular.otf
           ffmpeg -hide_banner -muxers | grep chromaprint
       - name: Check mixed reports, production, publication receipts and presentation rules
         env:
