@@ -1,0 +1,217 @@
+name: Inspect measured candidate video and decoded faces
+on:
+  push:
+    branches: ['lab/field-reframe-1228-39view']
+    paths: ['.github/workflows/geometry-39view.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  isolated:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      max-parallel: 6
+      fail-fast: false
+      matrix:
+        include: [{"slug":"ly-1214-09537c","url":"https://m.weibo.cn/detail/5149971041226103","prior":"52073845608","title":"林园：我从来是以貌取人！看什么内在？就喜欢美","platform":"weibo","digest":"f8d10d5925ac7aba7535293324a261e0c7f0ff7571da3563b36093bfdd97417d","profile":"field-story-v1","layout":"landscape","spans":[[6,198.04,220.12,209.08]]},{"slug":"ly-1121-e719d1","url":"https://m.weibo.cn/detail/5306100496991735","prior":"52092756934","title":"林园2016年访谈","platform":"weibo","digest":"205ade54672489c0b05efc93ce57671e95b6e09601b7f4d9932f14a82de69671","profile":"field-story-v1","layout":"landscape","spans":[[24,1810.12,1855.24,1834.57],[39,1449.88,1501.72,1486.57]]}]
+    name: Field ${{ matrix.slug }}
+    defaults:
+      run:
+        working-directory: linyuan
+    env:
+      REQUESTED_TEXT_MODEL: default
+      RUN_SOURCE: ${{ matrix.url }}
+      RUN_SLUG: ${{ matrix.slug }}
+      RUN_SPEAKER: 林园
+      RUN_OCCASION: ${{ matrix.title }}
+      RUN_SOURCE_PLATFORM: ${{ matrix.platform }}
+      RUN_REVIEWED_PARTS: ''
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      EXPECTED_DIGEST: ${{ matrix.digest }}
+    steps:
+      - name: Reserve scratch space on disposable hosted Linux
+        if: runner.environment == 'github-hosted'
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -eu
+          df -h / /tmp
+          # Neither Android nor .NET is used in this Linux CPU pipeline.
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+          df -h / /tmp
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      # fonts-noto-cjk 必装：缺了中文字体，字幕会烧成一排豆腐块
+      - name: 安装 ffmpeg 与中文字体
+        id: media_setup
+        timeout-minutes: 15
+        run: bash ci_install_media_tools.sh
+
+      - name: 读取并校验发布历史
+        id: publication_history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python publication_history.py --out _publication_state.json
+
+      - name: 安装素材质检依赖
+        run: |
+          python -m pip install --upgrade pip
+          # opencv 必须锁 <5：OpenCV 5.0 移除了 cv2.CascadeClassifier，会静默打断封面人脸检测
+          # （2026-09-01 实测：装到 5.0.0 后人脸检测全失败，封面退化成取第一帧）
+          pip install yt-dlp pillow 'opencv-python<5' rapidocr-onnxruntime
+
+      - name: 核对新源及旧任务重试的已知准入限制
+        id: source_admission
+        run: python source_admission_guard.py
+
+      - name: 缓存 CPU 本地人物模型
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+
+      - name: 生成母片下载缓存键
+        id: source_cache_key
+        run: |
+          python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+
+      - name: 恢复同源未完成下载
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.source_cache_key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-download-v1-${{ steps.source_cache_key.outputs.key }}-
+
+      - name: 下载缓存被淘汰时恢复独立母片检查点
+        if: contains(env.RUN_SOURCE, 'bilibili.com/video/BV')
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python mother_media_cache.py --source "$RUN_SOURCE"
+
+      - name: 取源
+        id: src
+        # Long sources in #675/#678/#680 were progressing at the old 20m cutoff.
+        # Preserve the same highest-quality stream and checkpoints across retries.
+        timeout-minutes: 65
+        env:
+          SOURCE: ${{ env.RUN_SOURCE }}
+          BILIBILI_COOKIES: ${{ contains(env.RUN_SOURCE, 'bilibili.com/video/BV') && secrets.BILIBILI_COOKIES || '' }}
+          # 下载和投稿共用同一份登录态；有登录态时 B站可取得 720/1080P，
+          # 未配置时下载器仍会选择匿名可用的最高画质。
+        run: |
+          set -euo pipefail
+          if [[ "$SOURCE" == "https://github.com/$GITHUB_REPOSITORY/releases/download/"* ]]; then
+            GH_TOKEN="${{ github.token }}" python3 private_delivery.py
+            echo "path=_src/video.mp4" >> "$GITHUB_OUTPUT"
+          elif [[ "$SOURCE" =~ bilibili\.com/video/BV ]]; then
+            # B站 API 在 GitHub runner 上反而通（监控每天在调），
+            # yt-dlp 裸请求会被 412，走自己的指纹会话下载器
+            mkdir -p _src
+            python3 -u ci_fetch_bilibili.py --url "$SOURCE" --out _src/video.mp4 \
+              --budget-seconds 3600 \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ yicai\.com/video/ ]]; then
+            python3 ci_fetch_yicai.py --url "$SOURCE" --out _src/video.mp4
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ ^https?:// ]]; then
+            mkdir -p _src
+            python3 -u ci_fetch_generic.py --url "$SOURCE" --directory _src \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json" \
+              --github-output "$GITHUB_OUTPUT"
+          else
+            [ -f "$SOURCE" ] || { echo "::error::找不到 $SOURCE"; exit 1; }
+            echo "path=$SOURCE" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 素材质量门禁
+        id: source_gate
+        env:
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+        run: |
+          set -euo pipefail
+          # 所有渠道都确认音视频轨、时长漂移与头尾可解码；
+          # 避免 DASH/HLS 合流“命令成功但下到半截”继续进 ASR。
+          python3 ci_fetch_bilibili.py --validate-only "${{ steps.src.outputs.path }}" \
+            --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+          python3 -u produce_cn.py \
+            --source "${{ steps.src.outputs.path }}" \
+            --slug "${{ env.RUN_SLUG }}" \
+            --speaker "${{ env.RUN_SPEAKER }}" \
+            --source-check-only \
+            --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: Match the original source bytes
+        run: |
+          python -c 'import json,os; report=json.load(open("deliver/"+os.environ["RUN_SLUG"]+"/_tmp/source_quality.json")); assert report["source_sha256"]==os.environ["EXPECTED_DIGEST"]'
+
+      - name: Render picture evidence from verified candidate boxes
+        env:
+          SOURCE_FILE: ${{ steps.src.outputs.path }}
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 52157637840 --name "isolated-editorial-$RUN_SLUG" -D temp-review
+          python - <<'PY'
+          import os,subprocess,json,hashlib
+          from pathlib import Path
+          import produce_cn as pc, presentation as pres
+          src=Path(os.environ['SOURCE_FILE'])
+          d=Path('temp-review/_tmp')
+          cues=json.loads((d/'cues_raw.json').read_text())
+          out=Path('view')
+          out.mkdir(exist_ok=True)
+          for f in d.glob('camera_*/camera-candidates.json'):
+              facts=json.loads(f.read_text())
+              assert facts['source_sha256']==os.environ['EXPECTED_DIGEST']
+              selected=next((s for s in facts['attempts'] if s.get('selected')),None)
+              if not selected:continue
+              key=f.parent.name
+              x,y,w,h=selected['crop'];band=selected['band']
+              vf=f'crop={w}:{h}:{x}:{y}'
+              if band:vf+=f',pad={w}:{h+band}:0:{band}:color=0x101c2b'
+              layout=pres.footer_layout_for(w,h+band,single_line=True)
+              a,b=facts['source_start'],facts['source_end']
+              entries=[dict(start_sec=max(0,c['start']-a),end_sec=min(b,c['end'])-a,zh=c['text'])
+                       for c in cues if c['end']>a+.005 and c['start']<b-.005]
+              assert entries and abs(entries[0]['start_sec'])<.12 and abs(entries[-1]['end_sec']-b+a)<.12
+              ass=Path(key+'.ass')
+              pres.write_ass(entries,ass,layout,'Noto Sans CJK SC')
+              fade=f'fade=t=in:st=0:d=0.4,fade=t=out:st={b-a-.4:.2f}:d=0.4'
+              filters=f'setpts=PTS-STARTPTS,{vf},setsar=1,{pres.footer_filter(layout)},ass={ass},{fade}'
+              dst=out/(key+'.mp4')
+              subprocess.run(['ffmpeg','-nostdin','-y','-loglevel','error','-ss',str(a),'-t',str(b-a),'-i',str(src),
+                  '-loop','1','-framerate','30','-i',str(pc.brand_watermark_path()),'-filter_complex',
+                  pc.brand_overlay_filter(filters,w,h+band),'-map','[outv]','-map','0:a:0','-af',
+                  'asetpts=PTS-STARTPTS,highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11','-c:a','aac','-b:a','192k',
+                  '-ar','48000','-r','30','-t',str(b-a),'-shortest','-c:v','libx264','-crf','19','-preset','veryfast',
+                  '-pix_fmt','yuv420p','-movflags','+faststart',str(dst)],check=True,timeout=210)
+              facts.update(media_sha256=pc._file_sha256(dst),status='geometry_review_only',final_quality_approved=False)
+              work=Path('review');work.mkdir(exist_ok=True)
+              try:
+                  canvas=layout['canvas']
+                  pc.verify_final_live_identity(dst,work,'林园',None,key,live_region=dict(x=0,y=0,width=w,height=int(canvas['height']*.8)),
+                          identity_region=dict(x=0,y=0,**canvas))
+              except Exception as e:facts.update(identity_error=str(e)[:120])
+              proof=work/f'final_identity{key}'/'verification.json'
+              if proof.is_file():facts.update(identity=json.loads(proof.read_text()))
+              (out/(key+'.json')).write_text(json.dumps(facts,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: view-only-${{ matrix.slug }}
+          path: linyuan/view/
+          retention-days: 1
