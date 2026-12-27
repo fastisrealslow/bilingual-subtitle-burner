@@ -6784,7 +6784,24 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
                       'standalone_opening','complete_argument','reasoning_present','natural_ending'))
                   and audit['passed'] is True and audit.get('issues')==[])
         restarts=confirmed_restarts(rows,proof,audit,evidence['obs']) if eligible else []
-        eligible=eligible and (restarts or corroborated(rows,issues,evidence['obs']))
+        impact=None
+        if eligible and not restarts:
+            from spoken_impact import assess as assess_spoken
+            def meaning_call(prompt,schema):
+                raw=llm([dict(role='user',content=prompt)],api_key,temperature=0,
+                        max_tokens=1050,budget_sec=text_budget(180),response_schema=schema)
+                verdicts=json.loads(raw)
+                if isinstance(verdicts,dict):
+                    record['spoken_assessment']=verdicts
+                return raw
+            try:
+                impact=assess_spoken(rows,proof,audit,evidence['obs'],meaning_call)
+            except (ValueError,RuntimeError,TypeError,IndexError,KeyError,OSError) as problem:
+                # A failed optional check cannot override either original route.
+                record['impact_error']=type(problem).__name__
+        disputed=any(isinstance(v,dict) and v.get('impact') in ('material','uncertain')
+                     for v in record.get('spoken_assessment',{}).values())
+        eligible=eligible and not disputed and (restarts or impact or corroborated(rows,issues,evidence['obs']))
         save()
     except VisualQualityError:
         raise
@@ -6795,9 +6812,15 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
         print('[原声复核] 无法取得对应的原声证据，保留原判',type(exc).__name__,flush=True)
         raise failure from exc
     if not eligible:
+        if (proof and evidence.get('obs') and not evidence.get('unresolved_issue_indices')
+                and not audit.get('invalid_issue_evidence')):
+            failure.disputed_tail_checked=True
         print('[原声复核] 存在未消除的实质疑点，保留原判',flush=True)
         raise failure
-    if restarts:
+    if impact:
+        new=dict(proof,requires_audio_review=False,audio_issues=[],issues=[],issue_details=[],
+                 minor_spoken_issues=impact)
+    elif restarts:
         # Reconcile the wrapper with two explicit clear verdicts only after
         # the exact reported speech is heard four times. Keep the raw record.
         new=dict(proof,requires_audio_review=False,audio_issues=[],issues=[],issue_details=[],
@@ -6815,7 +6838,8 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
             raise
     if new.get('issues') or new.get('transcript_sha256')!=digest or editorial.review_error(new):
         raise failure
-    record.update(decision='confirmed_restart' if restarts else 'reassessed_unchanged',final=new)
+    record.update(decision='minor_spoken_unchanged' if impact else
+                  'confirmed_restart' if restarts else 'reassessed_unchanged',final=new)
     save()
     print('[原声复核] 原话保留，两道审核均已通过',flush=True)
     return dict(new,transcript_audit=audit,source_readback=dict(
@@ -8557,6 +8581,7 @@ def main():
     # Only collect measured failures here. Explore them after the existing
     # story, normal and backup queues have all failed, without shifting ids.
     failed_story_frames=[]
+    disputed_story_tails=[]
     story_answer_parts=set()
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
@@ -8760,6 +8785,9 @@ def main():
                 if (root_pick in story_review.get('selected',[])
                         and picture_blocked(e,seg_cues[0]['start'],seg_cues[-1]['end'])):
                     failed_story_frames.append(root_pick)
+                elif (root_pick in story_review.get('selected',[]) and issues
+                        and getattr(e,'disputed_tail_checked',False)):
+                    disputed_story_tails.append((root_pick,getattr(e,'audio_objection',None),issues))
             if ((issues or blocked_at is not None) and not turn_cues and ci not in story_answer_parts
                     and not baseline_backup and not queued
                     and editorial.CONTENT_POLICY=='reference_v1'
@@ -8952,8 +8980,10 @@ def main():
                         lo,hi=backup['start'],backup['end']
                         work_items.append((lo,hi,[{**backup,'start':0,'end':hi-lo}]))
                     checkpoint()
-            if (ci+1==len(work_items) and failed_story_frames and not metas and not story_answer_parts):
-                from story_answer_retry import candidate, unpublished, reselect, append_retries
+            if (ci+1==len(work_items) and (failed_story_frames or disputed_story_tails)
+                    and not metas and not story_answer_parts):
+                from story_answer_retry import (candidate, unpublished, reselect, append_retries,
+                                                after_conclusion, confirm_conclusion)
                 try:
                     inventory=json.loads(inventory_path.read_text())
                     pending=[]
@@ -8962,11 +8992,24 @@ def main():
                         if proposed:
                             pending.append((original,proposed))
                         if len(pending)==2:break
+                    for original,review,objections in disputed_story_tails:
+                        if len(pending)>=2:break
+                        try:
+                            proposed=after_conclusion(cues,original,review,objections)
+                        except (ValueError,TypeError,IndexError,KeyError):
+                            continue
+                        if proposed:
+                            pending.append((original,proposed))
                     def select_answer(original,proposed):
                         if not unpublished(cues,proposed,source_report,os.environ.get('SOURCE_ORIGIN_URL',''),
                                 publication_state,inventory,verified_stock_ranges,story_selection_inputs,time.time()):
                             return
                         path=work/f"story_answer_retry_{original['start']}.json"
+                        if proposed.get('selection_method')=='story_conclusion_v1':
+                            try:
+                                return confirm_conclusion(cues,proposed,original,story_call,path)
+                            except (ValueError,KeyError,IndexError,TypeError,RuntimeError,OSError):
+                                return
                         return reselect(cues,proposed,original,story_call,path)
                     story_answer_parts=append_retries(work_items,pending,select_answer)
                     if story_answer_parts:
