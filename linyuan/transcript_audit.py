@@ -194,6 +194,7 @@ def review(text, speaker, model, call, path, *, observations=None, model_digest=
         '目标嘉宾：'+speaker+'。编号原句：'+json.dumps(dict(enumerate(units)),ensure_ascii=False))
     last = None
     independent_evidence_retry = False
+    partial = None
     for attempt in range(2):
         request_schema=schema
         raw = call(prompt,request_schema)
@@ -209,7 +210,7 @@ def review(text, speaker, model, call, path, *, observations=None, model_digest=
                 raise ValueError('Review verdict contradicts its issue list')
             if not isinstance(data.get('explanation'),str) or not data['explanation'].strip():
                 raise ValueError('Missing text-review explanation')
-            bound=[];ignored=[];invalid=[]
+            bound=[];ignored=[];invalid=[];unmatched=[]
             # Conflicting copies of ONE reported issue are not independent
             # negative evidence. A truncated copy cannot outvote another copy
             # explicitly saying that exact sentence/quote/kind is not an error.
@@ -227,12 +228,19 @@ def review(text, speaker, model, call, path, *, observations=None, model_digest=
                 if (type(ident) is not int or not 0<=ident<len(units)
                         or item.get('kind') not in issue['properties']['kind']['enum']
                         or not isinstance(reason,str) or not reason.strip()
-                        or not isinstance(quote,str) or not 1<=len(quote)<=24):
+                        or not isinstance(quote,str) or not quote.strip() or not 1<=len(quote)<=24):
                     raise ValueError('Issue must identify an actual source sentence and reason')
                 reported_quote=quote
                 if quote not in units[ident]:
                     quote=bind_layout_quote(quote,units[ident])
-                    if not quote:raise ValueError('Issue must identify an actual source sentence and reason')
+                    if not quote:
+                        # The sentence index is usable for listening, never for
+                        # attributing a word that only occurs in another line.
+                        unmatched.append(dict(sentence_id=ident,quote=units[ident],
+                            reported_suspect_quote=reported_quote,kind=item['kind'],reason=reason,
+                            quote_binding='sentence_context_only',
+                            invalid_reason='摘词不在所报原句内，仅复听该句，不采信该摘词'))
+                        continue
                 evidence=dict(sentence_id=ident,quote=units[ident],suspect_quote=quote,kind=item['kind'],reason=reason)
                 if quote!=reported_quote:
                     evidence.update(reported_suspect_quote=reported_quote,
@@ -284,6 +292,7 @@ def review(text, speaker, model, call, path, *, observations=None, model_digest=
                 if not bound and any(r['quote'] not in r['agreement'] or
                         r['sensevoice']!=2 or r['paraformer']!=2 for r in timed_rows):
                     raise ValueError('Insufficient source agreement')
+            invalid.extend(unmatched)
             if invalid and not bound:
                 raise ValueError(invalid[0]['invalid_reason'])
             proof={**identity,'verdict':'needs_audio' if bound else 'clear','model_verdict':data['verdict'],
@@ -291,6 +300,16 @@ def review(text, speaker, model, call, path, *, observations=None, model_digest=
                    'invalid_issue_evidence':invalid,'audio_verified':False,'method':'independent_cpu_text_plausibility'}
             if timed_rows:
                 proof['occurrences']=ratings
+            if unmatched:
+                # Let the normal retry supply exact evidence first. If both
+                # passes flag the same locations, retain the most accurately
+                # quoted negative review intact. Never merge model judgments.
+                locations=sorted((x['sentence_id'],x['suspect_quote']) for x in data['issues'])
+                if not attempt:
+                    partial=(locations,proof)
+                    raise ValueError('Issue must identify an actual source sentence and reason')
+                if partial and partial[0]==locations and len(partial[1]['issues'])>len(bound):
+                    proof=partial[1]
             path.write_text(json.dumps(proof,ensure_ascii=False,indent=2))
             return proof
         except (ValueError,TypeError,AttributeError) as exc:
