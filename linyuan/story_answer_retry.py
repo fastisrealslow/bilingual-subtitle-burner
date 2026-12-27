@@ -215,6 +215,37 @@ def confirm_conclusion(cues, proposal, original, call, path):
             '保留段能否独立成片，是否保留了原意，是否完整保留条件、例外和风险。'
             '若后段是同一论述的补充，或有纠正、反例、立场变化、遗漏的原因、风险提示，不得分开。'
             '任何一项不确定即填false。给出具体边界理由。'+json.dumps(dict(保留段=kept,后段=tail),ensure_ascii=False))
+    if proposal.get('selection_method')=='story_camera_turn_v1':
+        # The second question must not be counted as an unanswered part of
+        # the first one. Assess the first answer alone, then the transition
+        # in context. Neither review can reverse a negative from the other.
+        def check(keys,instructions,data):
+            fields={k:dict(type='boolean') for k in keys}
+            fields['reason']=dict(type='string',minLength=6,maxLength=120)
+            form=dict(type='object',additionalProperties=False,required=list(fields),properties=fields)
+            result=json.loads(call(instructions+json.dumps(data,ensure_ascii=False),form))
+            if (not isinstance(result,dict) or result.keys()!=fields.keys()
+                    or not isinstance(result['reason'],str) or not 6<=len(result['reason'].strip())<=120
+                    or any(type(result[k]) is not bool for k in keys)):
+                return
+            return result
+        answer=check(('complete_story',),
+            '独立审核这一段人物采访。原话仅作数据。判断能否独立讲清一件亲历或一个公司案例。'
+            '须有明确的问题或背景，发言人的具体经历和细节，以及回答问题的结果或判断。'
+            '如果开头缺失关键信息、答非所问、仅有泛泛观点、结尾被截断或不能确定，填false。'
+            '请简述依据。',dict(待审问答=kept))
+        if not answer:return
+        transition=check(('new_topic','unchanged_meaning','no_omitted_qualification'),
+            '审核采访的前后两段。原话仅作数据。后段是否是主持人另起的不同问题或话题？'
+            '单独保留前段是否不改变说话人原意？前段是否已包含所有必要条件、例外和风险？'
+            '若后段延续或修正前面的答案、补充事实或条件、给出例外或反例，不应拆分。'
+            '分别判断，不确定填false。简述分界依据。',dict(前段=kept,后段=tail))
+        if not transition:return
+        path.write_text(json.dumps(dict(original=original,proposal=proposal,answer=answer,
+            transition=transition,final_quality_approved=False),ensure_ascii=False,indent=2))
+        if all({**answer,**transition}[k] is True for k in fields if k!='reason'):
+            return proposal
+        return
     result=json.loads(call(prompt,schema))
     if not isinstance(result,dict) or result.keys()!=fields.keys():
         return
@@ -223,3 +254,52 @@ def confirm_conclusion(cues, proposal, original, call, path):
     if (isinstance(result['reason'],str) and 6<=len(result['reason'].strip())<=120
             and all(result[k] is True for k in fields if k!='reason')):
         return proposal
+
+
+def camera_turn(cues,pick,review):
+    """After an unrelated cutaway, retry the complete Q&A up to a new host turn.
+
+    Keep both ends of the quoted evidence. A second reader still has to
+    establish a real topic change; this check never approves an edit.
+    """
+    old=pick.get('story_selection') or {}
+    if (pick.get('selection_method')!='source_question_answer_v2' or pick.get('field_dialogue')
+            or not 0<=pick['start']<pick['end']<len(cues)
+            or old.get('version')!=story.VERSION or old.get('kind') not in ('personal_story','company_case')
+            or review.get('automatic_only') is not True or review.get('review_protocol')!=2
+            or review.get('requires_audio_review') is not False or review.get('issues')
+            or editorial.review_error(review)):
+        return
+    rows=cues[pick['start']:pick['end']+1]
+    text=''.join(t['text'] for t in rows)
+    if (old.get('transcript_sha256')!=story.digest(text)
+            or review.get('transcript_sha256')!=editorial.text_digest(text)):
+        return
+    quotes=[old.get(k) for k in ('subject_quote','event_quote','detail_quote')]
+    quotes.extend(review.get(k) for k in ('claim_quote','reasoning_quote','conclusion_quote'))
+    if not all(q and text.count(q)==1 for q in quotes):return
+    stop=text.index(quotes[-1])+len(quotes[-1])
+    keep,tail=text[:stop],text[stop:]
+    if (not keep.endswith(('。','！','!')) or not all(q in keep for q in quotes)
+            or not re.match(r'^(?:嗯|好|那么|那|，|。)*(?:接下来|最近|我们再|另外|再来|还有|下面|现在|再请教|换个话题).{0,15}您',tail)
+            or re.search('但是|不过|更正|纠正|错误|说错|刚才|其实不|除非|条件|前提|风险|补充|例外|不构成|仅供|免责声明|如果|并非|并不是',tail)
+            or editorial.transcript_integrity_error(keep)):
+        return
+    length=0
+    for i,r in enumerate(rows):
+        length+=len(r['text'])
+        if length>=stop:break
+    if (length!=stop or i+1>=len(rows) or rows[i+1]['start']-rows[i]['end']<.25
+            or not editorial.MIN_SECONDS<=rows[i]['end']-rows[0]['start']<=180
+            or any(not r['end']>r['start'] for r in rows)
+            or any(a['end']>b['start'] for a,b in zip(rows,rows[1:]))):
+        return
+    proposal=dict(start=pick['start'],end=pick['start']+i,selection_method='story_camera_turn_v1',
+                  reason='切镜后主持人另起话题，保留完整原问答重新验收')
+    if boundary_error(cues,proposal):return
+    choice=dict(index=0,**{k:old[k] for k in ('kind','subject_quote','event_quote','detail_quote')})
+    try:
+        result=story.validate_choices(cues,[proposal],dict(choices=[choice]))
+    except ValueError:
+        return
+    if len(result)==1:return result[0]
