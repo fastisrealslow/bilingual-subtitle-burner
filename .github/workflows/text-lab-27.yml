@@ -1,0 +1,87 @@
+name: Text backend original audio checks
+on:
+  push:
+    branches: ['lab/readback-1227-plate']
+    paths: ['.github/workflows/text-lab-27.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    if: github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {label: wine, task: '52030834989', slug: 'ly-1219-4af4ba', media: 'https://m.weibo.cn/detail/5179408110323005', sha: 'b83e3ed8d9697ac82bd5b03a4bed707e2a6ecfaa4eb0bd5a070daac3584fe8a6', text: 'b4f9ecaa5751d7b807a7edabe5d25fbe04fb0208489c1bbd5bfdb94ada439939'}
+    env:
+      RUN_SOURCE: ${{ matrix.media }}
+      SOURCE_HASH: ${{ matrix.sha }}
+      TEXT_HASH: ${{ matrix.text }}
+      PYTHONPATH: linyuan
+      LINYUAN_AUTOMATIC_ONLY: "true"
+      VISION_BACKEND: local
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.task }}
+          name: editorial-${{ matrix.slug }}
+          path: ${{ runner.temp }}/prior
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ matrix.task }}
+          name: render-evidence-${{ matrix.slug }}
+          path: ${{ runner.temp }}/render
+      - name: Verified media cache key
+        id: src
+        run: |
+          python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.src.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-download-v1-${{ steps.src.outputs.key }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+      - name: Prepare CPU-only tools
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          echo "LOCAL_FACE_MODEL_DIR=$RUNNER_TOOL_CACHE/linyuan-face-models" >> "$GITHUB_ENV"
+          pip install -q rapidocr-onnxruntime 'opencv-python<5' sherpa-onnx==1.13.7 yt-dlp numpy jieba pillow requests setuptools==80.9.0
+      - name: Retest native geometry with the existing predicates
+        run: python -u scripts/text_lab_27.py
+
+  chapter-regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare temporary Linux test tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -hide_banner -muxers | grep chromaprint
+          pip install -q pytest numpy jieba==0.42.1 requests pyyaml pillow opencv-python-headless setuptools==80.9.0
+      - name: Check CPU model, titles, selection, dialogue, fingerprints and deployment
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+        run: |
+          python -m pytest -q tests/test_linyuan_copy_retry.py tests/test_linyuan_guarded_copy.py tests/test_qwen4_bootstrap.py tests/test_linyuan_source_selection.py tests/test_linyuan_long_clip_mix.py tests/test_linyuan_*readback.py tests/test_linyuan_title*.py tests/test_linyuan_draft_dates.py tests/test_text_runtime.py tests/test_linyuan_text_workflows.py tests/test_linyuan_automatic_preview.py tests/test_linyuan_transcript*.py tests/test_linyuan_keynote*.py tests/test_fc_deploy_code.py tests/test_dialogue*.py tests/test_field_dialogue.py tests/test_linyuan_quality_gates.py tests/test_source_readback.py tests/test_audio_consensus.py tests/test_continuous_rescue.py tests/test_portrait_motion_retry.py tests/test_linyuan_visual_before_copy.py tests/test_linyuan_safe_portrait_preference.py tests/test_linyuan_delivery_motion.py tests/test_linyuan_story_motion.py
