@@ -6784,7 +6784,18 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
                       'standalone_opening','complete_argument','reasoning_present','natural_ending'))
                   and audit['passed'] is True and audit.get('issues')==[])
         restarts=confirmed_restarts(rows,proof,audit,evidence['obs']) if eligible else []
-        eligible=eligible and (restarts or corroborated(rows,issues,evidence['obs']))
+        impact=None
+        if eligible and not restarts:
+            from spoken_impact import assess as assess_spoken
+            def meaning_call(prompt,schema):
+                return llm([dict(role='user',content=prompt)],api_key,temperature=0,
+                           max_tokens=1050,budget_sec=text_budget(180),response_schema=schema)
+            try:
+                impact=assess_spoken(rows,proof,audit,evidence['obs'],meaning_call)
+            except (ValueError,RuntimeError,TypeError,IndexError,KeyError,OSError) as problem:
+                # A failed optional check cannot override either original route.
+                record['impact_error']=type(problem).__name__
+        eligible=eligible and (restarts or impact or corroborated(rows,issues,evidence['obs']))
         save()
     except VisualQualityError:
         raise
@@ -6797,7 +6808,10 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
     if not eligible:
         print('[原声复核] 存在未消除的实质疑点，保留原判',flush=True)
         raise failure
-    if restarts:
+    if impact:
+        new=dict(proof,requires_audio_review=False,audio_issues=[],issues=[],issue_details=[],
+                 minor_spoken_issues=impact)
+    elif restarts:
         # Reconcile the wrapper with two explicit clear verdicts only after
         # the exact reported speech is heard four times. Keep the raw record.
         new=dict(proof,requires_audio_review=False,audio_issues=[],issues=[],issue_details=[],
@@ -6815,7 +6829,8 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
             raise
     if new.get('issues') or new.get('transcript_sha256')!=digest or editorial.review_error(new):
         raise failure
-    record.update(decision='confirmed_restart' if restarts else 'reassessed_unchanged',final=new)
+    record.update(decision='minor_spoken_unchanged' if impact else
+                  'confirmed_restart' if restarts else 'reassessed_unchanged',final=new)
     save()
     print('[原声复核] 原话保留，两道审核均已通过',flush=True)
     return dict(new,transcript_audit=audit,source_readback=dict(
