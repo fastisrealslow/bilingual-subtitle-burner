@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798406247,
+  "updated_at": 1798406440,
   "inventory_updated_at": 1798406233,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9034,
+      "shortfall": 966
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -962,7 +962,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798406244,
+    "updated_at": 1798406437,
     "records": 25780,
     "video_records": 23083,
     "initial_candidates": 239,
@@ -1073,9 +1073,9 @@
   },
   "counts": {
     "complete": 276,
-    "failed": 4207,
+    "failed": 4208,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 143,
     "validation_failed": 42,
     "experiment_fallback": 219,
@@ -94286,11 +94286,11 @@
     },
     {
       "slug": "ly-1214-09537c-ctx39",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "完整观点验收未通过：natural_ending；完整性理由：结尾句32（'的改造，裕园裕园商圈的改造，有十三个项目，其中一个项目是给我的'）语义不完整，缺少主语且'的改造'前无上下文，属于被切断的论述，无法独立成片。；原文问题：[[\"那它对线性不是那么好。\", \"'那它对线性不是那么好'中'线性'疑为'变现'的同音误识别，影响对资金流动性判断的理解。\"], [\"等九四年我回来的时候，热闹的时候，我知道好没钱。\", \"'我知道好没钱'语义不通，疑为'我知道好赚钱'或其他表述的误识别，影响对九四年市场状况判断的理解。\"], [\"回到股市，我就跟你说是这个申华新把我给救了。\", \"'申华新'疑为股票名称'申华控股'或类似名称的误识别，影响对关键实体（救了他命的股票）的理解。\"], [\"的改造，裕园裕园商圈的改造，有十三个项目，其中一个项目是给我的。\", \"'裕园裕园商圈'重复且前文无上下文交代具体地点，'的改造'缺少主语，整句语义不完整，无法确定所指项目。\"]]",
       "signature": {
         "ts": 1798403782,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -146884,5 +146884,22 @@
       "run_number": 8144,
       "display_title": "中文源出片 · ly-1214-09537c-ctx39"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 21,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.14285714285714285,
+    "required_at_current_total": 13,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-20T21:20:40+00:00",
+      "end": "2026-12-27T21:20:40+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
