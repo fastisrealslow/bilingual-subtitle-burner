@@ -313,3 +313,27 @@ def test_time_contrast_needs_independent_restatement(problem):
     found=sp.repeated_comparison(lines,evidence)
     assert bool(found)==(problem=='ok')
     if found:assert all(v in lines[int(k)] and term not in v for k,v in found.items())
+
+
+@pytest.mark.parametrize('case',['isolated','large','confident','closeup','small_view','lost','unknown','third','touching'])
+def test_only_one_unconfirmed_tiny_detection_can_be_rechecked(case):
+    import numpy as np
+    from camera_turns import check_small_detection
+    a=np.array([100,120,230,260,.93])
+    b=np.array([470,80,22,23,.81])
+    image=np.zeros((600,680,3),np.uint8)
+    if case=='large':b[3]=45
+    if case=='confident':b[4]=.92
+    if case=='lost':a[4]=.75
+    if case=='touching':b[:2]=315,130
+    def detect(view):
+        if view.shape[0]<260:return [a] if case=='closeup' else []
+        if case=='small_view':return [a,b]
+        if case=='unknown':return []
+        scale=view.shape[0]/600
+        return [a*np.array([scale,scale,scale,scale,1])]
+    boxes=[b,a,b] if case=='third' else [b,a]
+    result=check_small_detection(image,boxes,detect)
+    if case=='isolated':
+        assert result[0] is a and result[1]['primary_checks']==2
+    else:assert result is None
