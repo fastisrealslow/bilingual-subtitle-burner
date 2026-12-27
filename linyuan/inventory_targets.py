@@ -23,6 +23,29 @@ def layout_counts(value):
     return {k:value[k] for k in ('portrait','landscape')}
 
 
+FIELD_DAYS = 7
+
+
+def field_reserve(inventory):
+    """Capacity for 14:00 and 21:00. A dual-qualified clip occupies one slot."""
+    stories=layout_counts(inventory.get('experiment_ready'))
+    ordinary=layout_counts(inventory.get('ordinary_ready'))
+    evening=inventory.get('dialogue_only_ready',0)
+    if (inventory.get('inventory_fresh') is not True or stories is None or ordinary is None
+            or type(evening) is not int or not 0<=evening<=sum(ordinary.values())
+            or ('daily_mix_usable' in inventory
+                and inventory['daily_mix_usable']!=sum(stories.values())+sum(ordinary.values()))):
+        return None
+    # Eligible ordinary dialogues may fill evenings only once. Neither a running
+    # job nor a cover awaiting repair is part of these verified counts.
+    wide=stories['landscape']
+    total=sum(stories.values())+evening
+    days=min(wide,total//2)
+    return dict(target_days=FIELD_DAYS,complete_days=days,distinct=total,
+                shortfall=max(0,2*FIELD_DAYS-total),
+                afternoon_shortfall=max(0,FIELD_DAYS-wide),low=days<FIELD_DAYS)
+
+
 def ordinary_deficits(inventory):
     """None is unknown, not permission to schedule 900 speculative deliveries."""
     counts=layout_counts(inventory.get('ordinary_ready'))

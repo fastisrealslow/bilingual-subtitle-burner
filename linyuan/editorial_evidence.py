@@ -62,7 +62,7 @@ def bind(analysis,units):
         ident=issue.get('sentence_id');reason=issue.get('reason')
         if type(ident) is not int or not 0<=ident<len(units) or not isinstance(reason,str) or not reason.strip():
             raise ValueError('识别疑点须绑定实际原文编号与理由')
-        bound['audio_issues'].append(dict(quote=units[ident],reason=reason))
+        bound['audio_issues'].append(dict(sentence_id=ident,quote=units[ident],reason=reason))
     # These are observed boundaries supplied for assessment, not generated text.
     bound.update(opening_quote=units[0],ending_quote=units[-1])
     return bound

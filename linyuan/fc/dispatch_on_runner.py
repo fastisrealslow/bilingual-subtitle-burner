@@ -82,17 +82,21 @@ def main():
             event['_refill_count']=1
         result = fc.dispatch_handler(event)
         receipt['dispatch_result'] = result
+        if result.get('production_receipt_unconfirmed'):
+            raise RuntimeError('Production receipt unconfirmed; reconcile accepted run before continuing')
         if result.get('admission_busy') or result.get('inventory_unavailable'):
             receipt['migration_deferred'] = True
             return receipt
+        transfer_failed = False
         if result.get('requires_mainland_transfer'):
             from catchup_from_inventory import run_inventory_task, task_result
             task_id, task = run_inventory_task('dispatch-source-inventory')
             receipt['domestic_transfer'] = {'task_id': task_id,
                 'status': task.status if task else 'Unknown', 'result': task_result(task)}
-            if not task or task.status != 'Succeeded':
-                raise RuntimeError('Domestic transfer unresolved; retain task ID and hourly timer')
-        if ((result.get('experiment_supply') or {}).get('status')=='stalled'
+            transfer_failed = not task or task.status != 'Succeeded'
+        supply=(result.get('experiment_supply') or {}).get('status')
+        if ((supply=='stalled' or (supply!='replenishing' and (result.get('field_reserve') or {}).get('low')))
+                and (not transfer_failed or (task and task.status=='Failed'))
                 and os.environ.get('GITHUB_EVENT_NAME') in {'schedule','workflow_run'}
                 and os.environ.get('METERED_BACKGROUND')=='false'):
             # Archive discovery never runs instead of ordinary admission.
@@ -100,8 +104,10 @@ def main():
             from archived_story_dispatch import recover
             slug=recover()
             if slug:
-                result['experiment_supply'].update(status='replenishing',archive_event_job=slug)
+                result.setdefault('experiment_supply',{}).update(status='replenishing',archive_event_job=slug)
                 result['dispatched']=int(result.get('dispatched') or 0)+1
+        if transfer_failed:
+            raise RuntimeError('Domestic transfer unresolved; retain task ID and hourly timer')
         if (result.get('experiment_supply') or {}).get('status')=='stalled':
             raise ExperimentSupplyStalled('实验库存不足且没有实验补产任务：日更正常不代表实验正常；见真实库存与调度回执')
         # No FC invocation is used to disable/read back these control-plane timers.

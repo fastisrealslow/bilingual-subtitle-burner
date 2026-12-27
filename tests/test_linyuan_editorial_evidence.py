@@ -70,3 +70,15 @@ def test_unchanged_decision_is_not_unaffected_activity(subject,object_):
 
 def test_unaffected_results_are_allowed_when_source_actually_says_them():
     assert relation_error('下雨不影响产量','下雨不影响产量','下雨不影响产量。') is None
+
+
+def test_two_real_review_steps_keep_the_same_occurrence():
+    import source_readback as readback
+    from production_diagnostics import failure_category
+    units=e.sentences('我知道。你怎么看？我听见了。还要等。我知道。先看看。')
+    data=analysis()
+    data['audio_issues']=[dict(sentence_id=4,reason='口头重复')]
+    issues=e.bind(data,units)['audio_issues']
+    assert issues[0]['sentence_id']==4 and issues[0]['quote']==units[0]
+    assert list(readback.windows([dict(text=u) for u in units],issues))==[3]
+    assert failure_category('原话存在影响观点的识别歧义，须听辨或更换素材；另有重复')=='asr_transcript'
