@@ -150,3 +150,24 @@ def test_secondary_reader_requires_evidence_not_just_a_conclusion(monkeypatch):
     cues, pick = sample(SPEECH + [BAD])
     cues[2]['end'] = 19.99
     assert not rescue.propose(cues, pick, [BAD])
+
+
+@pytest.mark.parametrize('scores,expected',[
+    ([.1,.2,.72,.85],2),([.1,.2,.85,.1],None),([.9,.9,.9,.9],None),
+    ([.3,.5,.69,.7,.7],3),([.8,.1,.9,.91],None)])
+def test_sustained_corner_change(scores,expected):
+    assert rescue._onset(scores)==expected
+
+
+def test_corner_retry_excludes_whole_sentence_without_approval():
+    cues,pick=sample(B+[BAD]+A)
+    assert not rescue.corner_sentence(cues,0,6,1)
+    assert not rescue.corner_sentence(cues,0,6,23.5)
+    q=rescue.corner_sentence(cues,0,6,25)
+    assert q==BAD
+    assert ranges(rescue.propose(cues,pick,[q]))==[(4,6),(0,2)]
+
+
+def test_corner_requires_whole_matching_track():
+    tracking=dict(passed=True,frames=10,encoded_frames=10,decoded_frames=10,matched_frames=9)
+    assert rescue.corner_onset(None,tracking,None) is None

@@ -182,3 +182,52 @@ def propose(cues, pick, issues, *, limit=3):
         if len(result) == limit:
             break
     return result
+
+
+def _onset(scores):
+    # Reframe only after a clean lead-in and two consecutive edge detections.
+    for i in range(2, len(scores)-1):
+        if (max(scores[i-2:i]) < .70 and min(scores[i:i+2]) >= .70):
+            return i
+    return None
+
+
+def corner_onset(plate, tracking, score):
+    """Locate a framing change on the actual rejected, uncaptioned plate."""
+    import cv2
+    count=tracking.get('frames')
+    if (tracking.get('passed') is not True or type(count) is not int
+            or count<=0 or count!=tracking.get('decoded_frames')
+            or count!=tracking.get('encoded_frames') or count!=tracking.get('matched_frames')):
+        return None
+    cap=cv2.VideoCapture(str(plate))
+    try:
+        fps=cap.get(cv2.CAP_PROP_FPS)
+        if (not 1<=fps<=120 or count!=int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+                or not 2*editorial.MIN_SECONDS<=count/fps<=330
+                or tracking['source_first_frame']!=round(tracking['source_start']*fps)
+                or abs(count/fps-tracking['encoded_duration'])>.05):
+            return None
+        indices=range(0,count,round(fps))
+        values=[]
+        for idx in indices:
+            cap.set(cv2.CAP_PROP_POS_FRAMES,idx)
+            ok,frame=cap.read()
+            if not ok:
+                return None
+            values.append(float(score(cv2.cvtColor(frame,cv2.COLOR_BGR2GRAY))))
+        i=_onset(values)
+        if i is not None:
+            return dict(time=(tracking['source_first_frame']+indices[i])/fps,
+                        frame=indices[i],fps=fps,scores=values,final_quality_approved=False)
+    finally:
+        cap.release()
+
+
+def corner_sentence(cues, start, end, when):
+    """Do not split a clause, repeat its words elsewhere or join the two sides."""
+    for unit in selection.sentence_units(cues):
+        a,b=unit['start'],unit['end']
+        if (start<a<=b<end and cues[a]['start']<=when<cues[b]['end']
+                and selection.STOP.search(unit['text'])):
+            return ''.join(c['text'] for c in cues[a:b+1])

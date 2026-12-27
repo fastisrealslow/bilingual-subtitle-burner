@@ -3543,7 +3543,9 @@ def verify_live_region_after_render(final, frames=6, api_key=None,
     if black_edge_hits >= max(2, got // 2):
         raise VisualQualityError("真人动态区检出持续黑边/错误取景")
     if qr_hits or partial_qr_hits >= 2:
-        raise VisualQualityError("真人动态区检出来源二维码（含裁切残留定位图案）")
+        error=VisualQualityError("真人动态区检出来源二维码（含裁切残留定位图案）")
+        error.partial_corner_only=not qr_hits and partial_qr_hits>=2
+        raise error
     upper_band = persistent_upper_band(upper_edges,h)
     if upper_band:
         exc=VisualQualityError('真人动态区上沿有持续横条，须重新取景复检')
@@ -7269,6 +7271,14 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                 if clipped_caption(source_text,tracking,H):
                     raise VisualQualityError('真人动态区仍有原素材字幕或免责声明条：下边缘截断连续变化的来源字幕')
             except VisualQualityError as exc:
+                if (getattr(exc,'partial_corner_only',False) and automatic_only()
+                        and portrait_release and len(picks)==1 and not interview_plan):
+                    from continuous_rescue import corner_onset
+                    try:
+                        exc.corner_change=corner_onset(tracked,tracking,partial_qr_finder_score)
+                    except (ValueError,TypeError,KeyError,RuntimeError,OSError,ImportError) as problem:
+                        print('[角落复核] 无法定位，保留原判',type(problem).__name__,flush=True)
+                    raise
                 captions=str(exc).startswith(('真人动态区检出跨帧变化的原素材字幕','真人动态区仍有原素材字幕或免责声明条'))
                 if getattr(exc,'upper_band',None):
                     from static_corner_repair import source_exclusions
@@ -8474,7 +8484,7 @@ def main():
         and publication_state and publication_state.get('published') and inventory_path.is_file())
     condition_checked=age_checked=False
     readback_parts=set()
-    readback_attempted=readback_accepted=False
+    corner_attempted=readback_attempted=readback_accepted=False
     answer_retries=0
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
@@ -8713,8 +8723,13 @@ def main():
                         continue
             # No exception to the original checks. Enqueue a bounded set of
             # independent proposals, with new part ids and fresh text proofs.
-            if (issues and answer_route and not queued and not baseline_backup
-                    and profile()!=TREATMENT and ci not in turn_cues and not readback_attempted
+            # A tracking change can expose an embedded corner image. Only the
+            # last failed rescue may nominate a new cut, never a successful one.
+            corner=getattr(e,'corner_change',None)
+            retry_corner=(corner and not corner_attempted and ci in readback_parts
+                and ci==max(readback_parts) and seg_cues==cues[a:b+1] and not readback_accepted)
+            if ((retry_corner or (issues and ci not in turn_cues and not readback_attempted))
+                    and answer_route and not queued and not baseline_backup and profile()!=TREATMENT
                     and len(preselected_picks or [])==1 and b-a+1==len(seg_cues)
                     and preselected_picks[0]['start']==0 and preselected_picks[0]['end']==b-a
                     and not preselected_picks[0].get('field_dialogue')
@@ -8727,6 +8742,11 @@ def main():
                     if not 0<=time.time()-inventory['updated_at']<10800:
                         raise ValueError('待发库存已过期')
                     ledger=discovery_state(publication_state,inventory,time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()))
+                    if retry_corner:
+                        from continuous_rescue import corner_sentence
+                        q=corner_sentence(cues,a,b,corner['time'])
+                        if not q:raise ValueError('无法定位画面变化对应的原句')
+                        issues=[dict(quote=q,reason='取景变化导致角落图案进入画面',physical_evidence=corner)]
                     quotes=[x['quote'] for x in issues]
                     proposals=[]
                     changed=getattr(e,'revised_subtitles',None)
@@ -8734,10 +8754,12 @@ def main():
                         revised,changes=changed
                         proposals.append((a,b,revised,dict(preselected_picks[0]),changes))
                     alternatives=propose(cues,dict(start=a,end=b),quotes)
-                    if not alternatives and (a or b<len(cues)-1):
+                    if not retry_corner and not alternatives and (a or b<len(cues)-1):
                         alternatives=propose(cues,dict(start=0,end=len(cues)-1),quotes)
                     for pick in alternatives:
                         lo,hi=pick['start'],pick['end']
+                        if retry_corner:
+                            pick=dict(pick,reason='避开取景变化所在整句，重新跟踪并核验连续原话')
                         proposals.append((lo,hi,cues[lo:hi+1],dict(pick,start=0,end=hi-lo),[]))
                     retry=[]
                     for lo,hi,retained,local,edits in proposals:
@@ -8751,6 +8773,10 @@ def main():
                             continue
                         retry.append((lo,hi,retained,local,edits))
                     if retry:
+                        if retry_corner:
+                            corner_attempted=True
+                            retry=retry[:1]
+                            print('[角落复核] 仅提议一次独立取景，完整核对原话与画面',corner['time'],flush=True)
                         readback_attempted=True
                         write_json(work/f'asr_recheck_candidates_{ci+1}.json',dict(
                             source_sha256=source_report['source_sha256'],original=[a,b],issues=issues,
