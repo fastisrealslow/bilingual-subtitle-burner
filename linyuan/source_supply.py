@@ -234,7 +234,8 @@ def find_deliveries(candidates, api, runs, previous=()):
 
 
 def validation_signature():
-    return hashlib.sha256(Path(__file__).read_bytes()+Path(source_outcomes.__file__).read_bytes()
+    import portrait_library
+    return hashlib.sha256(Path(portrait_library.__file__).read_bytes()+Path(__file__).read_bytes()+Path(source_outcomes.__file__).read_bytes()
         +Path(dialogue_policy.__file__).read_bytes()+Path(clip_index.__file__).read_bytes()+Path(fc.editorial.__file__).read_bytes()
         +Path(fc.experiment.__file__).read_bytes()+Path(fc.__file__).read_bytes()+Path(headline_policy.__file__).read_bytes()+Path(live_motion.__file__).read_bytes()+Path(title_rewrite.__file__).read_bytes()+Path(stage_context.__file__).read_bytes()+Path(caption_readability.__file__).read_bytes()+Path(upgrade_cover_delivery.__file__).read_bytes()
         +Path(source_timeline.__file__).read_bytes()+source_timeline.REGISTRY.read_bytes()
