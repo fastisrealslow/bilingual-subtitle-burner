@@ -6755,13 +6755,24 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
     path=work/f'asr_recheck{suffix}.json'
     record=dict(first=proof,independent=audit,issues=issues,source_sha256=sha,
                 transcript_sha256=digest,decision='unresolved')
+    # A missing literal is never a word-level objection. Listen on the
+    # original sentence clock only, outside of all correction candidates.
+    context=[dict(sentence_id=x['sentence_id'],quote=x['quote'],reason='核听原句，摘词未定位')
+             for x in audit.get('invalid_issue_evidence') or []
+             if isinstance(x,dict) and x.get('quote_binding')=='sentence_context_only']
+    if context:
+        record['readback_context']=context
     def save():
         path.write_text(json.dumps(record,ensure_ascii=False,indent=2))
     try:
-        evidence=observe(src,rows,issues,work,sha,release_local_text_weights_for_asr)
+        evidence=observe(src,rows,issues+context,work,sha,release_local_text_weights_for_asr)
         if evidence['sha']!=sha or evidence['transcript_sha256']!=digest:
             raise ValueError('Readback does not match selection')
         record['observations']=evidence
+        if context:
+            save()
+            print('[原声复核] 已保留有效疑点及摘词失配的原句窗口，禁止据此改字或放行',flush=True)
+            raise failure
         revised,changes=repairs(rows,issues,evidence['obs'])
         if changes:
             record.update(decision='propose_correction',changes=changes)
