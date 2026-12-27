@@ -349,3 +349,49 @@ def test_duplicate_decoded_box_must_be_one_short_stationary_event():
     assert not single_transient([a,b,dict(b,frame=62)],30)
     assert not single_transient([a,dict(b,frame=65)],30)
     assert not single_transient([a,dict(b,box=[302,80,20,24])],30)
+
+
+@pytest.mark.parametrize('case',['good','hash','source','engine','host','cherry','missing','five',
+                                'different','moving','angle','mixed','tail','text','old','stale',
+                                'timing','speaker','reference','media','role','participant','noaudit'])
+def test_cropped_interview_proof_follows_the_same_video_to_the_queue(case):
+    from camera_turns import classify
+    from fc import index as fc
+    guest,host=(.56,1),(.16,2)
+    ctx=classify([host]*100+[guest]*100+[host]*50+[guest]*350,20,
+                 [(0,5),(10,12.5)],lambda a,b:float(a==b))
+    sha='b'*64
+    ctx.update(source_sha256='a'*64,media_sha256=sha,reference_sha256='e'*64,
+               engine='alternating_closeups_yunet_sface_per_frame_cpu')
+    proof=dict(same_person_frames=[1,2,3,4,5,6],sample_count=6,speaker='林园',
+               media_sha256=sha,confidence=.95,motion=dict(passed=True),primary_face=True,
+               sampling_scope='verified_guest_turns',engine='opencv_yunet_sface_cpu',
+               sample_times=list(ctx['target_sample_times']))
+    meta=dict(fingerprints=dict(sha256=sha),source_sha256='a'*64,render_mode='crop',
+              layout_proof=dict(mode='landscape',subtitle_position='dedicated_footer'),
+              editorial_profile=fc.experiment.TREATMENT,interview_context=ctx,
+              final_live_identity=proof,duration_sec=30)
+    if case=='hash':ctx['media_sha256']='c'*64
+    if case=='source':meta['source_sha256']='c'*64
+    if case=='engine':ctx['engine']='other'
+    if case=='host':proof['sample_times'][0]=1
+    if case=='cherry':proof['sample_times'][0]=ctx['target_sample_times'][0]=6.0
+    if case=='missing':meta.pop('interview_context')
+    if case=='five':proof['same_person_frames'].pop()
+    if case=='different':proof['different_person_frames']=[3]
+    if case=='moving':proof['motion']['passed']=False
+    if case=='angle':ctx['minimum_guest_score']=.44
+    if case=='mixed':ctx['participant_max_score']=.35
+    if case=='tail':ctx['roles'][-1]['end_frame']-=1
+    if case=='text':meta['layout_proof']['subtitle_position']='overlay'
+    if case=='old':meta['editorial_profile']='baseline'
+    if case=='stale':meta['render_mode']='direct'
+    if case=='timing':ctx['question_times'][0]=(0,2)
+    if case=='speaker':proof['speaker']='other'
+    if case=='reference':ctx.pop('reference_sha256')
+    if case=='media':proof['media_sha256']='c'*64
+    if case=='role':ctx['roles'][0]['role']='unsupported'
+    if case=='participant':ctx['roles'][0]['end_frame']+=1
+    if case=='noaudit':ctx['passed']=False
+    for delivery in (True,False):
+        assert fc.final_person_verified(meta,delivery=delivery)==(case=='good')

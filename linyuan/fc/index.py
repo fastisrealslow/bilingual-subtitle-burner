@@ -2446,6 +2446,64 @@ def retained_person_cover(meta):
         return False
 
 
+def _cropped_interview_samples(meta, proof, sha):
+    """Require the same whole-file audit for a native crop as for a card.
+
+    Never accept arbitrary timestamps from an otherwise valid face match.
+    The common validator below also checks role continuity, time ranges,
+    duration, speaker, frame counts and the source binding.
+    """
+    context=meta.get('interview_context') or {}
+    layout=meta.get('layout_proof') or {}
+    if not isinstance(context,dict) or not isinstance(layout,dict):return False
+    if (meta.get('render_mode')!='crop' or meta.get('editorial_profile')!=experiment.TREATMENT
+            or layout.get('mode')!='landscape' or layout.get('subtitle_position')!='dedicated_footer'
+            or proof.get('sampling_scope')!='verified_guest_turns'
+            or proof.get('same_person_frames')!=[1,2,3,4,5,6]
+            or proof.get('different_person_frames') or proof.get('uncertain_frames')
+            or context.get('engine')!='alternating_closeups_yunet_sface_per_frame_cpu'
+            or context.get('mode')!='verified_interview_context_v1'
+            or context.get('media_sha256')!=sha
+            or not all(re.fullmatch('[0-9a-f]{64}',str(h)) for h in
+                       (sha,meta.get('source_sha256'),context.get('reference_sha256')))):
+        return False
+    try:
+        n=context['frames']
+        duration=context['encoded_duration']
+        count=context['matched_frames']
+        if not (20<=duration<=90 and 12*duration<=n<=60*duration
+                and .6*n<=count<=n and context['threshold']==.45
+                and .45<=context['minimum_guest_score']<=1.00001
+                and -1.00001<=context['participant_max_score']<.25
+                and context['unmatched_detection_frames']==0):
+            return False
+        turns=context['question_times']
+        others=[r for r in context['roles'] if r['role']=='participant']
+        if not 2<=len(others)==len(turns)<=6 or turns[0][0]!=0:return False
+        fps=n/duration
+        for r,(a,b) in zip(others,turns):
+            lo,hi=r['start_frame']/fps,r['end_frame']/fps
+            if not (0<=a<b<=duration+.1 and min(hi-lo,b-a)>=.65
+                    and max(abs(a-lo),abs(b-hi))<=.8 and min(b,hi)-max(a,lo)>=.64*(b-a)):
+                return False
+        guest=[]
+        for r in context['roles']:
+            a,b=r['start_frame'],r['end_frame']
+            if not 0<=a<b<=n:return False
+            if r['role']=='guest':
+                guest.extend(range(a,b))
+                if len(guest)>n:return False
+            elif r['role']=='source_illustration' and (r.get('kind')!='terminal_fade'
+                    or min(b-1,n-1-a)>=.15*fps):
+                return False
+        times=context['target_sample_times']
+        return (len(guest)==count and guest[-1]>=n-1-.15*fps and len(times)==6
+                and all(abs(t*fps-(guest[int(count*(k+.5)/6)]+.5))<1e-6
+                        for k,t in enumerate(times)))
+    except (TypeError,ValueError,KeyError,IndexError,OverflowError,ZeroDivisionError):
+        return False
+
+
 def final_person_verified(meta, *, delivery=False):
     """Check the selected MP4 independently of both source and cover identity."""
     try:
@@ -2461,7 +2519,8 @@ def final_person_verified(meta, *, delivery=False):
             if (proof.get('primary_face') is not True or not sha or proof.get('media_sha256')!=sha
                     or meta.get('sha256',sha)!=sha):
                 return False
-        if not live and proof.get('sampling_scope')!='whole_timeline':
+        if (not live and proof.get('sampling_scope')!='whole_timeline'
+                and not _cropped_interview_samples(meta,proof,sha)):
             return False
         return (proof.get('engine')=='opencv_yunet_sface_cpu'
                 and (proof.get('motion') or {}).get('passed') is True
