@@ -1,0 +1,213 @@
+name: Whole-answer source geometry regression
+on:
+  push:
+    branches: ['lab/field-reframe-1228-39extra']
+    paths: ['.github/workflows/geometry-39extra.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  isolated:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      max-parallel: 6
+      fail-fast: false
+      matrix:
+        include: [{"slug":"ly-1121-e719d1","url":"https://m.weibo.cn/detail/5306100496991735","prior":"52092756934","title":"林园2016年访谈","platform":"weibo","digest":"205ade54672489c0b05efc93ce57671e95b6e09601b7f4d9932f14a82de69671","profile":"field-story-v1","layout":"landscape","spans":[[3,238.44,290.36,279.53]]},{"slug":"ly-1214-1ab78c","url":"https://m.weibo.cn/detail/5201829061465473","prior":"52083160216","title":"新华财经：“从消费体验到投资信仰”——202","platform":"weibo","digest":"bbe8e93ad122b1870744971b54de67f8937cea7e20e5d3f154c6e0be4bce7098","profile":"field-story-v1","layout":"landscape","spans":[[3,74.92,136.84,76]]},{"slug":"ly-1214-17b2d0","url":"https://m.weibo.cn/detail/4987616860833144","prior":"52075852818","title":"#昕礽果复利增长价值亿亿金##得中药龙头者得","platform":"weibo","digest":"8e040781c54704af1aa43008d7c63029b3756dc211d7193f4693ca2b33589c0e","profile":"field-story-v1","layout":"landscape","spans":[[5,1085.56,1141.56,1090]]},{"slug":"ly-1203-daaf4b","url":"https://www.bilibili.com/video/BV1MC1tY7EBG","prior":"52079174608","title":"林园 P1 studio_video_172","platform":"bilibili","digest":"a5f5146dc9a44dc0e9d4f4c1bfca645cacbf96943024e0da393fb05da1588b6e","profile":"field-story-v1","layout":"landscape","spans":[[6,2621.56,2650.12,2622.73]]}]
+    name: Field ${{ matrix.slug }}
+    defaults:
+      run:
+        working-directory: linyuan
+    env:
+      REQUESTED_TEXT_MODEL: default
+      RUN_SOURCE: ${{ matrix.url }}
+      RUN_SLUG: ${{ matrix.slug }}
+      RUN_SPEAKER: 林园
+      RUN_OCCASION: ${{ matrix.title }}
+      RUN_SOURCE_PLATFORM: ${{ matrix.platform }}
+      RUN_REVIEWED_PARTS: ''
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      EXPECTED_DIGEST: ${{ matrix.digest }}
+    steps:
+      - name: Reserve scratch space on disposable hosted Linux
+        if: runner.environment == 'github-hosted'
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -eu
+          df -h / /tmp
+          # Neither Android nor .NET is used in this Linux CPU pipeline.
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+          df -h / /tmp
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      # fonts-noto-cjk 必装：缺了中文字体，字幕会烧成一排豆腐块
+      - name: 安装 ffmpeg 与中文字体
+        id: media_setup
+        timeout-minutes: 15
+        run: bash ci_install_media_tools.sh
+
+      - name: 读取并校验发布历史
+        id: publication_history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python publication_history.py --out _publication_state.json
+
+      - name: 安装素材质检依赖
+        run: |
+          python -m pip install --upgrade pip
+          # opencv 必须锁 <5：OpenCV 5.0 移除了 cv2.CascadeClassifier，会静默打断封面人脸检测
+          # （2026-09-01 实测：装到 5.0.0 后人脸检测全失败，封面退化成取第一帧）
+          pip install yt-dlp pillow 'opencv-python<5' rapidocr-onnxruntime
+
+      - name: 核对新源及旧任务重试的已知准入限制
+        id: source_admission
+        run: python source_admission_guard.py
+
+      - name: 缓存 CPU 本地人物模型
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+
+      - name: 生成母片下载缓存键
+        id: source_cache_key
+        run: |
+          python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+
+      - name: 恢复同源未完成下载
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.source_cache_key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-download-v1-${{ steps.source_cache_key.outputs.key }}-
+
+      - name: 下载缓存被淘汰时恢复独立母片检查点
+        if: contains(env.RUN_SOURCE, 'bilibili.com/video/BV')
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python mother_media_cache.py --source "$RUN_SOURCE"
+
+      - name: 取源
+        id: src
+        # Long sources in #675/#678/#680 were progressing at the old 20m cutoff.
+        # Preserve the same highest-quality stream and checkpoints across retries.
+        timeout-minutes: 65
+        env:
+          SOURCE: ${{ env.RUN_SOURCE }}
+          BILIBILI_COOKIES: ${{ contains(env.RUN_SOURCE, 'bilibili.com/video/BV') && secrets.BILIBILI_COOKIES || '' }}
+          # 下载和投稿共用同一份登录态；有登录态时 B站可取得 720/1080P，
+          # 未配置时下载器仍会选择匿名可用的最高画质。
+        run: |
+          set -euo pipefail
+          if [[ "$SOURCE" == "https://github.com/$GITHUB_REPOSITORY/releases/download/"* ]]; then
+            GH_TOKEN="${{ github.token }}" python3 private_delivery.py
+            echo "path=_src/video.mp4" >> "$GITHUB_OUTPUT"
+          elif [[ "$SOURCE" =~ bilibili\.com/video/BV ]]; then
+            # B站 API 在 GitHub runner 上反而通（监控每天在调），
+            # yt-dlp 裸请求会被 412，走自己的指纹会话下载器
+            mkdir -p _src
+            python3 -u ci_fetch_bilibili.py --url "$SOURCE" --out _src/video.mp4 \
+              --budget-seconds 3600 \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ yicai\.com/video/ ]]; then
+            python3 ci_fetch_yicai.py --url "$SOURCE" --out _src/video.mp4
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ ^https?:// ]]; then
+            mkdir -p _src
+            python3 -u ci_fetch_generic.py --url "$SOURCE" --directory _src \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json" \
+              --github-output "$GITHUB_OUTPUT"
+          else
+            [ -f "$SOURCE" ] || { echo "::error::找不到 $SOURCE"; exit 1; }
+            echo "path=$SOURCE" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 素材质量门禁
+        id: source_gate
+        env:
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+        run: |
+          set -euo pipefail
+          # 所有渠道都确认音视频轨、时长漂移与头尾可解码；
+          # 避免 DASH/HLS 合流“命令成功但下到半截”继续进 ASR。
+          python3 ci_fetch_bilibili.py --validate-only "${{ steps.src.outputs.path }}" \
+            --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+          python3 -u produce_cn.py \
+            --source "${{ steps.src.outputs.path }}" \
+            --slug "${{ env.RUN_SLUG }}" \
+            --speaker "${{ env.RUN_SPEAKER }}" \
+            --source-check-only \
+            --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: Match the original source bytes
+        run: |
+          python -c 'import json,os; report=json.load(open("deliver/"+os.environ["RUN_SLUG"]+"/_tmp/source_quality.json")); assert report["source_sha256"]==os.environ["EXPECTED_DIGEST"]'
+
+      - name: Inspect source coordinates on the failed selections
+        env:
+          SOURCE_FILE: ${{ steps.src.outputs.path }}
+          TIMINGS: ${{ toJSON(matrix.spans) }}
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+        run: |
+          python - <<'PY'
+          import cv2, os, json
+          import produce_cn as pc
+          from pathlib import Path
+          from live_tracking import geometry_obstruction
+          src=Path(os.environ['SOURCE_FILE'])
+          cap=cv2.VideoCapture(str(src))
+          work=Path('deliver')/os.environ['RUN_SLUG']/'_tmp'
+          report=json.loads((work/'source_quality.json').read_text())
+          output=Path('measure');output.mkdir(exist_ok=True)
+          fps=cap.get(cv2.CAP_PROP_FPS)
+          model=pc._local_face_models()
+          detector=cv2.FaceDetectorYN.create(str(model[0]),'',(320,320),score_threshold=.8,nms_threshold=.3,top_k=5000)
+          for k,start,end,failure in json.loads(os.environ['TIMINGS']):
+              evidence=[]
+              marks=pc.selected_segment_exclusions(src,start,end-start,work/('corners_'+str(k)),report.get('detected_corner_logos') or (),evidence)
+              if end-start<=120 and k in (3,6):
+                  import camera_recovery as cr
+                  attempt=work/('cam'+str(k))
+                  proposal=cr.propose(src,attempt,report,int(cap.get(3)),int(cap.get(4)),start,end,
+                      pc.native_landscape_detector,pc.has_existing_subtitles,pc.detect_corner_logos,
+                      pc.check_native_headroom,pc.VisualQualityError)
+                  if (attempt/'camera-candidates.json').is_file():
+                      import shutil
+                      shutil.copy(attempt/'camera-candidates.json',output/'camera-check.json')
+              d=dict(source=report['source_sha256'],fps=fps,initial=report.get('detected_corner_logos'),marks=marks,ocr=evidence,samples=[])
+              first=round(start*fps);count=round((end-start)*fps)
+              for j,i in enumerate([round(failure*fps)]+[first+int(count*(j+.5)/12) for j in range(12)]):
+                  cap.set(cv2.CAP_PROP_POS_FRAMES,i);ok,frame=cap.read()
+                  assert ok
+                  h,w=frame.shape[:2];scale=min(1,960/max(w,h))
+                  small=cv2.resize(frame,(round(w*scale),round(h*scale))) if scale<1 else frame
+                  detector.setInputSize((small.shape[1],small.shape[0]));_,faces=detector.detect(small)
+                  rec=dict(index=i,time=i/fps,size=[w,h],faces=[])
+                  if faces is not None:
+                      for face in faces:
+                          face[:14]/=scale
+                          rec['faces'].append(dict(box=face[:4].tolist(),landmarks=face[4:14].tolist(),geometry=geometry_obstruction(face,w,h,marks)))
+                  d['samples'].append(rec)
+                  cv2.imwrite(str(output/f'{k}-{j:02}.jpg'),frame if j==0 else small,[cv2.IMWRITE_JPEG_QUALITY,88])
+              (output/f'{k}.json').write_text(json.dumps(d,ensure_ascii=False))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: measures-${{ matrix.slug }}
+          path: linyuan/measure/
+          retention-days: 1
