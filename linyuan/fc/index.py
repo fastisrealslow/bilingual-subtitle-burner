@@ -2586,13 +2586,13 @@ def bound_slot_records(records, digest):
             for r in records]
 
 
-def delivery_candidates(st, payload, now):
+def delivery_candidates(st, payload, now, *, defer_legacy=False):
     # Apply the inventory's canonical choice when two cuts cover the same
     # footage. Otherwise a redundant story can consume the evening Q&A at 14.
     today = time.strftime('%Y-%m-%d', time.gmtime(now + 8*3600))
-    records = payload.get('artifacts', [])
     if today < experiment.DIALOGUE_SINCE:
-        return source_inventory(st, payload), records
+        return source_inventory(st, payload), None if defer_legacy else payload.get('artifacts', [])
+    records = payload.get('artifacts', [])
     ready = set()
     stock = source_inventory(st, payload, ready_parts=ready)
     # Keep batch identities (even if fully used) so they are never mistaken
@@ -2606,7 +2606,7 @@ def inventory_catchup_request(st, payload, now=None, *, only_slot=None):
     """Select the oldest due slot, ranking actual remaining parts globally."""
     now = time.time() if now is None else now
     if not catchup_deficit(st, now):return None
-    stock, records=delivery_candidates(st,payload,now)
+    stock, records=delivery_candidates(st,payload,now,defer_legacy=True)
     if not stock['inventory_fresh']:
         return None
     from source_priority import TopicPublicationPriority
@@ -2615,6 +2615,7 @@ def inventory_catchup_request(st, payload, now=None, *, only_slot=None):
     for slot in due_publication_slots(st, now):
         if only_slot and slot != only_slot:continue
         if treatment_wait_until(stock,experiment.production_assignment(now,slot),now):continue
+        if records is None:records=payload.get('artifacts',[])
         if topic_priority is None:
             topic_priority = TopicPublicationPriority(st, now, payload.get("reader_feedback"))
         for fallback in (False, True):
@@ -2998,6 +2999,47 @@ def backlog_candidate_has_room(candidate, inventory, state, active_runs,
     return can_treat or can_ordinary
 
 
+class ProductionReceiptUnconfirmed(RuntimeError):
+    """The production POST was accepted. Never send it to the source retry queue."""
+
+
+def _save_production_receipt(st, entry, response=None):
+    """On an ambiguous write, retry only the state delta, never the POST."""
+    slug = entry['slug']
+    # Older dispatch responses can be empty. Never attach the preceding
+    # attempt's run ID or send another POST just to obtain one.
+    run_id = response.get('workflow_run_id') if isinstance(response,dict) else None
+    entry.pop('production_dispatch_run_id',None)
+    if type(run_id) is int and run_id>0:
+        entry['production_dispatch_run_id']=run_id
+    committed=False
+    for _ in range(2):
+        try:
+            if not committed:
+                committed=save_state(st) is not False
+            if committed and 'production_dispatch_run_id' not in entry:
+                return
+        except Exception as exc:
+            log.warning('%s 调度回执写入异常：%s', slug, type(exc).__name__)
+        try:
+            remote = load_state()
+            current = next((row for row in _latest_dispatches(remote)
+                            if row['slug'] == slug), None)
+            if (remote is not st and current and current.get('ts') == entry['ts']
+                    and remote.get('recent_context_probe_date') == st.get('recent_context_probe_date')):
+                if all(key in current and current[key] == entry[key] for key in (
+                        'key', 'video_id', 'source_url', 'asset_url', 'output_layout', 'editorial_profile',
+                        'quality_retries', 'quality_reprocess_revision', 'quality_reprocess_artifact_id',
+                        'last_retry', 'reprocessing_quality', 'production_dispatch_run_id') if key in entry):
+                    return
+            if current and float(current.get('ts') or 0) > entry['ts']:
+                break  # Do not supersede a newer attempt with this stale receipt.
+        except Exception as exc:
+            log.warning('%s 调度回执回读异常：%s', slug, type(exc).__name__)
+    log_event('state_lost', f'{slug} 已提交出片，调度回执未确认，停止本轮，禁止重复提交')
+    raise ProductionReceiptUnconfirmed(slug)
+
+
 def _dispatch_admitted(event=None, context=None):
     st = load_state()
     # Production/source gate failures happen in Actions after dispatch returns.
@@ -3137,6 +3179,8 @@ def _dispatch_admitted(event=None, context=None):
                 if _request_quality_reprocess(st,entry,entry['slug'],reason,record['artifact_id']):
                     success+=1
                     if entry.get('output_layout')=='landscape':landscape_admissions=max(0,landscape_admissions-1)
+    except ProductionReceiptUnconfirmed as exc:
+        return dict(dispatched=success, production_receipt_unconfirmed=1, slug=str(exc))
     except Exception as exc:
         log.warning('原始转写再利用队列暂不可读：%s',type(exc).__name__)
     # A unavailable checker is not evidence of a bad mother. Retry its exact
@@ -3160,7 +3204,7 @@ def _dispatch_admitted(event=None, context=None):
         if not retry_supply_needed(planned_entry,landscape_admissions,exp_needs) and not priority_repair:continue
         source=entry.get('asset_url') or entry.get('source_url')
         if not source:continue
-        gh('POST',f'/actions/workflows/{WF_PRODUCE}/dispatches',{
+        response=gh('POST',f'/actions/workflows/{WF_PRODUCE}/dispatches',{'return_run_details':True,
             'ref':'main','inputs':{'source':source,'slug':entry['slug'],'speaker':'林园',
                 'occasion':entry.get('title','')[:30],'auto_publish':'false',
                 'include_full':'true' if entry.get('weekly_full_week') else 'false',
@@ -3181,7 +3225,10 @@ def _dispatch_admitted(event=None, context=None):
             entry.pop('rule_recovery_pending',None)
             repaired+=1
         entry['ts']=int(time.time())
-        save_state(st)
+        try:
+            _save_production_receipt(st,entry,response)
+        except ProductionReceiptUnconfirmed as exc:
+            return dict(dispatched=success, production_receipt_unconfirmed=1, slug=str(exc))
         success+=1
         if entry.get('output_layout')=='landscape':landscape_admissions=max(0,landscape_admissions-1)
         if entry.get('editorial_profile')==experiment.TREATMENT:
@@ -3195,7 +3242,7 @@ def _dispatch_admitted(event=None, context=None):
         for parent,record,layout in experiment_reuse_plan(story_reuse,st,exp_needs):
             if success>=target or not any(exp_needs.values()):break
             slug=experiment_reuse_slug(parent)
-            gh('POST',f'/actions/workflows/{WF_PRODUCE}/dispatches',{'ref':'main','inputs':{
+            response=gh('POST',f'/actions/workflows/{WF_PRODUCE}/dispatches',{'return_run_details':True,'ref':'main','inputs':{
                 'source':parent['source_url'],'slug':slug,'speaker':'林园',
                 'occasion':parent.get('title','')[:30],'auto_publish':'false',
                 'include_full':'false','output_layout':layout,
@@ -3215,7 +3262,10 @@ def _dispatch_admitted(event=None, context=None):
                        if parent.get('experiment_proven_recall') else {}),
                     **({'experiment_replenishment_basis':parent['experiment_replenishment_basis']}
                        if parent.get('experiment_replenishment_basis') else {})))
-            save_state(st)
+            try:
+                _save_production_receipt(st,st['dispatched'][-1],response)
+            except ProductionReceiptUnconfirmed as exc:
+                return dict(dispatched=success, production_receipt_unconfirmed=1, slug=str(exc))
             success+=1;experiment.consume_production_need(exp_needs,layout)
             log_event('dispatch_ok',f'已调度故事实验 {slug}',f'复用已核验母片 {parent["slug"]}，原库存保留')
     # Only truly unmeasured, normally admitted sources may explore the story
@@ -3369,7 +3419,7 @@ def _dispatch_admitted(event=None, context=None):
                     and editorial_profile==experiment.BASELINE and not full_week):
                 output_layout='auto'  # Preserve verified native geometry, not a forced portrait crop.
             probe_requested_at=int(time.time())
-            gh("POST", f"/actions/workflows/{WF_PRODUCE}/dispatches", {
+            response=gh("POST", f"/actions/workflows/{WF_PRODUCE}/dispatches", {"return_run_details":True,
                 "ref": "main",
                 "inputs": {"source": asset_url, "slug": c["slug"],
                            "include_full": "true" if full_week else "false",
@@ -3395,11 +3445,10 @@ def _dispatch_admitted(event=None, context=None):
                                      "author": c.get("author", ""),
                                      "speech_date_context": __import__('audience_copy').speech_date_evidence(c),
                                      "publish_time": c.get("publish_time", "")})
-            save_state(st)
-            success += 1
             if recent_probe:
                 st['recent_context_probe_date'] = today
-                save_state(st)
+            _save_production_receipt(st, st["dispatched"][-1],response)
+            success += 1
             if output_layout=='landscape':landscape_admissions=max(0,landscape_admissions-1)
             if editorial_profile==experiment.TREATMENT:
                 experiment.consume_production_need(exp_needs,output_layout)
@@ -3409,6 +3458,8 @@ def _dispatch_admitted(event=None, context=None):
                 normal_deficits[planned_layout]=max(0,normal_deficits.get(planned_layout,0)-1)
             log_event("dispatch_ok", f"已调度 {c['slug']}（{dur:.0f}s）", c["title"][:60])
             log.info(f"    ✓ 已调度 {c['slug']}（{dur:.0f}s）")
+        except ProductionReceiptUnconfirmed as exc:
+            return dict(dispatched=success, production_receipt_unconfirmed=1, slug=str(exc))
         except Exception as e:
             log_event("fail", f"调度失败 {c.get('slug', c['key'])}", str(e)[:150])
             _record_failure(st, c, e)
@@ -3417,8 +3468,10 @@ def _dispatch_admitted(event=None, context=None):
         normal_deficits,exp_needs,known_long_available=known_long_available,
         ordinary_inflight=active_ordinary+new_ordinary,full_week=weekly)
         for c,weekly in mainland_deferred)
+    reserve=inventory_targets.field_reserve(inventory) if experiment.production_preparing() else None
     if domestic_room and success < target:
-        return {'dispatched': success, 'requires_mainland_transfer': True}
+        return {'dispatched': success, 'requires_mainland_transfer': True,
+                **({'field_reserve':reserve} if reserve else {})}
     _process_retries(st)
     source_gap=(not cands or (any(initial_experiment_needs.values()) and not any(normal_deficits.values())))
     if source_gap and not success and time.time()-st.get('source_refresh_requested_at',0)>2*3600:
@@ -3444,7 +3497,10 @@ def _dispatch_admitted(event=None, context=None):
             and e['slug']==str(r.get('display_title') or '').split(' · ')[-1]
             for e in _latest_dispatches(st)) for r in active_runs)
         started_treatment=any(exp_needs[k]<initial_experiment_needs[k] for k in exp_needs)
-        enough=int(ready.get('landscape') or 0)>=2 and sum(ready.values())>=4
+        if reserve:result['field_reserve']=reserve
+        # Keep the two-day operational alert separate from proactive weekly refill.
+        enough=(reserve['complete_days']>=2 if reserve else
+                int(ready.get('landscape') or 0)>=2 and sum(ready.values())>=4)
         result['experiment_supply']=dict(verified_drafts=dict(ready),
             remaining_production_opportunities=dict(exp_needs),
             status='ready' if enough else 'replenishing' if active_treatment or started_treatment else 'stalled')
@@ -5686,7 +5742,7 @@ def _request_quality_reprocess(st, e, slug, reason, artifact_id=None):
                     recovery['recovery_run_id']=str(old['workflow_run']['id'])
             except Exception:
                 pass
-        gh("POST", f"/actions/workflows/{WF_PRODUCE}/dispatches", {
+        response=gh("POST", f"/actions/workflows/{WF_PRODUCE}/dispatches", {"return_run_details":True,
             "ref": "main",
             "inputs": {"source": source, "slug": slug,
                        "speaker": "林园", "occasion": e.get("title", "")[:30],
@@ -5710,7 +5766,7 @@ def _request_quality_reprocess(st, e, slug, reason, artifact_id=None):
     e["production_rules_version"] = PRODUCTION_RULES_VERSION
     e["ts"] = int(time.time())
     e["quality_failure"] = reason
-    save_state(st)
+    _save_production_receipt(st, e,response)
     log_event("quality", f"♻️ {slug} 旧成片已隔离并重新出片", reason)
     return True
 
@@ -6032,6 +6088,8 @@ def publish_handler(event=None, context=None):
                         candidate["last_retry"] = int(now)
                         retried += 1
                         log.info(f"{s} 无 artifact，自动重试出片 ({retries+1}/2)")
+                except ProductionReceiptUnconfirmed as exc:
+                    return dict(published=0, production_receipt_unconfirmed=1, slug=str(exc))
                 except Exception as retry_err:
                     log.warning(f"{s} 重试触发失败: {retry_err}")
             else:
@@ -6244,12 +6302,29 @@ def publish_handler(event=None, context=None):
     if e.get("required_presentation_version", 0) >= 1 and int(part.get("presentation_version") or 0) < e["required_presentation_version"]:
         quality_error = "新日常任务缺少多版式通用规则证明，禁止沿用旧库存"
     if quality_error:
-        started = _request_quality_reprocess(
-            st, e, slug, quality_error, art_ids.get(slug))
+        try:
+            started = _request_quality_reprocess(
+                st, e, slug, quality_error, art_ids.get(slug))
+        except ProductionReceiptUnconfirmed as exc:
+            shutil.rmtree(tmp, ignore_errors=True)
+            return dict(published=0, production_receipt_unconfirmed=1, slug=str(exc))
         result = {"published": 0, "reprocessing": int(started),
                   "quality_rejected": 1}
         return _continue_after_rejection(event, context, slug, result, tmp)
     
+    # Bind the upload to the selected file before making any platform request.
+    # Explicitly bound makeup jobs have already verified the actual bytes above.
+    receipt_digest = (part.get('fingerprints') or {}).get('sha256')
+    if not expected_sha256:
+        import hashlib
+        actual = hashlib.sha256()
+        with video.open('rb') as fh:
+            for block in iter(lambda:fh.read(1024*1024), b''):
+                actual.update(block)
+        if actual.hexdigest() != receipt_digest:
+            shutil.rmtree(tmp, ignore_errors=True)
+            return {"published":0,"upload_receipt_invalid":1}
+
     # Enrich queued clips too, using the actual hash-checked ASS, never source titles.
     import navigation_plan
     desc, navigation = navigation_plan.for_upload(
@@ -6515,6 +6590,19 @@ def publish_handler(event=None, context=None):
     uploaded = navigation_plan.uploaded_ids(out, desc)
     if r.returncode == 0 and len(uploaded) == 1:
         bvid = next(iter(uploaded))
+        # The previous durable snapshot still owns the upload lease. Stage the
+        # entire transition separately so a failed commit leaves it recoverable.
+        from copy import deepcopy
+        st, e, fresh_budget = deepcopy((st, e, fresh_budget))
+
+        def unconfirmed_receipt(reason):
+            log.error("%s %s 已返回 BV，最终回执未确认 (%s)，保留附件等待对账", slug, bvid, reason)
+            shutil.rmtree(tmp, ignore_errors=True)
+            return {"published": 0, reason: 1, "bvid": bvid, "slug": slug}
+
+        digest = (meta_info.get("fingerprints") or {}).get("sha256")
+        if digest != receipt_digest or digest != e.get("upload_expected_sha256"):
+            return unconfirmed_receipt("upload_receipt_invalid")
         e.pop("uploading", None)
         e.pop("uploading_ts", None)
         e.pop("upload_title", None)
@@ -6595,14 +6683,51 @@ def publish_handler(event=None, context=None):
         st["pending_retry"] = [x for x in st.get("pending_retry", [])
                                if x.get("key") != e.get("key")
                                and (x.get("page_url") or "").strip() != (e.get("source_url") or "").strip()]
-        # 只在所有 part 都投完时才删 artifact（否则下次还要投下一条）
-        if slug in art_ids and e['published_parts'] >= parts_total:
+        # Persist first. A successful CAS can still merge with a competing
+        # update, so verify the exact part, slot and progress on the main branch.
+        expected_part = json.loads(json.dumps(parts_log[-1]))
+        try:
+            saved = save_state(st)
+        except Exception:
+            log.exception("%s 保存最终回执异常", slug)
+            saved = False
+        if saved is False:
+            return unconfirmed_receipt("upload_receipt_not_saved")
+        for attempt in range(3):
+            if attempt:
+                time.sleep(attempt)
+            try:
+                confirmed = load_state()
+                published = confirmed["published"][slug]
+                current = next(row for row in _latest_dispatches(confirmed) if row["slug"] == slug)
+                daily = confirmed["daily_publish"]
+                if (published["bvid"] == bvid and bvid in published["bvids"]
+                        and expected_part in published["parts"]
+                        and published["parts_total"] == parts_total
+                        and current.get("ts") == e.get("ts")
+                        and not current.get("uploading")
+                        and k in processed_part_indices(current)
+                        and daily["date"] == st["daily_publish"]["date"]
+                        and daily["count"] >= st["daily_publish"]["count"]
+                        and set(st["daily_publish"].get("published_hours", ())).issubset(
+                            daily.get("published_hours", ()))
+                        and (not makeup_slot or confirmed["makeup_receipts"][makeup_slot]
+                             == st["makeup_receipts"][makeup_slot])):
+                    break
+            except Exception as exc:
+                log.warning("%s 第 %d 次回读回执失败: %s", slug, attempt+1, type(exc).__name__)
+        else:
+            return unconfirmed_receipt("upload_receipt_unconfirmed")
+
+        if (slug in art_ids and e['published_parts'] >= parts_total
+                and current.get("published_parts", 0) >= parts_total
+                and current.get("parts_total") == parts_total
+                and current.get("upload_artifact_id") == art_ids[slug]):
             try:
                 gh("DELETE", f"/actions/artifacts/{art_ids[slug]}")
                 log.info(f"✓ 已删除 artifact: deliver-{slug}")
             except Exception as ae:
                 log.warning(f"删除 artifact 失败: {ae}")
-        save_state(st)
         if topic:
             from activity_topics import reconcile_topics
             if reconcile_topics(st, int(time.time())):
