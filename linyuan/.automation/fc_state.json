@@ -272168,7 +272168,35 @@
     "basis": "unknown"
    },
    "publish_time": "2024-12-26T14:20:27+00:00",
-   "production_dispatch_run_id": 52243727063
+   "production_dispatch_run_id": 52243727063,
+   "production_failure_summary": {
+    "slug": "ly-1228-4458f7",
+    "run_id": 52243727063,
+    "artifact_id": 18032282979,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b768c488208bd73be41acebba1d7b5b3d387770bdd95672e3a2b4eb9ee1d74c9",
+     "duration_sec": 2396.7,
+     "resolution": {
+      "width": 1350,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://www.bilibili.com/video/BV1CeCqY4Ez3"
+    },
+    "failures": [
+     {
+      "stage": "asr-density",
+      "reason": "ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段；三处采样均疑似左右声道抵消，需单声道复核"
+     }
+    ]
+   },
+   "source_check_report_id": 18032282979,
+   "source_check_run_id": 52243727063,
+   "last_error": "ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段；三处采样均疑似左右声道抵消，需单声道复核",
+   "failure_stage": "asr-density",
+   "source_check_retry_after": 1798446836
   },
   {
    "key": "weibo_search:5381070838039732",
