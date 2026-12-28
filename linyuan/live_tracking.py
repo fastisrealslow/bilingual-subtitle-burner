@@ -406,13 +406,14 @@ def verified_size_dip(face, primary, threshold, detected_count, fps, streak, *, 
             and streak + 1 <= round(fps))
 
 
-def check_guest_crop(box, guest, detected):
+def check_guest_crop(box, guest, detected, *, measured_edge=None):
     """Keep the matched guest whole and other faces completely outside the window."""
     x,y,w,h = box
     for other in detected:
         fx,fy,fw,fh = other[:4]
         if tuple(other[:4]) == tuple(guest[:4]):
-            if not (x <= fx-8 and y <= fy-max(8,fh*.22) and fx+fw+8 <= x+w and fy+fh+2 <= y+h):
+            lower=fy+fh+2 <= y+h or (measured_edge is not None and y+h==measured_edge and fy+fh+2>measured_edge)
+            if not (x <= fx-8 and y <= fy-max(8,fh*.22) and fx+fw+8 <= x+w and lower):
                 raise ValueError('单人取景可能裁切林园')
         elif fx+fw+8 > x and fy+fh+8 > y and fx-8 < x+w and fy-8 < y+h:
             raise ValueError('单人取景仍包含其他人物')
@@ -420,7 +421,8 @@ def check_guest_crop(box, guest, detected):
 
 def render_tracked(src,start,duration,output,reference,model_paths,threshold=.363,exclusions=(),
                    context_crop=None,participant_reference=None,reference_samples=(),overlay_probe=None,
-                   output_size=(632,470),guest_only=False,caption_measurement=None,immutable_marks=()):
+                   output_size=(632,470),guest_only=False,caption_measurement=None,immutable_marks=(),
+                   keep_source_edge=False):
     """Track the reference identity through camera cuts, with no static fallback."""
     import cv2
     cv2.setNumThreads(2)
@@ -524,8 +526,23 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     target_times=[];roles=[];context_frames=0;picture_frames=0;unmatched_detections=0
     from stable_framing import StableFraming
     framing = StableFraming(fps, output_size, keep_face=guest_only)
+    if keep_source_edge and (not guest_only or output_size!=(680,752) or pane or context_crop is not None):
+        cap.release()
+        raise ValueError('仅支持已核验的单人动态窗口保留原画底边')
     caption_fit=None
+    bottom_box=None
+    if keep_source_edge:
+        from source_edge_hold import proposal
+        planned=proposal(geometry['samples'],int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)),
+                         int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT)))
+        if not planned:
+            cap.release()
+            raise ValueError('取景复核缺少贯穿全段的稳定嘉宾画面')
+        bottom_box,caption_fit=planned
     caption_checks=[]
+    edge_holds=[]
+    edge_pending=False
+    previous_guest=False
     source_exclusions=list(exclusions)
     from replay_evidence import guest_window
     tight=None
@@ -538,6 +555,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     frame_identity=None
     def evidence(error=None):
         proof=dict(engine='yunet_sface_per_frame_cpu',source_start=start,duration=duration,
+            **({'retained_source_bottom':edge_holds} if edge_holds else {}),
             source_first_frame=first_frame,encoded_duration=encoded/fps,
             frames=count,decoded_frames=decoded,encoded_frames=encoded,
             matched_frames=matched,other_face_frames=other_faces,no_face_frames=no_face,
@@ -710,6 +728,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     matched=identity_matches,eligible=len(candidates),guest_only=guest_only,
                     output_size=list(output_size))
                 small_target_frames+=int(small_target and not candidates)
+                if edge_pending and (framing.pending_cut or len(candidates)!=1 or dip is not None):
+                    raise ValueError('动态取景低头后未回到同一人物完整画面')
+                held_bottom=False
                 if guest_only and len(candidates)!=1 and dip is None:
                     exc=ValueError('该镜头未核实林园，不能切换到其他人')
                     if n>0 and len(detected)==1 and not small_target and matched>=n*.8:
@@ -733,6 +754,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         except ValueError:
                             fits=False
                         steady=steady+1 if fits else 0
+                    if bottom_box is not None:
+                        tight=None
                     if tight is not None and steady>=round(fps) and framing.box is not None:
                         framing.geometry_reframes.append(dict(frame=n,previous=list(framing.box),
                             replacement=list(tight),reason='stable guest between source columns'))
@@ -749,22 +772,36 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                                 if result:
                                     frame_exclusions,check=result
                                     caption_checks.append(dict(frame=first_frame+n,**check))
-                            box=checked_shot_crop(framing,face,width,height,n,frame_exclusions,first_frame,fps)
+                            if bottom_box is not None and n==0:
+                                box=framing.update(bottom_box,face,width,height,n,exclusions=frame_exclusions)
+                            else:
+                                box=checked_shot_crop(framing,face,width,height,n,frame_exclusions,first_frame,fps)
                             if frame_exclusions is not source_exclusions:
                                 left,right=check['columns']
                                 if not left<=box[0]<box[0]+box[2]<=right:
                                     raise ValueError('复核后的画面超出已核验字幕边界')
                         except ValueError as problem:
-                            if (n!=0 or not guest_only or output_size!=(680,752) or not source_exclusions
+                            if (keep_source_edge and getattr(problem,'frame_obstruction',{}).get('edge_overflow_px',{}).keys()=={'bottom'}
+                                    and output_size==(680,752) and guest_only and context_crop is None
+                                    and not caption_measurement and previous_guest and not framing.pending_cut
+                                    and len(candidates)==1 and dip is None and primary>=threshold):
+                                from source_edge_hold import bottom_window
+                                box=bottom_window(face,previous,(width,height),source_exclusions,
+                                    fps=fps,frames=count,n=n,used=len(edge_holds))
+                                if box is None:raise
+                                framing.box=box
+                                held_bottom=True
+                                edge_holds.append(dict(frame=first_frame+n,box=list(box),
+                                    face=list(map(float,face[:14])),primary_score=float(primary)))
+                            elif (keep_source_edge or n!=0 or not guest_only or output_size!=(680,752) or not source_exclusions
                                     or '来源角标无法避开' not in str(problem)):raise
-                            # Keep the full width. As for fixed interview panes, use
-                            # the reserved caption strip for edge extension only.
-                            caption_fit=(680,640)
-                            framing=StableFraming(fps,caption_fit,keep_face=True)
-                            framing.observe(frame,n)
-                            tight=None
-                            box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
-                            print('[取景] 保持完整原比例，在字幕带上方保留真人画面',box,flush=True)
+                            else:
+                                caption_fit=(680,640)
+                                framing=StableFraming(fps,caption_fit,keep_face=True)
+                                framing.observe(frame,n)
+                                tight=None
+                                box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
+                                print('[取景] 保持完整原比例，在字幕带上方保留真人画面',box,flush=True)
                     previous=box
                     role='guest';context_frames+=1
                     if dip is None and primary>=threshold+.03:target_times.append((n+.5)/fps)
@@ -801,12 +838,16 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                             # and the two-second bound still apply.
                             box=(0,0,width,height);role='source_illustration'
                         else:box=previous
+                previous_guest=role=='guest' and len(candidates)==1 and dip is None
+                edge_pending=held_bottom
                 x,y,w,h=box
+                if bottom_box is not None and box!=bottom_box:
+                    raise ValueError('取景复核原画窗口发生变化，不能保证完整保留下沿')
                 real_width,real_height=caption_fit or output_size
                 if role in {'guest','participant'} and (w < real_width/2 or h < real_height/2):
                     raise ValueError(f'真人取景源区域仅{w}x{h}像素，超过2倍放大上限，疑似远景小头像')
                 if guest_only:
-                    check_guest_crop(box, face, detected)
+                    check_guest_crop(box, face, detected, measured_edge=height if held_bottom else None)
                 elif output_size != (632, 470) and len(detected) > 1:
                     for fx, fy, fw, fh in (face[:4] for face in detected if min(face[2:4]) >= 96):
                         if not (x <= fx - 8 and y <= fy - max(8, fh*.22)
@@ -825,9 +866,15 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         (output_width-rw)//2,output_width-rw-(output_width-rw)//2,cv2.BORDER_CONSTANT,value=(250,250,250))
                 else:
                     if caption_fit:
-                        if (face[1]+face[3]-y)*caption_fit[1]/h >= output_height-124:
+                        bottom=height if held_bottom else face[1]+face[3]
+                        if (bottom-y)*caption_fit[1]/h >= output_height-124:
                             raise ValueError('真人区下颌与字幕余量不足')
                         result=guest_panel.extend(region,caption_fit,output_size)
+                        if keep_source_edge:
+                            # Side and caption margins stay outside the live raster.
+                            cw,ch=caption_fit
+                            left=(output_width-cw)//2
+                            result[:ch,left:left+cw]=cv2.resize(region,caption_fit,interpolation=cv2.INTER_LANCZOS4)
                     else:
                         result=cv2.resize(region,output_size,interpolation=cv2.INTER_LANCZOS4)
                 if context_crop is not None:
