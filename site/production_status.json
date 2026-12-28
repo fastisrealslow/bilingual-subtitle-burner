@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798428432,
-  "inventory_updated_at": 1798428196,
+  "updated_at": 1798440361,
+  "inventory_updated_at": 1798440345,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9041,
-      "shortfall": 959
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -88,7 +88,7 @@
       }
     },
     "normal_stock_status": "covered",
-    "alert": "daily_delivery_not_yet_stable"
+    "alert": "daily_treatment_gap"
   },
   "publishing_experiment": {
     "experiment_id": "field-story-30d-20261018",
@@ -105,8 +105,8 @@
       "actual_dialogue": 0,
       "actual_story": 0,
       "story_fallbacks": 0,
-      "expected_by_now": 0,
-      "gap_by_now": 0,
+      "expected_by_now": 1,
+      "gap_by_now": 1,
       "remaining_today": 2,
       "today_passed": false,
       "stable_7_complete_days": false,
@@ -968,14 +968,14 @@
         "valid_comparison": false
       }
     ],
-    "status": "ready",
-    "alert": null
+    "status": "needs_attention",
+    "alert": "daily_treatment_gap"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798428429,
-    "records": 25802,
-    "video_records": 23105,
+    "updated_at": 1798440357,
+    "records": 25803,
+    "video_records": 23106,
     "initial_candidates": 240,
     "duration_eligible_records": 9,
     "candidate_count": 9,
@@ -983,7 +983,7 @@
     "unknown_duration_candidates": 6,
     "excluded": {
       "already_attempted_or_cooling": 6659,
-      "speaker_unconfirmed": 12662,
+      "speaker_unconfirmed": 12663,
       "noise": 66,
       "clip_title": 2199,
       "no_video": 2697,
@@ -1080,7 +1080,7 @@
     "landscape_target": 2,
     "daily_mix_usable": 23,
     "target_reserve": 12,
-    "publishable_now": 0
+    "publishable_now": 1
   },
   "counts": {
     "complete": 277,
@@ -147040,22 +147040,5 @@
       "run_number": 8150,
       "display_title": "中文源出片 · ly-1228-06c384"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 22,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.13636363636363635,
-    "required_at_current_total": 14,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-21T03:27:12+00:00",
-      "end": "2026-12-28T03:27:12+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 1
   }
 }
