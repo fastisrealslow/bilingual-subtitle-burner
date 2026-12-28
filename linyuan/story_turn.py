@@ -38,6 +38,16 @@ def _outer_turn(cues, claim, faults, text, first, last):
         line = unit['text']
         if len(prefix) >= last:
             tail = text[len(prefix):]
+            # A separate question about later events may be immediately
+            # restated with its subject. Keep the earlier transaction intact.
+            follow=re.fullmatch(r'(?:那么|那)?后来(?:您)?([一-鿿]{1,5}过)吗[？?]',line)
+            if (follow and claim.get('kind')=='company_case'
+                    and cues[i]['start']-cues[i-1]['end']>=1
+                    and re.match(r'^后来[^。！？?!]{3,36}'+re.escape(follow[1])+r'吗[？?]',tail[len(line):])
+                    and all(q in tail and q not in prefix for q in faults)
+                    and not re.search(r'但是|不过|更正|不是|例外|其实|风险|条件|如果|除非|刚才|前提|准确|补充|说错|纠正|相反|仅限|只有|从来|绝对',tail)
+                    and not re.search(r'从来|绝对|再也|永远|从未|再没|一直没|没有再',prefix)):
+                end=len(prefix)
             # Only a final host recap. Never drop a condition, amount or warning.
             if (line == tail and len(tail) <= 96 and any(q in tail for q in faults)
                     and re.match(r'^(?:好[的了]?[，,]?|那么[，,]?)今天.{1,24}(?:谈了|讲了|聊了|分享了)',tail)
