@@ -100,3 +100,41 @@ def test_cached_long_directory_migration_preserves_provenance_and_is_idempotent(
     # An irregular directory may contain unrelated notes. Never reinterpret it.
     malformed = old.replace('2. 林园', '7. 林园')
     assert '这一组还有：' in description(malformed)
+
+
+def test_minor_readback_can_only_use_an_independently_reviewed_verbatim_ending():
+    from audience_copy import reviewed_closing_quote
+    opening='行情容易改变计划'
+    closing='大家想想，当你把公司的情况弄清楚了，投资判断才会更准确'
+    quote=closing.split('，',1)[1]
+    headline='林园：'+opening+'，把公司的情况弄清楚了，投资判断才更准确'
+    evidence='外面的行情容易影响原来的计划。'
+    readback=dict(decision='minor_spoken_unchanged',source_sha256='a'*64,transcript_sha256='b'*64,
+                  issues=[dict(sentence_id=2,quote=evidence)])
+    answer=dict(ending_quote=closing+'。',conclusion_quote=closing+'。',transcript_sha256='b'*64,
+                automatic_only=True,complete_argument=True,natural_ending=True,standalone_opening=True,
+                reasoning_present=True,requires_audio_review=False,transcript_audit=dict(passed=True),
+                minor_spoken_issues=dict(protocol='spoken_impact_v1',notes=[dict(sentence_id=2,term='行情容易影响原来的计划')]),
+                source_readback=readback)
+    review=dict(method='cpu_text_review',source_supported=True,central_point=True,attribution_correct=True,
+                preserves_qualifiers=True,cover_consistent=True,readable=True,reason=evidence+closing)
+    base=dict(title=headline,speaker='林园',editorial_profile='baseline',source_sha256='a'*64,
+              title_rewrite=dict(title=headline,review=review),title_quality_verified=True,
+              cover_proof=dict(headline_lines=[],text_boxes=[]),editorial_review=answer,
+              copy_identity=dict(transcript_sha256='b'*64))
+    text=evidence+closing+'。'
+    before=copy.deepcopy(base)
+    assert reviewed_closing_quote(base,text)=='林园：'+quote
+    assert before==base
+    for change in [dict(speaker='主持人'),dict(title='另一个标题'),dict(editorial_profile='field-story-v1'),
+                   dict(source_sha256='c'*64),dict(video_title='固定文案'),dict(title_quality_verified=False),
+                   dict(cover_proof=dict(headline_lines=['文字'],text_boxes=[]))]:
+        assert not reviewed_closing_quote(dict(base,**change),text)
+    for change in [dict(requires_audio_review=True),dict(conclusion_quote='其他结论。'),
+                   dict(minor_spoken_issues={}),dict(transcript_audit=dict(passed=False)),
+                   dict(source_readback=dict(readback,decision='unresolved'))]:
+        assert not reviewed_closing_quote(dict(base,editorial_review=dict(answer,**change)),text)
+    for changed in [text+'后面还有条件。', text.replace('才会','不会'), '']:
+        assert not reviewed_closing_quote(base,changed)
+    review['attribution_correct']=False
+    assert not reviewed_closing_quote(base,text)
