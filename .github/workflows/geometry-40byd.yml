@@ -1,0 +1,244 @@
+name: Check two full recordings for matching speech throughout the field interview
+on:
+  push:
+    branches: ['lab/interview-review-1228-40byd']
+    paths: ['.github/workflows/geometry-40byd.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  isolated:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      max-parallel: 6
+      fail-fast: false
+      matrix:
+        include: [{"slug":"ly-1203-daaf4b","url":"https://www.bilibili.com/video/BV1MC1tY7EBG","prior":"52079174608","title":"林园 P1 studio_video_172","platform":"bilibili","digest":"a5f5146dc9a44dc0e9d4f4c1bfca645cacbf96943024e0da393fb05da1588b6e","profile":"field-story-v1","layout":"landscape","spans":[[3,2653.16,2740.92,2656.63]]}]
+    name: Field ${{ matrix.slug }}
+    defaults:
+      run:
+        working-directory: linyuan
+    env:
+      REQUESTED_TEXT_MODEL: default
+      RUN_SOURCE: ${{ matrix.url }}
+      RUN_SLUG: ${{ matrix.slug }}
+      RUN_SPEAKER: 林园
+      RUN_OCCASION: ${{ matrix.title }}
+      RUN_SOURCE_PLATFORM: ${{ matrix.platform }}
+      RUN_REVIEWED_PARTS: ''
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      EXPECTED_DIGEST: ${{ matrix.digest }}
+    steps:
+      - name: Reserve scratch space on disposable hosted Linux
+        if: runner.environment == 'github-hosted'
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -eu
+          df -h / /tmp
+          # Neither Android nor .NET is used in this Linux CPU pipeline.
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+          df -h / /tmp
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      # fonts-noto-cjk 必装：缺了中文字体，字幕会烧成一排豆腐块
+      - name: 安装 ffmpeg 与中文字体
+        id: media_setup
+        timeout-minutes: 15
+        run: bash ci_install_media_tools.sh
+
+      - name: 读取并校验发布历史
+        id: publication_history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python publication_history.py --out _publication_state.json
+
+      - name: 安装素材质检依赖
+        run: |
+          python -m pip install --upgrade pip
+          # opencv 必须锁 <5：OpenCV 5.0 移除了 cv2.CascadeClassifier，会静默打断封面人脸检测
+          # （2026-09-01 实测：装到 5.0.0 后人脸检测全失败，封面退化成取第一帧）
+          pip install yt-dlp pillow 'opencv-python<5' rapidocr-onnxruntime scipy
+
+      - name: 核对新源及旧任务重试的已知准入限制
+        id: source_admission
+        run: python source_admission_guard.py
+
+      - name: 缓存 CPU 本地人物模型
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+
+      - name: 生成母片下载缓存键
+        id: source_cache_key
+        run: |
+          python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+
+      - name: 恢复同源未完成下载
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.source_cache_key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-download-v1-${{ steps.source_cache_key.outputs.key }}-
+
+      - name: 下载缓存被淘汰时恢复独立母片检查点
+        if: contains(env.RUN_SOURCE, 'bilibili.com/video/BV')
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python mother_media_cache.py --source "$RUN_SOURCE"
+
+      - name: 取源
+        id: src
+        # Long sources in #675/#678/#680 were progressing at the old 20m cutoff.
+        # Preserve the same highest-quality stream and checkpoints across retries.
+        timeout-minutes: 65
+        env:
+          SOURCE: ${{ env.RUN_SOURCE }}
+          BILIBILI_COOKIES: ${{ contains(env.RUN_SOURCE, 'bilibili.com/video/BV') && secrets.BILIBILI_COOKIES || '' }}
+          # 下载和投稿共用同一份登录态；有登录态时 B站可取得 720/1080P，
+          # 未配置时下载器仍会选择匿名可用的最高画质。
+        run: |
+          set -euo pipefail
+          if [[ "$SOURCE" == "https://github.com/$GITHUB_REPOSITORY/releases/download/"* ]]; then
+            GH_TOKEN="${{ github.token }}" python3 private_delivery.py
+            echo "path=_src/video.mp4" >> "$GITHUB_OUTPUT"
+          elif [[ "$SOURCE" =~ bilibili\.com/video/BV ]]; then
+            # B站 API 在 GitHub runner 上反而通（监控每天在调），
+            # yt-dlp 裸请求会被 412，走自己的指纹会话下载器
+            mkdir -p _src
+            python3 -u ci_fetch_bilibili.py --url "$SOURCE" --out _src/video.mp4 \
+              --budget-seconds 3600 \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ yicai\.com/video/ ]]; then
+            python3 ci_fetch_yicai.py --url "$SOURCE" --out _src/video.mp4
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ ^https?:// ]]; then
+            mkdir -p _src
+            python3 -u ci_fetch_generic.py --url "$SOURCE" --directory _src \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json" \
+              --github-output "$GITHUB_OUTPUT"
+          else
+            [ -f "$SOURCE" ] || { echo "::error::找不到 $SOURCE"; exit 1; }
+            echo "path=$SOURCE" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 素材质量门禁
+        id: source_gate
+        env:
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+        run: |
+          set -euo pipefail
+          # 所有渠道都确认音视频轨、时长漂移与头尾可解码；
+          # 避免 DASH/HLS 合流“命令成功但下到半截”继续进 ASR。
+          python3 ci_fetch_bilibili.py --validate-only "${{ steps.src.outputs.path }}" \
+            --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+          python3 -u produce_cn.py \
+            --source "${{ steps.src.outputs.path }}" \
+            --slug "${{ env.RUN_SLUG }}" \
+            --speaker "${{ env.RUN_SPEAKER }}" \
+            --source-check-only \
+            --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: Match the original source bytes
+        run: |
+          python -c 'import json,os; report=json.load(open("deliver/"+os.environ["RUN_SLUG"]+"/_tmp/source_quality.json")); assert report["source_sha256"]==os.environ["EXPECTED_DIGEST"]'
+
+      - name: Compare authorized alternate masters on ten audio windows
+        env:
+          SOURCE_FILE: ${{ steps.src.outputs.path }}
+          TIMINGS: ${{ toJSON(matrix.spans) }}
+          GH_TOKEN: ${{ github.token }}
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
+        timeout-minutes: 35
+        run: |
+          python - <<'PY'
+          import cv2,os,json,hashlib,subprocess,sys
+          from pathlib import Path
+          import numpy as np
+          from same_event import locate
+          from source_admission_guard import restriction
+          from mother_media_cache import restore
+          src=os.environ['SOURCE_FILE']
+          spans=json.loads(os.environ['TIMINGS'])
+          seeds=json.loads(Path('bilibili_seeds.json').read_text())['seeds']
+          dirs=Path('alignment');dirs.mkdir()
+          def pcm(file,a,b):
+              buf=subprocess.check_output(['ffmpeg','-loglevel','error','-ss',str(a),'-i',str(file),'-t',str(b-a),'-vn','-ac','1','-ar','8000','-f','s16le','-'])
+              return np.frombuffer(buf,dtype=np.int16)
+          for alt in ['BV1C1ySYhEpq','BV17ayUYHEgh']:
+              url='https://www.bilibili.com/video/'+alt
+              item=next(s for s in seeds if s.get('bvid')==alt)
+              assert item.get('direct_dispatch') and item.get('no_reprint')==0 and not restriction(url,seeds)
+              target=Path(alt);target.mkdir()
+              try:
+                  restore(url,target,os.environ['GITHUB_REPOSITORY'])
+                  file=target/'video.mp4'
+                  subprocess.run([sys.executable,'ci_fetch_bilibili.py','--url',url,'--out',str(file),'--budget-seconds','310'],timeout=425,check=True)
+                  with file.open('rb') as f:sha=hashlib.file_digest(f,'sha256').hexdigest()
+                  for k,a,b,_ in spans:
+                      pad=3600
+                      offset=max(0,a-pad)
+                      rec=dict(bv=alt,sha=sha,part=k)
+                      try:
+                          from scipy.signal import correlate
+                          from scipy.signal import resample_poly
+                          full=pcm(src,a,b).astype(float)
+                          other=pcm(file,0,3600).astype(float)
+                          rec['scores']=[]
+                          down=resample_poly(other,1,4)
+                          f=resample_poly(full,1,4)
+                          e=np.cumsum(np.r_[0.,down*down])
+                          power=e[12000:]-e[:-12000]
+                          for pos in np.linspace(0,len(f)-12000,24,dtype=int):
+                              snd=f[pos:pos+12000].copy();snd-=snd.mean()
+                              score=correlate(down,snd,mode='valid',method='fft')/np.sqrt(np.maximum(1,power*(snd@snd)))
+                              hit=np.argmax(score)
+                              shift=hit/2000-a-pos/2000
+                              rec['scores'].append([round(a+pos/2000,3),round(shift,5),round(float(score[hit]),5)])
+                          rec['segments']=[]
+                          good=[x for x in rec['scores'] if x[2]>.54]
+                          print('SCORES',alt,len(good),max(x[2] for x in rec['scores']))
+                          delta=float(np.median([x[1] for x in good])) if good else 0
+                          for size in (b-a,45,25):
+                              for t in np.linspace(a,b-size,1 if size==b-a else 8):
+                                  try:
+                                      lo=max(0,t+delta-30)
+                                      match=locate(full[round((t-a)*8000):round((t+size-a)*8000)],other[round(lo*8000):round((t+delta+size+30)*8000)],lo)
+                                      rec['segments'].append(dict(original=round(t,3),**match))
+                                  except ValueError:pass
+                              if rec['segments']:break
+                          m=dict(start=a+delta,end=b+delta)
+                          cap=cv2.VideoCapture(str(file))
+                          for j,t in enumerate(np.linspace(m['start']+1,m['end']-1,7)):
+                              cap.set(cv2.CAP_PROP_POS_MSEC,t*1000)
+                              ok,img=cap.read()
+                              if ok:
+                                  h,w=img.shape[:2]
+                                  cv2.imwrite(str(dirs/f'{alt}-{k}-{j}.jpg'),cv2.resize(img,(800,int(h*800/w))))
+                          cap.release()
+                      except ValueError as e:rec['result']=str(e)
+                      print('CHECK',alt,k,len(rec.get('segments',[])),flush=True)
+                      (dirs/f'{alt}-{k}.json').write_text(json.dumps(rec))
+              except Exception as e:
+                  print('CHECK',alt,type(e).__name__,flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: alignment-${{ matrix.slug }}
+          path: linyuan/alignment/
+          retention-days: 1
