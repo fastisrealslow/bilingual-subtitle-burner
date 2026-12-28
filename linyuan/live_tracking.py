@@ -507,6 +507,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     from stable_framing import StableFraming
     framing = StableFraming(fps, output_size, keep_face=guest_only)
     caption_fit=None
+    chin_checks=[]
     source_exclusions=list(exclusions)
     from replay_evidence import guest_window
     tight=None
@@ -530,6 +531,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
             passed=error is None and (context_frames/count>=.7 and len(target_times)>=6
                 if context_crop is not None else matched/count>=.8),matched_ratio=matched/count)
         proof['framing'] = framing.proof()
+        if chin_checks:proof['framing']['native_chin']=chin_checks
         if caption_fit:
             proof['framing']['caption_fit']=dict(active_size=list(caption_fit),output_size=list(output_size),
                                                  verified_frames=encoded,source_frames=count)
@@ -705,6 +707,13 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         longest_missing=max(longest_missing,missing)
                     blank_streak=0
                     last_target_time=(first_frame+n)/fps
+                    if guest_only and len(detected)==1 and dip is None and framing.box is not None and not framing.pending_cut:
+                        from native_chin import remeasure
+                        revised=remeasure(frame,face,source_exclusions,detector,first_frame+n)
+                        if revised:
+                            face,note=revised
+                            detected=[face]
+                            chin_checks.append(note)
                     # A guest may lean into the camera during the opening.
                     # Wait for a full second of fit before a single scale change.
                     if tight is not None:

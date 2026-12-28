@@ -3,7 +3,7 @@ from copy import deepcopy
 import json
 import re
 
-from title_rewrite import CHECKS, compact, review_source_quote_error
+from title_rewrite import CHECKS, compact, review_source_quote_error, citation_cut_off
 
 
 def retry_request(raw, schema, transcript, units, messages):
@@ -26,7 +26,7 @@ def retry_request(raw, schema, transcript, units, messages):
                     or type(verdict['appeal'])!=int or not 3<=verdict['appeal']<=5
                     or not (stub or review_source_quote_error(why,transcript))):
                 return
-            placeholder=placeholder or bool(stub)
+            placeholder=placeholder or bool(stub) or citation_cut_off(why)
     except (KeyError,IndexError,TypeError,ValueError):return
     # All sentences are available. Do not tell the reviewer which speaker,
     # evidence or verdict to choose. Keep the first response for inspection.
@@ -60,5 +60,7 @@ def bind_response(raw,units):
                 or not isinstance(why,str) or len(compact(why))<12):
             raise ValueError('复核依据编号或说明无效')
         # Keep any model-authored quote verbatim for the regular checker.
+        if citation_cut_off(why):
+            raise ValueError('不能用后加的原句补齐中断的复核说明')
         analysis['c_reason']=why+'。核对字幕第'+str(i)+'句，原文“'+units[i]+'”'
     return json.dumps(data,ensure_ascii=False)

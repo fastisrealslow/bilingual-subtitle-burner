@@ -323,6 +323,23 @@ def guest_evidence_ids(units, roles, speaker='林园'):
             if role=='guest' and i not in blocked and evidence_usable(units[i])]
 
 
+def _reply_after_polar_question(question,following):
+    """End a sticky exclusion, without assigning the answer to a speaker."""
+    if not re.search(r'(?:对不对|是不是|对吗|是吗|有没有道理|是否正确)[？?][”’」』"]?\s*$',question):
+        return False
+    if not following:return False
+    # A bare agreement, a recap or another question cannot change the turn.
+    # Read through the first sentence only, across at most two caption lines.
+    statement=re.match(r'^([^。？！?!]{1,82})。',''.join(following[:2]).strip())
+    if not statement or re.search(r'[?？]|您|请问|请教|您?的意思|总结|也就是说|主持人|我理解|我来|我再|听懂|各位|林总|老师|您看|那你|你说',statement[1]):
+        return False
+    claim=re.fullmatch(r'(?:嗯[，,]?)?(?:(?:不对|对|是|不是|没错|有道理)(?:着)?(?:的)?[啊呀吧呢]?[，,]){1,3}(.+)',statement[1])
+    if not claim or not re.search('[，,]',following[0]):return False
+    text=compact(claim[1])
+    return (len(text)>=6 and not re.search('请|为什么|怎么|是不是|能不能|对不对|意思是|是否|吗|呢',text)
+            and bool(re.search('还是|就是|关键|取决于|因为|在于|不能|应该|必须|需要|实际上|主要|认为|其实|首先|最终',text)))
+
+
 def explicit_host_cues(units):
     """Exclude explicit questions/summaries; this never certifies a guest cue."""
     markers=re.compile(r'(?:您|你)(?:觉得|认为|怎么看|看好哪个)|你们.*(?:可能|会|如何|怎么)'
@@ -343,6 +360,8 @@ def explicit_host_cues(units):
             continue
         if markers.search(body):host=True
         elif host:
+            if i and _reply_after_polar_question(units[i-1],units[i:i+2]):
+                host=False
             # Actual d83: a completed question is answered with a third-person
             # acknowledgement and an explicit first-person contrast. The old
             # sticky host flag excluded the entire reply even when the reader
@@ -744,6 +763,11 @@ def cover_qualifier_error(title, cover):
     return None
 
 
+def citation_cut_off(reason):
+    return isinstance(reason,str) and bool(re.search(
+        r'(?:原话|原文|字幕)(?:中|里)?(?:为|是|写道|提到|说)[：:，,。\s“‘「『"]*$',reason))
+
+
 def review_source_quote_error(reason, transcript):
     """A judge's purported verbatim source quotes must exist in the source.
 
@@ -752,6 +776,8 @@ def review_source_quote_error(reason, transcript):
     """
     if not isinstance(reason,str) or not transcript:
         return None
+    if citation_cut_off(reason):
+        return '复核说明在引述原文前中断，需完整理由和原句编号'
     quote = r'''[“‘「『"']([^”’」』"'\n]{2,160})[”’」』"']'''
     attributed = (r'(?:原文|原话|字幕)(?:中|里)?(?:的|提到|写道|说道|说|是|为)?'
                   r'\s*[：:]?\s*' + quote +

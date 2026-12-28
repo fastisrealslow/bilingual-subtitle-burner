@@ -6555,7 +6555,7 @@ def make_review_assets(final, out, suffix, duration_sec):
 
 def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None,identity_region=None,
                                dialogue_footer=False, dialogue_region=None, story_motion_review=False,
-                               independent_dialogue=False):
+                               independent_dialogue=False, profile_review=False):
     """Verify the actual moving window, excluding the template/reference portrait."""
     directory=Path(work)/f"final_identity{suffix}"
     directory.mkdir(exist_ok=True)
@@ -6604,6 +6604,12 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
         role_evidence.update(legacy_same=legacy['same_person_frames'],sampling_grid='six_equal_bin_centers')
         frames=frames[:6]
     verdict=_local_identity_verdict(reference,frames,speaker,primary=True)
+    if (profile_review and speaker=='林园' and not dialogue_footer and target_times is None
+            and identity_region is not None and rect['width']>rect['height']
+            and 0<len(verdict.get('same_person_frames') or [])<5):
+        from profile_track import recheck as profile_recheck
+        verdict=profile_recheck(final,rect,reference,frames,verdict,_local_face_models(),
+                                max(.45,LOCAL_FACE_COSINE_THRESHOLD),duration)
     if dialogue_footer:
         if target_times is not None or identity_region is None or speaker!='林园':
             raise VisualQualityError('对谈复核必须按成片全时段与整幅取样')
@@ -7723,6 +7729,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             try:
                 live_checks['final_live_identity']=verify_final_live_identity(
                     final,work,speaker,api_key,suffix,**regions,
+                    **({'profile_review':True} if (_camera_plan and not dialogue_footer and len(picks)==1
+                        and automatic_only() and not layout_review and not os.environ.get('REPAIR_BVID')) else {}),
                     **({'story_motion_review':True} if story_treatment and not dialogue_footer else {}),
                     **({'dialogue_footer':True,'independent_dialogue':bool(proposal.get('independent')),
                         'dialogue_region':(
