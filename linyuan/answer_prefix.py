@@ -13,8 +13,21 @@ def endpoints(rows,issues,*,picture_limit=None):
     text=''.join(c['text'] for c in rows)
     first=len(text)
     for item in issues or ():
+        if not isinstance(item,dict):return []
         quote=item.get('quote');term=item.get('suspect_quote')
-        if not term or not quote or term not in quote or text.count(quote)!=1:return []
+        if not isinstance(quote,str) or not quote or text.count(quote)!=1:return []
+        if 'suspect_quote' not in item:
+            # The argument reader cites whole sentences. Treat the entire
+            # sentence as disputed, never infer or silently repair a word.
+            from editorial_evidence import sentences
+            units=sentences(text)
+            n=item.get('sentence_id')
+            if (type(n)!=int or not 0<=n<len(units) or units[n]!=quote
+                    or not isinstance(item.get('reason'),str) or not item['reason'].strip()
+                    or not re.search('[。！？!?]$',quote) or item.get('quote_binding')):
+                return []
+        elif not isinstance(term,str) or not term or term not in quote:
+            return []
         first=min(first,text.index(quote))
     offset=0;valid=[]
     for i,row in enumerate(rows[:-1]):
@@ -26,6 +39,9 @@ def endpoints(rows,issues,*,picture_limit=None):
             continue
         # No cut just before an objection, condition, correction or exception.
         tail=text[offset:].lstrip('嗯呃哎啊，。 ')
+        if any('suspect_quote' not in item for item in issues or ()):
+            if re.search(r'(?:^|[。！？!?])(?:嗯|啊|那么|所以|其实|这个|那|，)*(?:但|不对|不过|前提|除非|相反|只是|只有|例外|更正|我说错|风险|如果)',tail):
+                continue
         if re.match(r'但|却|但是|可[是能]|不[过对是]|其实|前提|除非|只是|如果|反过来|换句话|也就是说|唯一|风险|另一方面|那也要|条件|相反',tail):continue
         if picture_limit is not None:
             if row['end']+.25>picture_limit:break
@@ -69,6 +85,8 @@ def propose(rows,issues,call,*,picture_limit=None):
             +json.dumps(stops)+'。全部原话'+json.dumps(dict(enumerate(r['text'] for r in rows)),ensure_ascii=False))
     if picture_limit is not None:
         prompt=prompt.replace('后段有转写疑点。','后段镜头无法确认嘉宾。须在后面镜头之前完成第一段完整论证。')
+    elif any('suspect_quote' not in item for item in issues):
+        prompt=prompt.replace('或无关尾句前结束','、无关尾句或纯粹重复已讲清的观点前结束')
     data=json.loads(call(prompt,schema))
     if not isinstance(data,dict) or set(data)!=set(schema['properties']):return
     end=data['end'];reason=data['reason']
