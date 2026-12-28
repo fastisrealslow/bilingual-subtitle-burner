@@ -119,6 +119,40 @@ def _independent_speech(cues, units):
                         reason='连续整句含论述和依据，须重新独立审核')
 
 
+def _paired_examples(cues, units):
+    """Nominate a contiguous example, second case and explicit conclusion.
+
+    Only after both readers failed. Keep rhetorical tags, never detach a
+    qualification, and require a new topic after the concluding sentence.
+    """
+    for i in range(1, len(units) - 3):
+        one, two, end, following = units[i:i+4]
+        first, second, last = (u['text'] for u in (one, two, end))
+        if not (re.match(r'^(?:比如|例如|举个例子)', first)
+                and len(_plain(first)) >= 16 and len(_plain(second)) >= 12
+                and re.search(r'(?:这个|这就|这些|这都|这也|所以|可见|说明|总之)', last)
+                and re.fullmatch(r'[^。！？?!]{8,36}[。!！]', last)
+                and re.match(r'^(?:当然[，,]?(?:我们|大家)说|另外[，,]|再说|接下来|下面)', following['text'])):
+            continue
+        prior = units[i-1]['text']
+        if (not re.search(r'[。！!]$', prior)
+                or re.search(r'如果|只[要有]|除非|假如|虽然|前提|仅当|条件|风险|百分之|[0-9%％]', prior)
+                or re.search(r'但|除非|条件|风险|其实|如果|只[要有]|不对|相反|不过|前提|并非',
+                             following['text'])
+                or any(selection.question_unit(t) or selection.HOST_BRIDGE.search(t)
+                       or selection.INCOMPLETE_TAIL.search(t) or selection.DANGLING_RESTART.search(t)
+                       for t in (first, second, last))
+                or re.search(r'[？?]', re.sub(r'(?:是吧|对吧)[？?]$', '', first) + second)
+                or selection.refers_to_previous_answer(first)):
+            continue
+        a, b = one['start'], end['end']
+        if (not keynote.opening_allowed(first) or keynote.proposal_error(cues, first, a, b)
+                or max(cues[j]['start']-cues[j-1]['end'] for j in range(a+1,b+1)) > 5):
+            continue
+        return dict(start=a, end=b, score=7, selection_method='continuous_rescue_v1',
+                    reason='连续举例和结论，须重新独立核对原声与完整观点')
+
+
 def propose(cues, pick, issues, *, limit=3):
     """Return original cue indices only, never a verdict or inherited approval."""
     if (type(limit) is not int or limit <= 0 or not isinstance(pick, dict)
@@ -173,6 +207,12 @@ def propose(cues, pick, issues, *, limit=3):
             if proposal:
                 seconds = editorial.range_seconds(cues, proposal)
                 ranked.append(((seconds, -proposal['start']), proposal))
+
+    if not ranked:
+        for run in runs:
+            proposal = _paired_examples(cues, run)
+            if proposal:
+                ranked.append(((editorial.range_seconds(cues, proposal), -proposal['start']), proposal))
 
     result = []
     for _, item in sorted(ranked, key=lambda pair: pair[0], reverse=True):
