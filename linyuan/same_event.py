@@ -8,6 +8,20 @@ from source_selection import sentence_units,boundary_error
 
 def locate(original,other,offset=0,rate=8000):
     """Offline preparation using mono PCM. Reject cuts, loops and clock drift."""
+    try:
+        return _locate(original,other,offset,rate)
+    except ValueError as exc:
+        if rate!=8000 or str(exc)!='weak correspondence':
+            raise
+    # A codec mismatch may leave a unique but weak broadband peak. Repeat the
+    # complete test in the speech band. Do not mix clocks or drop a weak edge.
+    from scipy.signal import resample_poly
+    import numpy as np
+    a,b=(resample_poly(np.asarray(x,dtype=float),1,4) for x in (original,other))
+    return dict(_locate(a,b,offset,2000),audio_rate=2000)
+
+
+def _locate(original,other,offset,rate):
     import numpy as np
     from scipy.signal import correlate
     a,b=(np.asarray(y,dtype=np.float64) for y in (original,other))
@@ -17,15 +31,21 @@ def locate(original,other,offset=0,rate=8000):
         raise ValueError('missing audio')
     powers=np.cumsum(np.r_[0.,b*b])
     power=powers[n:]-powers[:-n]
+    audible=power>np.max(power)*1e-6
+    if not audible.any():raise ValueError('missing audio')
     hits=[]
     for i in np.linspace(0,len(a)-n,10,dtype=int):
         window=a[i:i+n]-a[i:i+n].mean()
         scores=correlate(b,window,mode='valid',method='fft')
         scores/=np.sqrt(np.maximum(1,power*np.dot(window,window)))
+        scores[~audible]=0
+        if not np.isfinite(scores).all() or np.max(np.abs(scores))>1.00001:
+            raise ValueError('invalid correlation')
         j=int(np.argmax(scores))
         score=float(scores[j])
         scores[max(0,j-rate):j+rate]=0
-        if score<.80 or scores.max()>.68:raise ValueError('ambiguous or weak correspondence')
+        if scores.max()>.68:raise ValueError('ambiguous correspondence')
+        if score<.80:raise ValueError('weak correspondence')
         hits.append([round(offset+(j-int(i))/rate,6),round(score,5)])
     clocks=[x[0] for x in hits]
     t=float(np.median(clocks))
@@ -118,7 +138,7 @@ def prepare(original,span,cues,other,pcm,comparison,offset,seeds):
 
 def recording_candidates(title, duration, seeds, speaker='林园'):
     """Shortlist by unambiguous event date, speaker and runtime. No approvals."""
-    from datetime import date
+    from datetime import date, datetime, timedelta, timezone
     from source_admission_guard import restriction
 
     def day(text):
@@ -134,19 +154,34 @@ def recording_candidates(title, duration, seeds, speaker='林园'):
     target = day(title)
     if not target or not speaker or speaker not in title or not 1200 <= duration <= 5400:
         return []
+
+    def same_day(text, posted):
+        # A bare month and day is a discovery clue only when it is also
+        # the exact local upload date. Do not infer a year for an archive.
+        if day(text)==target:
+            return True
+        if (not isinstance(posted,str) or re.search(r'20\d{2}',text)
+                or len(re.findall(r'\d+月\d+日',text))!=1
+                or not re.match(r'^\s*0?%d月0?%d日' % (target.month,target.day),text)):
+            return False
+        try:
+            stamp=datetime.fromisoformat(posted.replace('Z','+00:00'))
+            return bool(stamp.tzinfo and stamp.astimezone(timezone(timedelta(hours=8))).date()==target)
+        except (ValueError,OverflowError):
+            return False
     matches = {}
     for s in seeds:
         text = s.get('title') or ''
         pages = s.get('pages') or []
         url = s.get('url') or ''
-        if (speaker not in text or day(text) != target or s.get('direct_dispatch') is not True
+        if (speaker not in text or not same_day(text,s.get('published_at')) or s.get('direct_dispatch') is not True
                 or len(pages) != 1 or s.get('no_reprint') != 0
                 or not re.fullmatch(r'https://www\.bilibili\.com/video/BV[0-9a-zA-Z]{10}/?', url)
                 or url.rstrip('/').split('/')[-1] != s.get('bvid') or restriction(url, seeds)):
             continue
         size = pages[0].get('duration')
         if (isinstance(size, (float, int)) and 1200 <= size <= 5400
-                and abs(size - duration) <= min(120, .05 * duration)):
+                and abs(size - duration) <= min(180, .05 * duration)):
             matches[url] = size
     return sorted(matches, key=lambda u: (abs(matches[u]-duration), u))
 
@@ -196,7 +231,12 @@ def recovery_hint(title, source, url, cues, pick, seeds):
         if not q or text.count(q) != 1:
             return
         quotes.append([text.index(q), text.index(q) + len(q)])
-    matches = [u for u in recording_candidates(title, source['duration_sec'], seeds)
+    if '林园' not in (title or ''):
+        source_titles={s.get('title') for s in seeds if s.get('url')==url
+                       and s.get('direct_dispatch') is True and s.get('title')}
+        if len(source_titles)==1:
+            title=source_titles.pop()
+    matches = [u for u in recording_candidates(title or '', source['duration_sec'], seeds)
                if u.rstrip('/') != url.rstrip('/')]
     if matches:
         span = dict(start=segment[0]['start'], end=segment[-1]['end'], kind=claim['kind'],
