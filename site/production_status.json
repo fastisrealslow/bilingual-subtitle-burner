@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "updated_at": 1798472805,
-  "inventory_updated_at": 1798472596,
+  "updated_at": 1798473133,
+  "inventory_updated_at": 1798473115,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 19,
-      "shortfall": 881,
+      "verified": 20,
+      "shortfall": 880,
       "by_layout": {
         "portrait": 11,
-        "landscape": 8
+        "landscape": 9
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9047,
-      "shortfall": 953
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,8 +38,8 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 12,
-    "verified_daily_stock": 22,
-    "active_or_recovering_sources": 9,
+    "verified_daily_stock": 23,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -47,7 +47,7 @@
       "daily_minimum": 2,
       "daily_preferred": 3,
       "planning_days": 7,
-      "verified_stock_snapshot": 22,
+      "verified_stock_snapshot": 23,
       "minimum_week_shortfall": 0,
       "preferred_week_shortfall": 0,
       "reserve_shortfall": 0,
@@ -70,7 +70,7 @@
       },
       "verified_by_layout": {
         "portrait": 11,
-        "landscape": 11
+        "landscape": 12
       },
       "full_schedule_days": 3,
       "required_week_shortfall": 10,
@@ -973,7 +973,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798472802,
+    "updated_at": 1798473129,
     "records": 25828,
     "video_records": 23131,
     "initial_candidates": 240,
@@ -1071,14 +1071,14 @@
     ]
   },
   "inventory": {
-    "verified_live": 22,
+    "verified_live": 23,
     "verified_audio_card": 0,
-    "verified_landscape": 11,
+    "verified_landscape": 12,
     "verified_portrait": 11,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 22,
+    "daily_mix_usable": 23,
     "target_reserve": 12,
     "publishable_now": 0
   },
@@ -1090,10 +1090,9 @@
     "excluded": 143,
     "validation_failed": 42,
     "experiment_fallback": 219,
-    "ready": 216,
+    "ready": 217,
     "retry_queued": 8,
-    "unknown": 2,
-    "awaiting_validation": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -94568,8 +94567,8 @@
     },
     {
       "slug": "ly-asr-205ade546724-2",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "ready",
+      "detail": "1 条成片已验收，等待发布时段及配额",
       "signature": {
         "ts": 1798471642,
         "failed": null,
@@ -147331,22 +147330,5 @@
       "run_number": 8167,
       "display_title": "中文源出片 · ly-asr-205ade546724-2"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 24,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.125,
-    "required_at_current_total": 15,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-21T15:46:45+00:00",
-      "end": "2026-12-28T15:46:45+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
