@@ -234,7 +234,25 @@ def checked_shot_crop(framing,face,width,height,n,exclusions,first_frame,fps):
     except ValueError as exc:
         if str(exc)!='来源角标无法避开且保留完整人脸，须换取景或素材':
             raise
-        raise ValueError(f'整段取景预检：源 {(first_frame+n)/fps:.2f}s，逐帧取景：{exc}') from exc
+        stamp=(first_frame+n)/fps
+        # Retry routing uses the original exception. Only the measured cause
+        # in the incident report distinguishes frame edges from overlays.
+        failure=ValueError(f'整段取景预检：源 {stamp:.2f}s，逐帧取景：{exc}')
+        if face is not None and width>0 and height>0:
+            detail=geometry_obstruction(face,width,height,exclusions)
+            if detail:
+                if 'source_mark' in detail:
+                    detail['source_mark']=list(map(float,detail['source_mark']))
+                left,top,right,bottom=detail['required_region']
+                gaps={k:round(v,3) for k,v in (
+                    ('left',-left),('top',-top),('right',right-width),
+                    ('bottom',bottom-height)) if v>0}
+                failure.frame_obstruction=dict(frame=first_frame+n,source_time=stamp,
+                    resolution=[width,height],face=list(map(float,face[:4])),
+                    **detail,edge_overflow_px=gaps,
+                    kind='frame_edge' if gaps else 'overlay',
+                    final_quality_approved=False)
+        raise failure from exc
 
 
 def geometry_obstruction(face, width, height, exclusions=()):
