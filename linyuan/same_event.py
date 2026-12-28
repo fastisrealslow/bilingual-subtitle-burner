@@ -106,6 +106,17 @@ def select(cues,r):
     first=min(near,key=lambda u:abs(cues[u['start']]['start']-r['start']))
     last=min(near,key=lambda u:abs(cues[u['end']]['end']-r['end']))
     a,b=first['start'],last['end']
+    # ASR can attach a pause filler after the previous speaker's full stop.
+    # Only split at an actual timed cue aligned with the original question.
+    if abs(cues[a]['start']-r['start'])>2.5:
+        starts=[k for k in range(1,b)
+                if abs(cues[k]['start']-r['start'])<=.25
+                and re.search(r'[。！!][嗯啊呃哦][，,]$',cues[k-1]['text'])
+                and .45<=cues[k]['start']-cues[k-1]['end']<=3
+                and re.match(r'^(?:就是|那么|那|请问)?您',cues[k]['text'])
+                and re.search(r'[？?]',''.join(c['text'] for c in cues[k:k+4])[:72])]
+        if len(starts)==1:
+            a=starts[0]
     if (a>=b or abs(cues[a]['start']-r['start'])>2.5 or abs(cues[b]['end']-r['end'])>2.5
             or not 20<=cues[b]['end']-cues[a]['start']<=330):
         raise ValueError('incomplete transcript or boundary drift')
@@ -130,6 +141,14 @@ def select(cues,r):
                 tokens=shingles(quote)
                 score=2*len(tokens.intersection(words))/(len(tokens)+len(words))
                 if score>=.58:matches.append((score,quote))
+        if not matches and len(words)>=6:
+            # A changed period can merge a short original quotation with
+            # trailing interjections. Only accept an exact timed shingle set.
+            exact=[c['text'] for c in cues[a:b+1]
+                   if abs(c['start']-lo-r['start'])<=.25 and abs(c['end']-hi-r['start'])<=.25
+                   and shingles(c['text'])==set(words) and text.count(c['text'])==1]
+            if len(exact)==1:
+                matches.append((1.,exact[0]))
         if not matches:raise ValueError('source quote not independently reproduced')
         quotes.append(max(matches)[1])
     choice=dict(index=0,kind=r['kind'],subject_quote=quotes[0],event_quote=quotes[1],detail_quote=quotes[2])

@@ -2020,10 +2020,18 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix, *, rea
         raise VisualQualityError(integrity_error)
     digest=editorial.text_digest(text)
     cache=work/f'editorial_review{suffix}.json'
+    # Reassess a self-contained first-hand account from the retained words
+    # alone. Do not carry the longer cut's verdict or its disputed follow-up.
+    case=picks[0].get('story_selection') if len(picks)==1 else None
+    narrative=bool(automatic_only() and isinstance(case,dict)
+                   and picks[0].get('recovered_story_turn') is True
+                   and all(isinstance(case.get(k),str) and case[k] and case[k] in text
+                           for k in ('subject_quote','event_quote','detail_quote')))
+    prompt_version=11 if narrative else 10
     if cache.exists() and not readback_context:
         try:
             saved=json.loads(cache.read_text())
-            if (saved.get('transcript_sha256')==digest and saved.get('review_prompt_version')==10
+            if (saved.get('transcript_sha256')==digest and saved.get('review_prompt_version')==prompt_version
                     and (not automatic_only() or saved.get('automatic_only') is True)
                     and saved.get('review_model')==LOCAL_LLM_MODEL
                     and saved.get('review_model_digest')==LOCAL_LLM_DIGEST
@@ -2122,6 +2130,13 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix, *, rea
         prompt+=('\n程序已识别的明确提问句编号：'+json.dumps(excluded_claim_ids)+
             '。claim_range不得包含这些编号，不能把提问和随后回答合成观点证据。'
             '其他句子仍需你独立判断是否为嘉宾判断，不因未列入提问就自动通过；缺少观点仍填[-1,-1]。')
+        if narrative:
+            prompt+=('\n这是重新选段的现场问答，独立核验当前原话。亲历事件可作为回答中的具体例子。'
+                '如果嘉宾明确作答并用切题的亲身经历加以说明，reasoning_range须逐句定位该例子的动作和结果，'
+                'reasoning_present与证据一致，不要求再阐述理论原因。不得把过去的经历说成当前决策的因果。'
+                '只有态度或主持人举例、经历与所问无关、限定被切断，均不能算有依据。'
+                '区分说话人自己连续改口与转写错误，保留口语和约数，不推定精确数值。'
+                '若不同读法会改变金额、方向、时间、主体或结论，仍必须列入audio_issues。')
     fields={name:{'type':'boolean'} for name in ('standalone_opening',
         'complete_argument','reasoning_present','natural_ending','requires_audio_review')}
     if omitted_text:
@@ -2208,7 +2223,7 @@ def review_complete_argument(cues, picks, speaker, api_key, work, suffix, *, rea
         proof['model_requires_audio_review']=proof.get('requires_audio_review')
         proof['requires_audio_review']=True
     proof.update(version=editorial.VERSION,transcript_sha256=digest,review_protocol=3 if omitted_text else 2,
-                 review_prompt_version=10,review_model=LOCAL_LLM_MODEL)
+                 review_prompt_version=prompt_version,review_model=LOCAL_LLM_MODEL)
     if LOCAL_LLM_DIGEST:
         proof['review_model_digest'] = LOCAL_LLM_DIGEST
     if automatic_only():
@@ -8997,7 +9012,7 @@ def main():
                                 dict(source_sha256=source_report['source_sha256'],changes=subtitle_changes))
                             print('[原声校对] 两套识别器四次一致，补回漏字并重新审核',note['cue_start'],flush=True)
                         turn_cues[ci+1]=retained
-                        work_items.insert(ci+1,(a,b,[pick]))
+                        work_items.insert(ci+1,(a,b,[dict(pick,recovered_story_turn=True)]))
                         if baseline_backup_start is not None:baseline_backup_start+=1
                         initial_work_count+=1
                         write_json(work/'story_turn.json',dict(original=[seg_cues[0]['start'],seg_cues[-1]['end']],
