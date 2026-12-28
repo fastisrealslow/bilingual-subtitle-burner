@@ -6480,6 +6480,20 @@ def publish_handler(event=None, context=None):
             return {"published":0,"upload_receipt_invalid":1}
 
     # Enrich queued clips too, using the actual hash-checked ASS, never source titles.
+    if (not batch_slug and not expected_sha256 and not force_publish and fresh_budget is None
+            and title==part.get('title') and (desc==title or desc.startswith(title+'\n'))
+            and (part.get('editorial_review') or {}).get('minor_spoken_issues')):
+        try:
+            from audience_copy import reviewed_closing_quote
+            subtitle_text=editorial.subtitle_files_text(tmp / slug,part.get('subtitle_files'))
+            closing=reviewed_closing_quote(part,subtitle_text)
+            if closing and closing!=title:
+                publication_description(closing)
+                desc=closing+desc[len(title):]
+                title=closing
+                log.info('已用核对过的原话结尾避开标题中的转写疑点 %s',slug)
+        except (OSError,KeyError,ValueError,TypeError,AttributeError,IndexError):
+            log.info('未找到独立核验的完整结尾，保持已验收文案 %s',slug)
     import navigation_plan
     desc, navigation = navigation_plan.for_upload(
         desc, title, part, tmp / slug, st,
