@@ -234,7 +234,25 @@ def checked_shot_crop(framing,face,width,height,n,exclusions,first_frame,fps):
     except ValueError as exc:
         if str(exc)!='来源角标无法避开且保留完整人脸，须换取景或素材':
             raise
-        raise ValueError(f'整段取景预检：源 {(first_frame+n)/fps:.2f}s，逐帧取景：{exc}') from exc
+        stamp=(first_frame+n)/fps
+        # Retry routing uses the original exception. Only the measured cause
+        # in the incident report distinguishes frame edges from overlays.
+        failure=ValueError(f'整段取景预检：源 {stamp:.2f}s，逐帧取景：{exc}')
+        if face is not None and width>0 and height>0:
+            detail=geometry_obstruction(face,width,height,exclusions)
+            if detail:
+                if 'source_mark' in detail:
+                    detail['source_mark']=list(map(float,detail['source_mark']))
+                left,top,right,bottom=detail['required_region']
+                gaps={k:round(v,3) for k,v in (
+                    ('left',-left),('top',-top),('right',right-width),
+                    ('bottom',bottom-height)) if v>0}
+                failure.frame_obstruction=dict(frame=first_frame+n,source_time=stamp,
+                    resolution=[width,height],face=list(map(float,face[:4])),
+                    **detail,edge_overflow_px=gaps,
+                    kind='frame_edge' if gaps else 'overlay',
+                    final_quality_approved=False)
+        raise failure from exc
 
 
 def geometry_obstruction(face, width, height, exclusions=()):
@@ -508,6 +526,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     framing = StableFraming(fps, output_size, keep_face=guest_only)
     caption_fit=None
     caption_checks=[]
+    edge_holds=[]
+    edge_pending=False
+    previous_guest=False
     source_exclusions=list(exclusions)
     from replay_evidence import guest_window
     tight=None
@@ -520,6 +541,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     frame_identity=None
     def evidence(error=None):
         proof=dict(engine='yunet_sface_per_frame_cpu',source_start=start,duration=duration,
+            **({'retained_source_bottom':edge_holds} if edge_holds else {}),
             source_first_frame=first_frame,encoded_duration=encoded/fps,
             frames=count,decoded_frames=decoded,encoded_frames=encoded,
             matched_frames=matched,other_face_frames=other_faces,no_face_frames=no_face,
@@ -692,6 +714,9 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                     matched=identity_matches,eligible=len(candidates),guest_only=guest_only,
                     output_size=list(output_size))
                 small_target_frames+=int(small_target and not candidates)
+                if edge_pending and (framing.pending_cut or len(candidates)!=1 or dip is not None):
+                    raise ValueError('动态取景低头后未回到同一人物完整画面')
+                held_bottom=False
                 if guest_only and len(candidates)!=1 and dip is None:
                     exc=ValueError('该镜头未核实林园，不能切换到其他人')
                     if n>0 and len(detected)==1 and not small_target and matched>=n*.8:
@@ -737,16 +762,27 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                                 if not left<=box[0]<box[0]+box[2]<=right:
                                     raise ValueError('复核后的画面超出已核验字幕边界')
                         except ValueError as problem:
-                            if (n!=0 or not guest_only or output_size!=(680,752) or not source_exclusions
+                            if (getattr(problem,'frame_obstruction',{}).get('edge_overflow_px',{}).keys()=={'bottom'}
+                                    and output_size==(632,470) and not guest_only and context_crop is None
+                                    and not caption_measurement and previous_guest and not framing.pending_cut
+                                    and len(candidates)==1 and dip is None and primary>=threshold):
+                                from source_edge_hold import bottom_window
+                                box=bottom_window(face,previous,(width,height),source_exclusions,
+                                    fps=fps,frames=count,n=n,used=len(edge_holds))
+                                if box is None:raise
+                                framing.box=box
+                                held_bottom=True
+                                edge_holds.append(dict(frame=first_frame+n,box=list(box),
+                                    face=list(map(float,face[:14])),primary_score=float(primary)))
+                            elif (n!=0 or not guest_only or output_size!=(680,752) or not source_exclusions
                                     or '来源角标无法避开' not in str(problem)):raise
-                            # Keep the full width. As for fixed interview panes, use
-                            # the reserved caption strip for edge extension only.
-                            caption_fit=(680,640)
-                            framing=StableFraming(fps,caption_fit,keep_face=True)
-                            framing.observe(frame,n)
-                            tight=None
-                            box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
-                            print('[取景] 保持完整原比例，在字幕带上方保留真人画面',box,flush=True)
+                            else:
+                                caption_fit=(680,640)
+                                framing=StableFraming(fps,caption_fit,keep_face=True)
+                                framing.observe(frame,n)
+                                tight=None
+                                box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
+                                print('[取景] 保持完整原比例，在字幕带上方保留真人画面',box,flush=True)
                     previous=box
                     role='guest';context_frames+=1
                     if dip is None and primary>=threshold+.03:target_times.append((n+.5)/fps)
@@ -783,6 +819,8 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                             # and the two-second bound still apply.
                             box=(0,0,width,height);role='source_illustration'
                         else:box=previous
+                previous_guest=role=='guest' and len(candidates)==1 and dip is None
+                edge_pending=held_bottom
                 x,y,w,h=box
                 real_width,real_height=caption_fit or output_size
                 if role in {'guest','participant'} and (w < real_width/2 or h < real_height/2):
