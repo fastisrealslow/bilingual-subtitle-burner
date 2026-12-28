@@ -7400,6 +7400,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     participant_reference=participant_reference,
                     reference_samples=source_reference_samples(work,source_report),
                     guest_only=bool(portrait_release and portrait_in_picture),
+                    **(dict(caption_measurement=measurement,immutable_marks=immutable_marks) if measurement else {}),
                     output_size=(region['width'], region['height']))
             from source_caption_reframe import clipped_caption
             try:
