@@ -77,3 +77,49 @@ def test_framing_report_is_only_a_source_bound_hint():
     assert hint(seed['url']) is None
     cues[0]['text'] += '还有呢。'
     assert hint('https://m.weibo.cn/detail/12345678') is None
+
+
+def test_nearby_runtime_and_month_day_are_search_only():
+    from same_event import recording_candidates
+    data = dict(title='10月25日林园现场对谈',published_at='2024-10-25T09:30:00Z',
+                pages=[dict(duration=3199)],bvid='BV1abcdefghj',
+                url='https://www.bilibili.com/video/BV1abcdefghj',
+                direct_dispatch=True,no_reprint=0)
+    def discover(duration=3350,**change):
+        return recording_candidates('林园采访 20241025',duration,[dict(data,**change)])
+    assert discover()==[data['url']]
+    assert discover(published_at='2024-10-24T20:12:30+00:00')==[data['url']]
+    for values in [dict(published_at='2023-10-25T09:30:00Z'),dict(published_at=''),
+                   dict(title='10月25日到10月27日林园'),dict(title='10月25日林园回顾2020年'),
+                   dict(published_at='2024-10-25'),dict(title='10月26日林园'),
+                   dict(pages=[dict(duration=3100)]),dict(no_reprint=1)]:
+        assert not discover(**values)
+
+
+def test_one_interior_interference_requires_both_flanks_and_unchanged_clock():
+    pytest.importorskip('scipy.signal')
+    a=np.random.default_rng(14).normal(0,180,8700)
+    b=a.copy()
+    noise=np.random.default_rng(33).normal(0,180,600)
+    b[7200:7800]+=noise
+    d=locate(a,b,offset=9,rate=100)
+    assert d['window_support'][0]['index']==8 and len(d['hits'])==10
+    assert all(clock==9 and score>=.8 for clock,score in d['hits'])
+    for start in (0,900,8100):
+        bad=b.copy()
+        bad[start:start+600]+=noise
+        with pytest.raises(ValueError):
+            locate(a,bad,offset=9,rate=100)
+    with pytest.raises(ValueError):
+        locate(a,np.r_[b,b],offset=9,rate=100)
+
+
+def test_tampered_peak_attribution_is_rejected():
+    import same_event
+    pair=dict(index=4,original=[100,.69],windows=[[100,.95],[100,.94]])
+    evidence=dict(start=100,hits=[[100,.94] for i in range(10)],sample=list(range(31)),
+                  anchors=[[],[],[]],window_support=[pair])
+    for field,value in [('index',9),('index',True),('original',[100,.2]),
+                        ('windows',[[100,.95],[100.03,.93]]),('windows',[[100,.99],[100,.99]])]:
+        with pytest.raises(ValueError,match='invalid paired'):
+            same_event.select([],dict(evidence,window_support=[dict(pair,**{field:value})]))

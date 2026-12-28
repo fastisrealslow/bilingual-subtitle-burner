@@ -8312,6 +8312,16 @@ def main():
         from keynote_proposals import eligible_duration
         from publishing_experiment import profile as requested_profile, TREATMENT as treatment_profile
         excluded=()
+        if (prefer_complete and not source_picks and not queued and not replay
+                and args.require_live_video and not args.dry_run and args.speaker=='林园'
+                and requested_profile()!=treatment_profile and publication_state
+                and eligible_duration(source_report.get('duration_sec'))):
+            from alternate_keynote import recover
+            source_picks=recover(BASE, cues, source_report, os.environ.get('SOURCE_ORIGIN_URL',''),
+                                 publication_state)
+            if source_picks:
+                diagnostics['aligned_candidates']=len(source_picks)
+                print('[同场取景] 按本片原句提出候选，重新核对全部证据',len(source_picks),flush=True)
         if (not queued and source_picks and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                 and eligible_duration(source_report.get('duration_sec'))
                 and not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID')
