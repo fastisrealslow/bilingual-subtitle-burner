@@ -727,11 +727,15 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                             if (caption_measurement and guest_only and len(detected)==1 and dip is None
                                     and framing.box is not None and not framing.pending_cut):
                                 from source_caption_reframe import caption_grid
-                                result=caption_grid(frame,face,caption_measurement,source_exclusions,immutable_marks)
+                                result=caption_grid(frame,face,caption_measurement,source_exclusions,immutable_marks,framing.box)
                                 if result:
                                     frame_exclusions,check=result
                                     caption_checks.append(dict(frame=first_frame+n,**check))
                             box=checked_shot_crop(framing,face,width,height,n,frame_exclusions,first_frame,fps)
+                            if frame_exclusions is not source_exclusions:
+                                left,right=check['columns']
+                                if not left<=box[0]<box[0]+box[2]<=right:
+                                    raise ValueError('复核后的画面超出已核验字幕边界')
                         except ValueError as problem:
                             if (n!=0 or not guest_only or output_size!=(680,752) or not source_exclusions
                                     or '来源角标无法避开' not in str(problem)):raise

@@ -20,11 +20,21 @@ def setup():
 def test_grid_saves_one_row_alignment_without_moving_face():
     f,face,m,marks,immutable=setup()
     revised,proof=caption_grid(f,face,m,marks,immutable)
-    assert proof==dict(ocr_min=640,first_ink=642,original_edge=635,exclusive_edge=636)
+    assert proof==dict(ocr_min=640,first_ink=642,original_edge=635,exclusive_edge=636,columns=[0,1280])
     assert revised[1]==immutable[0] and marks[0][1]*720==635
     box=crop_box(face,1280,720,680/752,revised,(680,752))
     check_guest_crop(box,face,[face])
     assert box[1]+box[3]<=636
+
+
+def test_only_ink_in_the_locked_shot_can_reach_the_output():
+    f,face,m,marks,fixed=setup()
+    f[635,250:410]=[45,169,246]
+    assert not caption_grid(f,face,m,marks,fixed)
+    revised,proof=caption_grid(f,face,m,marks,fixed,(535,240,356,394))
+    assert proof['columns'][0]>410 and proof['columns'][1]>891
+    f[635,550:710]=[45,169,246]
+    assert not caption_grid(f,face,m,marks,fixed,(535,240,356,394))
 
 
 @pytest.mark.parametrize('case',['logo','too_low','missing','unknown','overlap','outline','already_clear'])

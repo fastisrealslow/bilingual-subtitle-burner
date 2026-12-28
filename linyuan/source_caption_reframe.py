@@ -97,7 +97,7 @@ def refit(marks, measurement, immutable, *, local_rows=(), height=0):
             else (l,t,r,b) for l,t,r,b in marks]
 
 
-def caption_grid(frame,face,measurement,marks,immutable):
+def caption_grid(frame,face,measurement,marks,immutable,locked_box=None):
     """Reclaim only a rounding loss on a measured, outlined gold subtitle.
 
     Called per frame on a second attempt. The same full face and its margin
@@ -120,7 +120,13 @@ def caption_grid(frame,face,measurement,marks,immutable):
     # Measure the actual first ink row, including on a frame that wasn't
     # sampled by OCR. Require a continuous black outline over the top strokes.
     lo=end-12
-    region=frame[lo:min(h,end+round(.07*h)),int(.14*w):int(.86*w)]
+    left,right=0,w
+    if locked_box is not None:
+        x,_,width,_=locked_box
+        if not 0<=x<x+width<=w:return
+        left=max(0,math.floor(x-.16*width))
+        right=min(w,math.ceil(x+1.16*width))
+    region=frame[lo:min(h,end+round(.07*h)),left:right]
     ink=cv2.inRange(cv2.cvtColor(region,cv2.COLOR_BGR2HSV),(12,130,165),(27,255,255))
     ys,xs=np.nonzero(ink)
     if len(ys)<.0006*w*h or np.ptp(xs)<.15*w or np.ptp(ys)<.025*h:return
@@ -131,5 +137,5 @@ def caption_grid(frame,face,measurement,marks,immutable):
     dark=region[top-3:top,columns].max(axis=2)<72
     if not (dark.sum(axis=0)>=1).mean()>=.8:return
     adjusted=[(0,end/h,1,1) if tuple(r)==tag else r for r in marks]
-    return adjusted,dict(first_ink=top+lo,ocr_min=round((min(previous)+.015)*h),
+    return adjusted,dict(first_ink=top+lo,ocr_min=round((min(previous)+.015)*h),columns=[left,right],
                          original_edge=at,exclusive_edge=end)
