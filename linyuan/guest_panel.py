@@ -402,7 +402,7 @@ def portrait_preview(src,start,duration,reference,models,threshold):
         cap.release()
 
 
-def clear_caption_band(original,output,tracking,region,caption_top):
+def clear_caption_band(original,output,tracking,region,caption_top,*,plain=False):
     """Fit a real, continuous guest shot above the captions without cropping the face."""
     import cv2
     import subprocess
@@ -429,6 +429,9 @@ def clear_caption_band(original,output,tracking,region,caption_top):
     filters=(f'scale={w}:{h}:flags=lanczos,setsar=1,split=2[fg][bg];'
              f'[bg]scale=68:76,gblur=sigma=3,scale=680:752[base];'
              f'[base][fg]overlay=(W-w)/2:0,setsar=1')
+    if plain:
+        filters=(f'scale={w}:{h}:flags=lanczos,setsar=1,'
+                 'pad=680:752:(ow-iw)/2:0:color=0x101c2b')
     try:
         subprocess.run(['ffmpeg','-v','error','-y','-i',str(original),'-an','-filter_complex',filters,
                         '-fps_mode','passthrough','-c:v','libx264','-preset','veryfast','-crf','17',
@@ -445,6 +448,58 @@ def clear_caption_band(original,output,tracking,region,caption_top):
         raise
     framing['caption_fit']=dict(active_size=[w,h],output_size=list(size),source_frames=tracking['frames'],
                                 verified_frames=tracking['frames'],method='uniform_caption_clearance')
+    if plain:framing['caption_fit']['background']='plain'
+
+
+def caption_retry(tracking,region,top,error):
+    """Only refit a fully tracked, moving guest after the usual refit fails."""
+    if not str(error).startswith('画内字幕在第 ') or '个抽检帧可能遮住人物面部' not in str(error):return
+    current=(tracking.get('framing') or {}).get('caption_fit') or {}
+    frames=tracking.get('frames')
+    if (tracking.get('passed') is not True or tracking.get('mode') or not frames
+            or any(tracking.get(k)!=frames for k in ('encoded_frames','decoded_frames','matched_frames'))
+            or tracking.get('other_face_frames') or (region.get('width'),region.get('height'))!=(680,752)
+            or current.get('method')!='uniform_caption_clearance' or current.get('background')
+            or current.get('verified_frames')!=frames or current.get('source_frames')!=frames
+            or current.get('output_size')!=[680,752] or top-region['y']<632):return
+    from copy import deepcopy
+    fresh=deepcopy(tracking)
+    proof=fresh['framing'].pop('caption_fit')
+    fresh['framing']['prior_caption_fit']=dict(proof,objection=str(error))
+    return fresh
+
+
+def verify_empty_footer(plate,tracking,region,caption_top):
+    """Require a real blank gap on every decoded frame of the neutral fit."""
+    import cv2
+    import hashlib
+    from pathlib import Path
+    fit=tracking['framing']['caption_fit']
+    width,height=fit['active_size']
+    top=caption_top-region['y']
+    frames=tracking['frames']
+    if not (fit.get('background')=='plain' and fit.get('method')=='uniform_caption_clearance'
+            and tracking.get('passed') is True and frames==tracking.get('matched_frames')
+            and frames==fit.get('verified_frames')==fit.get('source_frames') and frames>0
+            and (region['width'],region['height'])==(680,752)
+            and 620<=height<=top-12 and 0<top<752 and abs(width-height*680/752)<=1):
+        raise ValueError('缺少连续原画及字幕留白实测证据')
+    cap=cv2.VideoCapture(str(plate))
+    try:
+        for i in range(frames):
+            ok,image=cap.read()
+            if not ok or image.shape!=(752,680,3):raise ValueError('字幕留白复核缺帧')
+            # Four rows at the resampling boundary may contain compression
+            # noise. The remaining eight rows and the entire caption area
+            # must contain only the known pad colour, never source pixels.
+            rows=image[height+4:]
+            if cv2.countNonZero(cv2.inRange(rows,(31,16,4),(55,40,28)))!=rows.shape[0]*680:
+                raise ValueError('字幕带内存在非留白画面')
+        if cap.read()[0]:raise ValueError('字幕留白复核发现多余帧')
+    finally:
+        cap.release()
+    return dict(frames=frames,top=top,solid_from=height+4,
+                sha256=hashlib.sha256(Path(plate).read_bytes()).hexdigest())
 
 class PoseInterval:
     """Verify brief pose changes against two independent direct source observations.
