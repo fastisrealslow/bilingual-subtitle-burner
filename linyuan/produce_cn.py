@@ -8863,6 +8863,11 @@ def main():
             failure['category'] = failure_category(e)
             if hasattr(e,'source_gap'):
                 failure['source_gap']=e.source_gap
+            if failure['category']=='framing' and hasattr(e,'frame_obstruction'):
+                measured=e.frame_obstruction
+                failure['frame_obstruction']=measured
+                failure['reason']=(f"整段取景预检：源 {measured['source_time']:.2f}s，"
+                                   +measured['reason'])
             if (failure['category'] == 'framing' and not baseline_backup and not queued
                     and automatic_only() and profile() == TREATMENT and args.require_live_video
                     and args.speaker == '林园' and len(preselected_picks or []) == 1
