@@ -272994,7 +272994,8 @@
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "bilibili_search:BV1Ph4y1K7wx",
@@ -273018,7 +273019,40 @@
     "basis": "unknown"
    },
    "publish_time": "2023-09-02T01:56:14+00:00",
-   "production_dispatch_run_id": 52353452093
+   "production_dispatch_run_id": 52353452093,
+   "production_failure_summary": {
+    "slug": "ly-1228-1b77ca",
+    "run_id": 52353452093,
+    "artifact_id": 18074354816,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d3ead8ca382970cb670f3d832adbba3d1854f64d70f6d271672e141c1239ac1b",
+     "duration_sec": 94.4,
+     "resolution": {
+      "width": 1920,
+      "height": 960,
+      "short_edge": 960
+     },
+     "source_url": "https://www.bilibili.com/video/BV1Ph4y1K7wx"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（句3）有理由（句1举例、句4进一步解释），结尾句4自然收束，结构完整。；原文问题：[[\"要不，五老的都贪，人家说多少，那回报他都去弄，那一定要死。\", \"「五老的都贪」中「五老」语义不明，可能为「无脑的」或其他同音词，影响对理由的理解。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52353452093,
+    "artifact_id": 18074354816,
+    "name": "production-reject-ly-1228-1b77ca",
+    "retained": true
+   },
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（句3）有理由（句1举例、句4进一步解释），结尾句4自然收束，结构完整。；原文问题：[[\"要不，五老的都贪，人家说多少，那回报他都去弄，那一定要死。\", \"「五老的都贪」中「五老」语义不明，可能为「无脑的」或其他同音词，影响对理由的理解。\"]]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   }
  ],
  "makeup_receipts": {
@@ -439879,6 +439913,13 @@
    "video_id": "BV1QM4m117Yb",
    "ts": 1798481620,
    "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+  },
+  {
+   "slug": "ly-1228-1b77ca",
+   "key": "bilibili_search:BV1Ph4y1K7wx",
+   "video_id": "BV1Ph4y1K7wx",
+   "ts": 1798482210,
+   "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（句3）有理由（句1举例、句4进一步解释），结尾句4自然收束，结构完整。；原文问题：[[\"要不，五老的都贪，人家说多少，那回报他都去弄，那一定要死。\", \"「五老的都贪」中「五老」语义不明，可能为「无脑的」或其他同音词，影响对理由的理解。\"]]"
   }
  ],
  "reviewed_third_video_0910": {
