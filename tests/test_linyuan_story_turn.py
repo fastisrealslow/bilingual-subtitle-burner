@@ -114,3 +114,20 @@ def test_complete_followup_between_two_disputed_turns(bad):
     if result:
         assert result[0]==rows[1:-1]
         assert result[1]['story_selection']['transcript_sha256']==digest(''.join(lines[1:-1]))
+
+
+def test_repeated_followup_retains_whole_first_answer_and_never_deletes_conditions():
+    def run(next_question='后来关于这家企业还有了解过吗？',answer='我后来了解过另一家公司。',gap=1.5):
+        text=['您是什么时候买过茅台的股票？','我们在十几年前就买过茅台的股票。',
+              '我还去他们的生产车间看过好几次。','那后来了解过吗？',next_question,answer]
+        rows=[dict(start=i*10,end=i*10+10-gap,text=t) for i,t in enumerate(text)]
+        claim=dict(version=VERSION,subject_quote=text[0],event_quote=text[1],detail_quote=text[2],
+                   kind='company_case',transcript_sha256=digest(''.join(text)))
+        pick=dict(start=0,end=5,story_selection=claim,selection_method='source_question_answer_v2')
+        return recover(rows,pick,[dict(quote=answer)])
+    retained,pick=run()
+    assert len(retained)==3 and pick['end']==2
+    assert not run(gap=.1)
+    assert not run(next_question='不过您这个说法有个问题。')
+    assert not run(next_question='后来又去别的地方看过吗？')
+    assert not run(answer='不过刚才我说错了，应该是去年。')
