@@ -1,0 +1,197 @@
+name: Verify the fixed subject window on all original frames before using portrait subtitles
+on:
+  push:
+    branches: ['lab/interview-review-1228-40framed']
+    paths: ['.github/workflows/geometry-40framed.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  isolated:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      max-parallel: 6
+      fail-fast: false
+      matrix:
+        include: [{"slug":"ly-story-replay-3c1ab05bbe","url":"https://www.bilibili.com/video/BV17ayUYHEgh","prior":"52326129067","title":"10月25日林园：牛市初期怎么买？买什么？","platform":"bilibili","digest":"0ec00c73d98d3ed9674d9ffdb4389414ac63a7e8ae30577306cd2e788e3cbe6b","profile":"field-story-v1","layout":"landscape"}]
+    name: Field ${{ matrix.slug }}
+    defaults:
+      run:
+        working-directory: linyuan
+    env:
+      REQUESTED_TEXT_MODEL: default
+      RUN_SOURCE: ${{ matrix.url }}
+      RUN_SLUG: ${{ matrix.slug }}
+      RUN_SPEAKER: 林园
+      RUN_OCCASION: ${{ matrix.title }}
+      RUN_SOURCE_PLATFORM: ${{ matrix.platform }}
+      RUN_REVIEWED_PARTS: ''
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      EXPECTED_DIGEST: ${{ matrix.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 安装 ffmpeg 与中文字体
+        id: media_setup
+        timeout-minutes: 15
+        run: bash ci_install_media_tools.sh
+
+      - name: 读取并校验发布历史
+        id: publication_history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python publication_history.py --out _publication_state.json
+
+      - name: 安装素材质检依赖
+        run: |
+          python -m pip install --upgrade pip
+          # opencv 必须锁 <5：OpenCV 5.0 移除了 cv2.CascadeClassifier，会静默打断封面人脸检测
+          # （2026-09-01 实测：装到 5.0.0 后人脸检测全失败，封面退化成取第一帧）
+          pip install yt-dlp pillow 'opencv-python<5' rapidocr-onnxruntime==1.4.4 jieba setuptools==80.9.0
+
+      - name: 核对新源及旧任务重试的已知准入限制
+        id: source_admission
+        run: python source_admission_guard.py
+
+      - name: 缓存 CPU 本地人物模型
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+
+      - name: 生成母片下载缓存键
+        id: source_cache_key
+        run: |
+          python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+
+      - name: 恢复同源未完成下载
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.source_cache_key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-download-v1-${{ steps.source_cache_key.outputs.key }}-
+
+      - name: 下载缓存被淘汰时恢复独立母片检查点
+        if: contains(env.RUN_SOURCE, 'bilibili.com/video/BV')
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python mother_media_cache.py --source "$RUN_SOURCE"
+
+      - name: 取源
+        id: src
+        # Long sources in #675/#678/#680 were progressing at the old 20m cutoff.
+        # Preserve the same highest-quality stream and checkpoints across retries.
+        timeout-minutes: 65
+        env:
+          SOURCE: ${{ env.RUN_SOURCE }}
+          BILIBILI_COOKIES: ${{ contains(env.RUN_SOURCE, 'bilibili.com/video/BV') && secrets.BILIBILI_COOKIES || '' }}
+          # 下载和投稿共用同一份登录态；有登录态时 B站可取得 720/1080P，
+          # 未配置时下载器仍会选择匿名可用的最高画质。
+        run: |
+          set -euo pipefail
+          if [[ "$SOURCE" == "https://github.com/$GITHUB_REPOSITORY/releases/download/"* ]]; then
+            GH_TOKEN="${{ github.token }}" python3 private_delivery.py
+            echo "path=_src/video.mp4" >> "$GITHUB_OUTPUT"
+          elif [[ "$SOURCE" =~ bilibili\.com/video/BV ]]; then
+            # B站 API 在 GitHub runner 上反而通（监控每天在调），
+            # yt-dlp 裸请求会被 412，走自己的指纹会话下载器
+            mkdir -p _src
+            python3 -u ci_fetch_bilibili.py --url "$SOURCE" --out _src/video.mp4 \
+              --budget-seconds 3600 \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ yicai\.com/video/ ]]; then
+            python3 ci_fetch_yicai.py --url "$SOURCE" --out _src/video.mp4
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ ^https?:// ]]; then
+            mkdir -p _src
+            python3 -u ci_fetch_generic.py --url "$SOURCE" --directory _src \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json" \
+              --github-output "$GITHUB_OUTPUT"
+          else
+            [ -f "$SOURCE" ] || { echo "::error::找不到 $SOURCE"; exit 1; }
+            echo "path=$SOURCE" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 素材质量门禁
+        id: source_gate
+        env:
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+        run: |
+          set -euo pipefail
+          # 所有渠道都确认音视频轨、时长漂移与头尾可解码；
+          # 避免 DASH/HLS 合流“命令成功但下到半截”继续进 ASR。
+          python3 ci_fetch_bilibili.py --validate-only "${{ steps.src.outputs.path }}" \
+            --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+          python3 -u produce_cn.py \
+            --source "${{ steps.src.outputs.path }}" \
+            --slug "${{ env.RUN_SLUG }}" \
+            --speaker "${{ env.RUN_SPEAKER }}" \
+            --source-check-only \
+            --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: Match the original source bytes
+        run: |
+          python -c 'import json,os; report=json.load(open("deliver/"+os.environ["RUN_SLUG"]+"/_tmp/source_quality.json")); assert report["source_sha256"]==os.environ["EXPECTED_DIGEST"]'
+
+      - name: Track every original frame with unchanged identity and overlay tests
+        env:
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+          SOURCE_MEDIA: ${{ steps.src.outputs.path }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import cv2,os,json,subprocess
+          import produce_cn as pc,live_tracking as lt
+          path=Path(os.environ['SOURCE_MEDIA'])
+          work=Path('deliver')/os.environ['RUN_SLUG']/'_tmp'
+          out=Path('measurement')
+          out.mkdir()
+          info=json.loads((work/'source_quality.json').read_text())
+          marks=pc.selected_segment_exclusions(path,2666.52,87.84,work/'corners',info['detected_corner_logos'],[])
+          ref=pc._download_speaker_reference('林园',work)
+          def overlays(frame,index):
+              return pc.selected_frame_logos(frame,work/'corners',index,shot_local=True)
+          import source_edge_hold as hold
+          original=hold.bottom_window
+          def checked(face,prev,size,marks,**kwargs):
+              result=original(face,prev,size,marks,**kwargs)
+              if not result:
+                  print("CHECK no edge",list(map(float,face[:15])),prev,kwargs)
+              return result
+          hold.bottom_window=checked
+          track=work/'track.mp4'
+          try:
+              result=lt.render_tracked(path,2666.52,87.84,track,ref,pc._local_face_models(),pc.LOCAL_FACE_COSINE_THRESHOLD,
+                  guest_only=True,output_size=(680,752),keep_source_edge=True,exclusions=marks,overlay_probe=overlays,reference_samples=lt.source_reference_samples(work,info))
+          except ValueError as e:
+              print('CHECK failure',str(e),getattr(e,'frame_obstruction',{}))
+              raise
+          holds=result.get('retained_source_bottom',[])
+          print('CHECK source',result['matched_frames'],result['frames'],len(holds))
+          assert all(r['box'][1]+r['box'][3]==720 for r in holds)
+          subprocess.run(['ffmpeg','-v','error','-ss','40','-i',str(track),'-t','5','-an','-c:v','libx264',str(out/'motion.mp4')],check=True)
+          from presentation import PORTRAIT_LARGE_LIVE_REGION as region,portrait_review_layout
+          from portrait_replay import validate_enlargement
+          active={**region,'x':0,'y':0}
+          pc.verify_live_region_after_render(track,live_region=active)
+          caption=portrait_review_layout('contrast',region)
+          meta=validate_enlargement(track,active,(0,0,680,752),region,caption_top=caption['subtitle_region']['y'],tracking=result)
+          print("CHECK portrait",meta)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: readout-native-motion
+          path: |
+            linyuan/measurement/
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/track.json
+          retention-days: 1
