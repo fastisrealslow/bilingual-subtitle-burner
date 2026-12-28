@@ -478,6 +478,43 @@ def bind_evidence(item, units, join_spans=()):
     return {**item, 'evidence':groups}
 
 
+def adjacent_guest_sentence(title,claim,units,guest_ids,focus_ids):
+    """Find a unique two-line guest sentence already quoted in the shared claim.
+
+    Multiple drafts can share four evidence ids. A draft quoting a line break
+    sometimes gets only the final line. Limit the lookup to the same speaker,
+    an adjacent line, and the same sentence. This proposes evidence only.
+    """
+    body=compact(str(title or '').split('：',1)[-1])
+    if len(body)<14 or body not in compact(claim):return
+    from difflib import SequenceMatcher
+    matches=[]
+    for i in range(1,len(units)):
+        span=(i-1,i)
+        if not set(span)<=set(guest_ids) or len(set(span)&set(focus_ids))!=1:continue
+        a,b=units[i-1],units[i]
+        if (not a.endswith(('，',',')) or not b.endswith(('。','！','!'))
+                or re.search('[。？！?!]',a+b[:-1])):continue
+        left,right=compact(a),compact(b)
+        raw=left+right
+        if len(raw)-len(body)>8 or min(len(left),len(right))<6:continue
+        edits=SequenceMatcher(None,raw,body,autojunk=False).get_opcodes()
+        gaps=0
+        for tag,x,y,_,_ in edits:
+            if tag=='equal':continue
+            if tag!='delete':break
+            # Only introductory speech particles or individual fillers.
+            if x==0 and re.fullmatch(r'(?:你想吧|你看|我说|所以|其实|那么)?(?:当你|你|我)?',raw[x:y]):
+                if y>len(left)-6:break
+                continue
+            if (raw[x:y] not in ('啊','呀','嗯','呃','那','是') or y==len(raw)
+                    or raw[x-1] in '不没非只还但就' or raw[y] in '不没非'):break
+            gaps+=1
+        else:
+            if gaps<=2:matches.append(list(span))
+    if len(matches)==1:return matches[0]
+
+
 def bind_guest_candidate(item, raw_focus, units, subjects, guest_ids):
     raw=item.get('a_focus',raw_focus)
     if not isinstance(raw,dict):raise ValueError('候选缺少自己的原文判断')
@@ -519,6 +556,14 @@ def bind_guest_candidate(item, raw_focus, units, subjects, guest_ids):
                 result=recovered
                 result['source_word_boundary_completion']=dict(word=word,source_ids=span,
                     raw_evidence_ids=unique,completed_evidence_ids=completed)
+    if not result['subject'] and 'a_focus' not in item:
+        pair=adjacent_guest_sentence(item.get('title'),claim,units,guest_ids,unique)
+        if pair:
+            proposal=bind_candidate(item,dict(claim=claim,evidence_ids=pair),units,subjects,
+                                    join_spans=split_spans(pair))
+            if proposal['subject']:
+                result=proposal
+                result['adjacent_guest_evidence']=dict(shared_ids=unique,source_ids=pair)
     if unique!=ids:result['evidence_id_normalization']=dict(raw=ids,unique=unique)
     return result
 

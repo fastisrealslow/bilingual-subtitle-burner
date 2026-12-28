@@ -8864,9 +8864,10 @@ def main():
             checkpoint()
             # Append at most one retry. Preserve every original candidate's
             # priority, part number, and whole-question review.
-            if (answer_route and not intro_attempted and not queued and ci not in turn_cues
+            if (answer_route and not intro_attempted and ci not in turn_cues
                     and (baseline_backup or profile()!=TREATMENT)
-                    and len(preselected_picks or [])==1 and not metas
+                    and len(preselected_picks or [])==1 and (not metas or transcript_retry)
+                    and (not output_limit or len(metas)<output_limit)
                     and str(e).startswith(('成片动态窗口目标人物不足5/6帧：','独立文案重试未获有效结果'))):
                 from interview_opening import recover as recover_opening
                 try:
