@@ -123,3 +123,39 @@ def test_tampered_peak_attribution_is_rejected():
                         ('windows',[[100,.95],[100.03,.93]]),('windows',[[100,.99],[100,.99]])]:
         with pytest.raises(ValueError,match='invalid paired'):
             same_event.select([],dict(evidence,window_support=[dict(pair,**{field:value})]))
+
+
+def test_measured_question_after_pause_does_not_inherit_previous_speaker():
+    parts=['您是什么时候开始关注贵州茅台这家企业的？','我在十多年前就买过茅台的股票。',
+           '后来我又去公司做过好几次调研。']
+    rows=[dict(start=i*10,end=(i+1)*10,text=t) for i,t in enumerate(parts)]
+    text=''.join(parts)
+    span=dict(start=0,end=30,kind='company_case',text_sha=digest(text),
+              quotes=[[text.index(q),text.index(q)+len(q)] for q in parts])
+    match=evidence(rows,span,dict(start=20,end=50,hits=[[20,.91]]*10))
+    other=[dict(start=7,end=18,text='这就是上一个话题。嗯，')]+[
+        dict(c,start=c['start']+20,end=c['end']+20) for c in rows]
+    assert select(other,match)['start']==1
+    for altered in [dict(end=19.8),dict(text='上一个问题还没说完，'),dict(end=12)]:
+        with pytest.raises(ValueError):
+            select([dict(other[0],**altered)]+other[1:],match)
+    with pytest.raises(ValueError):
+        select(other,dict(match,start=20.4,hits=[[20.4,.94]]*10))
+
+
+def test_only_an_exact_timed_quote_can_survive_a_merged_interjection():
+    parts=['您是从什么时候开始关注贵州茅台这家企业的？','我在十多年前就买过茅台的股票。',
+           '我那时候去过公司调研好几次。','我还看过他们的生产线。']
+    rows=[dict(start=i*10,end=(i+1)*10,text=t) for i,t in enumerate(parts)]
+    text=''.join(parts)
+    span=dict(start=0,end=40,kind='company_case',text_sha=digest(text),
+              quotes=[[text.index(q),text.index(q)+len(q)] for q in parts[:3]])
+    match=evidence(rows,span,dict(start=10,end=50,hits=[[10,.95]]*10))
+    other=[dict(c,start=c['start']+10,end=c['end']+10) for c in rows]
+    other[2]['text']=other[2]['text'].rstrip('。')
+    other[3]['text']='哦，'+other[3]['text']
+    assert select(other,match)['story_selection']['detail_quote']==other[2]['text']
+    for change in [dict(end=39),dict(text='我那时候去过别的公司调研好几次')]:
+        altered=other[:2]+[dict(other[2],**change)]+other[3:]
+        with pytest.raises(ValueError):
+            select(altered,match)
