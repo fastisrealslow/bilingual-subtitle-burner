@@ -272961,7 +272961,40 @@
     "basis": "unknown"
    },
    "publish_time": "2024-07-05T12:26:11+00:00",
-   "production_dispatch_run_id": 52353413676
+   "production_dispatch_run_id": 52353413676,
+   "production_failure_summary": {
+    "slug": "ly-1228-fe9b24",
+    "run_id": 52353413676,
+    "artifact_id": 18073673493,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "b725ba951d0a578406c42115f7b0e2b5cbf14706644a2b5d5dc1cee6cf0a9954",
+     "duration_sec": 59.63,
+     "resolution": {
+      "width": 1920,
+      "height": 886,
+      "short_edge": 886
+     },
+     "source_url": "https://www.bilibili.com/video/BV1QM4m117Yb"
+    },
+    "failures": [
+     {
+      "stage": "editorial-selection",
+      "reason": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52353413676,
+    "artifact_id": 18073673493,
+    "name": "production-reject-ly-1228-fe9b24",
+    "retained": true
+   },
+   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1Ph4y1K7wx",
@@ -439839,6 +439872,13 @@
    "video_id": "http://f.video.weibocdn.com/o0/RoSNr8Dnlx08AFpFTURG0104120u76px0E0b0.mp4",
    "ts": 1798449004,
    "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点完整（句5-8），理由充分（句9-26），以'一有竞争，就有风险，风险是来源于竞争'自然收束，构成完整表达。；原文问题：[[\"就行业的这个，它不见代，不见得代表这个，你能赚到钱。\", \"'它不见代'疑似'它不见得'的识别错误，'不见代'不是常见搭配，影响该句理解。\"], [\"下来，三星大概占百分之十，还有欧欧州几个小企业。\", \"'欧欧州'疑似'欧洲'的识别错误，多出一个字，虽不影响整体理解但属明显异常。\"]]"
+  },
+  {
+   "slug": "ly-1228-fe9b24",
+   "key": "bilibili_search:BV1QM4m117Yb",
+   "video_id": "BV1QM4m117Yb",
+   "ts": 1798481620,
+   "error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复"
   }
  ],
  "reviewed_third_video_0910": {
