@@ -7531,8 +7531,26 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     clear_caption_band(tracked,adjusted,tracking,region,caption['subtitle_region']['y'])
                     verify_live_region_after_render(adjusted,live_region=tracked_region)
                     verify_prepared_live_motion(adjusted,work/f'tracked-motion-clear{suffix}{n}.json')
-                    validate_enlargement(adjusted,tracked_region,(0,0,region['width'],region['height']),
-                                         region,caption_top=caption['subtitle_region']['y'],tracking=tracking)
+                    try:
+                        validate_enlargement(adjusted,tracked_region,(0,0,region['width'],region['height']),
+                                             region,caption_top=caption['subtitle_region']['y'],tracking=tracking)
+                    except ValueError as failed_fit:
+                        if (not automatic_only() or len(picks)!=1 or speaker!='林园'
+                                or os.environ.get('REPAIR_BVID')):raise
+                        from guest_panel import caption_retry
+                        top=caption['subtitle_region']['y']
+                        revised=caption_retry(tracking,region,top,failed_fit)
+                        if not revised:raise
+                        # Rebuild from the original silent plate. Reserve a
+                        # larger gap; recheck the actual pixels at the real top.
+                        adjusted=tracked.with_name(tracked.stem+'-plain.mp4')
+                        clear_caption_band(tracked,adjusted,revised,region,top-4,plain=True)
+                        verify_live_region_after_render(adjusted,live_region=tracked_region)
+                        verify_prepared_live_motion(adjusted,work/f'tracked-motion-plain{suffix}{n}.json')
+                        validate_enlargement(adjusted,tracked_region,(0,0,region['width'],region['height']),
+                                             region,caption_top=top,tracking=revised)
+                        tracking=revised
+                        print('[字幕留白] 同一原画重新留出字幕带，通过完整画面复核',flush=True)
                     from batch_delivery import write_json
                     write_json(adjusted.with_suffix('.json'),tracking)
                     tracked=adjusted

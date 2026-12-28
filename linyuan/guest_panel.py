@@ -402,7 +402,7 @@ def portrait_preview(src,start,duration,reference,models,threshold):
         cap.release()
 
 
-def clear_caption_band(original,output,tracking,region,caption_top):
+def clear_caption_band(original,output,tracking,region,caption_top,*,plain=False):
     """Fit a real, continuous guest shot above the captions without cropping the face."""
     import cv2
     import subprocess
@@ -429,6 +429,9 @@ def clear_caption_band(original,output,tracking,region,caption_top):
     filters=(f'scale={w}:{h}:flags=lanczos,setsar=1,split=2[fg][bg];'
              f'[bg]scale=68:76,gblur=sigma=3,scale=680:752[base];'
              f'[base][fg]overlay=(W-w)/2:0,setsar=1')
+    if plain:
+        filters=(f'scale={w}:{h}:flags=lanczos,setsar=1,'
+                 'pad=680:752:(ow-iw)/2:0:color=0x101c2b')
     try:
         subprocess.run(['ffmpeg','-v','error','-y','-i',str(original),'-an','-filter_complex',filters,
                         '-fps_mode','passthrough','-c:v','libx264','-preset','veryfast','-crf','17',
@@ -445,6 +448,25 @@ def clear_caption_band(original,output,tracking,region,caption_top):
         raise
     framing['caption_fit']=dict(active_size=[w,h],output_size=list(size),source_frames=tracking['frames'],
                                 verified_frames=tracking['frames'],method='uniform_caption_clearance')
+    if plain:framing['caption_fit']['background']='plain'
+
+
+def caption_retry(tracking,region,top,error):
+    """Only refit a fully tracked, moving guest after the usual refit fails."""
+    if not str(error).startswith('画内字幕在第 ') or '个抽检帧可能遮住人物面部' not in str(error):return
+    current=(tracking.get('framing') or {}).get('caption_fit') or {}
+    frames=tracking.get('frames')
+    if (tracking.get('passed') is not True or tracking.get('mode') or not frames
+            or any(tracking.get(k)!=frames for k in ('encoded_frames','decoded_frames','matched_frames'))
+            or tracking.get('other_face_frames') or (region.get('width'),region.get('height'))!=(680,752)
+            or current.get('method')!='uniform_caption_clearance' or current.get('background')
+            or current.get('verified_frames')!=frames or current.get('source_frames')!=frames
+            or current.get('output_size')!=[680,752] or top-region['y']<632):return
+    from copy import deepcopy
+    fresh=deepcopy(tracking)
+    proof=fresh['framing'].pop('caption_fit')
+    fresh['framing']['prior_caption_fit']=dict(proof,objection=str(error))
+    return fresh
 
 class PoseInterval:
     """Verify brief pose changes against two independent direct source observations.
