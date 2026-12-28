@@ -2446,6 +2446,37 @@ def retained_person_cover(meta):
         return False
 
 
+def _reverse_closeup_evidence(context, proof, fps):
+    """Validate multi-shot evidence at packaging, scheduling and publication."""
+    if proof.get('engine')!='independent_shots_yunet_sface_cpu':return False
+    shots=[r for r in context['roles'] if r['role']!='source_illustration']
+    guests=[r for r in shots if r['role']=='guest']
+    hosts=[r for r in shots if r['role']=='participant']
+    if (not 5<=len(shots)<=13 or len(guests)<3 or len(hosts)<2
+            or sum(r['peak']>=.50 for r in guests)<2
+            or any(x['role']==y['role'] for x,y in zip(shots,shots[1:]))):return False
+    def independent(r,n):
+        return (r['supporting_shots']==len(r['per_shot_support'])==n
+                and .45<=r['minimum_support']<=1.00001
+                and min(r['per_shot_support'])>=r['minimum_support']
+                and -1.00001<=r['max_opposite']<.45 and .1<=r['minimum_margin']<=2.00001)
+    for row in shots:
+        total=row['end_frame']-row['start_frame']
+        if not .65*fps<=total or not independent(row,len(guests if row['role']=='guest' else hosts)-1):
+            return False
+        if row['role']=='guest':
+            hits=row['direct_matches']
+            if (not .25<=row['minimum_direct']<=row['peak']<=1.00001 or row['peak']<.45
+                    or not max(.15*total,6)<=hits<=total or len(row['direct_by_third'])!=3
+                    or min(row['direct_by_third'])<1 or sum(row['direct_by_third'])!=hits):return False
+        elif row['role']!='participant' or not -1.00001<=row['peak']<.25:return False
+    checks=context['jpeg_checks']
+    return (len(checks)==6 and len({r['jpeg_sha256'] for r in checks})==6
+            and all(re.fullmatch('[0-9a-f]{64}',r['jpeg_sha256'])
+                    and abs(r['frame']+.5-t*fps)<1e-6 and independent(r,len(guests)-1)
+                    for r,t in zip(checks,context['target_sample_times'])))
+
+
 def _cropped_interview_samples(meta, proof, sha):
     """Require the same whole-file audit for a native crop as for a card.
 
@@ -2456,12 +2487,14 @@ def _cropped_interview_samples(meta, proof, sha):
     context=meta.get('interview_context') or {}
     layout=meta.get('layout_proof') or {}
     if not isinstance(context,dict) or not isinstance(layout,dict):return False
-    if (meta.get('render_mode')!='crop' or meta.get('editorial_profile')!=experiment.TREATMENT
+    reverse=context.get('engine')=='independent_shots_yunet_sface_cpu'
+    if (meta.get('render_mode')!='crop'
+            or meta.get('editorial_profile')!=(experiment.BASELINE if reverse else experiment.TREATMENT)
             or layout.get('mode')!='landscape' or layout.get('subtitle_position')!='dedicated_footer'
             or proof.get('sampling_scope')!='verified_guest_turns'
             or proof.get('same_person_frames')!=[1,2,3,4,5,6]
             or proof.get('different_person_frames') or proof.get('uncertain_frames')
-            or context.get('engine')!='alternating_closeups_yunet_sface_per_frame_cpu'
+            or (not reverse and context.get('engine')!='alternating_closeups_yunet_sface_per_frame_cpu')
             or context.get('mode')!='verified_interview_context_v1'
             or context.get('media_sha256')!=sha
             or not all(re.fullmatch('[0-9a-f]{64}',str(h)) for h in
@@ -2481,8 +2514,18 @@ def _cropped_interview_samples(meta, proof, sha):
         others=[r for r in context['roles'] if r['role']=='participant']
         if not 2<=len(others)==len(turns)<=6 or turns[0][0]!=0:return False
         fps=n/duration
+        if reverse and not _reverse_closeup_evidence(context,proof,fps):return False
+        last=0
         for r,(a,b) in zip(others,turns):
             lo,hi=r['start_frame']/fps,r['end_frame']/fps
+            if reverse:
+                # A camera can show a listener. Each verified host shot must
+                # still overlap a separate word-aligned question substantially.
+                if not (last<=a<b<=duration+.1 and min(hi-lo,b-a)>=.65
+                        and min(b,hi)-max(a,lo)>=max(.65,.65*min(hi-lo,b-a))):
+                    return False
+                last=b
+                continue
             if not (0<=a<b<=duration+.1 and min(hi-lo,b-a)>=.65
                     and max(abs(a-lo),abs(b-hi))<=.8 and min(b,hi)-max(a,lo)>=.64*(b-a)):
                 return False
@@ -2522,7 +2565,11 @@ def final_person_verified(meta, *, delivery=False):
         if (not live and proof.get('sampling_scope')!='whole_timeline'
                 and not _cropped_interview_samples(meta,proof,sha)):
             return False
-        return (proof.get('engine')=='opencv_yunet_sface_cpu'
+        engine_ok=(proof.get('engine')=='opencv_yunet_sface_cpu'
+                   or (not live and proof.get('sampling_scope')=='verified_guest_turns'
+                       and proof.get('engine')=='independent_shots_yunet_sface_cpu'
+                       and (meta.get('interview_context') or {}).get('engine')==proof.get('engine')))
+        return (engine_ok
                 and (proof.get('motion') or {}).get('passed') is True
                 and not final_live_identity_error(dict(meta,render_mode='live_video_card')))
     except (KeyError, TypeError, ValueError, AttributeError):
