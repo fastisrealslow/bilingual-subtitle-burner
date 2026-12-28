@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798420516,
+  "updated_at": 1798420674,
   "inventory_updated_at": 1798420505,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9041,
+      "shortfall": 959
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 24,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -962,7 +962,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798420513,
+    "updated_at": 1798420672,
     "records": 25802,
     "video_records": 23105,
     "initial_candidates": 240,
@@ -1073,7 +1073,7 @@
   },
   "counts": {
     "complete": 276,
-    "failed": 4210,
+    "failed": 4211,
     "paused": 12,
     "interrupted": 51,
     "excluded": 143,
@@ -1081,8 +1081,7 @@
     "experiment_fallback": 219,
     "ready": 218,
     "retry_queued": 8,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -94359,11 +94358,11 @@
     },
     {
       "slug": "ly-1228-3f2dee",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原始素材短边 360 < 480（640x360），画质不达标",
       "signature": {
         "ts": 1798420067,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94377,8 +94376,8 @@
     },
     {
       "slug": "ly-1228-06c384",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1798420082,
         "failed": null,
@@ -94391,7 +94390,7 @@
       "run_id": 52199945275,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52199945275",
       "run_started_at": "2026-12-28T01:08:02Z",
-      "run_updated_at": "2026-12-28T01:08:26Z"
+      "run_updated_at": "2026-12-28T01:16:02Z"
     }
   ],
   "runs": {
@@ -147008,17 +147007,6 @@
       "run_number": 8148,
       "display_title": "中文源出片 · ly-1228-425ddb"
     },
-    "ly-1228-06c384": {
-      "id": 52199945275,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-28T01:08:02Z",
-      "updated_at": "2026-12-28T01:08:26Z",
-      "run_started_at": "2026-12-28T01:08:02Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52199945275",
-      "run_number": 8150,
-      "display_title": "中文源出片 · ly-1228-06c384"
-    },
     "ly-1228-3f2dee": {
       "id": 52199915035,
       "status": "completed",
@@ -147029,6 +147017,34 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52199915035",
       "run_number": 8149,
       "display_title": "中文源出片 · ly-1228-3f2dee"
+    },
+    "ly-1228-06c384": {
+      "id": 52199945275,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-28T01:08:02Z",
+      "updated_at": "2026-12-28T01:16:02Z",
+      "run_started_at": "2026-12-28T01:08:02Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52199945275",
+      "run_number": 8150,
+      "display_title": "中文源出片 · ly-1228-06c384"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 22,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.13636363636363635,
+    "required_at_current_total": 14,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-21T01:17:54+00:00",
+      "end": "2026-12-28T01:17:54+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 1
   }
 }
