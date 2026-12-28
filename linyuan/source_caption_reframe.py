@@ -95,3 +95,41 @@ def refit(marks, measurement, immutable, *, local_rows=(), height=0):
     return [(0,edge,1,1) if (l==0 and r==1 and b==1 and t<edge and
             (l,t,r,b) not in fixed and any(abs(t-y)<1.e-8 for y in prior))
             else (l,t,r,b) for l,t,r,b in marks]
+
+
+def caption_grid(frame,face,measurement,marks,immutable):
+    """Reclaim only a rounding loss on a measured, outlined gold subtitle.
+
+    Called per frame on a second attempt. The same full face and its margin
+    must fit. Never move a logo, panel, unknown line or original exclusion.
+    """
+    import numpy as np
+    import cv2
+    h,w=frame.shape[:2]
+    edge,previous=measurement
+    if not (600<=h<=1080 and w>h and len(previous)>=4):return
+    at=round(edge*h)
+    # An odd padded edge snaps down to the previous even y. Only test
+    # the next even line, still >=4 pixels clear of every OCR box.
+    end=at+1
+    if (at%2!=1 or abs(edge*h-at)>1e-5 or not .81*h<at<.94*h
+            or not at-1<float(face[1]+face[3])+2<=end
+            or (min(previous)+.015)*h<end+4-1.e-6):return
+    tag=(0,edge,1,1)
+    if tag not in map(tuple,marks) or tag in map(tuple,immutable):return
+    # Measure the actual first ink row, including on a frame that wasn't
+    # sampled by OCR. Require a continuous black outline over the top strokes.
+    lo=end-12
+    region=frame[lo:min(h,end+round(.07*h)),int(.14*w):int(.86*w)]
+    ink=cv2.inRange(cv2.cvtColor(region,cv2.COLOR_BGR2HSV),(12,130,165),(27,255,255))
+    ys,xs=np.nonzero(ink)
+    if len(ys)<.0006*w*h or np.ptp(xs)<.15*w or np.ptp(ys)<.025*h:return
+    top=int(ys.min())
+    if not end+6<=top+lo<=end+10:return
+    columns=np.where(ink[top:top+2].any(axis=0))[0]
+    if len(columns)<6:return
+    dark=region[top-3:top,columns].max(axis=2)<72
+    if not (dark.sum(axis=0)>=1).mean()>=.8:return
+    adjusted=[(0,end/h,1,1) if tuple(r)==tag else r for r in marks]
+    return adjusted,dict(first_ink=top+lo,ocr_min=round((min(previous)+.015)*h),
+                         original_edge=at,exclusive_edge=end)

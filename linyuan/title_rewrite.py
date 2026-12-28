@@ -323,6 +323,23 @@ def guest_evidence_ids(units, roles, speaker='林园'):
             if role=='guest' and i not in blocked and evidence_usable(units[i])]
 
 
+def _reply_after_polar_question(question,following):
+    """End a sticky exclusion, without assigning the answer to a speaker."""
+    if not re.search(r'(?:对不对|是不是|对吗|是吗|有没有道理|是否正确)[？?][”’」』"]?\s*$',question):
+        return False
+    if not following:return False
+    # A bare agreement, a recap or another question cannot change the turn.
+    # Read through the first sentence only, across at most two caption lines.
+    statement=re.match(r'^([^。？！?!]{1,82})。',''.join(following[:2]).strip())
+    if not statement or re.search(r'[?？]|您|请问|请教|您?的意思|总结|也就是说|主持人|我理解|我来|我再|听懂|各位|林总|老师|您看|那你|你说',statement[1]):
+        return False
+    claim=re.fullmatch(r'(?:嗯[，,]?)?(?:(?:不对|对|是|不是|没错|有道理)(?:着)?(?:的)?[啊呀吧呢]?[，,]){1,3}(.+)',statement[1])
+    if not claim or not re.search('[，,]',following[0]):return False
+    text=compact(claim[1])
+    return (len(text)>=6 and not re.search('请|为什么|怎么|是不是|能不能|对不对|意思是|是否|吗|呢',text)
+            and bool(re.search('还是|就是|关键|取决于|因为|在于|不能|应该|必须|需要|实际上|主要|认为|其实|首先|最终',text)))
+
+
 def explicit_host_cues(units):
     """Exclude explicit questions/summaries; this never certifies a guest cue."""
     markers=re.compile(r'(?:您|你)(?:觉得|认为|怎么看|看好哪个)|你们.*(?:可能|会|如何|怎么)'
@@ -343,6 +360,8 @@ def explicit_host_cues(units):
             continue
         if markers.search(body):host=True
         elif host:
+            if i and _reply_after_polar_question(units[i-1],units[i:i+2]):
+                host=False
             # Actual d83: a completed question is answered with a third-person
             # acknowledgement and an explicit first-person contrast. The old
             # sticky host flag excluded the entire reply even when the reader
@@ -459,6 +478,43 @@ def bind_evidence(item, units, join_spans=()):
     return {**item, 'evidence':groups}
 
 
+def adjacent_guest_sentence(title,claim,units,guest_ids,focus_ids):
+    """Find a unique two-line guest sentence already quoted in the shared claim.
+
+    Multiple drafts can share four evidence ids. A draft quoting a line break
+    sometimes gets only the final line. Limit the lookup to the same speaker,
+    an adjacent line, and the same sentence. This proposes evidence only.
+    """
+    body=compact(str(title or '').split('：',1)[-1])
+    if len(body)<14 or body not in compact(claim):return
+    from difflib import SequenceMatcher
+    matches=[]
+    for i in range(1,len(units)):
+        span=(i-1,i)
+        if not set(span)<=set(guest_ids) or len(set(span)&set(focus_ids))!=1:continue
+        a,b=units[i-1],units[i]
+        if (not a.endswith(('，',',')) or not b.endswith(('。','！','!'))
+                or re.search('[。？！?!]',a+b[:-1])):continue
+        left,right=compact(a),compact(b)
+        raw=left+right
+        if len(raw)-len(body)>8 or min(len(left),len(right))<6:continue
+        edits=SequenceMatcher(None,raw,body,autojunk=False).get_opcodes()
+        gaps=0
+        for tag,x,y,_,_ in edits:
+            if tag=='equal':continue
+            if tag!='delete':break
+            # Only introductory speech particles or individual fillers.
+            if x==0 and re.fullmatch(r'(?:你想吧|你看|我说|所以|其实|那么)?(?:当你|你|我)?',raw[x:y]):
+                if y>len(left)-6:break
+                continue
+            if (raw[x:y] not in ('啊','呀','嗯','呃','那','是') or y==len(raw)
+                    or raw[x-1] in '不没非只还但就' or raw[y] in '不没非'):break
+            gaps+=1
+        else:
+            if gaps<=2:matches.append(list(span))
+    if len(matches)==1:return matches[0]
+
+
 def bind_guest_candidate(item, raw_focus, units, subjects, guest_ids):
     raw=item.get('a_focus',raw_focus)
     if not isinstance(raw,dict):raise ValueError('候选缺少自己的原文判断')
@@ -500,6 +556,14 @@ def bind_guest_candidate(item, raw_focus, units, subjects, guest_ids):
                 result=recovered
                 result['source_word_boundary_completion']=dict(word=word,source_ids=span,
                     raw_evidence_ids=unique,completed_evidence_ids=completed)
+    if not result['subject'] and 'a_focus' not in item:
+        pair=adjacent_guest_sentence(item.get('title'),claim,units,guest_ids,unique)
+        if pair:
+            proposal=bind_candidate(item,dict(claim=claim,evidence_ids=pair),units,subjects,
+                                    join_spans=split_spans(pair))
+            if proposal['subject']:
+                result=proposal
+                result['adjacent_guest_evidence']=dict(shared_ids=unique,source_ids=pair)
     if unique!=ids:result['evidence_id_normalization']=dict(raw=ids,unique=unique)
     return result
 
@@ -744,6 +808,11 @@ def cover_qualifier_error(title, cover):
     return None
 
 
+def citation_cut_off(reason):
+    return isinstance(reason,str) and bool(re.search(
+        r'(?:原话|原文|字幕)(?:中|里)?(?:为|是|写道|提到|说)[：:，,。\s“‘「『"]*$',reason))
+
+
 def review_source_quote_error(reason, transcript):
     """A judge's purported verbatim source quotes must exist in the source.
 
@@ -752,6 +821,8 @@ def review_source_quote_error(reason, transcript):
     """
     if not isinstance(reason,str) or not transcript:
         return None
+    if citation_cut_off(reason):
+        return '复核说明在引述原文前中断，需完整理由和原句编号'
     quote = r'''[“‘「『"']([^”’」』"'\n]{2,160})[”’」』"']'''
     attributed = (r'(?:原文|原话|字幕)(?:中|里)?(?:的|提到|写道|说道|说|是|为)?'
                   r'\s*[：:]?\s*' + quote +
