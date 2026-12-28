@@ -52,6 +52,79 @@ def speech_date_evidence(item, now=None):
     return dict(date=value, verified=False, basis='source_metadata_unverified')
 
 
+def reviewed_closing_quote(part, subtitles):
+    """A tolerated transcription doubt need not become a headline.
+
+    Use only an independently reviewed, literal closing sentence that already
+    carries the title's entire conclusion. Never infer a replacement word.
+    """
+    from difflib import SequenceMatcher
+    from headline_policy import complete, readability_error
+    plain=lambda x: re.sub(r'[\W_]+','',x)
+    proof=part.get('title_rewrite') or {}
+    reviewed=proof.get('review') or {}
+    answer=part.get('editorial_review') or {}
+    readback=answer.get('source_readback') or {}
+    notes=answer.get('minor_spoken_issues') or {}
+    art=part.get('cover_proof') or {}
+    text_hash=answer.get('transcript_sha256')
+    original=part.get('title') or ''
+    if (not original.startswith('林园：') or part.get('speaker')!='林园'
+            or part.get('editorial_profile')!='baseline' or part.get('video_title')
+            or art.get('headline_lines')!=[] or art.get('text_boxes')!=[]
+            or proof.get('title')!=original or part.get('title_quality_verified') is not True
+            or reviewed.get('method')!='cpu_text_review'
+            or not all(reviewed.get(k) is True for k in ('source_supported','central_point',
+                      'attribution_correct','preserves_qualifiers','cover_consistent','readable'))
+            or answer.get('requires_audio_review') is not False
+            or not all(answer.get(k) is True for k in ('automatic_only','complete_argument',
+                      'natural_ending','standalone_opening','reasoning_present'))
+            or (answer.get('transcript_audit') or {}).get('passed') is not True
+            or not text_hash or readback.get('transcript_sha256')!=text_hash
+            or (part.get('copy_identity') or {}).get('transcript_sha256')!=text_hash
+            or not part.get('source_sha256') or readback.get('source_sha256')!=part['source_sha256']
+            or notes.get('protocol')!='spoken_impact_v1'
+            or readback.get('decision')!='minor_spoken_unchanged'):
+        return
+    opening,sep,tail=original[3:].partition('，')
+    closing=answer.get('conclusion_quote')
+    if (not sep or not closing or closing!=answer.get('ending_quote')
+            or not re.fullmatch(r'[^。！？!?]{12,46}[。！!]',closing)
+            or re.search(r'如果|除非|只有|前提|可能|风险|当时|过去|[0-9%％]|买入|卖出|不|没|禁止',opening)):
+        return
+    quote=re.sub(r'^(?:你想吧|你想想|你看吧|大家想想)[，,]','',closing[:-1])
+    if (quote not in (reviewed.get('reason') or '') or not plain(subtitles).endswith(plain(quote))
+            or not complete(quote) or readability_error(quote)
+            or re.search(r'[0-9%％]|买入|卖出|建议|应该买|应该卖|^(?:但|所以|不过|因为|只是|其实)',quote)):
+        return
+    # The existing title must already say this. Extra source characters
+    # may only restore spoken wording, never change conditions or polarity.
+    t,q=plain(tail),plain(quote)
+    if not 12<=len(t)<=len(q)<=len(t)+8:
+        return
+    delta=SequenceMatcher(None,t,q,autojunk=False)
+    for op,_,_,lo,hi in delta.get_opcodes():
+        if op!='equal' and (op!='insert' or not re.fullmatch('[当你我他就那是一定都会啊呀呢的了]+',q[lo:hi])):
+            return
+    implicated=False
+    for note in notes.get('notes',[]):
+        word=plain(note['term'])
+        if len(word)<2 or word in q:
+            return
+        issue=next((x for x in readback['issues'] if x['sentence_id']==note['sentence_id']
+                    and word in plain(x['quote'])),None)
+        if not issue or plain(issue['quote']) in q:
+            return
+        shared=lambda text: sum(m.size for m in SequenceMatcher(None,word,plain(text),
+                                 autojunk=False).get_matching_blocks() if m.size>=2)
+        if shared(q)>=2:
+            return
+        if shared(opening)>=4 and issue['quote'].rstrip('。') in reviewed['reason']:
+            implicated=True
+    if implicated:
+        return '林园：'+quote
+
+
 def dated_description(value, part, entry=None):
     """Only verified speech dates belong in audience copy; no work-log footer."""
     text = publication_description(value)
