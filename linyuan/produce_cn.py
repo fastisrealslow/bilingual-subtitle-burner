@@ -7397,7 +7397,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             source_marks=selected_segment_exclusions(src,s0,seg_dur,
                 work/f'source-corners{suffix}{n}',source_report.get('detected_corner_logos') or (),source_text)
             immutable_marks=source_report.get('detected_corner_logos') or ()
-            def render_window(path, marks, measurement=None):
+            def render_window(path, marks, measurement=None, *, keep_source_edge=False):
                 def overlays(frame,index):
                     rects=selected_frame_logos(frame,work/f'source-corners{suffix}{n}',index,shot_local=True)
                     if measurement:
@@ -7416,6 +7416,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     reference_samples=source_reference_samples(work,source_report),
                     guest_only=bool(portrait_release and portrait_in_picture),
                     **(dict(caption_measurement=measurement,immutable_marks=immutable_marks) if measurement else {}),
+                    **({'keep_source_edge':True} if keep_source_edge else {}),
                     output_size=(region['width'], region['height']))
             from source_caption_reframe import clipped_caption
             try:
@@ -7427,14 +7428,22 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     raise
                 from source_caption_reframe import measured_footer,refit
                 measurement=measured_footer(source_text,H)
-                if not measurement:raise
-                precise=refit(source_marks,measurement,immutable_marks)
-                if precise==list(map(tuple,source_marks)):raise
-                alt=tracked.with_name(tracked.stem+'-caption-edge.mp4')
-                print('[字幕边界] 根据多帧文字轨迹复核下沿，保留整段逐帧质检',flush=True)
-                tracking=render_window(alt,precise,measurement)
-                tracked=alt
-                source_marks=precise
+                if (not measurement and story_treatment and portrait_release and portrait_in_picture and
+                        (region['width'],region['height'])==(680,752) and
+                        getattr(initial,'frame_obstruction',{}).get('edge_overflow_px',{}).keys()=={'bottom'}):
+                    alt=tracked.with_name(tracked.stem+'-source-bottom.mp4')
+                    print('[原画底边] 从第一帧保留本人原画底边，逐帧复核短暂低头',flush=True)
+                    tracking=render_window(alt,source_marks,keep_source_edge=True)
+                    tracked=alt
+                else:
+                    if not measurement:raise
+                    precise=refit(source_marks,measurement,immutable_marks)
+                    if precise==list(map(tuple,source_marks)):raise
+                    alt=tracked.with_name(tracked.stem+'-caption-edge.mp4')
+                    print('[字幕边界] 根据多帧文字轨迹复核下沿，保留整段逐帧质检',flush=True)
+                    tracking=render_window(alt,precise,measurement)
+                    tracked=alt
+                    source_marks=precise
             # The prepared moving window is the exact one composed below.
             # Check its subtitles, logos, QR, borders and face geometry now,
             # before title/caption inference. Final checks still run again.
