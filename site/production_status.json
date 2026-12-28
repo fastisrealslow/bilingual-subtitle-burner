@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798447159,
+  "updated_at": 1798447438,
   "inventory_updated_at": 1798447142,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9047,
+      "shortfall": 953
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -973,7 +973,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798447155,
+    "updated_at": 1798447434,
     "records": 25828,
     "video_records": 23131,
     "initial_candidates": 240,
@@ -1084,16 +1084,16 @@
   },
   "counts": {
     "complete": 279,
-    "failed": 4214,
+    "failed": 4215,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 143,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 216,
-    "retry_queued": 11,
+    "retry_queued": 10,
     "unknown": 2,
-    "running": 1
+    "running": 2
   },
   "tasks": [
     {
@@ -94423,24 +94423,6 @@
       "run_updated_at": "2026-12-28T06:57:50Z"
     },
     {
-      "slug": "ly-1228-4458f7",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1798441072,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1798446836,
-        "weekly_full_week": ""
-      },
-      "history_count": 1,
-      "run_id": 52243727063,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52243727063",
-      "run_started_at": "2026-12-28T06:57:51Z",
-      "run_updated_at": "2026-12-28T08:12:00Z"
-    },
-    {
       "slug": "ly-1228-3fd8ca",
       "status": "failed",
       "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾从情绪表态（生气但没办法）到理由（套现套的是谁的钱、举例港股美股）再到结论（政策对大家都一致），逻辑链条完整，自然结束。；原文问题：[[\"我也看看这个事，我也很生气，但是没有办法，没有办法，你套现你是套谁的线？\", \"「套谁的线」中「线」疑为「钱」的同音误识别，影响对核心论点的理解。\"], [\"香港股市是大家一致的国际。\", \"「大家一致的国际」语义不通顺，「国际」疑为其他词语的误识别，影响结论句的理解。\"]]",
@@ -94496,11 +94478,11 @@
     },
     {
       "slug": "ly-1228-5a151b",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的回答虽然口语化、有跳跃，但核心逻辑完整：观点（抓住人性等着资金来）+ 理由（只要有赚钱效益都来了，贪心是一样的）构成完整表达。结尾句'是谁都是一样的'是自然收束，不需要额外总结。中间没有未回答的新问题，没有无关话题拼凑。；原文问题：[[\"所以这就是我们，我刚才说的，有钱就。\", \"'有钱就。'句子明显不完整，后面接'头脑我就相当于'，语义断裂，'有钱就'后面可能缺了关键内容（如'有钱就来'或类似表达），影响对嘉宾核心论点的理解。\"], [\"头脑我就相当于我已经站在了，我就等着你来。\", \"'头脑我就相当于'中'头脑'一词在此语境中不自然，可能是'我都'或其他词的同音误识别，影响对句子主语和逻辑的理解。\"], [\"啊，他只要有赚钱效益都来了，什么外资什么，都那都是狗屁，都都，都，他他都得来。\", \"'赚钱效益'可能应为'赚钱效应'，'效益'与'效应'在此语境中含义不同，但此处不影响整体理解方向。\"]]",
       "signature": {
         "ts": 1798446018,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94529,6 +94511,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52255669713",
       "run_started_at": "2026-12-28T08:20:33Z",
       "run_updated_at": "2026-12-28T08:22:09Z"
+    },
+    {
+      "slug": "ly-1228-4458f7",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798447372,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": ""
+      },
+      "history_count": 1,
+      "run_id": 52259064842,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52259064842",
+      "run_started_at": "2026-12-28T08:42:52Z",
+      "run_updated_at": "2026-12-28T08:42:59Z"
     }
   ],
   "runs": {
@@ -147190,14 +147190,14 @@
       "display_title": "中文源出片 · ly-1228-b60b8d"
     },
     "ly-1228-4458f7": {
-      "id": 52243727063,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-28T06:57:51Z",
-      "updated_at": "2026-12-28T08:12:00Z",
-      "run_started_at": "2026-12-28T06:57:51Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52243727063",
-      "run_number": 8152,
+      "id": 52259064842,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-28T08:42:52Z",
+      "updated_at": "2026-12-28T08:42:59Z",
+      "run_started_at": "2026-12-28T08:42:52Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52259064842",
+      "run_number": 8159,
       "display_title": "中文源出片 · ly-1228-4458f7"
     },
     "ly-1228-b4d533": {
@@ -147244,5 +147244,22 @@
       "run_number": 8151,
       "display_title": "中文源出片 · ly-recut-df24130ebeff70a7b5e68cdc"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 22,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.13636363636363635,
+    "required_at_current_total": 14,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-21T08:43:58+00:00",
+      "end": "2026-12-28T08:43:58+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
