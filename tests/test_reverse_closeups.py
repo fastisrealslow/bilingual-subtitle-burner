@@ -78,3 +78,32 @@ class TestReverseCloseups(unittest.TestCase):
             v[1]=.52
             v[2]=np.sqrt(v[2]**2-v[1]**2)
         with self.assertRaises(ValueError):self.check()
+
+    def test_publication_proof(self):
+        import index as fc
+        import copy
+        from reverse_closeups import ENGINE
+        ctx,idx,_=self.check()
+        ctx.update(media_sha256='a'*64,source_sha256='b'*64,reference_sha256='c'*64,passed=True,
+                   question_times=[[0,7.5],[13.5,16]],
+                   jpeg_checks=[dict(frame=i,jpeg_sha256=f'{k:064x}',minimum_support=.55,
+                      supporting_shots=2,per_shot_support=[.55,.60],minimum_margin=.2,
+                      max_opposite=.2) for k,i in enumerate(idx)])
+        meta=dict(render_mode='crop',editorial_profile=fc.experiment.BASELINE,interview_context=ctx,
+                  duration_sec=ctx['encoded_duration'],source_sha256='b'*64,fingerprints=dict(sha256='a'*64),
+                  layout_proof=dict(mode='landscape',subtitle_position='dedicated_footer'),
+                  final_live_identity=dict(sampling_scope='verified_guest_turns',sample_count=6,
+                     sample_times=ctx['target_sample_times'],primary_face=True,confidence=.85,
+                     motion=dict(passed=True),media_sha256='a'*64,speaker='林园',
+                     same_person_frames=[1,2,3,4,5,6],engine=ENGINE))
+        self.assertTrue(fc.final_person_verified(meta,delivery=True))
+        for change in (lambda m:m['interview_context']['roles'][2].update(direct_matches=0),
+                       lambda m:m.update(source_sha256='d'*64),
+                       lambda m:m['interview_context'].update(question_times=[[0,1],[2,3]]),
+                       lambda m:m['interview_context']['jpeg_checks'][2].update(minimum_support=.2),
+                       lambda m:m['final_live_identity'].update(sampling_scope='whole_timeline'),
+                       lambda m:m.update(editorial_profile=fc.experiment.TREATMENT),
+                       lambda m:m['interview_context']['jpeg_checks'].pop()):
+            invalid=copy.deepcopy(meta)
+            change(invalid)
+            self.assertFalse(fc.final_person_verified(invalid,delivery=True))
