@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798481481,
+  "updated_at": 1798481739,
   "inventory_updated_at": 1798481470,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9055,
+      "shortfall": 945
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 23,
-    "active_or_recovering_sources": 12,
+    "active_or_recovering_sources": 11,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -973,7 +973,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798481478,
+    "updated_at": 1798481736,
     "records": 25860,
     "video_records": 23162,
     "initial_candidates": 240,
@@ -1084,7 +1084,7 @@
   },
   "counts": {
     "complete": 280,
-    "failed": 4219,
+    "failed": 4220,
     "paused": 12,
     "interrupted": 50,
     "excluded": 143,
@@ -1093,7 +1093,7 @@
     "ready": 217,
     "retry_queued": 8,
     "unknown": 2,
-    "running": 4
+    "running": 3
   },
   "tasks": [
     {
@@ -94622,11 +94622,11 @@
     },
     {
       "slug": "ly-1228-fe9b24",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
       "signature": {
         "ts": 1798480869,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94636,7 +94636,7 @@
       "run_id": 52353413676,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52353413676",
       "run_started_at": "2026-12-28T18:01:09Z",
-      "run_updated_at": "2026-12-28T18:01:18Z"
+      "run_updated_at": "2026-12-28T18:10:40Z"
     },
     {
       "slug": "ly-1228-1b77ca",
@@ -147416,10 +147416,10 @@
     },
     "ly-1228-fe9b24": {
       "id": 52353413676,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-28T18:01:09Z",
-      "updated_at": "2026-12-28T18:01:18Z",
+      "updated_at": "2026-12-28T18:10:40Z",
       "run_started_at": "2026-12-28T18:01:09Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52353413676",
       "run_number": 8170,
@@ -147447,5 +147447,22 @@
       "run_number": 8168,
       "display_title": "中文源出片 · ly-1228-d271fa"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 25,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.12,
+    "required_at_current_total": 15,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-21T18:15:39+00:00",
+      "end": "2026-12-28T18:15:39+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
