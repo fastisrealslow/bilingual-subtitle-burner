@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798451420,
+  "updated_at": 1798451639,
   "inventory_updated_at": 1798451403,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9047,
+      "shortfall": 953
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 12,
     "verified_daily_stock": 21,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 9,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -973,7 +973,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798451416,
+    "updated_at": 1798451636,
     "records": 25828,
     "video_records": 23131,
     "initial_candidates": 240,
@@ -1084,16 +1084,15 @@
   },
   "counts": {
     "complete": 279,
-    "failed": 4217,
+    "failed": 4219,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 143,
     "validation_failed": 42,
     "experiment_fallback": 218,
     "ready": 216,
     "retry_queued": 8,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -94496,11 +94495,11 @@
     },
     {
       "slug": "ly-1228-4458f7",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "ASR 识别异常：长音频仅有极少有效字幕；保留原始音频和转写供恢复，不能判为无合格选段；三处采样均疑似左右声道抵消，需单声道复核",
       "signature": {
         "ts": 1798451027,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -94510,15 +94509,15 @@
       "run_id": 52268765004,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52268765004",
       "run_started_at": "2026-12-28T09:43:47Z",
-      "run_updated_at": "2026-12-28T09:43:54Z"
+      "run_updated_at": "2026-12-28T09:48:50Z"
     },
     {
       "slug": "ly-1228-b4d533",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "微博下载器未能取得媒体",
       "signature": {
         "ts": 1798451039,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -147200,17 +147199,6 @@
       "run_number": 8157,
       "display_title": "中文源出片 · ly-1228-5a151b"
     },
-    "ly-1228-4458f7": {
-      "id": 52268765004,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-28T09:43:47Z",
-      "updated_at": "2026-12-28T09:43:54Z",
-      "run_started_at": "2026-12-28T09:43:47Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52268765004",
-      "run_number": 8162,
-      "display_title": "中文源出片 · ly-1228-4458f7"
-    },
     "ly-1228-b4d533": {
       "id": 52268796011,
       "status": "completed",
@@ -147243,6 +147231,34 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52243702259",
       "run_number": 8151,
       "display_title": "中文源出片 · ly-recut-df24130ebeff70a7b5e68cdc"
+    },
+    "ly-1228-4458f7": {
+      "id": 52268765004,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-28T09:43:47Z",
+      "updated_at": "2026-12-28T09:48:50Z",
+      "run_started_at": "2026-12-28T09:43:47Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52268765004",
+      "run_number": 8162,
+      "display_title": "中文源出片 · ly-1228-4458f7"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 22,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.13636363636363635,
+    "required_at_current_total": 14,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-21T09:53:59+00:00",
+      "end": "2026-12-28T09:53:59+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
