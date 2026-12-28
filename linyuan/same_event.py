@@ -118,7 +118,7 @@ def prepare(original,span,cues,other,pcm,comparison,offset,seeds):
 
 def recording_candidates(title, duration, seeds, speaker='林园'):
     """Shortlist by unambiguous event date, speaker and runtime. No approvals."""
-    from datetime import date
+    from datetime import date, datetime, timedelta, timezone
     from source_admission_guard import restriction
 
     def day(text):
@@ -134,19 +134,34 @@ def recording_candidates(title, duration, seeds, speaker='林园'):
     target = day(title)
     if not target or not speaker or speaker not in title or not 1200 <= duration <= 5400:
         return []
+
+    def same_day(text, posted):
+        # A bare month and day is a discovery clue only when it is also
+        # the exact local upload date. Do not infer a year for an archive.
+        if day(text)==target:
+            return True
+        if (not isinstance(posted,str) or re.search(r'20\d{2}',text)
+                or len(re.findall(r'\d+月\d+日',text))!=1
+                or not re.match(r'^\s*0?%d月0?%d日' % (target.month,target.day),text)):
+            return False
+        try:
+            stamp=datetime.fromisoformat(posted.replace('Z','+00:00'))
+            return bool(stamp.tzinfo and stamp.astimezone(timezone(timedelta(hours=8))).date()==target)
+        except (ValueError,OverflowError):
+            return False
     matches = {}
     for s in seeds:
         text = s.get('title') or ''
         pages = s.get('pages') or []
         url = s.get('url') or ''
-        if (speaker not in text or day(text) != target or s.get('direct_dispatch') is not True
+        if (speaker not in text or not same_day(text,s.get('published_at')) or s.get('direct_dispatch') is not True
                 or len(pages) != 1 or s.get('no_reprint') != 0
                 or not re.fullmatch(r'https://www\.bilibili\.com/video/BV[0-9a-zA-Z]{10}/?', url)
                 or url.rstrip('/').split('/')[-1] != s.get('bvid') or restriction(url, seeds)):
             continue
         size = pages[0].get('duration')
         if (isinstance(size, (float, int)) and 1200 <= size <= 5400
-                and abs(size - duration) <= min(120, .05 * duration)):
+                and abs(size - duration) <= min(180, .05 * duration)):
             matches[url] = size
     return sorted(matches, key=lambda u: (abs(matches[u]-duration), u))
 
@@ -196,7 +211,12 @@ def recovery_hint(title, source, url, cues, pick, seeds):
         if not q or text.count(q) != 1:
             return
         quotes.append([text.index(q), text.index(q) + len(q)])
-    matches = [u for u in recording_candidates(title, source['duration_sec'], seeds)
+    if '林园' not in (title or ''):
+        source_titles={s.get('title') for s in seeds if s.get('url')==url
+                       and s.get('direct_dispatch') is True and s.get('title')}
+        if len(source_titles)==1:
+            title=source_titles.pop()
+    matches = [u for u in recording_candidates(title or '', source['duration_sec'], seeds)
                if u.rstrip('/') != url.rstrip('/')]
     if matches:
         span = dict(start=segment[0]['start'], end=segment[-1]['end'], kind=claim['kind'],
