@@ -1,0 +1,512 @@
+name: Independently produce a clean headroom checked story on the second recording
+on:
+  push:
+    branches: ['lab/interview-review-1228-40finalstory']
+    paths: ['.github/workflows/geometry-40finalstory.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  chapter-regression:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate publication, stock and production
+        env:
+          PYTHONPATH: linyuan:linyuan/fc
+        run: |
+          pip install -q pytest numpy pyyaml pillow 'opencv-python-headless<5' jieba==0.42.1 setuptools==80.9.0 requests
+          bash linyuan/ci_install_media_tools.sh
+          python -m pytest -q tests/test_source_edge_hold.py tests/test_spoken_estimate.py tests/test_linyuan_story_turn.py tests/test_linyuan_same_event.py tests/test_profile_track.py tests/test_caption_grid.py tests/test_interview_opening.py tests/test_reverse_closeups.py tests/test_interview_attribution.py tests/test_camera_recovery.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_live_tracking.py tests/test_linyuan_story_window.py tests/test_linyuan_field_framing.py tests/test_spoken_impact.py tests/test_partial_quote_readback.py tests/test_linyuan_transcript_audit.py tests/test_linyuan_transcript_review_evidence.py tests/test_linyuan_transcript_impact.py tests/test_source_readback.py tests/test_readback_binding_and_impact.py tests/test_readback_cache.py tests/test_linyuan_answer_prefix.py tests/test_linyuan_story_readback.py tests/test_audio_consensus.py tests/test_linyuan_story_answer_retry.py
+  isolated:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    needs: chapter-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      max-parallel: 6
+      fail-fast: false
+      matrix:
+        include: [{"slug":"ly-story-replay-3c1ab05bbe","url":"https://www.bilibili.com/video/BV17ayUYHEgh","prior":"52326129067","title":"10月25日林园：牛市初期怎么买？买什么？","platform":"bilibili","digest":"0ec00c73d98d3ed9674d9ffdb4389414ac63a7e8ae30577306cd2e788e3cbe6b","profile":"field-story-v1","layout":"landscape"}]
+    name: Field ${{ matrix.slug }}
+    defaults:
+      run:
+        working-directory: linyuan
+    env:
+      REQUESTED_TEXT_MODEL: default
+      RUN_SOURCE: ${{ matrix.url }}
+      RUN_SLUG: ${{ matrix.slug }}
+      RUN_SPEAKER: 林园
+      RUN_OCCASION: ${{ matrix.title }}
+      RUN_SOURCE_PLATFORM: ${{ matrix.platform }}
+      RUN_REVIEWED_PARTS: ''
+      LINYUAN_AUTOMATIC_ONLY: 'true'
+      EXPECTED_DIGEST: ${{ matrix.digest }}
+    steps:
+      - name: Reserve scratch space on disposable hosted Linux
+        if: runner.environment == 'github-hosted'
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -eu
+          df -h / /tmp
+          # Neither Android nor .NET is used in this Linux CPU pipeline.
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+          df -h / /tmp
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      # fonts-noto-cjk 必装：缺了中文字体，字幕会烧成一排豆腐块
+      - name: 安装 ffmpeg 与中文字体
+        id: media_setup
+        timeout-minutes: 15
+        run: bash ci_install_media_tools.sh
+
+      - name: CPU离线ASR与完整观点规则回归（失败不进入实产）
+        working-directory: .
+        env:
+          # Tests explicitly exercise both legacy and automatic modes.
+          LINYUAN_AUTOMATIC_ONLY: 'false'
+          LINYUAN_TITLE_DRAFT_PROFILE: 'production'
+          MEDIA_FORCE_LOCAL: ${{ vars.MEDIA_FORCE_LOCAL }}
+        run: |
+          if python scripts/media_receipt.py; then
+            python -m pip install -q jieba numpy pillow 'opencv-python<5'
+          else
+            python -m pip install -q pytest jieba numpy pillow 'opencv-python<5'
+            python -m pytest -q tests/test_linyuan_scene_selection.py tests/test_linyuan_geometry_preflight.py tests/test_linyuan_robust_recovery.py tests/test_linyuan_asr_integrity.py tests/test_linyuan_editorial_policy.py tests/test_linyuan_qwen_evidence.py tests/test_linyuan_qwen_checkpoint.py tests/test_linyuan_caption_timeout.py tests/test_linyuan_caption_readability.py tests/test_linyuan_source_selection.py tests/test_linyuan_selection_0915.py tests/test_linyuan_selection_incident.py tests/test_linyuan_fetch_budget.py tests/test_linyuan_source_borders.py tests/test_linyuan_live_tracking.py tests/test_linyuan_required_live.py tests/test_linyuan_visual_before_copy.py tests/test_linyuan_full_interview_recovery.py tests/test_linyuan_title_claims.py tests/test_linyuan_context_review.py tests/test_linyuan_production_history.py
+          fi
+
+      - name: 读取并校验发布历史
+        id: publication_history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python publication_history.py --out _publication_state.json
+
+      - name: 安装素材质检依赖
+        run: |
+          python -m pip install --upgrade pip
+          # opencv 必须锁 <5：OpenCV 5.0 移除了 cv2.CascadeClassifier，会静默打断封面人脸检测
+          # （2026-09-01 实测：装到 5.0.0 后人脸检测全失败，封面退化成取第一帧）
+          pip install yt-dlp pillow 'opencv-python<5' rapidocr-onnxruntime
+
+      - name: 核对新源及旧任务重试的已知准入限制
+        id: source_admission
+        run: python source_admission_guard.py
+
+      - name: 缓存 CPU 本地人物模型
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+
+      - name: 生成母片下载缓存键
+        id: source_cache_key
+        run: |
+          python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
+
+      - name: 恢复同源未完成下载
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/_src/
+          key: source-download-v1-${{ steps.source_cache_key.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: source-download-v1-${{ steps.source_cache_key.outputs.key }}-
+
+      - name: 下载缓存被淘汰时恢复独立母片检查点
+        if: contains(env.RUN_SOURCE, 'bilibili.com/video/BV')
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python mother_media_cache.py --source "$RUN_SOURCE"
+
+      - name: 取源
+        id: src
+        # Long sources in #675/#678/#680 were progressing at the old 20m cutoff.
+        # Preserve the same highest-quality stream and checkpoints across retries.
+        timeout-minutes: 65
+        env:
+          SOURCE: ${{ env.RUN_SOURCE }}
+          BILIBILI_COOKIES: ${{ contains(env.RUN_SOURCE, 'bilibili.com/video/BV') && secrets.BILIBILI_COOKIES || '' }}
+          # 下载和投稿共用同一份登录态；有登录态时 B站可取得 720/1080P，
+          # 未配置时下载器仍会选择匿名可用的最高画质。
+        run: |
+          set -euo pipefail
+          if [[ "$SOURCE" == "https://github.com/$GITHUB_REPOSITORY/releases/download/"* ]]; then
+            GH_TOKEN="${{ github.token }}" python3 private_delivery.py
+            echo "path=_src/video.mp4" >> "$GITHUB_OUTPUT"
+          elif [[ "$SOURCE" =~ bilibili\.com/video/BV ]]; then
+            # B站 API 在 GitHub runner 上反而通（监控每天在调），
+            # yt-dlp 裸请求会被 412，走自己的指纹会话下载器
+            mkdir -p _src
+            python3 -u ci_fetch_bilibili.py --url "$SOURCE" --out _src/video.mp4 \
+              --budget-seconds 3600 \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ yicai\.com/video/ ]]; then
+            python3 ci_fetch_yicai.py --url "$SOURCE" --out _src/video.mp4
+            echo "path=_src/video.mp4" >> $GITHUB_OUTPUT
+          elif [[ "$SOURCE" =~ ^https?:// ]]; then
+            mkdir -p _src
+            python3 -u ci_fetch_generic.py --url "$SOURCE" --directory _src \
+              --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json" \
+              --github-output "$GITHUB_OUTPUT"
+          else
+            [ -f "$SOURCE" ] || { echo "::error::找不到 $SOURCE"; exit 1; }
+            echo "path=$SOURCE" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 素材质量门禁
+        id: source_gate
+        env:
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+        run: |
+          set -euo pipefail
+          # 所有渠道都确认音视频轨、时长漂移与头尾可解码；
+          # 避免 DASH/HLS 合流“命令成功但下到半截”继续进 ASR。
+          python3 ci_fetch_bilibili.py --validate-only "${{ steps.src.outputs.path }}" \
+            --failure-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+          python3 -u produce_cn.py \
+            --source "${{ steps.src.outputs.path }}" \
+            --slug "${{ env.RUN_SLUG }}" \
+            --speaker "${{ env.RUN_SPEAKER }}" \
+            --source-check-only \
+            --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: Match the original source bytes
+        run: |
+          python -c 'import json,os; report=json.load(open("deliver/"+os.environ["RUN_SLUG"]+"/_tmp/source_quality.json")); assert report["source_sha256"]==os.environ["EXPECTED_DIGEST"]'
+
+      - name: 安装出片依赖
+        run: |
+          pip install fonttools jieba sherpa-onnx==1.13.7
+
+      - name: 读取已验证的CPU离线识别配置
+        run: python prepare_asr_runtime.py select --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: 恢复相同母片的离线识别缓存
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/.mother_asr/${{ env.MOTHER_ASR_KEY }}
+          key: mother-asr-${{ env.MOTHER_ASR_KEY }}
+
+      - name: 按母片哈希载入原始转写
+        run: python mother_asr_cache.py restore --work "deliver/${{ env.RUN_SLUG }}/_tmp" --cache ".mother_asr/$MOTHER_ASR_KEY" --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: 复用同源失败任务的已完成证据
+        if: matrix.prior != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVERY_RUN_ID: ${{ matrix.prior }}
+        run: |
+          python restore_production_evidence.py --artifact-name "isolated-editorial-$RUN_SLUG" --run-id "$RECOVERY_RUN_ID" --work "deliver/$RUN_SLUG/_tmp"
+
+      - name: 检查原始识别证据，避免重复下载和推理
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python prepare_asr_runtime.py cache --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: 准备CPU离线Qwen识别及逐字对齐
+        id: asr_prepare
+        if: env.ASR_BACKEND == 'qwen3' && env.ASR_EVIDENCE_READY != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUDA_VISIBLE_DEVICES: ''
+          ASR_SOURCE_SLUG: ${{ env.RUN_SLUG }}
+        run: |
+          pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install qwen-asr
+          python prepare_asr_runtime.py prepare --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json"
+
+      - name: 缓存 SenseVoice CPU 模型
+        id: sensevoice-cache
+        if: env.ASR_BACKEND == 'sensevoice'
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/sensevoice_model
+          key: sensevoice-int8-v1
+
+      - name: 下载 SenseVoice 模型
+        if: env.ASR_BACKEND == 'sensevoice' && steps.sensevoice-cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p sensevoice_model
+          curl -sfL --retry 3 --max-time 600 -o /tmp/sv.tar.bz2 \
+            "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2"
+          tar xjf /tmp/sv.tar.bz2 -C sensevoice_model --strip-components=1
+          ls -lh sensevoice_model/
+
+      - name: 解析生产模型及显式覆盖
+        run: python ../scripts/prepare_linyuan_text.py select
+
+      - name: Check free space before direct model acquisition
+        run: |
+          df -h / /tmp
+          if [ "$(df -Pk "$HOME" | awk 'END{print $4}')" -lt 12582912 ]; then
+            echo "::warning::Insufficient scratch for local model; use the existing reviewed source-text path"
+            echo "SKIP_WEIGHTS=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: 启动 CPU 本地文本模型（禁止云 API）
+        id: local_text
+        # Source Q&A selection and source caption grouping work without Ollama.
+        # A failed optional download must not prevent those paths from running.
+        continue-on-error: true
+        env:
+          OLLAMA_VERSION: v0.33.3
+          OLLAMA_SHA256: c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
+        run: |
+          set -euo pipefail
+          test "${SKIP_WEIGHTS:-0}" != 1 || exit 1
+          runtime="$RUNNER_TEMP/local-cpu"
+          mkdir -p "$runtime"
+          archive="$RUNNER_TEMP/cpu.tar.zst"
+          if curl -fsSL --max-time 100 --retry 2 -o "$archive" "https://github.com/fastisrealslow/ly-split-pilot-public-20261206/releases/download/cpu-50948268443/cpu-linux-x64.tar.zst" &&
+             echo "9972ba8c56db031a7cde37041c2c68315bb748a454eb19ccb3ace7bb7b74f502  $archive" | sha256sum -c - ; then
+            echo "CPU package verified: 50948268443"
+          else
+            curl -fsSL --retry 3 --max-time 480 -o "$archive" "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+            echo "${OLLAMA_SHA256}  $archive" | sha256sum -c -
+          fi
+          tar --zstd -xf "$archive" -C "$runtime" --exclude='*/cuda*' --exclude='*/rocm*' --exclude='*/vulkan*' --exclude='*/mlx*'
+          rm -f "$archive"
+          export PATH="$runtime/bin:$PATH"
+          export OLLAMA_MODELS="$RUNNER_TEMP/production-ollama-models"
+          test -x "$runtime/bin/ollama"
+          df -h /
+          OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=24h OLLAMA_CONTEXT_LENGTH=16384 OLLAMA_NUM_PARALLEL=1 \
+            ollama serve > /tmp/ollama.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
+          python ../scripts/prepare_linyuan_text.py production
+          # Make the same CLI available for the ASR memory-release step.
+          echo "$runtime/bin" >> "$GITHUB_PATH"
+
+      - name: 复用 LLM 缓存
+        id: llm-cache
+        if: steps.local_text.outcome == 'success'
+        uses: actions/cache/restore@v4
+        with:
+          path: linyuan/.llm_cache
+          key: llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-${{ github.run_id }}
+          restore-keys: |
+            llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-${{ env.RUN_SLUG }}-
+            llm-cn-v5-${{ env.LOCAL_LLM_DIGEST }}-
+
+      - name: Measure remaining render space
+        run: df -h / /tmp
+
+      - name: 出片
+        id: render
+        # Stop this step before the whole 4h job expires, so accepted
+        # checkpoints still have time for full media validation and delivery.
+        timeout-minutes: 150
+        env:
+          # 字幕识别与清理只在本地 CPU 运行，禁止 API 改写转写结果
+          ASR_CPU_THREADS: '2'
+          CUDA_VISIBLE_DEVICES: ''
+          TEXT_BACKEND: local
+          SOURCE_EDITORIAL_FIRST: 'true'
+          # Daily production follows main across visibility changes. Keep the push smoke test separate.
+          LINYUAN_FIELD_DIALOGUE: ${{ vars.DISABLE_FIELD_DIALOGUE != '1' && '1' || '0' }}
+          TEXT_RUNTIME_UNAVAILABLE: ${{ steps.local_text.outcome != 'success' }}
+          # Only ordinary automatic dispatch can retry an entire unaccepted draft.
+          LINYUAN_AUTO_COPY_RETRY: ${{ env.REQUESTED_TEXT_MODEL == 'default' && inputs.repair_bvid == '' && inputs.reviewed_parts == '' && inputs.selected_parts == '' && (inputs.target_parts == '' || inputs.target_parts == '0') && '1' || '0' }}
+          LOCAL_LLM_MODEL: ${{ env.RUN_TEXT_MODEL }}
+          LOCAL_LLM_TIMEOUT_SEC: '600'
+          # The title stage can use 30 minutes; the old whole-part deadline
+          # was also 30 minutes. Run p54 finished its title and 275s tracking,
+          # then was killed before encoding. Leave a separate bounded render
+          # allowance while retaining per-part isolation and the 4h job cap.
+          PART_RENDER_BUDGET_SEC: '3600'
+          SENSEVOICE_MODEL_DIR: sensevoice_model
+          # ubuntu runner 没有 Microsoft YaHei/Arial，libass 找不到会烧成豆腐块
+          ZH_FONT: Noto Sans CJK SC
+          EN_FONT: DejaVu Sans
+          # auto：干净原画用实景封面，资料卡在浅色/深色间按标题稳定选择。
+          COVER_STYLE: ${{ vars.COVER_STYLE || 'auto' }}
+          REVIEWED_PARTS: ${{ env.RUN_REVIEWED_PARTS }}
+          SELECTED_PARTS: ${{ inputs.selected_parts }}
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ORIGIN_URL: ${{ env.RUN_SOURCE }}
+          PUBLICATION_STATE_PATH: _publication_state.json
+          REPAIR_BVID: ${{ inputs.repair_bvid }}
+          RENDER_SLUG: ${{ env.RUN_SLUG }}
+          OUTPUT_LAYOUT: ${{ matrix.layout || 'auto' }}
+          LINYUAN_LAYOUT_RELEASE: '1'
+          LINYUAN_EDITORIAL_PROFILE: ${{ matrix.profile || 'baseline' }}
+        run: |
+          set -euo pipefail
+          # The history snapshot was validated before downloads or inference.
+          python -c 'from publication_history import read; read("_publication_state.json")'
+          if [ -n "$REPAIR_BVID" ]; then
+            test '${{ inputs.auto_publish }}' != 'true'
+            python media_revision.py --bvid "$REPAIR_BVID" --slug "$RENDER_SLUG" --state "$PUBLICATION_STATE_PATH"
+          fi
+          python3 -u produce_cn.py \
+            --source "${{ steps.src.outputs.path }}" \
+            --slug "${{ env.RUN_SLUG }}" \
+            --speaker "${{ env.RUN_SPEAKER }}" \
+            --occasion "${{ env.RUN_OCCASION }}" \
+            --source-platform "${{ env.RUN_SOURCE_PLATFORM }}" \
+            --source-report "deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json" \
+            --split-highlights \
+            ${{ inputs.repair_bvid == '' && inputs.reviewed_parts == '' && inputs.selected_parts == '' && (inputs.target_parts == '' || inputs.target_parts == '0') && '--max-outputs 2' || '' }} \
+            --require-live-video \
+            --only-reviewed-parts "$REVIEWED_PARTS" \
+            --only-selected-parts "$SELECTED_PARTS" \
+            ${{ inputs.target_parts != '' && inputs.target_parts != '0' && format('--target-parts {0}', inputs.target_parts) || '' }} \
+            ${{ inputs.include_full && '--include-full' || '' }} \
+            ${{ (github.event_name == 'push' || inputs.prefer_live_video) && '--prefer-live-video' || '' }}
+
+      - name: 为未捕获的运行错误保存恢复报告
+        if: failure()
+        env:
+          PRODUCTION_STEPS: ${{ toJSON(steps) }}
+          PRODUCTION_JOB_STATUS: ${{ job.status }}
+        run: python production_failure_report.py
+
+      - name: 留存完整观点与原始ASR核验材料
+        if: always() && steps.render.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
+        with:
+          name: isolated-editorial-${{ env.RUN_SLUG }}
+          path: |
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/asr*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/story_turn*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/qwen_cpu/*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/cues_raw.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/copywrite*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/title_request*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/title_citation*.*
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/final_identity*/verification.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/rejected/*/final_*.mp4
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/rejected/*/final_identity*/verification.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/title_response*.txt
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/transcript_audit*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/transcript_audit*.txt
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/highlight*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/source_question_answers.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/interview_opening*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/story_selection.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/story_answer_retry*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/spoken_impact*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/source_profile_feasibility.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/keynote_proposals.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/visual-question-cards/
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/selection_diagnostics*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/native-rejection*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/native*/native-plan.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/camera*/camera-candidates.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/tracked*.preflight.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/tracked*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/landscape_geometry*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/dialogue-route*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/border*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/highlight*.txt
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/context_response*.txt
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/context_topics*.txt
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/context_review*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/context_candidates*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/editorial_review*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/editorial_response*.txt
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/editorial_service_error*.txt
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/qr_review/
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/semantic*.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/semantic*.txt
+            linyuan/deliver/${{ env.RUN_SLUG }}/batch_report.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/meta.json
+            linyuan/deliver/${{ env.RUN_SLUG }}/subtitles*.ass
+          retention-days: 5
+          if-no-files-found: ignore
+
+      - name: 读取逐片验收检查点（后续失败不丢失已验收文件）
+        id: delivery_checkpoint
+        if: always() && steps.source_gate.outcome == 'success' && steps.render.outcome != 'skipped'
+        run: python delivery_checkpoint.py --directory "deliver/${{ env.RUN_SLUG }}" --slug "${{ env.RUN_SLUG }}"
+
+      - name: 整理归档（slug 命名，留存可分析产物）
+        id: archive_accepted
+        if: always() && steps.delivery_checkpoint.outputs.accepted == 'true'
+        run: |
+          set -euo pipefail
+          cd "deliver/${{ env.RUN_SLUG }}"
+          python3 -c 'import sys; sys.path.insert(0,"../.."); from batch_delivery import archive_accepted; archive_accepted(".",sys.argv[1])' "${{ env.RUN_SLUG }}"
+          echo "归档产物："
+          ls -la _accepted/
+
+      - name: 原文件逐项复验并生成无重复视频的发布包
+        id: compact_delivery
+        if: always() && steps.archive_accepted.outcome == 'success'
+        run: python compact_delivery.py --directory "deliver/${{ env.RUN_SLUG }}" --slug "${{ env.RUN_SLUG }}"
+
+      - name: 上传成片到 Artifact
+        id: delivery_upload
+        if: always() && steps.compact_delivery.outcome == 'success'
+        # Publish only original manifest-required files, not duplicate slug
+        # video aliases or previews. The full review/debug artifacts and the
+        # optional Release mirror remain available separately.
+        # The preceding compact step checks all original byte hashes and gates.
+        uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
+        with:
+          name: isolated-deliver-${{ env.RUN_SLUG }}
+          path: linyuan/deliver/${{ env.RUN_SLUG }}/_publish_ready/
+          retention-days: 5
+          if-no-files-found: error
+
+
+      - name: 上传整源无合格片结果供自动补位
+        if: failure() && inputs.repair_bvid == ''
+        uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
+        with:
+          name: isolated-production-reject-${{ env.RUN_SLUG }}
+          path: linyuan/deliver/${{ env.RUN_SLUG }}/batch_report.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+      # 素材门禁失败要与普通出片异常分开：FC 每小时读取这个小 artifact，
+      # 立即淘汰该素材并补调一个新候选，不再傻等 12 小时无成片超时。
+      - name: 上传素材拒绝结果
+        if: failure() && (steps.source_admission.outcome == 'failure' || steps.source_gate.outcome == 'failure' || steps.src.outcome == 'failure')
+        uses: actions/upload-artifact@v4
+        continue-on-error: ${{ github.event.repository.private }}
+        with:
+          name: isolated-source-reject-${{ env.RUN_SLUG }}
+          path: linyuan/deliver/${{ env.RUN_SLUG }}/_tmp/source_quality.json
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: 验收实验目标或记录已归档普通成片
+        if: always() && matrix.profile == 'field-story-v1' && steps.render.outcome == 'success'
+        working-directory: .
+        env:
+          DELIVERY_UPLOAD_SUCCEEDED: ${{ steps.delivery_upload.outcome == 'success' || steps.private_upload.outcome == 'success' }}
+        run: |
+          args=()
+          if [ "$DELIVERY_UPLOAD_SUCCEEDED" = 'true' ]; then
+            args+=(--allow-archived-ordinary)
+          fi
+          python scripts/verify_linyuan_story_delivery.py "linyuan/deliver/$RUN_SLUG" "${args[@]}"
+      - name: 释放本次独立文本服务
+        if: always() && env.LOCAL_LLM_SERVER_DIR != ''
+        run: python ../scripts/prepare_linyuan_text.py stop
