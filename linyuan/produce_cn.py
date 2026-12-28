@@ -4390,6 +4390,9 @@ def copywrite(cues, sel, speaker, occasion, api_key, work, suffix="",
         return response
     try:
         title_units=[cues[i]['text'] for i in sel]
+        if not story_evidence and speaker=='林园':
+            from interview_opening import split_units
+            title_units=split_units(title_units)
         if story_evidence and story_evidence.get('kind')=='personal_story':
             title_units=story_title_units(title_units,speaker)
         d=generate(transcript_text,speaker,existing_titles or [],structured_model=title_model,
@@ -6555,7 +6558,7 @@ def make_review_assets(final, out, suffix, duration_sec):
 
 def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_times=None,live_region=None,identity_region=None,
                                dialogue_footer=False, dialogue_region=None, story_motion_review=False,
-                               independent_dialogue=False):
+                               independent_dialogue=False, profile_review=False):
     """Verify the actual moving window, excluding the template/reference portrait."""
     directory=Path(work)/f"final_identity{suffix}"
     directory.mkdir(exist_ok=True)
@@ -6604,6 +6607,12 @@ def verify_final_live_identity(final, work, speaker, api_key, suffix="", target_
         role_evidence.update(legacy_same=legacy['same_person_frames'],sampling_grid='six_equal_bin_centers')
         frames=frames[:6]
     verdict=_local_identity_verdict(reference,frames,speaker,primary=True)
+    if (profile_review and speaker=='林园' and not dialogue_footer and target_times is None
+            and identity_region is not None and rect['width']>rect['height']
+            and 0<len(verdict.get('same_person_frames') or [])<5):
+        from profile_track import recheck as profile_recheck
+        verdict=profile_recheck(final,rect,reference,frames,verdict,_local_face_models(),
+                                max(.45,LOCAL_FACE_COSINE_THRESHOLD),duration)
     if dialogue_footer:
         if target_times is not None or identity_region is None or speaker!='林园':
             raise VisualQualityError('对谈复核必须按成片全时段与整幅取样')
@@ -7391,6 +7400,7 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
                     participant_reference=participant_reference,
                     reference_samples=source_reference_samples(work,source_report),
                     guest_only=bool(portrait_release and portrait_in_picture),
+                    **(dict(caption_measurement=measurement,immutable_marks=immutable_marks) if measurement else {}),
                     output_size=(region['width'], region['height']))
             from source_caption_reframe import clipped_caption
             try:
@@ -7723,29 +7733,60 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             try:
                 live_checks['final_live_identity']=verify_final_live_identity(
                     final,work,speaker,api_key,suffix,**regions,
+                    **({'profile_review':True} if (_camera_plan and not dialogue_footer and len(picks)==1
+                        and automatic_only() and not layout_review and not os.environ.get('REPAIR_BVID')) else {}),
                     **({'story_motion_review':True} if story_treatment and not dialogue_footer else {}),
                     **({'dialogue_footer':True,'independent_dialogue':bool(proposal.get('independent')),
                         'dialogue_region':(
                         proposal['source_region'] if proposal.get('role_review') else None)} if dialogue_footer else {}))
             except VisualQualityError as problem:
-                if (not _camera_plan or not story_treatment or len(picks)!=1 or dialogue_footer
-                        or speaker!='林园' or not automatic_only() or layout_review or os.environ.get('REPAIR_BVID')
-                        or layout.get('subtitle_position')!='dedicated_footer'
-                        or not re.fullmatch('成片动态窗口目标人物不足5/6帧：[34]/6',str(problem))):
-                    raise
-                # A host is never a guest match. Audit the *whole* encoded
-                # video, then check six guest close-ups on the final again.
-                from camera_turns import audit as audit_turns
-                interview_tracking=audit_turns(final,_download_speaker_reference(speaker,work),
-                    _local_face_models(),[cues[i] for i in sel],source_report['source_sha256'],
-                    layout['source_region'])
-                identity=verify_final_live_identity(final,work,speaker,api_key,suffix+'-turns',
-                    target_times=interview_tracking['target_sample_times'],**regions)
-                if (identity['media_sha256']!=interview_tracking['media_sha256']
-                        or set(identity['same_person_frames'])!=set(range(1,7))):
-                    raise VisualQualityError('完整正反打访谈中回答人的六个时间点未全部确认')
-                live_checks['final_live_identity']=identity
-                print('[对谈复核] 全片逐帧核对角色，提问镜头不作为嘉宾；回答镜头核验 6/6',flush=True)
+                if (_camera_plan and not story_treatment and len(picks)==1
+                        and picks[0].get('intro_retry') and not dialogue_footer
+                        and speaker=='林园' and automatic_only() and not layout_review
+                        and not os.environ.get('REPAIR_BVID') and layout.get('mode')=='landscape'
+                        and layout.get('subtitle_position')=='dedicated_footer'
+                        and re.fullmatch('成片动态窗口目标人物不足5/6帧：[0-4]/6',str(problem))):
+                    from reverse_closeups import recheck as check_shots
+                    from interview_opening import question_timing
+                    from live_motion import verify_window
+                    retained=[cues[i] for i in sel]
+                    questions=question_timing(retained)
+                    if not questions or questions!=picks[0]['question_times']:
+                        raise VisualQualityError('提问原声与最终选段不一致') from problem
+                    directory=work/f'final_identity{suffix}-shots'
+                    verdict,interview_tracking=check_shots(
+                        final,regions['identity_region'],_download_speaker_reference(speaker,work),
+                        _local_face_models(),max(.45,LOCAL_FACE_COSINE_THRESHOLD),
+                        float(probe(final,'format=duration')),retained,
+                        source_report['source_sha256'],directory)
+                    interview_tracking['question_times']=questions
+                    motion=verify_window(final,regions['live_region'])
+                    identity=dict(verdict,version=1,speaker=speaker,sample_count=6,primary_face=True,
+                        media_sha256=_file_sha256(final),identity_region=regions['identity_region'],motion=motion)
+                    if not motion['passed'] or identity['media_sha256']!=interview_tracking['media_sha256']:
+                        raise VisualQualityError('访谈动作或成片复核未通过')
+                    (directory/'verification.json').write_text(json.dumps(identity,ensure_ascii=False,indent=2))
+                    live_checks['final_live_identity']=identity
+                    print('[访谈复核] 逐帧分离提问与回答，嘉宾镜头交叉核对 6/6',flush=True)
+                else:
+                    if (not _camera_plan or not story_treatment or len(picks)!=1 or dialogue_footer
+                            or speaker!='林园' or not automatic_only() or layout_review or os.environ.get('REPAIR_BVID')
+                            or layout.get('subtitle_position')!='dedicated_footer'
+                            or not re.fullmatch('成片动态窗口目标人物不足5/6帧：[34]/6',str(problem))):
+                        raise
+                    # A host is never a guest match. Audit the *whole* encoded
+                    # video, then check six guest close-ups on the final again.
+                    from camera_turns import audit as audit_turns
+                    interview_tracking=audit_turns(final,_download_speaker_reference(speaker,work),
+                        _local_face_models(),[cues[i] for i in sel],source_report['source_sha256'],
+                        layout['source_region'])
+                    identity=verify_final_live_identity(final,work,speaker,api_key,suffix+'-turns',
+                        target_times=interview_tracking['target_sample_times'],**regions)
+                    if (identity['media_sha256']!=interview_tracking['media_sha256']
+                            or set(identity['same_person_frames'])!=set(range(1,7))):
+                        raise VisualQualityError('完整正反打访谈中回答人的六个时间点未全部确认')
+                    live_checks['final_live_identity']=identity
+                    print('[对谈复核] 全片逐帧核对角色，提问镜头不作为嘉宾；回答镜头核验 6/6',flush=True)
             live_checks['corner_review']=dict(version=2026091301,passed=True,sampled_frames=6,
                 media_sha256=_file_sha256(final),policy='platform_or_persistent_text')
     if external_logos:
@@ -8670,6 +8711,7 @@ def main():
     cutaway_reviews={}
     disputed_story_tails=[]
     story_answer_parts=set()
+    intro_attempted=False
     initial_work_count=len(work_items)
     for ci, (a, b, preselected_picks) in enumerate(work_items):
         if readback_accepted and ci in readback_parts:
@@ -8820,6 +8862,30 @@ def main():
             quarantine_part(out, suffix)
             rejected.append(failure)
             checkpoint()
+            # Append at most one retry. Preserve every original candidate's
+            # priority, part number, and whole-question review.
+            if (answer_route and not intro_attempted and ci not in turn_cues
+                    and (baseline_backup or profile()!=TREATMENT)
+                    and len(preselected_picks or [])==1 and (not metas or transcript_retry)
+                    and (not output_limit or len(metas)<output_limit)
+                    and str(e).startswith(('成片动态窗口目标人物不足5/6帧：','独立文案重试未获有效结果'))):
+                from interview_opening import recover as recover_opening
+                try:
+                    compressed=recover_opening(cues,a,b,preselected_picks[0],source_report['source_sha256'],
+                        os.environ.get('SOURCE_ORIGIN_URL',''),publication_state,
+                        json.loads(inventory_path.read_text()),time.time(),
+                        lambda at:quiet_question_cut(src,source_report['source_sha256'],at))
+                    if compressed:
+                        x,retained,pick=compressed
+                        write_json(work/f'interview_opening_{ci+1}.json',dict(
+                            source_sha256=source_report['source_sha256'],original=[a,b],
+                            interval=[x,b],proposal=pick,final_quality_approved=False))
+                        intro_attempted=True
+                        turn_cues[len(work_items)]=retained
+                        work_items.append((x,b,[pick]))
+                        print('[访谈复核] 保留完整提问与回答，从原声停顿重试',flush=True)
+                except (ValueError,KeyError,TypeError,IndexError,OSError,RuntimeError,subprocess.SubprocessError) as exc:
+                    print('[访谈复核] 无法确认提问边界',type(exc).__name__,flush=True)
             # One nested complete turn per mother, only after an actual
             # negative ASR audit or measured framing conflict. The next
             # iteration runs publication, batch, cover and media checks anew.

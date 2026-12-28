@@ -402,7 +402,7 @@ def check_guest_crop(box, guest, detected):
 
 def render_tracked(src,start,duration,output,reference,model_paths,threshold=.363,exclusions=(),
                    context_crop=None,participant_reference=None,reference_samples=(),overlay_probe=None,
-                   output_size=(632,470),guest_only=False):
+                   output_size=(632,470),guest_only=False,caption_measurement=None,immutable_marks=()):
     """Track the reference identity through camera cuts, with no static fallback."""
     import cv2
     cv2.setNumThreads(2)
@@ -507,6 +507,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
     from stable_framing import StableFraming
     framing = StableFraming(fps, output_size, keep_face=guest_only)
     caption_fit=None
+    caption_checks=[]
     source_exclusions=list(exclusions)
     from replay_evidence import guest_window
     tight=None
@@ -530,6 +531,7 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
             passed=error is None and (context_frames/count>=.7 and len(target_times)>=6
                 if context_crop is not None else matched/count>=.8),matched_ratio=matched/count)
         proof['framing'] = framing.proof()
+        if caption_checks:proof['framing']['caption_edge_checks']=caption_checks
         if caption_fit:
             proof['framing']['caption_fit']=dict(active_size=list(caption_fit),output_size=list(output_size),
                                                  verified_frames=encoded,source_frames=count)
@@ -721,7 +723,19 @@ def render_tracked(src,start,duration,output,reference,model_paths,threshold=.36
                         tight=None
                     else:
                         try:
-                            box=checked_shot_crop(framing,face,width,height,n,source_exclusions,first_frame,fps)
+                            frame_exclusions=source_exclusions
+                            if (caption_measurement and guest_only and len(detected)==1 and dip is None
+                                    and framing.box is not None and not framing.pending_cut):
+                                from source_caption_reframe import caption_grid
+                                result=caption_grid(frame,face,caption_measurement,source_exclusions,immutable_marks,framing.box)
+                                if result:
+                                    frame_exclusions,check=result
+                                    caption_checks.append(dict(frame=first_frame+n,**check))
+                            box=checked_shot_crop(framing,face,width,height,n,frame_exclusions,first_frame,fps)
+                            if frame_exclusions is not source_exclusions:
+                                left,right=check['columns']
+                                if not left<=box[0]<box[0]+box[2]<=right:
+                                    raise ValueError('复核后的画面超出已核验字幕边界')
                         except ValueError as problem:
                             if (n!=0 or not guest_only or output_size!=(680,752) or not source_exclusions
                                     or '来源角标无法避开' not in str(problem)):raise
