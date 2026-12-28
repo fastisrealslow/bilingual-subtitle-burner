@@ -1,0 +1,109 @@
+name: Request standard production for revalidated sources
+on:
+  push:
+    branches: ['lab/interview-review-1228-40submit']
+    paths: ['.github/workflows/geometry-40submit.yml']
+permissions:
+  contents: write
+  actions: write
+jobs:
+  check:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Request standard production for revalidated sources
+        working-directory: linyuan
+        env:
+          PYTHONPATH: .:fc
+        run: |
+          pip install -q -r fc/runtime-requirements.txt
+          python - <<'PY'
+          import json, time, subprocess
+          from pathlib import Path
+          from fc import index as F
+          from source_admission_guard import restriction
+          plans = [{"slug":"ly-1121-e719d1","url":"https://m.weibo.cn/detail/5306100496991735","prior":"52092756934","title":"林园2016年访谈","platform":"weibo","digest":"205ade54672489c0b05efc93ce57671e95b6e09601b7f4d9932f14a82de69671","profile":"field-story-v1","layout":"landscape","new":"ly-asr-205ade546724-1","validated":52309988977,"id":18058341900,"bundle":"sha256:ce36615ab206bd6ff96a3c767c2bea3c9cb6b6a3f63ee456f3ce6323e4685d06"}]
+          hashes = {"linyuan/title_rewrite.py":"1becbe733f39ffe7a94dccd18b0967bc71f2d8d5","linyuan/title_quote_retry.py":"1d343e644cb9283ddac2ee922725989be0140d01","linyuan/produce_cn.py":"55ffcddcccdb50d3e0331ce68cdcec0c4c6187f0","linyuan/live_tracking.py":"ad2faa86ca5178c7c0ee44c448c1a5096a0f2d2d","linyuan/profile_track.py":"efb4cbf48756b6255d1a3b6735ecd4627fba9e0c","tests/test_profile_track.py":"a21b38f2239c63b797160b055a83fb9651e6b2d4","tests/test_interview_attribution.py":"ec9e4cf029ff068bc87a6fe8144ebb3563d0d504","linyuan/interview_opening.py":"b082731893a15907ce89e7d76780d9058ed8cbb2","linyuan/reverse_closeups.py":"1c937f05e4dee5969870c4639fe547d72e21676d","linyuan/fc/index.py":"8bd7be08e8cb21014cfc54c85b933ae7f5c82d4d","tests/test_reverse_closeups.py":"a2b4ce2f4f1635375ef0e843dc6f10b57c6b665f","tests/test_interview_opening.py":"7cb9ca72f3eabcf9bd84edea1158c3a28d34defe","linyuan/source_caption_reframe.py":"2116cfaf58374b61b1f8e089bd7e711e4ebbfdc1","tests/test_caption_grid.py":"597839ab0a9403d63d91be8a556cff6a1095c31d","linyuan/transcript_retry.json":"f2c99af5fe82d311723dc370346adf7e0a8bc7e1"}
+          for path,sha in hashes.items():
+              assert subprocess.check_output(['git','hash-object','../'+path],text=True).strip()==sha, path
+          assert F.publisher_code_is_current()
+          assert F.gh('GET','/actions/runs/52315704231')['conclusion']=='success'
+          assert F.gh('GET','/actions/runs/52309988977')['conclusion']=='success'
+          def artifacts(run):
+              return {v['name']:v for v in F.gh('GET',f'/actions/runs/{run}/artifacts?per_page=100')['artifacts'] if not v['expired']}
+          seeds=json.loads(Path('bilibili_seeds.json').read_text())['seeds']
+          for m in plans:
+              a=artifacts(m['validated'])['isolated-deliver-'+m['slug']]
+              assert a['id']==m['id'] and a['digest']==m['bundle'] and a['size_in_bytes']>0
+              prior_test=artifacts(52308560509)['isolated-deliver-'+m['slug']]
+              assert prior_test['id']==18057460727 and prior_test['digest']=='sha256:cdb64b99162e636795a2beabdc589787d866734e3dd63f9ae11b1be3758ca155'
+              assert F.gh('GET','/actions/jobs/161773509818')['conclusion']=='success'
+              a=artifacts(m['prior'])
+              assert a['editorial-'+m['slug']]['id']==17973509744
+              evidence=json.loads(Path('transcript_retry.json').read_text())[m['new']]
+              assert evidence['source_sha256']==m['digest'] and evidence['url']==m['url']
+              assert evidence['run_id']==int(m['prior']) and evidence['parent']==m['slug']
+          def issue(m):
+              state=F.load_state()
+              old=m['slug']
+              slug=m['new']
+              current={v['slug']:v for v in F._latest_dispatches(state)}
+              if slug in current:
+                  return dict(slug=slug,existing=current[slug].get('production_dispatch_run_id'))
+              parent=current[old]
+              failure=parent.get('production_failure_summary') or {}
+              context=failure.get('source_context') or {}
+              if (not parent.get('failed') or parent.get('source_url')!=m['url']
+                  or parent.get('editorial_profile')!=F.experiment.TREATMENT
+                  or failure.get('run_id')!=int(m['prior'])
+                  or parent.get('production_rules_version')!=F.PRODUCTION_RULES_VERSION
+                  or parent.get('failure_stage') not in {'editorial-or-render','quality-service'}
+                  or context.get('passed') is not True or context.get('source_sha256')!=m['digest']
+                  or failure.get('accepted')!=0 or parent.get('weekly_full_week')
+                  or parent.get('uploading_ts') or parent.get('repair_bvid')
+                  or old in state.get('published',{}) or old in F.REVIEW_PAUSED_SLUGS
+                  or F.platform_of(parent.get('source'))!=m['platform'] or restriction(m['url'],seeds)):
+                  return dict(slug=slug,blocked='parent_or_policy_changed')
+              related={k:v for k,v in current.items() if v.get('source_url')==m['url'] or m['digest'] in
+                  (v.get('source_sha256'),v.get('experiment_mother_sha256'))}
+              if any(not v.get('failed') or k in state.get('published',{}) or k in F.REVIEW_PAUSED_SLUGS for k,v in related.items()):
+                  return dict(slug=slug,blocked='other_active_or_held')
+              active=[]
+              for status in ('in_progress','queued','waiting','requested'):
+                  active.extend(F.gh('GET',f'/actions/workflows/{F.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs'])
+              if len(active)>=F.MAX_ACTIVE_SOURCES or any(r['display_title'].split(' · ')[-1] in {*related,slug} for r in active):
+                  return dict(slug=slug,busy=1)
+              child={k:parent[k] for k in ('video_id','source_url','title','source','author','speech_date_context','publish_time') if k in parent}
+              child.update(key=slug,slug=slug,ts=int(time.time()),asset_url=m['url'],delay_hours=0,
+                  required_presentation_version=2,production_rules_version=F.PRODUCTION_RULES_VERSION,
+                  editorial_profile=F.experiment.BASELINE,output_layout='landscape',
+                  recovery_origin_run_id=int(m['prior']),recovery_mother_sha256=m['digest'],
+                  interview_recovery_evidence={'original_slug':old,'test_run':m['validated'],'media_approved':False})
+              child['interview_recovery_evidence']['other_test_run']=52308560509
+              state['dispatched'].append(child)
+              assert F.save_state(state) is not False
+              response=F.gh('POST',f'/actions/workflows/{F.WF_PRODUCE}/dispatches',{'return_run_details':True,'ref':'main','inputs':{
+                   'source':parent['source_url'],'slug':slug,'speaker':'林园','occasion':m['title'],
+                   'source_platform':m['platform'],'auto_publish':'false','include_full':'false','output_layout':'landscape',
+                   'editorial_profile':F.experiment.BASELINE,'recovery_run_id':m['prior']}})
+              F._save_production_receipt(state,child,response)
+              return dict(slug=slug,submitted=True,run_id=child.get('production_dispatch_run_id'))
+          for m in plans:
+              for _ in range(13):
+                  result=F.run_with_lease('dispatch',lambda:issue(m))
+                  if not(result.get('admission_busy') or result.get('busy')):break
+                  time.sleep(10)
+              print('REQUESTED',json.dumps(result),flush=True)
+          
+          PY
