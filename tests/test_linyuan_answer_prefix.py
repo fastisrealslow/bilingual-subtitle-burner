@@ -27,6 +27,29 @@ def test_no_internal_splice_or_cut_before_exception(monkeypatch):
     assert not ap.endpoints(rows,[dict(quote='别处',suspect_quote='别')])
 
 
+def test_indexed_whole_objection_requires_exact_sentence_and_context(monkeypatch):
+    monkeypatch.setattr(ap,'MIN_SECONDS',20)
+    rows=[dict(start=0,end=4,text='请问您是怎么学习会计知识的？'),
+          dict(start=5,end=29,text='我每天先看报纸，接着就是挑两本喜欢的书看一看。我从小就是这样，每天都看一会儿。'),
+          dict(start=30,end=36,text='然后那个李先生也来了。')]
+    item=dict(quote=rows[2]['text'],sentence_id=3,reason='后文称谓需核实')
+    def stops(**change):
+        return ap.endpoints(rows,[dict(item,**change)])
+    assert stops()==[1]
+    for bad in [dict(sentence_id=2),dict(sentence_id=True),dict(quote='李先生也来了。'),
+                dict(reason=' '),dict(suspect_quote=''),dict(quote_binding='sentence_context_only')]:
+        assert not stops(**bad)
+    verdict=dict(reason='第一问已经完整回答，后续人名不影响这段学习经历。',
+                 complete=True,same_meaning=True,all_conditions=True,speaker_clear=True,end=1)
+    def run(**opts):
+        return ap.propose(rows,[item],lambda *a:json.dumps(dict(verdict,**opts)))
+    assert run()['end']==1
+    for field in ['complete','same_meaning','all_conditions','speaker_clear']:
+        assert not run(**{field:False})
+    for suffix in [item['quote'],'但有一个例外。','我说错了。','只有这个条件成立才可以。']:
+        assert not ap.endpoints(rows+[dict(start=38,end=40,text=suffix)],[item])
+
+
 def test_role_must_be_generic_and_repeated():
     def test(q,tail='他测算了一下。',r='疑似将人名或职位识别错误'):
         return generic_role(dict(sentence_id=0,quote=q+'，有人不认同。',suspect_quote=q,reason=r),[q,tail])
