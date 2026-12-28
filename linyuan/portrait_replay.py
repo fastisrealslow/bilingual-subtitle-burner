@@ -232,13 +232,27 @@ def validate_enlargement(original, live, crop, output, *, caption_top=None,track
     if automatic:
         crop,active,scale_x,scale_y=archive_fit([faces[0] for faces in sampled],live,output,caption_top)
     x, y, width, height = crop
+    footer=None
     for i, faces in enumerate(sampled):
         if not faces or any(not complete_face((fx - x, fy - y, w, h), width, height)
                             for fx, fy, w, h in (f[:4] for f in faces)):
             raise ValueError(f'放大真人区在第 {i + 1} 个抽检帧缺少完整人脸及头顶余量')
         if caption_top is not None and any(
                 output['y'] + (f[1] - y + f[3]) * scale_y >= caption_top for f in faces):
-            raise ValueError(f'画内字幕在第 {i + 1} 个抽检帧可能遮住人物面部')
+            fit=(((tracking or {}).get('framing') or {}).get('caption_fit') or {})
+            if (not tracking or fit.get('background')!='plain' or automatic or len(faces)!=1
+                    or tuple(crop)!=(0,0,680,752) or (live['x'],live['y'])!=(0,0)
+                    or scale_x!=1 or scale_y!=1):
+                raise ValueError(f'画内字幕在第 {i + 1} 个抽检帧可能遮住人物面部')
+            # The detector may extend its estimated rectangle into a solid
+            # pad. Re-read every pixel under the subtitles before concluding
+            # that the video and the caption area are physically separate.
+            if not footer:
+                from guest_panel import verify_empty_footer
+                footer=verify_empty_footer(original,tracking,output,caption_top)
+                fit['verified_footer']=footer
+            if any(fy+.95*fh>=footer['solid_from'] for _,fy,_,fh in faces):
+                raise ValueError('人脸下缘与实测留白距离异常')
     proof = dict(sampled_frames=samples, archive_scale=round(max(scale_x, scale_y), 3))
     if automatic:
         proof.update(crop_in_original_window=list(crop), framing_mode='fixed_guest',

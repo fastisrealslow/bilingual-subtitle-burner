@@ -468,6 +468,39 @@ def caption_retry(tracking,region,top,error):
     fresh['framing']['prior_caption_fit']=dict(proof,objection=str(error))
     return fresh
 
+
+def verify_empty_footer(plate,tracking,region,caption_top):
+    """Require a real blank gap on every decoded frame of the neutral fit."""
+    import cv2
+    import hashlib
+    from pathlib import Path
+    fit=tracking['framing']['caption_fit']
+    width,height=fit['active_size']
+    top=caption_top-region['y']
+    frames=tracking['frames']
+    if not (fit.get('background')=='plain' and fit.get('method')=='uniform_caption_clearance'
+            and tracking.get('passed') is True and frames==tracking.get('matched_frames')
+            and frames==fit.get('verified_frames')==fit.get('source_frames') and frames>0
+            and (region['width'],region['height'])==(680,752)
+            and 620<=height<=top-12 and 0<top<752 and abs(width-height*680/752)<=1):
+        raise ValueError('缺少连续原画及字幕留白实测证据')
+    cap=cv2.VideoCapture(str(plate))
+    try:
+        for i in range(frames):
+            ok,image=cap.read()
+            if not ok or image.shape!=(752,680,3):raise ValueError('字幕留白复核缺帧')
+            # Four rows at the resampling boundary may contain compression
+            # noise. The remaining eight rows and the entire caption area
+            # must contain only the known pad colour, never source pixels.
+            rows=image[height+4:]
+            if cv2.countNonZero(cv2.inRange(rows,(31,16,4),(55,40,28)))!=rows.shape[0]*680:
+                raise ValueError('字幕带内存在非留白画面')
+        if cap.read()[0]:raise ValueError('字幕留白复核发现多余帧')
+    finally:
+        cap.release()
+    return dict(frames=frames,top=top,solid_from=height+4,
+                sha256=hashlib.sha256(Path(plate).read_bytes()).hexdigest())
+
 class PoseInterval:
     """Verify brief pose changes against two independent direct source observations.
 
