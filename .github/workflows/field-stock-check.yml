@@ -1,0 +1,46 @@
+name: Field supply validation
+on:
+  push:
+    branches: ['lab/field-pipeline-1229']
+    paths: ['.github/workflows/field-stock-check.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
+      - name: Run admission and production regressions
+        run: |
+          python -m pytest -q --tb=short tests/test_linyuan_fc_package.py tests/test_week_dispatch.py tests/test_linyuan_source_speaker_honorific.py tests/test_linyuan_weibo_object_admission.py tests/test_linyuan_weibo_media.py tests/test_weibo_long_admission.py tests/test_linyuan_runner_dispatch.py
+      - name: Check candidate gain and rights with current ledger
+        run: |
+          python - <<'PY'
+          import sys,json
+          from pathlib import Path
+          sys.path[:0]=['linyuan/fc','linyuan']
+          import index as fc, weibo_long_admission as wb
+          state=json.loads(Path('linyuan/.automation/fc_state.json').read_text())
+          data=json.loads(Path('linyuan/dashboard/data.json').read_text())
+          items=data if isinstance(data,list) else data['items']
+          def pick():
+              audit={}
+              rows=fc.pick(items,state,len(items),audit=audit)
+              return {r['key']:r for r in rows}
+          new=pick()
+          wb.eligible=lambda *a:False
+          old=pick()
+          delta=[new[k] for k in new if k not in old]
+          assert old.keys() <= new.keys()
+          assert all(fc.experiment.long_candidate(row) and not fc.dispatch_requires_mainland(row) for row in delta)
+          print('Daily pool',len(old),len(new),'new long sources',len(delta),'duration seconds',sorted(r['extra']['duration'] for r in delta))
+          PY
