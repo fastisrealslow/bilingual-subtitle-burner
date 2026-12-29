@@ -104,7 +104,9 @@ def main():
         if (not result.get('reserve_full') and not result.get('waiting_for_active_sources')
                 and (supply=='stalled' or (supply!='replenishing' and low))
                 and (not transfer_failed or (task and task.status=='Failed'))
-                and os.environ.get('GITHUB_EVENT_NAME') in {'schedule','workflow_run'}
+                and (os.environ.get('GITHUB_EVENT_NAME') in {'schedule','workflow_run'} or
+                     (week and os.environ.get('GITHUB_EVENT_NAME') in {'push','workflow_dispatch'}
+                      and os.environ.get('GITHUB_REF')=='refs/heads/main'))
                 and os.environ.get('METERED_BACKGROUND')=='false'):
             # Archive discovery never runs instead of ordinary admission.
             # Preserve the stalled alert unless a new story job was accepted.

@@ -115,3 +115,40 @@ def test_real_regular_and_field_receipts_wake_one_throttled_refresh(monkeypatch)
     assert not F.refresh_after_experiment_publication({},dict(receipt,slot_number=2))
     assert F.refresh_after_experiment_publication({},F.experiment.production_assignment(NOW,'2026-12-29 14'))
     assert calls==['/actions/workflows/linyuan-source-inventory.yml/dispatches']*2
+
+
+def test_ordinary_dispatch_cannot_hide_field_source_gap(monkeypatch,dispatch_env):
+    state,items,posts,runs=dispatch_env
+    weekly(monkeypatch,'P'*11+'W'*3)
+    items.append(candidate(5,90))
+    sent=[]
+    gh=F.gh
+    def route(method,path,*a,**kw):
+        if path.endswith('linyuan-monitor.yml/dispatches'):
+            sent.append(path)
+            return {}
+        return gh(method,path,*a,**kw)
+    monkeypatch.setattr(F,'gh',route)
+    result=F._dispatch_admitted(dict(execution_backend='github'))
+    assert len(posts)==1 and len(sent)==1 and result['week_reserve']['priority_shortfall']==11
+    items.clear()
+    F._dispatch_admitted(dict(execution_backend='github'))
+    assert len(sent)==1
+
+
+@pytest.mark.parametrize('ref,expected',[('refs/heads/main',1),('refs/heads/dev',0)])
+def test_real_main_wakeups_can_recover_when_no_field_job_started(monkeypatch,tmp_path,ref,expected):
+    import dispatch_on_runner as runner
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('GITHUB_EVENT_NAME','workflow_dispatch')
+    monkeypatch.setenv('GITHUB_REF',ref)
+    monkeypatch.setenv('METERED_BACKGROUND','false')
+    monkeypatch.delenv('GITHUB_STEP_SUMMARY',raising=False)
+    monkeypatch.setattr(F,'TOKEN','test')
+    monkeypatch.setattr(F,'log_event',lambda *a:None)
+    monkeypatch.setattr(F,'flush_logs',lambda:None)
+    monkeypatch.setattr(F,'dispatch_handler',lambda event:dict(dispatched=0,week_reserve=stock('P'*14+'W'*10),
+                                                              experiment_supply=dict(status='ready')))
+    visits=[]
+    monkeypatch.setattr(archive,'recover',lambda:visits.append(1))
+    assert runner.main()['completed'] and len(visits)==expected

@@ -3474,7 +3474,9 @@ def _dispatch_admitted(event=None, context=None):
     # Only truly unmeasured, normally admitted sources may explore the story
     # route when the ledger has no known long mothers. This is a request, not
     # proof: the worker still measures 20 minutes and verifies every story.
-    known_long_available = any(experiment.long_candidate(c) for c in cands)
+    known_long_available = any(experiment.long_candidate(c) and
+        (not week or fc_cost_policy.ALIYUN_FC_ENABLED or not dispatch_requires_mainland(c))
+        for c in cands)
     latest_active={e['slug']:e for e in _latest_dispatches(st)}
     active_ordinary=sum((latest_active.get(str(r.get('display_title') or '').split(' · ')[-1]) or {})
         .get('editorial_profile')!=experiment.TREATMENT for r in active_runs)
@@ -3679,7 +3681,11 @@ def _dispatch_admitted(event=None, context=None):
                 **({'field_reserve':reserve} if reserve else {})}
     _process_retries(st)
     source_gap=(not cands or (week and domestic_room) or (any(initial_experiment_needs.values()) and not any(normal_deficits.values())))
-    if source_gap and not success and time.time()-st.get('source_refresh_requested_at',0)>2*3600:
+    # A successful ordinary admission does not cure a field shortage.
+    field_gap=(week and any(exp_needs.values()) and exp_needs==initial_experiment_needs
+               and not known_long_available)
+    if ((field_gap or (source_gap and not success))
+            and time.time()-st.get('source_refresh_requested_at',0)>2*3600):
         try:
             gh('POST','/actions/workflows/linyuan-monitor.yml/dispatches',{'ref':'main'})
             st['source_refresh_requested_at']=int(time.time())
@@ -4103,6 +4109,36 @@ def experiment_reuse_slug(parent):
     return 'ly-story-'+experiment.digest(key)[:10]
 
 
+def verified_publication_parent(root, child, publication, sha):
+    """A later published revision can supply its own verified source evidence.
+
+    A failed verification service alone never unlocks a mother. Require the
+    original source proof, a different successful child and the consumed
+    publication to identify the same source. Never reset the failed attempt.
+    """
+    if not root.get('failed'):return root
+    if (not child.get('slug') or child['slug']==root.get('slug')
+            or child.get('experiment_parent_slug')!=root.get('slug')
+            or root.get('failure_stage')!='quality-service'
+            or root.get('source_quality_rejected') is not False
+            or any(e.get('slug') in REVIEW_PAUSED_SLUGS or e.get('author') in COMPETITOR_AUTHORS
+                   or e.get('source_quality_rejected') or e.get('weekly_full_week')
+                   or e.get('uploading') or e.get('source_check_retry_after') for e in (root,child))
+            or child.get('failed') or child.get('editorial_profile')!=experiment.TREATMENT
+            or child.get('experiment_mother_sha256')!=sha or child.get('source_sha256') not in (None,sha)
+            or type(child.get('production_dispatch_run_id')) is not int or child['production_dispatch_run_id']<=0
+            or root.get('source_sha256') not in (None,sha)):return None
+    failure=root.get('production_failure_summary')
+    ctx=failure.get('source_context') if isinstance(failure,dict) else None
+    if (not isinstance(ctx,dict) or ctx.get('passed') is not True or ctx.get('source_sha256')!=sha
+            or type(failure.get('run_id')) is not int or failure['run_id']<=0
+            or failure['run_id']!=root.get('source_check_run_id')
+            or child['production_dispatch_run_id']==failure['run_id']):return None
+    url=root.get('source_url')
+    if not url or any(x.get('source_url')!=url for x in (child,ctx,publication)):return None
+    return child
+
+
 def experiment_replenishment_candidates(state, inventory, items, active_runs=()):
     """One new automatic selection after a real T publication, never a retry loop.
 
@@ -4131,7 +4167,9 @@ def experiment_replenishment_candidates(state, inventory, items, active_runs=())
                     or not part.get('source_segments')
                     or not re.fullmatch('[a-f0-9]{64}',str(sha or ''))
                     or not re.fullmatch('[a-f0-9]{64}',str(file_sha or ''))):continue
-            root=latest.get(entry.get('experiment_parent_slug')) or entry
+            original=latest.get(entry.get('experiment_parent_slug')) or entry
+            root=verified_publication_parent(original,entry,info,sha)
+            if not root:continue
             url=root.get('source_url')
             ranges=editorial.intervals(part.get('source_segments'))
             if (not url or url!=entry.get('source_url') or root.get('failed')
@@ -4171,7 +4209,8 @@ def experiment_replenishment_candidates(state, inventory, items, active_runs=())
                 for i in matches if isinstance(i.get('extra'),dict)):continue
         record=records.get(parent['slug']) or {}
         yield {**parent,'source_sha256':sha,'experiment_replenishment_basis':basis},dict(
-            run_id=record.get('run_id') or parent.get('recovery_origin_run_id') or parent.get('source_check_run_id'),
+            run_id=record.get('run_id') or parent.get('production_dispatch_run_id')
+                or parent.get('recovery_origin_run_id') or parent.get('source_check_run_id'),
             historical_mother=True,provenance='consumed_verified_treatment',
             source_geometry_hints=same_mother_scene_geometry(inventory,sha))
 

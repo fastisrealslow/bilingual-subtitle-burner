@@ -221,3 +221,34 @@ def test_runner_retains_explicit_experiment_failure_instead_of_green_empty_check
     with pytest.raises(runner.ExperimentSupplyStalled):runner.main()
     receipt=json.loads((tmp_path/'github-dispatch-receipt.json').read_text())
     assert receipt['failure']['category']=='experiment_supply_stalled' and not receipt['completed']
+
+
+@pytest.mark.parametrize('mismatch',[None,'url','hash','rejected','failed','unbound','wrong_run','bad_receipt'])
+def test_consumed_successful_child_of_service_failure_is_its_own_evidence(actual,mismatch):
+    state=actual['state']
+    child=next(x for x in state['dispatched'] if x['slug']=='ly-1025-a16d29')
+    info=state['published'][child['slug']]
+    sha=info['parts'][0]['source_sha256']
+    ctx=dict(passed=True,source_sha256=sha,source_url=child['source_url'])
+    parent=dict(slug='earlier',failed=True,failure_stage='quality-service',source_quality_rejected=False,
+                source_url=child['source_url'],source_check_run_id=10,ts=1,
+                production_failure_summary=dict(run_id=10,source_context=ctx))
+    state['dispatched'].append(parent)
+    child.update(experiment_parent_slug=parent['slug'],production_dispatch_run_id=20,
+                 experiment_mother_sha256=sha,editorial_profile=F.experiment.TREATMENT)
+    if mismatch=='url':ctx['source_url']+='?different'
+    if mismatch=='hash':ctx['source_sha256']='0'*64
+    if mismatch=='rejected':parent['source_quality_rejected']=True
+    if mismatch=='failed':child['failed']=True
+    if mismatch=='unbound':child.pop('experiment_mother_sha256')
+    if mismatch=='wrong_run':parent['source_check_run_id']=11
+    if mismatch=='bad_receipt':info['parts'][0]['publishing_experiment']['compliant']=False
+    before=deepcopy(state)
+    found=[(p,r) for p,r in candidates(actual) if p['source_sha256']==sha]
+    assert state==before
+    if mismatch:
+        assert not found
+    else:
+        assert len(found)==1 and found[0][0]['slug']==child['slug']
+        spend(actual)
+        assert not candidates(actual)
