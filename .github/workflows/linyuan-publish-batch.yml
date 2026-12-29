@@ -31,6 +31,8 @@ concurrency:
 
 jobs:
   publish:
+    # Historical, explicitly requested FC-only uploads are off by default.
+    if: github.ref == 'refs/heads/main' && vars.ALLOW_LEGACY_FC_TASKS == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     env:

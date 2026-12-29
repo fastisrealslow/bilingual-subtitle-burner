@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: linyuan-production-kick
@@ -16,40 +17,9 @@ concurrency:
 jobs:
   dispatch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      ALIYUN_AK: ${{ secrets.ALIYUN_AK }}
-      ALIYUN_SK: ${{ secrets.ALIYUN_SK }}
-      FC_REGION: ${{ vars.FC_REGION || 'cn-hangzhou' }}
-      FC_FUNCTION_NAME: ${{ vars.FC_FUNCTION_NAME || 'fc-develop' }}
+    timeout-minutes: 3
     steps:
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -q alibabacloud-fc20230330 alibabacloud-tea-openapi
-      - name: 启动一次正式补库
-        shell: bash
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import io, json, os
-          from alibabacloud_fc20230330.client import Client
-          from alibabacloud_fc20230330 import models as m
-          from alibabacloud_tea_openapi import models as api
-          from alibabacloud_tea_util import models as util
-
-          client = Client(api.Config(
-              access_key_id=os.environ['ALIYUN_AK'],
-              access_key_secret=os.environ['ALIYUN_SK'],
-              endpoint='fcv3.' + os.environ['FC_REGION'] + '.aliyuncs.com'))
-          response = client.invoke_function_with_options(
-              os.environ['FC_FUNCTION_NAME'],
-              m.InvokeFunctionRequest(qualifier='LATEST', body=io.BytesIO(
-                  json.dumps({'triggerName': 'dispatch'}).encode())),
-              m.InvokeFunctionHeaders(x_fc_invocation_type='Async'),
-              util.RuntimeOptions(connect_timeout=10000, read_timeout=120000,
-                                  autoretry=False))
-          if int(response.status_code or 0) != 202:
-              raise SystemExit(f'补库异步请求未受理: HTTP {response.status_code}')
-          print('FC 已受理补库请求；调度锁与库存闸门在境内实例执行')
-          PY
+      - name: 按正常库存和并发限制检查补片
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run linyuan-dispatch-runner.yml --repo "$GITHUB_REPOSITORY" --ref main
