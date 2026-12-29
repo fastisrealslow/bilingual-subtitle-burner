@@ -212,11 +212,13 @@ def submit(options):
     return sent
 
 
-def recover(full_scan=False):
+def recover(full_scan=False,max_jobs=None):
     current = snapshot()
     if not current:
         return []
     state,stock,_,_,room = current
+    if max_jobs is not None:room=min(room,max_jobs)
+    if room<=0:return []
     runs = json.loads((ROOT.parent/'site/production_status.json').read_text())['runs']
     options = []
     for item in discover(state,stock,runs,now=time.time(),limit=96 if full_scan else 24):

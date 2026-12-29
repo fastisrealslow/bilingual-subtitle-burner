@@ -117,3 +117,37 @@ def test_runner_recovery_updates_receipt(monkeypatch,tmp_path,event):
     r=runner.main()['dispatch_result']
     assert r['experiment_supply']['unread_story_jobs']==['new']
     assert r['dispatched']==1 and r['experiment_supply']['status']=='replenishing'
+
+
+@pytest.mark.parametrize('status,expected',[
+    ('healthy',True),('wrong_run',False),('ordinary',False),('stale',False),
+    ('minor',False),('wrong_event',False),('private',False),('other_branch',False)])
+def test_early_wakeup_requires_a_current_real_shortfall(monkeypatch,status,expected):
+    monkeypatch.setenv('GITHUB_EVENT_NAME','pull_request' if status=='wrong_event' else 'workflow_run')
+    monkeypatch.setenv('GITHUB_REF','refs/heads/lab' if status=='other_branch' else 'refs/heads/main')
+    monkeypatch.setenv('METERED_BACKGROUND','true' if status=='private' else 'false')
+    row={'slug':'valid','production_dispatch_run_id':123,
+         'editorial_profile':'baseline' if status=='ordinary' else fc.experiment.TREATMENT}
+    monkeypatch.setattr(fc,'load_state',lambda:{'dispatched':[row]})
+    monkeypatch.setattr(fc,'source_inventory',lambda s:dict(inventory_fresh=status!='stale',
+        week_reserve=dict(priority_shortfall=6 if status=='minor' else 12,full=False)))
+    assert runner.large_field_gap_after_production('125' if status=='wrong_run' else '123') is expected
+
+
+def test_finished_job_has_only_one_replacement(monkeypatch,tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(fc,'TOKEN','test')
+    for name,value in dict(GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='workflow_run',
+                           FINISHED_PRODUCTION_RUN='123',METERED_BACKGROUND='false').items():
+        monkeypatch.setenv(name,value)
+    monkeypatch.setattr(fc,'log_event',lambda *a:None)
+    monkeypatch.setattr(fc,'flush_logs',lambda:None)
+    monkeypatch.setattr(runner,'large_field_gap_after_production',lambda _:True)
+    def dispatch(event):
+        assert event['_refill_count']==1
+        return dict(week_reserve=dict(priority_shortfall=11,covered=17,target=28,
+                    priority_covered=3,priority_target=14,shortfall=11),
+                    experiment_supply=dict(status='replenishing'))
+    monkeypatch.setattr(fc,'dispatch_handler',dispatch)
+    monkeypatch.setattr(flow,'recover',lambda full_scan,max_jobs:['new'] if full_scan and max_jobs==1 else [])
+    assert runner.main()['dispatch_result']['dispatched']==1

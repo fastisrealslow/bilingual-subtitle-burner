@@ -66,6 +66,23 @@ def retire_timer():
         models, util.RuntimeOptions(connect_timeout=10000, read_timeout=60000, autoretry=False))
 
 
+def large_field_gap_after_production(run_id):
+    """An extra wakeup only. Small deficits can wait for the inventory receipt."""
+    if (not run_id.isdecimal() or os.environ.get('GITHUB_EVENT_NAME')!='workflow_run'
+            or os.environ.get('GITHUB_REF')!='refs/heads/main'
+            or os.environ.get('METERED_BACKGROUND')!='false'):
+        return False
+    state=fc.load_state()
+    if not any(e.get('production_dispatch_run_id')==int(run_id)
+               and e.get('editorial_profile')==fc.experiment.TREATMENT
+               for e in fc._latest_dispatches(state)):
+        return False
+    stock=fc.source_inventory(state)
+    week=stock.get('week_reserve') or {}
+    return bool(stock.get('inventory_fresh') and not week.get('full')
+                and week.get('priority_shortfall',0)>fc.MAX_ACTIVE_SOURCES)
+
+
 def main():
     if not fc.TOKEN:
         raise RuntimeError('GITHUB_TOKEN is required for runner admission')
@@ -74,6 +91,14 @@ def main():
     try:
         fc.log_event('github_dispatch', 'GitHub 调度开始：补库存及失败恢复')
         event = {'execution_backend': 'github'}
+        finished=os.environ.get('FINISHED_PRODUCTION_RUN','')
+        if finished:
+            if not large_field_gap_after_production(finished):
+                receipt.update(completed=True,admission_deferred='await_inventory')
+                return receipt
+            # Only the newly released seat. The standard dispatch lease and
+            # live weekly/worker checks still run before any new admission.
+            event['_refill_count']=1
         if os.environ.get('METERED_BACKGROUND')=='true':
             from private_supply import allowed
             if not allowed(fc.gh,fc.WF_PRODUCE,time.time()):
@@ -109,7 +134,10 @@ def main():
                 and os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch','schedule','workflow_run')
                 and os.environ.get('METERED_BACKGROUND')=='false'):
             from story_gap_dispatch import recover as recover_gaps
-            gaps=recover_gaps(full_scan=os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch'))
+            gaps=([] if finished and result.get('dispatched') else
+                  recover_gaps(full_scan=bool(finished) or
+                      os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch'),
+                      **({'max_jobs':1} if finished else {})))
             if gaps:
                 supply='replenishing'
                 result.setdefault('experiment_supply',{}).update(status=supply,unread_story_jobs=gaps)
