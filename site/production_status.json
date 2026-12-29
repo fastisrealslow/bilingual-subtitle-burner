@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798562505,
-  "inventory_updated_at": 1798562271,
+  "updated_at": 1798563135,
+  "inventory_updated_at": 1798563120,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9085,
-      "shortfall": 915
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 22,
-    "active_or_recovering_sources": 15,
+    "active_or_recovering_sources": 14,
     "waiting_candidates": 12,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -65,7 +65,7 @@
         "run_id": 52566150262,
         "ts": 1798562431,
         "kind": "unread",
-        "status": "running",
+        "status": "interrupted",
         "story": 0,
         "regular": 0
       },
@@ -1286,7 +1286,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798562502,
+    "updated_at": 1798563131,
     "records": 26122,
     "video_records": 23422,
     "initial_candidates": 243,
@@ -1423,14 +1423,14 @@
     "complete": 283,
     "failed": 4238,
     "paused": 12,
-    "interrupted": 50,
+    "interrupted": 51,
     "excluded": 144,
     "validation_failed": 42,
     "experiment_fallback": 220,
     "ready": 215,
     "retry_queued": 11,
     "unknown": 2,
-    "running": 4
+    "running": 3
   },
   "tasks": [
     {
@@ -95409,8 +95409,8 @@
     },
     {
       "slug": "ly-story-gap-19bbae1a2dedd3",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1798562431,
         "failed": null,
@@ -95423,7 +95423,7 @@
       "run_id": 52566150262,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52566150262",
       "run_started_at": "2026-12-29T16:40:30Z",
-      "run_updated_at": "2026-12-29T16:40:43Z"
+      "run_updated_at": "2026-12-29T16:46:29Z"
     },
     {
       "slug": "ly-1229-0445ef",
@@ -148410,17 +148410,6 @@
       "run_number": 8196,
       "display_title": "中文源出片 · ly-story-gap-823b80fb5fad30"
     },
-    "ly-story-gap-19bbae1a2dedd3": {
-      "id": 52566150262,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-29T16:40:30Z",
-      "updated_at": "2026-12-29T16:40:43Z",
-      "run_started_at": "2026-12-29T16:40:30Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52566150262",
-      "run_number": 8199,
-      "display_title": "中文源出片 · ly-story-gap-19bbae1a2dedd3"
-    },
     "ly-1229-a6ab61": {
       "id": 52559121615,
       "status": "completed",
@@ -148487,6 +148476,17 @@
       "run_number": 8200,
       "display_title": "中文源出片 · ly-1229-0445ef"
     },
+    "ly-story-gap-19bbae1a2dedd3": {
+      "id": 52566150262,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-29T16:40:30Z",
+      "updated_at": "2026-12-29T16:46:29Z",
+      "run_started_at": "2026-12-29T16:40:30Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52566150262",
+      "run_number": 8199,
+      "display_title": "中文源出片 · ly-story-gap-19bbae1a2dedd3"
+    },
     "ly-story-gap-169c15ebae3386": {
       "id": 52564978185,
       "status": "in_progress",
@@ -148509,22 +148509,5 @@
       "run_number": 8197,
       "display_title": "中文源出片 · ly-story-gap-a81b8d79622fa5"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 28,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.10714285714285714,
-    "required_at_current_total": 17,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-22T16:41:45+00:00",
-      "end": "2026-12-29T16:41:45+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
