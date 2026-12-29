@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGET = ROOT / '.github/workflows/linyuan-automatic-preview.yml'
 REMOVED = {
     '上传成片到 Release', '准备 B站登录态', 'B 站投稿',
-    '明确触发库存核验与自动补位',
+    '明确触发库存核验与自动补位', '现场生产结束后检查空位',
     # Production may count an archived ordinary fallback. A preview has
     # no production receipt and must retain its own strict story check.
     '验收实验目标（仅实际实验成片算成功）', '验收实验目标或记录已归档普通成片',

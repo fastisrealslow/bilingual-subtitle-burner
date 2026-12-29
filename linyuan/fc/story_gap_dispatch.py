@@ -104,7 +104,9 @@ def discover(state, stock, runs, *, now, fetch=download, limit=24):
         return cache[slug]
     used = [p for row in rows for p in (row.get('archive_gap') or {}).get('fingerprints',[])]
     until = time.monotonic()+240
-    for row in pool[start:start+limit]:
+    # A partial final page must wrap around. Otherwise a timer always landing
+    # in that half-hour can keep seeing the same handful of ineligible rows.
+    for row in (pool[start:]+pool[:start])[:limit]:
         if time.monotonic() > until:
             break
         try:

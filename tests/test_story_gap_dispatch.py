@@ -203,3 +203,13 @@ def test_late_arrivals_block_readback_repeat(example,monkeypatch,stale):
     if stale=='parent':parent['failed']=True
     if stale=='published':state['published'][old['slug']]={'bvid':'already'}
     assert not flow.submit_correction((old,parent,{} if stale=='empty' else {'version':1}))
+
+
+def test_final_scan_page_wraps_instead_of_leaving_idle_seats(example,monkeypatch):
+    parent,state,runs,original,find=example
+    now=(int(time.time()//3600)*2+1)*1800
+    parent['ts']=now-7200
+    state['dispatched']+=[dict(parent,slug='b',ts=now-7300),dict(parent,slug='c',ts=now-7400)]
+    monkeypatch.setattr(flow,'related',lambda *a:[parent])
+    candidates=list(flow.discover(state,{},runs,now=now,fetch=lambda *_:original,limit=2))
+    assert [o[0]['slug'] for o in candidates]==['a']

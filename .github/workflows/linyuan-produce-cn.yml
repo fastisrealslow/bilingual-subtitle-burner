@@ -786,6 +786,18 @@ jobs:
             args+=(--allow-archived-ordinary)
           fi
           python scripts/verify_linyuan_story_delivery.py "linyuan/deliver/$RUN_SLUG" "${args[@]}"
+      - name: 现场生产结束后检查空位
+        if: >-
+          always() && !cancelled() && github.ref == 'refs/heads/main' &&
+          github.event_name == 'workflow_dispatch' && inputs.editorial_profile == 'field-story-v1' &&
+          !inputs.auto_publish && !github.event.repository.private && github.run_attempt == 1
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run linyuan-dispatch-runner.yml --repo "$GITHUB_REPOSITORY" --ref main \
+            -f finished_production_run="$GITHUB_RUN_ID"
       - name: 释放本次独立文本服务
         if: always() && env.LOCAL_LLM_SERVER_DIR != ''
         run: python ../scripts/prepare_linyuan_text.py stop

@@ -19,6 +19,7 @@ def test_successful_main_deploy_rechecks_normal_admission_without_waiting_for_fu
     doc = yaml.safe_load((ROOT / '.github/workflows/linyuan-dispatch-runner.yml').read_text())
     events = doc.get('on', doc.get(True))
     assert events['workflow_run'] == {'workflows': ['FC production deploy'], 'types': ['completed']}
+    assert events['workflow_dispatch']['inputs']['finished_production_run']['required'] is False
     assert events['schedule'] == [{'cron': '7,37 * * * *'}]
     job = doc['jobs']['dispatch']
     guard = job['if']
