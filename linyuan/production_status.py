@@ -251,6 +251,30 @@ def build(state, inventory, runs, now=None,seed_count=None):
                 counts=dict(Counter(t['status'] for t in tasks)), tasks=tasks, runs=runs)
 
 
+def week_summary(snapshot):
+    """A small, self-contained stock view for repositories without Pages."""
+    data=snapshot['continuity']
+    week=data.get('week_reserve')
+    def local(ts):
+        return datetime.fromtimestamp(ts,timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
+    lines=['# 林园七天待发库存','',f"更新于北京时间 {local(snapshot['updated_at'])}。"]
+    if not week:
+        lines+=['','库存待复核，暂时不能计算七天覆盖。']
+    else:
+        regular=week['target']-week['priority_target']
+        ready=week['covered']-week['priority_covered']
+        lines+=[f"库存核验于 {local(snapshot['inventory_updated_at'])}。超过三小时请以最新复核为准。",
+            '',f"合格日常成片 **{data['verified_daily_stock']} 条**。每天 {data['daily_target']} 个档位，从下一次未完成的发布开始算。",
+            '', '| 档位 | 需要 | 可覆盖 | 还缺 |','|---|---:|---:|---:|',
+            f"| 常规和周日专档 | {regular} | {ready} | {regular-ready} |",
+            f"| 现场故事和对谈 | {week['priority_target']} | {week['priority_covered']} | {week['priority_shortfall']} |",
+            f"| **合计** | **{week['target']}** | **{week['covered']}** | **{week['shortfall']}** |",
+            '', '库存已覆盖七天，暂停新派单。' if week['full'] else '自动补库按缺口派单，受合格素材和可用并发限制。',
+            '', '一条成片只算一次。排队中、制作中、尚未通过核验的任务均不计入。正式发布前会再次核验。']
+    lines+=['','[查看自动补库记录](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/workflows/linyuan-dispatch-runner.yml)']
+    return '\n'.join(lines)+'\n'
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--out', type=Path, default=STATUS_PATH)
@@ -284,6 +308,8 @@ def main():
     tmp = args.out.with_suffix('.tmp')
     tmp.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
     tmp.replace(args.out)
+    if args.out==STATUS_PATH:
+        STATUS_PATH.with_name('weekly-stock.md').write_text(week_summary(result),encoding='utf-8')
     print(json.dumps(dict(updated_at=result['updated_at'], counts=result['counts']), ensure_ascii=False))
 
 

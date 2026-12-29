@@ -205,3 +205,15 @@ def test_stale_layout_snapshot_is_unknown_even_with_large_stock():
     inv['inventory']=dict(daily_mix_usable=28,verified_portrait=21,verified_landscape=7)
     result=status.build(dict(dispatched=[],published={}),inv,{},NOW)['continuity']
     assert result['status']=='unknown' and result['plan']['full_schedule_days'] is None
+
+
+def test_week_summary_uses_distinct_slots_and_handles_missing_evidence():
+    snapshot=dict(updated_at=NOW,inventory_updated_at=NOW-60,continuity={})
+    assert '待复核' in status.week_summary(snapshot)
+    snapshot['continuity']=dict(daily_target=4,verified_daily_stock=22,
+        week_reserve=dict(target=28,priority_target=14,priority_covered=3,priority_shortfall=11,
+                          covered=17,shortfall=11,full=False))
+    view=status.week_summary(snapshot)
+    assert '| 常规和周日专档 | 14 | 14 | 0 |' in view
+    assert '| 现场故事和对谈 | 14 | 3 | 11 |' in view
+    assert '**17**' in view and '**28**' in view and '暂停新派单' not in view
