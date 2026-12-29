@@ -8344,8 +8344,25 @@ def main():
             raise VisualQualityError('补选不能与人工指定或历史任务混用')
         from publication_history import read
         publication_state=read(os.environ['PUBLICATION_STATE_PATH'])
+        gap_inventory=json.loads((BASE/'.automation'/'source_inventory.json').read_text())
         source_picks=story_gap_input.candidates(publication_state,args.slug,source_report,gap_url,
-            cues,raw_gap_digest,json.loads((BASE/'.automation'/'source_inventory.json').read_text()),time.time())
+            cues,raw_gap_digest,gap_inventory,time.time())
+        gap_receipt=story_gap_input.receipt(publication_state,args.slug,source_report,gap_url)
+        if 'correction' in gap_receipt:
+            from conversion_readback import apply as apply_conversion
+            original,excluded=story_selection_inputs(cues,source_picks,source_report,gap_url,publication_state)
+            if excluded or original!=source_picks:
+                raise VisualQualityError('原版问答与发布记录重叠，不能靠校字重新选用')
+            cues=apply_conversion(src,work,cues,gap_receipt,source_report['source_sha256'],gap_url)
+            source_picks=story_gap_input.candidates(publication_state,args.slug,source_report,gap_url,
+                cues,raw_gap_digest,gap_inventory,time.time(),corrected=True)
+            proof=gap_receipt['correction']
+            subtitle_changes.append(dict(kind='conversion_question',retry_of=gap_receipt['retry_of'],
+                source_pcm_sha256=proof['pcm_sha256'],evidence_sha256=gap_digest(proof),
+                first_cue=source_picks[0]['start'],**proof['edit']))
+            (work/'source_subtitle_repairs.json').write_text(json.dumps(
+                dict(source_sha256=source_report['source_sha256'],changes=subtitle_changes),
+                ensure_ascii=False,indent=2))
         (work/'source_question_answers.json').write_text(json.dumps(source_picks,ensure_ascii=False,indent=2))
     elif (curated is None and args.split_highlights and not args.target_parts
             and not args.only_selected_parts and os.environ.get('SOURCE_EDITORIAL_FIRST')=='true'):
@@ -8561,7 +8578,8 @@ def main():
                 if story_candidates:
                     def story_call(prompt,schema):
                         return llm([{'role':'user','content':prompt}],api_key,temperature=0,
-                            max_tokens=1600,budget_sec=text_budget(240),response_schema=schema,read_cache=True)
+                            max_tokens=1600,budget_sec=text_budget(240),response_schema=schema,
+                            read_cache=not (archive_gap and 'correction' in gap_receipt))
                     story_review=choose_stories(cues,story_candidates,story_call,work/'story_selection.json')
                 selected_stories=story_review.get('selected',[])
                 if (selected_stories and automatic_only() and not args.only_selected_parts

@@ -164,3 +164,52 @@ def test_producer_explicitly_wakes_after_inventory_and_only_on_main():
     assert "inputs.editorial_profile == 'field-story-v1'" in step['if']
     assert "github.ref == 'refs/heads/main'" in step['if'] and '!inputs.auto_publish' in step['if']
     assert step['continue-on-error'] is True
+
+
+def test_verified_readback_is_only_a_new_request_and_never_overwrites_history(example,monkeypatch):
+    row,state,runs,original,find=example
+    monkeypatch.setattr(fc,'publisher_code_is_current',lambda:True)
+    calls=[]
+    monkeypatch.setattr(fc,'gh',lambda m,p,x:calls.append(x['inputs']))
+    monkeypatch.setattr(fc,'_save_production_receipt',lambda *a:None)
+    monkeypatch.setattr(flow,'snapshot',lambda:(state,{},[],dict(landscape=0,portrait=1),1))
+    slug,=flow.submit(find())
+    old=state['dispatched'][-1]
+    old.update(production_dispatch_run_id=66,failed=True)
+    saved=deepcopy(old)
+    marker={'version':1,'edit':{'original':'和','replacement':'合'}}
+    item=(old,row,marker)
+    retry,=flow.submit_correction(item)
+    assert slug!=retry and retry.startswith('ly-story-gap-')
+    assert old==saved
+    gap=state['dispatched'][-1]['archive_gap']
+    assert gap['retry_of']==slug and gap['correction']==marker
+    assert gap['picks']==old['archive_gap']['picks']
+    assert calls[-1]['auto_publish']=='false' and calls[-1]['recovery_run_id']=='66'
+    assert flow.submit_correction(item)==[] and len(calls)==2
+
+
+@pytest.mark.parametrize('stale',['parent','inflight','published','stock','empty'])
+def test_late_arrivals_block_readback_repeat(example,monkeypatch,stale):
+    parent,state,runs,original,find=example
+    old=dict(parent,slug='ly-story-gap-test',archive_gap={'version':1},failed=True,
+             experiment_mother_sha256='e'*64,production_dispatch_run_id=66)
+    state['dispatched'].append(old)
+    active=[dict(display_title='中文源出片 · '+old['slug'])] if stale=='inflight' else []
+    stock={'artifacts':[dict(slug=old['slug'],parts=[dict(status='verified')])]} if stale=='stock' else {}
+    monkeypatch.setattr(flow,'snapshot',lambda:(state,stock,active,dict(landscape=1),1))
+    monkeypatch.setattr(fc,'publisher_code_is_current',lambda:True)
+    monkeypatch.setattr(fc,'gh',lambda *a:pytest.fail('must not dispatch'))
+    if stale=='parent':parent['failed']=True
+    if stale=='published':state['published'][old['slug']]={'bvid':'already'}
+    assert not flow.submit_correction((old,parent,{} if stale=='empty' else {'version':1}))
+
+
+def test_final_scan_page_wraps_instead_of_leaving_idle_seats(example,monkeypatch):
+    parent,state,runs,original,find=example
+    now=(int(time.time()//3600)*2+1)*1800
+    parent['ts']=now-7200
+    state['dispatched']+=[dict(parent,slug='b',ts=now-7300),dict(parent,slug='c',ts=now-7400)]
+    monkeypatch.setattr(flow,'related',lambda *a:[parent])
+    candidates=list(flow.discover(state,{},runs,now=now,fetch=lambda *_:original,limit=2))
+    assert [o[0]['slug'] for o in candidates]==['a']

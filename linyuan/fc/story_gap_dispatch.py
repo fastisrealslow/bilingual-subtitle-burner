@@ -57,14 +57,14 @@ def read_report(path, row):
                     story_selection=load('_tmp/story_selection.json'))
 
 
-def download(row, run_id):
+def download(row, run_id, reader=read_report):
     data = fc.gh('GET', f'/actions/runs/{run_id}/artifacts?per_page=100', timeout=12)
     item, = [a for a in data['artifacts'] if a['name']=='editorial-'+row['slug']
              and not a['expired'] and 0<a['size_in_bytes']<8_000_000]
     with tempfile.TemporaryDirectory() as d:
         path = Path(d)/'evidence.zip'
         fc.download_reviewed_zip(item['id'], path, attempts=1, timeout_sec=16, max_bytes=8_000_000)
-        return read_report(path, row)
+        return reader(path, row)
 
 
 def related(state, url, sha):
@@ -104,7 +104,9 @@ def discover(state, stock, runs, *, now, fetch=download, limit=24):
         return cache[slug]
     used = [p for row in rows for p in (row.get('archive_gap') or {}).get('fingerprints',[])]
     until = time.monotonic()+240
-    for row in pool[start:start+limit]:
+    # A partial final page must wrap around. Otherwise a timer always landing
+    # in that half-hour can keep seeing the same handful of ineligible rows.
+    for row in (pool[start:]+pool[:start])[:limit]:
         if time.monotonic() > until:
             break
         try:
@@ -156,12 +158,102 @@ def snapshot():
             or sum(ready['ordinary_ready'].values())<fc.MAX_PUBLISH_PER_DAY):
         return None
     needs = fc.treatment_replenishment_deficits(ready,state,active,time.time())
-    recent = sum(1 for e in fc._latest_dispatches(state)
-                 if e.get('archive_gap') and e['ts']>=time.time()-DAY)
+    recent = len({e.get('experiment_mother_sha256',e['slug']) for e in fc._latest_dispatches(state)
+                  if e.get('archive_gap') and e['ts']>=time.time()-DAY})
     room = min(MAX_RECOVERIES-recent,fc.MAX_ACTIVE_SOURCES-len(active),sum(needs.values()))
     if room<=0:
         return None
     return state,stock,active,needs,room
+
+
+def correction_proof(path, row):
+    from conversion_readback import FILES,proposal
+    with zipfile.ZipFile(path) as z:
+        files={}
+        for name in FILES:
+            if z.namelist().count(name)!=1 or z.getinfo(name).file_size>12_000_000:
+                raise ValueError('missing correction evidence')
+            files[name]=json.loads(z.read(name))
+    batch=files['batch_report.json']
+    source=batch['source_context']
+    if (batch['slug']!=row['slug'] or source['source_url']!=row['source_url']
+            or source['source_sha256']!=row['experiment_mother_sha256']
+            or source['passed'] is not True or batch['accepted']!=0
+            or len(batch['rejected'])!=1 or batch['rejected'][0].get('category')!='asr_transcript'):
+        return None
+    return proposal(files,row['archive_gap'],source['source_sha256'])
+
+
+def correction_options(state):
+    """One independent re-review per failed gap, only with fresh audio evidence."""
+    rows={e['slug']:e for e in fc._latest_dispatches(state)}
+    retrying={e['archive_gap'].get('retry_of') for e in rows.values() if e.get('archive_gap')}
+    seeds,held=catalog()
+    for old in rows.values():
+        gap=old.get('archive_gap')
+        if (not gap or gap.get('retry_of') or old['slug'] in retrying or old['slug'] in state['published']
+                or old.get('uploading') or old['slug'] in fc.REVIEW_PAUSED_SLUGS
+                or old.get('source_check_retry_after') or time.time()-old['ts']>DAY
+                or old.get('editorial_profile')!=fc.experiment.TREATMENT
+                or type(old.get('production_dispatch_run_id')) is not int):
+            continue
+        parent=rows.get(old.get('experiment_parent_slug'))
+        if not parent or not allowed(parent,seeds,held) or parent['source_url']!=old.get('source_url'):
+            continue
+        try:
+            run_id=old['production_dispatch_run_id']
+            run=fc.gh('GET',f'/actions/runs/{run_id}',timeout=12)
+            if (run.get('conclusion')!='failure' or run['status']!='completed'
+                    or run['id']!=run_id or run['head_branch']!='main'
+                    or run['display_title']!='中文源出片 · '+old['slug']):
+                continue
+            proof=download(old,run_id,correction_proof)
+            if proof:
+                yield old,parent,proof
+        except Exception as exc:
+            print('原声纠错凭证不可用',old['slug'],type(exc).__name__)
+
+
+def submit_correction(item):
+    current=snapshot()
+    if not current or not fc.publisher_code_is_current():
+        return []
+    state,stock,active,needs,room=current
+    old,parent,proof=item
+    sha=old['experiment_mother_sha256']
+    url=old['source_url']
+    slug='ly-story-gap-'+fc.experiment.digest(['conversion-v1',old['slug'],sha])[:14]
+    group=related(state,url,sha)
+    if (not proof or not allowed(parent,*catalog()) or parent not in group or old not in group
+            or old['slug'] in state['published'] or old.get('uploading')
+            or any(e['slug']==slug for e in state['dispatched'])
+            or any(e.get('archive_gap') and e!=old for e in group)
+            or any(r['display_title'].endswith(' · '+e['slug']) for e in group for r in active)
+            or any(p.get('status')=='verified' for r in stock.get('artifacts',[])
+                   if r['slug']==old['slug'] for p in r.get('parts',[]))):
+        return []
+    layout='landscape' if needs['landscape'] else 'portrait'
+    entry={k:old[k] for k in ('video_id','source_url','title','source','author','speech_date_context',
+        'publish_time','experiment_parent_slug','experiment_mother_sha256') if k in old}
+    run_id=old['production_dispatch_run_id']
+    entry.update(slug=slug,key=slug,asset_url=url,ts=int(time.time()),delay_hours=0,
+        required_presentation_version=2,production_rules_version=fc.PRODUCTION_RULES_VERSION,
+        editorial_profile=fc.experiment.TREATMENT,output_layout=layout,
+        experiment_selection_revision=fc.experiment.SELECTION_REVISION,
+        recovery_origin_run_id=run_id,archive_gap=dict(old['archive_gap'],retry_of=old['slug'],correction=proof))
+    return [send(state,entry)]
+
+
+def send(state,entry):
+    response=fc.gh('POST',f'/actions/workflows/{fc.WF_PRODUCE}/dispatches',
+        {'return_run_details':True,'ref':'main','inputs':dict(source=entry['source_url'],
+            slug=entry['slug'],speaker='林园',occasion=entry.get('title','')[:30],
+            auto_publish='false',include_full='false',output_layout=entry['output_layout'],
+            editorial_profile=fc.experiment.TREATMENT,source_platform=fc.platform_of(entry['source']),
+            recovery_run_id=str(entry['recovery_origin_run_id']))})
+    state['dispatched'].append(entry)
+    fc._save_production_receipt(state,entry,response)
+    return entry['slug']
 
 
 def submit(options):
@@ -200,14 +292,7 @@ def submit(options):
             experiment_mother_sha256=sha,experiment_parent_slug=parent['slug'],
             recovery_origin_run_id=run_id,archive_gap=dict(version=1,
                 transcript_sha256=fc.experiment.digest(original['cues']),picks=picks,fingerprints=prints))
-        response = fc.gh('POST',f'/actions/workflows/{fc.WF_PRODUCE}/dispatches',
-            {'return_run_details':True,'ref':'main','inputs':dict(source=url,slug=slug,speaker='林园',
-                occasion=entry.get('title','')[:30],auto_publish='false',include_full='false',
-                output_layout=layout,editorial_profile=fc.experiment.TREATMENT,
-                source_platform=fc.platform_of(entry['source']),recovery_run_id=str(run_id))})
-        state['dispatched'].append(entry)
-        fc._save_production_receipt(state,entry,response)
-        sent.append(slug)
+        sent.append(send(state,entry))
         fc.experiment.consume_production_need(needs,layout)
     return sent
 
@@ -219,6 +304,11 @@ def recover(full_scan=False,max_jobs=None):
     state,stock,_,_,room = current
     if max_jobs is not None:room=min(room,max_jobs)
     if room<=0:return []
+    correction=next(correction_options(state),None)
+    if correction:
+        result=fc.run_with_lease('dispatch',lambda:submit_correction(correction))
+        if isinstance(result,list) and result:
+            return result
     runs = json.loads((ROOT.parent/'site/production_status.json').read_text())['runs']
     options = []
     for item in discover(state,stock,runs,now=time.time(),limit=96 if full_scan else 24):
