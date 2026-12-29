@@ -120,6 +120,20 @@ def candidates(state, slug, source, url, cues, raw_digest, inventory, now, *, co
     return result
 
 
+def completed_skip(review, candidates, cues):
+    """Only a recorded, complete rejection of every proposed range is terminal."""
+    rejected=review.get('rejected')
+    return bool(candidates and review.get('requested_profile')==story.TREATMENT
+        and review.get('selection_completed') is True and review.get('selected')==[]
+        and review.get('transcript_sha256')==story.digest(cues)
+        and review.get('unresolved')==[] and review.get('candidates')==candidates
+        and isinstance(rejected,list) and len(rejected)==len(candidates)
+        and all(isinstance(r,dict) and type(r.get('index')) is int
+                and r.get('reason') in ('no_grounded_story','missing_guest_holding_detail',
+                    'no_substantive_answer_evidence') for r in rejected)
+        and {r['index'] for r in rejected}==set(range(len(candidates))))
+
+
 def require_selection(review, candidates, cues):
     selected=review.get('selected')
     if (review.get('selection_completed') is not True or review.get('unresolved')!=[]

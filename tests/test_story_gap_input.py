@@ -140,6 +140,10 @@ def test_cli_does_not_fall_back_or_expand_questions(tmp_path,monkeypatch,sample,
         with pytest.raises((ValueError,pc.VisualQualityError)):
             pc.main()
         assert not calls
+        if fault=='skip':
+            report=json.loads((tmp_path/'deliver'/sample['slug']/'batch_report.json').read_text())
+            assert report['accepted']==0 and report['selection_completed'] and not report['retryable']
+            assert report['rejected'][0]['error_type']=='NoGroundedStory'
     assert not (tmp_path/'deliver'/sample['slug']/'meta.json').exists()
     assert story.profile()==story.TREATMENT
 
@@ -156,3 +160,16 @@ def test_dispatcher_fingerprints_and_prior_gap_are_rechecked(sample):
     sample['state']['dispatched'].append(dict(row,slug='ly-story-gap-prior'))
     with pytest.raises(ValueError,match='其他补选'):
         gap.candidates(**sample)
+
+
+@pytest.mark.parametrize('change',[{'unresolved':[{'error':'timeout'}]},{'selection_completed':False},
+        {'rejected':[]},{'rejected':[dict(index=0,reason='timeout')]},
+        {'rejected':[dict(index=2,reason='no_grounded_story')]},{'selected':[{}]},
+        {'transcript_sha256':'other'},{'candidates':[]},{'requested_profile':'baseline'}])
+def test_broken_reviews_keep_runtime_recovery(change):
+    cues=[{'text':'访谈'}]
+    picks=[{'start':0,'end':0}]
+    valid=dict(unresolved=[],selection_completed=True,selected=[],transcript_sha256=story.digest(cues),
+        requested_profile=story.TREATMENT,candidates=picks,rejected=[dict(index=0,reason='no_grounded_story')])
+    assert gap.completed_skip(valid,picks,cues)
+    assert not gap.completed_skip(dict(valid,**change),picks,cues)
