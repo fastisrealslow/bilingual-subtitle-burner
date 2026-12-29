@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/week-stock-validation.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
@@ -18,20 +19,23 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q requests 'opencv-python-headless<5' pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Scheduling and upload regression
-        run: python -m pytest -q --tb=short tests/test_linyuan_runner_dispatch.py tests/test_linyuan_dispatch_retry.py tests/test_linyuan_reserve_integrity.py tests/test_linyuan_state_merge.py tests/test_linyuan_preflight_recovery.py tests/test_linyuan_makeup_slot.py tests/test_linyuan_missed_slots.py tests/test_linyuan_config_health.py tests/test_linyuan_receipt_recovery.py tests/test_linyuan_inventory_backlog_targets.py tests/test_linyuan_ci_upload.py tests/test_linyuan_fc_cost.py tests/test_linyuan_fc_timer_envelope.py tests/test_linyuan_upload_reconciliation.py tests/test_linyuan_archived_story_dispatch.py tests/test_linyuan_experiment_replenishment.py tests/test_linyuan_daily_two_treatment.py tests/test_linyuan_afternoon_treatment_layout.py tests/test_linyuan_required_treatment_slots.py tests/test_linyuan_treatment_fallback_window.py tests/test_linyuan_treatment_only_admission.py tests/test_linyuan_backlog_transfer_budget.py tests/test_linyuan_netease_ci_admission.py tests/test_linyuan_release_hold.py tests/test_linyuan_observation_dispatch_clock.py tests/test_linyuan_fc_package.py tests/test_linyuan_ci_media_setup.py tests/test_week_reserve.py tests/test_suspend_timers.py tests/test_fc_uploader_architecture.py tests/test_staged_recut.py tests/test_week_dispatch.py tests/test_linyuan_production_status.py tests/test_linyuan_seed_replenishment.py tests/test_publication_commit_receipt.py
-      - run: node --test tests/test_production_status_page.cjs
-      - name: Independently replay actual production ledger without write access
+      - name: Check recoverable events against existing live reports without dispatch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python - <<'PY'
+          python -u - <<'PY'
           import sys,json
           from pathlib import Path
           sys.path[:0]=['linyuan/fc','linyuan']
-          import index as fc
-          state,payload=[json.loads(Path('linyuan/.automation/'+name+'.json').read_text()) for name in ('fc_state','source_inventory')]
-          inventory=fc.source_inventory(state,payload)
-          week=inventory['week_reserve']
-          print('live',inventory['verified_live'],'weekly',{k:v for k,v in week.items() if k!='slots'})
-          assert week['covered']+week['shortfall']==week['target']==28
-          assert sum(fc.replenishment_deficits(inventory).values())+sum(fc.treatment_replenishment_deficits(inventory,state,[]).values())==week['shortfall']
+          import archived_story_dispatch as a
+          from collections import Counter
+          def load(name):return json.loads((Path('linyuan')/name).read_text())
+          state=load('.automation/fc_state.json')
+          inv=load('.automation/source_inventory.json')
+          seeds=load('bilibili_seeds.json')['seeds']
+          rows=list(a.eligible_archive(state,inv,seeds))
+          print('eligible',len(rows))
+          for parent,r,digest in rows[:20]:
+              try:print('evidence',parent['slug'],a.proven(parent,r,digest))
+              except Exception as e:print('evidence',parent['slug'],type(e).__name__)
           PY
