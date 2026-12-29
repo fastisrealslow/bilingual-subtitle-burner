@@ -1,0 +1,53 @@
+name: Seven-day supply acceptance
+on:
+  push:
+    branches: ['lab/week-stock-1229-audit']
+    paths: ['.github/workflows/week-stock-validation.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q alibabacloud-fc20230330 alibabacloud-tea-openapi alibabacloud-tea-util
+      - name: Inspect existing timers and recent activity without invoking the function
+        env:
+          ALIYUN_AK: ${{ secrets.ALIYUN_AK }}
+          ALIYUN_SK: ${{ secrets.ALIYUN_SK }}
+          FC_REGION: ${{ vars.FC_REGION || 'cn-hangzhou' }}
+          FC_FUNCTION_NAME: ${{ vars.FC_FUNCTION_NAME || 'fc-develop' }}
+        run: |
+          python - <<'PY'
+          import json,os,sys,time
+          sys.path.insert(0,'linyuan/fc')
+          import suspend_timers as t
+          t.check_target(os.environ)
+          client,m,r=t.connect()
+          try:
+              print(json.dumps(t.run(client,m,r)))
+          except t.Refused as e:
+              print(e)
+          except Exception as e:
+              print('audit error',type(e).__name__)
+          try:
+              p=client.list_provision_configs_with_options(m.ListProvisionConfigsRequest(function_name=t.FUNCTION,limit=100),{},r).body
+              print('provisioned',len(p.provision_configs or []),'truncated',bool(p.next_token))
+          except Exception as e:
+              print('provision unknown',type(e).__name__)
+          try:
+              end=int(time.time()*1000)
+              from collections import Counter
+              d=client.list_async_tasks_with_options(t.FUNCTION,m.ListAsyncTasksRequest(qualifier='LATEST',limit=100,
+                  include_payload=False,started_time_begin=end-86400000,started_time_end=end,sort_order_by_time='desc'),{},r).body
+              print('last24h',dict(Counter(x.status for x in d.tasks or [])),'truncated',bool(d.next_token))
+          except Exception as e:
+              print('activity unknown',type(e).__name__)
+          PY
