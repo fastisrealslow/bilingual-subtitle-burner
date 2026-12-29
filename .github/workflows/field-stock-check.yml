@@ -12,32 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          ref: main
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Verify official inventory proofD, active release reserve and accepted hash
+      - name: Read Actions API budget only
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
-          import json,time
-          import index as fc
-          import production_status as ps
-          st,inv=[json.load(open('linyuan/.automation/'+n+'.json')) for n in ['fc_state','source_inventory']]
-          ready=set()
-          stock=fc.source_inventory(st,inv,ready_parts=ready)
-          w=stock.get('week_reserve',{})
-          print('stock',inv['updated_at'],len(inv['artifacts']),w.get('covered'),w.get('priority_covered'),w.get('priority_shortfall'))
-          current={e['slug']:e for e in fc._latest_dispatches(st) if (e.get('production_dispatch_run_id') or 0)>=52539993833}
-          for e in list(current.values())[:45]:
-              print('entry',e['slug'],str(e.get('source_url','')).split('/')[-1][:18],e.get('production_dispatch_run_id'),e.get('editorial_profile'),bool(e.get('failed')),bool(e.get('archive_gap')),e.get('failure_stage'),e.get('source_check_attempts'),e.get('source_check_retry_after'),e.get('recovery_origin_run_id'))
-          for rec in inv['artifacts']:
-            if rec.get('slug') not in current:continue
-            for part in rec['parts']:
-              key=(rec.get('artifact_id'),part['index'],part.get('sha256'))
-              ok=key in ready and fc.automatic_cover_policy_current(part,time.time()) and part.get('render_mode')!='audio_card'
-              print('delivery',rec['slug'],rec['run_id'],part.get('title'),str(key[2])[:14],fc.experiment.actual_profile(part),part.get('status'),ok,str(part.get('reason'))[:70])
-          PY
+          gh api rate_limit --jq '.resources.core'
+          date -u +%s
