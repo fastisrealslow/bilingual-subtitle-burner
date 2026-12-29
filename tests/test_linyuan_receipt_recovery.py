@@ -23,6 +23,22 @@ def legacy_publication_backend(monkeypatch):
     # coordinator switch. Never let a unit test dispatch a real workflow.
     import fc_cost_policy
     monkeypatch.setattr(fc_cost_policy,'RUNNER_PUBLISH_ENABLED',False)
+    monkeypatch.setattr(fc_cost_policy,'ALIYUN_FC_ENABLED',True)
+
+
+def test_disabled_fc_blocks_inventory_before_preflight_and_sdk(monkeypatch,tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(catchup,'publication_preflight',lambda:pytest.fail('unexpected preflight'))
+    for action in ('dispatch-source-inventory','publish-catchup'):
+        with pytest.raises(RuntimeError,match='FC disabled'):
+            catchup.run_inventory_task(action)
+    monkeypatch.setattr(catchup.fc_cost_policy,'RUNNER_PUBLISH_ENABLED',False)
+    monkeypatch.setattr(catchup,'state',lambda:{})
+    monkeypatch.setattr(catchup.fc,'source_inventory',lambda _: {})
+    monkeypatch.setattr(catchup,'inventory_action',lambda *args:'publish-catchup')
+    with pytest.raises(SystemExit,match='disabled'):
+        catchup.main()
+    assert json.loads(Path('catchup-receipt.json').read_text())['outcome']=='no_publisher_enabled'
 
 
 @pytest.mark.parametrize('error', [ConnectionResetError(), TimeoutError(),
@@ -59,7 +75,18 @@ def test_retry_budget_and_invalid_json_never_invent_receipts(monkeypatch):
     assert get.call_count==1
 
 
-def test_lost_acceptance_is_reconciled_without_another_invocation(monkeypatch):
+def test_disabled_fc_can_reconcile_but_never_start_a_missing_task():
+    class Missing(Exception):code='AsyncTaskNotFound'
+    client=Mock()
+    client.get_async_task_with_options.side_effect=[NS(body=NS(status='Succeeded')),Missing()]
+    args=(client,'fc',NS(GetAsyncTaskRequest=NS),NS(),'publish-catchup','same-id')
+    assert catchup.tracked_request(*args).status=='Succeeded'
+    with pytest.raises(RuntimeError,match='FC disabled'):
+        catchup.tracked_request(*args)
+    client.invoke_function_with_options.assert_not_called()
+
+
+def test_lost_acceptance_is_reconciled_without_another_invocation(legacy_publication_backend):
     accepted=[]
     class Missing(Exception):code='AsyncTaskNotFound'
     def query(function,task_id,*args):

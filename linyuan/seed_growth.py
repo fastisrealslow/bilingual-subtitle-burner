@@ -491,10 +491,14 @@ def long_replenishment_budget(base):
         seeds=json.loads((base/'bilibili_seeds.json').read_text())['seeds']
     except (OSError,ValueError,KeyError,TypeError):return 0
     if not stock['inventory_fresh'] or not fc.experiment.production_preparing():return 0
+    # Extra discovery beyond the source catalogue goal follows the same
+    # verified field deficit as admission. It cannot mint verified inventory.
+    week=stock.get('week_reserve')
+    if week and not week['priority_shortfall']:return 0
     ready=stock.get('experiment_ready') or {}
     target=(inventory_targets.TREATMENT_TARGET if 'ordinary_ready' in stock else 4)
     minimum_wide=(inventory_targets.TREATMENT_MIN_LANDSCAPE if 'ordinary_ready' in stock else 2)
-    if int(ready.get('landscape') or 0)>=minimum_wide and sum(ready.values())>=target:return 0
+    if not week and int(ready.get('landscape') or 0)>=minimum_wide and sum(ready.values())>=target:return 0
     if not isinstance(admission.get('candidates'),list):return 0
     available=sum(fc.experiment.long_candidate(dict(extra=dict(duration=row.get('duration_sec'))))
                   for row in admission['candidates'])

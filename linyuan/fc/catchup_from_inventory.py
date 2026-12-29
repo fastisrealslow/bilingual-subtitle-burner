@@ -6,6 +6,7 @@ from pathlib import Path
 import time
 
 import index as fc
+import fc_cost_policy
 from publish_fresh_six import prepare_async_tasks, state
 
 
@@ -49,6 +50,8 @@ def publication_preflight(wait_seconds=720):
 
 
 def run_inventory_task(action):
+    if not fc_cost_policy.ALIYUN_FC_ENABLED:
+        raise RuntimeError('FC disabled, inventory task unavailable')
     if action=='publish-catchup':
         decision=publication_preflight()
         if not decision['invoke']:return None,decision
@@ -74,6 +77,11 @@ def tracked_request(client,function,m,runtime,action,task_id,payload=None,wait_s
             if any(x in str(getattr(exc,'code','')) for x in ('NotFound','NotExist')):return None
             raise
     task=query()
+    if not fc_cost_policy.ALIYUN_FC_ENABLED:
+        # Existing IDs remain readable for reconciliation after shutdown.
+        if task is None:
+            raise RuntimeError('FC disabled, cannot create a new tracked task')
+        return task
     if task is None:
         try:
             response=client.invoke_function_with_options(function,m.InvokeFunctionRequest(qualifier='LATEST',
@@ -131,13 +139,15 @@ def main():
         save_receipt(dict(action=action, backend='github', dispatch=result,
                           new_bvids=[], outcome='completed_without_new_publication'))
         return
-    import fc_cost_policy
     if fc_cost_policy.RUNNER_PUBLISH_ENABLED:
         import publish_clock
         result=publish_clock.request(fc.gh)
         save_receipt(dict(action=action,backend='github',dispatch=result,new_bvids=[],
                           outcome='publisher_workflow_requested'))
         return
+    if not fc_cost_policy.ALIYUN_FC_ENABLED:
+        save_receipt(dict(action=action,skipped=True,outcome='no_publisher_enabled',new_bvids=[]))
+        raise SystemExit('Both runner publication and FC are disabled')
     task_id,task=run_inventory_task(action)
     if task_id is None:
         save_receipt(dict(action=action,backend='github',outcome='deferred_before_fc',

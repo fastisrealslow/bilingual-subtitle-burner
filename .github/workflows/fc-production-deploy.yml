@@ -1,8 +1,7 @@
 name: FC production deploy
 
-# FC 代码进入 main 后直接部署到已有阿里云函数；函数中的 GitHub token、
-# B站 cookies、依赖层和触发器都会保留；同时把投稿超时和临时磁盘调整到
-# 可容纳一条 57 分钟完整版的规格。
+# Legacy rollback only. No push or routine workflow can deploy or re-enable timers.
+# A manual release also requires the repository opt-in and existing policy.
 on:
   push:
     branches: [main]
@@ -113,6 +112,7 @@ permissions:
 
 jobs:
   release-policy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && vars.ALLOW_LEGACY_FC_DEPLOY == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     outputs:

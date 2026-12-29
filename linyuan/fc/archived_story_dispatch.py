@@ -77,8 +77,10 @@ def proven(parent, rec, digest):
 
 
 def capacity(stock, state, running, now):
+    week=stock.get('week_reserve')
+    if week and not week['priority_shortfall']:return False
     reserve=fc.inventory_targets.field_reserve(stock)
-    if (not reserve or not reserve['low'] or not fc.experiment.production_preparing()
+    if (not reserve or (not week and not reserve['low']) or not fc.experiment.production_preparing()
             or sum(stock['ordinary_ready'].values())<fc.MAX_PUBLISH_PER_DAY
             or len(running)>=fc.MAX_ACTIVE_SOURCES):
         return False
@@ -121,7 +123,10 @@ def recover():
             if not match:return None
             slug='ly-story-'+fc.experiment.digest(['archive-event-v1',digest])[:14]
             if any(x['slug']==slug for x in state['dispatched']):return None
-            layout='landscape' if fc.inventory_targets.field_reserve(ready)['afternoon_shortfall'] else 'portrait'
+            week=ready.get('week_reserve')
+            need_wide=(week['treatment_deficits']['landscape'] if week else
+                       fc.inventory_targets.field_reserve(ready)['afternoon_shortfall'])
+            layout='landscape' if need_wide else 'portrait'
             child={k:match[k] for k in ('video_id','source_url','source','title','author','speech_date_context','publish_time') if k in match}
             child.update(slug=slug,key=slug,ts=int(time.time()),asset_url=match['source_url'],delay_hours=0,
                 required_presentation_version=2,production_rules_version=fc.PRODUCTION_RULES_VERSION,

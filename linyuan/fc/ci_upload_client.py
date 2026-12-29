@@ -4,7 +4,7 @@ import time
 
 from ci_upload import UploadNotSubmitted,execute as upload_on_ci
 from upload_transport import RemoteUploadPending
-import reviewed_upload_client as domestic
+import fc_cost_policy
 
 
 class UploadDefinitelyNotStarted(RuntimeError):
@@ -26,8 +26,12 @@ def execute(fc,state,entry,part,cmd,directory):
         raise
     except UploadNotSubmitted as exc:
         entry['upload_ci_pre_submit_failure']=dict(error_type=str(exc)[:100],checked_at=int(time.time()))
+        if not fc_cost_policy.ALIYUN_FC_ENABLED:
+            # The caller persists this evidence and unlocks only this attempt.
+            raise UploadDefinitelyNotStarted('CI submission not accepted, FC disabled') from exc
     # A health probe uses the legacy read-only route, never a publisher event.
     try:
+        import reviewed_upload_client as domestic
         if not domestic.capability():raise RuntimeError('Domestic runtime is not current')
         binding=domestic.prepare(fc,Path(directory),part,entry,cmd)
         binding['video_sha256']=sha

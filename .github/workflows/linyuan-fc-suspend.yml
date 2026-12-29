@@ -1,0 +1,57 @@
+name: 林园停用 FC 定时器并核对
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/linyuan-fc-suspend.yml', 'linyuan/fc/suspend_timers.py']
+  workflow_dispatch:
+    inputs:
+      apply:
+        type: boolean
+        description: '关闭本项目的已知定时器，默认只读检查'
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: fc-production-deploy
+  cancel-in-progress: false
+jobs:
+  suspend:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 核实发布和补库已由 Actions 接管
+        run: |
+          pip install -q alibabacloud-fc20230330 alibabacloud-tea-openapi alibabacloud-tea-util pyyaml
+          python -m unittest discover -s tests -p 'test_suspend_timers.py'
+          python - <<'PY'
+          import sys,yaml
+          from pathlib import Path
+          sys.path.insert(0,'linyuan')
+          import fc_cost_policy as policy
+          assert not policy.ALIYUN_FC_ENABLED and policy.CI_CLOCK_ENABLED
+          assert policy.RUNNER_PUBLISH_ENABLED and policy.UPLOAD_BACKEND=='ci-preferred'
+          for name in ('publish-runner','dispatch-runner','source-inventory'):
+              raw=Path('.github/workflows/linyuan-'+name+'.yml').read_text()
+              doc=yaml.safe_load(raw)
+              assert doc.get('on',doc.get(True))['schedule'] and 'secrets.ALIYUN' not in raw
+          PY
+      - name: 只操作本项目的已核验定时器，逐项回读
+        env:
+          ALIYUN_AK: ${{ secrets.ALIYUN_AK }}
+          ALIYUN_SK: ${{ secrets.ALIYUN_SK }}
+          FC_REGION: ${{ vars.FC_REGION || 'cn-hangzhou' }}
+          FC_FUNCTION_NAME: ${{ vars.FC_FUNCTION_NAME || 'fc-develop' }}
+          DISABLE: ${{ github.event_name == 'push' || inputs.apply }}
+        run: |
+          set -euo pipefail
+          if [[ "$DISABLE" == "true" ]]; then
+            python linyuan/fc/suspend_timers.py --apply
+          fi
+          python linyuan/fc/suspend_timers.py | tee -a "$GITHUB_STEP_SUMMARY"
