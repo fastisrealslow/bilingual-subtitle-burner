@@ -81,3 +81,37 @@ def eligible(item, extra):
                 and row['video_identity_sha256'] == sha256(url.path.encode()).hexdigest())
     except (AttributeError, KeyError, TypeError, ValueError, OSError):
         return False
+
+
+def marker_title(title):
+    """Only for CLIP_TITLE_PAT. The seed, speaker and copy checks use the original."""
+    return title.replace('#一分钟精选视频扶持计划#', ' ')
+
+
+def quality_rank(candidate):
+    """Defer exact archived low-resolution hints within the long-source queue.
+
+    Leave other sources, missing info and HD hints in their original order.
+    The signed URL is never downloaded here. Only production measures media.
+    """
+    if candidate.get('source') not in ('weibo_search', 'weibo_video'):
+        return 0
+    try:
+        url = urlsplit(candidate['video_url'])
+        templates = parse_qs(url.query).get('template', [])
+        if len(templates) != 1:
+            return 0
+        match = re.fullmatch(r'([1-9]\d{1,3})x([1-9]\d{1,3})\.\d+\.\d+', templates[0])
+        if not match or min(map(int, match.groups())) >= 720:
+            return 0
+        # pick() projects only 60 title characters. Recheck the full raw
+        # metadata against the same exact catalogue before using the hint.
+        extra = candidate['extra']
+        stat = SEEDS.stat()
+        row = _catalogue(SEEDS, stat.st_mtime_ns, stat.st_size)[extra['mid']]
+        if candidate['title'] != row['title'][:60]:
+            return 0
+        item = dict(candidate, id=candidate['key'], url=candidate['page_url'], title=row['title'])
+        return int(eligible(item, extra))
+    except (AttributeError, KeyError, TypeError, ValueError, OSError):
+        return 0

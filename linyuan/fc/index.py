@@ -340,10 +340,11 @@ def clip_title_rejected(item,extra,now=None):
     """An honorific is not clip evidence for an exact, freshly verified long page."""
     title=item.get('title') or ''
     if not CLIP_TITLE_PAT.search(title) or FULL_TITLE_PAT.search(title):return False
-    if set(CLIP_TITLE_PAT.findall(title))!={'股神'}:return True
     if item.get('source') in ('weibo_search','weibo_video'):
-        from weibo_long_admission import eligible
-        return not (eligible(item,extra) and item_has_target_speaker(item,extra))
+        from weibo_long_admission import eligible, marker_title
+        return not (set(CLIP_TITLE_PAT.findall(marker_title(title)))=={'股神'}
+                    and eligible(item,extra) and item_has_target_speaker(item,extra))
+    if set(CLIP_TITLE_PAT.findall(title))!={'股神'}:return True
     if (not experiment.long_candidate(dict(extra=extra))
             or extra.get('metadata_provenance')!='cached_bilibili_view_exact_id_author_pages'
             or extra.get('metadata_status')!='known_duration'
@@ -1768,6 +1769,9 @@ def pick_for_shortfall(items, state, limit, audit, treatment_needed=False,ordina
         return pick(items,state,limit,audit=audit)
     pool=pick(items,state,max(limit,len(items)),audit=audit)
     long=[c for c in pool if experiment.long_candidate(c)] if treatment_needed else []
+    if long:
+        from weibo_long_admission import quality_rank
+        long.sort(key=quality_rank)
     remaining=[c for c in pool if not treatment_needed or not experiment.long_candidate(c)]
     shorts=[c for c in remaining if complete_short_candidate(c)][:2] if ordinary_needed else []
     mothers=[c for c in remaining if 900<=candidate_duration(c)<=MAX_DUR][:2] if ordinary_needed else []

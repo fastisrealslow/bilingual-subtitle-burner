@@ -29,3 +29,11 @@ def writer_profile(baseline_backup):
             os.environ.pop(key, None)
         else:
             os.environ[key] = previous
+
+
+def rejection_key(source_sha, rows, pick):
+    """Match only an identical whole-answer backup in this production run."""
+    import json
+    return (source_sha, json.dumps(rows, ensure_ascii=False, sort_keys=True),
+            json.dumps({k:v for k,v in pick.items() if k!='story_selection'},
+                       ensure_ascii=False,sort_keys=True))

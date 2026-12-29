@@ -101,6 +101,19 @@ def main():
         supply=(result.get('experiment_supply') or {}).get('status')
         week=result.get('week_reserve')
         low=week['priority_shortfall']>0 if week else (result.get('field_reserve') or {}).get('low')
+        # Scan outside the pipeline lease. The final dispatch re-checks the
+        # latest ledger, running jobs, archive family and week under the lease.
+        if (week and low and not result.get('reserve_full') and not use_fc
+                and not result.get('waiting_for_active_sources') and not transfer_failed
+                and os.environ.get('GITHUB_REF')=='refs/heads/main'
+                and os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch','schedule')
+                and os.environ.get('METERED_BACKGROUND')=='false'):
+            from story_gap_dispatch import recover as recover_gaps
+            gaps=recover_gaps(full_scan=os.environ.get('GITHUB_EVENT_NAME')!='schedule')
+            if gaps:
+                supply='replenishing'
+                result.setdefault('experiment_supply',{}).update(status=supply,unread_story_jobs=gaps)
+                result['dispatched']=int(result.get('dispatched') or 0)+len(gaps)
         if (not result.get('reserve_full') and not result.get('waiting_for_active_sources')
                 and (supply=='stalled' or (supply!='replenishing' and low))
                 and (not transfer_failed or (task and task.status=='Failed'))
