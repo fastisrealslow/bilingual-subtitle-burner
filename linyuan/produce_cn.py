@@ -8345,8 +8345,9 @@ def main():
         from publication_history import read
         publication_state=read(os.environ['PUBLICATION_STATE_PATH'])
         gap_inventory=json.loads((BASE/'.automation'/'source_inventory.json').read_text())
+        from archive_timing import reference_path
         source_picks=story_gap_input.candidates(publication_state,args.slug,source_report,gap_url,
-            cues,raw_gap_digest,gap_inventory,time.time())
+            cues,raw_gap_digest,gap_inventory,time.time(),reference=reference_path(work))
         gap_receipt=story_gap_input.receipt(publication_state,args.slug,source_report,gap_url)
         if 'correction' in gap_receipt:
             from conversion_readback import apply as apply_conversion
@@ -8594,6 +8595,18 @@ def main():
                     candidates=story_candidates,excluded_published=excluded)
                 (work/'story_selection.json').write_text(json.dumps(story_review,ensure_ascii=False,indent=2))
                 if archive_gap:
+                    if story_gap_input.completed_skip(story_review,story_candidates,cues):
+                        # A model skip is not an infrastructure failure. Emit the
+                        # actual verdict before the workflow's runtime fallback.
+                        reason='指定补选已完成评审，未发现有充分原话依据的独立故事'
+                        failure=dict(slug=args.slug,accepted=0,accepted_finals=[],retryable=False,
+                            selection_completed=True,failure_stage='editorial-selection',
+                            source_context={**{k:source_report.get(k) for k in
+                                ('passed','source_sha256','duration_sec','resolution')},'source_url':gap_url},
+                            rejected=[dict(stage='editorial-selection',category='selection',
+                                error_type='NoGroundedStory',reason=reason,retryable=False)])
+                        (out/'batch_report.json').write_text(json.dumps(failure,ensure_ascii=False,indent=2))
+                        raise VisualQualityError(reason)
                     story_gap_input.require_selection(story_review,story_candidates,cues)
                     source_picks=selected_stories
                 elif selected_stories:

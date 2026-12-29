@@ -51,11 +51,13 @@ def receipt(state, slug, source, url):
     return gap
 
 
-def candidates(state, slug, source, url, cues, raw_digest, inventory, now, *, corrected=False):
+def candidates(state, slug, source, url, cues, raw_digest, inventory, now, *, corrected=False, reference=None):
     gap=receipt(state,slug,source,url)
     expected=gap['correction']['corrected_sha256'] if corrected else gap['transcript_sha256']
     if raw_digest!=gap['transcript_sha256'] or expected!=story.digest(cues):
-        raise ValueError('原始转写或当前字幕与补选任务不一致')
+        from archive_timing import compatible
+        if corrected or story.digest(cues)!=raw_digest or not compatible(reference,cues,gap):
+            raise ValueError('原始转写或当前字幕与补选任务不一致')
     if (type(inventory.get('updated_at')) not in (int,float)
             or not 0<=now-inventory['updated_at']<10800 or not isinstance(inventory.get('artifacts'),list)):
         raise ValueError('补选库存凭证不可用或已过期')
@@ -118,6 +120,20 @@ def candidates(state, slug, source, url, cues, raw_digest, inventory, now, *, co
     if not corrected and 'fingerprints' in gap and gap['fingerprints']!=prints:
         raise ValueError('指定补选文本指纹与原始转写不一致')
     return result
+
+
+def completed_skip(review, candidates, cues):
+    """Only a recorded, complete rejection of every proposed range is terminal."""
+    rejected=review.get('rejected')
+    return bool(candidates and review.get('requested_profile')==story.TREATMENT
+        and review.get('selection_completed') is True and review.get('selected')==[]
+        and review.get('transcript_sha256')==story.digest(cues)
+        and review.get('unresolved')==[] and review.get('candidates')==candidates
+        and isinstance(rejected,list) and len(rejected)==len(candidates)
+        and all(isinstance(r,dict) and type(r.get('index')) is int
+                and r.get('reason') in ('no_grounded_story','missing_guest_holding_detail',
+                    'no_substantive_answer_evidence') for r in rejected)
+        and {r['index'] for r in rejected}==set(range(len(candidates))))
 
 
 def require_selection(review, candidates, cues):

@@ -112,6 +112,14 @@ def main():
         # Successful batches retain raw ASR in editorial artifacts, while older
         # failures may only have debug evidence. Never redownload/reinfer good ASR.
         repo=__import__('os').environ.get('GITHUB_REPOSITORY','fastisrealslow/bilingual-subtitle-burner')
+        if args.work.parent.name.startswith('ly-story-gap-'):
+            try:
+                from archive_timing import save_reference
+                from publication_history import read
+                save_reference(args.work,read('_publication_state.json'),repo)
+            except Exception as exc:
+                # Exact transcript matches still work without this optional file.
+                print('历史逐字时间凭证不可用，仍须全文摘要一致',type(exc).__name__)
         artifacts=json.loads(subprocess.check_output(['gh','api',
             f'repos/{repo}/actions/runs/{args.run_id}/artifacts']))['artifacts']
         requested=[a['name'] for a in artifacts
