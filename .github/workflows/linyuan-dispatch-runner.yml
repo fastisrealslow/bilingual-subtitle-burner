@@ -14,6 +14,10 @@ on:
       - .github/workflows/linyuan-dispatch-runner.yml
       - linyuan/fc/dispatch_on_runner.py
       - linyuan/week_reserve.py
+      - linyuan/weibo_long_admission.py
+      - linyuan/fc/story_gap_dispatch.py
+      - linyuan/archive_story_gap.py
+      - linyuan/story_gap_input.py
       - tests/test_linyuan_runner_dispatch.py
   workflow_dispatch:
 
@@ -55,6 +59,9 @@ jobs:
           tests/test_linyuan_receipt_recovery.py
           tests/test_linyuan_inventory_backlog_targets.py
           tests/test_week_reserve.py tests/test_week_dispatch.py
+          tests/test_weibo_long_admission.py
+          tests/test_story_gap_dispatch.py tests/test_archive_story_gap.py
+          tests/test_story_gap_input.py
       - name: 按未来七天的实际档位补片，满库时暂停派单
         env:
           METERED_BACKGROUND: ${{ github.event.repository.private && vars.FULL_CAPACITY != '1' }}

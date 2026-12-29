@@ -19,19 +19,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Read public archives and reconcile with actual inventory
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          GH_TOKEN: ${{ github.token }}
+      - name: validate production gates
+        run: |
+          python -m pytest -q $(sed -n '/python -m pytest/,/tests\/test_story_gap_input.py/p' .github/workflows/linyuan-dispatch-runner.yml | sed 's/.*-q //') tests/test_linyuan_story_production_backups.py
+      - name: Recheck full catalogue for newly admitted long sources
         run: |
           PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
-          import json,time
-          import story_gap_dispatch as gap
-          def read(p):return json.loads(p.read_text())
-          state=read(gap.ROOT/'.automation/fc_state.json')
-          stock=read(gap.ROOT/'.automation/source_inventory.json')
-          runs=read(gap.ROOT.parent/'site/production_status.json')['runs']
-          rows=list(gap.discover(state,stock,runs,now=time.time(),limit=128))
-          print('unread',len(rows),[(row['slug'],rid,len(picks)) for row,rid,_,_,picks,_ in rows])
+          import json
+          import index as f
+          def read(p):return json.load(open('linyuan/'+p+'.json'))
+          db=read('dashboard/data')
+          s=read('.automation/fc_state')
+          a={}
+          rows=f.pick_for_shortfall(db if isinstance(db,list) else db['items'],s,30,a,True,False)
+          print('admission',len(rows),sum(f.experiment.long_candidate(x) for x in rows))
           PY
-      - run: python -m pytest -q tests/test_archive_story_gap.py tests/test_story_gap_input.py tests/test_linyuan_story_production_backups.py tests/test_week_dispatch.py tests/test_week_reserve.py

@@ -150,5 +150,9 @@ def test_real_main_wakeups_can_recover_when_no_field_job_started(monkeypatch,tmp
     monkeypatch.setattr(F,'dispatch_handler',lambda event:dict(dispatched=0,week_reserve=stock('P'*14+'W'*10),
                                                               experiment_supply=dict(status='ready')))
     visits=[]
+    import story_gap_dispatch
+    scans=[]
+    monkeypatch.setattr(story_gap_dispatch,'recover',lambda full_scan:scans.append(full_scan))
     monkeypatch.setattr(archive,'recover',lambda:visits.append(1))
     assert runner.main()['completed'] and len(visits)==expected
+    assert scans==[True]*expected

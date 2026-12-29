@@ -96,3 +96,77 @@ def test_absent_or_partial_registry_stays_closed(case):
     for bad in ('{', '{}', 'null'):
         gate.SEEDS.write_text(bad)
         assert not gate.eligible(*case[:2])
+
+
+def test_dispatcher_keeps_clip_and_speaker_gates(case):
+    from fc import index as fc
+    item, extra, seed, data = case
+    assert not fc.clip_title_rejected(item, extra)
+    for title in ('股神林园：一分钟精选', '股神林园：精华章节', '股神林园：朋友谈林园'):
+        item['title'] = extra['raw_text'] = seed['title'] = title
+        gate.SEEDS.write_text(json.dumps(data))
+        gate._catalogue.cache_clear()
+        assert fc.clip_title_rejected(item, extra)
+
+
+@pytest.mark.parametrize('marker, blocked', [
+    ('#一分钟精选视频扶持计划#', False),
+    ('#一分钟精选视频扶持计划##平台话题#', False),
+    ('#一分钟精选视频扶持计划# 一分钟看懂', True),
+    ('#一分钟精选视频扶持计划#精华', True),
+    ('#一分钟精选视频扶持计划', True),
+    ('一分钟精选视频扶持计划', True),
+    ('#一分钟精选视频扶持计划延伸#', True),
+    ('#一分钟精选#', True),
+])
+def test_only_complete_campaign_tag_is_ignored_during_clip_check(case, marker, blocked):
+    from fc import index as fc
+    item, extra, seed, data = case
+    item['title'] = extra['raw_text'] = seed['title'] = '股神林园：谈投资经历' + marker
+    gate.SEEDS.write_text(json.dumps(data))
+    original = deepcopy(item)
+    assert fc.clip_title_rejected(item, extra) is blocked
+    assert item == original
+    # The tag still participates in full-title identity verification.
+    item['title'] = '股神林园：谈投资经历'
+    assert fc.clip_title_rejected(item, extra)
+
+
+def projected(item, template):
+    extra = deepcopy(item['extra'])
+    if template:
+        extra['video_url'] += '&template=' + template
+    return dict(source=item['source'], title=item['title'][:60], author=item['author'],
+                page_url=item['url'], key=item['id'], extra=extra, video_url=extra['video_url'])
+
+
+def test_only_exact_low_template_is_deferred(case):
+    item = case[0]
+    low = projected(item, '320x240.25.0')
+    malformed = projected(item, '1280x720.25.0&template=320x240.25.0')
+    assert gate.quality_rank(low) == 1
+    assert gate.quality_rank(malformed) == 0
+    assert gate.quality_rank(dict(low, author='other')) == 0
+    assert gate.quality_rank(dict(low, source='other')) == 0
+    assert gate.quality_rank(dict(low, video_url='')) == 0
+    assert gate.quality_rank(dict(low, extra={})) == 0
+    assert gate.quality_rank(projected(item, '1920x1080.25.0')) == 0
+    assert gate.quality_rank(projected(item, '720x1280.25.0')) == 0
+    assert gate.quality_rank(projected(item, '')) == 0
+    gate.SEEDS.unlink()
+    assert gate.quality_rank(low) == 0
+
+
+def test_long_queue_defers_low_hint_without_dropping_or_rewriting_it(case, monkeypatch):
+    from fc import index as fc
+    item = case[0]
+    low = projected(item, '320x240.25.0')
+    hd = projected(item, '1280x720.25.0')
+    unknown = projected(item, '')
+    pool = [low, hd, unknown]
+    original = deepcopy(pool)
+    monkeypatch.setattr(fc, 'pick', lambda *args, **kw: pool)
+    result = fc.pick_for_shortfall([], {}, 3, {}, treatment_needed=True)
+    assert result == [hd, unknown, low]
+    assert pool == original
+    assert fc.pick_for_shortfall([], {}, 3, {}, ordinary_needed=True) == original
