@@ -8345,8 +8345,9 @@ def main():
         from publication_history import read
         publication_state=read(os.environ['PUBLICATION_STATE_PATH'])
         gap_inventory=json.loads((BASE/'.automation'/'source_inventory.json').read_text())
+        from archive_timing import reference_path
         source_picks=story_gap_input.candidates(publication_state,args.slug,source_report,gap_url,
-            cues,raw_gap_digest,gap_inventory,time.time())
+            cues,raw_gap_digest,gap_inventory,time.time(),reference=reference_path(work))
         gap_receipt=story_gap_input.receipt(publication_state,args.slug,source_report,gap_url)
         if 'correction' in gap_receipt:
             from conversion_readback import apply as apply_conversion

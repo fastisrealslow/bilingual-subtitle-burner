@@ -51,11 +51,13 @@ def receipt(state, slug, source, url):
     return gap
 
 
-def candidates(state, slug, source, url, cues, raw_digest, inventory, now, *, corrected=False):
+def candidates(state, slug, source, url, cues, raw_digest, inventory, now, *, corrected=False, reference=None):
     gap=receipt(state,slug,source,url)
     expected=gap['correction']['corrected_sha256'] if corrected else gap['transcript_sha256']
     if raw_digest!=gap['transcript_sha256'] or expected!=story.digest(cues):
-        raise ValueError('原始转写或当前字幕与补选任务不一致')
+        from archive_timing import compatible
+        if corrected or story.digest(cues)!=raw_digest or not compatible(reference,cues,gap):
+            raise ValueError('原始转写或当前字幕与补选任务不一致')
     if (type(inventory.get('updated_at')) not in (int,float)
             or not 0<=now-inventory['updated_at']<10800 or not isinstance(inventory.get('artifacts'),list)):
         raise ValueError('补选库存凭证不可用或已过期')
