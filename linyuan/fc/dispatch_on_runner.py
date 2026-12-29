@@ -106,10 +106,10 @@ def main():
         if (week and low and not result.get('reserve_full') and not use_fc
                 and not result.get('waiting_for_active_sources') and not transfer_failed
                 and os.environ.get('GITHUB_REF')=='refs/heads/main'
-                and os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch','schedule')
+                and os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch','schedule','workflow_run')
                 and os.environ.get('METERED_BACKGROUND')=='false'):
             from story_gap_dispatch import recover as recover_gaps
-            gaps=recover_gaps(full_scan=os.environ.get('GITHUB_EVENT_NAME')!='schedule')
+            gaps=recover_gaps(full_scan=os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch'))
             if gaps:
                 supply='replenishing'
                 result.setdefault('experiment_supply',{}).update(status=supply,unread_story_jobs=gaps)

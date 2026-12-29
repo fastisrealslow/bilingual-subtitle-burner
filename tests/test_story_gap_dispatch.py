@@ -91,7 +91,7 @@ def test_revalidate_inside_lease_and_send_only_once(example,monkeypatch):
 
 @pytest.mark.parametrize('blocked',['full','stale','active','quota','ordinary'])
 def test_capacity(monkeypatch,blocked):
-    rows=[dict(slug=str(i),ts=time.time(),archive_gap={'version':1}) for i in range(4)] if blocked=='quota' else []
+    rows=[dict(slug=str(i),ts=time.time(),archive_gap={'version':1}) for i in range(flow.MAX_RECOVERIES)] if blocked=='quota' else []
     monkeypatch.setattr(fc,'load_state',lambda:{'dispatched':rows})
     monkeypatch.setattr(fc,'gh',lambda method,path,**kw:
         b'{}' if '/contents/' in path else {'workflow_runs':[{}]*3 if blocked=='active' else []})
@@ -102,10 +102,11 @@ def test_capacity(monkeypatch,blocked):
     assert flow.snapshot() is None
 
 
-def test_runner_recovery_updates_receipt(monkeypatch,tmp_path):
+@pytest.mark.parametrize('event',['schedule','workflow_run'])
+def test_runner_recovery_updates_receipt(monkeypatch,tmp_path,event):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(fc,'TOKEN','test')
-    for name,value in dict(GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='schedule',
+    for name,value in dict(GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME=event,
                            METERED_BACKGROUND='false').items():monkeypatch.setenv(name,value)
     monkeypatch.setattr(fc,'log_event',lambda *a:None)
     monkeypatch.setattr(fc,'flush_logs',lambda:None)

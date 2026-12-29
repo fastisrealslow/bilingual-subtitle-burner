@@ -13,7 +13,7 @@ from source_admission_guard import restriction
 
 ROOT = Path(__file__).resolve().parents[1]
 DAY = 86400
-MAX_RECOVERIES = 4
+MAX_RECOVERIES = fc.MAX_ACTIVE_SOURCES  # at most one full queue of archive jobs per rolling day
 
 
 def catalog():
