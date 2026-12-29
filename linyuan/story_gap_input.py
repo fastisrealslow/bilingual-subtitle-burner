@@ -26,16 +26,35 @@ def receipt(state, slug, source, url):
             or row.get('editorial_profile')!=story.TREATMENT or row.get('uploading')):
         raise ValueError('补选任务与来源、原片或现场类型不符')
     gap=row.get('archive_gap')
-    if (not isinstance(gap,dict) or set(gap)-{'fingerprints'}!={'version','transcript_sha256','picks'}
+    if (not isinstance(gap,dict) or set(gap)-{'fingerprints','retry_of','correction'}!={'version','transcript_sha256','picks'}
             or type(gap['version']) is not int or gap['version']!=1
             or not isinstance(gap['picks'],list) or not gap['picks']):
         raise ValueError('补选回执缺少指定选段或版本无效')
+    if 'retry_of' in gap or 'correction' in gap:
+        retry=gap.get('retry_of')
+        proof=gap.get('correction')
+        prior=[r for r in state['dispatched'] if r.get('slug')==retry]
+        if (not isinstance(retry,str) or not retry.startswith('ly-story-gap-') or retry==slug
+                or not isinstance(proof,dict) or proof.get('retry_of')!=retry or len(prior)!=1
+                or proof.get('source_sha256')!=sha or proof.get('source_url')!=url
+                or not proof.get('corrected_sha256') or retry in state['published']):
+            raise ValueError('校对补选缺少唯一原始任务')
+        old=prior[0]
+        original={k:v for k,v in gap.items() if k not in ('retry_of','correction')}
+        if (old.get('uploading') or old.get('source_url')!=url or old.get('experiment_mother_sha256')!=sha
+                or old.get('editorial_profile')!=story.TREATMENT or len(gap['picks'])!=1
+                or old.get('experiment_parent_slug')!=row.get('experiment_parent_slug')
+                or type(old.get('production_dispatch_run_id')) is not int or old['production_dispatch_run_id']<=0
+                or old['production_dispatch_run_id']!=row.get('recovery_origin_run_id')
+                or story.digest(old.get('archive_gap'))!=story.digest(original)):
+            raise ValueError('校对任务与原始调度、来源或选段不一致')
     return gap
 
 
-def candidates(state, slug, source, url, cues, raw_digest, inventory, now):
+def candidates(state, slug, source, url, cues, raw_digest, inventory, now, *, corrected=False):
     gap=receipt(state,slug,source,url)
-    if not raw_digest==gap['transcript_sha256']==story.digest(cues):
+    expected=gap['correction']['corrected_sha256'] if corrected else gap['transcript_sha256']
+    if raw_digest!=gap['transcript_sha256'] or expected!=story.digest(cues):
         raise ValueError('原始转写或当前字幕与补选任务不一致')
     if (type(inventory.get('updated_at')) not in (int,float)
             or not 0<=now-inventory['updated_at']<10800 or not isinstance(inventory.get('artifacts'),list)):
@@ -44,7 +63,7 @@ def candidates(state, slug, source, url, cues, raw_digest, inventory, now):
     stock=[]
     for row in state['dispatched']:
         prior=row.get('archive_gap')
-        if not prior or row.get('slug')==slug:
+        if not prior or row.get('slug') in (slug,gap.get('retry_of')):
             continue
         if row.get('source_url')==url or row.get('experiment_mother_sha256')==source['source_sha256']:
             raise ValueError('同一母片已有其他补选任务')
@@ -53,6 +72,8 @@ def candidates(state, slug, source, url, cues, raw_digest, inventory, now):
         for part in artifact['parts']:
             if part['status']!='verified':
                 continue
+            if 'retry_of' in gap and artifact.get('slug')==gap['retry_of']:
+                raise ValueError('原任务已有验收库存')
             stock.append(part.get('fingerprints'))
             if part.get('source_sha256')==source['source_sha256']:
                 spans=editorial.intervals(part.get('segments'))
@@ -94,7 +115,7 @@ def candidates(state, slug, source, url, cues, raw_digest, inventory, now):
         blocked.append((lo,hi))
         stock.append(fp)
         prints.append(fp)
-    if 'fingerprints' in gap and gap['fingerprints']!=prints:
+    if not corrected and 'fingerprints' in gap and gap['fingerprints']!=prints:
         raise ValueError('指定补选文本指纹与原始转写不一致')
     return result
 

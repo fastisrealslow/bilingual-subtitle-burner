@@ -117,3 +117,89 @@ def test_runner_recovery_updates_receipt(monkeypatch,tmp_path,event):
     r=runner.main()['dispatch_result']
     assert r['experiment_supply']['unread_story_jobs']==['new']
     assert r['dispatched']==1 and r['experiment_supply']['status']=='replenishing'
+
+
+@pytest.mark.parametrize('status,expected',[
+    ('healthy',True),('wrong_run',False),('ordinary',False),('stale',False),
+    ('minor',False),('wrong_event',False),('private',False),('other_branch',False)])
+def test_early_wakeup_requires_a_current_real_shortfall(monkeypatch,status,expected):
+    monkeypatch.setenv('GITHUB_EVENT_NAME','pull_request' if status=='wrong_event' else 'workflow_dispatch')
+    monkeypatch.setenv('GITHUB_REF','refs/heads/lab' if status=='other_branch' else 'refs/heads/main')
+    monkeypatch.setenv('METERED_BACKGROUND','true' if status=='private' else 'false')
+    row={'slug':'valid','production_dispatch_run_id':123,
+         'editorial_profile':'baseline' if status=='ordinary' else fc.experiment.TREATMENT}
+    monkeypatch.setattr(fc,'load_state',lambda:{'dispatched':[row]})
+    monkeypatch.setattr(fc,'source_inventory',lambda s:dict(inventory_fresh=status!='stale',
+        week_reserve=dict(priority_shortfall=6 if status=='minor' else 12,full=False)))
+    assert runner.large_field_gap_after_production('125' if status=='wrong_run' else '123') is expected
+
+
+def test_finished_job_has_only_one_replacement(monkeypatch,tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(fc,'TOKEN','test')
+    for name,value in dict(GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='workflow_dispatch',
+                           FINISHED_PRODUCTION_RUN='123',METERED_BACKGROUND='false').items():
+        monkeypatch.setenv(name,value)
+    monkeypatch.setattr(fc,'log_event',lambda *a:None)
+    monkeypatch.setattr(fc,'flush_logs',lambda:None)
+    monkeypatch.setattr(runner,'large_field_gap_after_production',lambda _:True)
+    def dispatch(event):
+        assert event['_refill_count']==1
+        return dict(week_reserve=dict(priority_shortfall=11,covered=17,target=28,
+                    priority_covered=3,priority_target=14,shortfall=11),
+                    experiment_supply=dict(status='replenishing'))
+    monkeypatch.setattr(fc,'dispatch_handler',dispatch)
+    monkeypatch.setattr(flow,'recover',lambda full_scan,max_jobs:['new'] if full_scan and max_jobs==1 else [])
+    assert runner.main()['dispatch_result']['dispatched']==1
+
+
+def test_producer_explicitly_wakes_after_inventory_and_only_on_main():
+    import yaml
+    root=Path(__file__).resolve().parents[1]
+    steps=yaml.safe_load((root/'.github/workflows/linyuan-produce-cn.yml').read_text())['jobs']['produce']['steps']
+    index=next(i for i,s in enumerate(steps) if 'gh workflow run linyuan-dispatch-runner.yml' in s.get('run',''))
+    step=steps[index]
+    assert index>next(i for i,s in enumerate(steps) if 'gh workflow run linyuan-source-inventory.yml' in s.get('run',''))
+    assert 'finished_production_run="$GITHUB_RUN_ID"' in step['run']
+    assert "inputs.editorial_profile == 'field-story-v1'" in step['if']
+    assert "github.ref == 'refs/heads/main'" in step['if'] and '!inputs.auto_publish' in step['if']
+    assert step['continue-on-error'] is True
+
+
+def test_verified_readback_is_only_a_new_request_and_never_overwrites_history(example,monkeypatch):
+    row,state,runs,original,find=example
+    monkeypatch.setattr(fc,'publisher_code_is_current',lambda:True)
+    calls=[]
+    monkeypatch.setattr(fc,'gh',lambda m,p,x:calls.append(x['inputs']))
+    monkeypatch.setattr(fc,'_save_production_receipt',lambda *a:None)
+    monkeypatch.setattr(flow,'snapshot',lambda:(state,{},[],dict(landscape=0,portrait=1),1))
+    slug,=flow.submit(find())
+    old=state['dispatched'][-1]
+    old.update(production_dispatch_run_id=66,failed=True)
+    saved=deepcopy(old)
+    marker={'version':1,'edit':{'original':'和','replacement':'合'}}
+    item=(old,row,marker)
+    retry,=flow.submit_correction(item)
+    assert slug!=retry and retry.startswith('ly-story-gap-')
+    assert old==saved
+    gap=state['dispatched'][-1]['archive_gap']
+    assert gap['retry_of']==slug and gap['correction']==marker
+    assert gap['picks']==old['archive_gap']['picks']
+    assert calls[-1]['auto_publish']=='false' and calls[-1]['recovery_run_id']=='66'
+    assert flow.submit_correction(item)==[] and len(calls)==2
+
+
+@pytest.mark.parametrize('stale',['parent','inflight','published','stock','empty'])
+def test_late_arrivals_block_readback_repeat(example,monkeypatch,stale):
+    parent,state,runs,original,find=example
+    old=dict(parent,slug='ly-story-gap-test',archive_gap={'version':1},failed=True,
+             experiment_mother_sha256='e'*64,production_dispatch_run_id=66)
+    state['dispatched'].append(old)
+    active=[dict(display_title='中文源出片 · '+old['slug'])] if stale=='inflight' else []
+    stock={'artifacts':[dict(slug=old['slug'],parts=[dict(status='verified')])]} if stale=='stock' else {}
+    monkeypatch.setattr(flow,'snapshot',lambda:(state,stock,active,dict(landscape=1),1))
+    monkeypatch.setattr(fc,'publisher_code_is_current',lambda:True)
+    monkeypatch.setattr(fc,'gh',lambda *a:pytest.fail('must not dispatch'))
+    if stale=='parent':parent['failed']=True
+    if stale=='published':state['published'][old['slug']]={'bvid':'already'}
+    assert not flow.submit_correction((old,parent,{} if stale=='empty' else {'version':1}))
