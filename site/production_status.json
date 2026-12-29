@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798564137,
+  "updated_at": 1798564396,
   "inventory_updated_at": 1798563892,
   "backlog": {
     "version": 2026112001,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 23,
-    "active_or_recovering_sources": 12,
+    "active_or_recovering_sources": 11,
     "waiting_candidates": 12,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -57,7 +57,7 @@
         "run_id": 52570322692,
         "ts": 1798563791,
         "kind": "unread",
-        "status": "running",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -65,7 +65,7 @@
         "run_id": 52569199805,
         "ts": 1798563427,
         "kind": "source",
-        "status": "interrupted",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1286,7 +1286,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798564134,
+    "updated_at": 1798564393,
     "records": 26122,
     "video_records": 23422,
     "initial_candidates": 243,
@@ -1421,16 +1421,16 @@
   },
   "counts": {
     "complete": 283,
-    "failed": 4239,
+    "failed": 4241,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 144,
     "validation_failed": 42,
     "experiment_fallback": 220,
     "ready": 216,
     "retry_queued": 10,
     "unknown": 2,
-    "running": 2
+    "running": 1
   },
   "tasks": [
     {
@@ -95409,11 +95409,11 @@
     },
     {
       "slug": "ly-1229-a6ab61",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "独立文字识别疑点审核不可用：Text plausibility reviewer returned invalid evidence: 数字或否定疑点必须摘录实际的数字或否定字，不能把一般口语重复归入此类",
       "signature": {
         "ts": 1798563427,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -95427,11 +95427,11 @@
     },
     {
       "slug": "ly-story-gap-823b80fb5fad30",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "指定补选已完成评审，未发现有充分原话依据的独立故事",
       "signature": {
         "ts": 1798563791,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -95441,7 +95441,7 @@
       "run_id": 52570322692,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52570322692",
       "run_started_at": "2026-12-29T17:03:11Z",
-      "run_updated_at": "2026-12-29T17:03:23Z"
+      "run_updated_at": "2026-12-29T17:09:11Z"
     }
   ],
   "runs": {
@@ -148399,17 +148399,6 @@
       "run_number": 8188,
       "display_title": "中文源出片 · ly-1229-4ee879"
     },
-    "ly-story-gap-823b80fb5fad30": {
-      "id": 52570322692,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-29T17:03:11Z",
-      "updated_at": "2026-12-29T17:03:23Z",
-      "run_started_at": "2026-12-29T17:03:11Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52570322692",
-      "run_number": 8202,
-      "display_title": "中文源出片 · ly-story-gap-823b80fb5fad30"
-    },
     "ly-story-gap-3712402b9ca8a1": {
       "id": 52555698827,
       "status": "completed",
@@ -148498,6 +148487,17 @@
       "run_number": 8201,
       "display_title": "中文源出片 · ly-1229-a6ab61"
     },
+    "ly-story-gap-823b80fb5fad30": {
+      "id": 52570322692,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-29T17:03:11Z",
+      "updated_at": "2026-12-29T17:09:11Z",
+      "run_started_at": "2026-12-29T17:03:11Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52570322692",
+      "run_number": 8202,
+      "display_title": "中文源出片 · ly-story-gap-823b80fb5fad30"
+    },
     "ly-1229-0445ef": {
       "id": 52566197406,
       "status": "in_progress",
@@ -148520,8 +148520,8 @@
     "required_at_current_total": 18,
     "achieved": false,
     "window": {
-      "start": "2026-12-22T17:08:57+00:00",
-      "end": "2026-12-29T17:08:57+00:00",
+      "start": "2026-12-22T17:13:16+00:00",
+      "end": "2026-12-29T17:13:16+00:00",
       "days": 7
     },
     "mother_min_seconds": 900,
