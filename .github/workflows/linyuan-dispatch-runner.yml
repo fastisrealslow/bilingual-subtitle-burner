@@ -66,8 +66,12 @@ jobs:
           tests/test_week_reserve.py tests/test_week_dispatch.py
           tests/test_weibo_long_admission.py
           tests/test_story_gap_dispatch.py tests/test_archive_story_gap.py
-          tests/test_story_gap_input.py
+          tests/test_story_gap_input.py tests/test_supply_api_budget.py
+      - name: 领取调度锁前核对接口余量
+        id: api_budget
+        run: python linyuan/supply_api_budget.py dispatch
       - name: 按未来七天的实际档位补片，满库时暂停派单
+        if: steps.api_budget.outputs.ready == 'true'
         env:
           FINISHED_PRODUCTION_RUN: ${{ inputs.finished_production_run || '' }}
           METERED_BACKGROUND: ${{ github.event.repository.private && vars.FULL_CAPACITY != '1' }}

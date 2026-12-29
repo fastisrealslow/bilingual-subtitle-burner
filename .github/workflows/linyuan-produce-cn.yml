@@ -764,8 +764,13 @@ jobs:
           fi
           python3 publish_bilibili_cn.py --slug "${{ env.RUN_SLUG }}" --dtime "$DTIME"
 
+      # A field failure with no bundle still wakes the dispatch runner below.
+      # Avoid rechecking hundreds of historical MP4 receipts on every miss.
       - name: 明确触发库存核验与自动补位
-        if: always() && !cancelled()
+        if: >-
+          always() && !cancelled() && (inputs.editorial_profile != 'field-story-v1' ||
+          github.event.repository.private || inputs.auto_publish ||
+          steps.delivery_upload.outcome == 'success' || steps.private_upload.outcome == 'success')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
