@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798563135,
+  "updated_at": 1798563302,
   "inventory_updated_at": 1798563120,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9085,
+      "shortfall": 915
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -65,7 +65,7 @@
         "run_id": 52566150262,
         "ts": 1798562431,
         "kind": "unread",
-        "status": "interrupted",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1286,7 +1286,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798563131,
+    "updated_at": 1798563298,
     "records": 26122,
     "video_records": 23422,
     "initial_candidates": 243,
@@ -1421,9 +1421,9 @@
   },
   "counts": {
     "complete": 283,
-    "failed": 4238,
+    "failed": 4239,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 144,
     "validation_failed": 42,
     "experiment_fallback": 220,
@@ -95409,11 +95409,11 @@
     },
     {
       "slug": "ly-story-gap-19bbae1a2dedd3",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "指定补选已完成评审，未发现有充分原话依据的独立故事",
       "signature": {
         "ts": 1798562431,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -148465,17 +148465,6 @@
       "run_number": 8186,
       "display_title": "中文源出片 · ly-1229-e145cc"
     },
-    "ly-1229-0445ef": {
-      "id": 52566197406,
-      "status": "in_progress",
-      "conclusion": null,
-      "created_at": "2026-12-29T16:40:46Z",
-      "updated_at": "2026-12-29T16:40:55Z",
-      "run_started_at": "2026-12-29T16:40:46Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52566197406",
-      "run_number": 8200,
-      "display_title": "中文源出片 · ly-1229-0445ef"
-    },
     "ly-story-gap-19bbae1a2dedd3": {
       "id": 52566150262,
       "status": "completed",
@@ -148486,6 +148475,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52566150262",
       "run_number": 8199,
       "display_title": "中文源出片 · ly-story-gap-19bbae1a2dedd3"
+    },
+    "ly-1229-0445ef": {
+      "id": 52566197406,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-29T16:40:46Z",
+      "updated_at": "2026-12-29T16:40:55Z",
+      "run_started_at": "2026-12-29T16:40:46Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52566197406",
+      "run_number": 8200,
+      "display_title": "中文源出片 · ly-1229-0445ef"
     },
     "ly-story-gap-169c15ebae3386": {
       "id": 52564978185,
@@ -148509,5 +148509,22 @@
       "run_number": 8197,
       "display_title": "中文源出片 · ly-story-gap-a81b8d79622fa5"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 28,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.10714285714285714,
+    "required_at_current_total": 17,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-22T16:55:02+00:00",
+      "end": "2026-12-29T16:55:02+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
