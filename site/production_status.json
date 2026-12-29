@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798552698,
+  "updated_at": 1798552912,
   "inventory_updated_at": 1798552682,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9083,
+      "shortfall": 917
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -1108,7 +1108,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798552695,
+    "updated_at": 1798552908,
     "records": 26085,
     "video_records": 23386,
     "initial_candidates": 242,
@@ -1235,9 +1235,9 @@
   },
   "counts": {
     "complete": 283,
-    "failed": 4229,
+    "failed": 4230,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 144,
     "validation_failed": 42,
     "experiment_fallback": 220,
@@ -94934,11 +94934,11 @@
     },
     {
       "slug": "ly-story-4421b9d5d9",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "与已经发布的母片时间段重叠，保留其他完整观点",
       "signature": {
         "ts": 1798551017,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -147829,5 +147829,22 @@
       "run_number": 8179,
       "display_title": "中文源出片 · ly-story-4421b9d5d9"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 26,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.11538461538461539,
+    "required_at_current_total": 16,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-22T14:01:52+00:00",
+      "end": "2026-12-29T14:01:52+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
