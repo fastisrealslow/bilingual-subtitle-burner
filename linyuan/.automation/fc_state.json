@@ -273528,7 +273528,40 @@
     "basis": "unknown"
    },
    "publish_time": "2026-12-29T10:00:21+08:00",
-   "production_dispatch_run_id": 52432506417
+   "production_dispatch_run_id": 52432506417,
+   "production_failure_summary": {
+    "slug": "ly-1229-5d046c",
+    "run_id": 52432506417,
+    "artifact_id": 18108101746,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "d427d0a31fe3464f8764af9de7f94eb2959d250125f815a6d6f08b5064e65c85",
+     "duration_sec": 78.09,
+     "resolution": {
+      "width": 1080,
+      "height": 1920,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5381401750798817"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 50%（BV1BLCMzjEaV）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52432506417,
+    "artifact_id": 18108101746,
+    "name": "production-reject-ly-1229-5d046c",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 50%（BV1BLCMzjEaV）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "bilibili_search:BV1qxcUzXEfZ",
@@ -440910,6 +440943,13 @@
    "video_id": "BV1MT4y1D74h",
    "ts": 1798486654,
    "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无结构不完整问题。嘉宾从引入话题（唐骏的投资理念）到具体例子（云南白药、青岛啤酒）再到解释逻辑（有老百姓就要消费），表达自然完整，结尾句'只要有老百姓存在，他就要喝啤酒，他又要使云南白药'既是理由也是完整收束。；原文问题：[[\"比如说像，然后他自己他那个企业买的那个云南白药嘛，青岛啤酒啊，青岛啤酒。\", \"'数量型'疑为同音误识别，结合上下文（民生、大消费、云南白药、青岛啤酒）可能应为'数量型'或其他词，该词在此语境中含义不明，可能影响对嘉宾所引述投资理念的理解。\"]]"
+  },
+  {
+   "slug": "ly-1229-5d046c",
+   "key": "weibo_search:5381401750798817",
+   "video_id": "https://f.video.weibocdn.com/o0/7sVSQH4slx08DuQ2OOas01041200gApd0E010.mp4",
+   "ts": 1798511780,
+   "error": "与已发布内容文字指纹重复：转写片段重合 50%（BV1BLCMzjEaV）"
   }
  ],
  "reviewed_third_video_0910": {
