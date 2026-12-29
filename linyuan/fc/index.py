@@ -341,6 +341,9 @@ def clip_title_rejected(item,extra,now=None):
     title=item.get('title') or ''
     if not CLIP_TITLE_PAT.search(title) or FULL_TITLE_PAT.search(title):return False
     if set(CLIP_TITLE_PAT.findall(title))!={'股神'}:return True
+    if item.get('source') in ('weibo_search','weibo_video'):
+        from weibo_long_admission import eligible
+        return not (eligible(item,extra) and item_has_target_speaker(item,extra))
     if (not experiment.long_candidate(dict(extra=extra))
             or extra.get('metadata_provenance')!='cached_bilibili_view_exact_id_author_pages'
             or extra.get('metadata_status')!='known_duration'
