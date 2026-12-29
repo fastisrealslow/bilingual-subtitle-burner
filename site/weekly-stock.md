@@ -1,7 +1,7 @@
 # 林园七天待发库存
 
-更新于北京时间 2026-12-30 02:07。
-库存核验于 2026-12-30 02:04。超过三小时请以最新复核为准。
+更新于北京时间 2026-12-30 02:15。
+库存核验于 2026-12-30 02:12。超过三小时请以最新复核为准。
 
 合格日常成片 **23 条**。每天 4 个档位，从下一次未完成的发布开始算。
 
@@ -22,7 +22,7 @@
 
 | 北京时间 | 任务 | 进度 | 现场故事 | 常规稿 |
 |---|---|---|---:|---:|
-| 12-30 02:06 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52581977199) | 制作中 | 0 | 0 |
+| 12-30 02:06 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52581977199) | 未通过 | 0 | 0 |
 | 12-30 01:25 | [未审片段](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52574479146) | 未通过 | 0 | 0 |
 | 12-30 01:03 | [未审片段](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52570322692) | 未通过 | 0 | 0 |
 | 12-30 00:57 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52569199805) | 未通过 | 0 | 0 |
