@@ -276286,23 +276286,41 @@
    },
    "production_failure_summary": {
     "slug": "ly-story-gap-19bbae1a2dedd3",
-    "run_id": 52560078541,
-    "artifact_id": 18161429101,
+    "run_id": 52566150262,
+    "artifact_id": 18163248622,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "89db1fe4ad6ea1a6862ea8d8ff50e0e9df022da000d708c8212c3822713c83ec",
+     "duration_sec": 1258.38,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5305768799896689"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+      "stage": "editorial-selection",
+      "reason": "指定补选已完成评审，未发现有充分原话依据的独立故事"
      }
     ]
    },
    "source_check_report_id": 18161429101,
    "source_check_run_id": 52560078541,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
-   "failure_stage": "quality-service",
+   "last_error": "指定补选已完成评审，未发现有充分原话依据的独立故事",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 1,
-   "production_dispatch_run_id": 52566150262
+   "production_dispatch_run_id": 52566150262,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52566150262,
+    "artifact_id": 18163248622,
+    "name": "production-reject-ly-story-gap-19bbae1a2dedd3",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:5244511288820381",
@@ -445270,6 +445288,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/e0vYNGUUlx08zjTOvd5K0104120sAlgo0E0b0.mp4",
    "ts": 1798561542,
    "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点完整，理由充分（芯片行业历史案例），结论自然收束于'我就抓住这一个，我相信不会错'，无需额外总结。；原文问题：[[\"下来，三星大概占百分之十，还有欧欧，就几个小企业。\", \"'还有欧欧'疑似识别错误，可能指'欧司朗'或其他芯片企业，但上下文仍可理解为'几个小企业'，不影响整体论证。\"], [\"就行业的这个，它不见代，不见得代表这个，能你能赚到钱。\", \"'它不见代，不见得代表这个，能你能赚到钱'语句混乱，疑似口吃/重复导致识别不清，但结合上下文可理解为'行业兴旺不见得代表你能赚到钱'，不影响核心论证。\"]]"
+  },
+  {
+   "slug": "ly-story-gap-19bbae1a2dedd3",
+   "key": "ly-story-gap-19bbae1a2dedd3",
+   "video_id": "https://f.video.weibocdn.com/o0/35CDCNV1lx08y7rFpn6U01041209E2xV0E040.mp4",
+   "ts": 1798562871,
+   "error": "指定补选已完成评审，未发现有充分原话依据的独立故事"
   }
  ],
  "reviewed_third_video_0910": {
