@@ -217,3 +217,37 @@ def test_week_summary_uses_distinct_slots_and_handles_missing_evidence():
     assert '| 常规和周日专档 | 14 | 14 | 0 |' in view
     assert '| 现场故事和对谈 | 14 | 3 | 11 |' in view
     assert '**17**' in view and '**28**' in view and '暂停新派单' not in view
+
+
+def test_supply_count_requires_exact_current_run_and_verified_usable_file(monkeypatch):
+    f=status.fc
+    monkeypatch.setattr(f.experiment,'actual_profile',lambda p:p['actual'])
+    monkeypatch.setattr(f,'automatic_cover_policy_current',lambda p,now:p.get('cover_ok',True))
+    state=dict(dispatched=[dict(slug='job',ts=NOW-60,archive_gap={'version':1},
+        production_dispatch_run_id=21,editorial_profile=f.experiment.TREATMENT)])
+    proof=dict(status='verified',actual=f.experiment.TREATMENT)
+    parts=[dict(proof,index=i,sha256=str(i)) for i in range(7)]
+    parts[1].update(actual='baseline')
+    parts[2].update(cover_ok=False)
+    parts[3].update(content_type='full_interview')
+    parts[4].update(render_mode='audio_card')
+    parts[5].update(status='rejected')
+    ready={(10,i,str(i)) for i in range(6)}
+    rec=dict(artifact_id=10,run_id=21,slug='job',parts=parts)
+    tasks=[dict(slug='job',run_id=21,status='available')]
+    def report():
+        return status.recent_story_supply(state,dict(artifacts=[rec]),ready,tasks,NOW)
+    row,=report()
+    assert (row['kind'],row['story'],row['regular'])==('unread',1,1)
+    assert 'actions/runs/21' in '\n'.join(status.story_supply_lines([row]))
+    rec.update(run_id=20)
+    assert report()[0]['story']==report()[0]['regular']==0
+    state['dispatched'][0]['ts']=NOW-86400
+    assert report()==[]
+
+
+def test_supply_never_counts_a_queued_job_as_stock():
+    t=dict(slug='job',ts=NOW,editorial_profile=status.fc.experiment.TREATMENT,
+           production_dispatch_run_id=33)
+    r,=status.recent_story_supply(dict(dispatched=[t]),{},set(),[],NOW)
+    assert (r['story'],r['regular'],r['status'])==(0,0,'awaiting_run')

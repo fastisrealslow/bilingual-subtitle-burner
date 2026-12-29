@@ -21,7 +21,7 @@ jobs:
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
       - name: validate production gates
         run: |
-          python -m pytest -q $(sed -n '/python -m pytest/,/tests\/test_story_gap_input.py/p' .github/workflows/linyuan-dispatch-runner.yml | sed 's/.*-q //') tests/test_linyuan_story_production_backups.py
+          python -m pytest -q $(sed -n '/python -m pytest/,/tests\/test_story_gap_input.py/p' .github/workflows/linyuan-dispatch-runner.yml | sed 's/.*-q //') tests/test_linyuan_story_production_backups.py tests/test_linyuan_production_status.py
       - name: Recheck full catalogue for newly admitted long sources
         run: |
           PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
@@ -33,4 +33,13 @@ jobs:
           a={}
           rows=f.pick_for_shortfall(db if isinstance(db,list) else db['items'],s,30,a,True,False)
           print('admission',len(rows),sum(f.experiment.long_candidate(x) for x in rows))
+          PY
+      - name: Check the rolling report on public receipts
+        run: |
+          PYTHONPATH=linyuan:linyuan/fc python - <<'PY'
+          from production_status import *
+          state=json.load(open('linyuan/.automation/fc_state.json'))
+          inv=json.load(open('linyuan/.automation/source_inventory.json'))
+          runs=json.load(open('site/production_status.json'))['runs']
+          print(week_summary(build(state,inv,runs)))
           PY

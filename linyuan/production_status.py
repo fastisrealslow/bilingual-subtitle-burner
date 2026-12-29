@@ -177,6 +177,68 @@ def classify(entry, state, inventory, run, now):
     return 'unknown', '未找到本次调度的运行或合格成片证据，需核对；不计为生产中'
 
 
+def recent_story_supply(state, inventory, ready, tasks, now):
+    """Current unconsumed deliveries from the last 24h of story requests.
+
+    Bind to the live production run, not a prior delivery for the same slug.
+    Admission intent and production success are not editorial proof.
+    """
+    indexed={t['slug']:t for t in tasks}
+    parts={}
+    for record in inventory.get('artifacts',[]):
+        if type(record.get('run_id')) is not int:
+            continue
+        for part in record.get('parts',[]):
+            key=(record.get('artifact_id'),part.get('index'),part.get('sha256'))
+            if (key not in ready or not key[2] or part.get('status')!='verified'
+                    or part.get('render_mode')=='audio_card' or part.get('content_type')=='full_interview'
+                    or not fc.automatic_cover_policy_current(part,now)):
+                continue
+            parts.setdefault((record['slug'],record['run_id']),{})[key[2]]=(
+                fc.experiment.actual_profile(part)==fc.experiment.TREATMENT)
+    rows=[]
+    for entry in fc._latest_dispatches(state):
+        ts=entry.get('ts')
+        if (entry.get('editorial_profile')!=fc.experiment.TREATMENT
+                or type(ts) not in (float,int) or not now-86400<ts<=now):
+            continue
+        slug=entry['slug']
+        task=indexed.get(slug,{})
+        run=entry.get('production_dispatch_run_id')
+        if type(run) is not int or run<=0:
+            if timestamp(task.get('run_started_at')) < ts-60:
+                continue
+            run=task.get('run_id')
+        if type(run) is not int or run<=0:
+            continue
+        valid=parts.get((slug,run),{})
+        kind='unread' if entry.get('archive_gap') else ('reuse' if entry.get('experiment_parent_slug') else 'source')
+        phase=task.get('status') if task.get('run_id')==run else 'awaiting_run'
+        rows.append(dict(run_id=run,ts=ts,kind=kind,status=phase,
+                         story=sum(valid.values()),regular=len(valid)-sum(valid.values())))
+    return sorted(rows,key=lambda r:r['ts'],reverse=True)
+
+
+def story_supply_lines(rows):
+    if not rows:
+        return []
+    labels={'source':'长片选题','reuse':'历史重选','unread':'未审片段'}
+    status={'running':'制作中','queued':'排队中','retry_queued':'待恢复',
+            'awaiting_validation':'待复验','failed':'未通过','interrupted':'未完成',
+            'complete':'已处理','paused':'暂停','awaiting_run':'待回执'}
+    lines=['','## 近 24 小时现场补库','',
+        f"共 {len(rows)} 个任务，目前仍可排期的现场故事 **{sum(t['story'] for t in rows)} 条**，常规稿 **{sum(t['regular'] for t in rows)} 条**。",
+        '按最近派单时间统计，已发、重复、过期和待复验成片不计入。下表展示最近 20 个任务。',
+        '','| 北京时间 | 任务 | 进度 | 现场故事 | 常规稿 |','|---|---|---|---:|---:|']
+    for t in rows[:20]:
+        run=t['run_id']
+        url=f'https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/{run}'
+        stamp=datetime.fromtimestamp(t['ts'],timezone(timedelta(hours=8))).strftime('%m-%d %H:%M')
+        phase='可排期' if t['story'] or t['regular'] else status.get(t['status'],'暂无可排期成片')
+        lines.append(f"| {stamp} | [{labels[t['kind']]}]({url}) | {phase} | {t['story']} | {t['regular']} |")
+    return lines
+
+
 def build(state, inventory, runs, now=None,seed_count=None):
     now = int(time.time() if now is None else now)
     counts = Counter(e.get('slug') for e in state.get('dispatched', []))
@@ -190,7 +252,8 @@ def build(state, inventory, runs, now=None,seed_count=None):
                           run_id=run.get('id'), run_url=run.get('html_url'),
                           run_started_at=run.get('run_started_at'),
                           run_updated_at=run.get('updated_at')))
-    inspected=fc.source_inventory(state,inventory)
+    ready=set()
+    inspected=fc.source_inventory(state,inventory,ready_parts=ready)
     # A receipt may have arrived after the inventory was generated. Use the
     # same live unconsumed files and seven-day matching as the scheduler.
     week=inspected.get('week_reserve')
@@ -211,6 +274,7 @@ def build(state, inventory, runs, now=None,seed_count=None):
         quality_gates_relaxed=False,
         plan=plan)
     if week and fresh:
+        continuity['recent_story_supply']=recent_story_supply(state,inventory,ready,tasks,now)
         continuity.update(week_reserve=week,reserve_target=week['target'],
             status='covered' if week['full'] else 'stockout' if not usable else 'at_risk')
         # Keep v2 layout estimates for historical snapshots only. They cannot
@@ -271,6 +335,7 @@ def week_summary(snapshot):
             f"| **合计** | **{week['target']}** | **{week['covered']}** | **{week['shortfall']}** |",
             '', '库存已覆盖七天，暂停新派单。' if week['full'] else '自动补库按缺口派单，受合格素材和可用并发限制。',
             '', '一条成片只算一次。排队中、制作中、尚未通过核验的任务均不计入。正式发布前会再次核验。']
+        lines+=story_supply_lines(data.get('recent_story_supply'))
     lines+=['','[查看自动补库记录](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/workflows/linyuan-dispatch-runner.yml)']
     return '\n'.join(lines)+'\n'
 
