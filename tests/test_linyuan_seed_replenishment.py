@@ -95,3 +95,10 @@ def test_daily_long_source_shortage_keeps_bounded_seed_refill_after_old_comparis
     report=G.run(base,target=1,search=False,verify=verified,replenish_long=True)
     assert report['added_count']==4 and not report['production_dispatch']
     assert report['accepted_mp4_count']==0
+
+
+def test_weekly_field_coverage_stops_extra_long_search_even_if_ordinary_is_low(base,monkeypatch):
+    monkeypatch.setattr(F,'source_inventory',lambda *a:dict(inventory_fresh=True,
+        week_reserve=dict(priority_shortfall=0,shortfall=4),experiment_ready=dict(landscape=7,portrait=7),
+        ordinary_ready=dict(landscape=0,portrait=10)))
+    assert G.long_replenishment_budget(base)==0

@@ -3157,9 +3157,12 @@ def request_inventory_refresh(st):
 
 def refresh_after_experiment_publication(st, receipt):
     """Consumption/fallback must wake replenishment without waiting for cron."""
-    if (not receipt or (receipt.get('experiment_id')!=experiment.EXPERIMENT_ID
-                        and not experiment.delivery_receipt_matches(receipt))
-            or receipt.get('planned')!=experiment.TREATMENT):return False
+    if not receipt:return False
+    # New steady-state slots (including regular ones) all consume the week.
+    # Keep the completed comparison's trigger policy for its old receipts.
+    if receipt.get('experiment_id')==experiment.EXPERIMENT_ID:
+        if receipt.get('planned')!=experiment.TREATMENT:return False
+    elif not experiment.delivery_receipt_matches(receipt):return False
     return request_inventory_refresh(st)
 
 
@@ -6109,7 +6112,9 @@ def publish_handler(event=None, context=None):
     if source_rejected:
         save_state(st)
         try:
-            dispatch_handler({"_refill_count": source_rejected}, context)
+            refill={"_refill_count": source_rejected}
+            if not fc_cost_policy.ALIYUN_FC_ENABLED:refill['execution_backend']='github'
+            dispatch_handler(refill,context)
             st = load_state()
             log.info(f"已为 {source_rejected} 条不合格素材补调候选")
         except Exception as exc:

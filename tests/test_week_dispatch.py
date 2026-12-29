@@ -100,3 +100,18 @@ def test_timer_and_active_workflows_do_not_require_aliyun_credentials():
         assert doc.get('on',doc.get(True))['schedule']
     gate=yaml.safe_load((work/'fc-production-deploy.yml').read_text())['jobs']['release-policy']['if']
     assert "github.event_name == 'workflow_dispatch'" in gate and "ALLOW_LEGACY_FC_DEPLOY == '1'" in gate
+
+
+def test_real_regular_and_field_receipts_wake_one_throttled_refresh(monkeypatch):
+    calls=[]
+    monkeypatch.setattr(F.time,'time',lambda:NOW)
+    monkeypatch.setattr(F,'save_state',lambda *_:None)
+    monkeypatch.setattr(F,'log_event',lambda *_:None)
+    monkeypatch.setattr(F,'gh',lambda method,path,*a,**kw:calls.append(path))
+    state={}
+    receipt=F.experiment.production_assignment(NOW,'2026-12-29 10')
+    assert F.refresh_after_experiment_publication(state,receipt)
+    assert not F.refresh_after_experiment_publication(state,receipt)
+    assert not F.refresh_after_experiment_publication({},dict(receipt,slot_number=2))
+    assert F.refresh_after_experiment_publication({},F.experiment.production_assignment(NOW,'2026-12-29 14'))
+    assert calls==['/actions/workflows/linyuan-source-inventory.yml/dispatches']*2
