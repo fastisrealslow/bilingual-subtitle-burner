@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798561844,
+  "updated_at": 1798561942,
   "inventory_updated_at": 1798561826,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9085,
+      "shortfall": 915
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 22,
-    "active_or_recovering_sources": 12,
-    "waiting_candidates": 11,
+    "active_or_recovering_sources": 14,
+    "waiting_candidates": 12,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -54,10 +54,18 @@
     },
     "recent_story_supply": [
       {
+        "run_id": 52563976591,
+        "ts": 1798561728,
+        "kind": "unread",
+        "status": "running",
+        "story": 0,
+        "regular": 0
+      },
+      {
         "run_id": 52562718505,
         "ts": 1798561325,
         "kind": "unread",
-        "status": "interrupted",
+        "status": "retry_queued",
         "story": 0,
         "regular": 0
       },
@@ -1270,21 +1278,21 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798561840,
-    "records": 26085,
-    "video_records": 23386,
-    "initial_candidates": 242,
-    "duration_eligible_records": 11,
-    "candidate_count": 11,
-    "known_duration_candidates": 5,
+    "updated_at": 1798561938,
+    "records": 26122,
+    "video_records": 23422,
+    "initial_candidates": 243,
+    "duration_eligible_records": 12,
+    "candidate_count": 12,
+    "known_duration_candidates": 6,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 12826,
+      "speaker_unconfirmed": 12841,
       "already_attempted_or_cooling": 6689,
-      "no_video": 2699,
+      "no_video": 2700,
       "noise": 68,
-      "clip_title": 2212,
-      "reference_only": 1159,
+      "clip_title": 2217,
+      "reference_only": 1174,
       "unrelated": 123,
       "ai_content": 39,
       "recut_blocked": 28,
@@ -1293,6 +1301,14 @@
       "duplicate_source": 0
     },
     "candidates": [
+      {
+        "key": "weibo_search:5381610288711316",
+        "title": "林园：我们为什么只投嘴巴#微博视频号迎新计划##微博视频精选大赏##林园##价值投资# http://t.cn/AX8M",
+        "source": "weibo_search",
+        "author": "黑土闲钱深耕",
+        "url": "https://m.weibo.cn/detail/5381610288711316",
+        "duration_sec": 127.0
+      },
       {
         "key": "tencent_live:20261208V0DNB200",
         "title": "林园：投资离不开需求，游戏和短剧抑制了消费需求！",
@@ -1399,13 +1415,14 @@
     "complete": 283,
     "failed": 4238,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 144,
     "validation_failed": 42,
     "experiment_fallback": 220,
     "ready": 215,
-    "retry_queued": 12,
-    "unknown": 2
+    "retry_queued": 13,
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -95366,14 +95383,14 @@
     },
     {
       "slug": "ly-story-gap-823b80fb5fad30",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "retry_queued",
+      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
       "signature": {
         "ts": 1798561325,
         "failed": null,
         "published_parts": null,
         "processed_part_indices": null,
-        "source_check_retry_after": null,
+        "source_check_retry_after": 1798563672,
         "weekly_full_week": null
       },
       "history_count": 1,
@@ -95381,6 +95398,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52562718505",
       "run_started_at": "2026-12-29T16:22:04Z",
       "run_updated_at": "2026-12-29T16:26:39Z"
+    },
+    {
+      "slug": "ly-story-gap-a81b8d79622fa5",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798561728,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52563976591,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52563976591",
+      "run_started_at": "2026-12-29T16:28:49Z",
+      "run_updated_at": "2026-12-29T16:28:58Z"
     }
   ],
   "runs": {
@@ -148425,6 +148460,34 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52540124013",
       "run_number": 8183,
       "display_title": "中文源出片 · ly-1229-0445ef"
+    },
+    "ly-story-gap-a81b8d79622fa5": {
+      "id": 52563976591,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-29T16:28:49Z",
+      "updated_at": "2026-12-29T16:28:58Z",
+      "run_started_at": "2026-12-29T16:28:49Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52563976591",
+      "run_number": 8197,
+      "display_title": "中文源出片 · ly-story-gap-a81b8d79622fa5"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 28,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.10714285714285714,
+    "required_at_current_total": 17,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-22T16:32:22+00:00",
+      "end": "2026-12-29T16:32:22+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
