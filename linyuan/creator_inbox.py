@@ -90,16 +90,18 @@ def ledger():
 def receipt_key(r):
     return hashlib.sha256(('video-reply:'+str(r['rpid'])).encode()).hexdigest()
 
-def check(c,r,public=None):
+def check(c,r,public=None,require_public=False):
     oid=int(r['oid'])
     v=c.video(r['bvid'])
     if v.get('state')!=0 or v['aid']!=oid or v['bvid']!=r['bvid']:return 'not_public'
-    if r.get('state')==5 and public is None:return 'unavailable'
-    comments=thread(public if r.get('state')==5 else c,r)
-    target=comments.get(int(r['rpid']))
-    if not target or own(target) or target.get('state') not in (0,5) or target.get('invisible') or int(target['oid'])!=oid:return 'unavailable'
-    if digest(target)!=digest(r):return 'changed'
-    if any(own(x) and parent(x)==int(r['rpid']) for x in comments.values()):return 'already_replied'
+    if (r.get('state')==5 or require_public) and public is None:return 'unavailable'
+    clients=[public] if r.get('state')==5 else [c,public] if require_public else [c]
+    for reader in clients:
+        comments=thread(reader,r)
+        target=comments.get(int(r['rpid']))
+        if not target or own(target) or target.get('state') not in (0,5) or target.get('invisible') or int(target['oid'])!=oid:return 'unavailable'
+        if digest(target)!=digest(r):return 'changed'
+        if any(own(x) and parent(x)==int(r['rpid']) for x in comments.values()):return 'already_replied'
     return 'ready'
 
 def submit(c,r,msg):
@@ -108,7 +110,7 @@ def submit(c,r,msg):
     reply=c.call('/x/v2/reply/add',public=True,form=True,payload=data)
     return int(reply['rpid'])
 
-def deliver(c,rows,answers,record,history,delay=20):
+def deliver(c,rows,answers,record,history,delay=20,auto_keys=()):
     from platform_collections import CollectionError
     public=Client(os.environ['BILIBILI_COOKIES'])
     public.session.cookies.clear()
@@ -126,7 +128,7 @@ def deliver(c,rows,answers,record,history,delay=20):
         if r.get('state') not in (0,5):continue
         time.sleep(max(0,last+delay-time.monotonic()))
         try:
-            status=check(c,r,public)
+            status=check(c,r,public,require_public=True) if digest(r) in auto_keys else check(c,r,public)
         except CollectionError as e:
             if str(e) not in ('api_-404','api_12002','api_12022','api_12009','api_62012','api_62002'):raise
             status='unavailable' if str(e) in ('api_12022','api_12009','api_-404') else 'not_public'
@@ -223,9 +225,19 @@ def run():
     rows=scan(c,targets)
     new=report(rows,history,answers)
     print('summary scanned',len(rows),'unanswered',len(pending(rows)),'new',len(new),flush=True)
-    seal(dict(scanned_at=int(time.time()),rows=new))
+    automatic={}
+    review_error=False
+    if os.environ.get('LOCAL_COMMENT_REVIEW')=='yes' and new:
+        from creator_comment_review import reviewed_answers
+        automatic,review_error=reviewed_answers(new)
+        answers.update(automatic)
+        print('summary auto_review approved',len(automatic),'held',len(new)-len(automatic),
+              'review_unavailable',review_error,flush=True)
+    seal(dict(scanned_at=int(time.time()),rows=[r for r in new if r['key'] not in automatic]))
     if os.environ.get('APPLY')=='yes':
-        deliver(c,rows,answers,record,history)
+        deliver(c,rows,answers,record,history,auto_keys=set(automatic))
+    if review_error:
+        raise RuntimeError('local_comment_review_incomplete')
 
 if __name__=='__main__':
     run()
