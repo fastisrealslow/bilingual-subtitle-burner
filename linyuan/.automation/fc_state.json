@@ -276135,7 +276135,8 @@
     "name": "production-reject-ly-1229-0445ef",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5336888353229516",
@@ -276468,23 +276469,41 @@
    },
    "production_failure_summary": {
     "slug": "ly-story-gap-169c15ebae3386",
-    "run_id": 52564978185,
-    "artifact_id": 18165660650,
+    "run_id": 52574479146,
+    "artifact_id": 18166867876,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "43823e229658cf8402a59493c5d710bea2f2e9c2e214f9bbd7d6cd7ee4f3fe86",
+     "duration_sec": 3184.99,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5375241079489521"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+      "stage": "editorial-selection",
+      "reason": "指定补选已完成评审，未发现有充分原话依据的独立故事"
      }
     ]
    },
    "source_check_report_id": 18165660650,
    "source_check_run_id": 52564978185,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
-   "failure_stage": "quality-service",
+   "last_error": "指定补选已完成评审，未发现有充分原话依据的独立故事",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 1,
-   "production_dispatch_run_id": 52574479146
+   "production_dispatch_run_id": 52574479146,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52574479146,
+    "artifact_id": 18166867876,
+    "name": "production-reject-ly-story-gap-169c15ebae3386",
+    "retained": true
+   },
+   "source_quality_rejected": true
   }
  ],
  "makeup_receipts": {
@@ -445376,6 +445395,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/6dnFj3ENlx08tM4hp5Uk0104120frWK90E060.mp4",
    "ts": 1798565278,
    "error": "完整观点验收未通过：complete_argument；完整性理由：第14句'过去几年，心智生产力表现的非常。'明显被截断，缺少'非常'后面的内容，属于必要论述被切断。；原文问题：[[\"过去几年，心智生产力表现的非常。\", \"'心智生产力表现的非常'句子不完整，'非常'后缺少形容词或补语，无法判断完整意思；'心智生产力'是否为'新质生产力'的同音误识别存在歧义，可能影响对核心概念的理解。\"]]"
+  },
+  {
+   "slug": "ly-story-gap-169c15ebae3386",
+   "key": "ly-story-gap-169c15ebae3386",
+   "video_id": "https://f.video.weibocdn.com/o0/glZHWmMvlx08D46kxNk40104120obFSH0E090.mp4",
+   "ts": 1798565583,
+   "error": "指定补选已完成评审，未发现有充分原话依据的独立故事"
   }
  ],
  "reviewed_third_video_0910": {
