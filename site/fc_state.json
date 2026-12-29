@@ -276565,7 +276565,44 @@
     "basis": "unknown"
    },
    "publish_time": "2024-08-15T21:00:58+08:00",
-   "production_dispatch_run_id": 52586492589
+   "production_dispatch_run_id": 52586492589,
+   "production_failure_summary": {
+    "slug": "ly-1229-0e1dbc",
+    "run_id": 52586492589,
+    "artifact_id": 18173559070,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e400f74133b903b5f0b4aeed29c680ad3141f166364069074359b66c72f8e909",
+     "duration_sec": 1632.2,
+     "resolution": {
+      "width": 1080,
+      "height": 774,
+      "short_edge": 774
+     },
+     "source_url": "https://m.weibo.cn/detail/5067740104889745"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "单人取景仍包含其他人物"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 83%（BV1mJUQzwEbe）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52586492589,
+    "artifact_id": 18173559070,
+    "name": "production-reject-ly-1229-0e1dbc",
+    "retained": true
+   },
+   "last_error": "单人取景仍包含其他人物",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5067696945237861",
@@ -445521,6 +445558,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/2MyLg97hlx07XJHNyzHy01041205x8y50E020.mp4",
    "ts": 1798568052,
    "error": "人物不一致或无法确认：林园；initial_same=[]，scan_same=[]，scan_different=[1, 2, 3, 5, 6, 9, 12]，confidence=0.0，reason=CPU SFace逐帧比对；匹配0/18帧；confidence仅针对匹配帧，并非整段身份概率；阈值0.363；分数{1: -0.0558, 2: -0.0645, 3: -0.075, 5: -0.0685, 6: -0.0541, 9: -0.0939, 12: -0.0019}"
+  },
+  {
+   "slug": "ly-1229-0e1dbc",
+   "key": "weibo_search:5067740104889745",
+   "video_id": "https://f.video.weibocdn.com/o0/x7XWyrp3lx08hfjZg3jq01041206qFC20E030.mp4",
+   "ts": 1798571527,
+   "error": "单人取景仍包含其他人物"
   }
  ],
  "reviewed_third_video_0910": {
