@@ -233,6 +233,44 @@ def find_deliveries(candidates, api, runs, previous=()):
     return found
 
 
+def ordered_transfers(found, old, budget, *, workers=3):
+    """Prefetch a bounded number of immutable ZIPs. Validation stays serial."""
+    from concurrent.futures import ThreadPoolExecutor
+    from collections import deque
+    from shutil import disk_usage
+    from itertools import islice
+    # Preserve admission order, even with interleaved cache hits. An unavailable
+    # transfer still uses one attempt and can never become a media verdict.
+    pending=deque()
+    with tempfile.TemporaryDirectory() as scratch:
+        if disk_usage(scratch).free < 6*1024**3:
+            workers=1
+        workers=max(1,min(3,workers))
+        eligible=((s,a) for s,a in found.items() if a['id'] not in old)
+        requests=iter(enumerate(islice(eligible,max(0,budget))))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            def fill():
+                while len(pending)<workers:
+                    item=next(requests,None)
+                    if item is None:break
+                    i,(slug,a)=item
+                    archive=Path(scratch)/f'{i}.zip'
+                    job=pool.submit(fc.download_reviewed_zip,a['id'],archive,attempts=2)
+                    pending.append((slug,archive,job))
+            fill()
+            for slug,a in found.items():
+                if a['id'] in old:
+                    yield slug,a,None,None
+                elif pending:
+                    key,archive,job=pending.popleft()
+                    if key!=slug:raise RuntimeError('Delivery transfer order mismatch')
+                    try:
+                        yield slug,a,archive,job
+                    finally:
+                        if job.done():archive.unlink(missing_ok=True)
+                    fill()
+
+
 def validation_signature():
     import portrait_library
     return hashlib.sha256(Path(portrait_library.__file__).read_bytes()+Path(__file__).read_bytes()+Path(source_outcomes.__file__).read_bytes()
@@ -316,7 +354,7 @@ def main():
     # reserves and trigger unnecessary refills). Finish the full recheck first.
     validation_budget=len(found) if rules_changed else args.max_new
     records=[];checked=0;validation_errors=[]
-    for slug,a in found.items():
+    for slug,a,archive,job in ordered_transfers(found,old,validation_budget):
         if a['id'] in old:
             records.append({**old[a['id']], 'expires_at':a.get('expires_at')});continue
         if checked>=validation_budget:continue
@@ -326,8 +364,7 @@ def main():
                     checked_at=int(time.time()),source_url=candidates[slug].get('source_url'),parts=[])
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                archive=Path(tmp)/'artifact.zip'
-                fc.download_reviewed_zip(a['id'],archive,attempts=2)
+                job.result()
                 with zipfile.ZipFile(archive) as z:
                     # Extract only flat actual delivery files; no prefixed copy,
                     # traversal paths, symlinks or arbitrary executable content.

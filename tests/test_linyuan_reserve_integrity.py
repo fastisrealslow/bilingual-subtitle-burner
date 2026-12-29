@@ -236,3 +236,35 @@ def test_rejected_legacy_part_with_malformed_index_cannot_break_stable_count(mon
     state,payload=reserve('l',monkeypatch)
     payload['artifacts'][0]['parts'].insert(0,dict(status='rejected',index=None))
     assert fc.source_inventory(state,payload)['daily_mix_usable']==1
+
+
+def test_ordered_transfers_bound_work_and_keep_cache_hits(monkeypatch):
+    from threading import Event
+    finished=Event()
+    paths=[]
+    def download(aid,path,attempts):
+        paths.append(path)
+        if aid==3:
+            finished.set()
+            raise TimeoutError()
+        path.write_text(str(aid))
+    monkeypatch.setattr(fc,'download_reviewed_zip',download)
+    seen=[]
+    items={str(i):dict(id=i) for i in range(1,9)}
+    for key,item,path,job in supply.ordered_transfers(items,{2:True,7:True},3):
+        seen.append(item['id'])
+        if item['id'] in (2,7):
+            assert path is job is None
+        elif item['id']==3:
+            with pytest.raises(TimeoutError):job.result()
+        else:
+            job.result()
+            assert path.read_text()==key
+    assert finished.is_set() and seen==[1,2,3,4,7]
+    assert len(set(paths))==3 and not any(p.exists() for p in paths)
+
+
+def test_no_budget_never_downloads_new_or_revalidates_cache(monkeypatch):
+    monkeypatch.setattr(fc,'download_reviewed_zip',lambda *a,**kw:pytest.fail('no downloads'))
+    found={'new':dict(id=1),'cached':dict(id=2)}
+    assert list(supply.ordered_transfers(found,{2:True},0))==[('cached',dict(id=2),None,None)]
