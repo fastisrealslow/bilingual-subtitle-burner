@@ -6788,6 +6788,7 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
         record['readback_context']=context
     def save():
         path.write_text(json.dumps(record,ensure_ascii=False,indent=2))
+        failure.story_readback_record=record
     try:
         evidence=observe(src,rows,issues+context,work,sha,release_local_text_weights_for_asr)
         if evidence['sha']!=sha or evidence['transcript_sha256']!=digest:
@@ -8147,6 +8148,17 @@ def main():
     if automatic_only() and (args.only_reviewed_parts or args.target_parts):
         ap.error('Automatic mode cannot use reviewed ranges or fixed editorial structures')
 
+    archive_gap=args.slug.startswith('ly-story-gap-')
+    if archive_gap and not args.source_check_only:
+        import story_gap_input
+        from publishing_experiment import digest as gap_digest
+        if (not re.fullmatch(r'ly-story-gap-[A-Za-z0-9_-]+',args.slug)
+                or not automatic_only() or not args.require_live_video or not args.split_highlights
+                or args.speaker!='林园' or args.include_full or args.only_selected_parts
+                or args.only_reviewed_parts or args.target_parts or args.dry_run or args.field_dialogue_preview
+                or os.environ.get('REPAIR_BVID') or not os.environ.get('PUBLICATION_STATE_PATH')
+                or editorial.CONTENT_POLICY!='reference_v1'):
+            raise VisualQualityError('补选仅限有发布台账的自动现场故事生产')
     publication_state={}
     if args.field_dialogue_preview:
         from field_dialogue import validate_history
@@ -8238,6 +8250,9 @@ def main():
     # and loses that same control extraction path despite reusable raw ASR.
     from source_profile_feasibility import profile_for_source, ordinary_retry_ready
     requested_editorial_profile=profile_for_source(source_report,work)
+    if archive_gap:
+        gap_url=os.environ.get('SOURCE_ORIGIN_URL','')
+        story_gap_input.receipt(publication_state,args.slug,source_report,gap_url)
 
     try:
         cues = transcribe(src, work, api_key)
@@ -8248,6 +8263,8 @@ def main():
         return 2
     # Keep cached ASR immutable. Only apply a correction confirmed on this source.
     from source_subtitle_repair import verify_source
+    if archive_gap:
+        raw_gap_digest=gap_digest(cues)
     cues,subtitle_changes=verify_source(src,cues,_ocr)
     if args.field_dialogue_preview:
         from field_dialogue import preview
@@ -8320,7 +8337,17 @@ def main():
     replay=args.slug.startswith('ly-story-replay-')
     source_picks=[]
     keynote_review={}
-    if (curated is None and args.split_highlights and not args.target_parts
+    if archive_gap:
+        # Never run ordinary discovery, expand question openings, or re-rank
+        # old ranges. Re-read both snapshots after potentially expensive ASR.
+        if queued or curated is not None:
+            raise VisualQualityError('补选不能与人工指定或历史任务混用')
+        from publication_history import read
+        publication_state=read(os.environ['PUBLICATION_STATE_PATH'])
+        source_picks=story_gap_input.candidates(publication_state,args.slug,source_report,gap_url,
+            cues,raw_gap_digest,json.loads((BASE/'.automation'/'source_inventory.json').read_text()),time.time())
+        (work/'source_question_answers.json').write_text(json.dumps(source_picks,ensure_ascii=False,indent=2))
+    elif (curated is None and args.split_highlights and not args.target_parts
             and not args.only_selected_parts and os.environ.get('SOURCE_EDITORIAL_FIRST')=='true'):
         from source_selection import select
         if not args.only_reviewed_parts and not os.environ.get('REPAIR_BVID'):
@@ -8515,7 +8542,7 @@ def main():
                 # Only the story reader sees these extra proposals. Do not
                 # change normal backups, reviewed numbering or replay inputs.
                 proposals=[]
-                if (automatic_only() and args.speaker=='林园' and args.require_live_video
+                if (not archive_gap and automatic_only() and args.speaker=='林园' and args.require_live_video
                         and args.split_highlights and not args.include_full and not args.target_parts
                         and not args.dry_run and not args.only_reviewed_parts and not args.only_selected_parts
                         and not queued and not os.environ.get('REPAIR_BVID') and publication_state
@@ -8529,6 +8556,8 @@ def main():
                         print(f'[现场故事] 从原片问答以外找回{len(proposals)}组亲历候选，逐条核查',flush=True)
                 story_candidates,excluded=story_selection_inputs(cues,proposals+source_picks,source_report,
                     os.environ.get('SOURCE_ORIGIN_URL',''),publication_state or {})
+                if archive_gap and (excluded or story_candidates!=source_picks):
+                    raise VisualQualityError('指定补选已与发布记录重叠')
                 if story_candidates:
                     def story_call(prompt,schema):
                         return llm([{'role':'user','content':prompt}],api_key,temperature=0,
@@ -8546,7 +8575,10 @@ def main():
                 story_review.update(requested_profile=TREATMENT,source_duration_sec=mother_seconds,
                     candidates=story_candidates,excluded_published=excluded)
                 (work/'story_selection.json').write_text(json.dumps(story_review,ensure_ascii=False,indent=2))
-                if selected_stories:
+                if archive_gap:
+                    story_gap_input.require_selection(story_review,story_candidates,cues)
+                    source_picks=selected_stories
+                elif selected_stories:
                     if not args.only_selected_parts and not args.only_reviewed_parts:
                         from story_production_backups import plan
                         source_picks,baseline_backup_start=plan(source_picks,selected_stories)
@@ -8555,8 +8587,12 @@ def main():
             except (ValueError,LocalTextUnavailable) as exc:
                 story_review['unresolved']=[dict(error=str(exc))]
                 (work/'story_selection.json').write_text(json.dumps(story_review,ensure_ascii=False,indent=2))
+                if archive_gap:
+                    raise VisualQualityError('指定补选未通过独立现场审核，禁止回退') from exc
                 print('[实验选题] 未形成有效故事证据，保留正常质量路径：'+str(exc),flush=True)
         else:print('[实验选题] 母片不足20分钟，只能作为常规片，不计入长篇精选实验',flush=True)
+    if archive_gap and (profile()!=TREATMENT or not source_picks or source_picks!=story_review.get('selected')):
+        raise VisualQualityError('指定补选缺少有效现场选题，禁止回退')
     if profile()==TREATMENT and not any(p.get('story_selection') for p in source_picks):
         # A requested experiment that found no eligible example must use the
         # baseline writer too, not leak experimental copy into the controls.
@@ -8744,6 +8780,8 @@ def main():
     failed_story_frames=[]
     cutaway_reviews={}
     disputed_story_tails=[]
+    disputed_turns=[]
+    rejected_answers={}
     story_answer_parts=set()
     intro_attempted=False
     initial_work_count=len(work_items)
@@ -8846,7 +8884,15 @@ def main():
                 if any(min(hi,s['end'])-max(lo,s['start'])>.3
                        for lo,hi in ranges for old in metas for s in old.get('segments',[])):
                     raise VisualQualityError('与本批已通过的完整观点时间段重叠，跳过重复选段')
-            from story_production_backups import writer_profile
+            from story_production_backups import writer_profile, rejection_key
+            if baseline_backup and rejected_answers and len(preselected_picks or [])==1:
+                prior=rejected_answers.get(rejection_key(source_report['source_sha256'],seg_cues,preselected_picks[0]))
+                if prior:
+                    # Record the original hard rejection in the existing slot.
+                    # Other pictures, writer failures and changed text still run.
+                    repeated=VisualQualityError(prior['reason'])
+                    repeated.same_review_part=prior['part']
+                    raise repeated
             with writer_profile(baseline_backup):
                 m = produce_part_with_budget(src, work, out, seg_cues, args.speaker, args.occasion,
                                  api_key, existing_subtitles, W, H, suffix,
@@ -8860,6 +8906,10 @@ def main():
                                  existing_titles=[x["title"] for x in metas],
                                  preselected_picks=preselected_picks,
                                  verified_stock_ranges=verified_stock_ranges)
+                if archive_gap and m is not None:
+                    from publishing_experiment import proof_error
+                    if proof_error(m):
+                        raise VisualQualityError('指定补选没有通过现场成片证据审核')
         except (VisualQualityError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
             # LLM/part time budgets are local to one candidate.  They must not
             # abort the remaining candidates from the same mother video.
@@ -8870,6 +8920,8 @@ def main():
                        "retryable":isinstance(e,EditorialReviewUnavailable) or service_timeout}
             from production_diagnostics import failure_category
             failure['category'] = failure_category(e)
+            if hasattr(e,'same_review_part'):
+                failure['same_review_part']=e.same_review_part
             if hasattr(e,'source_gap'):
                 failure['source_gap']=e.source_gap
             if failure['category']=='framing' and hasattr(e,'frame_obstruction'):
@@ -8974,6 +9026,18 @@ def main():
                     and preselected_picks[0].get('story_selection')):
                 from story_answer_retry import picture_blocked
                 root_pick=dict(preselected_picks[0],start=a,end=b)
+                record=getattr(e,'story_readback_record',None)
+                if (root_pick in story_review.get('selected',[]) and record
+                        and str(e).startswith(('原话存在影响观点的识别歧义','完整观点验收未通过：'))):
+                    from story_clean_turn import disputed
+                    try:
+                        quotes=disputed(cues,root_pick,record,source_report['source_sha256'])
+                        if quotes:
+                            key=rejection_key(source_report['source_sha256'],seg_cues,preselected_picks[0])
+                            rejected_answers[key]=failure
+                            disputed_turns.append((root_pick,quotes))
+                    except (ValueError,TypeError,KeyError,IndexError,AttributeError):
+                        pass
                 if (root_pick in story_review.get('selected',[])
                         and picture_blocked(e,seg_cues[0]['start'],seg_cues[-1]['end'])):
                     failed_story_frames.append(root_pick)
@@ -9109,7 +9173,7 @@ def main():
                     print('[原声复核] 无法核实替代区间',type(problem).__name__,flush=True)
 
             exhausted=()
-            if (not replay and not queued and ci+1==initial_work_count and source_picks and not metas and not selection_failures
+            if (not archive_gap and not replay and not queued and ci+1==initial_work_count and source_picks and not metas and not selection_failures
                     and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                     and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
                     and args.require_live_video
@@ -9177,7 +9241,7 @@ def main():
                         lo,hi=backup['start'],backup['end']
                         work_items.append((lo,hi,[{**backup,'start':0,'end':hi-lo}]))
                     checkpoint()
-            if (ci+1==len(work_items) and (failed_story_frames or disputed_story_tails)
+            if (ci+1==len(work_items) and (failed_story_frames or disputed_story_tails or disputed_turns)
                     and not metas and not story_answer_parts):
                 from story_answer_retry import (candidate, unpublished, reselect, append_retries,
                                                 after_conclusion, confirm_conclusion, camera_turn)
@@ -9206,11 +9270,32 @@ def main():
                         except (ValueError,TypeError,KeyError,IndexError):
                             continue
                         if proposed:pending.append((original,proposed))
+                    if disputed_turns and len(pending)<2:
+                        from story_clean_turn import candidates
+                        seen={(lo,hi) for lo,hi,_ in work_items}
+                        seen.update((p['start'],p['end']) for _,p in pending)
+                        for original,quotes in disputed_turns:
+                            if len(pending)>=2:break
+                            for proposed in candidates(cues,original,quotes):
+                                span=proposed['start'],proposed['end']
+                                if span in seen:continue
+                                if unpublished(cues,proposed,source_report,os.environ.get('SOURCE_ORIGIN_URL',''),
+                                        publication_state,inventory,verified_stock_ranges,story_selection_inputs,time.time()):
+                                    pending.append((original,proposed))
+                                    seen.add(span)
+                                    break
                     def select_answer(original,proposed):
                         if not unpublished(cues,proposed,source_report,os.environ.get('SOURCE_ORIGIN_URL',''),
                                 publication_state,inventory,verified_stock_ranges,story_selection_inputs,time.time()):
                             return
                         path=work/f"story_answer_retry_{original['start']}.json"
+                        if proposed.get('selection_method')=='story_clean_turn_v1':
+                            from story_clean_turn import confirm
+                            try:
+                                return confirm(cues,original,proposed,story_call,
+                                    work/f"story_answer_retry_clean_{original['start']}.json")
+                            except (ValueError,KeyError,IndexError,TypeError,RuntimeError,OSError):
+                                return
                         if proposed.get('selection_method') in ('story_conclusion_v1','story_camera_turn_v1'):
                             try:
                                 return confirm_conclusion(cues,proposed,original,story_call,path)

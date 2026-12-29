@@ -1,0 +1,111 @@
+"""Read only newly dispatched, transcript-bound proposals for a long mother."""
+import math
+
+import editorial_policy as editorial
+import publishing_experiment as story
+from archive_story_gap import _event, _span
+from historical_sections import fingerprint
+from publication_fingerprints import transcript_duplicate
+from source_selection import boundary_error, sentence_units
+
+
+def receipt(state, slug, source, url):
+    if (not slug.startswith('ly-story-gap-') or not url or source.get('passed') is not True
+            or source.get('source_url',url)!=url or story.profile()!=story.TREATMENT
+            or not isinstance(state.get('published'),dict) or slug in state['published']
+            or not any(p.get('bvid') and p.get('status','published')=='published'
+                       for entry in state['published'].values() for p in entry.get('parts') or [entry])):
+        raise ValueError('缺少有效发布历史、现场任务或原片凭证')
+    sha=source['source_sha256']
+    story.family_metadata(sha,float(source['duration_sec']))
+    matches=[r for r in state['dispatched'] if r.get('slug')==slug]
+    if len(matches)!=1:
+        raise ValueError('补选任务没有唯一调度回执')
+    row=matches[0]
+    if (row.get('source_url')!=url or row.get('experiment_mother_sha256')!=sha
+            or row.get('editorial_profile')!=story.TREATMENT or row.get('uploading')):
+        raise ValueError('补选任务与来源、原片或现场类型不符')
+    gap=row.get('archive_gap')
+    if (not isinstance(gap,dict) or set(gap)-{'fingerprints'}!={'version','transcript_sha256','picks'}
+            or type(gap['version']) is not int or gap['version']!=1
+            or not isinstance(gap['picks'],list) or not gap['picks']):
+        raise ValueError('补选回执缺少指定选段或版本无效')
+    return gap
+
+
+def candidates(state, slug, source, url, cues, raw_digest, inventory, now):
+    gap=receipt(state,slug,source,url)
+    if not raw_digest==gap['transcript_sha256']==story.digest(cues):
+        raise ValueError('原始转写或当前字幕与补选任务不一致')
+    if (type(inventory.get('updated_at')) not in (int,float)
+            or not 0<=now-inventory['updated_at']<10800 or not isinstance(inventory.get('artifacts'),list)):
+        raise ValueError('补选库存凭证不可用或已过期')
+    blocked=[]
+    stock=[]
+    for row in state['dispatched']:
+        prior=row.get('archive_gap')
+        if not prior or row.get('slug')==slug:
+            continue
+        if row.get('source_url')==url or row.get('experiment_mother_sha256')==source['source_sha256']:
+            raise ValueError('同一母片已有其他补选任务')
+        stock.extend(prior.get('fingerprints',[]))
+    for artifact in inventory['artifacts']:
+        for part in artifact['parts']:
+            if part['status']!='verified':
+                continue
+            stock.append(part.get('fingerprints'))
+            if part.get('source_sha256')==source['source_sha256']:
+                spans=editorial.intervals(part.get('segments'))
+                if not spans:
+                    raise ValueError('同一母片的库存缺少区间')
+                blocked.extend(spans)
+    units=sentence_units(cues)
+    starts={u['start'] for u in units}
+    ends={u['end'] for u in units}
+    result=[]
+    prints=[]
+    for pick in gap['picks']:
+        if (not isinstance(pick,dict) or set(pick)!={'start','end','selection_method','reason','score',
+                                                     'gap_origin','gap_index'}
+                or not isinstance(pick['reason'],str) or not pick['reason'].strip()
+                or type(pick['score']) not in (int,float) or not math.isfinite(pick['score'])):
+            raise ValueError('补选只能包含原始候选字段')
+        index,method=pick['gap_index'],pick['selection_method']
+        if not ((pick['gap_origin']=='event' and index is None and
+                 method in ('personal_event_proposal_v1','source_question_answer_v2')) or
+                (pick['gap_origin']=='budget' and type(index) is int and index>=0
+                 and method=='source_question_answer_v2')):
+            raise ValueError('补选类型或来源下标无效')
+        lo,hi=_span(cues,pick)
+        a,b=pick['start'],pick['end']
+        rows=cues[a:b+1]
+        text=''.join(row['text'] for row in rows)
+        if (a not in starts or b not in ends or not max(20,editorial.MIN_SECONDS)<=hi-lo<=330
+                or hi>float(source['duration_sec']) or not _event(text)
+                or any(not lo<=r['start']<=r['end']<=hi for r in rows)
+                or any(x['end']>y['start'] for x,y in zip(rows,rows[1:]))
+                or boundary_error(cues,pick) or editorial.transcript_integrity_error(text)):
+            raise ValueError('补选区间没有通过原片整句与事件核验')
+        fp=fingerprint(text)
+        if (any(min(hi,y)-max(lo,x)>.3 for x,y in blocked)
+                or any(transcript_duplicate(fp,other) for other in stock)):
+            raise ValueError('补选与已验收库存或另一指定区间重复')
+        result.append(dict(pick))
+        blocked.append((lo,hi))
+        stock.append(fp)
+        prints.append(fp)
+    if 'fingerprints' in gap and gap['fingerprints']!=prints:
+        raise ValueError('指定补选文本指纹与原始转写不一致')
+    return result
+
+
+def require_selection(review, candidates, cues):
+    selected=review.get('selected')
+    if (review.get('selection_completed') is not True or review.get('unresolved')!=[]
+            or review.get('transcript_sha256')!=story.digest(cues) or not selected):
+        raise ValueError('未得到完整独立选题结果')
+    for pick in selected:
+        text=''.join(row['text'] for row in cues[pick['start']:pick['end']+1])
+        if ({k:v for k,v in pick.items() if k!='story_selection'} not in candidates
+                or pick['story_selection'].get('transcript_sha256')!=story.digest(text)):
+            raise ValueError('选题结果不属于本次指定原话')
