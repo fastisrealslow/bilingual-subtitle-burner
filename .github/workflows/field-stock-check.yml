@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
+      - run: bash linyuan/ci_install_media_tools.sh
       - name: Compare sequential and prefetched deliveries, identical verification
         env:
           GITHUB_TOKEN: ${{ github.token }}
