@@ -6,7 +6,7 @@ on:
     # timer, daily cap, lease and quality gates; this is not forced publishing.
     - cron: '7,37 * * * *'
   workflow_run:
-    workflows: ['FC production deploy', '中文源出片']
+    workflows: ['FC production deploy']
     types: [completed]
   push:
     branches: [main]
@@ -20,6 +20,11 @@ on:
       - linyuan/story_gap_input.py
       - tests/test_linyuan_runner_dispatch.py
   workflow_dispatch:
+    inputs:
+      finished_production_run:
+        type: string
+        required: false
+        description: 完成生产的现场任务回执，未指定时执行普通库存检查
 
 permissions:
   contents: write
@@ -34,12 +39,7 @@ jobs:
     # Use only same-repository main runs and the current registered receipt.
     # Reuse normal admission, inventory TTL and lease, never force production.
     if: >-
-      (github.event.repository.private == false || vars.FULL_CAPACITY == '1' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_run' || (
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.head_repository.full_name == github.repository &&
-        ((github.event.workflow_run.name == 'FC production deploy' && github.event.workflow_run.conclusion == 'success') ||
-         (github.event.workflow_run.name == '中文源出片' && github.event.workflow_run.event == 'workflow_dispatch' &&
-          (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')))))
+      (github.event.repository.private == false || vars.FULL_CAPACITY == '1' || github.event_name == 'workflow_dispatch') && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -69,7 +69,7 @@ jobs:
           tests/test_story_gap_input.py
       - name: 按未来七天的实际档位补片，满库时暂停派单
         env:
-          FINISHED_PRODUCTION_RUN: ${{ github.event.workflow_run.name == '中文源出片' && github.event.workflow_run.id || '' }}
+          FINISHED_PRODUCTION_RUN: ${{ inputs.finished_production_run || '' }}
           METERED_BACKGROUND: ${{ github.event.repository.private && vars.FULL_CAPACITY != '1' }}
         run: python -u linyuan/fc/dispatch_on_runner.py
       - uses: actions/upload-artifact@v4

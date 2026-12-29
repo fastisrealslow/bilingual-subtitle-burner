@@ -18,9 +18,8 @@ import verify_production as verify
 def test_successful_main_deploy_rechecks_normal_admission_without_waiting_for_full_inventory_scan():
     doc = yaml.safe_load((ROOT / '.github/workflows/linyuan-dispatch-runner.yml').read_text())
     events = doc.get('on', doc.get(True))
-    assert events['workflow_run'] == {'workflows': ['FC production deploy','中文源出片'], 'types': ['completed']}
-    assert "github.event.workflow_run.event == 'workflow_dispatch'" in doc['jobs']['dispatch']['if']
-    assert "github.event.workflow_run.conclusion == 'failure'" in doc['jobs']['dispatch']['if']
+    assert events['workflow_run'] == {'workflows': ['FC production deploy'], 'types': ['completed']}
+    assert events['workflow_dispatch']['inputs']['finished_production_run']['required'] is False
     assert events['schedule'] == [{'cron': '7,37 * * * *'}]
     job = doc['jobs']['dispatch']
     guard = job['if']

@@ -68,7 +68,8 @@ def retire_timer():
 
 def large_field_gap_after_production(run_id):
     """An extra wakeup only. Small deficits can wait for the inventory receipt."""
-    if (not run_id.isdecimal() or os.environ.get('GITHUB_EVENT_NAME')!='workflow_run'
+    if (not run_id.isascii() or not run_id.isdecimal() or len(run_id)>18
+            or os.environ.get('GITHUB_EVENT_NAME')!='workflow_dispatch'
             or os.environ.get('GITHUB_REF')!='refs/heads/main'
             or os.environ.get('METERED_BACKGROUND')!='false'):
         return False

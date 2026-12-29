@@ -123,7 +123,7 @@ def test_runner_recovery_updates_receipt(monkeypatch,tmp_path,event):
     ('healthy',True),('wrong_run',False),('ordinary',False),('stale',False),
     ('minor',False),('wrong_event',False),('private',False),('other_branch',False)])
 def test_early_wakeup_requires_a_current_real_shortfall(monkeypatch,status,expected):
-    monkeypatch.setenv('GITHUB_EVENT_NAME','pull_request' if status=='wrong_event' else 'workflow_run')
+    monkeypatch.setenv('GITHUB_EVENT_NAME','pull_request' if status=='wrong_event' else 'workflow_dispatch')
     monkeypatch.setenv('GITHUB_REF','refs/heads/lab' if status=='other_branch' else 'refs/heads/main')
     monkeypatch.setenv('METERED_BACKGROUND','true' if status=='private' else 'false')
     row={'slug':'valid','production_dispatch_run_id':123,
@@ -137,7 +137,7 @@ def test_early_wakeup_requires_a_current_real_shortfall(monkeypatch,status,expec
 def test_finished_job_has_only_one_replacement(monkeypatch,tmp_path):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(fc,'TOKEN','test')
-    for name,value in dict(GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='workflow_run',
+    for name,value in dict(GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='workflow_dispatch',
                            FINISHED_PRODUCTION_RUN='123',METERED_BACKGROUND='false').items():
         monkeypatch.setenv(name,value)
     monkeypatch.setattr(fc,'log_event',lambda *a:None)
@@ -151,3 +151,16 @@ def test_finished_job_has_only_one_replacement(monkeypatch,tmp_path):
     monkeypatch.setattr(fc,'dispatch_handler',dispatch)
     monkeypatch.setattr(flow,'recover',lambda full_scan,max_jobs:['new'] if full_scan and max_jobs==1 else [])
     assert runner.main()['dispatch_result']['dispatched']==1
+
+
+def test_producer_explicitly_wakes_after_inventory_and_only_on_main():
+    import yaml
+    root=Path(__file__).resolve().parents[1]
+    steps=yaml.safe_load((root/'.github/workflows/linyuan-produce-cn.yml').read_text())['jobs']['produce']['steps']
+    index=next(i for i,s in enumerate(steps) if 'gh workflow run linyuan-dispatch-runner.yml' in s.get('run',''))
+    step=steps[index]
+    assert index>next(i for i,s in enumerate(steps) if 'gh workflow run linyuan-source-inventory.yml' in s.get('run',''))
+    assert 'finished_production_run="$GITHUB_RUN_ID"' in step['run']
+    assert "inputs.editorial_profile == 'field-story-v1'" in step['if']
+    assert "github.ref == 'refs/heads/main'" in step['if'] and '!inputs.auto_publish' in step['if']
+    assert step['continue-on-error'] is True
