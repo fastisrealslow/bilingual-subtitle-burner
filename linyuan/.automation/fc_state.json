@@ -275271,7 +275271,44 @@
     "basis": "unknown"
    },
    "publish_time": "2026-06-03T13:02:01+08:00",
-   "production_dispatch_run_id": 52551836425
+   "production_dispatch_run_id": 52551836425,
+   "production_failure_summary": {
+    "slug": "ly-1229-5a6aa3",
+    "run_id": 52551836425,
+    "artifact_id": 18160353541,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "e368344ddd7dd5108d739595c3dd065eb7838517ac8e16a216c348d3cf56f03c",
+     "duration_sec": 1356.02,
+     "resolution": {
+      "width": 1920,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5305708402442994"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 60%（BV1hrxW6XEim）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 94%（BV1PcHp6tE4k）"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 52551836425,
+    "artifact_id": 18160353541,
+    "name": "production-reject-ly-1229-5a6aa3",
+    "retained": true
+   },
+   "last_error": "与已发布内容文字指纹重复：转写片段重合 60%（BV1hrxW6XEim）",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/X0vOst24lx08n5fFhQOY0104120a5IzG0E040.mp4",
@@ -444752,6 +444789,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/X0vOst24lx08n5fFhQOY0104120a5IzG0E040.mp4",
    "ts": 1798559643,
    "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无结构不完整问题。嘉宾从买入金额、买入时间到回报时间，叙述完整自然收束。；原文问题：[[\"你最开始八千块钱买了，呃深发展，那时候八十八块钱，那合多少股？\", \"「深发展」为常见股票名称，但「八十八块钱」这一价格与深发展早期股价是否吻合无法仅凭文本确认，若价格数字识别有误可能影响听众对投资规模的理解，建议复核音频。\"]]"
+  },
+  {
+   "slug": "ly-1229-5a6aa3",
+   "key": "weibo_search:5305708402442994",
+   "video_id": "https://f.video.weibocdn.com/o0/VxfChsexlx08y7KYUdEs0104120cToeR0E050.mp4",
+   "ts": 1798560357,
+   "error": "与已发布内容文字指纹重复：转写片段重合 60%（BV1hrxW6XEim）"
   }
  ],
  "reviewed_third_video_0910": {
