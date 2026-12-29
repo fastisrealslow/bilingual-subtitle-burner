@@ -83,7 +83,17 @@ def runner_env(monkeypatch, tmp_path):
     return tmp_path
 
 
+def test_default_runner_never_touches_fc_even_for_transfer(monkeypatch,runner_env):
+    assert not fc.fc_cost_policy.ALIYUN_FC_ENABLED
+    monkeypatch.setattr(fc,'dispatch_handler',lambda event:dict(dispatched=1,requires_mainland_transfer=True))
+    monkeypatch.setattr(runner,'retire_timer',lambda:pytest.fail('No cloud control-plane reads'))
+    receipt=runner.main()
+    assert receipt['completed'] and receipt['mainland_deferred']
+    assert receipt['dispatch_result']['dispatched']==1
+
+
 def test_empty_runner_check_retires_timer_without_fc_invocation(monkeypatch, runner_env):
+    monkeypatch.setattr(fc.fc_cost_policy,'ALIYUN_FC_ENABLED',True)
     sequence = []
     def dispatch(event):
         assert event == {'execution_backend': 'github'}
@@ -113,6 +123,7 @@ def test_runner_error_keeps_original_timer_and_failure_receipt(monkeypatch, runn
 
 @pytest.mark.parametrize('status', ['Succeeded', 'Running', 'Failed'])
 def test_domestic_transfer_uses_fc_only_after_local_dispatch_returns(monkeypatch, runner_env, status):
+    monkeypatch.setattr(fc.fc_cost_policy,'ALIYUN_FC_ENABLED',True)
     sequence = []
     monkeypatch.setattr(fc, 'dispatch_handler', lambda _: sequence.append('local-return') or
                         dict(dispatched=1, requires_mainland_transfer=True))
@@ -222,6 +233,7 @@ def test_domestic_head_does_not_block_later_runner_compatible_source(monkeypatch
 
 
 def test_billing_failure_receipt_distinguishes_account_from_bad_footage(monkeypatch,runner_env):
+    monkeypatch.setattr(fc.fc_cost_policy,'ALIYUN_FC_ENABLED',True)
     monkeypatch.setattr(fc,'dispatch_handler',lambda _:dict(dispatched=1,requires_mainland_transfer=True))
     def debt(_):raise RuntimeError('AccessDenied 403: Current user is in debt.')
     monkeypatch.setattr(catchup,'run_inventory_task',debt)

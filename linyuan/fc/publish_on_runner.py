@@ -4,7 +4,11 @@ import os
 from pathlib import Path
 
 import index as fc
-from reviewed_upload_client import capability
+
+
+def capability():
+    from reviewed_upload_client import capability as probe
+    return probe()
 
 
 def run(*,preview=False,max_slots=4,backend=None,not_before=None):
@@ -26,7 +30,9 @@ def run(*,preview=False,max_slots=4,backend=None,not_before=None):
     if not due and not_before is None:
         return dict(published=0,reason='no_due_slot')
     import fc_cost_policy
-    backend=backend or getattr(fc_cost_policy,"UPLOAD_BACKEND","reviewed-upload")
+    backend=backend or fc_cost_policy.UPLOAD_BACKEND
+    if backend=="reviewed-upload" and not fc_cost_policy.ALIYUN_FC_ENABLED:
+        raise RuntimeError("FC disabled, reviewed-upload unavailable")
     if backend not in {"reviewed-upload","ci-preferred"}:raise ValueError("Unknown publication backend")
     if backend=="reviewed-upload" and not capability():
         # Do not send a new transport event to an obsolete runtime. The legacy

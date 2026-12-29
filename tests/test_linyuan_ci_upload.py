@@ -15,6 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'linyuan'),str(ROOT/'linyuan/fc')]
 import ci_upload as upload
 import ci_upload_client as strategy
+import reviewed_upload_client as domestic
 import fc_cost_policy as policy
 import publish_clock
 from upload_transport import RemoteUploadPending
@@ -124,11 +125,11 @@ def fallback(monkeypatch):
     fc=NS(OWNER_MID=275211725,save_state=lambda st:calls.append('save') or True)
     def primary(*a):raise upload.UploadNotSubmitted('network_before_submit')
     monkeypatch.setattr(strategy,'upload_on_ci',primary)
-    monkeypatch.setattr(strategy.domestic,'capability',lambda:calls.append('health') or True)
+    monkeypatch.setattr(domestic,'capability',lambda:calls.append('health') or True)
     def prepare(*a):
         calls.append('prepare');binding={'task_id':'known-id'};entry['upload_transport']=binding;return binding
-    monkeypatch.setattr(strategy.domestic,'prepare',prepare)
-    monkeypatch.setattr(strategy.domestic,'execute',lambda b:calls.append('fc-upload') or subprocess.CompletedProcess([],0,'BV1Xa4j6zEVQ',''))
+    monkeypatch.setattr(domestic,'prepare',prepare)
+    monkeypatch.setattr(domestic,'execute',lambda b:calls.append('fc-upload') or subprocess.CompletedProcess([],0,'BV1Xa4j6zEVQ',''))
     return fc,state,entry,part,calls
 
 
@@ -139,14 +140,36 @@ def test_primary_success_never_prepares_or_invokes_fc(monkeypatch,fallback):
     assert calls==[]
 
 
-def test_fallback_is_bound_and_persisted_before_the_only_domestic_invocation(fallback):
+def test_default_pre_submit_failure_preserves_evidence_without_fc(fallback):
+    fc,state,entry,part,calls=fallback
+    assert policy.ALIYUN_FC_ENABLED is False
+    with pytest.raises(strategy.UploadDefinitelyNotStarted):
+        strategy.execute(fc,state,entry,part,[],'.')
+    assert calls==[] and 'upload_transport' not in entry
+    assert entry['upload_ci_pre_submit_failure']['error_type']=='network_before_submit'
+
+
+def test_disabled_reviewed_backend_stops_before_probe_or_lease(monkeypatch):
+    import publish_on_runner as runner
+    monkeypatch.setattr(runner.fc,'load_state',lambda:{})
+    monkeypatch.setattr(runner.fc,'catchup_deficit',lambda _:1)
+    monkeypatch.setattr(runner,'capability',lambda:pytest.fail('unexpected FC probe'))
+    monkeypatch.setattr(runner.fc,'run_with_lease',lambda *a:pytest.fail('unexpected lease'))
+    with pytest.raises(RuntimeError,match='FC disabled'):
+        runner.run(backend='reviewed-upload')
+
+
+def test_fallback_is_bound_and_persisted_before_the_only_domestic_invocation(monkeypatch,fallback):
+    monkeypatch.setattr(policy,'ALIYUN_FC_ENABLED',True)
     fc,state,entry,part,calls=fallback
     assert strategy.execute(fc,state,entry,part,[],'.').returncode==0
     assert calls==['health','prepare','save','fc-upload']
     assert entry['upload_transport']['video_sha256']=='a'*64
 
 
-def test_primary_unknown_never_probes_or_reuploads_on_fc(monkeypatch,fallback):
+@pytest.mark.parametrize('enabled',[False,True])
+def test_primary_unknown_never_probes_or_reuploads_on_fc(monkeypatch,fallback,enabled):
+    monkeypatch.setattr(policy,'ALIYUN_FC_ENABLED',enabled)
     fc,state,entry,part,calls=fallback
     def unknown(*a):raise RemoteUploadPending('unknown submit')
     monkeypatch.setattr(strategy,'upload_on_ci',unknown)
@@ -155,16 +178,18 @@ def test_primary_unknown_never_probes_or_reuploads_on_fc(monkeypatch,fallback):
 
 
 def test_unavailable_fallback_is_definitely_not_invoked(monkeypatch,fallback):
+    monkeypatch.setattr(policy,'ALIYUN_FC_ENABLED',True)
     fc,state,entry,part,calls=fallback
-    monkeypatch.setattr(strategy.domestic,'capability',lambda:False)
+    monkeypatch.setattr(domestic,'capability',lambda:False)
     with pytest.raises(strategy.UploadDefinitelyNotStarted):strategy.execute(fc,state,entry,part,[],'.')
     assert calls==[]
 
 
 def test_unknown_remote_fallback_does_not_release_its_intent(monkeypatch,fallback):
+    monkeypatch.setattr(policy,'ALIYUN_FC_ENABLED',True)
     fc,state,entry,part,calls=fallback
     def unknown(*a):raise RemoteUploadPending('unknown FC task')
-    monkeypatch.setattr(strategy.domestic,'execute',unknown)
+    monkeypatch.setattr(domestic,'execute',unknown)
     with pytest.raises(RemoteUploadPending):strategy.execute(fc,state,entry,part,[],'.')
     assert entry['upload_transport']['task_id']=='known-id' and calls[-1]=='save'
 

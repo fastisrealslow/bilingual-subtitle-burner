@@ -1,4 +1,4 @@
-"""Run admission/recovery on GitHub; use FC only for domestic media transfers."""
+"""Run supply checks and recovery on Actions without a cloud account."""
 import json
 import os
 from pathlib import Path
@@ -88,14 +88,21 @@ def main():
             receipt['migration_deferred'] = True
             return receipt
         transfer_failed = False
-        if result.get('requires_mainland_transfer'):
+        use_fc=fc.fc_cost_policy.ALIYUN_FC_ENABLED
+        receipt['aliyun_fc_enabled']=use_fc
+        if not use_fc and result.get('requires_mainland_transfer'):
+            receipt['mainland_deferred']=True
+        if use_fc and result.get('requires_mainland_transfer'):
             from catchup_from_inventory import run_inventory_task, task_result
             task_id, task = run_inventory_task('dispatch-source-inventory')
             receipt['domestic_transfer'] = {'task_id': task_id,
                 'status': task.status if task else 'Unknown', 'result': task_result(task)}
             transfer_failed = not task or task.status != 'Succeeded'
         supply=(result.get('experiment_supply') or {}).get('status')
-        if ((supply=='stalled' or (supply!='replenishing' and (result.get('field_reserve') or {}).get('low')))
+        week=result.get('week_reserve')
+        low=week['priority_shortfall']>0 if week else (result.get('field_reserve') or {}).get('low')
+        if (not result.get('reserve_full') and not result.get('waiting_for_active_sources')
+                and (supply=='stalled' or (supply!='replenishing' and low))
                 and (not transfer_failed or (task and task.status=='Failed'))
                 and os.environ.get('GITHUB_EVENT_NAME') in {'schedule','workflow_run'}
                 and os.environ.get('METERED_BACKGROUND')=='false'):
@@ -112,7 +119,7 @@ def main():
             raise ExperimentSupplyStalled('实验库存不足且没有实验补产任务：日更正常不代表实验正常；见真实库存与调度回执')
         # No FC invocation is used to disable/read back these control-plane timers.
         # Run admission successfully first, so a broken runner cannot strand supply.
-        receipt['timers'] = retire_timer()
+        if use_fc:receipt['timers'] = retire_timer()
         receipt['completed'] = True
         return receipt
     except Exception as exc:
@@ -133,6 +140,14 @@ def main():
         raise
     finally:
         fc.flush_logs()
+        result=receipt.get('dispatch_result') or {}
+        week=result.get('week_reserve')
+        if week and os.environ.get('GITHUB_STEP_SUMMARY'):
+            with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+                print(f"七天排期覆盖 {week['covered']}/{week['target']}，"
+                      f"现场 {week['priority_covered']}/{week['priority_target']}，"
+                      f"仍缺 {week['shortfall']}，本轮新派 {result.get('dispatched',0)} 份母片。"
+                      "运行中的任务不计入成片。",file=out)
         Path('github-dispatch-receipt.json').write_text(
             json.dumps(receipt, ensure_ascii=False, indent=2))
         print(json.dumps(receipt, ensure_ascii=False), flush=True)

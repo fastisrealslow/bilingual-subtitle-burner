@@ -2,6 +2,7 @@
 VERSION=2026111001
 TARGET_RATIO=0.10
 # Enable only after packaged runtime, worker protocol and CI preview pass.
+ALIYUN_FC_ENABLED=False
 RUNNER_PUBLISH_ENABLED=True
 UPLOAD_BACKEND="ci-preferred"
 # Analytics already runs independently on CI. The half-hour backup replaces the

@@ -1,23 +1,8 @@
 # -*- coding: utf-8 -*-
-"""林园流水线 · 境内执行端（阿里云函数计算 FC）
+"""林园流水线，共用库存、调度和发布逻辑。
 
-部署
-----
-1. 函数计算控制台 → 创建函数（Python 3.10+，运行时选「自定义」或标准 Python）
-2. 本文件为入口 index.py，触发器由 verify_production.py 核对：
-     publish            北京时间 10/14/16/21 点
-     dispatch           保留现有迁移状态，GitHub 接管后不重新启用
-     experiment-observations  每小时 47 分，仅唤醒固定实验期的自家统计
-3. 依赖层（Layer）：pip install biliup requests -t python/
-4. 环境变量：
-     GITHUB_TOKEN        GitHub PAT（repo + actions 权限）
-     BILIBILI_COOKIES    cookies.json 全文（biliup login 产出）
-
-为什么需要这个函数
-------------------
-- 微博/B站 CDN 封海外 IP（GitHub runner 下不了源视频）→ 选片下载须在境内
-- B站 upos 投稿对海外 IP 零吞吐（CI 实测 16 分钟零字节）→ 投稿须在境内
-- 境内阿里云实测：下载正常、投稿 30MB/s 秒传（2026-08-15 验证）
+默认由 GitHub Actions 运行，阿里云 FC 已停用。历史函数入口及协议仅用于兼容。
+日常补库按未来七天的待发档位进行，发布时仍独立核验时段、内容和回执。
 """
 import difflib
 import io
@@ -48,6 +33,7 @@ import fc_cost_policy
 import upload_transport
 import publish_clock
 import inventory_targets
+import week_reserve
 
 log = logging.getLogger()
 log.setLevel(logging.INFO)
@@ -2912,6 +2898,8 @@ def reserve_deficits(inventory):
 
 
 def replenishment_deficits(inventory):
+    if inventory.get('week_reserve'):
+        return dict(inventory['week_reserve']['ordinary_deficits'])
     # The 12-file operating floor is not the user's 900-file backlog goal.
     # Old external snapshots lacking classified counts keep their old floor;
     # real current snapshots always expose disjoint ordinary_ready counts.
@@ -2919,7 +2907,35 @@ def replenishment_deficits(inventory):
     return inventory_targets.ordinary_deficits(inventory) or dict(portrait=0,landscape=0)
 
 
+def weekly_opportunities(inventory, state, active_runs):
+    # A named in-flight mother consumes one admission opportunity only.
+    # It never changes the verified count or makes a week complete.
+    plan=inventory['week_reserve']
+    ordinary=dict(plan['ordinary_deficits'])
+    treatment=dict(plan['treatment_deficits'])
+    latest={e['slug']:e for e in _latest_dispatches(state)}
+    running={str(r.get('display_title') or '').split(' · ')[-1].strip()
+             for r in active_runs if r.get('status') in ('queued','in_progress')}
+    for slug in running:
+        entry=latest.get(slug)
+        if not entry:continue
+        if entry.get('editorial_profile')==experiment.TREATMENT:
+            experiment.consume_production_need(treatment,entry.get('output_layout'))
+        else:
+            ordinary['portrait']=max(0,ordinary['portrait']-1)
+    return ordinary,treatment
+
+
+def weekly_retry_fits(entry, ordinary, treatment):
+    if entry.get('editorial_profile')!=experiment.TREATMENT:
+        return bool(ordinary['portrait'])
+    return bool(treatment['portrait'] or
+                (entry.get('output_layout')=='landscape' and treatment['landscape']))
+
+
 def treatment_replenishment_deficits(inventory,state,active_runs,now=None):
+    if inventory.get('week_reserve'):
+        return weekly_opportunities(inventory,state,active_runs)[1]
     if not inventory_targets.active(now) or 'ordinary_ready' not in inventory:
         return experiment.production_deficits(inventory,state,active_runs,now)
     return experiment.production_deficits(inventory,state,active_runs,now,
@@ -2953,6 +2969,7 @@ def source_inventory(st, payload=None, *, ready_parts=None):
     experiment_ready=dict(portrait=0,landscape=0)
     ordinary_ready=dict(portrait=0,landscape=0)
     slot_choices=[]
+    week_rows=[]
     seen_files=set();seen_sources={};seen_fingerprints=[]
     if valid:
         # Greedy overlap/fingerprint dedup is order-sensitive. GitHub artifact
@@ -3010,6 +3027,10 @@ def source_inventory(st, payload=None, *, ready_parts=None):
                             dialogue_ready += 1
                             dialogue_only_ready += int(classified is ordinary_ready)
                 if part.get('render_mode')!='audio_card':
+                    week_rows.append(dict(sha256=digest,expires_at=record.get('expires_at'),
+                        landscape=bool(is_landscape(part)),full=part.get('content_type')=='full_interview',
+                        treatment=experiment.actual_profile(part)==experiment.TREATMENT,
+                        dialogue=bool(dialogue.eligible(part))))
                     slot_choices.append([i for i,stamp in enumerate(due_times)
                                          if content_fits_slot(part,e,stamp,weekly_fallback=True)])
     today=time.strftime('%Y-%m-%d',time.gmtime(time.time()+8*3600))
@@ -3029,7 +3050,11 @@ def source_inventory(st, payload=None, *, ready_parts=None):
     for i in range(len(slot_choices)):
         assign(i,set())
     publishable=max(0,min(len(assigned),MAX_PUBLISH_PER_DAY-int(daily.get('count') or 0)))
-    return dict(**({'reader_feedback':payload['reader_feedback']} if valid and payload.get('reader_feedback') else {}),
+    week={}
+    if valid and inventory_targets.active():
+        week['week_reserve']=week_reserve.plan(week_rows,time.time(),lambda ts:slot_published(st,ts),
+            today_remaining=max(0,MAX_PUBLISH_PER_DAY-int(daily.get('count') or 0)))
+    return dict(**week,**({'reader_feedback':payload['reader_feedback']} if valid and payload.get('reader_feedback') else {}),
                 dialogue_ready=dialogue_ready,dialogue_only_ready=dialogue_only_ready,
                 verified_live=live,verified_audio_card=audio,verified_landscape=landscape,
                 verified_portrait=portrait,verified_weekly_full=weekly,
@@ -3222,6 +3247,11 @@ def _dispatch_admitted(event=None, context=None):
         # hourly dispatches must not create batches during an inventory outage.
         request_inventory_refresh(st)
         return {'dispatched':0,'inventory_unavailable':1,**inventory}
+    week=inventory.get('week_reserve')
+    if week and week['full']:
+        # Stop before probes, retries or archive discovery. Publication and
+        # the next scheduled inspection remain independent.
+        return {'dispatched':0,'reserve_full':1,**inventory}
     deficits=replenishment_deficits(inventory)
     exp_needs=treatment_replenishment_deficits(inventory,st,[],time.time())
     deficits={layout:max(deficits[layout],exp_needs[layout]) for layout in deficits}
@@ -3259,10 +3289,16 @@ def _dispatch_admitted(event=None, context=None):
         ready.add(e['slug'])
     repair_slugs=ready
     repair_pending=bool(ready)
-    exp_needs=treatment_replenishment_deficits(inventory,st,active_runs,time.time())
+    if week:
+        normal_deficits,exp_needs=weekly_opportunities(inventory,st,active_runs)
+        effective_deficits={k:normal_deficits[k]+exp_needs[k] for k in deficits}
+        if not any(effective_deficits.values()):
+            return {'dispatched':0,'waiting_for_active_sources':1,**inventory}
+    else:
+        exp_needs=treatment_replenishment_deficits(inventory,st,active_runs,time.time())
+        normal_deficits=replenishment_deficits(inventory)
+        effective_deficits={layout:max(normal_deficits[layout],exp_needs[layout]) for layout in deficits}
     initial_experiment_needs=dict(exp_needs)
-    normal_deficits=replenishment_deficits(inventory)
-    effective_deficits={layout:max(normal_deficits[layout],exp_needs[layout]) for layout in deficits}
     if not recent_probe and not any(effective_deficits.values()) and not repair_pending:
         return {'dispatched':0,'experiment_waiting_for_active_sources':1,**inventory}
     landscape_admissions=landscape_admission_deficit(inventory,st,active_runs)
@@ -3328,10 +3364,16 @@ def _dispatch_admitted(event=None, context=None):
                 if recent_probe: break  # This one slot is for a recent source, not an old retry.
                 if story_reuse and inventory.get('daily_mix_usable',0)>=MAX_PUBLISH_PER_DAY:break
                 if success>=target:break
-                if entry.get('output_layout')=='landscape' and landscape_admissions<=0:continue
+                if week:
+                    if not weekly_retry_fits(entry,normal_deficits,exp_needs):continue
+                elif entry.get('output_layout')=='landscape' and landscape_admissions<=0:continue
                 reason='当前母片需重新执行逐字原文审核，复用实际CPU原始转写'
                 if _request_quality_reprocess(st,entry,entry['slug'],reason,record['artifact_id']):
                     success+=1
+                    if week:
+                        if entry.get('editorial_profile')==experiment.TREATMENT:
+                            experiment.consume_production_need(exp_needs,entry.get('output_layout'))
+                        else:normal_deficits['portrait']-=1
                     if entry.get('output_layout')=='landscape':landscape_admissions=max(0,landscape_admissions-1)
     except ProductionReceiptUnconfirmed as exc:
         return dict(dispatched=success, production_receipt_unconfirmed=1, slug=str(exc))
@@ -3355,7 +3397,9 @@ def _dispatch_admitted(event=None, context=None):
                 and not (entry.get('editorial_profile')==experiment.TREATMENT
                          and exp_needs.get(retry_layout,0)>0) and not priority_repair):
             continue
-        if not retry_supply_needed(planned_entry,landscape_admissions,exp_needs) and not priority_repair:continue
+        if week:
+            if not weekly_retry_fits(planned_entry,normal_deficits,exp_needs):continue
+        elif not retry_supply_needed(planned_entry,landscape_admissions,exp_needs) and not priority_repair:continue
         source=entry.get('asset_url') or entry.get('source_url')
         if not source:continue
         response=gh('POST',f'/actions/workflows/{WF_PRODUCE}/dispatches',{'return_run_details':True,
@@ -3388,6 +3432,8 @@ def _dispatch_admitted(event=None, context=None):
         if entry.get('editorial_profile')==experiment.TREATMENT:
             layout=entry.get('output_layout')
             experiment.consume_production_need(exp_needs,layout)
+        elif week:
+            normal_deficits['portrait']-=1
         log_event('dispatch_ok', f"已恢复 {entry['slug']} 的当前版本出片",
                   entry.get('failure_stage', 'quality-service'))
     # The ledger may have no NEW admitted long mothers. Reuse verified raw
@@ -3437,6 +3483,8 @@ def _dispatch_admitted(event=None, context=None):
             log.info(f"已达到本轮目标 {target} 条，停止调度")
             break
         full_week=weekly_full_request(c,st)
+        if week and (not week['weekly_shortfall'] or not any(normal_deficits.values())):
+            full_week=None
         if not recent_probe and not backlog_candidate_has_room(c,inventory,st,active_runs,normal_deficits,exp_needs,
                 known_long_available=known_long_available,
                 ordinary_inflight=active_ordinary+new_ordinary,full_week=bool(full_week)):
@@ -3623,11 +3671,11 @@ def _dispatch_admitted(event=None, context=None):
         ordinary_inflight=active_ordinary+new_ordinary,full_week=weekly)
         for c,weekly in mainland_deferred)
     reserve=inventory_targets.field_reserve(inventory) if experiment.production_preparing() else None
-    if domestic_room and success < target:
+    if domestic_room and success < target and (not week or fc_cost_policy.ALIYUN_FC_ENABLED):
         return {'dispatched': success, 'requires_mainland_transfer': True,
                 **({'field_reserve':reserve} if reserve else {})}
     _process_retries(st)
-    source_gap=(not cands or (any(initial_experiment_needs.values()) and not any(normal_deficits.values())))
+    source_gap=(not cands or (week and domestic_room) or (any(initial_experiment_needs.values()) and not any(normal_deficits.values())))
     if source_gap and not success and time.time()-st.get('source_refresh_requested_at',0)>2*3600:
         try:
             gh('POST','/actions/workflows/linyuan-monitor.yml/dispatches',{'ref':'main'})
@@ -3641,6 +3689,9 @@ def _dispatch_admitted(event=None, context=None):
                   f"候选={len(cands)}，运行中={active}，可用真人库存={inventory['daily_mix_usable']}，"
                   f"库存新鲜={inventory['inventory_fresh']}")
     result={"dispatched": success, "attempted": len(cands)}
+    if week:
+        result['week_reserve']=week
+        if mainland_deferred:result['mainland_deferred']=len(mainland_deferred)
     if inventory_targets.active():result['backlog_progress']=inventory_targets.progress(inventory)
     if 'dispatch_window' in admission:
         result['candidate_window']=admission['dispatch_window']
@@ -3655,6 +3706,7 @@ def _dispatch_admitted(event=None, context=None):
         # Keep the two-day operational alert separate from proactive weekly refill.
         enough=(reserve['complete_days']>=2 if reserve else
                 int(ready.get('landscape') or 0)>=2 and sum(ready.values())>=4)
+        if week and not week['priority_shortfall']:enough=True
         result['experiment_supply']=dict(verified_drafts=dict(ready),
             remaining_production_opportunities=dict(exp_needs),
             status='ready' if enough else 'replenishing' if active_treatment or started_treatment else 'stalled')

@@ -190,7 +190,11 @@ def build(state, inventory, runs, now=None,seed_count=None):
                           run_id=run.get('id'), run_url=run.get('html_url'),
                           run_started_at=run.get('run_started_at'),
                           run_updated_at=run.get('updated_at')))
-    stock=inventory.get('inventory') or {}
+    inspected=fc.source_inventory(state,inventory)
+    # A receipt may have arrived after the inventory was generated. Use the
+    # same live unconsumed files and seven-day matching as the scheduler.
+    week=inspected.get('week_reserve')
+    stock=inspected if week else inventory.get('inventory') or {}
     admission=inventory.get('source_admission') or {}
     fresh=(now-float(inventory.get('updated_at') or 0)<3*3600
            and inventory.get('quality_gate_version')==fc.QUALITY_GATE_VERSION
@@ -206,6 +210,14 @@ def build(state, inventory, runs, now=None,seed_count=None):
                 'at_risk' if plan['full_schedule_days']<1 or plan['reserve_shortfall'] else 'covered'),
         quality_gates_relaxed=False,
         plan=plan)
+    if week and fresh:
+        continuity.update(week_reserve=week,reserve_target=week['target'],
+            status='covered' if week['full'] else 'stockout' if not usable else 'at_risk')
+        # Keep v2 layout estimates for historical snapshots only. They cannot
+        # represent a dialogue that is eligible for more than one type of slot.
+        continuity['plan']=dict(version=3,planning_days=7,daily_target=fc.MAX_PUBLISH_PER_DAY,
+            required_week_shortfall=week['shortfall'],reserve_shortfall=week['shortfall'],
+            includes_unfinished_production=False,requires_publish_time_revalidation=True)
     experiment_stock=dict(portrait=0,landscape=0) if fresh else None
     if fresh:
         latest={e['slug']:e for e in fc._latest_dispatches(state)}
@@ -231,7 +243,7 @@ def build(state, inventory, runs, now=None,seed_count=None):
         continuity['alert']=(experiment_status.get('alert') or
             ('daily_delivery_not_yet_stable' if delivery_unstable else 'experiment_status_unconfirmed'))
     return dict(version=1, updated_at=now, inventory_updated_at=inventory.get('updated_at'),
-                backlog=inventory_targets.progress(fc.source_inventory(state,inventory),seed_count),
+                backlog=inventory_targets.progress(inspected,seed_count),
                 continuity=continuity,
                 publishing_experiment=experiment_status,
                 source_admission=inventory.get('source_admission'),

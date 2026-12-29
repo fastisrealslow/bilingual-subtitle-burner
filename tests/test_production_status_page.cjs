@@ -160,3 +160,18 @@ test('current daily target replaces obsolete two-to-three floor in new zero-stoc
   assert.match(continuity(data,now).message,/未来七天目标共 28 条/);
   assert.doesNotMatch(continuity(data,now).message,/争取 3 条/);
 });
+
+test('weekly plan uses distinct matched slots, even with excess ordinary stock',()=>{
+  const data=supply(32);
+  data.continuity.plan={version:3,includes_unfinished_production:false};
+  data.continuity.week_reserve={target:28,covered:17,shortfall:11,priority_covered:3,
+    priority_target:14,priority_shortfall:11,full:false};
+  const r=continuity(data,now);
+  assert.equal(r.status,'at_risk');
+  assert.match(r.message,/17\/28.*现场 3\/14.*还缺 11/);
+  data.continuity.week_reserve.full=true;
+  assert.equal(continuity(data,now).status,'unknown');
+  Object.assign(data.continuity.week_reserve,{covered:28,shortfall:0,priority_covered:14,priority_shortfall:0});
+  assert.match(continuity(data,now).message,/暂停新派单/);
+  assert.equal(continuity(data,now+10800).status,'unknown');
+});

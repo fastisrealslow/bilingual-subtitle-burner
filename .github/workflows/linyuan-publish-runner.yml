@@ -1,3 +1,4 @@
+# Keep the workflow display name stable for chapters, comments and receipts.
 name: 林园日更四条（CI主传、境内补位）
 on:
   schedule:
@@ -5,7 +6,7 @@ on:
     - cron: '2 2,6,8,13 * * *'
     # A delayed hosted cron or temporary source lease must not lose a slot.
     - cron: '17,47 * * * *'
-    # Same 21:55 CST recovery as the domestic timer, under the same lease.
+    # Keep the existing 21:55 CST catch-up on Actions under the same lease.
     - cron: '55 13 * * *'
   workflow_dispatch:
     inputs:
@@ -31,10 +32,6 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
       BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
-      ALIYUN_AK: ${{ secrets.ALIYUN_AK }}
-      ALIYUN_SK: ${{ secrets.ALIYUN_SK }}
-      FC_REGION: ${{ vars.FC_REGION || 'cn-hangzhou' }}
-      FC_FUNCTION_NAME: ${{ vars.FC_FUNCTION_NAME || 'fc-develop' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +47,7 @@ jobs:
       - name: 安装原质检与已验证上传依赖
         if: steps.slot.outputs.idle != 'true'
         run: |
-          pip install -q requests numpy pillow 'opencv-python-headless<5' alibabacloud-fc20230330 alibabacloud-tea-openapi
+          pip install -q requests numpy pillow 'opencv-python-headless<5'
           pip install -q --only-binary=biliup,stream-gears biliup==0.4.91
           sudo iptables -t mangle -A OUTPUT -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1300
           pip install -q -r linyuan/fc/runtime-requirements.txt
