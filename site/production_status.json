@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798534913,
+  "updated_at": 1798535139,
   "inventory_updated_at": 1798534901,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9071,
+      "shortfall": 929
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 20,
-    "active_or_recovering_sources": 9,
+    "active_or_recovering_sources": 8,
     "waiting_candidates": 10,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -62,11 +62,6 @@
       "weekly_shortfall": 0,
       "full": false,
       "slots": [
-        {
-          "slot": "2026-12-29 16",
-          "kind": "ordinary",
-          "covered": true
-        },
         {
           "slot": "2026-12-29 21",
           "kind": "evening",
@@ -201,6 +196,11 @@
           "slot": "2027-01-05 14",
           "kind": "afternoon",
           "covered": false
+        },
+        {
+          "slot": "2027-01-05 16",
+          "kind": "ordinary",
+          "covered": true
         }
       ],
       "ordinary_deficits": {
@@ -1093,9 +1093,9 @@
       },
       {
         "date": "2026-12-29",
-        "published": 2,
+        "published": 3,
         "treatment": 1,
-        "controls": 1,
+        "controls": 2,
         "story": 1,
         "dialogue": 0,
         "story_fallbacks": 0,
@@ -1108,7 +1108,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798534910,
+    "updated_at": 1798535137,
     "records": 25980,
     "video_records": 23282,
     "initial_candidates": 241,
@@ -1226,7 +1226,7 @@
     "publishable_now": 1
   },
   "counts": {
-    "complete": 281,
+    "complete": 282,
     "failed": 4229,
     "paused": 12,
     "interrupted": 50,
@@ -1236,7 +1236,7 @@
     "ready": 215,
     "retry_queued": 8,
     "unknown": 2,
-    "awaiting_validation": 1
+    "awaiting_run": 1
   },
   "tasks": [
     {
@@ -67622,7 +67622,7 @@
     {
       "slug": "ly-story-80a8ffca42",
       "status": "experiment_fallback",
-      "detail": "实验未达标；2 条常规成片可补位，不计入实验库存",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1797228896,
         "failed": null,
@@ -92875,13 +92875,13 @@
     },
     {
       "slug": "ly-asr-9fa1721be684-2",
-      "status": "awaiting_validation",
-      "detail": "生产已完成，等待实际成片复验；尚不计入可发布库存",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1798284999,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
@@ -94906,6 +94906,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52435542118",
       "run_started_at": "2026-12-29T02:45:26Z",
       "run_updated_at": "2026-12-29T02:57:14Z"
+    },
+    {
+      "slug": "ly-story-97c8c8c86b",
+      "status": "awaiting_run",
+      "detail": "已提交调度，等待 Actions 运行记录",
+      "signature": {
+        "ts": 1798535094,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": null,
+      "run_url": null,
+      "run_started_at": null,
+      "run_updated_at": null
     }
   ],
   "runs": {
@@ -147764,5 +147782,22 @@
       "run_number": 8174,
       "display_title": "中文源出片 · ly-1229-1abaa2"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 25,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.12,
+    "required_at_current_total": 15,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-22T09:05:39+00:00",
+      "end": "2026-12-29T09:05:39+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
