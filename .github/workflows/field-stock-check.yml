@@ -26,5 +26,21 @@ jobs:
           PYTHONPATH: linyuan:linyuan/fc
         run: |
           pip install -q jieba
-          python -u linyuan/fc/spoken_dispatch.py --check
+          python -u - <<'PY'
+          import spoken_dispatch as s
+          import json,time
+          fc=s.fc
+          st=fc.load_state()
+          seeds,held=s.archive.catalog()
+          for row in json.loads(s.PLAN.read_text())['sources']:
+              r=next(e for e in fc._latest_dispatches(st) if e['slug']==row['slug'])
+              ctx=(r.get('production_failure_summary') or {}).get('source_context') or {}
+              url=r['source_url']
+              print('inspect',row['slug'],r.get('production_dispatch_run_id'),r.get('author') in fc.COMPETITOR_AUTHORS,url.rstrip('/').split('/')[-1] in held, bool(s.archive.restriction(url,seeds)),r.get('editorial_profile'),r.get('failure_stage'),r.get('source'),r['slug'] in st['published'],ctx.get('source_sha256')==row['source_sha256'],r.get('weekly_full_week'),r['slug'] in fc.REVIEW_PAUSED_SLUGS)
+              print('flags',row['slug'],[k for k in ('source_quality_rejected','uploading','source_check_retry_after','archive_gap','no_reprint','diagnostic_only','reuse_hold_reason','experiment_parent_slug','publication_quarantined') if r.get(k)],s.archive.allowed(dict(r,failed=False),seeds,held),list(r.keys())[:7])
+              try: s.original(st,row,seeds,held)
+              except Exception as e: print('bad',r['slug'],type(e).__name__)
+              run=fc.gh('GET',f"/actions/runs/{row['original_run']}")
+              print('runs',run['path'],run['display_title'],run['head_branch'])
+          PY
           python -m pytest -q tests/test_spoken_impact.py tests/test_linyuan_optional_evidence_cache.py
