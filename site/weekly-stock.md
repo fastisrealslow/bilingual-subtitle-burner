@@ -1,7 +1,7 @@
 # 林园七天待发库存
 
-更新于北京时间 2026-12-30 15:08。
-库存核验于 2026-12-30 15:05。超过三小时请以最新复核为准。
+更新于北京时间 2026-12-30 16:33。
+库存核验于 2026-12-30 16:32。超过三小时请以最新复核为准。
 
 合格日常成片 **22 条**。每天 4 个档位，从下一次未完成的发布开始算。
 
@@ -24,7 +24,7 @@
 |---|---|---|---:|---:|
 | 12-30 14:51 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698070120) | 未通过 | 0 | 0 |
 | 12-30 14:51 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698037552) | 未通过 | 0 | 0 |
-| 12-30 14:51 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698011714) | 制作中 | 0 | 0 |
+| 12-30 14:51 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698011714) | 未通过 | 0 | 0 |
 | 12-30 10:29 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52663239096) | 未通过 | 0 | 0 |
 | 12-30 10:29 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52663209997) | 未通过 | 0 | 0 |
 | 12-30 10:29 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52663172763) | 未通过 | 0 | 0 |
