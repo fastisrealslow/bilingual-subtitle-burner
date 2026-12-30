@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Match approved native field footage snapgeo2, active release reserve and accepted hash
+      - name: Match approved native field footage snapgeo3, active release reserve and accepted hash
         run: |
           PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
           import json,time
@@ -31,7 +31,7 @@ jobs:
           stock=fc.source_inventory(st,inv,ready_parts=ready)
           w=stock.get('week_reserve',{})
           print('stock',inv['updated_at'],len(inv['artifacts']),w.get('covered'),w.get('priority_covered'),w.get('priority_shortfall'))
-          current={e['slug']:e for e in fc._latest_dispatches(st) if e.get('production_dispatch_run_id') in (52784203900,52784252185)}
+          current={e['slug']:e for e in fc._latest_dispatches(st) if e.get('production_dispatch_run_id') in (52784203900,52784252185,52791292223)}
           for e in list(current.values())[:45]:
               print('entry',e['slug'],str(e.get('source_url','')).split('/')[-1][:18],e.get('production_dispatch_run_id'),e.get('editorial_profile'),bool(e.get('failed')),bool(e.get('archive_gap')),e.get('failure_stage'))
           print('fresh',stock.get('inventory_fresh'),stock.get('priority_ready'),stock.get('ordinary_ready'))
