@@ -20,21 +20,24 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Check latest linked production speechEvidence06, active release reserve and accepted hash
+      - name: Check daily audio and final available stock, active release reserve and accepted hash
         run: |
           PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
           import json,time
           import index as fc
           import production_status as ps
           st,inv=[json.load(open('linyuan/.automation/'+n+'.json')) for n in ['fc_state','source_inventory']]
+          import spoken_recovery as speech
+          print('daily',speech.DAILY,'revision',speech.REVISION,len(st.get('published',{})))
           ready=set()
           stock=fc.source_inventory(st,inv,ready_parts=ready)
           w=stock.get('week_reserve',{})
           print('stock',inv['updated_at'],len(inv['artifacts']),w.get('covered'),w.get('priority_covered'),w.get('priority_shortfall'))
-          current={e['slug']:e for e in fc._latest_dispatches(st) if (e['slug'].startswith('ly-spoken-') or e.get('source_url','').endswith(('5322438892060895','5244511288820381')))}
+          current={e['slug']:e for e in fc._latest_dispatches(st) if e['slug'].startswith('ly-spoken-')}
           for e in list(current.values())[:45]:
-              print('entry',e['slug'],str(e.get('source_url','')).split('/')[-1][:18],e.get('production_dispatch_run_id'),e.get('editorial_profile'),bool(e.get('failed')),bool(e.get('archive_gap')),e.get('failure_stage'),e.get('source_check_retry_after'),e.get('publication_quarantined'),e.get('uploading'),e.get('retryable'),e.get('quality_service_retry_after'),e.get('production_failure_summary',{}).get('accepted'))
-              if e.get('spoken_recovery_revision')==2: print('record',e['slug'],{k:v for k,v in e.items() if ('retry' in k or 'fail' in k or 'recover' in k) and isinstance(v,(int,bool))})
+              print('entry',e['slug'],str(e.get('source_url','')).split('/')[-1][:18],e.get('production_dispatch_run_id'),e.get('editorial_profile'),bool(e.get('failed')),bool(e.get('archive_gap')),e.get('failure_stage'),(e.get('production_failure_summary') or {}).get('accepted'),e.get('source_check_retry_after'))
+          sources={x['experiment_mother_sha256'] for x in current.values()}
+          print('linked',len(current),len(sources),len([a for a in inv['artifacts'] if a['slug'] in current]),len([p for a in inv['artifacts'] for p in a['parts'] if p.get('source_sha256') in sources]))
           for rec in inv['artifacts']:
             if rec.get('slug') not in current:continue
             for part in rec['parts']:
