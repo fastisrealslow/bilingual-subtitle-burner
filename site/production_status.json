@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798659673,
-  "inventory_updated_at": 1798659353,
+  "updated_at": 1798663989,
+  "inventory_updated_at": 1798663978,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9134,
-      "shortfall": 866
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 23,
-    "active_or_recovering_sources": 10,
+    "active_or_recovering_sources": 9,
     "waiting_candidates": 31,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -57,7 +57,7 @@
         "run_id": 52825427262,
         "ts": 1798659551,
         "kind": "source",
-        "status": "running",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1297,9 +1297,9 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798659670,
-    "records": 26689,
-    "video_records": 23983,
+    "updated_at": 1798663986,
+    "records": 26714,
+    "video_records": 24008,
     "initial_candidates": 268,
     "duration_eligible_records": 37,
     "candidate_count": 31,
@@ -1307,11 +1307,11 @@
     "unknown_duration_candidates": 6,
     "excluded": {
       "already_attempted_or_cooling": 6726,
-      "speaker_unconfirmed": 13151,
-      "clip_title": 2324,
+      "speaker_unconfirmed": 13162,
+      "clip_title": 2333,
       "no_video": 2706,
       "noise": 68,
-      "reference_only": 1256,
+      "reference_only": 1261,
       "unrelated": 123,
       "ai_content": 39,
       "recut_blocked": 28,
@@ -1584,7 +1584,7 @@
   },
   "counts": {
     "complete": 287,
-    "failed": 4264,
+    "failed": 4265,
     "paused": 12,
     "interrupted": 50,
     "excluded": 147,
@@ -1592,8 +1592,7 @@
     "experiment_fallback": 215,
     "ready": 217,
     "retry_queued": 9,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -96040,11 +96039,11 @@
     },
     {
       "slug": "ly-1230-f43581",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "该镜头未核实林园，不能切换到其他人",
       "signature": {
         "ts": 1798659551,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -96054,7 +96053,7 @@
       "run_id": 52825427262,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52825427262",
       "run_started_at": "2026-12-30T19:39:11Z",
-      "run_updated_at": "2026-12-30T19:39:20Z"
+      "run_updated_at": "2026-12-30T20:39:35Z"
     }
   ],
   "runs": {
@@ -149388,31 +149387,14 @@
     },
     "ly-1230-f43581": {
       "id": 52825427262,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-30T19:39:11Z",
-      "updated_at": "2026-12-30T19:39:20Z",
+      "updated_at": "2026-12-30T20:39:35Z",
       "run_started_at": "2026-12-30T19:39:11Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52825427262",
       "run_number": 8233,
       "display_title": "中文源出片 · ly-1230-f43581"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 31,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.0967741935483871,
-    "required_at_current_total": 19,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-23T19:41:13+00:00",
-      "end": "2026-12-30T19:41:13+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
