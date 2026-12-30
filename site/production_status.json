@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798631670,
+  "updated_at": 1798631858,
   "inventory_updated_at": 1798631656,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9118,
+      "shortfall": 882
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 21,
-    "active_or_recovering_sources": 9,
-    "waiting_candidates": 26,
+    "active_or_recovering_sources": 10,
+    "waiting_candidates": 25,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -53,6 +53,14 @@
       "requires_publish_time_revalidation": true
     },
     "recent_story_supply": [
+      {
+        "run_id": 52744949513,
+        "ts": 1798631809,
+        "kind": "source",
+        "status": "running",
+        "story": 0,
+        "regular": 0
+      },
       {
         "run_id": 52698070120,
         "ts": 1798613497,
@@ -1345,19 +1353,19 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798631667,
+    "updated_at": 1798631855,
     "records": 26540,
     "video_records": 23835,
-    "initial_candidates": 263,
-    "duration_eligible_records": 32,
-    "candidate_count": 26,
-    "known_duration_candidates": 20,
+    "initial_candidates": 262,
+    "duration_eligible_records": 31,
+    "candidate_count": 25,
+    "known_duration_candidates": 19,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "clip_title": 2270,
+      "already_attempted_or_cooling": 6720,
+      "clip_title": 2269,
       "no_video": 2705,
-      "speaker_unconfirmed": 13089,
-      "already_attempted_or_cooling": 6713,
+      "speaker_unconfirmed": 13084,
       "noise": 68,
       "reference_only": 1242,
       "unrelated": 123,
@@ -1521,14 +1529,6 @@
         "duration_sec": 0
       },
       {
-        "key": "weibo_search:5381891834512284",
-        "title": "2026-04-27日招商证券内部交流会，林园总与持有人交谈。林园：“人生实际上就是一步，走对一步就够了。为什么我这么坚",
-        "source": "weibo_search",
-        "author": "用户7010019442",
-        "url": "https://m.weibo.cn/detail/5381891834512284",
-        "duration_sec": 2775.0
-      },
-      {
         "key": "weibo_search:5069420447666613",
         "title": "2024.7.10，林园：亏钱是一种历练，不要把它当成一种负担，那是一种经历，没有这种历练，人的一生是缺少点什么的，没有",
         "source": "weibo_search",
@@ -1600,7 +1600,8 @@
     "experiment_fallback": 215,
     "ready": 215,
     "retry_queued": 9,
-    "unknown": 2
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -95792,6 +95793,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698070120",
       "run_started_at": "2026-12-30T06:51:37Z",
       "run_updated_at": "2026-12-30T06:54:45Z"
+    },
+    {
+      "slug": "ly-1230-4706ba",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798631809,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52744949513,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52744949513",
+      "run_started_at": "2026-12-30T11:56:48Z",
+      "run_updated_at": "2026-12-30T11:56:58Z"
     }
   ],
   "runs": {
@@ -148968,6 +148987,34 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698011714",
       "run_number": 8213,
       "display_title": "中文源出片 · ly-story-fa9671f873"
+    },
+    "ly-1230-4706ba": {
+      "id": 52744949513,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-30T11:56:48Z",
+      "updated_at": "2026-12-30T11:56:58Z",
+      "run_started_at": "2026-12-30T11:56:48Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52744949513",
+      "run_number": 8216,
+      "display_title": "中文源出片 · ly-1230-4706ba"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 29,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.10344827586206896,
+    "required_at_current_total": 18,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-23T11:57:38+00:00",
+      "end": "2026-12-30T11:57:38+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
