@@ -206,6 +206,26 @@ def test_repeated_reference_needs_four_matching_antecedents_and_actions():
             dict(quote=q,reason=why,sentence_id=0),obs)
 
 
+def test_topic_resumes_after_parenthetical_only_with_object_and_action():
+    q='我之前那个行李箱，朋友去找找东西的时候，大家都看见这个行李箱，我又把它搬运回去。'
+    why='「我之前那个行李箱」缺少谓语；「找找东西」存在叠词，疑为「找东西」，涉及「大家都看见这个行李箱」。'
+    obs=approval_case()[-1]
+    def route(sentence=q,reason=why,alternate=None):
+        for o in obs:o.update(sv=sentence,para=sentence)
+        if alternate:obs[1]['para']=alternate
+        return sr.colloquial([dict(start=40.,end=54.,text=sentence)],(0,len(sentence)),
+            dict(quote=sentence,reason=reason,sentence_id=0),obs)
+    found=route()
+    assert found and found['speech_pattern']=='resumed_topic' and len(found['anchors'])==4
+    assert not route(q.replace('这个行李箱','这个电脑'))
+    assert not route(q.replace('搬运','卖掉'))
+    assert not route(q.replace('搬运','没有运'))
+    assert not route(alternate=q.replace('搬运','扔掉'))
+    assert not route(alternate=q.replace('大家都看见','大家没看见'))
+    assert not route(alternate=q.replace('找找','买买'))
+    assert not route(reason=why+'金额有问题')
+
+
 def test_split_condition_only_supplements_the_same_recording(monkeypatch):
     import source_readback
     issue=dict(sentence_id=0,quote='假如一出错，那就耽误大家了。',

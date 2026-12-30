@@ -241,6 +241,13 @@ def assess(rows, proof, audit, observations, call, *, conversational=False):
                '不要把初审猜测的替换词当作说话人实际说过的话。两处原话本身能明确交代两边的事实，'
                '且含混的引入语不改变任何事实时，属于口头衔接问题。只有时间词而缺少对应事实、'
                '对比方向不确定或有任何冲突，仍须拦截。理由须说明两边各在说什么。')
+    for i,e in enumerate(evidence):
+        if e.get('speech_pattern')=='resumed_topic':
+            packet['复核'][keys[i]]['核实的连续原话片段']=[a['term'] for a in e['anchors']]
+            packet['复核'][keys[i]]['动作识别结果']=e['action_readings']
+            guide+=('按中文话题句完整阅读，核对开头所说物件在插入语后的再次出现、行动主体、动作和去向。'
+                    '不能用前半句没有谓语断言整句不完整，也不要求交代与主旨无关的物品现有产权。'
+                    '逐项检查会不会改变谁做了什么，动作有实质冲突或缺乏明确指向则不能判minor。')
     if any(e.get('speech_pattern')=='unnamed_reference' for e in evidence):
         guide+=('先看本句首次引入的地点或机构，再看重复指示词指向哪里。'
                 '没有提供专名本身不属于转写错误，不能猜测具体名字。如果前后只有同一个对象、听众能理解事件，'

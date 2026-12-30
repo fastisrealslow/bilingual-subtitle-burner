@@ -99,6 +99,82 @@ def unnamed_reference(rows,span,item,observations):
         return dict(ref,speech_pattern='unnamed_reference',antecedent=first[0])
 
 
+def resumed_topic(rows,span,item,observations):
+    """A comma does not end a Chinese topic-comment sentence.
+
+    Check the topic, repeated word, resumed object and actual speaker's
+    action against the relevant audio, without completing a sentence for them.
+    """
+    from spoken_impact import LITERAL,MATERIAL,aligned,spoken
+    q,why=item['quote'],item['reason']
+    terms=LITERAL.findall(why)
+    if (not re.search('缺少谓语|无谓语|没有谓语|缺谓语',why)
+            or not re.search('叠词|重复|口吃',why) or len(terms)<2 or len(q)>88
+            or MATERIAL.search(why) or re.search('漏字|识别错误|否定|近音|同音|指代不明',why)
+            or re.search('买|卖|涨|跌|股票|持有|贷款|证券|价格|钱|风险|药|剂量|公司|投资|假如|如果|否则|年份|日期|时间|数量',q+why)):
+        return
+    incidental=re.findall(r'[前后过这那上下][一二两三四五六七八九十几][天周月年]',q)
+    if len(incidental)>1:
+        return
+    other=q
+    for term in incidental:
+        check=aligned(rows,span,item,term,observations)
+        if not check or check['exact']!=4 or term in why or q.count(term)!=1:
+            return
+        other=other.replace(term,'')
+    if re.search('[0-9零〇一二两三四五六七八九十百千万亿%％]',other):
+        return
+    parts=re.split('[，,]',q)
+    if len(parts)<3 or parts[0] not in terms:
+        return
+    opening=re.fullmatch(r'(我(?:现在|以前|之前|当时|原来|原先)?)(这个|那个|的|这|那)([一-鿿]{2,6})',parts[0])
+    tail=re.fullmatch(r'(我(?:还|又|才|再|就|也|后来|只好|还是){0,3}把它)([一-鿿]{1,5}?)(回来|回去|过来|过去|回家)[。！]',parts[-1])
+    if not opening or not tail or re.search('不|没|非|未|无|别',parts[0]+parts[-1]):
+        return
+    obj=opening[3]
+    if (q.count(obj)!=2 or not re.search(r'(?:这个|那个|这|那|的)'+re.escape(obj)+'$',parts[-2])
+            or len(parts[-2])>24):
+        return
+    stutters=[t for t in terms if re.search(r'([一-鿿])\1',t) and t in ''.join(parts[1:-2])]
+    if len(stutters)!=1 or len(stutters[0])<4 or q.count(stutters[0])!=1:
+        return
+    repeat=stutters[0]
+    single=re.sub(r'([一-鿿])\1',r'\1',repeat,count=1)
+    if any(t not in (parts[0],parts[-2],repeat,single) for t in terms):
+        return
+    anchors=[opening[1],repeat,parts[-2]+'，'+tail[1],tail[3]]
+    if any(q.count(a)!=1 for a in anchors):
+        return
+    proofs=[aligned(rows,span,item,t,observations) for t in anchors]
+    if any(not r or r['exact']!=4 for r in proofs):
+        return
+    def readings(proof):
+        windows=[(o.get('lo'),o.get('hi'),o.get('hash')) for o in observations]
+        if any(windows.count(tuple(w))!=1 for w in proof['windows']):
+            return []
+        return [spoken(observations[windows.index(tuple(w))][key])
+                for w in proof['windows'] for key in ('sv','para')]
+    # Confirm the same object, tolerating only a spoken determiner. The
+    # four readings of the final movement must be continuous and have the
+    # same agent, object and direction. Do not rewrite homophones.
+    prefix=readings(proofs[0])
+    if len(prefix)!=4 or any(not re.search(re.escape(opening[1])+r'(?:的|这|那|这个|那个)'+re.escape(obj),s) for s in prefix):
+        return
+    ending=readings(proofs[2])
+    if len(ending)!=4 or proofs[2]['windows']!=proofs[3]['windows']:
+        return
+    verbs=[]
+    for s in ending:
+        action=s.partition(spoken(anchors[2]))[2].partition(tail[3])[0]
+        if not action or len(action)!=len(tail[2]) or re.search('不|没|无|未|非|别|买|卖|送人|丢|扔|换',action):
+            return
+        verbs.append(action)
+    if verbs.count(tail[2])<3 or any(v[-1]!=tail[2][-1] for v in verbs):
+        return
+    return dict(proofs[1],speech_pattern='resumed_topic',anchors=proofs,
+                action_readings=verbs,original_action=tail[2])
+
+
 def colloquial(rows, span, item, observations):
     """Require the actual *whole sentence* four times, including the consequence."""
     from spoken_impact import LITERAL, MATERIAL, aligned, spoken
@@ -108,7 +184,7 @@ def colloquial(rows, span, item, observations):
     terms = LITERAL.findall(why)
     if AUDIO_ACCESS_CLAIM.search(why) or CONTRADICTION.search(why):
         return
-    reference=unnamed_reference(rows,span,item,observations)
+    reference=unnamed_reference(rows,span,item,observations) or resumed_topic(rows,span,item,observations)
     if reference:
         return reference
     # Distinguish the speaker explicitly recalling two possibilities from
