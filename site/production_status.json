@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798603477,
+  "updated_at": 1798603679,
   "inventory_updated_at": 1798603464,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9109,
+      "shortfall": 891
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 28,
     "verified_daily_stock": 23,
     "active_or_recovering_sources": 9,
-    "waiting_candidates": 17,
+    "waiting_candidates": 19,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -73,7 +73,7 @@
         "run_id": 52663172763,
         "ts": 1798597752,
         "kind": "source",
-        "status": "interrupted",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1329,13 +1329,13 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798603474,
-    "records": 26426,
-    "video_records": 23725,
-    "initial_candidates": 249,
-    "duration_eligible_records": 18,
-    "candidate_count": 17,
-    "known_duration_candidates": 11,
+    "updated_at": 1798603676,
+    "records": 26428,
+    "video_records": 23727,
+    "initial_candidates": 251,
+    "duration_eligible_records": 20,
+    "candidate_count": 19,
+    "known_duration_candidates": 13,
     "unknown_duration_candidates": 6,
     "excluded": {
       "speaker_unconfirmed": 13020,
@@ -1415,6 +1415,22 @@
         "author": "复利财务自由",
         "url": "https://www.bilibili.com/video/BV1BWLG6uEro",
         "duration_sec": 340.0
+      },
+      {
+        "key": "bilibili_search:BV1Po4y1u76j",
+        "title": "林园 P1 林园谈白酒板块【回顾逻辑】",
+        "source": "bilibili_collection",
+        "author": "懂事长策略",
+        "url": "https://www.bilibili.com/video/BV1Po4y1u76j",
+        "duration_sec": 134.0
+      },
+      {
+        "key": "bilibili_search:BV1Y1VB6AESC",
+        "title": "林园 P1 lv_0_20260530172409",
+        "source": "bilibili_collection",
+        "author": "复利财务自由",
+        "url": "https://www.bilibili.com/video/BV1Y1VB6AESC",
+        "duration_sec": 235.0
       },
       {
         "key": "bilibili_search:BV1Jv4y1P7eq",
@@ -1504,9 +1520,9 @@
   },
   "counts": {
     "complete": 284,
-    "failed": 4249,
+    "failed": 4250,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 144,
     "validation_failed": 42,
     "experiment_fallback": 219,
@@ -95599,11 +95615,11 @@
     },
     {
       "slug": "ly-1230-d90cb8",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的回答从区分概念、给出判断、列举理由、到以个人经历佐证行业认知、再到指出当前不确定因素，逻辑链条完整，最后以列举不确定因素自然结束，无需专门总结句。；原文问题：[[\"你比如，我就不能多说了，比如皮带哥啊之类的。\", \"\\\"皮带哥\\\"疑似为某地产公司/人物的音译误识别，该实体名称直接影响对\\\"不确定因素\\\"具体所指的理解，需听音确认。\"]]",
       "signature": {
         "ts": 1798597752,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -148794,5 +148810,22 @@
       "run_number": 8210,
       "display_title": "中文源出片 · ly-1230-d90cb8"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 29,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.10344827586206896,
+    "required_at_current_total": 18,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-23T04:07:59+00:00",
+      "end": "2026-12-30T04:07:59+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
