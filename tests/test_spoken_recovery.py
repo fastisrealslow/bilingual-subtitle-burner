@@ -100,7 +100,7 @@ def test_no_guess_on_incomplete_evidence(fault):
     assert not sr.propose_spelling(c,list(sr.spellings(c)),p,'c'*64)[1]
 
 
-def test_complete_event_and_no_hard_coded_cues(monkeypatch):
+def test_complete_event_and_no_hard_coded_cues(monkeypatch,tmp_path):
     monkeypatch.setattr(editorial,'CONTENT_POLICY','reference_v1')
     monkeypatch.setattr(editorial,'MIN_SECONDS',20.)
     rows=[dict(text=t,start=10*i,end=10*i+9) for i,t in enumerate((
@@ -108,7 +108,17 @@ def test_complete_event_and_no_hard_coded_cues(monkeypatch):
     pick,context=sr.episodes(rows,[])[0]
     assert (pick['start'],pick['end'])==(0,2)
     assert not sr.episodes(rows,[pick])
-    assert not sr.independent(context,lambda *a:'{}')
+    log=tmp_path/'extra.json'
+    picks=sr.proposals(rows,[],log)
+    assert picks==[pick] and 'story_selection' not in pick
+    assert json.loads(log.read_text())[0]['approved_for_delivery'] is False
+    from publishing_experiment import choose_stories, selection_request
+    assert '亲自走访' in selection_request(rows,picks)[0]
+    assert '亲自走访' not in selection_request(rows,[dict(start=0,end=2)])[0]
+    def skip(prompt,schema):
+        return json.dumps(dict(candidate_0=dict(kind='skip',subject_sentence=0,event_sentence=0,detail_sentence=1)))
+    result=choose_stories(rows,picks,skip,tmp_path/'story.json')
+    assert result['selected']==[] and result['rejected']
     rows[3]['text']='但还有一个前提。'
     assert not sr.episodes(rows,[])
     rows[0]['text']='我假如去年去了一家工厂。'
@@ -129,8 +139,40 @@ def test_trial_never_changes_parent():
     state,row,parent=receipt()
     assert dispatch.original(state,row,[],set())==parent
     assert parent['failed'] and parent['source_quality_rejected']
-    assert not sr.enabled(state,'old',parent['production_failure_summary']['source_context'],parent['source_url']) or sr.DAILY
+    assert not sr.enabled(state,'old',parent['production_failure_summary']['source_context'],parent['source_url'])
     with pytest.raises(ValueError):dispatch.original(state,row,[],{'12345678912345'})
+
+
+def test_daily_still_requires_current_dispatch_and_verified_audio(monkeypatch):
+    state,_,parent=receipt()
+    ctx=parent['production_failure_summary']['source_context']
+    url=parent['source_url']
+    row=dict(slug='regular',source_url=url)
+    state['dispatched']=[row]
+    monkeypatch.setattr(sr,'DAILY',False)
+    assert not sr.enabled(state,'regular',ctx,url)
+    monkeypatch.setattr(sr,'DAILY',True)
+    assert sr.enabled(state,'regular',ctx,url)
+    assert not sr.enabled(state,'regular',dict(ctx,passed=False),url)
+    assert not sr.enabled(state,'regular',dict(ctx,source_sha256=''),url)
+    assert not sr.enabled(state,'regular',ctx,url+'2')
+    row.update(slug='ly-spoken-test',experiment_mother_sha256='a'*64)
+    assert not sr.enabled(state,'ly-spoken-test',ctx,url)
+    row.update(spoken_recovery_revision=sr.REVISION)
+    assert not sr.discovery_only(state,'ly-spoken-test')
+    row.update(spoken_discovery_only=True)
+    assert sr.discovery_only(state,'ly-spoken-test')
+    assert not sr.discovery_only(state,'regular')
+    assert sr.enabled(state,'ly-spoken-test',ctx,url)
+    assert not sr.enabled(state,'ly-spoken-test',dict(ctx,source_sha256='b'*64),url)
+    state['dispatched'].append(row.copy())
+    assert not sr.enabled(state,'ly-spoken-test',ctx,url)
+
+
+def test_other_occurrence_in_padding_cannot_authorize_change():
+    c,p=market()
+    p['obs'][0]['sv']='每周K线涨跌'
+    assert not sr.propose_spelling(c,list(sr.spellings(c)),p,'c'*64)[1]
 
 
 @pytest.mark.parametrize('reason',['accepted','failed_source','stale','published','withdrawn','paused','rights','not_final'])

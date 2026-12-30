@@ -260,6 +260,13 @@ def selection_request(cues, candidates):
         '细节必须提供实质性原因、经过或后续选择；“嗯、好呀、是吧”等主持人应和不是细节。'
         '没有这三项就kind=skip，其余编号填任意允许值。不输出摘录文本。\n'
         +json.dumps([dict(index=r['index'],sentences=r['sentences']) for r in rows],ensure_ascii=False))
+    events=[i for i,p in enumerate(candidates) if p.get('selection_method')=='continuous_experience_v1']
+    if events:
+        prompt=('候选编号'+json.dumps(events)+'请先辨别嘉宾实际做了什么、看到了什么，以及后来有何结果或领悟。'
+                '亲自走访、使用产品、向人提问等具体经历也可以是personal_story，无需发生交易或说出公司名称。'
+                '事件要选嘉宾实际行为的原句，细节另选实际观察、过程或由此得出的具体认识。'
+                '泛泛观点、假设、广告推销和他人经历不能冒充本人经历。若缺少经过、结果、关键条件或说话人不明，应skip。'
+                +prompt)
     return prompt, schema
 
 

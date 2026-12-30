@@ -118,7 +118,8 @@ def admit(rows, check=False):
             editorial_profile=fc.experiment.TREATMENT,output_layout=layout,
             experiment_selection_revision=fc.experiment.SELECTION_REVISION,
             experiment_mother_sha256=sha,experiment_parent_slug=parent['slug'],
-            recovery_origin_run_id=row['original_run'],spoken_recovery_revision=REVISION)
+            recovery_origin_run_id=row['original_run'],spoken_recovery_revision=REVISION,
+            spoken_discovery_only=row.get('discovery_only') is True)
         if not check:
             archive.send(state,entry)
         print('candidate' if check else 'sent',slug,entry.get('production_dispatch_run_id'),layout,flush=True)

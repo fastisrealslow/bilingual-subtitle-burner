@@ -244,7 +244,9 @@ def assess(rows, proof, audit, observations, call, *, conversational=False):
     if any(e.get('whole_quote') for e in evidence):
         guide+=('复听确认的是整个原句，包含前后关系。检查重复或起头语是否真会改变意思。'
                 '条件句中“一”可表示一旦，须能在原句指出完整的条件及后果。'
-                '如不改字即可连贯理解且没有另一种实质解释，判minor。条件或后果不明仍判material。')
+                '请先明确前文正在谈的人或事，再比较两种读法分别说了什么，不能只列读音或字面不同。'
+                '若区别仅在停顿、语气或是否强调，一般听众从上下句得到同一条件、同一后果和相同立场，'
+                '就不影响理解。实际给出的信息有多种实质解读、场景缺失或条件后果有疑问，仍须拦截。')
     data=json.loads(call(PROMPT+guide+json.dumps(packet,ensure_ascii=False),schema))
     if not isinstance(data,dict) or data.keys()!=packet['复核'].keys():
         return

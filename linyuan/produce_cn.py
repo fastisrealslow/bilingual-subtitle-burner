@@ -8274,12 +8274,16 @@ def main():
         and not args.dry_run and not args.only_reviewed_parts and not args.only_selected_parts
         and not os.environ.get('REPAIR_BVID') and publication_state.get('published')
         and spoken_recovery.enabled(publication_state,args.slug,source_report,os.environ.get('SOURCE_ORIGIN_URL','')))
+    only_experiences=speech_mode and spoken_recovery.discovery_only(publication_state,args.slug)
     if speech_mode:
         os.environ['LINYUAN_SPOKEN_VERIFIED']='1'
         try:
             cues,notes=spoken_recovery.verify(src,cues,work,source_report['source_sha256'],
                                              release_local_text_weights_for_asr)
             subtitle_changes.extend(notes)
+            if notes:
+                from batch_delivery import write_json
+                write_json(work/'selection_diagnostics_spelling.json',notes)
             print('[原声复核] 领域同音词经双模型与上下文交叉核对',len(notes),flush=True)
         except (ValueError,TypeError,KeyError,IndexError,AttributeError,ImportError,OSError,
                 RuntimeError,subprocess.SubprocessError) as problem:
@@ -8592,17 +8596,15 @@ def main():
                     if proposals:
                         print(f'[现场故事] 从原片问答以外找回{len(proposals)}组亲历候选，逐条核查',flush=True)
                     if speech_mode:
-                        def episode_call(prompt,schema):
-                            return llm([{'role':'user','content':prompt}],api_key,temperature=0,
-                                max_tokens=540,budget_sec=text_budget(120),response_schema=schema)
                         try:
                             extra_stories=spoken_recovery.proposals(cues,proposals+source_picks,
-                                episode_call,work/'speech_episodes.json')
+                                work/'selection_diagnostics_speech.json')
                             print('[原声复核] 连续亲历候选',[(p['start'],p['end']) for p in extra_stories],flush=True)
                         except (ValueError,KeyError,TypeError,IndexError,RuntimeError,OSError) as exc:
                             print('[原声复核] 补充回查不可用，保留原选题',type(exc).__name__,flush=True)
                             extra_stories=[]
-                story_candidates,excluded=story_selection_inputs(cues,proposals+source_picks+extra_stories,source_report,
+                candidates=extra_stories if only_experiences else proposals+source_picks+extra_stories
+                story_candidates,excluded=story_selection_inputs(cues,candidates,source_report,
                     os.environ.get('SOURCE_ORIGIN_URL',''),publication_state or {})
                 if archive_gap and (excluded or story_candidates!=source_picks):
                     raise VisualQualityError('指定补选已与发布记录重叠')
@@ -8639,6 +8641,8 @@ def main():
                         raise VisualQualityError(reason)
                     story_gap_input.require_selection(story_review,story_candidates,cues)
                     source_picks=selected_stories
+                elif only_experiences:
+                    source_picks=selected_stories
                 elif selected_stories:
                     if not args.only_selected_parts and not args.only_reviewed_parts:
                         from story_production_backups import plan
@@ -8652,6 +8656,8 @@ def main():
                     raise VisualQualityError('指定补选未通过独立现场审核，禁止回退') from exc
                 print('[实验选题] 未形成有效故事证据，保留正常质量路径：'+str(exc),flush=True)
         else:print('[实验选题] 母片不足20分钟，只能作为常规片，不计入长篇精选实验',flush=True)
+    if only_experiences and (profile()!=TREATMENT or not source_picks or source_picks!=story_review.get('selected')):
+        raise VisualQualityError('没有新的连续亲历选段通过原文及历史审核，不重试已尝试过的常规稿')
     if archive_gap and (profile()!=TREATMENT or not source_picks or source_picks!=story_review.get('selected')):
         raise VisualQualityError('指定补选缺少有效现场选题，禁止回退')
     if profile()==TREATMENT and not any(p.get('story_selection') for p in source_picks):
