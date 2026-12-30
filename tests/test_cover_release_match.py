@@ -36,3 +36,13 @@ def test_recent_blocked_covers_only_from_existing_unpublished_queue():
     assert not recent_identity_repairs([],stock,1767225605)
     proof['source_identity']['cosine_score']=.45
     assert not recent_identity_repairs(jobs,stock,1767225605)
+
+
+def test_native_crop_rounding_does_not_require_a_second_cut():
+    assert p.full_scene_pixels(1280,720,'')
+    assert p.full_scene_pixels(1290,726,'crop=1290:726:174:0')
+    assert p.full_scene_pixels(984,554,'delogo=x=920:y=6:w=12:h=22,crop=984:554:258:0')
+    assert not p.full_scene_pixels(1290,726,'')
+    assert not p.full_scene_pixels(1290,726,'pad=1290:726:0:0')
+    assert not p.full_scene_pixels(1290,726,'crop=1300:726:0:0')
+    assert not p.full_scene_pixels(1420,726,'crop=1420:726:0:0')

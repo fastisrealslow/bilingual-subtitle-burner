@@ -117,11 +117,33 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                     source_duration=duration,source_url=request.get('source_url'),retained_only=True,
                     allow_editorial_fallback=old_proof.get('style') in ('dark','light'))
             except producer.VisualQualityError as exc:
-                if retry_real:raise
                 if re.search(r'超时|timeout|不可用|未安装|下载失败|缺少依赖|Traceback',str(exc),re.I):
                     raise
-                proof=dict(old_proof)
-                result.update(outcome='retained_verified_fallback',reason=str(exc))
+                if retry_real:
+                    # Reuse the production portrait fallback only after the actual
+                    # video passes identity checks and all retained scenes fail.
+                    from portrait_library import render,bind,KIND
+                    if (not old_proof.get('automatic_cover_policy') or old_proof.get('style')!='scene'
+                            or not fc.final_person_verified(row,delivery=True)):
+                        raise
+                    proof=render(out,reference,source_sha,row['title'],str(exc),producer.select_verified_cover_face)
+                    if not proof:raise
+                    row.update(cover_style='scene',cover_proof=proof,cover_person_image_verified=True)
+                    bind(row)
+                    if (row.get('cover_person_image_source')!=KIND or not fc.eligible_person_cover(row)
+                            or fc.artifact_cover_error(row,work)):
+                        raise ValueError('资料人像未通过库存身份及封面核对')
+                    for name in (out.name,proof['feed_preview'],proof['thumbnail']):
+                        asset=work/name
+                        if (asset.parent!=work or asset.is_symlink() or not asset.is_file()
+                                or (directory/name).is_symlink()):
+                            raise ValueError('Unsafe portrait asset')
+                        shutil.copyfile(asset,directory/name)
+                    result.update(outcome='retained_verified_fallback',reason=str(exc),
+                                  new_cover_sha256=proof['sha256'],source_kind=KIND)
+                else:
+                    proof=dict(old_proof)
+                    result.update(outcome='retained_verified_fallback',reason=str(exc))
             else:
                 proof=json.loads(Path(str(out)+'.proof.json').read_text())
                 validate_candidate(out,proof,style,segments)

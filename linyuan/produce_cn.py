@@ -4545,6 +4545,14 @@ def wrap_cover_title(title, chars_per_line, max_lines=3):
     return lines
 
 
+def full_scene_pixels(width,height,video_filter):
+    """A chroma-aligned native crop can be <2 pixels shy of exact 16:9."""
+    if width*9==height*16:return True
+    if not video_filter or abs(width*9-height*16)>18:return False
+    return bool(re.fullmatch(r'(?:delogo=x=\d+:y=\d+:w=\d+:h=\d+,)*'
+                             rf'crop={width}:{height}:\d+:\d+',video_filter))
+
+
 def schedulable_cover_face(proof):
     """Use the same identity floor as retained_person_cover on the actual crop."""
     score=proof.get('cosine_score')
@@ -4965,7 +4973,8 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                     except ValueError:
                         # Another shot's overlay must not discard an already
                         # clean original 16:9 frame. All scene checks still run.
-                        if (proposal_attempt or has_source_text or has_qr or w*9!=h*16
+                        if (proposal_attempt or has_source_text or has_qr
+                                or not full_scene_pixels(w,h,video_filter)
                                 or w<960 or h<540 or border_marks):
                             raise
                         x,y,cw,ch=0,0,w,h
