@@ -29,7 +29,7 @@ def test_keep_top_and_avoid_old_titles():
 def test_one_bad_frame_blocks_new_plan():
     for f in ([],[FACE,FACE],[FACE[:4]]):
         assert not windows(f)
-    for i,value in [(1,-50),(0,-1),(5,77),(6,445),(8,float('nan')),(9,135),(12,442),(13,521)]:
+    for i,value in [(1,-50),(0,-1),(5,77),(6,445),(8,1150),(8,float('nan')),(9,135),(12,442),(13,521)]:
         f=FACE.copy()
         f[i]=value
         assert not windows([f])
@@ -77,3 +77,22 @@ def test_retry_requires_same_shots_and_failed_receipt():
         result[key]=value
         assert not retry()
         result[key]=before
+
+
+def test_per_frame_landmarks_and_missing_decode():
+    shot=(120,0,800,555)
+    def check(g,total=3,zones=()):
+        return camera.verify_track(iter([[FACE],g,[FACE]]),total,1280,720,shot,zones)
+    assert check([FACE])['frames']==3
+    assert check([FACE])['minimum_mouth_margin_px']==200
+    assert not check([FACE])['final_quality_approved']
+    for g in ([],[FACE,FACE]):
+        with pytest.raises(ValueError):check(g)
+    with pytest.raises(ValueError):check([FACE],total=4)
+    with pytest.raises(ValueError):check([FACE],zones=[(420,110,65,95)])
+    shifted=FACE.copy()
+    shifted[0]=120
+    for i in (4,6,8,10,12):shifted[i]-=230
+    shifted[8]=119
+    assert camera.intact(shifted,1280,720)
+    with pytest.raises(ValueError):check([shifted])

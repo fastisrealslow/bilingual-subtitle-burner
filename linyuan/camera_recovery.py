@@ -173,6 +173,15 @@ def propose(src,work,source,width,height,lo,hi,detect,has_text,logos,headroom,vi
             save()
             if sum(r['close_up'] for r in record['attempts'])>=4:break
             continue
+        if track.get('close_up'):
+            from close_camera import scan
+            try:
+                track['dense_check']=scan(src,lo,hi,width,height,box,zones,detect())
+            except ValueError as exc:
+                row['reason']=str(exc)
+                save()
+                return
+            row['dense_check']=track['dense_check']
         row['selected']=True
         save()
         proof=dict(version=1,source_start=lo,source_end=hi,source_resolution=[width,height],

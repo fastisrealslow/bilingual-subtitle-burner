@@ -3061,6 +3061,8 @@ def check_native_headroom(path, width, height, *, close_up=False):
             seen += 1
             if y < .20*h or y+h > height-.04*h or x<0 or x+w>width:
                 raise VisualQualityError('选段主脸贴边或头顶余量不足，重新取景')
+        if close_up and seen!=int(cap.get(cv2.CAP_PROP_FRAME_COUNT)):
+            raise VisualQualityError('近景复核解码不完整')
         if not seen:
             raise VisualQualityError('选段缺少主脸余量证据')
     finally:

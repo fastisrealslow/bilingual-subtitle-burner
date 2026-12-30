@@ -1,7 +1,7 @@
 """Measured close-ups for rejected live shots. All coordinates are source pixels."""
 import math
 
-DAILY = False
+DAILY = True
 
 
 def intact(face,width,height,zones=()):
@@ -13,10 +13,60 @@ def intact(face,width,height,zones=()):
             or not max(ey,fy)<ny<min(ly,ry) or fx-ex<.12*w or rx-lx<.09*w):
         return False
     for u,v in zip(face[4:14:2],face[5:14:2]):
-        if not (.10*w<=u<=width-.10*w and y+.16*h<=v<=y+.9*h):return False
+        if not (x-.10*w<=u<=x+1.10*w and .10*w<=u<=width-.10*w
+                and y+.16*h<=v<=y+.9*h):return False
         if any(a-.12*w<=u<=a+c+.12*w and b-.102*h<=v<=b+d+.102*h
                for a,b,c,d in zones):return False
     return True
+
+
+def fits(face,box):
+    """Check the real crop coordinates, including a nose outside a profile box."""
+    x,y,w,h=box
+    shifted=list(face[:14])
+    for i in (0,4,6,8,10,12):
+        shifted[i]-=x
+        shifted[i+1]-=y
+    return intact(shifted,w,h)
+
+
+def verify_track(groups,count,width,height,box,zones):
+    """Evaluate every decoded original frame against the chosen output window."""
+    seen=0
+    margin=height
+    for people in groups:
+        seen+=1
+        if len(people)!=1:
+            raise ValueError(f'近景原片第{seen}帧无法唯一定位人物')
+        face=people[0]
+        if not intact(face,width,height,zones) or not fits(face,box):
+            raise ValueError(f'近景原片第{seen}帧五官与画框或清理区冲突')
+        margin=min(margin,box[1]+box[3]-max(face[11],face[13]))
+    if not count or seen!=count:
+        raise ValueError('近景原片解码不完整')
+    return dict(frames=seen,minimum_mouth_margin_px=round(margin,2),final_quality_approved=False)
+
+
+def scan(src,lo,hi,width,height,box,zones,detect):
+    """Run only for an otherwise successful close-up, before writing captions."""
+    import cv2
+    cap=cv2.VideoCapture(str(src))
+    try:
+        fps=cap.get(cv2.CAP_PROP_FPS)
+        if not 1<=fps<=60 or not cap.set(cv2.CAP_PROP_POS_MSEC,lo*1000):
+            raise ValueError('近景原片无法按时间定位')
+        count=round((hi-lo)*fps)
+        scale=min(1,960/width)
+        def frames():
+            for _ in range(count):
+                ok,im=cap.read()
+                if not ok or im.shape[:2]!=(height,width):return
+                if scale<1:im=cv2.resize(im,(960,round(height*scale)))
+                faces=detect(im)
+                yield [] if faces is None else [[float(v)/scale for v in f[:14]] for f in faces]
+        return dict(fps=fps,**verify_track(frames(),count,width,height,box,zones))
+    finally:
+        cap.release()
 
 
 def corners(width,height,marks):
@@ -79,6 +129,7 @@ def shots(width,height,marks,samples,edges,coverage,record):
                 x=edge
         if (x,w,h) in seen:continue
         seen.add((x,w,h))
+        if not all(fits(f,(x,0,w,h)) for f in faces):continue
         active=[z for z in zones if z[0]<x+w and z[0]+z[2]>x]
         info['eligible']=True
         yield (x,0,w,h),0,dict(close_up=True,samples=len(samples),people=len(faces),faces=len(faces),
