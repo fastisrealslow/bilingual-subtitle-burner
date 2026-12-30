@@ -156,17 +156,35 @@ def test_daily_still_requires_current_dispatch_and_verified_audio(monkeypatch):
     assert not sr.enabled(state,'regular',dict(ctx,passed=False),url)
     assert not sr.enabled(state,'regular',dict(ctx,source_sha256=''),url)
     assert not sr.enabled(state,'regular',ctx,url+'2')
-    row.update(slug='ly-spoken-test',experiment_mother_sha256='a'*64)
-    assert not sr.enabled(state,'ly-spoken-test',ctx,url)
+    slug=dispatch.digest_slug('a'*64)
+    row.update(slug=slug,experiment_mother_sha256='a'*64)
+    assert not sr.enabled(state,slug,ctx,url)
     row.update(spoken_recovery_revision=sr.REVISION)
-    assert not sr.discovery_only(state,'ly-spoken-test')
+    assert not sr.discovery_only(state,slug)
     row.update(spoken_discovery_only=True)
-    assert sr.discovery_only(state,'ly-spoken-test')
+    assert sr.discovery_only(state,slug)
     assert not sr.discovery_only(state,'regular')
-    assert sr.enabled(state,'ly-spoken-test',ctx,url)
-    assert not sr.enabled(state,'ly-spoken-test',dict(ctx,source_sha256='b'*64),url)
+    assert sr.enabled(state,slug,ctx,url)
+    assert not sr.enabled(state,slug,dict(ctx,source_sha256='b'*64),url)
     state['dispatched'].append(row.copy())
-    assert not sr.enabled(state,'ly-spoken-test',ctx,url)
+    assert not sr.enabled(state,slug,ctx,url)
+
+
+def test_existing_service_retry_requires_the_actual_receipt():
+    from publishing_experiment import digest
+    revision=sr.REVISION-1
+    sha='f'*64
+    slug='ly-spoken-'+digest([revision,sha])[:16]
+    row=dict(slug=slug,source_url='origin',experiment_mother_sha256=sha,
+             spoken_recovery_revision=revision,spoken_discovery_only=True)
+    state=dict(published={'r':{}},dispatched=[row])
+    source=dict(passed=True,source_sha256=sha)
+    assert sr.enabled(state,slug,source,'origin') and sr.discovery_only(state,slug)
+    row.update(spoken_recovery_revision=sr.REVISION)
+    assert not sr.enabled(state,slug,source,'origin')
+    row['spoken_recovery_revision']=revision
+    row['experiment_mother_sha256']='d'*64
+    assert not sr.enabled(state,slug,dict(source,source_sha256='d'*64),'origin')
 
 
 def test_repeated_reference_needs_four_matching_antecedents_and_actions():

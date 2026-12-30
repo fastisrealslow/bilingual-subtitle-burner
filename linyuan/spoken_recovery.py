@@ -11,6 +11,16 @@ DAILY = False
 REVISION = 3
 
 
+def bound_receipt(row):
+    """A scheduled retry retains its original revision and source identity."""
+    from publishing_experiment import digest
+    revision=row.get('spoken_recovery_revision')
+    sha=row.get('experiment_mother_sha256')
+    return (type(revision) is int and 1<=revision<=REVISION
+            and isinstance(sha,str) and re.fullmatch('[0-9a-f]{64}',sha)
+            and row.get('slug')=='ly-spoken-'+digest([revision,sha])[:16])
+
+
 def enabled(state, slug, source, url):
     if (not source or source.get('passed') is not True or not url or not slug
             or not state or not state.get('published')
@@ -26,8 +36,7 @@ def enabled(state, slug, source, url):
         return False
     digest=row.get('experiment_mother_sha256')
     if slug.startswith('ly-spoken-'):
-        return (row.get('spoken_recovery_revision') == REVISION
-                and digest == source['source_sha256'])
+        return bound_receipt(row) and digest == source['source_sha256']
     return DAILY and (not digest or digest == source['source_sha256'])
 
 
@@ -321,5 +330,5 @@ def proposals(cues, existing, path):
 def discovery_only(state,slug):
     """The bounded archive retry need not reproduce exhausted ordinary drafts."""
     return slug.startswith('ly-spoken-') and any(
-        r.get('slug')==slug and r.get('spoken_recovery_revision')==REVISION
+        r.get('slug')==slug and bound_receipt(r)
         and r.get('spoken_discovery_only') is True for r in state.get('dispatched',[]))
