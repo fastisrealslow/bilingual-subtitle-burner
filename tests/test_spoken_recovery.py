@@ -169,6 +169,33 @@ def test_daily_still_requires_current_dispatch_and_verified_audio(monkeypatch):
     assert not sr.enabled(state,'ly-spoken-test',ctx,url)
 
 
+def test_speaker_alternatives_must_remain_audible_and_undecided():
+    q='我记得是城东还是城西的那家餐馆。'
+    why='「城东还是城西」是本人不确定，不影响整体论述。'
+    issue=dict(quote=q,reason=why,sentence_id=0)
+    rows=[dict(start=40.,end=54.,text=q)]
+    obs=approval_case()[-1]
+    for row in obs:
+        row.update(sv=q,para=q)
+    def route(reason=why):
+        return sr.colloquial(rows,(0,len(q)),dict(issue,reason=reason),obs)
+    assert route()['speech_pattern']=='explicit_alternatives'
+    assert not route(why+'可能识别成另一个地名')
+    assert not route(why.replace('不影响整体论述','影响事实归属'))
+    obs[1]['sv']='我记得是城东的那家餐馆。'
+    assert not route()
+
+
+def test_use_full_sentence_when_display_cue_splits_word():
+    rows=[dict(start=n*2,end=n*2+2,text=t) for n,t in enumerate(
+        ('我们当时在看股票。','记得一个板块，','不少股票当时吵得很厉','害。','当时市场在炒作。'))]
+    assert sr.spelling_window(rows,2)==(1,4)
+    rows[3]['end']=45
+    assert sr.spelling_window(rows,2)==(2,4)
+    rows[3].update(end=8,text='害。后来如何？')
+    assert sr.spelling_window(rows,2)==(2,4)
+
+
 def test_other_occurrence_in_padding_cannot_authorize_change():
     c,p=market()
     p['obs'][0]['sv']='每周K线涨跌'

@@ -241,6 +241,9 @@ def assess(rows, proof, audit, observations, call, *, conversational=False):
                '不要把初审猜测的替换词当作说话人实际说过的话。两处原话本身能明确交代两边的事实，'
                '且含混的引入语不改变任何事实时，属于口头衔接问题。只有时间词而缺少对应事实、'
                '对比方向不确定或有任何冲突，仍须拦截。理由须说明两边各在说什么。')
+    if any(e.get('speech_pattern')=='explicit_alternatives' for e in evidence):
+        guide+=('请区分说话人自己保留的两种可能和字幕认错实体。字幕必须完整保留两项及不确定语气，'
+                '不得自行选定。若哪一项为真会改变事实归属、对象或结论，仍须判material。')
     if any(e.get('whole_quote') for e in evidence):
         guide+=('复听确认的是整个原句，包含前后关系。检查重复或起头语是否真会改变意思。'
                 '条件句中“一”可表示一旦，须能在原句指出完整的条件及后果。'

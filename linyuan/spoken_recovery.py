@@ -38,6 +38,23 @@ def colloquial(rows, span, item, observations):
     from transcript_review_evidence import AUDIO_ACCESS_CLAIM
     q, why = item['quote'], item['reason']
     terms = LITERAL.findall(why)
+    # Distinguish the speaker explicitly recalling two possibilities from
+    # an ASR system unsure which of two spellings to put in a caption.
+    # Neither alternative may be substituted, chosen or removed.
+    if (len(terms)==1 and q.count(terms[0])==1 and len(q)<=96
+            and re.fullmatch(r'[一-鿿]{2,10}还是(?:什么)?[一-鿿]{2,10}',terms[0])
+            and re.search('说话者自己|本人不确定|自己不确定|记忆模糊|记不清',why)
+            and re.search('不影响(?:整体|核心|主要|理解|原意)',why)
+            and not re.search('识别|听错|转写|同音|近音|漏字|错字|张冠李戴|可能影响|影响事实',why)
+            and not re.search('买|卖|增持|减持|涨|跌|药|剂量|金额|比例|否定|立场|风险|不记得|不是|没|并非|从未',q+why)
+            and not re.search('[0-9零〇一二两三四五六七八九十百千万亿%％]',terms[0])
+            and not AUDIO_ACCESS_CLAIM.search(why) and not CONTRADICTION.search(why)):
+        term=terms[0]
+        memory=re.search(r'(?:我记得是|我记得好像是|我印象中是|我记不清是)'+re.escape(term),q)
+        if memory:
+            proof=aligned(rows,span,item,memory[0],observations)
+            if proof and proof['exact']==4:
+                return dict(proof,speech_pattern='explicit_alternatives')
     if (not terms or not terms[0] or q.count(terms[0]) != 1 or len(q) > 80
             or not re.search(r'口吃|口头|口语|结巴|重复|结舌|多余|语气词',why)
             or AUDIO_ACCESS_CLAIM.search(why) or CONTRADICTION.search(why)
@@ -91,6 +108,22 @@ def sound_form(text):
     return re.sub(r'[\W_]', '', text).upper().replace('得很','的很')
 
 
+def spelling_window(cues,i):
+    # A display line may split the last word of a longer sentence. Decode
+    # that entire sentence once, so the decoder hears the subject as well.
+    end=min(len(cues),i+2)
+    if (i+1<len(cues) and not re.search('[。！？!?]$',cues[i]['text'])
+            and re.fullmatch(r'[^。！？!?]{1,3}[。！？!?]',cues[i+1]['text'])):
+        start=i
+        while (start>0 and i-start<5 and not re.search('[。！？!?]$',cues[start-1]['text'])
+                and cues[start]['start']-cues[start-1]['end']<2):
+            start-=1
+        if ((start==0 or re.search('[。！？!?]$',cues[start-1]['text']))
+                and cues[end-1]['end']-cues[start]['start']<=21):
+            return start,end
+    return i,end
+
+
 def propose_spelling(cues, candidates, evidence, sha):
     if (evidence.get('sha')!=sha or not re.fullmatch('[0-9a-f]{64}',sha or '')
             or not re.fullmatch('[0-9a-f]{64}',evidence.get('pcm',''))
@@ -99,15 +132,15 @@ def propose_spelling(cues, candidates, evidence, sha):
     result = deepcopy(cues)
     notes = []
     for i,at,before,after,target,variant in candidates:
-        j = min(len(cues),i+2)
-        pair = _pair([o for o in evidence['obs'] if o['i']==i and o.get('sentence_end')==j],
-                     cues[i:j],round(cues[-1]['end']*16000))
+        start,j=spelling_window(cues,i)
+        pair = _pair([o for o in evidence['obs'] if o['i']==start and o.get('sentence_end')==j],
+                     cues[start:j],round(cues[-1]['end']*16000))
         if not pair:
             continue
         # Reject any window containing a second occurrence, missing sound,
         # or no evidence for the preferred spelling from either decoder.
         heard = [[sound_form(row[k]) for k in ('sv','para')] for row in pair]
-        local = sound_form(''.join(row['text'] for row in cues[max(0,i-3):min(len(cues),j+3)]))
+        local = sound_form(''.join(row['text'] for row in cues[max(0,start-3):min(len(cues),j+3)]))
         if (local.count(variant)!=1 or target in local
                 or any(not any(target in s for s in window) for window in heard)
                 or any(s.count(target)+s.count(variant)!=1 for window in heard for s in window)):
@@ -143,7 +176,7 @@ def verify(src,cues,work,sha,release):
     candidates=list(spellings(cues))
     if not candidates or len(candidates)>8:
         return cues,[]
-    indices=[(i,min(len(cues),i+2),True) for i in dict.fromkeys(p[0] for p in candidates)]
+    indices=list(dict.fromkeys((*spelling_window(cues,p[0]),True) for p in candidates))
     evidence=_observe_windows(src,cues,indices,work,sha,release)
     return propose_spelling(cues,candidates,evidence,sha)
 
