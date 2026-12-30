@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Match approved native field footage snapgeo1, active release reserve and accepted hash
+      - name: Match approved native field footage snapgeo2, active release reserve and accepted hash
         run: |
           PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
           import json,time
