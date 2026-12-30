@@ -26,12 +26,21 @@ def original(state, row, seeds, held):
         raise ValueError('Expected a terminal production failure')
     url=parent['source_url']
     sha=row['source_sha256']
-    ctx=(parent.get('production_failure_summary') or {}).get('source_context') or {}
+    # The legacy ledger uses source_quality_rejected even for a failed
+    # *render*. Require the final zero-delivery receipt and its positive
+    # original media check before testing eligibility for a new child.
+    report=parent.get('production_failure_summary') or {}
+    ctx=report.get('source_context') or {}
+    if (report.get('slug')!=parent['slug'] or report.get('run_id')!=row['latest_run']
+            or type(report.get('accepted')) is not int or report['accepted']!=0
+            or not report.get('artifact_id') or ctx.get('passed') is not True
+            or ctx.get('source_url')!=url or parent.get('source_version_unresolved')):
+        raise ValueError('No definitive zero-delivery production receipt')
     if (not re.fullmatch('[0-9a-f]{64}',sha) or ctx.get('source_sha256')!=sha
             or parent.get('production_dispatch_run_id')!=row['latest_run']
             or parent['slug'] in state['published'] or parent.get('publication_quarantined')
             or parent.get('diagnostic_only') or parent.get('experiment_parent_slug')
-            or not archive.allowed(dict(parent,failed=False),seeds,held)):
+            or not archive.allowed(dict(parent,failed=False,source_quality_rejected=False),seeds,held)):
         raise ValueError('Source, run or admission evidence mismatch')
     return parent
 
