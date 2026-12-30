@@ -135,6 +135,29 @@ def receipt():
     return dict(published={'x':{}},dispatched=[parent]),row,parent
 
 
+def test_only_failed_portrait_shots_can_try_a_native_wide_slot():
+    sha='a'*64
+    task=dict(spoken_discovery_only=True,failed=True,experiment_mother_sha256=sha,
+              production_dispatch_run_id=17,output_layout='portrait',
+              production_failure_summary=dict(run_id=17,accepted=0))
+    selected=dict(selection_method='continuous_experience_v1',story_selection={'version':1})
+    batch=dict(source_context=dict(passed=True,source_sha256=sha,resolution=dict(width=1920,height=1080)),
+               accepted=0,rejected=[dict(category='framing')])
+    def check(n=1):
+        return dispatch.wide_retry([task],sha,dict(landscape=n),lambda row,i:
+            dict(batch_report=batch,story_selection=dict(selected=[selected])))
+    assert check() and not check(0)
+    task['failed']=False
+    assert not check()
+    task.update(failed=True,output_layout='landscape')
+    assert not check()
+    task['output_layout']='portrait'
+    batch['accepted']=1
+    assert not check()
+    batch.update(accepted=0,rejected=[dict(category='asr_transcript')])
+    assert not check()
+
+
 def test_trial_never_changes_parent():
     state,row,parent=receipt()
     assert dispatch.original(state,row,[],set())==parent

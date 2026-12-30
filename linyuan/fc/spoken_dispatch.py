@@ -45,6 +45,40 @@ def original(state, row, seeds, held):
     return parent
 
 
+def wide_retry(related,sha,needs,read=archive.download):
+    """One same-source recovery may use an open native landscape slot.
+
+    Require the previous job's actual failed cut proofs. Never change the
+    layout of a pending task or mark the old failure as an accepted video.
+    """
+    if not needs.get('landscape'):
+        return False
+    previous=[e for e in related if e.get('spoken_discovery_only')
+              and e.get('experiment_mother_sha256')==sha]
+    if not previous or any(e.get('output_layout')=='landscape' for e in previous):
+        return False
+    last=max(previous,key=lambda e:e.get('ts',0))
+    run=last.get('production_dispatch_run_id')
+    summary=last.get('production_failure_summary') or {}
+    if (last.get('output_layout')!='portrait' or not last.get('failed') or not run
+            or last.get('source_check_retry_after') or last.get('publication_quarantined')
+            or summary.get('run_id')!=run or summary.get('accepted')!=0):
+        return False
+    report=read(last,run)
+    batch=report['batch_report']
+    source=batch['source_context']
+    rejected=batch.get('rejected',[])
+    size=source.get('resolution') or {}
+    selected=report['story_selection'].get('selected') or []
+    return bool(source.get('source_sha256')==sha and source.get('passed') is True
+        and size.get('width',0)>size.get('height',0)>=720
+        and not batch.get('retryable') and batch.get('accepted')==0 and not batch.get('accepted_finals')
+        and selected and len(rejected)==len(selected)
+        and all(r.get('category')=='framing' for r in rejected)
+        and all(p.get('selection_method')=='continuous_experience_v1' and p.get('story_selection')
+                for p in selected))
+
+
 def evidence(plan):
     if type(plan)!=list or not 1<=len(plan)<=fc.MAX_ACTIVE_SOURCES:
         raise ValueError('Expected one bounded batch')
@@ -109,6 +143,11 @@ def admit(rows, check=False):
             left.append(row)
             continue
         layout=parent.get('output_layout')
+        if row.get('wide_recovery'):
+            if not row.get('discovery_only') or not wide_retry(group,sha,needs):
+                print('excluded',slug,'no verified need for a landscape recovery')
+                continue
+            layout='landscape'
         if not needs.get(layout):
             layout='landscape' if needs['landscape'] else 'portrait'
         entry={k:parent[k] for k in ('video_id','source_url','title','source','author','speech_date_context','publish_time')
