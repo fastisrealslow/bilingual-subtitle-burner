@@ -1,0 +1,142 @@
+"""Re-run failed archive receipts through normal live production, once per revision."""
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+
+import index as fc
+import story_gap_dispatch as archive
+from spoken_recovery import REVISION
+
+PLAN=Path(__file__).with_name('spoken_batch.json')
+
+
+def digest_slug(sha):
+    return 'ly-spoken-'+fc.experiment.digest([REVISION,sha])[:16]
+
+
+def original(state, row, seeds, held):
+    if not state.get('published'):
+        raise ValueError('Missing live publication history')
+    latest={e['slug']:e for e in fc._latest_dispatches(state)}
+    parent=latest.get(row['slug'])
+    if not parent or not parent.get('failed') or parent.get('failure_stage') not in ('editorial-or-render','quality-service'):
+        raise ValueError('Expected a terminal production failure')
+    url=parent['source_url']
+    sha=row['source_sha256']
+    ctx=(parent.get('production_failure_summary') or {}).get('source_context') or {}
+    if (not re.fullmatch('[0-9a-f]{64}',sha) or ctx.get('source_sha256')!=sha
+            or parent.get('production_dispatch_run_id')!=row['latest_run']
+            or parent['slug'] in state['published'] or parent.get('publication_quarantined')
+            or parent.get('diagnostic_only') or parent.get('experiment_parent_slug')
+            or not archive.allowed(dict(parent,failed=False),seeds,held)):
+        raise ValueError('Source, run or admission evidence mismatch')
+    return parent
+
+
+def evidence(plan):
+    if type(plan)!=list or not 1<=len(plan)<=fc.MAX_ACTIVE_SOURCES:
+        raise ValueError('Expected one bounded batch')
+    seeds,held=archive.catalog()
+    state=fc.load_state()
+    validated=[]
+    for row in plan:
+        if any(type(row[k])!=int or row[k]<=0 for k in ('original_run','latest_run')):
+            raise ValueError('Invalid run identifier')
+        parent=original(state,row,seeds,held)
+        run_id=row['original_run']
+        run=fc.gh('GET',f'/actions/runs/{run_id}')
+        if (run['head_branch']!='main' or run['conclusion']!='failure' or run['status']!='completed'
+                or run['display_title']!='中文源出片 · '+parent['slug']
+                or run['path'].split('@')[0]!='.github/workflows/'+fc.WF_PRODUCE):
+            raise ValueError('Not a failed main producer')
+        report=archive.download(parent,run_id)['batch_report']
+        n=sum(r.get('category')=='asr_transcript' for r in report['rejected'])
+        if (report['source_context']['source_sha256']!=row['source_sha256']
+                or report['accepted']!=0 or report.get('accepted_finals')
+                or report['experiment_production']['requested']!=fc.experiment.TREATMENT
+                or n!=row['objections'] or not n and not row.get('control')):
+            raise ValueError('Archive receipt mismatch')
+        print('verified',parent['slug'],n,digest_slug(row['source_sha256']),flush=True)
+        validated.append(row)
+    return validated
+
+
+def admit(rows, check=False):
+    seeds,held=archive.catalog()
+    state=fc.load_state()
+    if not fc.publisher_code_is_current():
+        raise RuntimeError('Dispatch code has changed')
+    inventory=json.loads(fc.gh('GET','/contents/'+fc.SOURCE_INVENTORY_KEY+'?ref=main',raw=True))
+    ready=fc.source_inventory(state,inventory)
+    if (not ready.get('inventory_fresh') or not ready.get('week_reserve')
+            or not fc.experiment.production_preparing() or sum(ready['ordinary_ready'].values())<fc.MAX_PUBLISH_PER_DAY):
+        raise RuntimeError('Need fresh inventory and ordinary reserve')
+    active=[run for status in ('queued','in_progress') for run in
+        fc.gh('GET',f'/actions/workflows/{fc.WF_PRODUCE}/runs?status={status}&per_page=100')['workflow_runs']]
+    names={r['display_title'].split(' · ')[-1] for r in active}
+    needs=fc.treatment_replenishment_deficits(ready,state,active,time.time())
+    room=min(fc.MAX_ACTIVE_SOURCES-len(active),sum(needs.values()))
+    known={e['slug'] for e in state['dispatched']}
+    left=[]
+    for row in rows:
+        sha=row['source_sha256']
+        slug=digest_slug(sha)
+        if slug in known:
+            print('registered',slug)
+            continue
+        parent=original(state,row,seeds,held)
+        url=parent['source_url']
+        group=archive.related(state,url,sha)
+        if (slug in names or any(e['slug'] in names or e.get('uploading') or e.get('source_check_retry_after')
+                or e.get('publication_quarantined') or not e.get('failed') for e in group)
+                or any(a['slug'] in {e['slug'] for e in group} or
+                   any(p.get('source_sha256')==sha for p in a['parts']) for a in inventory['artifacts'])):
+            print('excluded',slug,'another receipt for this source')
+            continue
+        if room<=0:
+            left.append(row)
+            continue
+        layout=parent.get('output_layout')
+        if not needs.get(layout):
+            layout='landscape' if needs['landscape'] else 'portrait'
+        entry={k:parent[k] for k in ('video_id','source_url','title','source','author','speech_date_context','publish_time')
+               if k in parent}
+        entry.update(slug=slug,key=slug,asset_url=url,ts=int(time.time()),delay_hours=0,
+            required_presentation_version=2,production_rules_version=fc.PRODUCTION_RULES_VERSION,
+            editorial_profile=fc.experiment.TREATMENT,output_layout=layout,
+            experiment_selection_revision=fc.experiment.SELECTION_REVISION,
+            experiment_mother_sha256=sha,experiment_parent_slug=parent['slug'],
+            recovery_origin_run_id=row['original_run'],spoken_recovery_revision=REVISION)
+        if not check:
+            archive.send(state,entry)
+        print('candidate' if check else 'sent',slug,entry.get('production_dispatch_run_id'),layout,flush=True)
+        known.add(slug)
+        fc.experiment.consume_production_need(needs,layout)
+        room-=1
+    return left
+
+
+def main(check=True):
+    plan=evidence(json.loads(PLAN.read_text())['sources'])
+    if check:
+        print('held',len(admit(plan,True)))
+        return
+    if (os.environ['GITHUB_REPOSITORY']!=fc.REPO or os.environ['GITHUB_REF']!='refs/heads/main'
+            or os.environ['GITHUB_EVENT_NAME']!='push'):
+        raise RuntimeError('Requires trusted main batch')
+    for _ in range(8):
+        result=fc.run_with_lease('dispatch',lambda:admit(plan))
+        if isinstance(result,list):
+            plan=result
+        if not plan:
+            return
+        print('Waiting outside lease for production capacity',len(plan),flush=True)
+        time.sleep(90)
+    raise RuntimeError('Some requests still waiting for normal capacity')
+
+
+if __name__=='__main__':
+    main(sys.argv[1:]!=['--send'])

@@ -89,6 +89,9 @@ def restore(evidence, work, *, titles_only=False):
             for name in ('recognition.json','aligned.json'):
                 if (partial/name).is_file():shutil.copy2(partial/name,target/name)
             print('恢复未完成的转写断点；完整音频覆盖检查通过前不作为字幕或合格成片')
+    if work.parent.name.startswith('ly-spoken-'):
+        print('原声重评仅复用转写，不恢复选段和文案')
+        return copied
     # Never restore source/identity approvals, final outputs or delivery metadata.
     # Every cache below is revalidated by the existing production functions.
     # Reuse only completed caption boundary suggestions. The current producer
@@ -143,6 +146,7 @@ def main():
                 return
             raise ValueError('需要唯一的失败母片证据')
         if restore(reports[0].parent,args.work) is False:return
+        if args.work.parent.name.startswith('ly-spoken-'):return
         # Run 801's preferred editorial artifact retained ASR but omitted every
         # validated copywrite file. The full debug artifact still has them.
         # Supplement titles only; don't replace current ASR or quality evidence.

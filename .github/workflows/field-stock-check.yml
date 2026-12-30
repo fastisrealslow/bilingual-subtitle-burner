@@ -15,26 +15,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Match official inventory, active release reserve and accepted hash
+      - name: Read the actual ASR batch, failed producer, stock and available field seats
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PYTHONPATH: linyuan:linyuan/fc
         run: |
-          PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
-          import json,time
-          import index as fc
-          import production_status as ps
-          st,inv=[json.load(open('linyuan/.automation/'+n+'.json')) for n in ['fc_state','source_inventory']]
-          ready=set()
-          stock=fc.source_inventory(st,inv,ready_parts=ready)
-          w=stock.get('week_reserve',{})
-          print('stock',inv['updated_at'],len(inv['artifacts']),w.get('covered'),w.get('priority_covered'),w.get('priority_shortfall'))
-          recent=[row for row in fc._latest_dispatches(st) if row.get('editorial_profile')=='field-story-v1' and row['slug'].startswith('ly-1229-')]
-          for r in recent:
-              print('origin',r['slug'],str(r['source_url']).split('/')[-1],r.get('output_layout'),r.get('failed'),r.get('source_check_retry_after'),r.get('production_dispatch_run_id'),r.get('failure_stage'),r.get('uploading'),(r.get('production_failure_summary',{}).get('source_context') or {}).get('source_sha256','')[:14],r.get('source'))
-          active=fc.source_inventory(st, inv)
-          print('week',active.get('week_reserve',{}).get('treatment_deficits'))
-          print('current',fc.publisher_code_is_current() if False else 'readonly')
-          PY
+          pip install -q jieba
+          python -u linyuan/fc/spoken_dispatch.py --check
+          python -m pytest -q tests/test_spoken_impact.py tests/test_linyuan_optional_evidence_cache.py

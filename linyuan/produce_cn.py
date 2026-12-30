@@ -6820,7 +6820,8 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
                     record['spoken_assessment']=verdicts
                 return raw
             try:
-                impact=assess_spoken(rows,proof,audit,evidence['obs'],meaning_call)
+                impact=assess_spoken(rows,proof,audit,evidence['obs'],meaning_call,
+                    conversational=os.environ.get('LINYUAN_SPOKEN_VERIFIED')=='1')
             except (ValueError,RuntimeError,TypeError,IndexError,KeyError,OSError) as problem:
                 # A failed optional check cannot override either original route.
                 record['impact_error']=type(problem).__name__
@@ -8266,6 +8267,23 @@ def main():
     if archive_gap:
         raw_gap_digest=gap_digest(cues)
     cues,subtitle_changes=verify_source(src,cues,_ocr)
+    import spoken_recovery
+    os.environ.pop('LINYUAN_SPOKEN_VERIFIED',None)
+    speech_mode=(automatic_only() and not args.field_dialogue_preview and not archive_gap
+        and args.require_live_video and args.split_highlights and not args.include_full and not args.target_parts
+        and not args.dry_run and not args.only_reviewed_parts and not args.only_selected_parts
+        and not os.environ.get('REPAIR_BVID') and publication_state.get('published')
+        and spoken_recovery.enabled(publication_state,args.slug,source_report,os.environ.get('SOURCE_ORIGIN_URL','')))
+    if speech_mode:
+        os.environ['LINYUAN_SPOKEN_VERIFIED']='1'
+        try:
+            cues,notes=spoken_recovery.verify(src,cues,work,source_report['source_sha256'],
+                                             release_local_text_weights_for_asr)
+            subtitle_changes.extend(notes)
+            print('[原声复核] 领域同音词经双模型与上下文交叉核对',len(notes),flush=True)
+        except (ValueError,TypeError,KeyError,IndexError,AttributeError,ImportError,OSError,
+                RuntimeError,subprocess.SubprocessError) as problem:
+            print('[原声复核] 未取得完整证据，不改字，仍须原文审核',type(problem).__name__,flush=True)
     if args.field_dialogue_preview:
         from field_dialogue import preview
         info = preview(src, source_report, cues, args.occasion, out, publication_state,
@@ -8560,6 +8578,7 @@ def main():
                 # Only the story reader sees these extra proposals. Do not
                 # change normal backups, reviewed numbering or replay inputs.
                 proposals=[]
+                extra_stories=[]
                 if (not archive_gap and automatic_only() and args.speaker=='林园' and args.require_live_video
                         and args.split_highlights and not args.include_full and not args.target_parts
                         and not args.dry_run and not args.only_reviewed_parts and not args.only_selected_parts
@@ -8572,7 +8591,18 @@ def main():
                         print('[现场故事] 补充检索异常，保留原候选：'+type(exc).__name__,flush=True)
                     if proposals:
                         print(f'[现场故事] 从原片问答以外找回{len(proposals)}组亲历候选，逐条核查',flush=True)
-                story_candidates,excluded=story_selection_inputs(cues,proposals+source_picks,source_report,
+                    if speech_mode:
+                        def episode_call(prompt,schema):
+                            return llm([{'role':'user','content':prompt}],api_key,temperature=0,
+                                max_tokens=540,budget_sec=text_budget(120),response_schema=schema)
+                        try:
+                            extra_stories=spoken_recovery.proposals(cues,proposals+source_picks,
+                                episode_call,work/'speech_episodes.json')
+                            print('[原声复核] 连续亲历候选',[(p['start'],p['end']) for p in extra_stories],flush=True)
+                        except (ValueError,KeyError,TypeError,IndexError,RuntimeError,OSError) as exc:
+                            print('[原声复核] 补充回查不可用，保留原选题',type(exc).__name__,flush=True)
+                            extra_stories=[]
+                story_candidates,excluded=story_selection_inputs(cues,proposals+source_picks+extra_stories,source_report,
                     os.environ.get('SOURCE_ORIGIN_URL',''),publication_state or {})
                 if archive_gap and (excluded or story_candidates!=source_picks):
                     raise VisualQualityError('指定补选已与发布记录重叠')
