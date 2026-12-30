@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Check latest linked production speechEvidence04, active release reserve and accepted hash
+      - name: Check latest linked production speechEvidence05, active release reserve and accepted hash
         run: |
           PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
           import json,time
