@@ -279057,7 +279057,43 @@
    "recovery_origin_run_id": 52542039262,
    "spoken_recovery_revision": 2,
    "spoken_discovery_only": true,
-   "production_dispatch_run_id": 52762651197
+   "production_dispatch_run_id": 52762651197,
+   "production_failure_summary": {
+    "slug": "ly-spoken-767b05c446bf8305",
+    "run_id": 52762651197,
+    "artifact_id": 18249110044,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1cbc9f1f4f256bec57fc1afbc3edd5381428dccf9d6ea76db1406fad7707f5a2",
+     "duration_sec": 3266.35,
+     "resolution": {
+      "width": 1916,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5322438892060895"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由、结论均完整呈现，从判断到解释自然收束，无需额外总结。；原文问题：[[\"我今天上午也去了一家机器人公司，他们让就这个这个企业让我去看一看，我也去了，跑了趟松江，刚回来。\", \"「他们让就这个这个企业让我去看一看」中「就这个这个企业」存在明显口吃/重复，且「这个企业」指代不明——未说明是哪家公司，可能影响对「机器人公司」具体所指的理解。但结合上下文（上午去松江看机器人公司），\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（4-5句）与理由（0-3句）均完整保留，例子有具体场景，结论句自然收束，无切断或未答问题。；原文问题：[[\"你想，如果一不行，那就是那就栽进去。\", \"「如果一不行」中「一」语义不明，可能是「一旦不行」或「万一不行」的口语省略或识别偏差，影响对条件逻辑的理解。\"]]"
+     }
+    ]
+   },
+   "source_check_report_id": 18249110044,
+   "source_check_run_id": 52762651197,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798641327
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/6dnFj3ENlx08tM4hp5Uk0104120frWK90E060.mp4",
