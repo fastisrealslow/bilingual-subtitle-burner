@@ -10,7 +10,7 @@ from source_selection import boundary_error, sentence_units
 # Daily jobs can use the demonstrated audio checks. Extra discovery and
 # reframing require an independently registered archive recovery.
 DAILY = True
-REVISION = 4
+REVISION = 5
 
 
 def bound_receipt(row):

@@ -2370,6 +2370,20 @@ def caption_affirmation_ends(entries):
                 r'(?:^|[，。！？；：、])(?:(?:是|对)(?=[。！？；])|也是(?=[。！；]))',raw)}
 
 
+def spoken_reply_breaks(entries):
+    """Keep a source comma between a claim and a short standalone rebuttal."""
+    cursor=0
+    result=set()
+    for entry in entries:
+        raw=re.sub(r'\s+','',entry.get('zh') or '')
+        for match in re.finditer(r'，(?:不见得|不一定|未必|不可能|不是的|并不是|不对|没有)(?=[。！？；]|$)',raw):
+            clause=re.split(r'[，。！？；：、]',raw[:match.start()])[-1]
+            if len(clause)>=4:
+                result.add(cursor+len(re.sub(r'[，。！？；：、]','',raw[:match.start()])))
+        cursor+=len(re.sub(r'[，。！？；：、]','',raw))
+    return result
+
+
 def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38):
     """Validate source- or model-selected boundaries against text and timing."""
     from presentation import word_spans, wrap_words
@@ -2394,14 +2408,19 @@ def apply_semantic_groups(entries, texts, capacity, font_px=None, min_font_px=38
         if char in '！？':terminal_marks[cursor]=terminal_marks.get(cursor,'')+char
         elif strip(char):cursor+=1
 
+    # A model cannot add a break. Use the timed transcript only. Avoid
+    # repeating the mark if a supplied display group retained the comma.
+    reply_breaks=spoken_reply_breaks(entries)
     def source_punctuation(text, start):
         result=[terminal_marks.get(0,'')] if start==0 else []
         cursor=start
         for char in text:
-            if char in '！？':continue
+            if char in '！？' or (char=='，' and cursor in reply_breaks):continue
             result.append(char)
             if strip(char):
                 cursor+=1
+                if cursor in reply_breaks and source_boundaries.get(cursor)=='，':
+                    result.append('，')
                 result.append(terminal_marks.get(cursor,''))
         return ''.join(result)
     # A spoken filler/call-out can flash even when its text is a whole
@@ -8578,6 +8597,8 @@ def main():
         raise VisualQualityError('历史补产没有通过复核的指定候选，禁止改用其他段落')
     from publishing_experiment import profile, TREATMENT, MIN_MOTHER_SECONDS, choose_stories
     initial_profile=profile()
+    camera_replay=next((r['camera_replay'] for r in publication_state.get('dispatched',[])
+                        if r.get('slug')==args.slug and 'camera_replay' in r),None)
     story_review={}
     baseline_backup_start=None
     if replay:
@@ -8630,6 +8651,9 @@ def main():
                             print('[原声复核] 补充回查不可用，保留原选题',type(exc).__name__,flush=True)
                             extra_stories=[]
                 candidates=extra_stories if only_experiences else proposals+source_picks+extra_stories
+                if camera_replay and camera_replay.get('caption_only') and only_experiences:
+                    requested={(s[0],s[1]) for s in camera_replay['shots']}
+                    candidates=[p for p in candidates if (p['start'],p['end']) in requested]
                 story_candidates,excluded=story_selection_inputs(cues,candidates,source_report,
                     os.environ.get('SOURCE_ORIGIN_URL',''),publication_state or {})
                 if archive_gap and (excluded or story_candidates!=source_picks):
@@ -8685,8 +8709,6 @@ def main():
     if only_experiences and (profile()!=TREATMENT or not source_picks or source_picks!=story_review.get('selected')):
         raise VisualQualityError('没有新的连续亲历选段通过原文及历史审核，不重试已尝试过的常规稿')
     from close_camera import DAILY as close_camera_daily
-    camera_replay=next((r['camera_replay'] for r in publication_state.get('dispatched',[])
-                        if r.get('slug')==args.slug and 'camera_replay' in r),None)
     if camera_replay is not None:
         if (not only_experiences or camera_replay.get('source_sha256')!=source_report['source_sha256']
                 or spoken_recovery.camera_scope(cues,source_picks)!=camera_replay.get('shots')):

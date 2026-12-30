@@ -159,8 +159,20 @@ def admit(rows, check=False):
         url=parent['source_url']
         group=archive.related(state,url,sha)
         if (slug in names or any(e['slug'] in names or e.get('uploading') or e.get('source_check_retry_after')
-                or e.get('publication_quarantined') or not e.get('failed') for e in group)
-                or any(a['slug'] in {e['slug'] for e in group} or
+                or e.get('publication_quarantined') for e in group)):
+            print('excluded',slug,'active or held sibling')
+            continue
+        camera=None
+        if 'caption_run' in row:
+            from short_reply_retry import remaining
+            if (row.get('discovery_only') is True and not row.get('wide_recovery')
+                    and not row.get('framing_run') and needs.get('landscape')
+                    and all(e['slug'] not in state['published'] for e in group)):
+                camera=remaining(group,inventory['artifacts'],sha,row['caption_run'])
+            if not camera:
+                print('excluded',slug,'no disjoint source-backed subtitle repair')
+                continue
+        elif (any(not e.get('failed') for e in group) or any(a['slug'] in {e['slug'] for e in group} or
                    any(p.get('source_sha256')==sha for p in a['parts']) for a in inventory['artifacts'])):
             print('excluded',slug,'another receipt for this source')
             continue
@@ -168,8 +180,9 @@ def admit(rows, check=False):
             left.append(row)
             continue
         layout=parent.get('output_layout')
-        camera=None
-        if 'framing_run' in row:
+        if camera:
+            layout='landscape'
+        elif 'framing_run' in row:
             if (row.get('discovery_only') is True and not row.get('wide_recovery')
                     and needs.get('landscape')):
                 camera=camera_retry(group,sha,row['framing_run'])
