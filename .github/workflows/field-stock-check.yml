@@ -44,6 +44,22 @@ jobs:
           [[ "$ORIGIN" =~ ^https://m\.weibo\.cn/detail/[0-9]+$ ]]
           mkdir -p _src
           python -u ci_fetch_generic.py --url "$ORIGIN" --directory _src --failure-report _src/failed.json --github-output /tmp/paths
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: review
+          sparse-checkout: |
+            linyuan/close_camera.py
+            linyuan/camera_recovery.py
+            linyuan/produce_cn.py
+            tests/test_close_camera.py
+          sparse-checkout-cone-mode: false
+      - name: Check integrated native frame safeguards
+        run: |
+          cp ../review/linyuan/{close_camera,camera_recovery,produce_cn}.py ./
+          cp ../review/tests/test_close_camera.py ../tests/
+          pip install -q pytest -r fc/runtime-requirements.txt
+          cd .. && python -m pytest -q tests/test_close_camera.py tests/test_camera_recovery.py tests/test_native_headroom.py
       - name: Inspect face tracks and original packaging
         env:
           OMP_NUM_THREADS: '1'
@@ -66,44 +82,14 @@ jobs:
               work=Path('geometry')/str(part); work.mkdir(exist_ok=True,parents=True)
               plan=cr.propose(src,work,ctx,w,h,start,stop,p.native_landscape_detector,p.has_existing_subtitles,p.detect_corner_logos,p.check_native_headroom,p.VisualQualityError,rows=p.ocr_row_coverage)
               print('PLAN',part,(plan or {}).get('clean_video_filter'),(work/'camera-candidates.json').read_text()[:1100])
-              if not plan:continue
-              from close_camera import intact
-              cv2.setNumThreads(1)
-              proof=plan['native_context_proof']
-              x,y,cw,ch=proof['crop_xywh']
-              zones=proof['corner_zones']
-              detector=p.native_landscape_detector()
-              cap=cv2.VideoCapture(str(src));fps=cap.get(5)
-              cap.set(cv2.CAP_PROP_POS_MSEC,start*1000)
-              expected=round(fps*(stop-start))
-              stat={}; records=[]; i=0
-              while i<expected:
-                  ok,fr=cap.read()
-                  if not ok:break
-                  scale=960/w
-                  sm=cv2.resize(fr,(960,round(h*scale)))
-                  det=detector(sm)
-                  if det is None or len(det)!=1:
-                      status='detection';face=[]
-                  else:
-                      face=[float(q)/scale for q in det[0][:14]]
-                      shifted=[v-x if k==0 or (k>=4 and k%2==0) else v for k,v in enumerate(face)]
-                      if not intact(face,w,h,zones):status='zone' if intact(face,w,h) else 'face'
-                      elif not intact(shifted,cw,ch):status='edge'
-                      else:status='ok'
-                  if status!='ok' and stat.get(status,0)<3:cv2.imwrite(str(work/f'{status}-{i}.jpg'),sm)
-                  records.append([i,status,face])
-                  stat[status]=stat.get(status,0)+1
-                  i+=1
-              cap.release()
-              (work/'audit.json').write_text(json.dumps(dict(fps=fps,expected=expected,stat=stat,proof=proof,records=records)))
-              print('AUDIT',part,i,expected,stat)
+              if plan:
+                  proof=plan['native_context_proof']
+                  print('DENSE',part,proof['fixed_camera_check']['dense_check'])
+              print('CHECKPOINT',part,read('_tmp/story_selection.json')['selected'][part-1]['story_selection']['transcript_sha256'][:12],bool(plan))
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: controls-${{ matrix.run }}
-          path: |
-            linyuan/geometry/*/*.json
-            linyuan/geometry/*/*.jpg
+          name: integrated-${{ matrix.run }}
+          path: linyuan/geometry/*/*.json
           retention-days: 1
