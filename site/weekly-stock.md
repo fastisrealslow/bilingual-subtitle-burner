@@ -1,7 +1,7 @@
 # 林园七天待发库存
 
-更新于北京时间 2026-12-30 22:27。
-库存核验于 2026-12-30 22:23。超过三小时请以最新复核为准。
+更新于北京时间 2026-12-30 23:17。
+库存核验于 2026-12-30 23:13。超过三小时请以最新复核为准。
 
 合格日常成片 **20 条**。每天 4 个档位，从下一次未完成的发布开始算。
 
@@ -17,13 +17,14 @@
 
 ## 近 24 小时现场补库
 
-共 33 个任务，目前仍可排期的现场故事 **2 条**，常规稿 **0 条**。
+共 31 个任务，目前仍可排期的现场故事 **1 条**，常规稿 **0 条**。
 按最近派单时间统计，已发、重复、过期和待复验成片不计入。下表展示最近 20 个任务。
 
 | 北京时间 | 任务 | 进度 | 现场故事 | 常规稿 |
 |---|---|---|---:|---:|
-| 12-30 21:57 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52764789289) | 制作中 | 0 | 0 |
-| 12-30 21:45 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52762651197) | 待恢复 | 0 | 0 |
+| 12-30 23:11 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52777729562) | 制作中 | 0 | 0 |
+| 12-30 22:50 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52774068419) | 未通过 | 0 | 0 |
+| 12-30 22:50 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52774025788) | 未通过 | 0 | 0 |
 | 12-30 21:21 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52758628848) | 未通过 | 0 | 0 |
 | 12-30 20:46 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52752913621) | 未通过 | 0 | 0 |
 | 12-30 20:35 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52751114481) | 未通过 | 0 | 0 |
@@ -41,6 +42,5 @@
 | 12-30 05:41 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52619865781) | 未通过 | 0 | 0 |
 | 12-30 02:31 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52586538248) | 未通过 | 0 | 0 |
 | 12-30 02:31 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52586492589) | 未通过 | 0 | 0 |
-| 12-30 02:06 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52581977199) | 未通过 | 0 | 0 |
 
 [查看自动补库记录](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/workflows/linyuan-dispatch-runner.yml)
