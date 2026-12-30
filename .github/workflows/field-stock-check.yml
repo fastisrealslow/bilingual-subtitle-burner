@@ -20,7 +20,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Match approved native field footage snapgeo3, active release reserve and accepted hash
+      - name: Match official inventory, active release reserve and accepted hash
         run: |
           PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
           import json,time
@@ -31,14 +31,13 @@ jobs:
           stock=fc.source_inventory(st,inv,ready_parts=ready)
           w=stock.get('week_reserve',{})
           print('stock',inv['updated_at'],len(inv['artifacts']),w.get('covered'),w.get('priority_covered'),w.get('priority_shortfall'))
-          current={e['slug']:e for e in fc._latest_dispatches(st) if e.get('production_dispatch_run_id') in (52784203900,52784252185,52791292223)}
-          for e in list(current.values())[:45]:
-              print('entry',e['slug'],str(e.get('source_url','')).split('/')[-1][:18],e.get('production_dispatch_run_id'),e.get('editorial_profile'),bool(e.get('failed')),bool(e.get('archive_gap')),e.get('failure_stage'))
-          print('fresh',stock.get('inventory_fresh'),stock.get('priority_ready'),stock.get('ordinary_ready'))
+          import stock_cover_queue as q
+          jobs=q.eligible(st,inv,json.load(open("linyuan/bilibili_seeds.json"))['seeds'],time.time())
+          print('jobs',len(jobs),[j["slug"] for j in jobs[-6:]])
           for rec in inv['artifacts']:
-            if rec.get('slug') not in current:continue
-            for part in rec['parts']:
-              key=(rec.get('artifact_id'),part['index'],part.get('sha256'))
-              ok=key in ready and fc.automatic_cover_policy_current(part,time.time()) and part.get('render_mode')!='audio_card'
-              print('delivery',rec['slug'],rec['run_id'],part.get('title'),str(key[2])[:22],fc.experiment.actual_profile(part),part.get('status'),ok,str(part.get('reason'))[:70])
+              if rec.get('run_id') not in (52791292223,52784203900,52784252185):continue
+              e=next(e for e in fc._latest_dispatches(st) if e['slug']==rec['slug'])
+              for p in rec['parts']:
+                  key=rec['artifact_id'],p['index'],p['sha256']
+                  print('entry',rec['run_id'],rec['artifact_id'],rec.get('created_at'),key in ready,fc.inventory_publication_error(p,e,st),fc.retained_person_cover(p),fc.final_person_verified(p),fc.automatic_cover_policy_current(p,time.time()),q.needs_replay(p,time.time()),q.check(rec['source_url'],e['slug'],json.load(open("linyuan/bilibili_seeds.json"))['seeds'],st))
           PY
