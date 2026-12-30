@@ -138,7 +138,7 @@ def aligned(rows, span, item, term, observations):
                     windows=[[r['lo'],r['hi'],r['hash']] for r in pair])
 
 
-def prepare(rows, proof, audit, observations):
+def prepare(rows, proof, audit, observations, *, conversational=False):
     if not proof or not observations:
         return
     text=''.join(r['text'] for r in rows)
@@ -168,9 +168,10 @@ def prepare(rows, proof, audit, observations):
         if span is None or type(item.get('sentence_id'))!=int:
             return
         term=excerpt(item)
-        if not term:
-            return
-        result=aligned(rows,span,item,term,observations)
+        result=aligned(rows,span,item,term,observations) if term else None
+        if not result and conversational:
+            from spoken_recovery import colloquial
+            result=colloquial(rows,span,item,observations)
         if not result:
             return
         evidence.append(result)
@@ -218,8 +219,8 @@ def repeated_comparison(units, evidence):
         return {str(i):x,str(i+1):second}
 
 
-def assess(rows, proof, audit, observations, call):
-    evidence=prepare(rows,proof,audit,observations)
+def assess(rows, proof, audit, observations, call, *, conversational=False):
+    evidence=prepare(rows,proof,audit,observations,conversational=conversational)
     if not evidence:
         return
     units=sentences(''.join(r['text'] for r in rows))
@@ -240,6 +241,10 @@ def assess(rows, proof, audit, observations, call):
                '不要把初审猜测的替换词当作说话人实际说过的话。两处原话本身能明确交代两边的事实，'
                '且含混的引入语不改变任何事实时，属于口头衔接问题。只有时间词而缺少对应事实、'
                '对比方向不确定或有任何冲突，仍须拦截。理由须说明两边各在说什么。')
+    if any(e.get('whole_quote') for e in evidence):
+        guide+=('复听确认的是整个原句，包含前后关系。检查重复或起头语是否真会改变意思。'
+                '条件句中“一”可表示一旦，须能在原句指出完整的条件及后果。'
+                '如不改字即可连贯理解且没有另一种实质解释，判minor。条件或后果不明仍判material。')
     data=json.loads(call(PROMPT+guide+json.dumps(packet,ensure_ascii=False),schema))
     if not isinstance(data,dict) or data.keys()!=packet['复核'].keys():
         return

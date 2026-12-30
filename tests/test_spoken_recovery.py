@@ -1,0 +1,147 @@
+import copy
+import json
+from pathlib import Path
+import sys
+
+import pytest
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT/'linyuan'),str(ROOT/'linyuan'/'fc')]
+import spoken_dispatch as dispatch
+import spoken_recovery as sr
+import spoken_impact as impact
+import editorial_policy as editorial
+
+
+def approval_case():
+    q='假如一出错，那就耽误大家了。'
+    text='操作前先检查。'+q+'所以还要再核对。'
+    rows=[dict(text=text,start=40.,end=54.)]
+    why='“假如一出错”里“一”可能是口吃，影响风险描述'
+    issue=dict(quote=q,sentence_id=1,reason=why)
+    digest=editorial.text_digest(text)
+    proof=dict(automatic_only=True,version=editorial.VERSION,review_protocol=2,
+        evidence_protocol='source_sentence_ranges_v1',requires_audio_review=True,
+        model_requires_audio_review=True,transcript_sha256=digest,review_model='cpu',
+        review_model_digest='m',issues=[q],audio_issues=[issue],issue_details=[why],
+        standalone_opening=True,complete_argument=True,reasoning_present=True,natural_ending=True,
+        claim_quote='操作前先检查。',reasoning_quote=q,conclusion_quote='所以还要再核对。',summary='操作要先检查')
+    audit=dict(method='independent_cpu_text_plausibility',model='cpu',model_digest='m',
+               transcript_sha256=digest,issues=[],passed=True,verdict='clear',model_verdict='clear')
+    observations=[dict(i=0,pad=p,hash=str(p)*64,lo=(40-p)*16000,hi=(54+p)*16000,
+                       sv=text,para=text) for p in (1,3)]
+    return rows,proof,audit,observations
+
+
+def test_exact_whole_quote_is_eligible_for_review_not_approval():
+    case=approval_case()
+    assert not impact.prepare(*case)
+    notes=impact.prepare(*case,conversational=True)
+    assert notes and notes[0]['exact']==4 and notes[0]['speech_pattern']=='condition'
+    def call(verdict):
+        return lambda *a:json.dumps(dict(item_0=dict(impact=verdict,evidence=1,reason='原话写明出错会耽误大家')))
+    assert not impact.assess(*case,call('material'),conversational=True)
+    assert not impact.assess(*case,call('uncertain'),conversational=True)
+    assert impact.assess(*case,call('minor'),conversational=True)
+    assert case[1]['requires_audio_review'] and case[1]['audio_issues']
+
+
+@pytest.mark.parametrize('fault',['sha','alignment','ending','number','incorrect','missing','hash','model',
+                                  'negated','conflict','omit','second','term','entity','audit'])
+def test_unresolved_never_waived(fault):
+    rows,proof,audit,obs=approval_case()
+    issue=proof['audio_issues'][0]
+    if fault=='sha':audit['transcript_sha256']='x'
+    if fault=='alignment':obs[0]['lo']+=1
+    if fault=='ending':proof['natural_ending']=False
+    if fault=='number':issue['reason']+='金额不明'
+    if fault=='incorrect':obs[0]['sv']=obs[0]['sv'].replace('耽误','方便')
+    if fault=='missing':obs.pop()
+    if fault=='hash':obs[1]['hash']=obs[0]['hash']
+    if fault=='model':audit['model']='different'
+    if fault=='negated':obs[0]['para']=obs[0]['para'].replace('出错','不出错')
+    if fault=='conflict':issue['reason']+='疑似漏掉否定词'
+    if fault=='omit':issue['reason']+='疑似漏字'
+    if fault=='second':proof['audio_issues'].append(dict(quote='别的句子'))
+    if fault=='term':issue['reason']='“假如一出售”可能是口吃'
+    if fault=='entity':issue['reason']+='公司名不确定'
+    if fault=='audit':audit.update(passed=False,issues=[issue])
+    assert not impact.prepare(rows,proof,audit,obs,conversational=True)
+
+
+def market():
+    text='股票的收盘价和开盘价，看周开线。'
+    cues=[dict(text=text,start=10,end=20,caption_chars=[[t,10+i*.2,10+i*.2+.1] for i,t in enumerate(text)])]
+    proof=dict(sha='c'*64,pcm='d'*64,transcript_sha256=editorial.text_digest(text),
+               obs=[dict(i=0,sentence_end=1,lo=(10-p)*16000,hi=(20+p)*16000,pad=p,
+                    hash=str(p)*64,sv='看周 K 线',para='看周开线') for p in (1,3)])
+    return cues,proof
+
+
+def test_spelling_preserves_raw_alignment():
+    cues,proof=market()
+    snapshot=copy.deepcopy(cues)
+    new,notes=sr.propose_spelling(cues,list(sr.spellings(cues)),proof,'c'*64)
+    assert len(notes)==1 and '周K线' in new[0]['text'] and cues==snapshot
+    assert ''.join(c[0] for c in new[0]['caption_chars'])==new[0]['text']
+    assert [c[1:] for c in new[0]['caption_chars']]==[c[1:] for c in cues[0]['caption_chars']]
+
+
+@pytest.mark.parametrize('fault',['clock','source','missing','mixed','altered','ambiguous','other_topic'])
+def test_no_guess_on_incomplete_evidence(fault):
+    c,p=market()
+    if fault=='clock':c[0]['caption_chars'][0][0]='改'
+    if fault=='source':p['sha']='f'*64
+    if fault=='missing':p['obs'].pop()
+    if fault=='mixed':p['obs'][0]['sv']='看月K线'
+    if fault=='altered':c[0]['text']='前面'+c[0]['text']
+    if fault=='ambiguous':p['obs'][0]['para']='周开线周开线'
+    if fault=='other_topic':c[0]['text']='公交车周开线。'
+    assert not sr.propose_spelling(c,list(sr.spellings(c)),p,'c'*64)[1]
+
+
+def test_complete_event_and_no_hard_coded_cues(monkeypatch):
+    monkeypatch.setattr(editorial,'CONTENT_POLICY','reference_v1')
+    monkeypatch.setattr(editorial,'MIN_SECONDS',20.)
+    rows=[dict(text=t,start=10*i,end=10*i+9) for i,t in enumerate((
+        '我去年去了一家工厂。','负责人给我看了生产线。','我发现订单全来自本地。','谢谢大家。'))]
+    pick,context=sr.episodes(rows,[])[0]
+    assert (pick['start'],pick['end'])==(0,2)
+    assert not sr.episodes(rows,[pick])
+    assert not sr.independent(context,lambda *a:'{}')
+    rows[3]['text']='但还有一个前提。'
+    assert not sr.episodes(rows,[])
+    rows[0]['text']='我假如去年去了一家工厂。'
+    assert not sr.episodes(rows,[])
+
+
+def receipt():
+    url='https://m.weibo.cn/detail/12345678912345'
+    row=dict(slug='old',latest_run=11,source_sha256='a'*64)
+    parent=dict(slug='old',failed=True,source_quality_rejected=True,production_dispatch_run_id=11,
+        failure_stage='editorial-or-render',editorial_profile='field-story-v1',source_url=url,
+        production_failure_summary=dict(slug='old',accepted=0,artifact_id=55,run_id=11,
+            source_context=dict(passed=True,source_sha256='a'*64,source_url=url)))
+    return dict(published={'x':{}},dispatched=[parent]),row,parent
+
+
+def test_trial_never_changes_parent():
+    state,row,parent=receipt()
+    assert dispatch.original(state,row,[],set())==parent
+    assert parent['failed'] and parent['source_quality_rejected']
+    assert not sr.enabled(state,'old',parent['production_failure_summary']['source_context'],parent['source_url']) or sr.DAILY
+    with pytest.raises(ValueError):dispatch.original(state,row,[],{'12345678912345'})
+
+
+@pytest.mark.parametrize('reason',['accepted','failed_source','stale','published','withdrawn','paused','rights','not_final'])
+def test_no_historical_bypass(reason):
+    state,row,parent=receipt()
+    if reason=='accepted':parent['production_failure_summary']['accepted']=1
+    if reason=='failed_source':parent['failure_stage']='source-quality'
+    if reason=='stale':row['latest_run']=15
+    if reason=='published':state['published']['old']={}
+    if reason=='withdrawn':parent['production_failure_summary']['source_context']['passed']=False
+    if reason=='paused':parent['publication_quarantined']=True
+    if reason=='rights':parent['no_reprint']=True
+    if reason=='not_final':parent['failed']=False
+    with pytest.raises(ValueError):dispatch.original(state,row,[],set())
