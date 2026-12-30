@@ -64,37 +64,46 @@ jobs:
           for part,k in enumerate(read('_tmp/story_selection.json')['selected'],1):
               start,stop=cues[k['start']]['start'],cues[k['end']]['end']
               work=Path('geometry')/str(part); work.mkdir(exist_ok=True,parents=True)
-              sample=work/'sample.mp4'
-              subprocess.run(['ffmpeg','-y','-v','error','-ss',str(start),'-i',str(src),'-t',str(stop-start),'-vf','fps=2','-an','-preset','ultrafast','-crf','18',str(sample)],check=True)
-              samples=cr.measure(sample,w,h,p.native_landscape_detector(),[])
-              ids=[max(range(len(samples)),key=lambda i:max(score(x) for x in samples[i])) for score in (lambda f:f[0]+f[2],lambda f:max(f[11],f[13]),lambda f:-f[1])]
-              cap=cv2.VideoCapture(str(sample))
-              for j,i in enumerate(ids):
-                  cap.set(1,i);ok,im=cap.read(); assert ok
-                  cv2.imwrite(str(work/f'before{j}.jpg'),cv2.resize(im,(800,450)))
+              plan=cr.propose(src,work,ctx,w,h,start,stop,p.native_landscape_detector,p.has_existing_subtitles,p.detect_corner_logos,p.check_native_headroom,p.VisualQualityError,rows=p.ocr_row_coverage)
+              print('PLAN',part,(plan or {}).get('clean_video_filter'),(work/'camera-candidates.json').read_text()[:1100])
+              if not plan:continue
+              from close_camera import intact
+              cv2.setNumThreads(1)
+              proof=plan['native_context_proof']
+              x,y,cw,ch=proof['crop_xywh']
+              zones=proof['corner_zones']
+              detector=p.native_landscape_detector()
+              cap=cv2.VideoCapture(str(src));fps=cap.get(5)
+              cap.set(cv2.CAP_PROP_POS_MSEC,start*1000)
+              expected=round(fps*(stop-start))
+              stat={}; records=[]; i=0
+              while i<expected:
+                  ok,fr=cap.read()
+                  if not ok:break
+                  scale=960/w
+                  sm=cv2.resize(fr,(960,round(h*scale)))
+                  det=detector(sm)
+                  if det is None or len(det)!=1:
+                      status='detection';face=[]
+                  else:
+                      face=[float(q)/scale for q in det[0][:14]]
+                      shifted=[v-x if k==0 or (k>=4 and k%2==0) else v for k,v in enumerate(face)]
+                      if not intact(face,w,h,zones):status='zone' if intact(face,w,h) else 'face'
+                      elif not intact(shifted,cw,ch):status='edge'
+                      else:status='ok'
+                  if status!='ok' and stat.get(status,0)<3:cv2.imwrite(str(work/f'{status}-{i}.jpg'),sm)
+                  records.append([i,status,face])
+                  stat[status]=stat.get(status,0)+1
+                  i+=1
               cap.release()
-              zones=[(int(w*.76),int(h*.022),int(w*.225),int(h*.108)),(int(w*.87),int(h*.11),int(w*.119),int(h*.061))]
-              for k,bottom in enumerate(([.644,.614] if h>900 else [.79,.77])):
-                  ch=int(bottom*h)//2*2;cw=int(ch*16/9)//2*2
-                  low=min(f[0]-.11*f[2] for g in samples for f in g)
-                  high=max(f[0]+1.11*f[2] for g in samples for f in g)
-                  left=int(max(0,min(w-cw,(low+high-cw)/2)))//2*2
-                  vf=','.join([f'delogo=x={a}:y={b}:w={c}:h={d}' for a,b,c,d in zones]+[f'crop={cw}:{ch}:{left}:0'])
-                  print('CANDIDATE',part,k,vf)
-                  subprocess.run(['ffmpeg','-y','-v','error','-i',str(sample),'-vf',vf,'-an','-preset','ultrafast','-crf','18',str(work/'preview.mp4')],check=True)
-                  cleaned=work/'preview.mp4'
-                  after=cr.measure(cleaned,cw,ch,p.native_landscape_detector(),[])
-                  print('TRACK',part,k,len(after),sum(len(g)!=1 for g in after),min([round(f[1]/f[3],3) for g in after for f in g]),max([round((f[1]+f[3]-ch)/f[3],3) for g in after for f in g]))
-                  print('CHECK',part,k,p.has_existing_subtitles(cleaned,frames=12,strict=True),p.detect_corner_logos(cleaned,frames=12,strict=True))
-                  cap=cv2.VideoCapture(str(cleaned))
-                  for j,i in enumerate(ids):
-                      cap.set(1,i);ok,im=cap.read(); assert ok
-                      cv2.imwrite(str(work/f'after{k}-{j}.jpg'),cv2.resize(im,(800,450)))
-                  cap.release()
+              (work/'audit.json').write_text(json.dumps(dict(fps=fps,expected=expected,stat=stat,proof=proof,records=records)))
+              print('AUDIT',part,i,expected,stat)
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: review-${{ matrix.run }}
-          path: linyuan/geometry/*/*.jpg
+          name: controls-${{ matrix.run }}
+          path: |
+            linyuan/geometry/*/*.json
+            linyuan/geometry/*/*.jpg
           retention-days: 1
