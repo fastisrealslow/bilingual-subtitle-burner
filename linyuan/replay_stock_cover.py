@@ -13,6 +13,22 @@ from stock_cover_queue import fc
 POLICY = fc.STOCK_COVER_POLICY
 
 
+def retained_anchor(row,segments):
+    """Re-find a verified video instant on the exact mother, never use final pixels."""
+    live=row.get('final_live_identity') or {}
+    times=live.get('sample_times') or []
+    best=live.get('best_cover_frame')
+    if (len(segments)==1 and live.get('sampling_scope')=='whole_timeline'
+            and live.get('media_sha256') and live['media_sha256']==(row.get('fingerprints') or {}).get('sha256')
+            and type(best)==int and best in (live.get('same_person_frames') or [])
+            and 1<=best<=len(times)):
+        start,end=segments[0]
+        offset=times[best-1]
+        if type(offset) in (int,float) and 0<=offset<end-start:
+            return start+offset
+    return (row.get('visual_identity') or {}).get('best_cover_time')
+
+
 def validate_candidate(out, proof, style, segments):
     if (style not in ('scene','editorial') or proof.get('style') != style
             or proof.get('source_kind') != 'verified_source_frame'
@@ -97,7 +113,7 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                 style,reason=producer.make_new_video_cover(source,None,segments,row['cover_title'],
                     row['speaker'],out,reference_path=reference,
                     clean_filter=(row.get('native_context_proof') or {}).get('video_filter',''),
-                    preferred_time=(row.get('visual_identity') or {}).get('best_cover_time'),
+                    preferred_time=retained_anchor(row,segments),
                     source_duration=duration,source_url=request.get('source_url'),retained_only=True,
                     allow_editorial_fallback=old_proof.get('style') in ('dark','light'))
             except producer.VisualQualityError as exc:

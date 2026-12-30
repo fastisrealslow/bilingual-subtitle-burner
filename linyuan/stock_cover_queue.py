@@ -70,6 +70,32 @@ def eligible(state, stock, seeds, now):
     return sorted(jobs,key=lambda job:job['artifact_id'])
 
 
+def recent_identity_repairs(jobs, stock, now):
+    """Keep the regular rotation. A rollout can also recheck fresh blocked covers."""
+    from datetime import datetime
+    active={job['artifact_id']:job for job in jobs}
+    selected=[]
+    for record in stock['artifacts']:
+        job=active.get(record.get('artifact_id'))
+        if not job:continue
+        try:
+            created=datetime.fromisoformat(record['created_at'].replace('Z','+00:00')).timestamp()
+        except (AttributeError,ValueError,KeyError,TypeError):
+            continue
+        if not 0<=now-created<86400:continue
+        for part in record['parts']:
+            proof=part.get('cover_proof') or {}
+            face=proof.get('source_identity') or {}
+            score=face.get('cosine_score')
+            if (part.get('sha256') in {p['sha256'] for p in job['parts']}
+                    and proof.get('style')=='scene' and proof.get('automatic_cover_policy')
+                    and proof.get('source_kind')=='verified_source_frame'
+                    and isinstance(score,(int,float)) and 0<score<.45):
+                selected.append({k:job[k] for k in ('slug','run_id','artifact_id')})
+                break
+    return sorted(selected,key=lambda j:j['artifact_id'],reverse=True)[:2]
+
+
 def rotate(jobs, now):
     # Twice daily, split a stable queue into pairs. Space out retries even
     # when just one failed legacy source is left. No permanent first page.
@@ -121,7 +147,8 @@ def main():
         args.request.write_text(json.dumps(row))
         print(row['source_url'])
     else:
-        selected=rotate(jobs,now)
+        repairs=recent_identity_repairs(jobs,stock,now) if os.environ.get('GITHUB_EVENT_NAME')=='push' else []
+        selected=repairs or rotate(jobs,now)
         print('Pending parts:',sum(len(r['parts']) for r in jobs),'batches:',len(jobs),'this run:',len(selected))
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:
             print('matrix='+json.dumps(dict(include=selected)),file=f)

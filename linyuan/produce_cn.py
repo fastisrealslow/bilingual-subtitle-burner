@@ -4545,6 +4545,13 @@ def wrap_cover_title(title, chars_per_line, max_lines=3):
     return lines
 
 
+def schedulable_cover_face(proof):
+    """Use the same identity floor as retained_person_cover on the actual crop."""
+    score=proof.get('cosine_score')
+    return (isinstance(score,(int,float)) and .45<=score<=1.00001
+            and score>=max(LOCAL_FACE_COSINE_THRESHOLD,proof.get('threshold',0)))
+
+
 def select_verified_cover_face(frames, reference_path, *, scene_quality=False):
     """Select the actual matching face, never the most frequent/largest other face."""
     import cv2
@@ -4975,7 +4982,9 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
                     # Re-detection may move the face box by a few pixels. A
                     # proposal exactly at the 10% limit can then fail. Try a
                     # bounded tighter REAL crop, not a lower quality limit.
-                    _,cropped_face,_=identify_cover([target])
+                    _,cropped_face,match=identify_cover([target])
+                    if not schedulable_cover_face(match):
+                        raise VisualQualityError('裁后封面身份分不足以进入排期，改用同段下一帧')
                     if cropped_face[2]/cw>=.10:break
                     maximum_width=cw-64
                 else:
@@ -5146,6 +5155,8 @@ def make_cover(src, seg_start, seg_end, title, speaker, out_path,
         scene_attempts=[]
         for _ in range(len(remaining_frames)):
             try:
+                if not schedulable_cover_face(current_identity):
+                    raise ValueError('现场封面未达到自动排期人物核验要求')
                 save_scene_cover(Image.open(current_frame).convert('RGB'),out_path,current_face,
                     {**current_identity,'scene_candidates_tried':len(scene_attempts)+1,
                      'source_second':frame_times.get(current_frame,scene_crops.get(str(current_frame),{}).get('source_second')),
