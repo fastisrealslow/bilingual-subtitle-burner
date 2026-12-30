@@ -166,6 +166,20 @@ def test_trial_never_changes_parent():
     with pytest.raises(ValueError):dispatch.original(state,row,[],{'12345678912345'})
 
 
+def test_daily_audio_check_does_not_enable_archive_discovery():
+    state,_,parent=receipt()
+    ctx=parent['production_failure_summary']['source_context']
+    url=parent['source_url']
+    row=dict(slug='regular',source_url=url)
+    state['dispatched']=[row]
+    assert sr.enabled(state,'regular',ctx,url)
+    assert not sr.discovery_only(state,'regular')
+    assert not sr.enabled(dict(state,published={}),'regular',ctx,url)
+    assert not sr.enabled(state,'regular',dict(ctx,source_url='other'),url)
+    row['publication_quarantined']=True
+    assert not sr.enabled(state,'regular',ctx,url)
+
+
 def test_daily_still_requires_current_dispatch_and_verified_audio(monkeypatch):
     state,_,parent=receipt()
     ctx=parent['production_failure_summary']['source_context']

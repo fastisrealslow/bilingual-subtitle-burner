@@ -8282,6 +8282,7 @@ def main():
     speech_mode=(automatic_only() and not args.field_dialogue_preview and not archive_gap
         and args.require_live_video and args.split_highlights and not args.include_full and not args.target_parts
         and not args.dry_run and not args.only_reviewed_parts and not args.only_selected_parts
+        and args.speaker=='林园' and editorial.CONTENT_POLICY=='reference_v1'
         and not os.environ.get('REPAIR_BVID') and publication_state.get('published')
         and spoken_recovery.enabled(publication_state,args.slug,source_report,os.environ.get('SOURCE_ORIGIN_URL','')))
     only_experiences=speech_mode and spoken_recovery.discovery_only(publication_state,args.slug)
@@ -8607,7 +8608,7 @@ def main():
                         print('[现场故事] 补充检索异常，保留原候选：'+type(exc).__name__,flush=True)
                     if proposals:
                         print(f'[现场故事] 从原片问答以外找回{len(proposals)}组亲历候选，逐条核查',flush=True)
-                    if speech_mode:
+                    if speech_mode and args.slug.startswith('ly-spoken-'):
                         try:
                             extra_stories=spoken_recovery.proposals(cues,proposals+source_picks,
                                 work/'selection_diagnostics_speech.json')

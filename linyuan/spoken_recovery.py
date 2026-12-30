@@ -7,7 +7,9 @@ import editorial_policy as editorial
 from audio_consensus import _pair
 from source_selection import boundary_error, sentence_units
 
-DAILY = False
+# Daily jobs can use the demonstrated audio checks. Extra discovery and
+# reframing require an independently registered archive recovery.
+DAILY = True
 REVISION = 3
 
 
