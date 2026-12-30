@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798636067,
+  "updated_at": 1798636153,
   "inventory_updated_at": 1798636048,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9122,
+      "shortfall": 878
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 28,
     "verified_daily_stock": 21,
     "active_or_recovering_sources": 12,
-    "waiting_candidates": 25,
+    "waiting_candidates": 26,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -65,7 +65,7 @@
         "run_id": 52751114481,
         "ts": 1798634114,
         "kind": "reuse",
-        "status": "interrupted",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1401,13 +1401,13 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798636063,
-    "records": 26544,
-    "video_records": 23839,
-    "initial_candidates": 262,
-    "duration_eligible_records": 31,
-    "candidate_count": 25,
-    "known_duration_candidates": 19,
+    "updated_at": 1798636149,
+    "records": 26545,
+    "video_records": 23840,
+    "initial_candidates": 263,
+    "duration_eligible_records": 32,
+    "candidate_count": 26,
+    "known_duration_candidates": 20,
     "unknown_duration_candidates": 6,
     "excluded": {
       "already_attempted_or_cooling": 6720,
@@ -1495,6 +1495,14 @@
         "author": "鱼生somkinh",
         "url": "https://www.bilibili.com/video/BV1eUpozxEz9",
         "duration_sec": 41.0
+      },
+      {
+        "key": "bilibili_search:BV1Zg1dYkERi",
+        "title": "林园 P1 林园：大涨之后，我来给你信心（一）",
+        "source": "bilibili_collection",
+        "author": "财运布道师",
+        "url": "https://www.bilibili.com/video/BV1Zg1dYkERi",
+        "duration_sec": 60.0
       },
       {
         "key": "weibo_search:5167967232330735",
@@ -1640,9 +1648,9 @@
   },
   "counts": {
     "complete": 286,
-    "failed": 4256,
+    "failed": 4257,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 215,
@@ -95934,11 +95942,11 @@
     },
     {
       "slug": "ly-spoken-f3e6eaf2c9fa1741",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "与已发布内容文字指纹重复：转写片段重合 76%（BV18A1fzLEnC）",
       "signature": {
         "ts": 1798634114,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -149177,6 +149185,17 @@
       "run_number": 8220,
       "display_title": "中文源出片 · ly-spoken-d840196b39631010"
     },
+    "ly-1230-4706ba": {
+      "id": 52744949513,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-30T11:56:48Z",
+      "updated_at": "2026-12-30T12:55:51Z",
+      "run_started_at": "2026-12-30T11:56:48Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52744949513",
+      "run_number": 8216,
+      "display_title": "中文源出片 · ly-1230-4706ba"
+    },
     "ly-spoken-dea86b523d54fa58": {
       "id": 52751033956,
       "status": "in_progress",
@@ -149209,17 +149228,23 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750953076",
       "run_number": 8217,
       "display_title": "中文源出片 · ly-spoken-2da30d2da3fe48d6"
-    },
-    "ly-1230-4706ba": {
-      "id": 52744949513,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2026-12-30T11:56:48Z",
-      "updated_at": "2026-12-30T12:55:51Z",
-      "run_started_at": "2026-12-30T11:56:48Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52744949513",
-      "run_number": 8216,
-      "display_title": "中文源出片 · ly-1230-4706ba"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 29,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.10344827586206896,
+    "required_at_current_total": 18,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-23T13:09:13+00:00",
+      "end": "2026-12-30T13:09:13+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
