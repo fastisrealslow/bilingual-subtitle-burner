@@ -64,28 +64,37 @@ jobs:
           for part,k in enumerate(read('_tmp/story_selection.json')['selected'],1):
               start,stop=cues[k['start']]['start'],cues[k['end']]['end']
               work=Path('geometry')/str(part); work.mkdir(exist_ok=True,parents=True)
-              plan=cr.propose(src,work,ctx,w,h,start,stop,p.native_landscape_detector,p.has_existing_subtitles,p.detect_corner_logos,p.check_native_headroom,p.VisualQualityError)
-              print('OLD',part, bool(plan),(work/'camera-candidates.json').read_text()[:1100])
               sample=work/'sample.mp4'
+              subprocess.run(['ffmpeg','-y','-v','error','-ss',str(start),'-i',str(src),'-t',str(stop-start),'-vf','fps=2','-an','-preset','ultrafast','-crf','18',str(sample)],check=True)
               samples=cr.measure(sample,w,h,p.native_landscape_detector(),[])
-              faces=[max(g,key=lambda f:f[2]*f[3]) for g in samples if g]
-              print('range',part,len(faces),len(samples),sum(len(g)>1 for g in samples))
-              if faces:
-                  print('faces',part,np.round(np.min(faces,axis=0),2).tolist(),np.round(np.max(faces,axis=0),2).tolist())
-                  print('envelope',part,min(f[1]/f[3] for f in faces),max(f[1]+f[3] for f in faces),min(f[0] for f in faces),max(f[0]+f[2] for f in faces))
-              (work/'faces.json').write_text(json.dumps(samples))
-              ocr=p._ocr()
-              cap=cv2.VideoCapture(str(sample)); coordinates=[]
-              for n in range(14):
-                  cap.set(1,int((n+.5)*len(samples)/14));ok,im=cap.read(); assert ok
-                  boxes=ocr(cv2.resize(im,(960,round(h*960/w))))[0] or []
-                  coordinates.append([([round(float(np.min(np.array(v[0])[:,0]))*w/960),round(float(np.min(np.array(v[0])[:,1]))*w/960),round(float(np.max(np.array(v[0])[:,0]))*w/960),round(float(np.max(np.array(v[0])[:,1]))*w/960)],v[1][:30]) for v in boxes])
-              print('text boxes',part,coordinates[1][:8])
-              (work/'boxes.json').write_text(json.dumps(coordinates,ensure_ascii=False))
+              ids=[max(range(len(samples)),key=lambda i:max(score(x) for x in samples[i])) for score in (lambda f:f[0]+f[2],lambda f:max(f[11],f[13]),lambda f:-f[1])]
+              cap=cv2.VideoCapture(str(sample))
+              for j,i in enumerate(ids):
+                  cap.set(1,i);ok,im=cap.read(); assert ok
+                  cv2.imwrite(str(work/f'before{j}.jpg'),cv2.resize(im,(800,450)))
+              cap.release()
+              zones=[(int(w*.76),int(h*.022),int(w*.225),int(h*.108)),(int(w*.87),int(h*.11),int(w*.119),int(h*.061))]
+              for k,bottom in enumerate(([.644,.614] if h>900 else [.79,.77])):
+                  ch=int(bottom*h)//2*2;cw=int(ch*16/9)//2*2
+                  low=min(f[0]-.11*f[2] for g in samples for f in g)
+                  high=max(f[0]+1.11*f[2] for g in samples for f in g)
+                  left=int(max(0,min(w-cw,(low+high-cw)/2)))//2*2
+                  vf=','.join([f'delogo=x={a}:y={b}:w={c}:h={d}' for a,b,c,d in zones]+[f'crop={cw}:{ch}:{left}:0'])
+                  print('CANDIDATE',part,k,vf)
+                  subprocess.run(['ffmpeg','-y','-v','error','-i',str(sample),'-vf',vf,'-an','-preset','ultrafast','-crf','18',str(work/'preview.mp4')],check=True)
+                  cleaned=work/'preview.mp4'
+                  after=cr.measure(cleaned,cw,ch,p.native_landscape_detector(),[])
+                  print('TRACK',part,k,len(after),sum(len(g)!=1 for g in after),min([round(f[1]/f[3],3) for g in after for f in g]),max([round((f[1]+f[3]-ch)/f[3],3) for g in after for f in g]))
+                  print('CHECK',part,k,p.has_existing_subtitles(cleaned,frames=12,strict=True),p.detect_corner_logos(cleaned,frames=12,strict=True))
+                  cap=cv2.VideoCapture(str(cleaned))
+                  for j,i in enumerate(ids):
+                      cap.set(1,i);ok,im=cap.read(); assert ok
+                      cv2.imwrite(str(work/f'after{k}-{j}.jpg'),cv2.resize(im,(800,450)))
+                  cap.release()
           PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: geometry-${{ matrix.run }}
-          path: linyuan/geometry/*/*.json
+          name: review-${{ matrix.run }}
+          path: linyuan/geometry/*/*.jpg
           retention-days: 1
