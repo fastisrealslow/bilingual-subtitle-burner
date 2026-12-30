@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798631858,
-  "inventory_updated_at": 1798631656,
+  "updated_at": 1798636067,
+  "inventory_updated_at": 1798636048,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9118,
-      "shortfall": 882
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 21,
-    "active_or_recovering_sources": 10,
+    "active_or_recovering_sources": 12,
     "waiting_candidates": 25,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -54,10 +54,58 @@
     },
     "recent_story_supply": [
       {
+        "run_id": 52752913621,
+        "ts": 1798634779,
+        "kind": "reuse",
+        "status": "failed",
+        "story": 0,
+        "regular": 0
+      },
+      {
+        "run_id": 52751114481,
+        "ts": 1798634114,
+        "kind": "reuse",
+        "status": "interrupted",
+        "story": 0,
+        "regular": 0
+      },
+      {
+        "run_id": 52751072662,
+        "ts": 1798634100,
+        "kind": "reuse",
+        "status": "failed",
+        "story": 0,
+        "regular": 0
+      },
+      {
+        "run_id": 52751033956,
+        "ts": 1798634085,
+        "kind": "reuse",
+        "status": "running",
+        "story": 0,
+        "regular": 0
+      },
+      {
+        "run_id": 52750993399,
+        "ts": 1798634069,
+        "kind": "reuse",
+        "status": "running",
+        "story": 0,
+        "regular": 0
+      },
+      {
+        "run_id": 52750953076,
+        "ts": 1798634054,
+        "kind": "reuse",
+        "status": "running",
+        "story": 0,
+        "regular": 0
+      },
+      {
         "run_id": 52744949513,
         "ts": 1798631809,
         "kind": "source",
-        "status": "running",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -463,8 +511,8 @@
       "actual_dialogue": 0,
       "actual_story": 1,
       "story_fallbacks": 0,
-      "expected_by_now": 1,
-      "gap_by_now": 0,
+      "expected_by_now": 2,
+      "gap_by_now": 1,
       "remaining_today": 1,
       "today_passed": false,
       "stable_7_complete_days": false,
@@ -1349,13 +1397,13 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "insufficient_treatment_by_layout"
+    "alert": "daily_treatment_gap"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798631855,
-    "records": 26540,
-    "video_records": 23835,
+    "updated_at": 1798636063,
+    "records": 26544,
+    "video_records": 23839,
     "initial_candidates": 262,
     "duration_eligible_records": 31,
     "candidate_count": 25,
@@ -1363,7 +1411,7 @@
     "unknown_duration_candidates": 6,
     "excluded": {
       "already_attempted_or_cooling": 6720,
-      "clip_title": 2269,
+      "clip_title": 2273,
       "no_video": 2705,
       "speaker_unconfirmed": 13084,
       "noise": 68,
@@ -1588,20 +1636,20 @@
     "landscape_target": 2,
     "daily_mix_usable": 21,
     "target_reserve": 12,
-    "publishable_now": 0
+    "publishable_now": 1
   },
   "counts": {
     "complete": 286,
-    "failed": 4253,
+    "failed": 4256,
     "paused": 12,
-    "interrupted": 50,
+    "interrupted": 51,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 215,
     "ready": 215,
     "retry_queued": 9,
     "unknown": 2,
-    "running": 1
+    "running": 3
   },
   "tasks": [
     {
@@ -95796,11 +95844,11 @@
     },
     {
       "slug": "ly-1230-4706ba",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：回答从观点（提前布局医药）到理由（医生背景、疾病趋势、消费长期性）到结论（算账基础是长期需求量）完整展开，最后以白酒例子进一步佐证长期需求逻辑，自然结束。；原文问题：[[\"它没有做到，就是真正消费这个白酒的，它的占白酒销量的很少很少。\", \"「它没有做到，就是真正消费这个白酒的，它的占白酒销量的很少很少」句意不通顺，「没有做到」与后文逻辑关系不明，可能是「没有算到」或其他同音词，影响对论据的理解。\"], [\"它这个需求量是供应量的，大概供应量只有需求量的百分之五，没看到这一点。\", \"「它这个需求量是供应量的，大概供应量只有需求量的百分之五」前半句「需求量是供应量的」缺少表意动词或介词，句意不完整，可能漏字或识别错误，影响对供需比例论据的理解。\"]]",
       "signature": {
         "ts": 1798631809,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -95810,7 +95858,115 @@
       "run_id": 52744949513,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52744949513",
       "run_started_at": "2026-12-30T11:56:48Z",
-      "run_updated_at": "2026-12-30T11:56:58Z"
+      "run_updated_at": "2026-12-30T12:55:51Z"
+    },
+    {
+      "slug": "ly-spoken-2da30d2da3fe48d6",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798634054,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52750953076,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750953076",
+      "run_started_at": "2026-12-30T12:34:15Z",
+      "run_updated_at": "2026-12-30T12:34:38Z"
+    },
+    {
+      "slug": "ly-spoken-ab597580af09c1c9",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798634069,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52750993399,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750993399",
+      "run_started_at": "2026-12-30T12:34:30Z",
+      "run_updated_at": "2026-12-30T12:34:39Z"
+    },
+    {
+      "slug": "ly-spoken-dea86b523d54fa58",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798634085,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52751033956,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52751033956",
+      "run_started_at": "2026-12-30T12:34:46Z",
+      "run_updated_at": "2026-12-30T12:34:54Z"
+    },
+    {
+      "slug": "ly-spoken-d840196b39631010",
+      "status": "failed",
+      "detail": "与已发布内容文字指纹重复：转写片段重合 84%（BV1kSYk6yEx7）",
+      "signature": {
+        "ts": 1798634100,
+        "failed": true,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52751072662,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52751072662",
+      "run_started_at": "2026-12-30T12:35:01Z",
+      "run_updated_at": "2026-12-30T12:46:01Z"
+    },
+    {
+      "slug": "ly-spoken-f3e6eaf2c9fa1741",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
+      "signature": {
+        "ts": 1798634114,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52751114481,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52751114481",
+      "run_started_at": "2026-12-30T12:35:15Z",
+      "run_updated_at": "2026-12-30T13:02:34Z"
+    },
+    {
+      "slug": "ly-spoken-35582a47478586df",
+      "status": "failed",
+      "detail": "完整观点验收未通过：complete_argument；完整性理由：句51'但是银行现在有一个大的问题'开启了关于银行的新论述，但后续内容完全缺失，表明嘉宾对银行问题的讨论并未在此处结束，剪辑在话题尚未完成时切断。；原文问题：[[\"全世界的大市值银，就排在前十位的，就是大市值的公司全是中国的银。\", \"'大市值银'表述不完整，疑为'大市值银行'漏字，影响理解\"], [\"就像那个亲戚，要是早看到苏黎远，你看不懂的新兴产业，能亏成那样吗？\", \"'苏黎远'为不明实体，无法确认指代何物，影响理解\"], [\"我司机二零一五年听我买偏债房，一百五十万进去，二零一八年跌了百分之四十。\", \"'偏债房'表述不自然，疑为'偏债基金'或其他金融产品的误识别\"], [\"他真想卖，想起了我说过的负利增长核心，熬住波动，咬牙没动。\", \"'负利增长'疑为'复利增长'的误识别，与前文'复合增长'主题矛盾\"], [\"想到我说过的沉隐性生意，跌就是机会，硬是没抛。\", \"'沉隐性生意'表述不自然，疑为'隐性生意'或其他术语的误识别\"], [\"这三条吃透了，闭眼买都比瞎车挣钱。\", \"'瞎车'疑为'瞎炒'的误识别，影响理解\"], [\"复合增长教你熬渡时间，别学我朋友拿不住茅台。\", \"'熬渡时间'疑为'熬过时间'的误识别\"], [\"你花几百块买回去，哪怕只学会一招，比如只买家里常见的品牌，避开一次大亏损，或者抓住一个茅台、片仔癀这样的机会，赚的钱都能买几百的。\", \"'赚的钱都能买几百的'表述不完整，缺少宾语，影响理解\"]]",
+      "signature": {
+        "ts": 1798634779,
+        "failed": true,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52752913621,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52752913621",
+      "run_started_at": "2026-12-30T12:46:20Z",
+      "run_updated_at": "2026-12-30T13:01:20Z"
     }
   ],
   "runs": {
@@ -148988,33 +149144,82 @@
       "run_number": 8213,
       "display_title": "中文源出片 · ly-story-fa9671f873"
     },
-    "ly-1230-4706ba": {
-      "id": 52744949513,
+    "ly-spoken-35582a47478586df": {
+      "id": 52752913621,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-30T12:46:20Z",
+      "updated_at": "2026-12-30T13:01:20Z",
+      "run_started_at": "2026-12-30T12:46:20Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52752913621",
+      "run_number": 8222,
+      "display_title": "中文源出片 · ly-spoken-35582a47478586df"
+    },
+    "ly-spoken-f3e6eaf2c9fa1741": {
+      "id": 52751114481,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-30T12:35:15Z",
+      "updated_at": "2026-12-30T13:02:34Z",
+      "run_started_at": "2026-12-30T12:35:15Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52751114481",
+      "run_number": 8221,
+      "display_title": "中文源出片 · ly-spoken-f3e6eaf2c9fa1741"
+    },
+    "ly-spoken-d840196b39631010": {
+      "id": 52751072662,
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-30T12:35:01Z",
+      "updated_at": "2026-12-30T12:46:01Z",
+      "run_started_at": "2026-12-30T12:35:01Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52751072662",
+      "run_number": 8220,
+      "display_title": "中文源出片 · ly-spoken-d840196b39631010"
+    },
+    "ly-spoken-dea86b523d54fa58": {
+      "id": 52751033956,
       "status": "in_progress",
       "conclusion": null,
+      "created_at": "2026-12-30T12:34:46Z",
+      "updated_at": "2026-12-30T12:34:54Z",
+      "run_started_at": "2026-12-30T12:34:46Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52751033956",
+      "run_number": 8219,
+      "display_title": "中文源出片 · ly-spoken-dea86b523d54fa58"
+    },
+    "ly-spoken-ab597580af09c1c9": {
+      "id": 52750993399,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-30T12:34:30Z",
+      "updated_at": "2026-12-30T12:34:39Z",
+      "run_started_at": "2026-12-30T12:34:30Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750993399",
+      "run_number": 8218,
+      "display_title": "中文源出片 · ly-spoken-ab597580af09c1c9"
+    },
+    "ly-spoken-2da30d2da3fe48d6": {
+      "id": 52750953076,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-30T12:34:15Z",
+      "updated_at": "2026-12-30T12:34:38Z",
+      "run_started_at": "2026-12-30T12:34:15Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750953076",
+      "run_number": 8217,
+      "display_title": "中文源出片 · ly-spoken-2da30d2da3fe48d6"
+    },
+    "ly-1230-4706ba": {
+      "id": 52744949513,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-30T11:56:48Z",
-      "updated_at": "2026-12-30T11:56:58Z",
+      "updated_at": "2026-12-30T12:55:51Z",
       "run_started_at": "2026-12-30T11:56:48Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52744949513",
       "run_number": 8216,
       "display_title": "中文源出片 · ly-1230-4706ba"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 29,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.10344827586206896,
-    "required_at_current_total": 18,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-23T11:57:38+00:00",
-      "end": "2026-12-30T11:57:38+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 3
   }
 }
