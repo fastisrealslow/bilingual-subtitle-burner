@@ -265552,8 +265552,8 @@
    "publish_time": "2024-07-24T09:24:37+08:00",
    "production_failure_summary": {
     "slug": "ly-1219-baedf1",
-    "run_id": 50519132923,
-    "artifact_id": 17323260012,
+    "run_id": 50439195095,
+    "artifact_id": 17290702600,
     "accepted": 0,
     "failures": [
      {
@@ -279122,7 +279122,43 @@
    "recovery_origin_run_id": 52540124013,
    "spoken_recovery_revision": 2,
    "spoken_discovery_only": true,
-   "production_dispatch_run_id": 52764789289
+   "production_dispatch_run_id": 52764789289,
+   "production_failure_summary": {
+    "slug": "ly-spoken-fbb90b4ca8a94f91",
+    "run_id": 52764789289,
+    "artifact_id": 18249875699,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "8813cd8b6936005a0c7b122913a2b133ab36f30a7b388688ef2d2881d03f54ff",
+     "duration_sec": 3445.31,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5244511288820381"
+    },
+    "failures": [
+     {
+      "stage": "editorial-service",
+      "reason": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原画无法通过真人画面清理门禁；当前自动发布禁用音频卡，不生成静态回退成片"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由与结尾解释均在片内完整呈现，无切断或未答问题。；原文问题：[[\"我现在那按摩椅，因为我前两天去北京租租房子的人就把房子给人家用，人家不要这个按摩椅，我还把它托运回来。\", \"「我现在那按摩椅」一句语义不完整，缺少谓语，无法判断嘉宾当前是否拥有按摩椅；「租租房子的人」存在叠词，疑为「租房子的人」，影响对「人家不要这个按摩椅」这一来源关系的理解。\"]]"
+     }
+    ]
+   },
+   "source_check_report_id": 18249875699,
+   "source_check_run_id": 52764789289,
+   "last_error": "长演讲候选推理尚未完成；保留原始转写及实际响应，不判为全源无可用片段",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798642080
   }
  ],
  "makeup_receipts": {
@@ -451342,7 +451378,7 @@
  },
  "source_refresh_requested_at": 1798635477,
  "inventory_refresh_requested_at": 1798636335,
- "rule_recovery_page": 7,
+ "rule_recovery_page": 8,
  "tracking_revision_20261015": {
   "BV1UEpC6bEQB": {
    "status": "verified",
@@ -451675,5 +451711,5 @@
    "archive_state": -6
   }
  },
- "medium_history_cursor": 237
+ "medium_history_cursor": 240
 }
