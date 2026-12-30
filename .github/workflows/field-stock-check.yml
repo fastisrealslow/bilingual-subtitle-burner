@@ -9,8 +9,15 @@ permissions:
 jobs:
   verify:
     if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.actor == github.repository_owner && github.run_attempt == 1
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [52777729562,52774068419]
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 23
+    defaults:
+      run:
+        working-directory: linyuan
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,29 +26,66 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -q 'opencv-python-headless<5' requests pytest pyyaml pillow -r linyuan/fc/runtime-requirements.txt
-      - name: Check daily audio and final available stock, active release reserve and accepted hash
+      - name: Prepare interval measurements
         run: |
-          PYTHONPATH=linyuan:linyuan/fc python -u - <<'PY'
-          import json,time
-          import index as fc
-          import production_status as ps
-          st,inv=[json.load(open('linyuan/.automation/'+n+'.json')) for n in ['fc_state','source_inventory']]
-          import spoken_recovery as speech
-          print('daily',speech.DAILY,'revision',speech.REVISION,len(st.get('published',{})))
-          ready=set()
-          stock=fc.source_inventory(st,inv,ready_parts=ready)
-          w=stock.get('week_reserve',{})
-          print('stock',inv['updated_at'],len(inv['artifacts']),w.get('covered'),w.get('priority_covered'),w.get('priority_shortfall'))
-          current={e['slug']:e for e in fc._latest_dispatches(st) if e['slug'].startswith('ly-spoken-')}
-          for e in list(current.values())[:45]:
-              print('entry',e['slug'],str(e.get('source_url','')).split('/')[-1][:18],e.get('production_dispatch_run_id'),e.get('editorial_profile'),bool(e.get('failed')),bool(e.get('archive_gap')),e.get('failure_stage'),(e.get('production_failure_summary') or {}).get('accepted'),e.get('source_check_retry_after'))
-          sources={x['experiment_mother_sha256'] for x in current.values()}
-          print('linked',len(current),len(sources),len([a for a in inv['artifacts'] if a['slug'] in current]),len([p for a in inv['artifacts'] for p in a['parts'] if p.get('source_sha256') in sources]))
-          for rec in inv['artifacts']:
-            if rec.get('slug') not in current:continue
-            for part in rec['parts']:
-              key=(rec.get('artifact_id'),part['index'],part.get('sha256'))
-              ok=key in ready and fc.automatic_cover_policy_current(part,time.time()) and part.get('render_mode')!='audio_card'
-              print('delivery',rec['slug'],rec['run_id'],part.get('title'),str(key[2])[:14],fc.experiment.actual_profile(part),part.get('status'),ok,str(part.get('reason'))[:70])
+          sudo apt-get update -qq && sudo apt-get install -qq ffmpeg
+          pip install -q numpy requests jieba yt-dlp pillow 'opencv-python<5' rapidocr-onnxruntime pyyaml
+      - uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.tool_cache }}/linyuan-face-models
+          key: opencv-yunet-sface-2023mar-2021dec-v1
+      - name: Verify the exact input against the prior job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORIGINAL: ${{ matrix.run }}
+        run: |
+          gh run download "$ORIGINAL" --repo "$GITHUB_REPOSITORY" -p 'editorial-*' -D _previous
+          ORIGIN=$(python -c 'import json,pathlib; print(json.load(next(pathlib.Path("_previous").rglob("batch_report.json")).open())["source_context"]["source_url"])')
+          [[ "$ORIGIN" =~ ^https://m\.weibo\.cn/detail/[0-9]+$ ]]
+          mkdir -p _src
+          python -u ci_fetch_generic.py --url "$ORIGIN" --directory _src --failure-report _src/failed.json --github-output /tmp/paths
+      - name: Inspect face tracks and original packaging
+        env:
+          OMP_NUM_THREADS: '1'
+          LOCAL_FACE_MODEL_DIR: ${{ runner.tool_cache }}/linyuan-face-models
+        run: |
+          python -u - <<'PY'
+          from pathlib import Path
+          import math,hashlib,json,subprocess,cv2,numpy as np
+          import produce_cn as p, camera_recovery as cr
+          folder=next(Path('_previous').rglob('batch_report.json')).parent
+          read=lambda name:json.loads((folder/name).read_text())
+          b=read('batch_report.json')
+          src=Path(next(r[5:] for r in Path('/tmp/paths').read_text().splitlines() if r.startswith('path=')))
+          assert hashlib.file_digest(src.open('rb'),'sha256').hexdigest()==b['source_context']['source_sha256']
+          cues=read('_tmp/cues_raw.json'); ctx=read('_tmp/source_quality.json')
+          w=ctx['resolution']['width'];h=ctx['resolution']['height']
+          marks=ctx['detected_corner_logos']
+          for part,k in enumerate(read('_tmp/story_selection.json')['selected'],1):
+              start,stop=cues[k['start']]['start'],cues[k['end']]['end']
+              work=Path('geometry')/str(part); work.mkdir(exist_ok=True,parents=True)
+              plan=cr.propose(src,work,ctx,w,h,start,stop,p.native_landscape_detector,p.has_existing_subtitles,p.detect_corner_logos,p.check_native_headroom,p.VisualQualityError)
+              print('OLD',part, bool(plan),(work/'camera-candidates.json').read_text()[:1100])
+              sample=work/'sample.mp4'
+              samples=cr.measure(sample,w,h,p.native_landscape_detector(),[])
+              faces=[max(g,key=lambda f:f[2]*f[3]) for g in samples if g]
+              print('range',part,len(faces),len(samples),sum(len(g)>1 for g in samples))
+              if faces:
+                  print('faces',part,np.round(np.min(faces,axis=0),2).tolist(),np.round(np.max(faces,axis=0),2).tolist())
+                  print('envelope',part,min(f[1]/f[3] for f in faces),max(f[1]+f[3] for f in faces),min(f[0] for f in faces),max(f[0]+f[2] for f in faces))
+              (work/'faces.json').write_text(json.dumps(samples))
+              ocr=p._ocr()
+              cap=cv2.VideoCapture(str(sample)); coordinates=[]
+              for n in range(14):
+                  cap.set(1,int((n+.5)*len(samples)/14));ok,im=cap.read(); assert ok
+                  boxes=ocr(cv2.resize(im,(960,round(h*960/w))))[0] or []
+                  coordinates.append([([round(float(np.min(np.array(v[0])[:,0]))*w/960),round(float(np.min(np.array(v[0])[:,1]))*w/960),round(float(np.max(np.array(v[0])[:,0]))*w/960),round(float(np.max(np.array(v[0])[:,1]))*w/960)],v[1][:30]) for v in boxes])
+              print('text boxes',part,coordinates[1][:8])
+              (work/'boxes.json').write_text(json.dumps(coordinates,ensure_ascii=False))
           PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geometry-${{ matrix.run }}
+          path: linyuan/geometry/*/*.json
+          retention-days: 1
