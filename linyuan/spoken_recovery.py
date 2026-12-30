@@ -10,7 +10,7 @@ from source_selection import boundary_error, sentence_units
 # Daily jobs can use the demonstrated audio checks. Extra discovery and
 # reframing require an independently registered archive recovery.
 DAILY = True
-REVISION = 3
+REVISION = 4
 
 
 def bound_receipt(row):
@@ -40,6 +40,25 @@ def enabled(state, slug, source, url):
     if slug.startswith('ly-spoken-'):
         return bound_receipt(row) and digest == source['source_sha256']
     return DAILY and (not digest or digest == source['source_sha256'])
+
+
+def camera_scope(cues,picks):
+    """Bind rejected native shots to both speech and the actual media interval."""
+    result=[]
+    for p in picks:
+        a,b=p['start'],p['end']
+        sha=p.get('story_selection',{}).get('transcript_sha256')
+        if (p.get('selection_method')!='continuous_experience_v1'
+                or type(a)!=int or type(b)!=int or not 0<=a<=b<len(cues)
+                or not re.fullmatch('[0-9a-f]{64}',sha or '')):
+            raise ValueError('Missing original shot evidence')
+        lo,hi=cues[a]['start'],cues[b]['end']
+        if not (0<=lo<hi and 15<=hi-lo<=180):
+            raise ValueError('Invalid source window')
+        result.append([a,b,lo,hi,sha])
+    if not result or len({tuple(r) for r in result})!=len(result):
+        raise ValueError('No distinct shot evidence')
+    return result
 
 
 def condition_terms(item):

@@ -115,7 +115,7 @@ def measure(sample,width,height,detect,borders):
         cap.release()
 
 
-def propose(src,work,source,width,height,lo,hi,detect,has_text,logos,headroom,visual_error):
+def propose(src,work,source,width,height,lo,hi,detect,has_text,logos,headroom,visual_error,*,rows=None):
     if (source.get('passed') is not True or not re.fullmatch('[a-f0-9]{64}',source.get('source_sha256') or '')
             or not 0<=lo<hi or not 15<=hi-lo<=180 or height<600 or not 1.45<=width/height<=2.1):
         return
@@ -137,38 +137,51 @@ def propose(src,work,source,width,height,lo,hi,detect,has_text,logos,headroom,vi
     record=dict(source_sha256=source['source_sha256'],source_start=lo,source_end=hi,
                 samples=len(samples),side_clearance=edges,attempts=[],final_quality_approved=False)
     def save():
-        (work/'camera-candidates.json').write_text(json.dumps(record,ensure_ascii=False,indent=2))
+        data=json.dumps(record,ensure_ascii=False,indent=2)
+        (work/'camera-candidates.json').write_text(data)
+        if rows is not None:
+            (work.parent/f'selection_diagnostics_{work.name}.json').write_text(data)
     save()
     if not samples or abs(len(samples)/2-(hi-lo))>.51:return
     from presentation import verify_render, layout_for, footer_layout_for
-    for box,band,track in windows(width,height,marks,samples,edges):
+    def candidates():
+        for shot in windows(width,height,marks,samples,edges):
+            if len(record['attempts'])>=4:break
+            yield shot
+        if rows is not None:
+            from close_camera import shots
+            coverage=rows(sample,frames=18,max_w=960,strict=True)
+            yield from shots(width,height,marks,samples,edges,coverage,record)
+            save()
+    for box,band,track in candidates():
         x,y,w,h=box
         if footer_layout_for(w,h+band,single_line=True)['mode']!='landscape':continue
-        vf=f'crop={w}:{h}:{x}:{y}'
+        zones=track.get('corner_zones',[])
+        vf=','.join([f'delogo=x={a}:y={b}:w={c}:h={d}' for a,b,c,d in zones]+[f'crop={w}:{h}:{x}:{y}'])
         if band:vf+=f',pad={w}:{h+band}:0:{band}:color=0x101c2b'
-        row=dict(crop=list(box),band=band)
+        row=dict(crop=list(box),band=band,close_up=bool(track.get('close_up')))
         record['attempts'].append(row)
         preview=work/'camera.mp4'
         subprocess.run(base+['-i',str(sample),'-vf',vf]+opts+[str(preview)],check=True,timeout=150)
         try:
             verify_render(preview,layout_for(w,h+band,False))
-            headroom(preview,w,h+band)
+            headroom(preview,w,h+band,**({'close_up':True} if track.get('close_up') else {}))
             if has_text(preview,frames=12,strict=True):raise ValueError('原字幕仍在')
             if logos(preview,frames=12,strict=True):raise ValueError('选段角标仍在')
         except (ValueError,visual_error) as exc:
             row['reason']=str(exc)[:150]
             save()
-            if len(record['attempts'])>=4:break
+            if sum(r['close_up'] for r in record['attempts'])>=4:break
             continue
         row['selected']=True
         save()
         proof=dict(version=1,source_start=lo,source_end=hi,source_resolution=[width,height],
                    crop_xywh=list(box),source_sha256=source['source_sha256'],video_filter=vf,
-                   fixed_camera_check=track,corner_zones=[],sampled_frames=12,
+                   fixed_camera_check=track,corner_zones=zones,sampled_frames=12,
                    external_logos_removed=True,old_subtitles_removed=True,passed=True,
                    caption_layout='dedicated_footer_single_line_v1',
                    brand_band_px=band,source_pixels_xywh=[0,band,w,h])
-        return dict(clean_strategy='crop',clean_video_filter=vf,
+        return dict(clean_strategy='crop_delogo' if zones else 'crop',clean_video_filter=vf,
                     clean_output_resolution=dict(width=w,height=h+band),
                     native_context_proof=proof,use_caption_footer=True)
 

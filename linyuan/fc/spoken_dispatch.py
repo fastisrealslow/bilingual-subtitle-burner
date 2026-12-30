@@ -79,6 +79,31 @@ def wide_retry(related,sha,needs,read=archive.download):
                 for p in selected))
 
 
+def camera_retry(related,sha,run,read=archive.download):
+    """Only repeat a zero-output framing failure, never a live delivery."""
+    from spoken_recovery import camera_scope
+    previous=[e for e in related if e.get('spoken_discovery_only')
+              and e.get('experiment_mother_sha256')==sha]
+    if not previous or type(run)!=int or run<=0:return
+    last=max(previous,key=lambda e:e.get('ts',0))
+    summary=last.get('production_failure_summary') or {}
+    if (last.get('production_dispatch_run_id')!=run or last.get('output_layout')!='landscape'
+            or not last.get('failed') or last.get('source_check_retry_after')
+            or last.get('publication_quarantined') or summary.get('run_id')!=run
+            or summary.get('accepted')!=0):return
+    report=read(last,run)
+    batch=report['batch_report']
+    ctx=batch['source_context']
+    selected=report['story_selection'].get('selected') or []
+    rejected=batch.get('rejected',[])
+    if (not selected or ctx.get('source_sha256')!=sha or ctx.get('passed') is not True
+            or batch.get('retryable') or batch.get('accepted')!=0 or batch.get('accepted_finals')
+            or len(rejected)!=len(selected)
+            or any(r.get('category')!='framing' or r.get('retryable') or r.get('part')!=i
+                   for i,r in enumerate(rejected,1))):return
+    return dict(previous_run=run,source_sha256=sha,shots=camera_scope(report['cues'],selected))
+
+
 def evidence(plan):
     if type(plan)!=list or not 1<=len(plan)<=fc.MAX_ACTIVE_SOURCES:
         raise ValueError('Expected one bounded batch')
@@ -143,7 +168,16 @@ def admit(rows, check=False):
             left.append(row)
             continue
         layout=parent.get('output_layout')
-        if row.get('wide_recovery'):
+        camera=None
+        if 'framing_run' in row:
+            if (row.get('discovery_only') is True and not row.get('wide_recovery')
+                    and needs.get('landscape')):
+                camera=camera_retry(group,sha,row['framing_run'])
+            if not camera:
+                print('excluded',slug,'no matching framing failure or landscape demand')
+                continue
+            layout='landscape'
+        elif row.get('wide_recovery'):
             if not row.get('discovery_only') or not wide_retry(group,sha,needs):
                 print('excluded',slug,'no verified need for a landscape recovery')
                 continue
@@ -159,6 +193,8 @@ def admit(rows, check=False):
             experiment_mother_sha256=sha,experiment_parent_slug=parent['slug'],
             recovery_origin_run_id=row['original_run'],spoken_recovery_revision=REVISION,
             spoken_discovery_only=row.get('discovery_only') is True)
+        if camera:
+            entry['camera_replay']=camera
         if not check:
             archive.send(state,entry)
         print('candidate' if check else 'sent',slug,entry.get('production_dispatch_run_id'),layout,flush=True)

@@ -3032,7 +3032,7 @@ def brand_overlay_filter(base_vf, width, height, *, credit_bottom=0):
     )
 
 
-def check_native_headroom(path, width, height):
+def check_native_headroom(path, width, height, *, close_up=False):
     if width < height:
         return
     if width > 2.1 * height:
@@ -3045,6 +3045,15 @@ def check_native_headroom(path, width, height):
         while True:
             ok,frame = cap.read()
             if not ok: break
+            if close_up:
+                from close_camera import intact
+                scale=min(1,960/width)
+                if scale<1:frame=cv2.resize(frame,(round(width*scale),round(height*scale)))
+                boxes=detect(frame)
+                if boxes is None or len(boxes)!=1 or not intact(boxes[0],frame.shape[1],frame.shape[0]):
+                    raise VisualQualityError(f'近景第{seen+1}帧五官或边缘余量不足')
+                seen+=1
+                continue
             boxes = detect(frame)
             if boxes is None or not len(boxes): continue
             x,y,w,h = map(float,max(boxes,key=lambda b:b[2]*b[3])[:4])
@@ -7272,7 +7281,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
             if dialogue_crop and not dialogue_footer:
                 raise VisualQualityError('现场对谈原画未通过双人核验，重新取景')
             if not dialogue_footer:
-                check_native_headroom(native_preview,crop_w,crop_h)
+                close_up=(_camera_plan or {}).get('native_context_proof',{}).get('fixed_camera_check',{}).get('close_up')
+                check_native_headroom(native_preview,crop_w,crop_h,**({'close_up':True} if close_up else {}))
         except (ValueError,VisualQualityError) as exc:
             # Only a deterministic picture rejection selects another framing.
             # Runtime/OCR outages remain recoverable errors, never approval.
@@ -7363,7 +7373,8 @@ def _produce_one(src, work, out, cues, speaker, occasion, api_key,
         try:
             plan=plan_camera(src,work/f'camera{suffix}',camera_source,W,H,*cover_intervals[0],
                              native_landscape_detector,has_existing_subtitles,detect_corner_logos,
-                             check_native_headroom,VisualQualityError)
+                             check_native_headroom,VisualQualityError,
+                             rows=ocr_row_coverage if camera_source.get('measure_close_up') else None)
         except (ValueError,VisualQualityError,subprocess.SubprocessError,OSError) as exc:
             print('[镜头复核] 未能核对新画框，保留原判',type(exc).__name__,flush=True)
             raise problem from exc
@@ -8671,6 +8682,16 @@ def main():
         else:print('[实验选题] 母片不足20分钟，只能作为常规片，不计入长篇精选实验',flush=True)
     if only_experiences and (profile()!=TREATMENT or not source_picks or source_picks!=story_review.get('selected')):
         raise VisualQualityError('没有新的连续亲历选段通过原文及历史审核，不重试已尝试过的常规稿')
+    from close_camera import DAILY as close_camera_daily
+    camera_replay=next((r['camera_replay'] for r in publication_state.get('dispatched',[])
+                        if r.get('slug')==args.slug and 'camera_replay' in r),None)
+    if camera_replay is not None:
+        if (not only_experiences or camera_replay.get('source_sha256')!=source_report['source_sha256']
+                or spoken_recovery.camera_scope(cues,source_picks)!=camera_replay.get('shots')):
+            raise VisualQualityError('取景重试与历史选段、原片或字幕不一致')
+        print('[镜头复核] 原片、时间、候选原文与上次失败回执一致',len(source_picks),flush=True)
+    if speech_mode and (close_camera_daily or camera_replay):
+        source_report={**source_report,'measure_close_up':True}
     if archive_gap and (profile()!=TREATMENT or not source_picks or source_picks!=story_review.get('selected')):
         raise VisualQualityError('指定补选缺少有效现场选题，禁止回退')
     if profile()==TREATMENT and not any(p.get('story_selection') for p in source_picks):
@@ -8844,7 +8865,7 @@ def main():
     # Automatic, non-curated interview answers only. Never rewrite a story,
     # an explicit repair or a manually requested part. At most two bounded turn
     # recoveries per mother, with normal per-part verification.
-    answer_route=(automatic_only() and (not queued or transcript_retry)
+    answer_route=(not camera_replay and automatic_only() and (not queued or transcript_retry)
         and not replay and args.speaker=='林园' and args.require_live_video
         and args.split_highlights and not args.include_full and not args.target_parts
         and not args.dry_run and not os.environ.get('REPAIR_BVID')
@@ -9253,7 +9274,7 @@ def main():
                     print('[原声复核] 无法核实替代区间',type(problem).__name__,flush=True)
 
             exhausted=()
-            if (not archive_gap and not replay and not queued and ci+1==initial_work_count and source_picks and not metas and not selection_failures
+            if (not camera_replay and not archive_gap and not replay and not queued and ci+1==initial_work_count and source_picks and not metas and not selection_failures
                     and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                     and not retry_parts and not args.include_full and not os.environ.get('REPAIR_BVID')
                     and args.require_live_video
@@ -9321,7 +9342,7 @@ def main():
                         lo,hi=backup['start'],backup['end']
                         work_items.append((lo,hi,[{**backup,'start':0,'end':hi-lo}]))
                     checkpoint()
-            if (ci+1==len(work_items) and (failed_story_frames or disputed_story_tails or disputed_turns)
+            if (not camera_replay and ci+1==len(work_items) and (failed_story_frames or disputed_story_tails or disputed_turns)
                     and not metas and not story_answer_parts):
                 from story_answer_retry import (candidate, unpublished, reselect, append_retries,
                                                 after_conclusion, confirm_conclusion, camera_turn)
