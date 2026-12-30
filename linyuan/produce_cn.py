@@ -6819,9 +6819,19 @@ def _resolve_audio(src, cues, picks, speaker, api_key, work, suffix, source_repo
                 if isinstance(verdicts,dict):
                     record['spoken_assessment']=verdicts
                 return raw
+            conversational=os.environ.get('LINYUAN_SPOKEN_VERIFIED')=='1'
+            supplemental=[]
+            if conversational:
+                from spoken_recovery import joint_windows
+                try:
+                    supplemental=joint_windows(src,rows,issues,work,sha,release_local_text_weights_for_asr,evidence)
+                    if supplemental:
+                        record['impact_sentence_observations']=supplemental
+                except (ValueError,TypeError,KeyError,IndexError,ImportError,RuntimeError,OSError,subprocess.SubprocessError) as problem:
+                    record['impact_sentence_error']=type(problem).__name__
             try:
-                impact=assess_spoken(rows,proof,audit,evidence['obs'],meaning_call,
-                    conversational=os.environ.get('LINYUAN_SPOKEN_VERIFIED')=='1')
+                impact=assess_spoken(rows,proof,audit,evidence['obs']+supplemental,meaning_call,
+                    conversational=conversational)
             except (ValueError,RuntimeError,TypeError,IndexError,KeyError,OSError) as problem:
                 # A failed optional check cannot override either original route.
                 record['impact_error']=type(problem).__name__
@@ -8427,7 +8437,9 @@ def main():
                     if sections!=excluded:
                         diagnostics['published_full_candidates']=excluded
                         excluded=sections
-        if (not queued and (not source_picks or excluded) and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
+        # A targeted archive search only needs continuous events. A second
+        # full keynote scan would discard every result and consume the budget.
+        if (not only_experiences and not queued and (not source_picks or excluded) and automatic_only() and editorial.CONTENT_POLICY=='reference_v1'
                 and eligible_duration(source_report.get('duration_sec'))):
             from source_profile_feasibility import native_scene_unavailable
             if requested_profile()!=treatment_profile or native_scene_unavailable(W,H) is None:
@@ -8450,7 +8462,7 @@ def main():
                 source_picks=keynote_review['picks'] or source_picks
                 diagnostics['keynote_proposal_count']=len(source_picks)
                 diagnostics['keynote_proposals_completed']=keynote_review['selection_completed']
-        if (not queued and not source_picks and editorial.CONTENT_POLICY=='reference_v1'
+        if (not only_experiences and not queued and not source_picks and editorial.CONTENT_POLICY=='reference_v1'
                 and os.environ.get('SOURCE_VISUAL_CHAPTERS')=='true'):
             from source_question_cards import propose, discover_topics
             source_picks=propose(src,cues,work/'visual-question-cards',_ocr(),
@@ -8575,7 +8587,7 @@ def main():
         print('[指定现场故事] 重新核验',len(row['ranges']),'段，通过选题和历史',len(source_picks),
               '段，拦截',issues,excluded,flush=True)
         if not source_picks:raise VisualQualityError('指定故事没有通过原文或历史核验，不替换选段')
-    elif profile()==TREATMENT and source_picks:
+    elif profile()==TREATMENT and (source_picks or only_experiences):
         mother_seconds=float(source_report.get('duration_sec') or 0)
         if mother_seconds>=MIN_MOTHER_SECONDS:
             try:

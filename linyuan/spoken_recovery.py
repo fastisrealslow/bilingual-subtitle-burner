@@ -8,7 +8,7 @@ from audio_consensus import _pair
 from source_selection import boundary_error, sentence_units
 
 DAILY = False
-REVISION = 2
+REVISION = 3
 
 
 def enabled(state, slug, source, url):
@@ -31,6 +31,65 @@ def enabled(state, slug, source, url):
     return DAILY and (not digest or digest == source['source_sha256'])
 
 
+def condition_terms(item):
+    """Test alternative readings, never substitute one into the subtitle."""
+    from spoken_impact import LITERAL
+    q,why=item['quote'],item['reason']
+    terms=LITERAL.findall(why)
+    if not terms or not re.search('口吃|口语|重复|结巴|起头|语气词',why):
+        return
+    m=re.fullmatch(r'(?:如果|假如|要是|万一)一(不行|不成|出错|失败|出问题|出事|出差错)',terms[0])
+    if not m or any(t not in (terms[0],'一','一旦'+m[1],'万一'+m[1]) for t in terms):
+        return
+    if (q.count(terms[0])==1 and re.search(re.escape(terms[0])+r'[啊呀]?[，,](?:那|这|你|他|我|可|也|就){0,4}就[^，。！？]{2,}',q)
+            and not re.search(r'并不|没有|不一定|未必|除非|并非|或者|不不|[0-9零〇二两三四五六七八九十百千万亿%％]|买|卖|涨|跌|剂量',q)):
+        return terms[0]
+
+
+def joint_windows(src,rows,issues,work,sha,release,original):
+    """Supplement only the impact assessment. Never feed repairs or voting."""
+    from source_readback import _spans,_bounds,_observe_windows
+    indices=[]
+    for span,item in zip(_spans(rows,issues),issues):
+        if span is None or not condition_terms(item):
+            continue
+        i,j,split=_bounds(rows,span)
+        if (split and rows[j-1]['end']-rows[i]['start']<28
+                and not any(o.get('i')==i and o.get('sentence_end')==j for o in original['obs'])):
+            indices.append((i,j,True))
+    if not 1<=len(indices)<=4:
+        return []
+    extra=_observe_windows(src,rows,list(dict.fromkeys(indices)),work,sha,release)
+    if (not original.get('pcm') or extra.get('sha')!=sha or original.get('sha')!=sha
+            or extra.get('pcm')!=original['pcm'] or extra.get('transcript_sha256')!=original['transcript_sha256']):
+        return []
+    return extra['obs']
+
+
+def unnamed_reference(rows,span,item,observations):
+    """A repeated demonstrative can point back to a single unnamed place."""
+    from spoken_impact import aligned
+    q,why=item['quote'],item['reason']
+    if (not re.search('口吃|重复|口语',why) or not re.search('没说|未说明|未提及|指代|未说|未交代|没提',why)
+            or re.search('人名|企业名误|说话人|错字|漏字|同音|近音|另一个|两家|不同的|另外|其他|另一|假如|如果|不|没|未|非|无|买|卖|价格|比例|剂量|[0-9二两三四五六七八九十百千万亿%％]',q)
+            or re.search('同音|近音|漏字|听错|识别错|归属|否定|数字|金额|人名|张冠李戴',why)
+            or len(q)>94 or q.count('一家')!=1):
+        return
+    first=re.match(r'(?:我|我们)[^，。！？]{0,16}(?:去过|去了|走访了|参观了|考察了|到了)一家[一-鿿]{0,9}?(公司|企业|工厂|商店|门店|餐厅|饭店)[，。]',q)
+    repeat=re.search(r'(这个|这家)\1(公司|企业|工厂|商店|门店|餐厅|饭店)[^，。！？]{3,18}',q)
+    if not first or not repeat or first.end()>repeat.start():
+        return
+    if not any(first[1] in group and repeat[2] in group for group in (
+            ('企业','公司','工厂'),('饭店','餐厅'),('商店','门店'))):
+        return
+    if not re.fullmatch(r'(?:他|她|他们|她们|就|让|我|那个|呃|啊|嗯|说|请|也|是|，){0,12}',q[first.end():repeat.start()]):
+        return
+    mention=aligned(rows,span,item,first[0],observations)
+    ref=aligned(rows,span,item,repeat[0],observations)
+    if (mention and ref and mention['exact']==ref['exact']==4 and mention['windows']==ref['windows']):
+        return dict(ref,speech_pattern='unnamed_reference',antecedent=first[0])
+
+
 def colloquial(rows, span, item, observations):
     """Require the actual *whole sentence* four times, including the consequence."""
     from spoken_impact import LITERAL, MATERIAL, aligned, spoken
@@ -38,6 +97,11 @@ def colloquial(rows, span, item, observations):
     from transcript_review_evidence import AUDIO_ACCESS_CLAIM
     q, why = item['quote'], item['reason']
     terms = LITERAL.findall(why)
+    if AUDIO_ACCESS_CLAIM.search(why) or CONTRADICTION.search(why):
+        return
+    reference=unnamed_reference(rows,span,item,observations)
+    if reference:
+        return reference
     # Distinguish the speaker explicitly recalling two possibilities from
     # an ASR system unsure which of two spellings to put in a caption.
     # Neither alternative may be substituted, chosen or removed.
@@ -59,16 +123,14 @@ def colloquial(rows, span, item, observations):
             or not re.search(r'口吃|口头|口语|结巴|重复|结舌|多余|语气词',why)
             or AUDIO_ACCESS_CLAIM.search(why) or CONTRADICTION.search(why)
             or MATERIAL.search(why.replace('风险论述','').replace('风险描述',''))
-            or re.search(r'漏字|省略|截断|缺失|同音|近音|漏听|是否为|疑为|可能是指|可能指',why)
+            or re.search(r'漏字|(?<!口语)省略|截断|缺失|同音|近音|漏听|是否为|疑为|可能是指|可能指',why)
+            or ('省略' in why and not condition_terms(item))
             or re.search(r'[0-9零〇二两三四五六七八九十百千万亿%％]|买|卖|增持|减持|涨|跌|药|剂量|时间|日期|金额|比例',q)):
         return
     term = terms[0]
     # In "如果一...就...", 一 is adverbial. Require the entire
     # conditional and its consequence, not just a matching negative suffix.
-    conditional = (re.fullmatch(r'(?:如果|假如|要是|万一)一(?:不行|不成|出错|失败|出问题|出事|出差错)',term)
-                   and re.search(re.escape(term)+r'[啊呀]?[，,](?:那|这|你|他|我|可|也|就){0,4}就[^，。！？]{2,}',q)
-                   and not re.search('并不|没有|不一定|未必|除非|并非|或者|不不',q)
-                   and all(t in (term,'一') for t in terms))
+    conditional = condition_terms(item)
     repeated = (re.search(r'([一-鿿]{2,5})\1',spoken(term))
                 and not re.search(r'不|没|无|未|非|别|一|是否|要是|条件|如果|风险',q+why)
                 and all(t in term for t in terms))

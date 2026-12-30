@@ -169,6 +169,42 @@ def test_daily_still_requires_current_dispatch_and_verified_audio(monkeypatch):
     assert not sr.enabled(state,'ly-spoken-test',ctx,url)
 
 
+def test_repeated_reference_needs_four_matching_antecedents_and_actions():
+    intro='我昨天去了一家玩具公司，'
+    tail='他们请我去这个这个企业看看生产线。'
+    why='「这个这个企业」重复，未说明是哪家公司'
+    obs=approval_case()[-1]
+    def verify(q):
+        for o in obs:o.update(sv=q,para=q)
+        return sr.colloquial([dict(start=40.,end=54.,text=q)],(0,len(q)),
+            dict(quote=q,reason=why,sentence_id=0),obs)
+    assert not verify(intro+tail.replace('我去','我到另一家'))
+    assert not verify(intro+tail.replace('看看','不要看'))
+    assert not verify(intro.replace('公司','餐厅')+tail)
+    q=intro+tail.replace('请我去','请我')
+    assert verify(q)['antecedent']==intro
+    obs[0]['para']=q.replace('玩具','模具')
+    assert not sr.colloquial([dict(start=40.,end=54.,text=q)],(0,len(q)),
+            dict(quote=q,reason=why,sentence_id=0),obs)
+
+
+def test_split_condition_only_supplements_the_same_recording(monkeypatch):
+    import source_readback
+    issue=dict(sentence_id=0,quote='假如一出错，那就耽误大家了。',
+               reason='「假如一出错」的「一」可能是「一旦出错」或「万一出错」的口语省略')
+    rows=[dict(start=i*2,end=i*2+2,text=t) for i,t in enumerate(('假如','一','出错，','那就耽误大家了。'))]
+    assert sr.condition_terms(issue)
+    assert not sr.condition_terms(dict(issue,reason=issue['reason']+'或「没有出错」'))
+    original=dict(sha='a'*64,pcm='b'*64,transcript_sha256='c'*64,obs=[])
+    def read(src,cues,indices,*args):
+        assert indices==[(0,4,True)]
+        return dict(original,obs=['extra'])
+    monkeypatch.setattr(source_readback,'_observe_windows',read)
+    assert sr.joint_windows(None,rows,[issue],None,'a'*64,None,original)==['extra']
+    assert not sr.joint_windows(None,rows,[issue],None,'a'*64,None,dict(original,pcm='d'*64))
+    assert original['obs']==[]
+
+
 def test_speaker_alternatives_must_remain_audible_and_undecided():
     q='我记得是城东还是城西的那家餐馆。'
     why='「城东还是城西」是本人不确定，不影响整体论述。'
