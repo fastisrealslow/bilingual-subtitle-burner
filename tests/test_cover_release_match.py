@@ -46,3 +46,18 @@ def test_native_crop_rounding_does_not_require_a_second_cut():
     assert not p.full_scene_pixels(1290,726,'pad=1290:726:0:0')
     assert not p.full_scene_pixels(1290,726,'crop=1300:726:0:0')
     assert not p.full_scene_pixels(1420,726,'crop=1420:726:0:0')
+
+
+def test_new_cover_only_rebinds_cover_and_validates_both(monkeypatch):
+    from replay_stock_cover import bind_story_cover,fc
+    sha='a'*64
+    old=dict(video_sha256='b'*64,cover_sha256=sha,selection={'kind':'personal_story'})
+    row=dict(editorial_profile=fc.experiment.TREATMENT,experiment_proof=old,cover_proof={'sha256':'c'*64})
+    with pytest.raises(ValueError,match='Prior'):bind_story_cover(row,'d'*64)
+    monkeypatch.setattr(fc.experiment,'proof_error',lambda m:'wrong speaker')
+    with pytest.raises(ValueError,match='wrong speaker'):bind_story_cover(row,sha)
+    assert row['experiment_proof']==old
+    monkeypatch.setattr(fc.experiment,'proof_error',lambda m:None)
+    bind_story_cover(row,sha)
+    assert row['experiment_proof']==dict(old,cover_sha256='c'*64)
+    assert old['cover_sha256']==sha

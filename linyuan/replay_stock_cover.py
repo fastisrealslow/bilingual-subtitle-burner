@@ -13,6 +13,20 @@ from stock_cover_queue import fc
 POLICY = fc.STOCK_COVER_POLICY
 
 
+def bind_story_cover(row,old_sha):
+    """After verifying the old binding and both JPEGs, change only the cover digest."""
+    if row.get('editorial_profile')!=fc.experiment.TREATMENT:return
+    original=row.get('experiment_proof') or {}
+    fresh=row['cover_proof']['sha256']
+    if original.get('cover_sha256')!=old_sha:
+        raise ValueError('Prior story cover mismatch')
+    replacement=dict(original,cover_sha256=fresh)
+    checked={**row,'experiment_proof':replacement}
+    error=fc.experiment.proof_error(checked)
+    if error:raise ValueError('Updated story: '+error)
+    row['experiment_proof']=replacement
+
+
 def retained_anchor(row,segments):
     """Re-find a verified video instant on the exact mother, never use final pixels."""
     live=row.get('final_live_identity') or {}
@@ -95,6 +109,8 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
             old_cover=directory/name
             if old_cover.is_symlink() or hashlib.sha256(old_cover.read_bytes()).hexdigest()!=old_proof.get('sha256'):
                 raise ValueError('原交付封面指纹不一致')
+            if row.get('editorial_profile')==fc.experiment.TREATMENT and fc.experiment.proof_error(row):
+                raise ValueError('Original story evidence no longer matches this delivery')
             if retry_real:
                 video=directory/row['final']
                 if video.parent!=directory or video.is_symlink() or producer._file_sha256(video)!=sha:
@@ -168,6 +184,7 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                 original_artifact_id=request['artifact_id'],original_run_id=request['run_id'],
                 source_sha256=source_sha,video_sha256=sha,original_cover_sha256=old_proof['sha256'])
             row['cover_proof']=proof
+            bind_story_cover(row,old_proof['sha256'])
             results.append(result)
     if {r['video_sha256'] for r in results} != set(requested) - published:
         raise ValueError('Delivery no longer contains the requested original parts')
