@@ -13,6 +13,37 @@ import index as fc
 import dispatch_on_runner as runner
 import catchup_from_inventory as catchup
 import verify_production as verify
+from test_linyuan_experiment_duration_probe import dispatch_env
+
+
+@pytest.mark.parametrize('layout',['landscape','portrait'])
+def test_spoken_retry_keeps_the_receipt_and_never_posts_directly(monkeypatch,dispatch_env,layout):
+    from test_week_dispatch import weekly
+    from test_week_reserve import NOW
+    from spoken_recovery import REVISION,enabled,discovery_only
+    state,_,posts,runs=dispatch_env
+    weekly(monkeypatch,'P'*16+'W'+'T')
+    revision=REVISION-1
+    sha='a'*64
+    slug='ly-spoken-'+fc.experiment.digest([revision,sha])[:16]
+    origin='https://m.weibo.cn/detail/12345678912345'
+    state['published']={'previous':{'bvids':['BV12test1234']}}
+    row=dict(slug=slug,source_url=origin,ts=NOW-1200,source='weibo',output_layout=layout,
+             editorial_profile=fc.experiment.TREATMENT,source_check_retry_after=NOW-1,
+             spoken_discovery_only=True,spoken_recovery_revision=revision,
+             experiment_mother_sha256=sha,source_check_run_id=111,production_dispatch_run_id=111)
+    state['dispatched'].append(row)
+    result=fc._dispatch_admitted(dict(execution_backend='github'))
+    assert result['dispatched']==len(posts)==1
+    task=posts[0]
+    assert task['slug']==slug and task['source']==origin and task['recovery_run_id']=='111'
+    assert task['auto_publish']=='false' and task['editorial_profile']==fc.experiment.TREATMENT
+    assert not task.get('selected_parts') and not task.get('reviewed_parts')
+    assert enabled(state,slug,dict(passed=True,source_sha256=sha),origin)
+    assert discovery_only(state,slug) and not row.get('source_check_retry_after')
+    runs.append(dict(status='queued',display_title='中文源出片 · '+slug))
+    fc._dispatch_admitted(dict(execution_backend='github'))
+    assert len(posts)==1
 
 
 def test_successful_main_deploy_rechecks_normal_admission_without_waiting_for_full_inventory_scan():
