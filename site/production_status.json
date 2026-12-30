@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798667771,
-  "inventory_updated_at": 1798667458,
+  "updated_at": 1798671566,
+  "inventory_updated_at": 1798671548,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9136,
-      "shortfall": 864
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 23,
-    "active_or_recovering_sources": 10,
+    "active_or_recovering_sources": 9,
     "waiting_candidates": 31,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -57,7 +57,7 @@
         "run_id": 52845297447,
         "ts": 1798666730,
         "kind": "source",
-        "status": "running",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1297,21 +1297,21 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798667767,
-    "records": 26812,
-    "video_records": 24105,
+    "updated_at": 1798671562,
+    "records": 26832,
+    "video_records": 24125,
     "initial_candidates": 268,
     "duration_eligible_records": 37,
     "candidate_count": 31,
     "known_duration_candidates": 25,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 13227,
+      "speaker_unconfirmed": 13234,
       "already_attempted_or_cooling": 6729,
-      "clip_title": 2351,
+      "clip_title": 2362,
       "no_video": 2707,
       "noise": 68,
-      "reference_only": 1272,
+      "reference_only": 1274,
       "unrelated": 123,
       "ai_content": 39,
       "recut_blocked": 28,
@@ -1584,7 +1584,7 @@
   },
   "counts": {
     "complete": 287,
-    "failed": 4265,
+    "failed": 4266,
     "paused": 12,
     "interrupted": 50,
     "excluded": 147,
@@ -1592,8 +1592,7 @@
     "experiment_fallback": 215,
     "ready": 217,
     "retry_queued": 9,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -96058,11 +96057,11 @@
     },
     {
       "slug": "ly-1230-c83193",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由和结尾解释均完整保留，从买入不卖到业绩增长举例，再到速效救心丸病人增加和老年人需求，表达自然完成。；原文问题：[[\"这是一个明显的，就是我们做的速效救心丸。\", \"速效救心丸是药品名，但嘉宾说'我们做的速效救心丸'，结合上下文讨论的是投资的公司和病人增加，此处'速效救心丸'可能是对某家公司或产品的口语化指代，也可能是识别错误，需听音确认具体所指。\"], [\"不吃了老年人啊，为什么很多老年人说他实际上是难受，难受，饭不吃，不用吃饭，赶紧赶紧，叫我妈赶紧下楼，赶紧让我下楼。\", \"'叫我妈赶紧下楼，赶紧让我下楼'语义不清晰，可能是老年人难受时的口语表达，也可能是识别错误，需听音确认原意。\"]]",
       "signature": {
         "ts": 1798666730,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -96072,7 +96071,7 @@
       "run_id": 52845297447,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52845297447",
       "run_started_at": "2026-12-30T21:38:50Z",
-      "run_updated_at": "2026-12-30T21:39:04Z"
+      "run_updated_at": "2026-12-30T22:45:40Z"
     }
   ],
   "runs": {
@@ -149417,31 +149416,14 @@
     },
     "ly-1230-c83193": {
       "id": 52845297447,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-30T21:38:50Z",
-      "updated_at": "2026-12-30T21:39:04Z",
+      "updated_at": "2026-12-30T22:45:40Z",
       "run_started_at": "2026-12-30T21:38:50Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52845297447",
       "run_number": 8234,
       "display_title": "中文源出片 · ly-1230-c83193"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 31,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.0967741935483871,
-    "required_at_current_total": 19,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-23T21:56:11+00:00",
-      "end": "2026-12-30T21:56:11+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
