@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798636918,
-  "inventory_updated_at": 1798636628,
+  "updated_at": 1798640648,
+  "inventory_updated_at": 1798640634,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9122,
-      "shortfall": 878
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 20,
-    "active_or_recovering_sources": 13,
+    "active_or_recovering_sources": 12,
     "waiting_candidates": 26,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -53,6 +53,14 @@
       "requires_publish_time_revalidation": true
     },
     "recent_story_supply": [
+      {
+        "run_id": 52762651197,
+        "ts": 1798638304,
+        "kind": "reuse",
+        "status": "running",
+        "story": 0,
+        "regular": 0
+      },
       {
         "run_id": 52758628848,
         "ts": 1798636861,
@@ -97,7 +105,7 @@
         "run_id": 52750993399,
         "ts": 1798634069,
         "kind": "reuse",
-        "status": "running",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -105,7 +113,7 @@
         "run_id": 52750953076,
         "ts": 1798634054,
         "kind": "reuse",
-        "status": "running",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -297,46 +305,6 @@
         "run_id": 52542039262,
         "ts": 1798554698,
         "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52540205456,
-        "ts": 1798554095,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52540168813,
-        "ts": 1798554082,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52540082912,
-        "ts": 1798554054,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52539993833,
-        "ts": 1798554026,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52531100694,
-        "ts": 1798551017,
-        "kind": "reuse",
         "status": "failed",
         "story": 0,
         "regular": 0
@@ -1409,7 +1377,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798636914,
+    "updated_at": 1798640644,
     "records": 26550,
     "video_records": 23845,
     "initial_candidates": 263,
@@ -1656,7 +1624,7 @@
   },
   "counts": {
     "complete": 287,
-    "failed": 4257,
+    "failed": 4259,
     "paused": 12,
     "interrupted": 50,
     "excluded": 147,
@@ -1665,7 +1633,7 @@
     "ready": 214,
     "retry_queued": 9,
     "unknown": 2,
-    "running": 4
+    "running": 3
   },
   "tasks": [
     {
@@ -95878,11 +95846,11 @@
     },
     {
       "slug": "ly-spoken-2da30d2da3fe48d6",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点完整，理由充分（芯片行业历史案例），结论自然收束于'我就抓住这一个，我相信不会错'，无需额外总结。；原文问题：[[\"下来，三星大概占百分之十，还有欧欧，就几个小企业。\", \"'还有欧欧'疑似识别错误，可能指'欧司朗'或其他芯片企业，但上下文仍可理解为'几个小企业'，不影响整体论证。\"], [\"就行业的这个，它不见代，不见得代表这个，能你能赚到钱。\", \"'它不见代，不见得代表这个，能你能赚到钱'语句混乱，疑似口吃/重复导致识别不清，但结合上下文可理解为'行业兴旺不见得代表你能赚到钱'，不影响核心论证。\"]]",
       "signature": {
         "ts": 1798634054,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -95892,15 +95860,15 @@
       "run_id": 52750953076,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750953076",
       "run_started_at": "2026-12-30T12:34:15Z",
-      "run_updated_at": "2026-12-30T12:34:38Z"
+      "run_updated_at": "2026-12-30T13:37:09Z"
     },
     {
       "slug": "ly-spoken-ab597580af09c1c9",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾明确表达了自己当时已对乐视类似情况做出判断（句4），并以华谊兄弟为例给出理由（句5-6），观点加理由自然完成回答，结尾落在'到今天他要破产'这一完整判断上，无需额外总结。；原文问题：[[\"如果我们去偷，今年前两年我看华谊兄弟也是这样，当时多火的去，都是受着这个资本市场的追捧。\", \"'如果我们去偷'语义不通，疑似'如果我们去看'或其他表达的同音误识别，影响该句理解。\"], [\"到今天他要破产。\", \"'他要破产'中'他'指代华谊兄弟，但华谊兄弟并未破产，疑似'它'或具体实体识别有误，影响关键断言的理解。\"]]",
       "signature": {
         "ts": 1798634069,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -95910,7 +95878,7 @@
       "run_id": 52750993399,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750993399",
       "run_started_at": "2026-12-30T12:34:30Z",
-      "run_updated_at": "2026-12-30T12:34:39Z"
+      "run_updated_at": "2026-12-30T13:24:32Z"
     },
     {
       "slug": "ly-spoken-dea86b523d54fa58",
@@ -96001,6 +95969,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52758628848",
       "run_started_at": "2026-12-30T13:21:01Z",
       "run_updated_at": "2026-12-30T13:21:22Z"
+    },
+    {
+      "slug": "ly-spoken-767b05c446bf8305",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798638304,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52762651197,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52762651197",
+      "run_started_at": "2026-12-30T13:45:05Z",
+      "run_updated_at": "2026-12-30T13:45:15Z"
     }
   ],
   "runs": {
@@ -149222,6 +149208,17 @@
       "run_number": 8216,
       "display_title": "中文源出片 · ly-1230-4706ba"
     },
+    "ly-spoken-767b05c446bf8305": {
+      "id": 52762651197,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-30T13:45:05Z",
+      "updated_at": "2026-12-30T13:45:15Z",
+      "run_started_at": "2026-12-30T13:45:05Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52762651197",
+      "run_number": 8224,
+      "display_title": "中文源出片 · ly-spoken-767b05c446bf8305"
+    },
     "ly-story-e7e3c889e5": {
       "id": 52758628848,
       "status": "in_progress",
@@ -149246,10 +149243,10 @@
     },
     "ly-spoken-ab597580af09c1c9": {
       "id": 52750993399,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-30T12:34:30Z",
-      "updated_at": "2026-12-30T12:34:39Z",
+      "updated_at": "2026-12-30T13:24:32Z",
       "run_started_at": "2026-12-30T12:34:30Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750993399",
       "run_number": 8218,
@@ -149257,31 +149254,14 @@
     },
     "ly-spoken-2da30d2da3fe48d6": {
       "id": 52750953076,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-30T12:34:15Z",
-      "updated_at": "2026-12-30T12:34:38Z",
+      "updated_at": "2026-12-30T13:37:09Z",
       "run_started_at": "2026-12-30T12:34:15Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52750953076",
       "run_number": 8217,
       "display_title": "中文源出片 · ly-spoken-2da30d2da3fe48d6"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 29,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.10344827586206896,
-    "required_at_current_total": 18,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-23T13:21:58+00:00",
-      "end": "2026-12-30T13:21:58+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 3
   }
 }
