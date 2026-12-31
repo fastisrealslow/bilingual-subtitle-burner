@@ -1,9 +1,9 @@
 # 林园七天待发库存
 
-更新于北京时间 2026-12-31 09:04。
-库存核验于 2026-12-31 08:59。超过三小时请以最新复核为准。
+更新于北京时间 2026-12-31 10:42。
+库存核验于 2026-12-31 10:36。超过三小时请以最新复核为准。
 
-合格日常成片 **23 条**。每天 4 个档位，从下一次未完成的发布开始算。
+合格日常成片 **22 条**。每天 4 个档位，从下一次未完成的发布开始算。
 
 | 档位 | 需要 | 可覆盖 | 还缺 |
 |---|---:|---:|---:|
@@ -17,7 +17,7 @@
 
 ## 近 24 小时现场补库
 
-共 22 个任务，目前仍可排期的现场故事 **2 条**，常规稿 **0 条**。
+共 19 个任务，目前仍可排期的现场故事 **2 条**，常规稿 **0 条**。
 按最近派单时间统计，已发、重复、过期和待复验成片不计入。下表展示最近 20 个任务。
 
 | 北京时间 | 任务 | 进度 | 现场故事 | 常规稿 |
@@ -41,6 +41,5 @@
 | 12-30 14:51 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698070120) | 未通过 | 0 | 0 |
 | 12-30 14:51 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698037552) | 未通过 | 0 | 0 |
 | 12-30 14:51 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52698011714) | 未通过 | 0 | 0 |
-| 12-30 10:29 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52663239096) | 未通过 | 0 | 0 |
 
 [查看自动补库记录](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/workflows/linyuan-dispatch-runner.yml)
