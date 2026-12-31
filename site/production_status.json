@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "updated_at": 1798679069,
-  "inventory_updated_at": 1798678758,
+  "updated_at": 1798684619,
+  "inventory_updated_at": 1798684606,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 18,
-      "shortfall": 882,
+      "verified": 17,
+      "shortfall": 883,
       "by_layout": {
-        "portrait": 10,
+        "portrait": 9,
         "landscape": 8
       },
       "layout_policy": "native_geometry_flexible_control_slots"
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9145,
-      "shortfall": 855
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,7 +38,7 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 28,
-    "verified_daily_stock": 23,
+    "verified_daily_stock": 22,
     "active_or_recovering_sources": 9,
     "waiting_candidates": 33,
     "status": "at_risk",
@@ -204,30 +204,6 @@
         "status": "failed",
         "story": 0,
         "regular": 0
-      },
-      {
-        "run_id": 52663239096,
-        "ts": 1798597783,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52663209997,
-        "ts": 1798597769,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52663172763,
-        "ts": 1798597752,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
       }
     ],
     "week_reserve": {
@@ -240,11 +216,6 @@
       "weekly_shortfall": 0,
       "full": false,
       "slots": [
-        {
-          "slot": "2026-12-31 10",
-          "kind": "ordinary",
-          "covered": true
-        },
         {
           "slot": "2026-12-31 14",
           "kind": "afternoon",
@@ -379,6 +350,11 @@
           "slot": "2027-01-06 21",
           "kind": "evening",
           "covered": false
+        },
+        {
+          "slot": "2027-01-07 10",
+          "kind": "ordinary",
+          "covered": true
         }
       ],
       "ordinary_deficits": {
@@ -1290,6 +1266,17 @@
         "story_fallbacks": 0,
         "fallback": 0,
         "valid_comparison": false
+      },
+      {
+        "date": "2026-12-31",
+        "published": 1,
+        "treatment": 0,
+        "controls": 1,
+        "story": 0,
+        "dialogue": 0,
+        "story_fallbacks": 0,
+        "fallback": 0,
+        "valid_comparison": false
       }
     ],
     "status": "ready",
@@ -1297,7 +1284,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798679066,
+    "updated_at": 1798684616,
     "records": 26858,
     "video_records": 24151,
     "initial_candidates": 270,
@@ -1587,26 +1574,26 @@
     ]
   },
   "inventory": {
-    "verified_live": 23,
+    "verified_live": 22,
     "verified_audio_card": 0,
     "verified_landscape": 12,
-    "verified_portrait": 11,
+    "verified_portrait": 10,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 23,
+    "daily_mix_usable": 22,
     "target_reserve": 12,
     "publishable_now": 0
   },
   "counts": {
-    "complete": 287,
+    "complete": 288,
     "failed": 4266,
     "paused": 12,
     "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 215,
-    "ready": 217,
+    "ready": 216,
     "retry_queued": 9,
     "unknown": 2
   },
@@ -89935,13 +89922,13 @@
     },
     {
       "slug": "ly-1219-d7f283",
-      "status": "ready",
-      "detail": "1 条成片已验收，等待发布时段及配额",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1797724925,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": ""
       },
@@ -149441,22 +149428,5 @@
       "run_number": 8234,
       "display_title": "中文源出片 · ly-1230-c83193"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 31,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.0967741935483871,
-    "required_at_current_total": 19,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-24T01:04:29+00:00",
-      "end": "2026-12-31T01:04:29+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
