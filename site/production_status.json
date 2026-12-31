@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798698680,
-  "inventory_updated_at": 1798698596,
+  "updated_at": 1798701891,
+  "inventory_updated_at": 1798701872,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9152,
-      "shortfall": 848
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,8 +39,8 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 21,
-    "active_or_recovering_sources": 9,
-    "waiting_candidates": 35,
+    "active_or_recovering_sources": 10,
+    "waiting_candidates": 34,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -53,6 +53,14 @@
       "requires_publish_time_revalidation": true
     },
     "recent_story_supply": [
+      {
+        "run_id": 52916398990,
+        "ts": 1798698687,
+        "kind": "source",
+        "status": "running",
+        "story": 0,
+        "regular": 0
+      },
       {
         "run_id": 52845297447,
         "ts": 1798666730,
@@ -177,30 +185,6 @@
         "run_id": 52744949513,
         "ts": 1798631809,
         "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52698070120,
-        "ts": 1798613497,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52698037552,
-        "ts": 1798613483,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 52698011714,
-        "ts": 1798613471,
-        "kind": "reuse",
         "status": "failed",
         "story": 0,
         "regular": 0
@@ -1284,22 +1268,22 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798698677,
-    "records": 27007,
-    "video_records": 24300,
-    "initial_candidates": 272,
-    "duration_eligible_records": 41,
-    "candidate_count": 35,
-    "known_duration_candidates": 29,
+    "updated_at": 1798701886,
+    "records": 27043,
+    "video_records": 24333,
+    "initial_candidates": 271,
+    "duration_eligible_records": 40,
+    "candidate_count": 34,
+    "known_duration_candidates": 28,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 13341,
-      "already_attempted_or_cooling": 6729,
-      "clip_title": 2413,
-      "no_video": 2707,
+      "no_video": 2710,
+      "speaker_unconfirmed": 13366,
+      "already_attempted_or_cooling": 6730,
+      "clip_title": 2418,
+      "unrelated": 124,
       "noise": 68,
-      "reference_only": 1287,
-      "unrelated": 123,
+      "reference_only": 1289,
       "ai_content": 39,
       "recut_blocked": 28,
       "too_short": 178,
@@ -1314,14 +1298,6 @@
         "author": "黑土闲钱深耕",
         "url": "https://m.weibo.cn/detail/5381610288711316",
         "duration_sec": 127.0
-      },
-      {
-        "key": "bilibili_search:BV13c411t7HN",
-        "title": "林园 P1 一代传奇林园：投入8000元做到百亿资产的辉煌年代",
-        "source": "bilibili_collection",
-        "author": "财经观点荟萃",
-        "url": "https://www.bilibili.com/video/BV13c411t7HN",
-        "duration_sec": 2809.0
       },
       {
         "key": "weibo_search:4725118837984498",
@@ -1611,7 +1587,8 @@
     "experiment_fallback": 215,
     "ready": 215,
     "retry_queued": 9,
-    "unknown": 2
+    "unknown": 2,
+    "running": 1
   },
   "tasks": [
     {
@@ -96091,6 +96068,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52845297447",
       "run_started_at": "2026-12-30T21:38:50Z",
       "run_updated_at": "2026-12-30T22:45:40Z"
+    },
+    {
+      "slug": "ly-1231-f47c51",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798698687,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 52916398990,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52916398990",
+      "run_started_at": "2026-12-31T06:31:27Z",
+      "run_updated_at": "2026-12-31T06:31:35Z"
     }
   ],
   "runs": {
@@ -149443,23 +149438,17 @@
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52845297447",
       "run_number": 8234,
       "display_title": "中文源出片 · ly-1230-c83193"
-    }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 32,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.09375,
-    "required_at_current_total": 20,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-24T06:31:20+00:00",
-      "end": "2026-12-31T06:31:20+00:00",
-      "days": 7
     },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
+    "ly-1231-f47c51": {
+      "id": 52916398990,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-12-31T06:31:27Z",
+      "updated_at": "2026-12-31T06:31:35Z",
+      "run_started_at": "2026-12-31T06:31:27Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/52916398990",
+      "run_number": 8235,
+      "display_title": "中文源出片 · ly-1231-f47c51"
+    }
   }
 }
