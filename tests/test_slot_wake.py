@@ -1,0 +1,195 @@
+"""A late or overlapping trigger must not become a second uploader."""
+from datetime import datetime
+from pathlib import Path
+import sys
+import json
+import time
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "linyuan"))
+import publish_clock as publisher
+import slot_wake as wake
+
+
+def stamp(h, m=0):
+    return datetime(2026, 12, 31, h, m, tzinfo=wake.CST).timestamp()
+
+
+class Trial:
+    def __init__(self, h, m=0, hours=()):
+        self.now = stamp(h, m)
+        self.updated = self.now - 1800
+        self.hours = hours
+        self.posts = []
+        self.busy = False
+        self.inventory_runs = []
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+    def api(self, method, path, body=None, **options):
+        if method == "POST":
+            self.posts.append((self.now, path, body))
+            return {}
+        assert method == "GET"
+        if "fc_state.json" in path:
+            assert options["raw"] and path.endswith("?ref=main")
+            return dict(daily_publish=dict(date="2026-12-31", published_hours=list(self.hours)))
+        if "source_inventory.json" in path:
+            return dict(updated_at=self.updated)
+        if path.startswith(wake.REFRESH):
+            return dict(workflow_runs=self.inventory_runs)
+        assert publisher.WORKFLOW in path
+        row = dict(path=".github/workflows/" + publisher.WORKFLOW, head_branch="main",
+                   head_repository=dict(full_name=publisher.REPO), status="in_progress")
+        return dict(workflow_runs=[row] if self.busy else [])
+
+    def run(self, **opts):
+        return wake.wake(self.api, lambda: self.now, self.sleep, **opts)
+
+
+@pytest.mark.parametrize("hour", wake.HOURS)
+def test_early_independent_clock_waits_for_slot(hour):
+    r = Trial(hour - 1, 44, [h for h in wake.HOURS if h < hour])
+    r.run()
+    assert r.posts == [(stamp(hour), f"/actions/workflows/{publisher.WORKFLOW}/dispatches",
+                        {"ref": "main", "inputs": {"preview": "false"}})]
+
+
+def test_waking_early_never_assumes_a_missing_receipt():
+    r = Trial(9, 44)
+    def wait(seconds):
+        r.now += seconds
+        if r.now >= stamp(10):
+            r.hours = [10]
+    r.sleep = wait
+    r.run()
+    assert not r.posts
+
+
+@pytest.mark.parametrize("hour,minute,hours", [(0, 1, []), (9, 34, []), (10, 31, [10]),
+        (12, 55, [10]), (16, 10, [10, 14, 16]), (23, 2, wake.HOURS)])
+def test_idle(hour, minute, hours):
+    r = Trial(hour, minute, hours)
+    r.run()
+    assert not r.posts and r.now == stamp(hour, minute)
+
+
+def test_late_missing_does_not_expire_or_delay_until_next_slot():
+    r = Trial(13, 29)
+    r.run()
+    assert len(r.posts) == 1 and r.posts[0][0] == stamp(13, 29)
+
+
+def test_busy_at_boundary_once_or_still_busy():
+    r = Trial(10)
+    r.busy = True
+    r.run()
+    assert not r.posts and r.now == stamp(10) + 90
+    r.sleep = lambda _: setattr(r, "busy", False)
+    r.run()
+    assert len(r.posts) == 1
+
+
+def test_existing_publisher_finishes_during_recheck():
+    r = Trial(10)
+    r.busy = True
+    def done(_):
+        r.busy = False
+        r.hours = [10]
+    r.sleep = done
+    r.run()
+    assert not r.posts
+
+
+def test_ambiguous_dispatch_never_repeated():
+    r = Trial(10)
+    def interrupted(*args, **kwargs):
+        result = Trial.api(r, *args, **kwargs)
+        if args[0] == "POST":
+            raise TimeoutError()
+        return result
+    r.api = interrupted
+    with pytest.raises(TimeoutError):
+        r.run()
+    assert len(r.posts) == 1
+
+
+def test_wake_on_stale_stock_requests_inventory_only():
+    r = Trial(10)
+    r.updated -= wake.FRESH_SECONDS
+    r.run()
+    assert r.posts == [(stamp(10), wake.REFRESH + "/dispatches", {"ref": "main"})]
+    r.posts.clear()
+    r.run(from_inventory=True)
+    assert not r.posts
+    for status in ("in_progress", "completed"):
+        r.inventory_runs = [dict(status=status, created_at="2026-12-31T01:55:00Z")]
+        r.run()
+        assert not r.posts
+
+
+def test_expiring_before_slot_refreshes_then_checks_live_stock():
+    r = Trial(9, 44)
+    r.updated = stamp(7)
+    def wait(seconds):
+        r.now += seconds
+        r.updated = r.now
+    r.sleep = wait
+    r.run()
+    assert len(r.posts) == 2
+    assert r.posts[0][1] == wake.REFRESH + "/dispatches"
+    assert r.posts[1][0] == stamp(10) and publisher.WORKFLOW in r.posts[1][1]
+
+
+def test_disabled_is_noop(monkeypatch):
+    monkeypatch.setattr(wake.fc_cost_policy, "RUNNER_PUBLISH_ENABLED", False)
+    r = Trial(10)
+    assert r.run()["reason"] == "clock_disabled" and not r.posts
+
+
+def config(name):
+    return yaml.safe_load((ROOT / ".github" / "workflows" / (name + ".yml")).read_text())
+
+
+def test_only_trusted_main_clocks_with_no_account_access():
+    w = config("slot-wake")
+    assert "workflow_call" in w[True]
+    assert w["permissions"] == {"contents": "read", "actions": "write"}
+    assert w["concurrency"]["cancel-in-progress"] is False
+    job = w["jobs"]["clock"]
+    assert job["timeout-minutes"] * 60 > wake.LEAD + 180
+    assert "head_repository.full_name == github.repository" in job["if"]
+    assert "secrets." not in str(job) and job["steps"][0]["with"]["ref"] == "main"
+    clock = config("private-clock")["jobs"]
+    assert clock["public-slot"]["uses"] == "./.github/workflows/slot-wake.yml"
+    assert "!github.event.repository.private" in clock["public-slot"]["if"]
+    assert clock["request"]["if"].startswith("github.event.repository.private &&")
+
+
+def test_readback_pending_then_public_is_read_only(tmp_path, monkeypatch):
+    import bili_archive_status
+    workflow = config("slot-receipt-read")
+    assert workflow["permissions"] == {"contents": "read"}
+    job = workflow["jobs"]["verify"]
+    assert "head_repository.full_name == github.repository" in job["if"]
+    assert "github.event.repository.private" not in job["if"]
+    src = job["steps"][-1]["run"].split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    monkeypatch.chdir(tmp_path)
+    p = Path("linyuan/.automation/fc_state.json")
+    p.parent.mkdir(parents=True)
+    part = dict(bvid="BVtest", ts=int(time.time()) - 20, status="published")
+    p.write_text(json.dumps(dict(published=dict(x=dict(parts=[part])))))
+    monkeypatch.setenv("BILIBILI_COOKIES", "test")
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    reads = []
+    def status(targets, *args, **kw):
+        reads.append(targets)
+        ok = len(reads) == 2
+        return dict(owner_verified=True, videos=[dict(bvid="BVtest", public=ok, state_desc=str(ok))])
+    monkeypatch.setattr(bili_archive_status, "archive_status", status)
+    exec(src, {})
+    assert reads == [["BVtest"], ["BVtest"]]

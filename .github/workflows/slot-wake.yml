@@ -1,7 +1,12 @@
 name: Wake trusted publisher at opening of normal slots
 on:
   schedule:
-    - cron: '58 1,5,7,12 * * *'
+    - cron: '39,58 1,5,7,12 * * *'
+  workflow_call:
+  workflow_run:
+    workflows: ['林园素材与真实成片库存', '林园七天库存自动补片', '林园监控 · 每日抓取', '林园种子池扩充（半小时）']
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths: [.github/workflows/slot-wake.yml]
@@ -14,38 +19,28 @@ concurrency:
   cancel-in-progress: false
 jobs:
   clock:
-    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.actor == github.repository_owner)
+    if: >-
+      github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+       ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.actor == github.repository_owner) ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository &&
+        contains(fromJSON('["schedule","workflow_dispatch","push","workflow_run"]'), github.event.workflow_run.event)))
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 34
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
-          sparse-checkout: linyuan/publish_clock.py
+          sparse-checkout: |
+            linyuan/slot_wake.py
+            linyuan/publish_clock.py
+            linyuan/private_slot_check.py
+            linyuan/fc_cost_policy.py
           sparse-checkout-cone-mode: false
-      - name: Check for a due or imminent slot and reuse the production dispatcher
+      - name: 按北京时间复核库存和回执，只唤醒原发布流程
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          PYTHONPATH=linyuan python - <<'PY'
-          import json,time,subprocess,os
-          from datetime import datetime,timezone,timedelta
-          from publish_clock import request,REPO
-          assert REPO==os.environ['GITHUB_REPOSITORY']
-          tz=timezone(timedelta(hours=8))
-          now=datetime.now(tz)
-          slots=[now.replace(hour=h,minute=0,second=0,microsecond=0) for h in (10,14,16,21)]
-          target=min(slots,key=lambda t:abs((t-now).total_seconds()))
-          delay=(target-now).total_seconds()
-          if not -7200<=delay<=360:
-              print('Outside opening window')
-              quit()
-          while target.timestamp()>time.time():
-              time.sleep(max(0,min(10,target.timestamp()-time.time())))
-          def api(method,path,body=None,**kw):
-              args=['gh','api','repos/'+REPO+path,'--method',method]
-              if body:args+=['--input','-']
-              raw=subprocess.check_output(args,input=json.dumps(body).encode() if body else None,timeout=35)
-              return json.loads(raw) if raw else {}
-          print(target,request(api))
-          PY
+          UPSTREAM_PATH: ${{ github.event.workflow_run.path }}
+        run: python3 -u linyuan/slot_wake.py
