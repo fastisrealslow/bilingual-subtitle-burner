@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798732793,
+  "updated_at": 1798733079,
   "inventory_updated_at": 1798732776,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9163,
+      "shortfall": 837
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 28,
     "verified_daily_stock": 19,
     "active_or_recovering_sources": 9,
-    "waiting_candidates": 37,
+    "waiting_candidates": 38,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -265,27 +265,18 @@
       "policy_id": "daily-two-field-stories-20261114",
       "policy_version": 2026111401,
       "active": true,
-      "date": "2026-12-31",
+      "date": "2027-01-01",
       "daily_target": 2,
-      "actual_treatment": 2,
+      "actual_treatment": 0,
       "actual_dialogue": 0,
-      "actual_story": 2,
-      "story_fallbacks": 1,
-      "expected_by_now": 2,
+      "actual_story": 0,
+      "story_fallbacks": 0,
+      "expected_by_now": 0,
       "gap_by_now": 0,
-      "remaining_today": 0,
-      "today_passed": true,
+      "remaining_today": 2,
+      "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
-        {
-          "date": "2026-12-24",
-          "actual_treatment": 0,
-          "target": 2,
-          "passed": false,
-          "actual_dialogue": 0,
-          "actual_story": 0,
-          "story_fallbacks": 0
-        },
         {
           "date": "2026-12-25",
           "actual_treatment": 0,
@@ -339,6 +330,15 @@
           "actual_dialogue": 1,
           "actual_story": 1,
           "story_fallbacks": 0
+        },
+        {
+          "date": "2026-12-31",
+          "actual_treatment": 2,
+          "target": 2,
+          "passed": true,
+          "actual_dialogue": 0,
+          "actual_story": 2,
+          "story_fallbacks": 1
         }
       ],
       "conflicting_bvids": 0,
@@ -1172,13 +1172,13 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798732788,
-    "records": 27204,
-    "video_records": 24492,
-    "initial_candidates": 274,
-    "duration_eligible_records": 43,
-    "candidate_count": 37,
-    "known_duration_candidates": 31,
+    "updated_at": 1798733075,
+    "records": 27205,
+    "video_records": 24493,
+    "initial_candidates": 275,
+    "duration_eligible_records": 44,
+    "candidate_count": 38,
+    "known_duration_candidates": 32,
     "unknown_duration_candidates": 6,
     "excluded": {
       "clip_title": 2470,
@@ -1450,6 +1450,14 @@
         "author": "高宇飚",
         "url": "https://m.weibo.cn/detail/5069420447666613",
         "duration_sec": 35.0
+      },
+      {
+        "key": "bilibili_search:BV1npLjziEAo",
+        "title": "林园 P1 2025.4.24，林园：除非是基本面发生变化，行业企业的兴衰成了夕阳行业，否则无视高低，贵贱不卖。",
+        "source": "bilibili_collection",
+        "author": "我真的是大川啊",
+        "url": "https://www.bilibili.com/video/BV1npLjziEAo",
+        "duration_sec": 43.0
       },
       {
         "key": "weibo_search:5182636752115776",
@@ -149377,5 +149385,22 @@
       "run_number": 8237,
       "display_title": "中文源出片 · ly-1231-f47c51"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 32,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.09375,
+    "required_at_current_total": 20,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-24T16:04:39+00:00",
+      "end": "2026-12-31T16:04:39+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 3
   }
 }
