@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798687605,
-  "inventory_updated_at": 1798687236,
+  "updated_at": 1798697847,
+  "inventory_updated_at": 1798697828,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -17,18 +17,18 @@
     },
     "treatment": {
       "target": 300,
-      "verified": 5,
-      "shortfall": 295,
+      "verified": 4,
+      "shortfall": 296,
       "by_layout": {
         "portrait": 1,
-        "landscape": 4
+        "landscape": 3
       },
       "minimum_landscape": 150
     },
     "seeds": {
       "target": 10000,
-      "verified": 9150,
-      "shortfall": 850
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,7 +38,7 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 28,
-    "verified_daily_stock": 22,
+    "verified_daily_stock": 21,
     "active_or_recovering_sources": 9,
     "waiting_candidates": 34,
     "status": "at_risk",
@@ -47,8 +47,8 @@
       "version": 3,
       "planning_days": 7,
       "daily_target": 4,
-      "required_week_shortfall": 9,
-      "reserve_shortfall": 9,
+      "required_week_shortfall": 10,
+      "reserve_shortfall": 10,
       "includes_unfinished_production": false,
       "requires_publish_time_revalidation": true
     },
@@ -73,7 +73,7 @@
         "run_id": 52791292223,
         "ts": 1798647926,
         "kind": "reuse",
-        "status": "ready",
+        "status": "complete",
         "story": 0,
         "regular": 0
       },
@@ -208,19 +208,14 @@
     ],
     "week_reserve": {
       "target": 28,
-      "covered": 19,
-      "shortfall": 9,
+      "covered": 18,
+      "shortfall": 10,
       "priority_target": 14,
-      "priority_shortfall": 9,
-      "priority_covered": 5,
+      "priority_shortfall": 10,
+      "priority_covered": 4,
       "weekly_shortfall": 0,
       "full": false,
       "slots": [
-        {
-          "slot": "2026-12-31 14",
-          "kind": "afternoon",
-          "covered": true
-        },
         {
           "slot": "2026-12-31 16",
           "kind": "ordinary",
@@ -355,6 +350,11 @@
           "slot": "2027-01-07 10",
           "kind": "ordinary",
           "covered": true
+        },
+        {
+          "slot": "2027-01-07 14",
+          "kind": "afternoon",
+          "covered": false
         }
       ],
       "ordinary_deficits": {
@@ -363,7 +363,7 @@
       },
       "treatment_deficits": {
         "portrait": 6,
-        "landscape": 3
+        "landscape": 4
       }
     },
     "normal_stock_status": "at_risk"
@@ -379,13 +379,13 @@
       "active": true,
       "date": "2026-12-31",
       "daily_target": 2,
-      "actual_treatment": 0,
+      "actual_treatment": 1,
       "actual_dialogue": 0,
-      "actual_story": 0,
+      "actual_story": 1,
       "story_fallbacks": 0,
-      "expected_by_now": 0,
+      "expected_by_now": 1,
       "gap_by_now": 0,
-      "remaining_today": 2,
+      "remaining_today": 1,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
@@ -458,10 +458,10 @@
     },
     "verified_treatment": {
       "portrait": 1,
-      "landscape": 4
+      "landscape": 3
     },
     "consecutive_fallbacks": 0,
-    "actual_treatment_published": 22,
+    "actual_treatment_published": 23,
     "valid_comparison_days": 1,
     "daily": [
       {
@@ -1269,10 +1269,10 @@
       },
       {
         "date": "2026-12-31",
-        "published": 1,
-        "treatment": 0,
+        "published": 2,
+        "treatment": 1,
         "controls": 1,
-        "story": 0,
+        "story": 1,
         "dialogue": 0,
         "story_fallbacks": 0,
         "fallback": 0,
@@ -1284,18 +1284,18 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798687602,
-    "records": 26923,
-    "video_records": 24216,
+    "updated_at": 1798697842,
+    "records": 27004,
+    "video_records": 24297,
     "initial_candidates": 271,
     "duration_eligible_records": 40,
     "candidate_count": 34,
     "known_duration_candidates": 28,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 13278,
+      "speaker_unconfirmed": 13341,
       "already_attempted_or_cooling": 6729,
-      "clip_title": 2394,
+      "clip_title": 2412,
       "no_video": 2707,
       "noise": 68,
       "reference_only": 1286,
@@ -1582,26 +1582,26 @@
     ]
   },
   "inventory": {
-    "verified_live": 22,
+    "verified_live": 21,
     "verified_audio_card": 0,
-    "verified_landscape": 12,
+    "verified_landscape": 11,
     "verified_portrait": 10,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 22,
+    "daily_mix_usable": 21,
     "target_reserve": 12,
     "publishable_now": 0
   },
   "counts": {
-    "complete": 288,
+    "complete": 289,
     "failed": 4266,
     "paused": 12,
     "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 215,
-    "ready": 216,
+    "ready": 215,
     "retry_queued": 9,
     "unknown": 2
   },
@@ -96032,13 +96032,13 @@
     },
     {
       "slug": "ly-spoken-0e0ddaafa098d108",
-      "status": "ready",
-      "detail": "1 条成片已验收，等待发布时段及配额",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1798647926,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
@@ -149436,22 +149436,5 @@
       "run_number": 8234,
       "display_title": "中文源出片 · ly-1230-c83193"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 31,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.0967741935483871,
-    "required_at_current_total": 19,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-24T03:26:45+00:00",
-      "end": "2026-12-31T03:26:45+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
