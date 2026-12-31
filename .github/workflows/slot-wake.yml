@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   clock:
-    if: github.event.repository.private && github.ref == 'refs/heads/main'
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.actor == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: linyuan/publish_clock.py
           sparse-checkout-cone-mode: false
-      - name: Wait only for an imminent slot and reuse the production dispatcher
+      - name: Check for a due or imminent slot and reuse the production dispatcher
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -37,7 +37,7 @@ jobs:
           slots=[now.replace(hour=h,minute=0,second=0,microsecond=0) for h in (10,14,16,21)]
           target=min(slots,key=lambda t:abs((t-now).total_seconds()))
           delay=(target-now).total_seconds()
-          if not -900<=delay<=360:
+          if not -7200<=delay<=360:
               print('Outside opening window')
               quit()
           while target.timestamp()>time.time():
