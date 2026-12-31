@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798716221,
-  "inventory_updated_at": 1798715899,
+  "updated_at": 1798716646,
+  "inventory_updated_at": 1798716636,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9152,
-      "shortfall": 848
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -57,7 +57,7 @@
         "run_id": 52953955659,
         "ts": 1798715432,
         "kind": "source",
-        "status": "interrupted",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1268,22 +1268,22 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798716218,
-    "records": 27089,
-    "video_records": 24378,
+    "updated_at": 1798716643,
+    "records": 27111,
+    "video_records": 24400,
     "initial_candidates": 273,
     "duration_eligible_records": 42,
     "candidate_count": 36,
     "known_duration_candidates": 30,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "clip_title": 2436,
+      "clip_title": 2443,
       "no_video": 2711,
-      "speaker_unconfirmed": 13385,
+      "speaker_unconfirmed": 13394,
       "already_attempted_or_cooling": 6730,
       "unrelated": 124,
       "noise": 68,
-      "reference_only": 1295,
+      "reference_only": 1301,
       "ai_content": 39,
       "recut_blocked": 28,
       "too_short": 178,
@@ -1595,9 +1595,9 @@
   },
   "counts": {
     "complete": 290,
-    "failed": 4266,
+    "failed": 4267,
     "paused": 12,
-    "interrupted": 51,
+    "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 214,
@@ -96086,11 +96086,11 @@
     },
     {
       "slug": "ly-1231-f47c51",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
       "signature": {
         "ts": 1798715432,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -149465,22 +149465,5 @@
       "run_number": 8237,
       "display_title": "中文源出片 · ly-1231-f47c51"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 32,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.09375,
-    "required_at_current_total": 20,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-24T11:23:41+00:00",
-      "end": "2026-12-31T11:23:41+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
