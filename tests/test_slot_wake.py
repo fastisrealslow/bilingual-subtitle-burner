@@ -193,3 +193,52 @@ def test_readback_pending_then_public_is_read_only(tmp_path, monkeypatch):
     monkeypatch.setattr(bili_archive_status, "archive_status", status)
     exec(src, {})
     assert reads == [["BVtest"], ["BVtest"]]
+
+
+@pytest.mark.parametrize("mode", ["wrong_id", "owner_mismatch", "still_pending", "read_error"])
+def test_unverified_receipts_never_pass(monkeypatch, mode):
+    import slot_visibility
+    reads = []
+    def status(ids, *args, **kwargs):
+        reads.append(ids)
+        if mode == "read_error":
+            raise TimeoutError()
+        vid = "other" if mode == "wrong_id" else ids[0]
+        return dict(owner_verified=mode != "owner_mismatch",
+                    videos=[dict(bvid=vid, public=mode != "still_pending")])
+    monkeypatch.setattr(slot_visibility.bili_archive_status, "archive_status", status)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    result = slot_visibility.confirm(["BVsaved"], "test", "test")
+    assert result["visibility_pending"] and reads == [["BVsaved"]] * 4
+
+
+def test_dispatch_inline_retry_never_reenters_publisher(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "linyuan" / "fc"))
+    monkeypatch.setenv("LINYUAN_PUBLISH_BACKEND", "ci-preferred")
+    import publish_on_runner as runner
+    import bili_archive_status
+    events = []
+    state = dict(published={})
+    def upload(event):
+        events.append("upload")
+        state["published"]["x"] = dict(parts=[dict(status="published", bvid="BVsaved")])
+        return dict(published=1)
+    def leased(kind, action):
+        result = action()
+        events.append("unlocked")
+        return result
+    def status(ids, *args, **kwargs):
+        assert ids == ["BVsaved"]
+        events.append("read")
+        return dict(owner_verified=True, videos=[dict(bvid=ids[0], public=events.count("read") == 2)])
+    monkeypatch.setattr(runner.fc, "load_state", lambda: state)
+    monkeypatch.setattr(runner.fc, "run_with_lease", leased)
+    monkeypatch.setattr(runner.fc, "catchup_deficit", lambda s: not s["published"])
+    monkeypatch.setattr(runner.fc, "publish_catchup", upload)
+    monkeypatch.setattr(runner.fc, "flush_logs", lambda: None)
+    monkeypatch.setattr(bili_archive_status, "archive_status", status)
+    monkeypatch.setattr(time, "sleep", lambda _: None)
+    result = runner.run(backend="ci-preferred")
+    assert result["published"] == 1 and result["visibility_pending"] is False
+    assert result["visibility_checks"] == 2
+    assert events == ["upload", "unlocked", "read", "read"]

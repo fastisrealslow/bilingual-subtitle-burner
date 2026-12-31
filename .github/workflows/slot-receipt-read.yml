@@ -28,21 +28,20 @@ jobs:
           sparse-checkout: |
             linyuan/.automation/fc_state.json
             linyuan/bili_archive_status.py
+            linyuan/slot_visibility.py
           sparse-checkout-cone-mode: false
       - env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: |
           PYTHONPATH=linyuan python -u - <<'PY'
-          from bili_archive_status import archive_status
+          from slot_visibility import confirm
           import json,os,time
           st=json.load(open('linyuan/.automation/fc_state.json'))
           targets=[p['bvid'] for r in st['published'].values() for p in r.get('parts',[]) if p.get('bvid') and p.get('status')=='published' and 0<time.time()-int(p.get('ts') or 0)<3600]
           if not targets:quit()
-          for delay in (0,60,120,180):
-              time.sleep(delay)
-              result=archive_status(targets,'275211725',os.environ['BILIBILI_COOKIES'],max_pages=1)
-              assert result['owner_verified']
-              print('VISIBILITY',[(v['bvid'],v['state_desc'],v['public']) for v in result['videos']])
-              if {v['bvid'] for v in result['videos'] if v['public']}==set(targets):break
-          else:raise SystemExit('Not publicly verified yet. Keep existing receipt, do not resubmit.')
+          receipt=confirm(targets,'275211725',os.environ['BILIBILI_COOKIES'],max_pages=1)
+          videos=receipt.get('creator_verification',{}).get('videos',[])
+          print('VISIBILITY',receipt['visibility_checks'],[(v['bvid'],v['state_desc'],v['public']) for v in videos])
+          if receipt['visibility_pending']:
+              raise SystemExit('Not publicly verified yet. Keep existing receipt, do not resubmit.')
           PY

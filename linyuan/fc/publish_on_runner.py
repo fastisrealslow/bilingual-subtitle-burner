@@ -51,20 +51,16 @@ def run(*,preview=False,max_slots=4,backend=None,not_before=None):
             if not result.get('published'):break
         return dict(published=sum(r.get('published',0) for r in results),attempts=results)
     try:
-        result=fc.run_with_lease('publish',publish_due)
         before={p.get('bvid') for v in initial.get('published',{}).values() for p in v.get('parts',[])}
+        result=fc.run_with_lease('publish',publish_due)
         current=fc.load_state()
         ids=sorted({p['bvid'] for v in current.get('published',{}).values() for p in v.get('parts',[])
             if p.get('status')=='published' and p.get('bvid') and p['bvid'] not in before})
         result['new_bvids']=ids
         if ids:
-            from bili_archive_status import archive_status
-            try:
-                result['creator_verification']=archive_status(ids,fc.OWNER_MID,fc.COOKIES_JSON)
-                result['visibility_pending']=result['creator_verification']['public_count']!=len(ids)
-            except Exception as exc:
-                result['visibility_pending']=True
-                result['creator_verification_error']=type(exc).__name__
+            # Dispatch-triggered runs must not depend on a downstream workflow.
+            from slot_visibility import confirm
+            result.update(confirm(ids,fc.OWNER_MID,fc.COOKIES_JSON))
         return result
     finally:
         fc.flush_logs()
