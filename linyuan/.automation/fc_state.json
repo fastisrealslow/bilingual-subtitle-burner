@@ -280058,7 +280058,43 @@
     "basis": "unknown"
    },
    "publish_time": "2024-01-08T07:28:05+00:00",
-   "production_dispatch_run_id": 52916398990
+   "production_dispatch_run_id": 52916398990,
+   "production_failure_summary": {
+    "slug": "ly-1231-f47c51",
+    "run_id": 52916398990,
+    "artifact_id": 18312199247,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f90d7fc988c9e50b04422f43030482acc006d6d2baf398f7edf615f076699878",
+     "duration_sec": 2808.13,
+     "resolution": {
+      "width": 854,
+      "height": 480,
+      "short_edge": 480
+     },
+     "source_url": "https://www.bilibili.com/video/BV13c411t7HN"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 100%（BV1toyfz5E6Z）"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "与已发布内容文字指纹重复：转写片段重合 95%（BV1UByzzREXH）"
+     }
+    ]
+   },
+   "source_check_report_id": 18312199247,
+   "source_check_run_id": 52916398990,
+   "last_error": "标题前动态窗口缺少持续局部动作：疑似照片/背景板，不消耗标题与字幕生成预算",
+   "failure_stage": "quality-service",
+   "source_check_retry_after": 1798703647
   }
  ],
  "makeup_receipts": {
