@@ -1,0 +1,52 @@
+name: 林园公开仓库加密交付验证（合成素材，不投稿）
+on:
+  push:
+    branches: ['review/public-encrypted-delivery-20270101']
+    paths:
+      - '.github/workflows/linyuan-encrypted-delivery-prototype.yml'
+      - 'linyuan/encrypted_delivery_prototype.py'
+      - 'scripts/encrypted_delivery_prototype_check.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/review/public-encrypted-delivery-20270101'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install distribution-signed age and ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age ffmpeg
+          age --version
+      - name: Generate ephemeral key and encrypt synthetic video and policy
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/linyuan-encryption-proof"
+          python scripts/encrypted_delivery_prototype_check.py prepare "$RUNNER_TEMP/linyuan-encryption-proof" "$RUNNER_TEMP/linyuan-sealed-export"
+      - name: Upload ciphertext only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-sealed-delivery
+          path: ${{ runner.temp }}/linyuan-sealed-export/delivery.age
+          retention-days: 1
+          if-no-files-found: error
+      - name: Download ciphertext as publication would
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: synthetic-sealed-delivery
+          path: ${{ runner.temp }}/linyuan-sealed-download
+      - name: Verify exact hashes and rejection of tampering and wrong key
+        run: |
+          set -euo pipefail
+          umask 077
+          python scripts/encrypted_delivery_prototype_check.py verify "$RUNNER_TEMP/linyuan-encryption-proof" "$RUNNER_TEMP/linyuan-sealed-download"
+      - name: Clean synthetic plaintext and ephemeral identity
+        if: always()
+        run: |
+          rm -rf -- "$RUNNER_TEMP/linyuan-encryption-proof" "$RUNNER_TEMP/linyuan-sealed-export" "$RUNNER_TEMP/linyuan-sealed-download"
