@@ -195,3 +195,43 @@ def test_editorial_replay_binds_source_frame_and_all_assets(tmp_path):
     (tmp_path/'feed.jpg').write_bytes(b'swapped')
     with pytest.raises(ValueError):
         replay.validate_candidate(cover,revised['cover_proof'],'editorial',[(5,60)])
+
+
+def test_shortage_targets_distinct_ready_bodies_only(monkeypatch):
+    jobs=[]
+    records=[]
+    for i in range(20):
+        row=dict(slug='ly-'+str(i),artifact_id=i+1,run_id=i+100)
+        part=dict(sha256=f'{i:064x}',source_sha256=f'{i:064x}')
+        jobs.append(dict(row,parts=[part]))
+        records.append(dict(row,parts=[dict(part,status='verified',render_mode='live_video_card')]))
+    monkeypatch.setattr(q.fc,'final_person_verified',lambda p:not p.get('person_error'))
+    monkeypatch.setattr(q.fc,'portrait_release_ready',lambda p:not p.get('layout_error'))
+    monkeypatch.setattr(q.fc,'automatic_cover_policy_current',lambda p,n:p.get('ready'))
+    monkeypatch.setattr(q.fc.experiment,'actual_profile',lambda p:p.get('profile',q.fc.experiment.BASELINE))
+    monkeypatch.setattr(q.fc.editorial,'framing_hold',lambda p:p.get('hold'))
+    def pick(n=14,full=False):
+        return q.refill(jobs,dict(artifacts=records),dict(full=full,ordinary_deficits=dict(portrait=n)),NOW)
+    assert len(pick(50))==14 and len(pick(1))==1
+    assert not pick(0) and not pick(True) and not pick(14,True)
+    for i,reason in enumerate(['person_error','layout_error','ready','hold']):
+        records[i]['parts'][0][reason]=True
+    records[4]['parts'][0]['profile']=q.fc.experiment.TREATMENT
+    records[5]['parts'].append(dict(status='verified',sha256='x',ready=True))
+    jobs[6]['parts'][0]['source_sha256']=jobs[7]['parts'][0]['source_sha256']
+    chosen=pick()
+    assert len(chosen)==13 and all(r['artifact_id']>6 for r in chosen)
+    assert all(set(r)=={'slug','artifact_id','run_id'} for r in chosen)
+
+
+def test_legacy_portrait_requires_new_identity_and_layout(monkeypatch):
+    monkeypatch.setattr(q.fc,'final_person_verified',lambda row,delivery:delivery and row.get('ok'))
+    monkeypatch.setattr(q.fc,'portrait_release_ready',lambda row:row.get('layout'))
+    monkeypatch.setattr(q.fc.editorial,'framing_hold',lambda row:row.get('hold'))
+    meta=dict(render_mode='live_video_card',ok=True,layout=True)
+    for style in ('dark','light'):
+        previous=dict(style=style)
+        assert replay.fallback_eligible(meta,previous)
+        for bad in (dict(ok=False),dict(layout=False),dict(hold=True),dict(render_mode='audio_card')):
+            assert not replay.fallback_eligible(dict(meta,**bad),previous)
+    assert not replay.fallback_eligible(meta,dict(style='unknown'))

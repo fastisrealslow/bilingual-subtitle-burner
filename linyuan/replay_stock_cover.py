@@ -59,6 +59,18 @@ def validate_candidate(out, proof, style, segments):
         raise ValueError(error)
 
 
+def fallback_eligible(row, previous):
+    """Rechecked body required even when its previous cover was typography."""
+    if not fc.final_person_verified(row,delivery=True):
+        return False
+    if previous.get('automatic_cover_policy') and previous.get('style')=='scene':
+        return True
+    return (previous.get('style') in ('dark','light')
+            and row.get('render_mode')=='live_video_card'
+            and fc.experiment.actual_profile(row)==fc.experiment.BASELINE
+            and not fc.editorial.framing_hold(row) and fc.portrait_release_ready(row))
+
+
 def replay(directory, source, request, state, *, producer=None, pack=compact):
     if producer is None:
         import produce_cn as producer
@@ -131,7 +143,8 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                     clean_filter=(row.get('native_context_proof') or {}).get('video_filter',''),
                     preferred_time=retained_anchor(row,segments),
                     source_duration=duration,source_url=request.get('source_url'),retained_only=True,
-                    allow_editorial_fallback=old_proof.get('style') in ('dark','light'))
+                    allow_editorial_fallback=(old_proof.get('style') in ('dark','light')
+                        and not (retry_real and fallback_eligible(row,old_proof))))
             except producer.VisualQualityError as exc:
                 if re.search(r'超时|timeout|不可用|未安装|下载失败|缺少依赖|Traceback',str(exc),re.I):
                     raise
@@ -139,8 +152,7 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                     # Reuse the production portrait fallback only after the actual
                     # video passes identity checks and all retained scenes fail.
                     from portrait_library import render,bind,KIND
-                    if (not old_proof.get('automatic_cover_policy') or old_proof.get('style')!='scene'
-                            or not fc.final_person_verified(row,delivery=True)):
+                    if not fallback_eligible(row,old_proof):
                         raise
                     proof=render(out,reference,source_sha,row['title'],str(exc),producer.select_verified_cover_face)
                     if not proof:raise

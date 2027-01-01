@@ -26,7 +26,7 @@ def needs_replay(part, now):
                 and not proof.get('automatic_cover_policy')))
 
 
-def eligible(state, stock, seeds, now):
+def eligible(state, stock, seeds, now, *, capacity=None):
     if (stock.get('quality_gate_version') != fc.QUALITY_GATE_VERSION
             or stock.get('editorial_policy_version') != fc.editorial.VERSION
             or not 0 <= now - stock.get('updated_at',0) < 3*3600):
@@ -34,8 +34,11 @@ def eligible(state, stock, seeds, now):
     # Share the exact production receipt, source interval and fingerprint
     # deduplication pass. Stale copies must not displace a newer delivery.
     ready = set()
-    if not fc.source_inventory(state,stock,ready_parts=ready)['inventory_fresh']:
+    verified=fc.source_inventory(state,stock,ready_parts=ready)
+    if not verified['inventory_fresh']:
         return []
+    if capacity is not None:
+        capacity.update(verified.get('week_reserve') or {})
     latest = {e['slug']:e for e in fc._latest_dispatches(state)}
     jobs = []
     for record in stock.get('artifacts',[]):
@@ -96,6 +99,45 @@ def recent_identity_repairs(jobs, stock, now):
     return sorted(selected,key=lambda j:j['artifact_id'],reverse=True)[:2]
 
 
+def refill(jobs, stock, capacity, now):
+    """Prefer unconsumed regular MP4s already meeting the final picture policy.
+
+    Never touch a batch with an eligible sibling. A missing slot only permits
+    a cover attempt, never admission. Rotate across different original media.
+    """
+    quota=(capacity.get('ordinary_deficits') or {}).get('portrait')
+    if type(quota) is not int or quota<=0 or capacity.get('full') is not False:
+        return []
+    records={r['artifact_id']:r for r in stock.get('artifacts',[])}
+    cohort=[]
+    for job in jobs:
+        record=records.get(job['artifact_id'])
+        if not record or job['slug']!=record.get('slug') or job['run_id']!=record.get('run_id'):
+            continue
+        chosen={p['sha256'] for p in job['parts']}
+        parts=[p for p in record['parts'] if p.get('status')=='verified']
+        if (not chosen or len(parts)!=len(chosen)
+                or any(p.get('sha256') not in chosen or fc.automatic_cover_policy_current(p,now)
+                    or fc.experiment.actual_profile(p)!=fc.experiment.BASELINE
+                    or p.get('render_mode')!='live_video_card' or not fc.final_person_verified(p)
+                    or not fc.portrait_release_ready(p) or fc.editorial.framing_hold(p)
+                    or p.get('content_type')=='full_interview' for p in parts)):
+            continue
+        cohort.append(job)
+    if not cohort:return []
+    offset=(int(now+8*3600)//43200 * min(quota,14))%len(cohort)
+    picked=[]
+    seen=set()
+    for job in cohort[offset:]+cohort[:offset]:
+        source=job['parts'][0]['source_sha256']
+        if source in seen or len(job['parts'])>quota:continue
+        seen.add(source)
+        picked.append({k:job[k] for k in ('slug','run_id','artifact_id')})
+        quota-=len(job['parts'])
+        if not quota or len(picked)>=14:break
+    return picked
+
+
 def rotate(jobs, now):
     # Twice daily, split a stable queue into pairs. Space out retries even
     # when just one failed legacy source is left. No permanent first page.
@@ -133,7 +175,8 @@ def main():
             timeout=60))
     else:
         stock=load('.automation/source_inventory.json')
-    jobs=eligible(state,stock,load('bilibili_seeds.json')['seeds'],now)
+    capacity={}
+    jobs=eligible(state,stock,load('bilibili_seeds.json')['seeds'],now,capacity=capacity)
     if args.confirm:
         if json.loads(args.confirm.read_text()) not in jobs:
             raise SystemExit('Inventory or publication history changed, discarding replay')
@@ -148,7 +191,8 @@ def main():
         print(row['source_url'])
     else:
         repairs=recent_identity_repairs(jobs,stock,now) if os.environ.get('GITHUB_EVENT_NAME')=='push' else []
-        selected=repairs or rotate(jobs,now)
+        selected=repairs or refill(jobs,stock,capacity,now) or rotate(jobs,now)
+        if capacity.get('full'):selected=[]
         print('Pending parts:',sum(len(r['parts']) for r in jobs),'batches:',len(jobs),'this run:',len(selected))
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:
             print('matrix='+json.dumps(dict(include=selected)),file=f)
