@@ -1,0 +1,27 @@
+name: 过期已合并分支清理（只作用于分支引用）
+on:
+  push:
+    branches: ['review/branch-hygiene-20270101']
+    paths: ['.github/workflows/branch-hygiene-20270101.yml']
+permissions:
+  contents: read
+jobs:
+  clean:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/review/branch-hygiene-20270101'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check out current public main for dependency audit
+        run: git clone --depth=1 --single-branch --branch main https://github.com/fastisrealslow/bilingual-subtitle-burner.git "$RUNNER_TEMP/linyuan-main-check"
+      - name: Verify and delete first batch of old merged refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_DELETE: '12'
+        run: python3 scripts/branch-hygiene-20270101.py
