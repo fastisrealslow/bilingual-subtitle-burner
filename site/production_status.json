@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798802188,
+  "updated_at": 1798802547,
   "inventory_updated_at": 1798802170,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9187,
+      "shortfall": 813
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -57,7 +57,7 @@
         "run_id": 53126841645,
         "ts": 1798799965,
         "kind": "unread",
-        "status": "interrupted",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1356,7 +1356,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798802183,
+    "updated_at": 1798802543,
     "records": 27492,
     "video_records": 24780,
     "initial_candidates": 273,
@@ -1683,9 +1683,9 @@
   },
   "counts": {
     "complete": 294,
-    "failed": 4288,
+    "failed": 4290,
     "paused": 12,
-    "interrupted": 52,
+    "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 213,
@@ -96353,11 +96353,11 @@
     },
     {
       "slug": "ly-0101-60ba35",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由、结论完整，从判断到举例到最终结论自然收束。；原文问题：[[\"阿里也算是科，呃，轰轰烈烈的，绝对是阿里，是吧？\", \"「阿里也算是科」疑似「阿里也算是科技股」被截断，但后文「轰轰烈烈的」承接自然，不影响理解。\"], [\"这腾讯这都轰轰烈烈。\", \"「这腾讯这都轰轰烈烈」中「这腾讯」可能是口误或重复，但结合上下文（腾讯和阿里都轰轰烈烈）意思可理解。\"]]",
       "signature": {
         "ts": 1798798395,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -96425,11 +96425,11 @@
     },
     {
       "slug": "ly-story-gap-f729eb7d6b1218",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾的回答从观点（九十年代散户时期就是这样做的）到理由（基金被搞死、赚了三十二倍）到解释（借股跳乌坡把他搞死）结构完整，最后一句自然收束，无需主持人总结或新话题过渡。；原文问题：[[\"啊，嗯，虽然说先把一个基金逼爆仓了，我赚了三十二倍，等到到他七八年，就是那能透露一下是哪个基金吗？\", \"句中'等到到他七八年'语义不明，无法确定所指时间（是1978年还是其他），且该句将嘉宾回答与主持人插话'就是那能透露一下是哪个基金吗？'混在一起，需听音确认断句和实际内容。\"], [\"但是说他借股跳乌坡嘛，就把他给搞死。\", \"'借股跳乌坡'明显不自然，不存在'跳乌坡'这一常见说法或实体，可能为同音误识别（如'借股炒乌坡'或其他），该短语是解释基金被搞死的关键动作，影响对理由的理解，需听音确认。\"]]",
       "signature": {
         "ts": 1798799965,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -149958,5 +149958,22 @@
       "run_number": 8258,
       "display_title": "中文源出片 · ly-0101-60ba35"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 32,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.09375,
+    "required_at_current_total": 20,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-25T11:22:27+00:00",
+      "end": "2027-01-01T11:22:27+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
