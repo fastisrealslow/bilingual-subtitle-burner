@@ -24,10 +24,36 @@ _ACTION = re.compile(r'我(?:们)?[^。？！!?]{0,24}(?:买|卖了|去了|去�
 _DETAIL = re.compile(r'商店|工厂|公司|银行|股票|行业|出差|调研|大学|家里|[一二两三四五六七八九十百千万亿0-9]+(?:个|块|辆|次|年|趟|台|笔|家|元|天|倍|万|亿)')
 
 
+_RECALL_TIME = re.compile(r'那会儿?|那个时候|当初|早年|年轻时|后来|前几天|前段时间|今年|那天|上个(?:月|星期)|刚开始|第一次|一开始|最近|读书时|毕业|记得|那一年|前两年|上世纪|年代|[一二两三四五六七八九十百0-9]+(?:年|天|个?月)前')
+_RECALL_ACTION = re.compile(
+    r'我(?:们)?[^。？！!?]{0,18}(?:去(?:看|到|了|过|找|见|调|参|买|卖|跑|吃|开)|'
+    r'碰到|碰见|遇到|接待|拜访|调查|走访|交流过|问了|看了|看过(?!去)|做过|做了|'
+    r'花了|赚了|赔了|亏了|卖掉|卖出|投了|买入|跑了|拿到|参加|上学|毕业|住在|打工|'
+    r'见了|听到|收到了|见过|认识|打过|上过|录过|接受过|问过|见到|领到|接到|去了|经历过|碰上|去过|告诉过|送给|送了|借了|借给|带着|给[^。？]{1,6}打电话|跟[^。？！!?]{1,9}(?:说过|聊|吃饭|打交道|见面|谈过))|'
+    r'(?:来找我|给我打电话|找我谈|问过我|给我看了|跟我说|跟我讲|来问我|找到我|给我讲|告诉我|对我说|我说当时|我就问|我就说)')
+_RECALL_DETAIL = re.compile(r'企业|老板|董事长|总经理|朋友|同事|同学|同乡|父亲|母亲|孩子|老家|医院|学校|车间|饭店|市场|工资|股东|客户|产品|门店|生意|[零一两二三四五六七八九十百千万亿0-9]+(?:岁|人|个人|小时|斤|毛|分钱|多万|套|张|箱|瓶|公里|股|吨|月)')
+_WITNESS = re.compile(
+    r'拜访|接待|调研|见到|走访|见过|看过(?!去)|跑了|出差|碰到|上班|家里|商店|银行|父亲|妈妈|父母|朋友|同学|问我|跟我说|对我说|打电话|来找|遇到|亲自|亲身|'
+    r'我(?:们)?[^。？]{0,16}(?:买了|卖了|赚了|花了|拿到|带着|去了|去过|在[^。？]{1,9}工作|开了|买过|投过|投了|赔了|借了|进了|毕业)|'
+    r'[零一两二三四五六七八九十百千万亿0-9]+(?:块|万块|元|万元|个人|家店|家企业|吨|箱|瓶|辆|毛钱|股股票)')
+_UNFINISHED = re.compile(r'(?:比如说|比方说|就是|就是说|我觉得|所以|然后|因为|但是|第一个|可能是|包括)。$')
+
+
+def _when(text):
+    return _WHEN.search(text) or _RECALL_TIME.search(text)
+
+
+def _action(text):
+    return _ACTION.search(text) or _RECALL_ACTION.search(text)
+
+
 def _event(text):
     # Only nominate concrete recollections. The ordinary story reader judges
     # speaker, event, supporting detail and whether the passage stands alone.
-    return (_WHEN.search(text) and _ACTION.search(text) and _DETAIL.search(text)
+    direct = _WHEN.search(text) and _ACTION.search(text) and _DETAIL.search(text)
+    recalled = (_when(text) and _action(text) and _WITNESS.search(text)
+                 and (_DETAIL.search(text) or _RECALL_DETAIL.search(text)))
+    return ((direct or recalled)
             and not re.search(r'如果我|假如我|假设我|我(?:们)?(?:准备|建议|打算|计划)', text))
 
 
@@ -86,6 +112,45 @@ def _early_questions(cues):
                     and not re.search(r'我想问|请问|主持人|广告|下面有请', answer)):
                 yield dict(start=a, end=b, selection_method='source_question_answer_v2')
             break
+
+
+def _episodes(cues):
+    """Detect a recollection whose date and action occur in consecutive sentences.
+
+    Only propose whole turns. No part of a read/used range may be reclaimed.
+    Prefer a self-contained ending; never extend an answer across a new speaker.
+    """
+    units = sentence_units(cues)
+    shift = re.compile(r'^(?:嗯|啊|呃|，|那么)*(?:接下来|另外一个|请问|下面|下一个问题|第二个问题|我想问|谢谢|林总)')
+    forbidden = re.compile(r'主持人|请问|各位观众|您|如果|假设|假如|计划|打算|建议大家|[？?]')
+    for i, unit in enumerate(units):
+        if not (_when(unit['text']) or _action(unit['text'])):
+            continue
+        a = unit['start']
+        anchor = ''
+        ends = []
+        for j in range(i, min(i+12, len(units))):
+            current = units[j]
+            b = current['end']
+            text = current['text']
+            seconds = cues[b]['end'] - cues[a]['start']
+            if (seconds > 85 or shift.search(text) or forbidden.search(text)
+                    or (j > i and cues[current['start']]['start'] - cues[current['start']-1]['end'] > 3)):
+                break
+            anchor += text
+            if j == i+1 and not (_action(anchor) and _when(anchor)):
+                break
+            if (seconds < 20 or j == i or not _event(anchor) or not _WITNESS.search(anchor)
+                    or _UNFINISHED.search(text) or not text.endswith(('。','！','!'))):
+                continue
+            tail = j+1 == len(units)
+            pause = 3 if tail else cues[b+1]['start'] - cues[b]['end']
+            stop = tail or shift.search(units[j+1]['text']) or forbidden.search(units[j+1]['text'])
+            ends.append((bool(stop), min(pause, 2), b))
+            if stop or pause >= 1.6:
+                break
+        for _, _, b in sorted(ends, reverse=True)[:3]:
+            yield dict(start=a, end=b, selection_method='personal_event_proposal_v1')
 
 
 def proposals(cues, reports, source, url, state, inventory):
@@ -153,7 +218,7 @@ def proposals(cues, reports, source, url, state, inventory):
                 blocked.extend(spans)
         from produce_cn import story_selection_inputs, transcript_fingerprints, transcript_ngram_fingerprints
         result = []
-        events = list(_early_questions(cues)) + additional(cues, []) + list(_recollections(cues))
+        events = list(_early_questions(cues)) + additional(cues, []) + list(_recollections(cues)) + list(_episodes(cues))
         for i, pick in unread + [(None, p) for p in events]:
             lo, hi = _span(cues, pick)
             if (hi > duration or not max(20, editorial.MIN_SECONDS) <= hi-lo <= 330

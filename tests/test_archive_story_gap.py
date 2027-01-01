@@ -129,3 +129,23 @@ def test_hypothetical_question_does_not_create_a_past_event():
     cues = [dict(start=i*9, end=i*9+8, text=t) for i,t in enumerate([
         '你最开始如果买股票会怎么做？','我记得那年春天我买了一家公司的股票。','我把收据夹在书里。'])]
     assert list(gap._early_questions(cues)) == []
+
+
+def test_neighboring_sentences_recall_an_encounter_but_not_a_prediction(sample):
+    cues = sample["cues"]
+    def check(lines):
+        for cue, text in zip(cues, lines):
+            cue["text"] = text
+        report = sample["reports"][0]
+        report["cues"] = deepcopy(cues)
+        report["story_selection"]["transcript_sha256"] = gap.story.digest(cues)
+        return gap.proposals(**sample)
+
+    lines = ["那年夏天有三位客户来重庆。", "我们接待了他们。", "我跟他们说了组合里的每一家公司。"]
+    assert [(p["start"], p["end"]) for p in check(lines)] == [(0, 2)]
+    assert not check([lines[0], "如果我们接待了他们。", lines[2]])
+    assert not check([lines[0], "主持人请问您接待了他们吗？", lines[2]])
+    assert not check([lines[0], lines[1], "我再举个例子，比如说。"])
+    assert not check(["过去几年行情不错。", "我看过去市场的表现。", "今年有五家公司涨了。"])
+    sample["reports"][0]["story_selection"]["selected"] = [dict(start=1, end=1)]
+    assert not check(lines)
