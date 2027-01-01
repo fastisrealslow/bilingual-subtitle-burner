@@ -66,6 +66,9 @@ def test_mother_crop_rejection_reaches_a_fresh_story_interval(monkeypatch,tmp_pa
     monkeypatch.setattr(window,'fresh_interval',lambda *a:None)
     monkeypatch.setattr(p,'reviewed_source_live_crop',lambda *a:None)
     monkeypatch.setattr(p,'_local_face_models',lambda:None)
+    # This synthetic rejected preview has no decoded frames or model files.
+    # Exercise the real wide-dialogue rejection without loading a face model.
+    monkeypatch.setattr(p,'native_landscape_detector',lambda:lambda frame:[])
     monkeypatch.setattr(p,'audio_card_live_crop',lambda *a:None)
     with pytest.raises(p.VisualQualityError,match='禁用音频卡'):run()
     assert f'strategy=audio_card output={p.AUDIO_CARD_WIDTH}x{p.AUDIO_CARD_HEIGHT}' in capsys.readouterr().out
