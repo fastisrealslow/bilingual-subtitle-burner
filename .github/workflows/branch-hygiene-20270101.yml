@@ -20,8 +20,23 @@ jobs:
           persist-credentials: false
       - name: Check out current public main for dependency audit
         run: git clone --depth=1 --single-branch --branch main https://github.com/fastisrealslow/bilingual-subtitle-burner.git "$RUNNER_TEMP/linyuan-main-check"
-      - name: Verify and delete first conservative batch of old merged refs
+      - name: Verify and delete remaining strictly eligible old merged refs
         env:
           GH_TOKEN: ${{ github.token }}
-          MAX_DELETE: '12'
+          MAX_DELETE: '209'
         run: python3 scripts/branch-hygiene-20270101.py
+  workflow-audit:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/review/branch-hygiene-20270101'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read last run for old single-use workflow files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/workflow-hygiene-audit-20270101.py
