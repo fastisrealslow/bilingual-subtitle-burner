@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798837298,
-  "inventory_updated_at": 1798837041,
+  "updated_at": 1798840538,
+  "inventory_updated_at": 1798840526,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9196,
-      "shortfall": 804
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 56,
     "verified_daily_stock": 31,
-    "active_or_recovering_sources": 1,
+    "active_or_recovering_sources": 0,
     "waiting_candidates": 40,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -129,7 +129,7 @@
         "run_id": 53182115905,
         "ts": 1798828821,
         "kind": "source",
-        "status": "running",
+        "status": "failed",
         "story": 0,
         "regular": 0
       },
@@ -1580,7 +1580,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798837294,
+    "updated_at": 1798840534,
     "records": 27587,
     "video_records": 24875,
     "initial_candidates": 277,
@@ -1939,15 +1939,14 @@
   },
   "counts": {
     "complete": 295,
-    "failed": 4315,
+    "failed": 4316,
     "paused": 12,
     "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 215,
     "ready": 211,
-    "unknown": 2,
-    "running": 1
+    "unknown": 2
   },
   "tasks": [
     {
@@ -97024,11 +97023,11 @@
     },
     {
       "slug": "ly-0101-9ce7f5",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：两个话题均有完整回答：茅台判断有理由支撑，科技股不选有解释和结论。；原文问题：[[\"酒杯讲我们研究啊。\", \"「酒杯讲我们研究啊」语义不明，可能为「就杯讲我们研究啊」或其他表述，影响开场理解。\"], [\"我我我也这个，这个班门弄斧一下，就是我总结一下我个人的一些看法，看看林宇老师认不认同啊。\", \"「林宇老师」疑为「林园老师」的同音误识别，但上下文可推断所指，不影响理解。\"], [\"嗯，投资都是有交，你首先这个要心平气和，不贪。\", \"「投资都是有交」语义不完整，可能为「投资都是有代价」或「投资都是有交易」等，影响该句理解。\"], [\"你要有一点贪念，都会改变他的中途。\", \"「都会改变他的中途」语义不完整，可能为「都会改变他的初衷」，影响该句理解。\"]]",
       "signature": {
         "ts": 1798828821,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -97038,7 +97037,7 @@
       "run_id": 53182115905,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53182115905",
       "run_started_at": "2027-01-01T18:40:21Z",
-      "run_updated_at": "2027-01-01T18:40:40Z"
+      "run_updated_at": "2027-01-01T21:23:02Z"
     },
     {
       "slug": "ly-0101-9c3717",
@@ -151018,31 +151017,14 @@
     },
     "ly-0101-9ce7f5": {
       "id": 53182115905,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2027-01-01T18:40:21Z",
-      "updated_at": "2027-01-01T18:40:40Z",
+      "updated_at": "2027-01-01T21:23:02Z",
       "run_started_at": "2027-01-01T18:40:21Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53182115905",
       "run_number": 8287,
       "display_title": "中文源出片 · ly-0101-9ce7f5"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 34,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.08823529411764706,
-    "required_at_current_total": 21,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-25T21:01:38+00:00",
-      "end": "2027-01-01T21:01:38+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
