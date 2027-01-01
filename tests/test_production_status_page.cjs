@@ -189,3 +189,14 @@ test('two weeks count only verified files and never treat old targets as full',(
   w.planning_days=7;
   assert.equal(continuity(data,now).status,'unknown');
 });
+
+test('two-week notice shows the first missing slot without counting a partial forecast',()=>{
+  const data=supply(25);
+  data.continuity.plan={version:3,planning_days:14,includes_unfinished_production:false};
+  const slots=Array.from({length:56},(_,i)=>({slot:'2027-01-02 21',covered:i<4||i>=35}));
+  const w=data.continuity.week_reserve={target:56,covered:25,shortfall:31,
+    priority_covered:2,priority_target:28,priority_shortfall:26,full:false,slots};
+  assert.match(continuity(data,now).message,/首个缺口在北京时间 2027-01-02 21:00/);
+  w.slots.pop();
+  assert.doesNotMatch(continuity(data,now).message,/首个缺口/);
+});

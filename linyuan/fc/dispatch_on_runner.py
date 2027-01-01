@@ -113,7 +113,12 @@ def field_first(event):
     # evidence exists. No worker is held idle or displaced by this preference.
     room=min(2-existing,fc.MAX_ACTIVE_SOURCES-len(active),event.get('_refill_count',2))
     if room<=0:return []
-    return gaps.recover(full_scan=False,max_jobs=room)
+    # A deployment already requests a full archive pass below. Run it
+    # before filling ordinary seats, once, outside the admission lease.
+    full = not inventory_call and os.environ.get('GITHUB_EVENT_NAME') == 'push'
+    if full:
+        event['_archive_pass_done'] = True
+    return gaps.recover(full_scan=full,max_jobs=room)
 
 
 def main():
@@ -139,6 +144,7 @@ def main():
                 return receipt
             event['_refill_count']=1
         first=field_first(event)
+        archive_checked=event.pop('_archive_pass_done',False)
         if first:
             # Do not issue a second admission against a potentially lagging
             # queue. The next normal trigger can use the remaining seats.
@@ -168,7 +174,7 @@ def main():
         low=week['priority_shortfall']>0 if week else (result.get('field_reserve') or {}).get('low')
         # Scan outside the pipeline lease. The final dispatch re-checks the
         # latest ledger, running jobs, archive family and week under the lease.
-        if (week and low and not result.get('reserve_full') and not use_fc
+        if (week and low and not archive_checked and not result.get('reserve_full') and not use_fc
                 and not result.get('waiting_for_active_sources') and not transfer_failed
                 and os.environ.get('GITHUB_REF')=='refs/heads/main'
                 and os.environ.get('GITHUB_EVENT_NAME') in ('push','workflow_dispatch','schedule','workflow_run')

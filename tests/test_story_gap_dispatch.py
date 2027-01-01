@@ -284,3 +284,78 @@ def test_ordinary_retries_leave_a_chance_for_real_field_deficit(monkeypatch,case
         dict(display_title='中文源出片 · '+str(i)) for i in range(count if 'queued' in p else 0)]))
     monkeypatch.setattr(flow,'recover',lambda full_scan,max_jobs:list(range(max_jobs)))
     assert runner.field_first(dict(_refill_count=1) if case=='completion' else {})==list(range(limit))
+
+
+def test_collection_page_is_bound_to_report_and_original_bv_restrictions(example,tmp_path):
+    row,_,_,original,find=example
+    url='https://www.bilibili.com/video/BV1234567890?p=2'
+    row.update(source_url=url,source='bilibili_collection')
+    original['batch_report']['source_context']['source_url']=url
+    assert find()[0][0]['source_url']==url
+    path=tmp_path/'page.zip'
+    with zipfile.ZipFile(path,'w') as z:
+        z.writestr('batch_report.json',json.dumps(original['batch_report']))
+        z.writestr('_tmp/story_selection.json','{}')
+        z.writestr('_tmp/cues_raw.json','[]')
+    assert flow.read_report(path,row)['batch_report']['source_context']['source_url']==url
+    with pytest.raises(ValueError):
+        flow.read_report(path,dict(row,source_url=url[:-1]+'3'))
+    assert not flow.allowed(row,[dict(bvid='BV1234567890',no_reprint=1)],set())
+    for suffix in ('?p=0','?p=2&p=3','?p=3#jump','?p=-1','?p=2&x=1','?p=2/'):
+        assert not flow.allowed(dict(row,source_url=url.split('?')[0]+suffix),[],set())
+
+
+def test_extra_distinct_mothers_only_for_large_public_shortage(monkeypatch):
+    n=flow.MAX_RECOVERIES
+    for key,value in dict(GITHUB_REPOSITORY=fc.REPO,GITHUB_REF='refs/heads/main',
+                          METERED_BACKGROUND='false').items():
+        monkeypatch.setenv(key,value)
+    plan=dict(planning_days=fc.inventory_targets.FIELD_DAYS,priority_shortfall=4*n)
+    assert flow.daily_limit(plan)==2*n
+    assert flow.daily_limit(dict(plan,priority_shortfall=n+1))==n+1
+    assert flow.daily_limit(dict(plan,priority_shortfall=n))==n
+    assert flow.daily_limit(dict(plan,planning_days=7))==n
+    monkeypatch.setenv('METERED_BACKGROUND','true')
+    assert flow.daily_limit(plan)==n
+
+
+def test_spend_report_reads_on_open_sources_first(example):
+    row,state,runs,original,_=example
+    def add(slug,seconds,url):
+        state['dispatched'].append(dict(row,slug=slug,ts=row['ts']-seconds,source_url=url))
+        runs[slug]=dict(runs['a'],display_title='中文源出片 · '+slug)
+    add('old',86400,'https://m.weibo.cn/detail/999')
+    add('retry',30,row['source_url'])
+    state['dispatched'][-1]['archive_gap']={'version':1}
+    add('active',300,'https://m.weibo.cn/detail/777')
+    runs['active']['status']='in_progress'
+    reads=[]
+    list(flow.discover(state,{},runs,now=time.time(),fetch=lambda e,r:reads.append(e['slug'])))
+    assert reads==['old']
+
+
+def test_deploy_scans_once_before_ordinary_admission(monkeypatch,tmp_path):
+    monkeypatch.chdir(tmp_path)
+    for k,v in dict(GITHUB_REPOSITORY=fc.REPO,GITHUB_REF='refs/heads/main',GITHUB_EVENT_NAME='push',
+                    FIELD_RESERVE_FIRST='1',METERED_BACKGROUND='false').items():
+        monkeypatch.setenv(k,v)
+    monkeypatch.delenv('FINISHED_PRODUCTION_RUN',raising=False)
+    monkeypatch.setattr(fc,'TOKEN','test')
+    monkeypatch.setattr(fc.fc_cost_policy,'ALIYUN_FC_ENABLED',False)
+    monkeypatch.setattr(fc,'log_event',lambda *a:None)
+    monkeypatch.setattr(fc,'flush_logs',lambda:None)
+    monkeypatch.setattr(fc,'load_state',lambda:dict(dispatched=[]))
+    plan=dict(priority_shortfall=22)
+    monkeypatch.setattr(fc,'source_inventory',lambda s:dict(inventory_fresh=True,
+        week_reserve=plan,ordinary_ready=dict(portrait=10)))
+    monkeypatch.setattr(fc,'gh',lambda *a,**kw:dict(workflow_runs=[]))
+    calls=[]
+    monkeypatch.setattr(flow,'recover',lambda full_scan,max_jobs=None:calls.append((full_scan,max_jobs)) or [])
+    def ordinary(event):
+        assert '_archive_pass_done' not in event
+        calls.append('ordinary')
+        return dict(week_reserve=plan,experiment_supply=dict(status='replenishing'))
+    monkeypatch.setattr(fc,'dispatch_handler',ordinary)
+    monkeypatch.setattr(__import__('archived_story_dispatch'),'recover',lambda:None)
+    runner.main()
+    assert calls==[(True,2),'ordinary']

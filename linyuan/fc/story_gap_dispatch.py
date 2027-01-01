@@ -1,5 +1,6 @@
 """Bounded rescan of past long interviews. Only the producer can approve a clip."""
 import json
+import os
 import re
 import tempfile
 import time
@@ -13,7 +14,7 @@ from source_admission_guard import restriction
 
 ROOT = Path(__file__).resolve().parents[1]
 DAY = 86400
-MAX_RECOVERIES = fc.MAX_ACTIVE_SOURCES  # at most one full queue of archive jobs per rolling day
+MAX_RECOVERIES = fc.MAX_ACTIVE_SOURCES  # normal distinct mothers per rolling day
 
 
 def catalog():
@@ -35,7 +36,7 @@ def allowed(row, seeds, held):
             and not any(row.get(k) for k in ('failed','source_quality_rejected','uploading',
                 'source_check_retry_after','archive_gap','no_reprint',
                 'diagnostic_only','reuse_hold_reason'))
-            and bool(re.fullmatch(r'https://(?:m\.weibo\.cn/detail/\d+|www\.bilibili\.com/video/BV[0-9a-zA-Z]{10})/?', url))
+            and bool(re.fullmatch(r'https://(?:m\.weibo\.cn/detail/\d+/?|www\.bilibili\.com/video/BV[0-9a-zA-Z]{10}/?(?:\?p=[1-9][0-9]{0,3})?)', url))
             and url.rstrip('/').split('/')[-1] not in held
             and not restriction(url, seeds))
 
@@ -83,8 +84,18 @@ def fingerprint(cues, pick):
 def discover(state, stock, runs, *, now, fetch=download, limit=24):
     seeds, held = catalog()
     rows = list(fc._latest_dispatches(state))
-    pool = [r for r in rows if now-28*DAY < r['ts'] < now-1800 and allowed(r, seeds, held)]
-    pool.sort(key=lambda r: (-r['ts'],r['slug']))
+    # Don't spend a report download or a rotating slot on a family that
+    # final admission already excludes. Recheck the SHA group after download.
+    occupied = {r.get('source_url') for r in rows
+                if r.get('editorial_profile') == fc.experiment.TREATMENT
+                and (r.get('archive_gap') or r.get('uploading') or r.get('source_check_retry_after'))}
+    pool = [r for r in rows if now-28*DAY < r['ts'] < now-1800 and allowed(r, seeds, held)
+            and r['source_url'] not in occupied
+            and (runs.get(r['slug']) or {}).get('status') == 'completed'
+            and runs[r['slug']].get('conclusion') in ('success','failure')]
+    # When a full pass fits, inspect evidence nearest expiry first.
+    direction = 1 if len(pool) <= limit else -1
+    pool.sort(key=lambda r: (direction*r['ts'],r['slug']))
     # Advance in half-hour slices. Push verification can check one full cycle.
     pages = max(1,(len(pool)+limit-1)//limit)
     start = int(now//1800) % pages * limit
@@ -143,6 +154,18 @@ def discover(state, stock, runs, *, now, fetch=download, limit=24):
             print('归档暂不具备复核条件', row['slug'], type(exc).__name__)
 
 
+def daily_limit(week):
+    """At most one extra queue of *new* mothers during a large field shortage."""
+    gap = week.get('priority_shortfall')
+    if (os.environ.get('METERED_BACKGROUND') != 'false'
+            or os.environ.get('GITHUB_REPOSITORY') != fc.REPO
+            or os.environ.get('GITHUB_REF') != 'refs/heads/main'
+            or week.get('planning_days') != fc.inventory_targets.FIELD_DAYS
+            or type(gap) is not int or gap <= MAX_RECOVERIES):
+        return MAX_RECOVERIES
+    return min(gap, 2 * MAX_RECOVERIES)
+
+
 def snapshot(*, same_source=False):
     active = [run for status in ('queued','in_progress') for run in
         fc.gh('GET', f'/actions/workflows/{fc.WF_PRODUCE}/runs?status={status}&per_page=100',
@@ -162,7 +185,7 @@ def snapshot(*, same_source=False):
                   if (e.get('archive_gap') or e.get('spoken_discovery_only')) and e['ts']>=time.time()-DAY})
     # The limit is on distinct mothers. A retry can only reuse a source
     # already counted above and has its own, smaller rolling limit.
-    budget=MAX_RECOVERIES-recent
+    budget=daily_limit(week)-recent
     if same_source:
         budget=2-sum(1 for e in fc._latest_dispatches(state) if e['ts']>=time.time()-DAY
                      and (e.get('archive_gap') or {}).get('recheck_run_id'))

@@ -26,6 +26,23 @@ def needs_replay(part, now):
                 and not proof.get('automatic_cover_policy')))
 
 
+def ready_body(part):
+    return (part.get('status')=='verified' and part.get('render_mode')=='live_video_card'
+            and fc.experiment.actual_profile(part)==fc.experiment.BASELINE
+            and fc.final_person_verified(part) and fc.portrait_release_ready(part)
+            and not fc.editorial.framing_hold(part) and part.get('content_type')!='full_interview')
+
+
+def repair_parts(record,targets,now):
+    """One deliverable can contain old and new canvases. Preserve sibling files."""
+    verified=[p for p in record['parts'] if p.get('status')=='verified']
+    if (len(verified)<2 or len(verified)!=len(record['parts'])
+            or any(fc.automatic_cover_policy_current(p,now) for p in verified)):
+        return targets
+    ready={(p['index'],p['sha256']) for p in verified if ready_body(p)}
+    return [p for p in targets if (p['index'],p['sha256']) in ready] or targets
+
+
 def eligible(state, stock, seeds, now, *, capacity=None):
     if (stock.get('quality_gate_version') != fc.QUALITY_GATE_VERSION
             or stock.get('editorial_policy_version') != fc.editorial.VERSION
@@ -69,7 +86,7 @@ def eligible(state, stock, seeds, now, *, capacity=None):
         if (targets and len({p['source_sha256'] for p in targets})==1
                 and not check(url,slug,seeds,state)):
             jobs.append(dict(slug=slug,run_id=record['run_id'],artifact_id=record['artifact_id'],
-                             source_url=url,parts=targets))
+                             source_url=url,parts=repair_parts(record,targets,now)))
     return sorted(jobs,key=lambda job:job['artifact_id'])
 
 
@@ -116,12 +133,9 @@ def refill(jobs, stock, capacity, now):
             continue
         chosen={p['sha256'] for p in job['parts']}
         parts=[p for p in record['parts'] if p.get('status')=='verified']
-        if (not chosen or len(parts)!=len(chosen)
-                or any(p.get('sha256') not in chosen or fc.automatic_cover_policy_current(p,now)
-                    or fc.experiment.actual_profile(p)!=fc.experiment.BASELINE
-                    or p.get('render_mode')!='live_video_card' or not fc.final_person_verified(p)
-                    or not fc.portrait_release_ready(p) or fc.editorial.framing_hold(p)
-                    or p.get('content_type')=='full_interview' for p in parts)):
+        if (not chosen or len(chosen)!=len(job['parts']) or len(parts)!=len(record['parts'])
+                or any(fc.automatic_cover_policy_current(p,now) for p in parts)
+                or {p.get('sha256') for p in parts if ready_body(p)}!=chosen):
             continue
         cohort.append(job)
     if not cohort:return []
@@ -186,6 +200,9 @@ def main():
                   and r['run_id']==int(os.environ['ORIGIN_RUN'])
                   and r['artifact_id']==int(os.environ['ORIGIN_ARTIFACT'])),None)
         if not row:
+            if os.environ.get('GITHUB_OUTPUT') and os.environ.get('GITHUB_ACTIONS')=='true':
+                print('该批次已不在当前待修队列，保留原交付，不重复生成。')
+                return
             raise SystemExit('No longer eligible, original batch left untouched')
         args.request.write_text(json.dumps(row))
         print(row['source_url'])

@@ -336,6 +336,23 @@ def week_summary(snapshot):
             f"| **合计** | **{week['target']}** | **{week['covered']}** | **{week['shortfall']}** |",
             '', f'库存已覆盖 {days} 天，暂停新派单。' if week['full'] else '自动补库按缺口派单，受合格素材和可用并发限制。',
             '', '一条成片只算一次。排队中、制作中、尚未通过核验的任务均不计入。正式发布前会再次核验。']
+        slots=week.get('slots') or []
+        if len(slots)==week['target']:
+            labels={'afternoon':'现场故事','evening':'现场对话或故事','weekly':'周日专档','ordinary':'常规稿'}
+            gap=next((s for s in slots if not s['covered']),None)
+            if gap:
+                lines[5:5]=[f"按当前库存，首个缺口在 **{gap['slot']}:00**（{labels[gap['kind']]}）。",'']
+            days={}
+            for s in slots:
+                date,hour=s['slot'].split()
+                days.setdefault(date,{})[int(hour)]='有稿' if s['covered'] else '**缺稿**'
+            hours=fc.week_reserve.HOURS
+            lines+=['','## 各档库存覆盖','',
+                '按北京时间排列。横线表示该时段不在本轮计算范围内。这里只显示可用库存，发布结果以回执为准。','',
+                '| 日期 | '+' | '.join(f'{hour}:00' for hour in hours)+' |',
+                '|---|'+'---:|'*len(hours)]
+            for date,periods in days.items():
+                lines.append('| '+date+' | '+' | '.join(periods.get(hour,'—') for hour in hours)+' |')
         lines+=story_supply_lines(data.get('recent_story_supply'))
     lines+=['','[查看自动补库记录](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/workflows/linyuan-dispatch-runner.yml)']
     return '\n'.join(lines)+'\n'

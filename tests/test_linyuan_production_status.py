@@ -251,3 +251,17 @@ def test_supply_never_counts_a_queued_job_as_stock():
            production_dispatch_run_id=33)
     r,=status.recent_story_supply(dict(dispatched=[t]),{},set(),[],NOW)
     assert (r['story'],r['regular'],r['status'])==(0,0,'awaiting_run')
+
+
+def test_next_uncovered_slot_uses_beijing_time_and_actual_horizon():
+    from week_reserve import plan, BEIJING
+    from datetime import datetime
+    now=datetime(2027,1,1,17,tzinfo=BEIJING).timestamp()
+    row=dict(sha256='1'*64,landscape=False,treatment=True,dialogue=False,full=False)
+    w=plan([row],now,lambda stamp:stamp<now,today_remaining=1)
+    data=dict(daily_target=4,verified_daily_stock=1,week_reserve=w)
+    view=status.week_summary(dict(updated_at=now,inventory_updated_at=now,continuity=data))
+    assert '首个缺口在 **2027-01-02 10:00**（常规稿）' in view
+    assert '| 2027-01-01 | — | — | — | 有稿 |' in view
+    assert '| 2027-01-15 | **缺稿** | **缺稿** | **缺稿** | — |' in view
+    assert view.count('**缺稿**')==55

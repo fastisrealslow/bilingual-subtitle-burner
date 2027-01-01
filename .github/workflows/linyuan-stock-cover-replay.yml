@@ -80,16 +80,18 @@ jobs:
             gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${ORIGIN_ARTIFACT}"  | python -c 'import json,os,sys; d=json.load(sys.stdin); assert d["name"]=="deliver-"+os.environ["SLUG"] and d["workflow_run"]["id"]==int(os.environ["ORIGIN_RUN"]) and not d["expired"]'
           fi
           python linyuan/stock_cover_queue.py --request /tmp/stock-cover/request.json
+          if [[ ! -s /tmp/stock-cover/request.json ]]; then exit 0; fi
           export RUN_SOURCE=$(python -c 'import json;print(json.load(open("/tmp/stock-cover/request.json"))["source_url"])')
           RUN_SLUG="$SLUG" python linyuan/source_admission_guard.py
           RUN_SOURCE="$RUN_SOURCE" python -c 'import hashlib,os; print("key="+hashlib.sha256(os.environ["RUN_SOURCE"].encode()).hexdigest())' >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
+        if: steps.admission.outputs.key != ''
         with:
           path: linyuan/_src/
           key: source-download-v1-${{ steps.admission.outputs.key }}-${{ matrix.run_id }}-1
           restore-keys: source-download-v1-${{ steps.admission.outputs.key }}-
       - uses: actions/download-artifact@v4
-        if: matrix.artifact_id < 4000000000000000
+        if: steps.admission.outputs.key != '' && matrix.artifact_id < 4000000000000000
         with:
           github-token: ${{ github.token }}
           run-id: ${{ matrix.run_id }}
@@ -97,6 +99,7 @@ jobs:
           path: /tmp/stock-cover/delivery
           merge-multiple: true
       - name: 优先恢复原片缓存，无法核对时保留原交付
+        if: steps.admission.outputs.key != ''
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
         run: |

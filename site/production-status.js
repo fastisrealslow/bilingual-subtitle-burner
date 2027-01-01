@@ -63,10 +63,14 @@
         || data.plan.includes_unfinished_production !== false) {
         return {status:'unknown', message:'库存待重新核验。'};
       }
+      const gap = Array.isArray(w.slots) && w.slots.length === w.target &&
+        w.slots.find(s => s?.covered === false);
+      const next = gap && /^\d{4}-\d\d-\d\d (10|14|16|21)$/.test(gap.slot) ?
+        `按当前库存，首个缺口在北京时间 ${gap.slot}:00。` : '';
       const action = w.full ? `${horizon}已覆盖，暂停新派单。` :
         `自动补库还缺 ${w.shortfall} 条，其中现场 ${w.priority_shortfall} 条。`;
       return {status: !stock ? 'stockout' : (!w.full || data.status === 'at_risk') ? 'at_risk' : 'covered',
-        message:`每日 ${target} 条，未来${horizon}可覆盖 ${w.covered}/${w.target} 个档位，现场 ${w.priority_covered}/${w.priority_target}。合格日常库存 ${stock} 条。${action}在制任务不计入，发布时会再次核验。`};
+        message:`每日 ${target} 条，未来${horizon}可覆盖 ${w.covered}/${w.target} 个档位，现场 ${w.priority_covered}/${w.priority_target}。合格日常库存 ${stock} 条。${action}${next}在制任务不计入，发布时会再次核验。`};
     }
     if (stock === 0) return {status: 'stockout',
       message: `日常合格成片库存为 0，每日 ${target} 条更新目标目前无法保障；${data.plan?.version === 2 ? `未来七天目标共 ${7 * target} 条。` : data.plan ? '每天至少 2 条、争取 3 条的底线也尚未达到，未来七天至少缺 '+data.plan.minimum_week_shortfall+' 条。' : ''}生产、候选和周日预留片不计入日常储备。`};

@@ -246,3 +246,33 @@ def test_identity_and_motion_use_separate_verified_windows(monkeypatch):
     assert window_for_meta(row)['height']<area['height']
     monkeypatch.setattr(q.fc,'portrait_release_ready',lambda item:False)
     assert replay.identity_window(row)==window_for_meta(row)
+
+
+def test_mixed_batch_repairs_only_requested_ready_body(monkeypatch):
+    prior=dict(index=0,sha256='a'*64,status='verified')
+    target=dict(index=1,sha256='b'*64,status='verified',ok=True)
+    record=dict(run_id=45,artifact_id=56,slug='ly-old',parts=[prior,target])
+    original=deepcopy(record)
+    parts=[dict(index=i,sha256=p['sha256'],source_sha256='c'*64) for i,p in enumerate(record['parts'])]
+    monkeypatch.setattr(q,'ready_body',lambda p:p.get('ok',False))
+    monkeypatch.setattr(q.fc,'automatic_cover_policy_current',lambda p,t:p.get('live'))
+    selected=q.repair_parts(record,parts,NOW)
+    assert selected==parts[1:] and record==original
+    cap=dict(full=False,ordinary_deficits=dict(portrait=1))
+    job=dict(record,parts=selected)
+    assert len(q.refill([job],dict(artifacts=[record]),cap,NOW))==1
+    assert q.repair_parts(record,parts[:1],NOW)==parts[:1]
+    prior['live']=True
+    assert not q.refill([job],dict(artifacts=[record]),cap,NOW)
+    prior.update(live=False,status='pending')
+    assert not q.refill([job],dict(artifacts=[record]),cap,NOW)
+
+
+def test_no_media_work_after_stale_request():
+    path=ROOT/'.github/workflows/linyuan-stock-cover-replay.yml'
+    doc=yaml.load(path.read_text(),Loader=yaml.BaseLoader)
+    steps=doc['jobs']['replay']['steps']
+    assert 'request.json ]]; then exit 0' in next(s['run'] for s in steps if s.get('id')=='admission')
+    for s in steps:
+        if s.get('uses','').startswith(('actions/download-artifact','actions/cache/restore')) or '优先恢复原片' in s.get('name',''):
+            assert "steps.admission.outputs.key != ''" in s['if']
