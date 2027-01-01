@@ -1,14 +1,17 @@
-"""Conservative in-run review for routine viewer comments.
+"""In-run review routing for routine viewer comments.
 
+Production generates contextual replies with the pinned local Qwen4 and verifies
+before delivery. The original template reviewer remains for offline benchmarks.
 No comment body, model output, account credential or model log is published.
-The model can only select a fixed neutral response; uncertain cases stay sealed.
 """
 import hashlib
 import http.client
 import json
+import os
 import re
 
-MODEL = 'qwen3:4b'
+MODEL = 'qwen3:4b'  # Legacy benchmark only.
+PRODUCTION_MODEL = 'unsloth/Qwen4-35B-A3B-GGUF'
 REPLIES = {
     'support': ('感谢支持，继续一起交流。', '谢谢关注，也欢迎继续交流。'),
     'thanks': ('不客气，感谢你收看。', '很高兴这段分享对你有帮助。'),
@@ -92,13 +95,24 @@ def review(candidate, chat=_chat):
         return None
     return reply
 
-def reviewed_answers(candidates, chat=_chat, max_candidates=40):
-    """Return reviewed digest-bound replies; never print comments/response bodies."""
+def reviewed_answers(candidates, chat=None, max_candidates=40):
+    """Return digest-bound replies. Production fails closed, never falls back to templates."""
+    if not candidates:
+        return {}, False
+    if chat is None:
+        if (os.environ.get('LOCAL_COMMENT_MODEL') != PRODUCTION_MODEL
+                or os.environ.get('LOCAL_COMMENT_READY') != 'yes'):
+            return {}, True
+        from creator_comment_contextual import review as contextual_review
+        reviewer = lambda candidate: contextual_review(candidate, PRODUCTION_MODEL)
+    else:
+        # Explicitly injected legacy chat for offline tests only.
+        reviewer = lambda candidate: review(candidate, chat)
     approved = {}
     error = False
     for candidate in candidates[:max_candidates]:
         try:
-            reply = review(candidate,chat)
+            reply = reviewer(candidate)
         except ReviewError:
             error = True
             break
