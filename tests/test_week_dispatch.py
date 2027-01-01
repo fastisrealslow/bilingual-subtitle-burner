@@ -24,7 +24,7 @@ def weekly(monkeypatch,kinds):
 
 
 def test_integrated_counter_uses_expiry_and_current_ledger(monkeypatch):
-    st,payload=reserve('p'*14+'l'*14,monkeypatch)
+    st,payload=reserve('p'*28+'l'*28,monkeypatch)
     payload['updated_at']=NOW
     monkeypatch.setattr(F.time,'time',lambda:NOW)
     monkeypatch.setattr(F,'inventory_publication_error',lambda *a:None)
@@ -35,7 +35,7 @@ def test_integrated_counter_uses_expiry_and_current_ledger(monkeypatch):
     st['daily_publish']=dict(date='2026-12-29',count=2,published_hours=[10,14])
     payload['artifacts'][-1]['expires_at']='2026-12-29T18:01:00+08:00'
     current=F.source_inventory(st,payload)
-    assert current['week_reserve']['covered']==27
+    assert current['week_reserve']['covered']==55
     assert current['week_reserve']['slots'][0]['slot']=='2026-12-29 16'
     assert current['week_reserve']['priority_shortfall']==1
     payload['updated_at']-=3*3600
@@ -44,7 +44,7 @@ def test_integrated_counter_uses_expiry_and_current_ledger(monkeypatch):
 
 def test_full_stops_probes_repairs_and_archive_but_not_due_publication(monkeypatch,dispatch_env):
     state,candidates,posts,runs=dispatch_env
-    current=weekly(monkeypatch,'P'*14+'W'*14)
+    current=weekly(monkeypatch,'P'*28+'W'*28)
     candidates.append(candidate(1,1800))
     monkeypatch.setattr(F,'gh',lambda *a,**kw:pytest.fail('No source requests on a full week'))
     monkeypatch.setattr(F,'pending_rule_recovery',lambda *a:True)
@@ -58,7 +58,7 @@ def test_full_stops_probes_repairs_and_archive_but_not_due_publication(monkeypat
 
 def test_only_field_open_no_unrelated_retries_or_ordinary_refill(monkeypatch,dispatch_env):
     state,candidates,posts,runs=dispatch_env
-    current=weekly(monkeypatch,'P'*19+'W'*13)
+    current=weekly(monkeypatch,'P'*33+'W'*27)
     initial=copy.deepcopy(current)
     state['dispatched'].append(dict(slug='old',source_url='https://weibo.com/99',
         source_check_retry_after=1,output_layout='auto',ts=1))
@@ -72,20 +72,20 @@ def test_only_field_open_no_unrelated_retries_or_ordinary_refill(monkeypatch,dis
 
 def test_only_remaining_job_queued_pauses_without_calling_it_full(monkeypatch,dispatch_env):
     state,candidates,posts,runs=dispatch_env
-    current=weekly(monkeypatch,'P'*13+'W'*14)
+    current=weekly(monkeypatch,'P'*27+'W'*28)
     state['dispatched'].append(dict(slug='normal',ts=1,output_layout='auto'))
     runs.append(dict(status='queued',display_title='中文源出片 · normal'))
     candidates.append(candidate(2,100))
     result=F._dispatch_admitted(dict(execution_backend='github'))
     assert result['waiting_for_active_sources'] and not posts
-    assert current['week_reserve']['covered']==27 and not current['week_reserve']['full']
+    assert current['week_reserve']['covered']==55 and not current['week_reserve']['full']
     runs.clear()
     assert F._dispatch_admitted(dict(execution_backend='github'))['dispatched']==1
 
 
 def test_separate_opportunities_for_ordinary_and_evening(monkeypatch,dispatch_env):
     state,candidates,posts,runs=dispatch_env
-    weekly(monkeypatch,'P'*13+'W'*13)
+    weekly(monkeypatch,'P'*27+'W'*27)
     candidates.extend([candidate(1,1800),candidate(2,100),candidate(3,100)])
     assert F._dispatch_admitted(dict(execution_backend='github'))['dispatched']==2
     assert sum(p.get('editorial_profile')==F.experiment.TREATMENT for p in posts)==1
@@ -130,7 +130,7 @@ def test_ordinary_dispatch_cannot_hide_field_source_gap(monkeypatch,dispatch_env
         return gh(method,path,*a,**kw)
     monkeypatch.setattr(F,'gh',route)
     result=F._dispatch_admitted(dict(execution_backend='github'))
-    assert len(posts)==1 and len(sent)==1 and result['week_reserve']['priority_shortfall']==11
+    assert len(posts)==1 and len(sent)==1 and result['week_reserve']['priority_shortfall']==25
     items.clear()
     F._dispatch_admitted(dict(execution_backend='github'))
     assert len(sent)==1
@@ -147,7 +147,7 @@ def test_real_main_wakeups_can_recover_when_no_field_job_started(monkeypatch,tmp
     monkeypatch.setattr(F,'TOKEN','test')
     monkeypatch.setattr(F,'log_event',lambda *a:None)
     monkeypatch.setattr(F,'flush_logs',lambda:None)
-    monkeypatch.setattr(F,'dispatch_handler',lambda event:dict(dispatched=0,week_reserve=stock('P'*14+'W'*10),
+    monkeypatch.setattr(F,'dispatch_handler',lambda event:dict(dispatched=0,week_reserve=stock('P'*28+'W'*10),
                                                               experiment_supply=dict(status='ready')))
     visits=[]
     import story_gap_dispatch

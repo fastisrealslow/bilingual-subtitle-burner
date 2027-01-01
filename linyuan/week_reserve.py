@@ -1,4 +1,4 @@
-"""Read-only capacity for the next 28 Beijing publication slots.
+"""Read-only capacity for the next 56 Beijing publication slots.
 
 The caller supplies inspected, deduplicated, unconsumed live files, with
 actual story and dialogue eligibility computed by the publisher. Matching
@@ -8,10 +8,12 @@ from datetime import datetime, timedelta, timezone
 from math import inf
 import re
 
+from inventory_targets import FIELD_DAYS as DAYS
+
 
 BEIJING = timezone(timedelta(hours=8))
 HOURS = (10, 14, 16, 21)
-TARGET = 7 * len(HOURS)
+TARGET = DAYS * len(HOURS)
 
 
 def _slots(now, published, today_remaining):
@@ -103,9 +105,11 @@ def plan(rows, now, published, *, today_remaining=4):
                 return True
         return False
 
-    for kind in by_kind:
+    # Prefer the nearest field slot over a later one when both depend
+    # on the same wide shot. Then fill Sunday and ordinary positions.
+    for group in (('afternoon', 'evening'), ('weekly',), ('ordinary',)):
         for index, (_, _, category) in enumerate(slots):
-            if category == kind:
+            if category in group:
                 assign(index, set())
     matched = set(owner.values())
     missing = {kind: 0 for kind in by_kind}
@@ -117,7 +121,7 @@ def plan(rows, now, published, *, today_remaining=4):
 
     priority_target = sum(kind in ('afternoon', 'evening') for _, _, kind in slots)
     priority_shortfall = missing['afternoon'] + missing['evening']
-    return dict(target=TARGET, covered=len(matched), shortfall=TARGET-len(matched),
+    return dict(planning_days=DAYS, target=TARGET, covered=len(matched), shortfall=TARGET-len(matched),
                 priority_target=priority_target, priority_shortfall=priority_shortfall,
                 priority_covered=priority_target-priority_shortfall, weekly_shortfall=missing['weekly'],
                 full=len(matched) == TARGET, slots=schedule,

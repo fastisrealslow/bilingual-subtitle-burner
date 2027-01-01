@@ -188,7 +188,7 @@ def main():
         week=result.get('week_reserve')
         if week and os.environ.get('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
-                print(f"七天排期覆盖 {week['covered']}/{week['target']}，"
+                print(f"滚动排期覆盖 {week['covered']}/{week['target']}，"
                       f"现场 {week['priority_covered']}/{week['priority_target']}，"
                       f"仍缺 {week['shortfall']}，本轮新派 {result.get('dispatched',0)} 份母片。"
                       "运行中的任务不计入成片。",file=out)

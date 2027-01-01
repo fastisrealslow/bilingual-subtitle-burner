@@ -16,10 +16,10 @@ parent=dict(slug='old',source_url='https://m.weibo.cn/detail/1234',editorial_pro
 def test_capacity_never_takes_over_normal_slots(monkeypatch):
     monkeypatch.setattr(fc.experiment,'production_preparing',lambda:True)
     assert archive.capacity(stock,{'dispatched':[]},set(),100)
-    for portrait,wide in ((0,3),(4,0),(3,1),(1,1),(2,2),(0,5),(8,6),(6,7)):
+    for portrait,wide in ((0,3),(4,0),(3,1),(1,1),(2,2),(0,5),(8,6),(6,7),(7,7),(13,14)):
         low=stock|dict(experiment_ready=dict(portrait=portrait,landscape=wide))
         assert archive.capacity(low,{'dispatched':[]},set(),100)
-    for change in (dict(inventory_fresh=False),dict(ordinary_ready={'landscape':3,'portrait':0}),dict(experiment_ready={'landscape':7,'portrait':7}),dict(experiment_ready={'portrait':2})):
+    for change in (dict(inventory_fresh=False),dict(ordinary_ready={'landscape':3,'portrait':0}),dict(experiment_ready={'landscape':14,'portrait':14}),dict(experiment_ready={'portrait':2})):
         assert not archive.capacity(stock|change,{'dispatched':[]},set(),100)
     assert not archive.capacity(stock,{'dispatched':[parent]}, {'old'},100)
     assert not archive.capacity(stock,{'dispatched':[]},set(range(fc.MAX_ACTIVE_SOURCES)),100)
@@ -86,10 +86,10 @@ def test_runner_only_recovers_stalled_after_normal_admission(monkeypatch,tmp_pat
 def test_shared_pool_counts_distinct_actual_deliveries():
     reserve=fc.inventory_targets.field_reserve
     actual=stock|dict(experiment_ready=dict(portrait=0,landscape=5),dialogue_ready=5,dialogue_only_ready=0)
-    assert reserve(actual)==dict(target_days=7,complete_days=2,distinct=5,shortfall=9,afternoon_shortfall=2,low=True)
-    mixed=actual|dict(experiment_ready=dict(portrait=5,landscape=7),dialogue_only_ready=2)
-    assert reserve(mixed)['complete_days']==7 and not reserve(mixed)['low']
-    short=mixed|dict(experiment_ready=dict(portrait=6,landscape=6))
+    assert reserve(actual)==dict(target_days=14,complete_days=2,distinct=5,shortfall=23,afternoon_shortfall=9,low=True)
+    mixed=actual|dict(experiment_ready=dict(portrait=12,landscape=14),dialogue_only_ready=2)
+    assert reserve(mixed)['complete_days']==14 and not reserve(mixed)['low']
+    short=mixed|dict(experiment_ready=dict(portrait=13,landscape=13))
     assert reserve(short)['afternoon_shortfall']==1 and reserve(short)['shortfall']==0
     for key in (dict(dialogue_only_ready=5),dict(dialogue_only_ready=True),dict(inventory_fresh=False),
                 dict(daily_mix_usable=99)):

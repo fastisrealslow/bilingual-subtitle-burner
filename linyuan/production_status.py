@@ -255,7 +255,7 @@ def build(state, inventory, runs, now=None,seed_count=None):
     ready=set()
     inspected=fc.source_inventory(state,inventory,ready_parts=ready)
     # A receipt may have arrived after the inventory was generated. Use the
-    # same live unconsumed files and seven-day matching as the scheduler.
+    # same live unconsumed files and rolling matching as the scheduler.
     week=inspected.get('week_reserve')
     stock=inspected if week else inventory.get('inventory') or {}
     admission=inventory.get('source_admission') or {}
@@ -279,7 +279,7 @@ def build(state, inventory, runs, now=None,seed_count=None):
             status='covered' if week['full'] else 'stockout' if not usable else 'at_risk')
         # Keep v2 layout estimates for historical snapshots only. They cannot
         # represent a dialogue that is eligible for more than one type of slot.
-        continuity['plan']=dict(version=3,planning_days=7,daily_target=fc.MAX_PUBLISH_PER_DAY,
+        continuity['plan']=dict(version=3,planning_days=week['target']//fc.MAX_PUBLISH_PER_DAY,daily_target=fc.MAX_PUBLISH_PER_DAY,
             required_week_shortfall=week['shortfall'],reserve_shortfall=week['shortfall'],
             includes_unfinished_production=False,requires_publish_time_revalidation=True)
     experiment_stock=dict(portrait=0,landscape=0) if fresh else None
@@ -321,9 +321,10 @@ def week_summary(snapshot):
     week=data.get('week_reserve')
     def local(ts):
         return datetime.fromtimestamp(ts,timezone(timedelta(hours=8))).strftime('%Y-%m-%d %H:%M')
-    lines=['# 林园七天待发库存','',f"更新于北京时间 {local(snapshot['updated_at'])}。"]
+    days=week['target']//data['daily_target'] if week else fc.week_reserve.DAYS
+    lines=[f'# 林园未来 {days} 天待发库存','',f"更新于北京时间 {local(snapshot['updated_at'])}。"]
     if not week:
-        lines+=['','库存待复核，暂时不能计算七天覆盖。']
+        lines+=['','库存待复核，暂时不能计算覆盖情况。']
     else:
         regular=week['target']-week['priority_target']
         ready=week['covered']-week['priority_covered']
@@ -333,7 +334,7 @@ def week_summary(snapshot):
             f"| 常规和周日专档 | {regular} | {ready} | {regular-ready} |",
             f"| 现场故事和对谈 | {week['priority_target']} | {week['priority_covered']} | {week['priority_shortfall']} |",
             f"| **合计** | **{week['target']}** | **{week['covered']}** | **{week['shortfall']}** |",
-            '', '库存已覆盖七天，暂停新派单。' if week['full'] else '自动补库按缺口派单，受合格素材和可用并发限制。',
+            '', f'库存已覆盖 {days} 天，暂停新派单。' if week['full'] else '自动补库按缺口派单，受合格素材和可用并发限制。',
             '', '一条成片只算一次。排队中、制作中、尚未通过核验的任务均不计入。正式发布前会再次核验。']
         lines+=story_supply_lines(data.get('recent_story_supply'))
     lines+=['','[查看自动补库记录](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/workflows/linyuan-dispatch-runner.yml)']

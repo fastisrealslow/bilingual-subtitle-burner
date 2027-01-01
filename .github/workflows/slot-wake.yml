@@ -4,7 +4,7 @@ on:
     - cron: '39,58 1,5,7,12 * * *'
   workflow_call:
   workflow_run:
-    workflows: ['林园素材与真实成片库存', '林园七天库存自动补片', '林园监控 · 每日抓取', '林园种子池扩充（半小时）']
+    workflows: ['林园素材与真实成片库存', '林园滚动库存自动补片', '林园监控 · 每日抓取', '林园种子池扩充（半小时）']
     types: [completed]
     branches: [main]
   push:

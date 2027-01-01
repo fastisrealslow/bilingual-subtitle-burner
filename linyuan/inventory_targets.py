@@ -23,7 +23,7 @@ def layout_counts(value):
     return {k:value[k] for k in ('portrait','landscape')}
 
 
-FIELD_DAYS = 7
+FIELD_DAYS = 14
 
 
 def field_reserve(inventory):

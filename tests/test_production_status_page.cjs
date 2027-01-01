@@ -175,3 +175,17 @@ test('weekly plan uses distinct matched slots, even with excess ordinary stock',
   assert.match(continuity(data,now).message,/暂停新派单/);
   assert.equal(continuity(data,now+10800).status,'unknown');
 });
+
+test('two weeks count only verified files and never treat old targets as full',()=>{
+  const data=supply(56);
+  data.continuity.plan={version:3,planning_days:14,includes_unfinished_production:false};
+  const w=data.continuity.week_reserve={planning_days:14,target:56,covered:30,shortfall:26,
+    priority_covered:2,priority_target:28,priority_shortfall:26,full:false};
+  assert.match(continuity(data,now).message,/未来两周.*30\/56.*现场 2\/28.*还缺 26/);
+  w.target=28;
+  assert.equal(continuity(data,now).status,'unknown');
+  Object.assign(w,{target:56,covered:56,shortfall:0,priority_covered:28,priority_shortfall:0,full:true});
+  assert.equal(continuity(data,now).status,'covered');
+  w.planning_days=7;
+  assert.equal(continuity(data,now).status,'unknown');
+});
