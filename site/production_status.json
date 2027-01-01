@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798799728,
+  "updated_at": 1798800103,
   "inventory_updated_at": 1798799713,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9187,
+      "shortfall": 813
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -40,7 +40,7 @@
     "reserve_target": 56,
     "verified_daily_stock": 30,
     "active_or_recovering_sources": 2,
-    "waiting_candidates": 35,
+    "waiting_candidates": 36,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
@@ -54,10 +54,10 @@
     },
     "recent_story_supply": [
       {
-        "run_id": 53123132604,
-        "ts": 1798797863,
+        "run_id": 53126841645,
+        "ts": 1798799965,
         "kind": "unread",
-        "status": "retry_queued",
+        "status": "running",
         "story": 0,
         "regular": 0
       },
@@ -1364,20 +1364,20 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798799724,
-    "records": 27453,
-    "video_records": 24741,
-    "initial_candidates": 272,
-    "duration_eligible_records": 41,
-    "candidate_count": 35,
-    "known_duration_candidates": 29,
+    "updated_at": 1798800100,
+    "records": 27469,
+    "video_records": 24757,
+    "initial_candidates": 273,
+    "duration_eligible_records": 42,
+    "candidate_count": 36,
+    "known_duration_candidates": 30,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "speaker_unconfirmed": 13604,
+      "speaker_unconfirmed": 13607,
       "already_attempted_or_cooling": 6738,
-      "clip_title": 2491,
+      "clip_title": 2500,
       "no_video": 2712,
-      "reference_only": 1377,
+      "reference_only": 1380,
       "unrelated": 124,
       "noise": 68,
       "ai_content": 39,
@@ -1450,6 +1450,14 @@
         "author": "腾讯新闻",
         "url": "https://news.qq.com/rain/a/20260605V028SX00",
         "duration_sec": 0
+      },
+      {
+        "key": "bilibili_search:BV1MQmCBWE8E",
+        "title": "林园 P1 林园：今天的资本市场是过去几十年最好的，过去的资本市场重融资，今天注重回报、多分红。未来老年人的数量是明确增",
+        "source": "bilibili_collection",
+        "author": "我真的是大川啊",
+        "url": "https://www.bilibili.com/video/BV1MQmCBWE8E",
+        "duration_sec": 60.0
       },
       {
         "key": "bilibili_search:BV1eUpozxEz9",
@@ -1683,16 +1691,15 @@
   },
   "counts": {
     "complete": 294,
-    "failed": 4285,
+    "failed": 4288,
     "paused": 12,
-    "interrupted": 53,
+    "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 213,
     "ready": 212,
     "unknown": 2,
-    "retry_queued": 1,
-    "running": 1
+    "running": 2
   },
   "tasks": [
     {
@@ -96354,24 +96361,6 @@
       "run_updated_at": "2027-01-01T09:44:54Z"
     },
     {
-      "slug": "ly-story-gap-f729eb7d6b1218",
-      "status": "retry_queued",
-      "detail": "等待自动恢复调度（受并发和横屏库存配额约束）",
-      "signature": {
-        "ts": 1798797863,
-        "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
-        "source_check_retry_after": 1798799218,
-        "weekly_full_week": null
-      },
-      "history_count": 1,
-      "run_id": 53123132604,
-      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53123132604",
-      "run_started_at": "2027-01-01T10:04:23Z",
-      "run_updated_at": "2027-01-01T10:10:17Z"
-    },
-    {
       "slug": "ly-0101-60ba35",
       "status": "running",
       "detail": "正在出片",
@@ -96391,11 +96380,11 @@
     },
     {
       "slug": "ly-0101-9d73c3",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：结尾句13虽然完整，但句14'是的，是的'是主持人回应，嘉宾回答在13自然结束。中间句7-12存在明显跳跃和语义断裂（'我能有巴菲特吗''一个股票四'等），但这些属于口语表达中的思维跳跃，不影响核心论证的完整性。整体表达从观点到理由到结论形成完整闭环。；原文问题：[[\"这个我能有巴菲特吗？\", \"'这个我能有巴菲特吗'语义不明，可能是'这个我能有巴菲特吗'（疑问）或'这个我跟你讲有巴菲特吗'等，存在识别歧义，但不影响核心观点理解\"], [\"一个股票四，投资他现在有几百个亿啊。\", \"'一个股票四，投资他现在有几百个亿啊'中'一个股票四'明显不完整或有识别错误，可能指某只股票或某个数字，存在关键信息缺失\"], [\"你这全世界任何一个地方，如果你好人不分美国连续十年的牛市，或者大十几年的大牛市，你也照样赔钱，也一样赔钱。\", \"'如果你好人不分'语义不通顺，可能是'如果你好人不分'（不分好坏）或其他表达，存在识别疑点\"]]",
       "signature": {
         "ts": 1798798408,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -96409,11 +96398,11 @@
     },
     {
       "slug": "ly-0101-16ab5e",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点、理由、结论均完整保留，无切断或未回答问题。；原文问题：[[\"那么啊，爆发期就是理由，就是我们这一代人，百分之十五以上的人，呃，呃，四十五岁以上的人占中国总人口的百分之四十五之，啊，截止到二零一七年的统计啊，那么这，四十五岁以上的人，那么未来这个，比如说三十年，他们需要，这个，在这上面有有个医药费用开支是持续增长的，因为他们的年龄越来越大。\", \"\\\"百分之四十五之\\\"疑似\\\"百分之四十五\\\"的识别错误，缺少量词\\\"之\\\"后接的内容不明，影响数据理解。\"]]",
       "signature": {
         "ts": 1798798420,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -96427,11 +96416,11 @@
     },
     {
       "slug": "ly-0101-0a5280",
-      "status": "interrupted",
-      "detail": "运行已结束：failure",
+      "status": "failed",
+      "detail": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：嘉宾从观点（只投嘴巴）到理由（保质期短、周期短、历史数据支撑）到结论（想通了，别的不投也罢）完整展开，最后以'一百年前最大的公司到一百年后利润都亏回去了'自然收束，无需主持人总结或新话题过渡。；原文问题：[[\"但是我们说与嘴有关系的这些公司，你们去统计，在全球范围，它是占了百分之。\", \"'它是占了百分之。'句子在数字处中断，缺少具体百分比数值，影响对关键论据的理解。\"]]",
       "signature": {
         "ts": 1798798434,
-        "failed": null,
+        "failed": true,
         "published_parts": null,
         "processed_part_indices": null,
         "source_check_retry_after": null,
@@ -96442,6 +96431,24 @@
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53124144761",
       "run_started_at": "2027-01-01T10:13:54Z",
       "run_updated_at": "2027-01-01T10:27:42Z"
+    },
+    {
+      "slug": "ly-story-gap-f729eb7d6b1218",
+      "status": "running",
+      "detail": "正在出片",
+      "signature": {
+        "ts": 1798799965,
+        "failed": null,
+        "published_parts": null,
+        "processed_part_indices": null,
+        "source_check_retry_after": null,
+        "weekly_full_week": null
+      },
+      "history_count": 1,
+      "run_id": 53126841645,
+      "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53126841645",
+      "run_started_at": "2027-01-01T10:39:25Z",
+      "run_updated_at": "2027-01-01T10:39:30Z"
     }
   ],
   "runs": {
@@ -149906,14 +149913,14 @@
       "display_title": "中文源出片 · ly-asr-815eae3a58df-2"
     },
     "ly-story-gap-f729eb7d6b1218": {
-      "id": 53123132604,
-      "status": "completed",
-      "conclusion": "failure",
-      "created_at": "2027-01-01T10:04:23Z",
-      "updated_at": "2027-01-01T10:10:17Z",
-      "run_started_at": "2027-01-01T10:04:23Z",
-      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53123132604",
-      "run_number": 8257,
+      "id": 53126841645,
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2027-01-01T10:39:25Z",
+      "updated_at": "2027-01-01T10:39:30Z",
+      "run_started_at": "2027-01-01T10:39:25Z",
+      "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53126841645",
+      "run_number": 8262,
       "display_title": "中文源出片 · ly-story-gap-f729eb7d6b1218"
     },
     "ly-0101-0a5280": {
@@ -149960,5 +149967,22 @@
       "run_number": 8258,
       "display_title": "中文源出片 · ly-0101-60ba35"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 32,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.09375,
+    "required_at_current_total": 20,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-25T10:41:43+00:00",
+      "end": "2027-01-01T10:41:43+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }

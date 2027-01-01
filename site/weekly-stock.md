@@ -1,7 +1,7 @@
 # 林园未来 14 天待发库存
 
-更新于北京时间 2027-01-01 18:30。
-库存核验于 2027-01-01 18:21。超过三小时请以最新复核为准。
+更新于北京时间 2027-01-01 18:41。
+库存核验于 2027-01-01 18:35。超过三小时请以最新复核为准。
 
 按当前库存，首个缺口在 **2027-01-02 21:00**（现场对话或故事）。
 
@@ -46,7 +46,7 @@
 
 | 北京时间 | 任务 | 进度 | 现场故事 | 常规稿 |
 |---|---|---|---:|---:|
-| 01-01 18:04 | [未审片段](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53123132604) | 待恢复 | 0 | 0 |
+| 01-01 18:39 | [未审片段](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53126841645) | 制作中 | 0 | 0 |
 | 01-01 17:36 | [未审片段](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53120210962) | 未通过 | 0 | 0 |
 | 01-01 17:26 | [未审片段](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53119200173) | 未通过 | 0 | 0 |
 | 01-01 17:20 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53118555279) | 未通过 | 0 | 0 |
