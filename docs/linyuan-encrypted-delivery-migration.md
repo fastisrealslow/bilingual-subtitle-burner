@@ -30,3 +30,14 @@
 - 合成：真实 Actions 上传/下载，错 key、密文篡改、错误 receipt、不支持版本、替换 part 均失败闭合；旧和新文件字节一致；独立 part reader 测试。下一步真实传输测试应验证按范围只取目标成员，不用模拟替代网络结果。
 - 两周备稿进行中仅维持隔离分支，不切 main。后续待库存与另一个 Agent 稳定：原生产/发布/库存的实际只读验证通过，双格式测试、所需 secret 配置与 key轮换、FC 与缓存回归均通过，再批准新内容切换。一次受控合成或已授权测试不投稿，保持原门禁。观察下一次真实正常发布，不能重发补档或回退明文。
 - 保持公开仓库的计算策略；仅适当的程序产物作为仓库工作流文件，遵守 GitHub 的存储和使用条款。测试不承诺新存储、FC、解密资源一定免费。
+
+### Signed ZIP 实际范围下载验证（2027-01-01 19:39 BJT）
+
+[运行 53133187967](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53133187967) 的 synthetic/range-proof 两个 job 均成功。两个 8 MiB 随机二进制合成 ZIP 分别加密，加密索引和成员通过真实 GitHub artifact 上传，REST 短期签名 URL 使用现有 `RangeFile` 实际按 HTTP 206 获取 index 及 part-001；哈希一致且未读取另一 part。相同密文进行压缩级别 0/6 对比：
+
+| 外层 ZIP 压缩 | 压缩存储字节 | 实际读取字节 | 实际范围下载+验签耗时 | 开始上传至成功的时间 |
+|---|---:|---:|---:|---:|
+| 0 | 16,782,982 | 8,391,933 | 0.759s | 0.598s |
+| 6 | 16,788,117 | 8,394,503 | 0.816s | 0.921s |
+
+单次同 Runner 小样本测试说明无需重新压缩密文且可只取约 50% 外层 ZIP。未来新密文 artifact 推荐 compression-level: 0（[官方说明](https://github.com/actions/upload-artifact#altering-compressions-level-speed-v-size)）；不据此估算真实视频/FC 时延及费用。真实质量门禁、跨 FC 备用取件、受信任 receipt 和密钥分发仍须另行验证。原始生产保留期不变。外部可见的 artifact 名称、大小、上传时间不得泄露未发标题或 URL。
