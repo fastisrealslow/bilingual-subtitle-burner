@@ -345,7 +345,10 @@ def test_deploy_scans_once_before_ordinary_admission(monkeypatch,tmp_path):
     monkeypatch.setattr(fc,'log_event',lambda *a:None)
     monkeypatch.setattr(fc,'flush_logs',lambda:None)
     monkeypatch.setattr(fc,'load_state',lambda:dict(dispatched=[]))
-    plan=dict(priority_shortfall=22)
+    summary=tmp_path/'summary.md'
+    monkeypatch.setenv('GITHUB_STEP_SUMMARY',str(summary))
+    plan=dict(priority_shortfall=22,priority_covered=6,priority_target=28,
+              target=56,covered=34,shortfall=22,planning_days=14)
     monkeypatch.setattr(fc,'source_inventory',lambda s:dict(inventory_fresh=True,
         week_reserve=plan,ordinary_ready=dict(portrait=10)))
     monkeypatch.setattr(fc,'gh',lambda *a,**kw:dict(workflow_runs=[]))
@@ -359,3 +362,4 @@ def test_deploy_scans_once_before_ordinary_admission(monkeypatch,tmp_path):
     monkeypatch.setattr(__import__('archived_story_dispatch'),'recover',lambda:None)
     runner.main()
     assert calls==[(True,2),'ordinary']
+    assert '滚动排期覆盖 34/56' in summary.read_text()
