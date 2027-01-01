@@ -60,6 +60,7 @@ jobs:
       - name: 按未来两周的实际档位补片，满库时暂停派单
         if: steps.api_budget.outputs.ready == 'true'
         env:
+          FIELD_RESERVE_FIRST: '1'
           FINISHED_PRODUCTION_RUN: ${{ inputs.finished_production_run || '' }}
           METERED_BACKGROUND: ${{ github.event.repository.private && vars.FULL_CAPACITY != '1' }}
         run: python -u linyuan/fc/dispatch_on_runner.py

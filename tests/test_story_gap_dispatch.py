@@ -260,3 +260,23 @@ def test_measured_review_only_replays_bound_zero_delivery_once(example,monkeypat
                         (state,stock,active,dict(landscape=int(case!='no_slot'),portrait=1),1))
     assert len(flow.review_legacy(1))==int(case=='eligible')
     assert not flow.review_legacy(1)
+
+
+@pytest.mark.parametrize('case,limit',[('fresh',2),('last',1),('busy',0),('one',1),('minor',0),
+                                       ('short',0),('stale',0),('private',0),('branch',0),('completion',1)])
+def test_ordinary_retries_leave_a_chance_for_real_field_deficit(monkeypatch,case,limit):
+    for k,v in dict(FIELD_RESERVE_FIRST='1',METERED_BACKGROUND='true' if case=='private' else 'false',
+                    GITHUB_REPOSITORY=fc.REPO,GITHUB_EVENT_NAME='workflow_dispatch',
+                    GITHUB_REF='other' if case=='branch' else 'refs/heads/main').items():
+        monkeypatch.setenv(k,v)
+    monkeypatch.setattr(fc.fc_cost_policy,'ALIYUN_FC_ENABLED',False)
+    monkeypatch.setattr(fc,'load_state',lambda:dict(dispatched=[
+        dict(slug='0',editorial_profile=fc.experiment.TREATMENT if case=='one' else 'baseline')]))
+    monkeypatch.setattr(fc,'source_inventory',lambda s:dict(inventory_fresh=case!='stale',
+        week_reserve=dict(priority_shortfall=6 if case=='minor' else 23),
+        ordinary_ready=dict(portrait=3 if case=='short' else 8)))
+    count={'last':5,'busy':6}.get(case,2)
+    monkeypatch.setattr(fc,'gh',lambda m,p,**kw:dict(workflow_runs=[
+        dict(display_title='中文源出片 · '+str(i)) for i in range(count if 'queued' in p else 0)]))
+    monkeypatch.setattr(flow,'recover',lambda full_scan,max_jobs:list(range(max_jobs)))
+    assert runner.field_first(dict(_refill_count=1) if case=='completion' else {})==list(range(limit))

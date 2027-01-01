@@ -59,13 +59,24 @@ def validate_candidate(out, proof, style, segments):
         raise ValueError(error)
 
 
+def identity_window(row):
+    from live_motion import window_for_meta
+    from presentation import PORTRAIT_LARGE_LIVE_REGION
+    # The portrait renderer checks identity in the full live picture. Its
+    # motion check independently excludes the moving caption strip.
+    region=(row.get('layout_proof') or {}).get('live_region')
+    if region==PORTRAIT_LARGE_LIVE_REGION and fc.portrait_release_ready(row):
+        return dict(region)
+    return window_for_meta(row)
+
+
 def fallback_eligible(row, previous):
     """Rechecked body required even when its previous cover was typography."""
     if not fc.final_person_verified(row,delivery=True):
         return False
     if previous.get('automatic_cover_policy') and previous.get('style')=='scene':
         return True
-    return (previous.get('style') in ('dark','light')
+    return (previous.get('style') in ('dark','light','editorial')
             and row.get('render_mode')=='live_video_card'
             and fc.experiment.actual_profile(row)==fc.experiment.BASELINE
             and not fc.editorial.framing_hold(row) and fc.portrait_release_ready(row))
@@ -127,9 +138,8 @@ def replay(directory, source, request, state, *, producer=None, pack=compact):
                 video=directory/row['final']
                 if video.parent!=directory or video.is_symlink() or producer._file_sha256(video)!=sha:
                     raise ValueError('库存 MP4 指纹不一致')
-                from live_motion import window_for_meta
                 res=row['resolution']
-                rect=(window_for_meta(row) if row.get('render_mode')=='live_video_card' else
+                rect=(identity_window(row) if row.get('render_mode')=='live_video_card' else
                       dict(x=0,y=0,width=res['width'],height=int(res['height']*.8)))
                 if row.get('render_mode')=='stage_context':
                     raise ValueError('舞台画面需要重新核验实际演讲者区域')

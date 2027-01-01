@@ -84,6 +84,33 @@ def large_field_gap_after_production(run_id):
                 and week.get('priority_shortfall',0)>fc.MAX_ACTIVE_SOURCES)
 
 
+def field_first(event):
+    """Bound archive recovery before ordinary retries can take every seat."""
+    if (os.environ.get('FIELD_RESERVE_FIRST')!='1' or fc.fc_cost_policy.ALIYUN_FC_ENABLED
+            or os.environ.get('METERED_BACKGROUND')!='false'
+            or os.environ.get('GITHUB_REPOSITORY')!=fc.REPO or os.environ.get('GITHUB_REF')!='refs/heads/main'
+            or os.environ.get('GITHUB_EVENT_NAME') not in ('push','workflow_dispatch','schedule','workflow_run')):
+        return []
+    import story_gap_dispatch as gaps
+    state=fc.load_state()
+    ready=fc.source_inventory(state)
+    plan=ready.get('week_reserve') or {}
+    if (not ready.get('inventory_fresh') or plan.get('priority_shortfall',0)<=fc.MAX_ACTIVE_SOURCES
+            or sum(ready.get('ordinary_ready',{}).values())<fc.MAX_PUBLISH_PER_DAY):
+        return []
+    active=[r for status in ('queued','in_progress') for r in
+        fc.gh('GET',f'/actions/workflows/{fc.WF_PRODUCE}/runs?status={status}&per_page=100',
+              timeout=15)['workflow_runs']]
+    names={r['display_title'].split(' · ')[-1] for r in active}
+    existing=sum(r['slug'] in names and r.get('editorial_profile')==fc.experiment.TREATMENT
+                 for r in fc._latest_dispatches(state))
+    # The ordinary producer still owns all open seats when no eligible
+    # evidence exists. No worker is held idle or displaced by this preference.
+    room=min(2-existing,fc.MAX_ACTIVE_SOURCES-len(active),event.get('_refill_count',2))
+    if room<=0:return []
+    return gaps.recover(full_scan=False,max_jobs=room)
+
+
 def main():
     if not fc.TOKEN:
         raise RuntimeError('GITHUB_TOKEN is required for runner admission')
@@ -106,6 +133,13 @@ def main():
                 receipt.update(completed=True, admission_deferred='metered_background')
                 return receipt
             event['_refill_count']=1
+        first=field_first(event)
+        if first:
+            # Do not issue a second admission against a potentially lagging
+            # queue. The next normal trigger can use the remaining seats.
+            receipt.update(completed=True,dispatch_result=dict(dispatched=len(first),
+                experiment_supply=dict(status='replenishing',unread_story_jobs=first)))
+            return receipt
         result = fc.dispatch_handler(event)
         receipt['dispatch_result'] = result
         if result.get('production_receipt_unconfirmed'):

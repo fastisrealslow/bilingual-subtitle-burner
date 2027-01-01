@@ -235,3 +235,14 @@ def test_legacy_portrait_requires_new_identity_and_layout(monkeypatch):
         for bad in (dict(ok=False),dict(layout=False),dict(hold=True),dict(render_mode='audio_card')):
             assert not replay.fallback_eligible(dict(meta,**bad),previous)
     assert not replay.fallback_eligible(meta,dict(style='unknown'))
+
+
+def test_identity_and_motion_use_separate_verified_windows(monkeypatch):
+    from presentation import PORTRAIT_LARGE_LIVE_REGION as area, portrait_review_layout
+    from live_motion import window_for_meta
+    row=dict(layout_proof=portrait_review_layout('contrast',area))
+    monkeypatch.setattr(q.fc,'portrait_release_ready',lambda item:True)
+    assert replay.identity_window(row)==area
+    assert window_for_meta(row)['height']<area['height']
+    monkeypatch.setattr(q.fc,'portrait_release_ready',lambda item:False)
+    assert replay.identity_window(row)==window_for_meta(row)
