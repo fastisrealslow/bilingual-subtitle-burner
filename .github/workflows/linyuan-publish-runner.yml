@@ -31,7 +31,6 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ github.token }}
       GH_TOKEN: ${{ github.token }}
-      BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -55,6 +54,7 @@ jobs:
       - name: 按实际库存与原配额发布，未启用时只预检
         if: steps.slot.outputs.idle != 'true'
         env:
+          BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           REQUEST_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview && 'true' || 'false' }}
           REQUEST_CANARY: ${{ github.event_name == 'workflow_dispatch' && inputs.canary && 'true' || 'false' }}
         run: |

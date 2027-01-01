@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from headline_policy import copy_length_ok
+from strategy_config import apply_private_title_style
 
 VERSION = 2026091303
 CHECKS = ('source_supported', 'central_point', 'attribution_correct',
@@ -2341,6 +2342,8 @@ def generate(transcript, speaker='林园', existing_titles=(), model=None, prefe
 例如原文说“利润涨了但货款收不回，暂时不买”，标题可以问“利润在增长，为什么还要先看回款？”
 这个例子只说明文风，不能套用它的事实。不得夸大收益、安全性、因果或删掉否定和不确定性。
 只输出JSON。__TITLE_SOURCE__'''
+    # Optional style data; factual constraints and independent review are unchanged.
+    prompt = apply_private_title_style(prompt, COPY_FACT_CONSTRAINTS)
     if re.search(r'(?:逗[他她你]|开玩笑|说笑)[^。！？]{0,24}?赚',transcript):
         prompt = prompt.replace(COPY_FACT_CONSTRAINTS, '停止关注不能推断清仓。区分本人持仓和他人卖出。不要把玩笑里的收益倍数写成真实目标，优先选其他完整观点。\n'+COPY_FACT_CONSTRAINTS)
     last_error = ''
