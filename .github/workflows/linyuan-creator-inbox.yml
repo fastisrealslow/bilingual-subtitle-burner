@@ -36,35 +36,48 @@ jobs:
         run: |
           python -m pip install -q requests cryptography
           python -m unittest discover -s tests -p "test_creator_*review.py"
+          python -m unittest discover -s tests -p test_creator_comment_contextual.py
           python -m unittest discover -s tests -p test_creator_inbox.py
-      - name: Restore existing CPU model cache
-        uses: actions/cache/restore@v4
-        continue-on-error: true
-        with:
-          path: ~/.ollama/models
-          key: ollama-qwen3-4b-v1
-      - name: Start local comment reviewer (no cloud API)
+      - name: Reserve scratch space on disposable hosted Linux
+        if: runner.environment == 'github-hosted'
+        run: |
+          set -eu
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+          df -h / /tmp
+      - name: Start pinned local Qwen4 reviewer (no cloud API)
         continue-on-error: true
         env:
-          OLLAMA_VERSION: v0.33.3
-          OLLAMA_SHA256: c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
+          PYTHONPATH: linyuan:scripts
         run: |
-          set -euo pipefail
-          curl -fsSL --retry 3 --max-time 600 -o "$RUNNER_TEMP/ollama.tar.zst" "https://github.com/ollama/ollama/releases/download/${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
-          echo "${OLLAMA_SHA256}  $RUNNER_TEMP/ollama.tar.zst" | sha256sum -c -
-          sudo tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C /usr
-          OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=10m OLLAMA_CONTEXT_LENGTH=4096 OLLAMA_NUM_PARALLEL=1 ollama serve >/dev/null 2>&1 &
-          for _ in $(seq 1 30); do
-            curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break
-            sleep 1
-          done
-          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
-          ollama pull qwen3:4b
-          ollama show qwen3:4b >/dev/null
+          python -u - <<'PY'
+          import os
+          from qwen4_bootstrap import install, DIGEST, QUANT
+          from text_runtime import QWEN4_MODEL
+          root=install()
+          print('COMMENT_MODEL_IDENTITY',QWEN4_MODEL,QUANT,DIGEST,flush=True)
+          with open(os.environ['GITHUB_ENV'],'a') as env:
+              env.write('LOCAL_COMMENT_READY=yes\n')
+              env.write(f'LOCAL_COMMENT_RUNTIME_ROOT={root}\n')
+          PY
       - name: Reconcile all creator video comments and confirm direct replies
         env:
           BILIBILI_COOKIES: ${{ secrets.BILIBILI_COOKIES }}
           APPLY: 'yes'
           LOCAL_COMMENT_REVIEW: 'yes'
+          LOCAL_COMMENT_MODEL: 'unsloth/Qwen4-35B-A3B-GGUF'
           FOLLOW_UP: ${{ github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Follow-up:') && 'yes' || 'no' }}
         run: python linyuan/creator_inbox.py
+      - name: Stop local reviewer without publishing logs
+        if: always() && env.LOCAL_COMMENT_READY == 'yes'
+        continue-on-error: true
+        env:
+          PYTHONPATH: linyuan:scripts
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from qwen4_bootstrap import manage
+          manage(Path(os.environ['LOCAL_COMMENT_RUNTIME_ROOT']),stop=True)
+          PY
