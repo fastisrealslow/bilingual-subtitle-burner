@@ -28,7 +28,7 @@ class Contextual(unittest.TestCase):
             self.assertIsNone(c.review(case(message),'test',call))
             call.assert_not_called()
     def test_outputs_not_escape_safety(self):
-        for reply in ('稳赚不赔，建议明天买入。','我是林园，请加微信。','我们已经修复字幕啦。','转入1234567890元。','我持有这只股，哈哈。','谢谢分享\n另一段','这是[链接]。'):
+        for reply in ('稳赚不赔，建议明天买入。','我是林园，请加微信。','我们已经修复字幕啦。','感谢反馈，字幕的问题我们会检查修正。','收到，后面会注意保留更多上下文。','谢谢认可，会继续分享有价值的内容。','能拿住的人往往比频繁操作的人收获更多。','转入1234567890元。','我持有这只股，哈哈。','谢谢分享\n另一段','这是[链接]。'):
             call=Mock(return_value={'decision':'reply','reply':reply})
             self.assertIsNone(c.review(case(),'test',call))
             self.assertEqual(call.call_count,1)
