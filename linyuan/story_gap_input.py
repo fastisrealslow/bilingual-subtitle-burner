@@ -161,3 +161,17 @@ def require_selection(review, candidates, cues):
         if ({k:v for k,v in pick.items() if k!='story_selection'} not in candidates
                 or pick['story_selection'].get('transcript_sha256')!=story.digest(text)):
             raise ValueError('选题结果不属于本次指定原话')
+
+
+def no_story_report(slug,source,url,review,candidates,cues):
+    """Report a completed negative decision, never disguise a timeout as one."""
+    if (not slug.startswith(('ly-story-gap-','ly-spoken-')) or source.get('passed') is not True
+            or not url or source.get('source_url',url)!=url or not source.get('source_sha256')
+            or not completed_skip(review,candidates,cues)):
+        return None
+    context={key:source.get(key) for key in ('passed','source_sha256','duration_sec','resolution')}
+    return dict(slug=slug,accepted=0,accepted_finals=[],retryable=False,
+        selection_completed=True,failure_stage='editorial-selection',
+        source_context=dict(context,source_url=url),
+        rejected=[dict(stage='editorial-selection',category='selection',error_type='NoGroundedStory',
+                       reason='补选已完成评审，未发现有充分原话依据的独立故事',retryable=False)])

@@ -8696,19 +8696,14 @@ def main():
                 story_review.update(requested_profile=TREATMENT,source_duration_sec=mother_seconds,
                     candidates=story_candidates,excluded_published=excluded)
                 (work/'story_selection.json').write_text(json.dumps(story_review,ensure_ascii=False,indent=2))
-                if archive_gap:
-                    if story_gap_input.completed_skip(story_review,story_candidates,cues):
-                        # A model skip is not an infrastructure failure. Emit the
-                        # actual verdict before the workflow's runtime fallback.
-                        reason='指定补选已完成评审，未发现有充分原话依据的独立故事'
-                        failure=dict(slug=args.slug,accepted=0,accepted_finals=[],retryable=False,
-                            selection_completed=True,failure_stage='editorial-selection',
-                            source_context={**{k:source_report.get(k) for k in
-                                ('passed','source_sha256','duration_sec','resolution')},'source_url':gap_url},
-                            rejected=[dict(stage='editorial-selection',category='selection',
-                                error_type='NoGroundedStory',reason=reason,retryable=False)])
+                if archive_gap or only_experiences:
+                    from story_gap_input import no_story_report
+                    failure=no_story_report(args.slug,source_report,os.environ.get('SOURCE_ORIGIN_URL',''),
+                                           story_review,story_candidates,cues)
+                    if failure:
                         (out/'batch_report.json').write_text(json.dumps(failure,ensure_ascii=False,indent=2))
-                        raise VisualQualityError(reason)
+                        raise VisualQualityError(failure['rejected'][0]['reason'])
+                if archive_gap:
                     story_gap_input.require_selection(story_review,story_candidates,cues)
                     source_picks=selected_stories
                 elif only_experiences:

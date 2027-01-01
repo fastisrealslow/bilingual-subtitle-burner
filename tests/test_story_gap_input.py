@@ -202,3 +202,20 @@ def test_measured_review_preserves_original_dispatch_and_exclusions(sample,chang
     else:
         with pytest.raises(ValueError):
             gap.candidates(**sample)
+
+
+@pytest.mark.parametrize('slug',['ly-story-gap-a','ly-spoken-b'])
+def test_completed_decline_is_terminal_for_both_automatic_routes(sample,slug):
+    cues=sample['cues']
+    picks=sample['state']['dispatched'][0]['archive_gap']['picks']
+    valid=dict(unresolved=[],selection_completed=True,selected=[],transcript_sha256=story.digest(cues),
+        requested_profile=story.TREATMENT,candidates=picks,rejected=[dict(index=0,reason='no_grounded_story')])
+    def check(review):
+        return gap.no_story_report(slug,sample['source'],sample['url'],review,picks,cues)
+    assert check(valid)['retryable'] is False
+    assert check(valid)['source_context']['source_url']==sample['url']
+    assert check(valid)['accepted']==0
+    assert not check(dict(valid,unresolved=[{'error':'timeout'}]))
+    assert not check(dict(valid,selection_completed=False))
+    assert not check(dict(valid,selected=picks))
+    assert not check(dict(valid,transcript_sha256='mismatch'))
