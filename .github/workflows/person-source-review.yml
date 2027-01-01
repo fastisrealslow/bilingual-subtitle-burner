@@ -1,0 +1,25 @@
+name: Person source discovery review
+on:
+  push:
+    branches: ['review/person-profile-prototype-20270102']
+    paths: ['research/person_discovery/**', '.github/workflows/person-source-review.yml']
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test discovery and isolation
+        run: python -m unittest discover -s research/person_discovery -v
+      - name: Discover and verify public metadata
+        run: |
+          python research/person_discovery/discover.py --profile munger \
+            --index research/person_discovery/munger-index-20270102.json \
+            --out /tmp/person-review/discovery.json --live
+      - uses: actions/upload-artifact@v4
+        with:
+          name: munger-source-discovery-review
+          path: /tmp/person-review/discovery.json
+          retention-days: 3
