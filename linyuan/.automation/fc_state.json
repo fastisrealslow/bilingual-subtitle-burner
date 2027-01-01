@@ -281407,23 +281407,31 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-9fa1721be684-1",
-    "run_id": 51939944413,
-    "artifact_id": 17909442818,
+    "run_id": 53116843710,
+    "artifact_id": 18391769609,
     "accepted": 0,
     "source_context": null,
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+      "stage": "part-quality",
+      "reason": "命中历史、库存或同批重复"
      }
     ]
    },
    "source_check_report_id": 17909442818,
    "source_check_run_id": 51939944413,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
-   "failure_stage": "quality-service",
+   "last_error": "命中历史、库存或同批重复",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 1,
-   "production_dispatch_run_id": 53116843710
+   "production_dispatch_run_id": 53116843710,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53116843710,
+    "artifact_id": 18391769609,
+    "name": "production-reject-ly-asr-9fa1721be684-1",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "video_id": "BV1CP411Q724",
@@ -281464,40 +281472,30 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-f459b22e1fe0-3",
-    "run_id": 51943327750,
-    "artifact_id": 17910468189,
+    "run_id": 53116867216,
+    "artifact_id": 18392752279,
     "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f",
-     "duration_sec": 4500.87,
-     "resolution": {
-      "width": 852,
-      "height": 480,
-      "short_edge": 480
-     },
-     "source_url": "https://www.bilibili.com/video/BV1CP411Q724"
-    },
+    "source_context": null,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 3394.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+      "reason": "命中历史、库存或同批重复"
      },
      {
       "stage": "part-quality",
-      "reason": "整段取景预检：源 3343.87s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材"
+      "reason": "命中历史、库存或同批重复"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 51943327750,
-    "artifact_id": 17910468189,
+    "run_id": 53116867216,
+    "artifact_id": 18392752279,
     "name": "production-reject-ly-asr-f459b22e1fe0-3",
     "retained": true
    },
-   "last_error": "整段取景预检：源 3394.67s，逐帧取景：来源角标无法避开且保留完整人脸，须换取景或素材",
-   "source_quality_rejected": false,
+   "last_error": "命中历史、库存或同批重复",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "live-geometry-v1": {
@@ -281550,23 +281548,41 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-dbfd7f2d5309-2",
-    "run_id": 51945706221,
-    "artifact_id": 17911196634,
+    "run_id": 53116886097,
+    "artifact_id": 18392233933,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "dbfd7f2d53096fd153d506ecdb5206e93757325125d478978e96cc0111ee047c",
+     "duration_sec": 4243.83,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://www.bilibili.com/video/BV1oM1QYtEZS"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：unreported_workflow_step"
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：回答从中国经济没问题开始，给出理由（人民币非自由兑换、负债小、印钞逻辑），承认宏观经济有问题但认为会改变，解释股市→消费→去库存→企业赚钱的传导链条，最后总结'宏观经济也是没有问题'。结尾句50是主持人串场过渡，不影响嘉宾回答的完整性。；原文问题：[[\"也都是你不花的钱，大拉来花一票八钱。\", \"'大拉来花一票八钱'语义不明，可能是'大拉来花一笔钱'或其他表达的误识别，影响理解但不改变核心论点（钱来自不花的储蓄）\"], [\"要不那个储蓄存款怎么使劲儿的？\", \"'要不那个储蓄存款怎么使劲儿的'语义不清，可能是'储蓄存款怎么使的'或类似表达的误识别，影响理解\"], [\"张志新，"
      }
     ]
    },
    "source_check_report_id": 17911196634,
    "source_check_run_id": 51945706221,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：unreported_workflow_step",
-   "failure_stage": "quality-service",
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：回答从中国经济没问题开始，给出理由（人民币非自由兑换、负债小、印钞逻辑），承认宏观经济有问题但认为会改变，解释股市→消费→去库存→企业赚钱的传导链条，最后总结'宏观经济也是没有问题'。结尾句50是主持人串场过渡，不影响嘉宾回答的完整性。；原文问题：[[\"也都是你不花的钱，大拉来花一票八钱。\", \"'大拉来花一票八钱'语义不明，可能是'大拉来花一笔钱'或其他表达的误识别，影响理解但不改变核心论点（钱来自不花的储蓄）\"], [\"要不那个储蓄存款怎么使劲儿的？\", \"'要不那个储蓄存款怎么使劲儿的'语义不清，可能是'储蓄存款怎么使的'或类似表达的误识别，影响理解\"], [\"张志新，对宏观经济认识，我看不清楚。\", \"'张志新'作为人名或短语出现，上下文不明，可能是误识别，但不影响核心论证\"]]",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 1,
-   "production_dispatch_run_id": 53116886097
+   "production_dispatch_run_id": 53116886097,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53116886097,
+    "artifact_id": 18392233933,
+    "name": "production-reject-ly-asr-dbfd7f2d5309-2",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
@@ -281664,37 +281680,35 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-f459b22e1fe0-6",
-    "run_id": 51947296881,
-    "artifact_id": 17912607745,
+    "run_id": 53117165046,
+    "artifact_id": 18391454984,
     "accepted": 0,
-    "source_context": {
-     "passed": true,
-     "source_sha256": "f459b22e1fe0566dfd1b37470f55e1b4a44b0882b2ba5ff67ed733fa3e62bd9f",
-     "duration_sec": 4500.87,
-     "resolution": {
-      "width": 852,
-      "height": 480,
-      "short_edge": 480
-     },
-     "source_url": "https://www.bilibili.com/video/BV1CP411Q724"
-    },
+    "source_context": null,
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+      "reason": "命中历史、库存或同批重复"
      },
      {
       "stage": "part-quality",
-      "reason": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试"
+      "reason": "命中历史、库存或同批重复"
      }
     ]
    },
    "source_check_report_id": 17912607745,
    "source_check_run_id": 51947296881,
-   "last_error": "标题文案待重试：未确认嘉宾原话归属，不能用全文摘句代替标题审核；保留素材等待重试",
-   "failure_stage": "quality-service",
+   "last_error": "命中历史、库存或同批重复",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 1,
-   "production_dispatch_run_id": 53117165046
+   "production_dispatch_run_id": 53117165046,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53117165046,
+    "artifact_id": 18391454984,
+    "name": "production-reject-ly-asr-f459b22e1fe0-6",
+    "retained": true
+   },
+   "source_quality_rejected": true
   }
  ],
  "makeup_receipts": {
@@ -455427,6 +455441,27 @@
    "video_id": "https://f.video.weibocdn.com/o0/e0vYNGUUlx08zjTOvd5K0104120sAlgo0E0b0.mp4",
    "ts": 1798794171,
    "error": "整段取景预检：源 1508.93s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-asr-f459b22e1fe0-6",
+   "key": "ly-asr-f459b22e1fe0-6",
+   "video_id": "BV1CP411Q724",
+   "ts": 1798795119,
+   "error": "命中历史、库存或同批重复"
+  },
+  {
+   "slug": "ly-asr-dbfd7f2d5309-2",
+   "key": "ly-asr-dbfd7f2d5309-2",
+   "video_id": "BV1oM1QYtEZS",
+   "ts": 1798795120,
+   "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：回答从中国经济没问题开始，给出理由（人民币非自由兑换、负债小、印钞逻辑），承认宏观经济有问题但认为会改变，解释股市→消费→去库存→企业赚钱的传导链条，最后总结'宏观经济也是没有问题'。结尾句50是主持人串场过渡，不影响嘉宾回答的完整性。；原文问题：[[\"也都是你不花的钱，大拉来花一票八钱。\", \"'大拉来花一票八钱'语义不明，可能是'大拉来花一笔钱'或其他表达的误识别，影响理解但不改变核心论点（钱来自不花的储蓄）\"], [\"要不那个储蓄存款怎么使劲儿的？\", \"'要不那个储蓄存款怎么使劲儿的'语义不清，可能是'储蓄存款怎么使的'或类似表达的误识别，影响理解\"], [\"张志新，对宏观经济认识，我看不清楚。\", \"'张志新'作为人名或短语出现，上下文不明，可能是误识别，但不影响核心论证\"]]"
+  },
+  {
+   "slug": "ly-asr-9fa1721be684-1",
+   "key": "ly-asr-9fa1721be684-1",
+   "video_id": "https://f.video.weibocdn.com/o0/KHeJGM5llx08tmHFlrdK0104120hfVhx0E070.mp4",
+   "ts": 1798795121,
+   "error": "命中历史、库存或同批重复"
   }
  ],
  "reviewed_third_video_0910": {
