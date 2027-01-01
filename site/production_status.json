@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": 1798793011,
+  "updated_at": 1798793102,
   "inventory_updated_at": 1798792992,
   "backlog": {
     "version": 2026112001,
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9176,
+      "shortfall": 824
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -39,7 +39,7 @@
     "daily_target": 4,
     "reserve_target": 28,
     "verified_daily_stock": 16,
-    "active_or_recovering_sources": 13,
+    "active_or_recovering_sources": 12,
     "waiting_candidates": 39,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -57,7 +57,7 @@
         "run_id": 53113966319,
         "ts": 1798792552,
         "kind": "unread",
-        "status": "running",
+        "status": "interrupted",
         "story": 0,
         "regular": 0
       },
@@ -1183,20 +1183,20 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798793006,
-    "records": 27374,
-    "video_records": 24662,
+    "updated_at": 1798793098,
+    "records": 27395,
+    "video_records": 24683,
     "initial_candidates": 276,
     "duration_eligible_records": 45,
     "candidate_count": 39,
     "known_duration_candidates": 33,
     "unknown_duration_candidates": 6,
     "excluded": {
+      "speaker_unconfirmed": 13569,
       "already_attempted_or_cooling": 6732,
-      "speaker_unconfirmed": 13557,
-      "clip_title": 2479,
+      "clip_title": 2481,
       "no_video": 2712,
-      "reference_only": 1359,
+      "reference_only": 1366,
       "unrelated": 124,
       "noise": 68,
       "ai_content": 39,
@@ -1536,14 +1536,14 @@
     "complete": 294,
     "failed": 4267,
     "paused": 12,
-    "interrupted": 50,
+    "interrupted": 51,
     "excluded": 147,
     "validation_failed": 42,
     "experiment_fallback": 213,
     "ready": 212,
     "retry_queued": 9,
     "unknown": 2,
-    "running": 4
+    "running": 3
   },
   "tasks": [
     {
@@ -96098,8 +96098,8 @@
     },
     {
       "slug": "ly-story-gap-5c0bce7ec06058",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "interrupted",
+      "detail": "运行已结束：failure",
       "signature": {
         "ts": 1798792552,
         "failed": null,
@@ -96112,7 +96112,7 @@
       "run_id": 53113966319,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53113966319",
       "run_started_at": "2027-01-01T08:35:53Z",
-      "run_updated_at": "2027-01-01T08:35:57Z"
+      "run_updated_at": "2027-01-01T08:42:45Z"
     }
   ],
   "runs": {
@@ -149479,10 +149479,10 @@
     },
     "ly-story-gap-5c0bce7ec06058": {
       "id": 53113966319,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2027-01-01T08:35:53Z",
-      "updated_at": "2027-01-01T08:35:57Z",
+      "updated_at": "2027-01-01T08:42:45Z",
       "run_started_at": "2027-01-01T08:35:53Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53113966319",
       "run_number": 8241,
@@ -149521,5 +149521,22 @@
       "run_number": 8238,
       "display_title": "中文源出片 · ly-story-gap-fe31b8a4bb0f7a"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 32,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.09375,
+    "required_at_current_total": 20,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-25T08:45:02+00:00",
+      "end": "2027-01-01T08:45:02+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
