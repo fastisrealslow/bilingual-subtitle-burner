@@ -110,7 +110,7 @@ def test_runner_recovery_updates_receipt(monkeypatch,tmp_path,event):
                            METERED_BACKGROUND='false').items():monkeypatch.setenv(name,value)
     monkeypatch.setattr(fc,'log_event',lambda *a:None)
     monkeypatch.setattr(fc,'flush_logs',lambda:None)
-    monkeypatch.setattr(fc,'dispatch_handler',lambda e:dict(week_reserve=dict(priority_shortfall=2,
+    monkeypatch.setattr(fc,'dispatch_handler',lambda e, *, field_nominations=None:dict(week_reserve=dict(priority_shortfall=2,
         covered=26,target=28,priority_covered=12,priority_target=14,shortfall=2),
         experiment_supply=dict(status='stalled')))
     monkeypatch.setattr(flow,'recover',lambda full_scan: [] if full_scan else ['new'])
@@ -143,7 +143,7 @@ def test_finished_job_has_only_one_replacement(monkeypatch,tmp_path):
     monkeypatch.setattr(fc,'log_event',lambda *a:None)
     monkeypatch.setattr(fc,'flush_logs',lambda:None)
     monkeypatch.setattr(runner,'large_field_gap_after_production',lambda _:True)
-    def dispatch(event):
+    def dispatch(event, *, field_nominations=None):
         assert event['_refill_count']==1
         return dict(week_reserve=dict(priority_shortfall=11,covered=17,target=28,
                     priority_covered=3,priority_target=14,shortfall=11),
@@ -354,7 +354,8 @@ def test_deploy_scans_once_before_ordinary_admission(monkeypatch,tmp_path):
     monkeypatch.setattr(fc,'gh',lambda *a,**kw:dict(workflow_runs=[]))
     calls=[]
     monkeypatch.setattr(flow,'recover',lambda full_scan,max_jobs=None:calls.append((full_scan,max_jobs)) or [])
-    def ordinary(event):
+    def ordinary(event, *, field_nominations=None):
+        assert field_nominations is runner.runner_field_nominations
         assert '_archive_pass_done' not in event
         calls.append('ordinary')
         return dict(week_reserve=plan,experiment_supply=dict(status='replenishing'))

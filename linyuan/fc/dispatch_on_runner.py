@@ -130,6 +130,12 @@ def field_first(event):
     return issued
 
 
+def runner_field_nominations(items, state, runtime):
+    """Only the runner has the research catalogue and its dependencies."""
+    from field_source_recall import nominations
+    return nominations(items, state, runtime)
+
+
 def main():
     if not fc.TOKEN:
         raise RuntimeError('GITHUB_TOKEN is required for runner admission')
@@ -160,7 +166,14 @@ def main():
             receipt.update(completed=True,dispatch_result=dict(dispatched=len(first),
                 experiment_supply=dict(status='replenishing',unread_story_jobs=first)))
             return receipt
-        result = fc.dispatch_handler(event)
+        # The callback is never taken from serialized events. Match the original
+        # trusted runner gate; the leased dispatcher also checks the actual deficit.
+        if (os.environ.get('METERED_BACKGROUND')=='false'
+                and os.environ.get('GITHUB_REPOSITORY')==fc.REPO
+                and os.environ.get('GITHUB_REF')=='refs/heads/main'):
+            result = fc.dispatch_handler(event, field_nominations=runner_field_nominations)
+        else:
+            result = fc.dispatch_handler(event)
         receipt['dispatch_result'] = result
         if result.get('production_receipt_unconfirmed'):
             raise RuntimeError('Production receipt unconfirmed; reconcile accepted run before continuing')

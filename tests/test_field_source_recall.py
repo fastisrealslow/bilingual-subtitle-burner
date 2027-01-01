@@ -7,6 +7,7 @@ import pytest
 sys.path[:0]=[str(Path(__file__).resolve().parents[1]/'linyuan/fc'),str(Path(__file__).resolve().parents[1]/'linyuan')]
 import index as fc
 import field_source_recall as recall
+import dispatch_on_runner as runner
 
 
 @pytest.fixture
@@ -36,7 +37,10 @@ def test_only_additional_story_shortage(example,monkeypatch,title):
     nom=recall.nominations
     monkeypatch.setattr(recall,'nominations',lambda items,s,f:nom(items,s,f,registry=path))
     def pick(s,needed):
-        return fc.pick_for_shortfall([row],s,5,{},treatment_needed=needed)
+        return fc.pick_for_shortfall([row],s,5,{},treatment_needed=needed,
+                                     field_nominations=runner.runner_field_nominations)
+    # The packed FC runtime has no research callback, even with a forged flag.
+    assert not fc.pick_for_shortfall([row],dict(state,_field_discovery=True),5,{},treatment_needed=True)
     assert not pick(state,True)
     assert not pick(dict(state,_field_discovery=True),False)
     chosen,=pick(dict(state,_field_discovery=True),True)
