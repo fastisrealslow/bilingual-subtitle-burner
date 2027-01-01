@@ -242,3 +242,71 @@ def test_dispatch_inline_retry_never_reenters_publisher(monkeypatch):
     assert result["published"] == 1 and result["visibility_pending"] is False
     assert result["visibility_checks"] == 2
     assert events == ["upload", "unlocked", "read", "read"]
+
+
+@pytest.mark.parametrize("hour,posted,missing", [
+    (9, [], []), (10, [], [10]), (14, [10], [14]),
+    (16, [10, 16], [14]), (21, [10, 14, 16, 21], [])])
+def test_gap_uses_real_receipts_even_on_a_partial_success(monkeypatch, hour, posted, missing):
+    monkeypatch.syspath_prepend(str(ROOT / "linyuan" / "fc"))
+    import index as fc
+    state = dict(daily_publish=dict(date="2026-12-31", count=len(posted), published_hours=posted))
+    monkeypatch.setattr(fc,"load_state",lambda:state)
+    r = Trial(hour)
+    result = dict(published=len(posted), new_bvids=["BV"] if posted else [],
+                  attempts=[{"verified_stock_empty": 1}])
+    gap = wake.publication_gap(fc, result, gh=r.api, clock=lambda:r.now)
+    if not missing:
+        assert gap is None and not r.posts
+    else:
+        assert gap["missing_slots"] == [f"2026-12-31 {h}" for h in missing]
+        assert r.posts == [(r.now, wake.REFRESH + "/dispatches", {"ref":"main"})]
+
+
+@pytest.mark.parametrize("mode", ["already_active","recent","ambiguous","pending","visibility","uploading","preview","quota"])
+def test_gap_never_reposts_or_loops(monkeypatch, mode):
+    monkeypatch.syspath_prepend(str(ROOT / "linyuan" / "fc"))
+    import index as fc
+    state = dict(dispatched=[dict(slug="source",uploading=mode=="uploading")])
+    if mode=="quota":
+        state["daily_publish"]=dict(date="2026-12-31", count=4, published_hours=[])
+    monkeypatch.setattr(fc,"load_state",lambda:state)
+    r = Trial(10)
+    if mode=="already_active":
+        r.inventory_runs=[{"status":"queued"}]
+    if mode=="recent":
+        r.inventory_runs=[dict(status="completed",created_at="2026-12-31T01:05:00Z",
+                                updated_at="2026-12-31T01:58:00Z")]
+    def api(*args, **opts):
+        data = r.api(*args, **opts)
+        if args[0]=="POST":
+            raise TimeoutError()
+        return data
+    result = dict(published=0, preview=mode=="preview", visibility_pending=mode=="visibility",
+                  attempts=[dict(upload_reconciliation_pending=mode=="pending")])
+    gap = wake.publication_gap(fc, result, gh=api, clock=lambda:r.now)
+    if mode == "ambiguous":
+        assert gap["recovery"]=="request_unconfirmed" and len(r.posts)==1
+    else:
+        assert not r.posts
+    assert (gap is None)==(mode in ("preview","visibility"))
+
+
+def test_real_publisher_records_alert_before_failing():
+    step = next(s for s in config("linyuan-publish-runner")["jobs"]["publish"]["steps"]
+                if "publication_gap" in s.get("run",""))
+    body = step["run"]
+    assert body.index("publication_gap(fc,result)") < body.index(".write_text(") < body.index("::error::")
+    assert "not preview and not canary" in body
+    compile(body.split("<<'PY'\n")[1].rsplit("\nPY",1)[0], "publisher", "exec")
+
+
+def test_failed_scheduled_check_has_one_immediate_recovery():
+    r = Trial(10, 11)
+    failed = dict(status="completed",event="schedule",conclusion="failure",
+                  created_at="2026-12-31T02:07:00Z", updated_at="2026-12-31T02:09:00Z")
+    r.inventory_runs = [failed]
+    assert wake.request_inventory(r.api,r.now,on_gap=True) == "inventory_requested"
+    r.inventory_runs.insert(0,dict(failed,event="workflow_dispatch"))
+    assert wake.request_inventory(r.api,r.now,on_gap=True) == "inventory_recent"
+    assert r.posts == [(r.now, wake.REFRESH + "/dispatches", {"ref":"main"})]

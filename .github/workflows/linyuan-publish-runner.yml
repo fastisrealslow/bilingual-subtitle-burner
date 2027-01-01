@@ -63,14 +63,26 @@ jobs:
           from pathlib import Path
           sys.path[:0]=['linyuan/fc','linyuan']
           from fc_cost_policy import RUNNER_PUBLISH_ENABLED
-          from publish_on_runner import run
+          from publish_on_runner import run, fc
+          from slot_wake import publication_gap
           canary=os.environ['REQUEST_CANARY']=='true'
           preview=os.environ['REQUEST_PREVIEW']=='true' or not (RUNNER_PUBLISH_ENABLED or canary)
           result=run(preview=preview,max_slots=1 if canary else 4)
+          if not preview and not canary and not result.get("visibility_pending"):
+              try:
+                  result["slot_alert"]=publication_gap(fc,result)
+              except Exception as exc:
+                  result["slot_alert"]={"reason":"receipt_check_unavailable","error_type":type(exc).__name__}
           Path('runner-publish-receipt.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
           print(json.dumps(result,ensure_ascii=False))
           if result.get("visibility_pending"):
               raise SystemExit("真实上传回执已保存，公开审核未完成；禁止重传")
+          if result.get("slot_alert"):
+              detail=json.dumps(result["slot_alert"],ensure_ascii=False)
+              print("::error::发布档位缺少回执或未能确认，禁止直接重传 "+detail)
+              with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+                  print("### 到期发布未收齐回执",detail,sep="\\n",file=summary)
+              raise SystemExit(1)
           PY
       - name: Preserve private posting receipt summary
         if: always() && hashFiles('runner-publish-receipt.json') != ''

@@ -78,17 +78,13 @@ jobs:
         env:
           COVER_REPLAY_RUNS: ${{ inputs.cover_replay_runs }}
         run: python linyuan/supply_api_budget.py inventory
+      # Fixture checks run independently in linyuan-operations-regression.yml.
       - name: 校验实际 MP4、字幕证据和剩余库存
+        id: verified_stock
         if: steps.api_budget.outputs.ready == 'true'
         env:
           COVER_REPLAY_RUNS: ${{ inputs.cover_replay_runs }}
         run: |
-          python -m pytest -q tests/test_linyuan_production_status.py tests/test_linyuan_source_admission.py
-          python -m pytest -q tests/test_linyuan_reserve_integrity.py tests/test_linyuan_inventory_arrivals.py
-          python -m pytest -q tests/test_linyuan_inventory_index_recovery.py tests/test_linyuan_inventory_api_retry.py tests/test_linyuan_pending_portrait_runs.py
-          python -m pytest -q tests/test_linyuan_runner_dispatch.py
-          python -m pytest -q tests/test_linyuan_inventory_backlog_targets.py
-          node --test tests/test_production_status_page.cjs
           replay_args=()
           max_new=4
           if [[ -n "$COVER_REPLAY_RUNS" ]]; then
@@ -114,7 +110,7 @@ jobs:
           python linyuan/source_supply.py --max-new "$max_new" "${replay_args[@]}"
           python linyuan/inventory_arrivals.py "$audit_started" "${replay_args[@]}"
       - name: 保存素材台账与成片库存
-        if: always() && steps.api_budget.outputs.ready == 'true'
+        if: steps.verified_stock.outcome == 'success' && steps.api_budget.outputs.ready == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -129,7 +125,6 @@ jobs:
       - name: 合格库存补发布位，库存不足自动补源或复核旧转写
         if: steps.api_budget.outputs.ready == 'true'
         run: |
-          python -m pytest -q tests/test_linyuan_dispatch_retry.py
           METERED_BACKGROUND=${{ github.event.repository.private && vars.FULL_CAPACITY != '1' }} python linyuan/fc/catchup_from_inventory.py
       - name: 回读真实运行状态并更新日志页
         if: always() && steps.python_runtime.outcome == 'success'

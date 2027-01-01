@@ -39,13 +39,61 @@ def ensure_inventory(gh, now, target, *, from_inventory=False):
     if target + 600 - updated < FRESH_SECONDS:
         return True
     if not from_inventory:
-        rows = gh("GET", REFRESH + "/runs?branch=main&per_page=10")["workflow_runs"]
-        if not any(r["status"] != "completed" or
-                   datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).timestamp() > now - 900
-                   for r in rows):
-            gh("POST", REFRESH + "/dispatches", {"ref": "main"})
-            print("Inventory refresh requested before slot")
+        request_inventory(gh, now)
     return fresh
+
+
+def request_inventory(gh, now, *, on_gap=False):
+    """Do not bounce a missing slot between the inventory and publisher jobs."""
+    rows = gh("GET", REFRESH + "/runs?branch=main&per_page=10")["workflow_runs"]
+    if any(row["status"] != "completed" for row in rows):
+        return "inventory_active"
+    latest = rows[0] if rows else {}
+    # After a failed scheduled check a single recovery can run immediately.
+    # Its own dispatch, even on failure, observes the normal cooldown.
+    retry_failed = (on_gap and latest.get("conclusion") == "failure"
+                    and latest.get("event") == "schedule")
+    for row in rows:
+        if retry_failed and row.get("event") != "workflow_dispatch":
+            continue
+        stamp = row.get("updated_at") or row["created_at"]
+        if datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp() > now - 900:
+            return "inventory_recent"
+    gh("POST", REFRESH + "/dispatches", {"ref": "main"})
+    return "inventory_requested"
+
+
+def publication_gap(fc, result, *, gh=api, clock=time.time):
+    """After releasing the lease, verify all due slots, including partial batches.
+
+    Only the ordinary inventory verifier may be requested here. The next
+    publisher still reconciles pending uploads and checks the original gates.
+    """
+    if result.get("preview") or result.get("visibility_pending"):
+        return None
+    current = fc.load_state()
+    now = clock()
+    missing = fc.due_publication_slots(current, now)
+    if not missing:
+        return None
+    alert = {"missing_slots": missing}
+    last = (result.get("attempts") or [{}])[-1]
+    if (any(e.get("uploading") for e in fc._latest_dispatches(current))
+            or last.get("upload_reconciliation_not_saved") or last.get("upload_reconciliation_pending")
+            or (result.get("published") and not result.get("new_bvids"))):
+        return dict(alert, reason="upload_receipt_pending")
+    if not fc.catchup_deficit(current, now):
+        return dict(alert, reason="quota_or_receipt_guard")
+    if last.get("verified_stock_empty") or last.get("no_verified_content_for_due_slots"):
+        alert["reason"] = "no_verified_content"
+    else:
+        alert["reason"] = "publication_incomplete"
+    try:
+        alert["recovery"] = request_inventory(gh, now, on_gap=True)
+    except Exception as exc:
+        # A timeout may mean the invocation succeeded. Do not repeat the POST.
+        alert.update(recovery="request_unconfirmed", error_type=type(exc).__name__)
+    return alert
 
 
 def check_due(gh, clock, sleep, from_inventory):
@@ -91,4 +139,7 @@ def wake(gh, clock=time.time, sleep=time.sleep, *, from_inventory=False):
 if __name__ == "__main__":
     if os.environ["GITHUB_REPOSITORY"] != REPO or os.environ["GITHUB_REF"] != "refs/heads/main":
         raise SystemExit("Trusted main only")
-    print(wake(api, from_inventory=os.environ.get("UPSTREAM_PATH") == ".github/workflows/" + INVENTORY))
+    result = wake(api, from_inventory=os.environ.get("UPSTREAM_PATH") == ".github/workflows/" + INVENTORY)
+    print(result)
+    if any(item.get("reason") == "awaiting_verified_inventory" for item in result.get("checks", [])):
+        print("::warning::到期档位仍缺回执，等待库存复核。未触发直接上传。")

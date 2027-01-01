@@ -76,23 +76,24 @@ def test_full_linux_regression_uses_the_same_verified_media_setup():
     assert setup['jobs']['setup']['strategy']['matrix']['replica']==[1,2]
 
 
-def test_every_actual_runner_regression_caller_installs_yaml_before_tests():
-    # Full developer CI already has PyYAML; that does not prove the smaller
-    # production inventory/dispatch environments can import shared tests.
+def test_offline_regressions_cannot_block_real_verification_or_dispatch():
+    directory = ROOT / '.github/workflows'
     for name in ('linyuan-source-inventory.yml', 'linyuan-dispatch-runner.yml'):
-        doc = yaml.safe_load((ROOT / '.github/workflows' / name).read_text())
-        callers = 0
-        for job in doc['jobs'].values():
-            previous = ''
-            for step in job['steps']:
-                body = step.get('run', '')
-                if 'tests/test_linyuan_runner_dispatch.py' in body:
-                    before_test = previous + body.split('tests/test_linyuan_runner_dispatch.py')[0]
-                    assert any('pip install' in line and 'pyyaml' in line.lower()
-                               for line in before_test.splitlines()), name
-                    callers += 1
-                previous += body + '\n'
-        assert callers, name
+        body = (directory / name).read_text()
+        assert 'python -m pytest' not in body and 'node --test' not in body
+        assert all('needs' not in job for job in yaml.safe_load(body)['jobs'].values())
+    doc = yaml.safe_load((directory / 'linyuan-operations-regression.yml').read_text())
+    assert doc['permissions'] == {'contents': 'read'}
+    actions = [s.get('run', '') for s in doc['jobs']['regression']['steps']]
+    assert any('pip install' in x and 'pyyaml' in x.lower() for x in actions[:-1])
+    for suite in ('test_linyuan_runner_dispatch.py', 'test_linyuan_dispatch_retry.py',
+                  'test_linyuan_inventory_index_recovery.py', 'test_production_status_page.cjs'):
+        assert suite in actions[-1]
+    steps = yaml.safe_load((directory / 'linyuan-source-inventory.yml').read_text())['jobs']['inventory']['steps']
+    audit = next(s for s in steps if s.get('id') == 'verified_stock')
+    assert 'source_supply.py' in audit['run'] and 'inventory_arrivals.py' in audit['run']
+    save = next(s for s in steps if 'git add -f linyuan/.automation/source_inventory' in s.get('run',''))
+    assert "steps.verified_stock.outcome == 'success'" in save['if']
 
 
 def test_inventory_uses_same_real_bounded_setup_before_validation():

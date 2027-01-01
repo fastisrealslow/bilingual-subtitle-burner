@@ -54,19 +54,6 @@ jobs:
           python-version: '3.11'
       - name: 安装调度与验证依赖
         run: pip install -q pytest pyyaml requests jieba 'opencv-python-headless<5'
-      - name: 核对供片、锁、恢复与投稿保护
-        run: >-
-          python -m pytest -q tests/test_linyuan_runner_dispatch.py
-          tests/test_linyuan_dispatch_retry.py
-          tests/test_linyuan_reserve_integrity.py tests/test_linyuan_state_merge.py
-          tests/test_linyuan_preflight_recovery.py tests/test_linyuan_makeup_slot.py
-          tests/test_linyuan_missed_slots.py tests/test_linyuan_config_health.py
-          tests/test_linyuan_receipt_recovery.py
-          tests/test_linyuan_inventory_backlog_targets.py
-          tests/test_week_reserve.py tests/test_week_dispatch.py
-          tests/test_weibo_long_admission.py
-          tests/test_story_gap_dispatch.py tests/test_archive_story_gap.py
-          tests/test_story_gap_input.py tests/test_supply_api_budget.py
       - name: 领取调度锁前核对接口余量
         id: api_budget
         run: python linyuan/supply_api_budget.py dispatch
