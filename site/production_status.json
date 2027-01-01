@@ -1,34 +1,34 @@
 {
   "version": 1,
-  "updated_at": 1798791724,
+  "updated_at": 1798792147,
   "inventory_updated_at": 1798791706,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 15,
-      "shortfall": 885,
+      "verified": 14,
+      "shortfall": 886,
       "by_layout": {
         "portrait": 8,
-        "landscape": 7
+        "landscape": 6
       },
       "layout_policy": "native_geometry_flexible_control_slots"
     },
     "treatment": {
       "target": 300,
-      "verified": 3,
-      "shortfall": 297,
+      "verified": 2,
+      "shortfall": 298,
       "by_layout": {
         "portrait": 1,
-        "landscape": 2
+        "landscape": 1
       },
       "minimum_landscape": 150
     },
     "seeds": {
       "target": 10000,
-      "verified": null,
-      "shortfall": null
+      "verified": 9175,
+      "shortfall": 825
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,7 +38,7 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 28,
-    "verified_daily_stock": 18,
+    "verified_daily_stock": 16,
     "active_or_recovering_sources": 9,
     "waiting_candidates": 39,
     "status": "at_risk",
@@ -47,8 +47,8 @@
       "version": 3,
       "planning_days": 7,
       "daily_target": 4,
-      "required_week_shortfall": 11,
-      "reserve_shortfall": 11,
+      "required_week_shortfall": 12,
+      "reserve_shortfall": 12,
       "includes_unfinished_production": false,
       "requires_publish_time_revalidation": true
     },
@@ -64,24 +64,14 @@
     ],
     "week_reserve": {
       "target": 28,
-      "covered": 17,
-      "shortfall": 11,
+      "covered": 16,
+      "shortfall": 12,
       "priority_target": 14,
-      "priority_shortfall": 11,
-      "priority_covered": 3,
+      "priority_shortfall": 12,
+      "priority_covered": 2,
       "weekly_shortfall": 0,
       "full": false,
       "slots": [
-        {
-          "slot": "2027-01-01 14",
-          "kind": "afternoon",
-          "covered": true
-        },
-        {
-          "slot": "2027-01-01 16",
-          "kind": "ordinary",
-          "covered": true
-        },
         {
           "slot": "2027-01-01 21",
           "kind": "evening",
@@ -211,6 +201,16 @@
           "slot": "2027-01-08 10",
           "kind": "ordinary",
           "covered": true
+        },
+        {
+          "slot": "2027-01-08 14",
+          "kind": "afternoon",
+          "covered": false
+        },
+        {
+          "slot": "2027-01-08 16",
+          "kind": "ordinary",
+          "covered": true
         }
       ],
       "ordinary_deficits": {
@@ -219,7 +219,7 @@
       },
       "treatment_deficits": {
         "portrait": 6,
-        "landscape": 5
+        "landscape": 6
       }
     },
     "normal_stock_status": "at_risk"
@@ -235,13 +235,13 @@
       "active": true,
       "date": "2027-01-01",
       "daily_target": 2,
-      "actual_treatment": 0,
+      "actual_treatment": 1,
       "actual_dialogue": 0,
-      "actual_story": 0,
+      "actual_story": 1,
       "story_fallbacks": 0,
       "expected_by_now": 1,
-      "gap_by_now": 1,
-      "remaining_today": 2,
+      "gap_by_now": 0,
+      "remaining_today": 1,
       "today_passed": false,
       "stable_7_complete_days": false,
       "complete_days": [
@@ -314,10 +314,10 @@
     },
     "verified_treatment": {
       "portrait": 1,
-      "landscape": 2
+      "landscape": 1
     },
     "consecutive_fallbacks": 0,
-    "actual_treatment_published": 24,
+    "actual_treatment_published": 25,
     "valid_comparison_days": 1,
     "daily": [
       {
@@ -1136,10 +1136,10 @@
       },
       {
         "date": "2027-01-01",
-        "published": 1,
-        "treatment": 0,
-        "controls": 1,
-        "story": 0,
+        "published": 3,
+        "treatment": 1,
+        "controls": 2,
+        "story": 1,
         "dialogue": 0,
         "story_fallbacks": 0,
         "fallback": 0,
@@ -1147,11 +1147,11 @@
       }
     ],
     "status": "needs_attention",
-    "alert": "daily_treatment_gap"
+    "alert": "insufficient_treatment_by_layout"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798791719,
+    "updated_at": 1798792142,
     "records": 27356,
     "video_records": 24644,
     "initial_candidates": 276,
@@ -1501,14 +1501,14 @@
     "publishable_now": 2
   },
   "counts": {
-    "complete": 292,
+    "complete": 294,
     "failed": 4267,
     "paused": 12,
     "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
-    "experiment_fallback": 214,
-    "ready": 213,
+    "experiment_fallback": 213,
+    "ready": 212,
     "retry_queued": 9,
     "unknown": 2
   },
@@ -92195,13 +92195,13 @@
     },
     {
       "slug": "ly-story-b3aedb41f6",
-      "status": "experiment_fallback",
-      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1798257477,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
@@ -95885,13 +95885,13 @@
     },
     {
       "slug": "ly-spoken-437a2f88090bb0bb",
-      "status": "ready",
-      "detail": "1 条成片已验收，等待发布时段及配额",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1798645597,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
@@ -149372,5 +149372,22 @@
       "run_number": 8237,
       "display_title": "中文源出片 · ly-1231-f47c51"
     }
+  },
+  "long_mother_clip_mix_7d": {
+    "minimum_seconds": 120,
+    "target_share": 0.6,
+    "accepted": 32,
+    "at_least_120s": 3,
+    "unknown_or_conflicting": 0,
+    "share": 0.09375,
+    "required_at_current_total": 20,
+    "achieved": false,
+    "window": {
+      "start": "2026-12-25T08:29:07+00:00",
+      "end": "2027-01-01T08:29:07+00:00",
+      "days": 7
+    },
+    "mother_min_seconds": 900,
+    "unclassified_sources": 2
   }
 }
