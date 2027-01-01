@@ -42,6 +42,25 @@ def prepare(root, export):
     assert {p.name for p in export.iterdir()}=={"delivery.age"}
     assert sealed.read_bytes().startswith(b"age-encryption.org/v1")
     assert b'"synthetic"' not in sealed.read_bytes()
+    # Real inventory and publisher can range-fetch selected outer ZIP members.
+    # This second synthetic artifact models independent encrypted part members
+    # plus an encrypted index. No plaintext metadata or video is exported.
+    parts_export=export.parent/"linyuan-sealed-parts"
+    parts_export.mkdir()
+    index={}
+    for part in range(2):
+        bundle=root/f"synthetic-part-{part}.zip"
+        with zipfile.ZipFile(bundle,"w",compression=zipfile.ZIP_DEFLATED) as z:
+            z.write(video,"dummy.mp4")
+            z.writestr("policy.json",json.dumps({"schema":1,"synthetic":True,"part":part}))
+        member=f"part-{part:03d}.age"
+        ch=encrypt(bundle,parts_export/member,recipient)
+        index[str(part)]={"member":member,"format":"age-zip-v1","artifact_sha256":ch,"bundle_sha256":digest(bundle)}
+    index_plain=root/"parts-index.json"
+    index_plain.write_text(json.dumps(index))
+    index_hash=encrypt(index_plain,parts_export/"index.age",recipient)
+    (root/"expected-index.json").write_text(json.dumps({"cipher":index_hash,"plain":digest(index_plain)}))
+    assert {p.name for p in parts_export.iterdir()}=={"index.age","part-000.age","part-001.age"}
     print("ENCRYPT_OK synthetic bundle; output only age ciphertext")
 
 def verify(root, artifact):
@@ -88,6 +107,27 @@ def verify(root, artifact):
     fail(lambda:verified_bundle(fake_sealed,bad,fake_receipt,key),bad)
     assert not list(root.glob(".sealed-*"))
     print("COMPAT_OK validated legacy and encrypted bundles; no downgrade or plaintext fallback")
+    # Simulate selecting only one encrypted member (outer ZIP range transport
+    # itself is not tested here; Actions downloaded the synthetic artifact).
+    parts_download=artifact.parent/"linyuan-sealed-parts-download"
+    assert {p.name for p in parts_download.iterdir()}=={"index.age","part-000.age","part-001.age"}
+    idx=json.loads((root/"expected-index.json").read_text())
+    index_file=root/"restored-index.json"
+    decrypt(parts_download/"index.age",index_file,key,idx["cipher"],idx["plain"])
+    index=json.loads(index_file.read_text())
+    selected=index["1"]
+    assert selected["member"]=="part-001.age"
+    part_dir=root/"selected-only";part_dir.mkdir()
+    part_path=part_dir/"delivery.zip"
+    receipt={k:v for k,v in selected.items() if k!="member"}
+    verified_bundle(parts_download/selected["member"],part_path,receipt,key)
+    assert part_path.read_bytes()==(root/"synthetic-part-1.zip").read_bytes()
+    with zipfile.ZipFile(part_path) as z:
+        assert json.loads(z.read("policy.json"))["part"]==1
+    other=part_dir/"other.zip"
+    fail(lambda:verified_bundle(parts_download/"part-000.age",other,receipt,key),other)
+    assert {p.name for p in part_dir.iterdir()}=={"delivery.zip"}
+    print("PART_OK encrypted index and independently selected part verified; swapped member rejected")
     print("DECRYPT_OK byte-identical video and JSON; wrong key, tamper, wrong hash fail closed")
 
 if __name__=="__main__":

@@ -36,11 +36,23 @@ jobs:
           path: ${{ runner.temp }}/linyuan-sealed-export/delivery.age
           retention-days: 1
           if-no-files-found: error
+      - name: Upload encrypted part members and index only
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-sealed-parts
+          path: ${{ runner.temp }}/linyuan-sealed-parts/*.age
+          retention-days: 1
+          if-no-files-found: error
       - name: Download ciphertext as publication would
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: synthetic-sealed-delivery
           path: ${{ runner.temp }}/linyuan-sealed-download
+      - name: Download encrypted member artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: synthetic-sealed-parts
+          path: ${{ runner.temp }}/linyuan-sealed-parts-download
       - name: Verify exact hashes and rejection of tampering and wrong key
         run: |
           set -euo pipefail
@@ -49,4 +61,4 @@ jobs:
       - name: Clean synthetic plaintext and ephemeral identity
         if: always()
         run: |
-          rm -rf -- "$RUNNER_TEMP/linyuan-encryption-proof" "$RUNNER_TEMP/linyuan-sealed-export" "$RUNNER_TEMP/linyuan-sealed-download"
+          rm -rf -- "$RUNNER_TEMP/linyuan-encryption-proof" "$RUNNER_TEMP/linyuan-sealed-export" "$RUNNER_TEMP/linyuan-sealed-download" "$RUNNER_TEMP/linyuan-sealed-parts" "$RUNNER_TEMP/linyuan-sealed-parts-download"
