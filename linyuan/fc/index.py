@@ -2,7 +2,7 @@
 """林园流水线，共用库存、调度和发布逻辑。
 
 默认由 GitHub Actions 运行，阿里云 FC 已停用。历史函数入口及协议仅用于兼容。
-日常补库按未来七天的待发档位进行，发布时仍独立核验时段、内容和回执。
+日常补库按未来十四天的待发档位进行，发布时仍独立核验时段、内容和回执。
 """
 import difflib
 import io
@@ -1595,7 +1595,8 @@ def pick(items, st, n, audit=None):
             continue
         title = it.get("title") or ""
         # 剪辑二创（碎片/标题党）→ 拒；完整原片 → 收
-        if clip_title_rejected(it,extra,now):
+        event_candidate=id(it) in st.get('_event_candidates',())
+        if not event_candidate and clip_title_rejected(it,extra,now):
             excluded['clip_title'] += 1
             continue
         if NOISE.search(title):
@@ -1608,7 +1609,7 @@ def pick(items, st, n, audit=None):
             excluded['ai_content'] += 1
             continue                                     # AI 问答噪音（元宝/豆包等，非林园本人视频）
         # 标题必须能证明是林园本人发言；只“提到林园”的二手解说不再放行。
-        if not item_has_target_speaker(it,extra):
+        if not event_candidate and not item_has_target_speaker(it,extra):
             excluded['speaker_unconfirmed'] += 1
             continue
         # 已发主题两周内不再调度。最终成片标题和三重内容指纹还会在投稿前复检，
@@ -1767,6 +1768,14 @@ def pick_for_shortfall(items, state, limit, audit, treatment_needed=False,ordina
     """
     if not treatment_needed and not ordinary_needed:
         return pick(items,state,limit,audit=audit)
+    if treatment_needed and state.get('published') and state.get('_field_discovery') is True:
+        try:
+            from field_source_recall import nominations
+            proposals=nominations(items,state,sys.modules[__name__])
+            state=dict(state,_event_candidates=proposals)
+            audit['event_nominations']=len(proposals)
+        except (OSError,ImportError,KeyError,TypeError,ValueError,AttributeError) as exc:
+            log.warning('补充现场候选不可用，继续正常选片 %s',type(exc).__name__)
     pool=pick(items,state,max(limit,len(items)),audit=audit)
     long=[c for c in pool if experiment.long_candidate(c)] if treatment_needed else []
     if long:
@@ -3323,9 +3332,18 @@ def _dispatch_admitted(event=None, context=None):
     items = j if isinstance(j, list) else j.get("items", [])
     admission = {}
     selection_state = dict(st, _reader_feedback=inventory.get('reader_feedback'))
+    if (week and week.get('priority_shortfall') and (event or {}).get('execution_backend')=='github'
+            and os.environ.get('METERED_BACKGROUND')=='false' and os.environ.get('GITHUB_REPOSITORY')==REPO
+            and os.environ.get('GITHUB_REF')=='refs/heads/main'):
+        selection_state['_field_discovery']=True
     cands = pick_for_shortfall(items, selection_state, MAX_ATTEMPTS, admission,
                               treatment_needed=any(exp_needs.values()),
                               ordinary_needed=inventory_targets.active() and any(normal_deficits.values()))
+    if admission.get('event_nominations') is not None:
+        window=admission.get('dispatch_window') or {}
+        log.info("现场补源：目录 %s，有视频 %s，新增事件线索 %s，准入长片 %s，进入当轮长片 %s",
+                 admission.get('records'),admission.get('video_records'),admission['event_nominations'],
+                 window.get('known_long_candidates'),window.get('selected_known_long'))
     if repair_pending and not any(effective_deficits.values()):
         cands=[]  # The extra opportunity is for the proven repair only.
     if recent_probe:
