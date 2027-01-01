@@ -280883,7 +280883,8 @@
    },
    "last_error": "整段取景预检：源 1508.93s，原始画面不足以保留完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/AzzqI5LDlx08tSCTTTt60104120cO7Ak0E050.mp4",
@@ -281027,7 +281028,8 @@
    },
    "last_error": "放大真人区在第 52 个抽检帧缺少完整人脸及头顶余量",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/2rVzr63Ggx08ydNH2Sve01041206SnOJ0E030.mp4",
@@ -281126,7 +281128,8 @@
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（拿到投顾资格、以前因无资格拒绝）有理由（资格要求三个基金经理、当时只有一个）支撑，结尾句'我就赶紧多弄几个基基金'自然收束，构成完整表达。；原文问题：[[\"还有那个资格要求，三个有几个三，要三个基金经理。\", \"'三个有几个三'表述不自然，可能为口误或字幕识别问题，存在同音疑点，但不影响整体理解（核心信息是'要三个基金经理'）。\"], [\"那时候我们我们时间是够了，但是当时基金经理就挂了我一个，我就赶紧多弄几个基基金。\", \"'基基金'疑似重复口吃或识别错误，应为'基金'，不影响理解。\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "BV1zYksY1EMN",
@@ -281221,7 +281224,8 @@
    },
    "last_error": "指定补选已完成评审，未发现有充分原话依据的独立故事",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/09M1SDBbgx08y48RzvC801041205NA670E030.mp4",
@@ -281283,7 +281287,8 @@
    },
    "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（买了不会卖）有理由（业绩增长、病人增加）支撑，结尾以信心收束，表达自然完整。；原文问题：[[\"这是一个明显的，就是我们做的速效救心丸。\", \"「速效救心丸」在此处作为比喻或类比出现，但上下文未交代其与投资逻辑的具体关联，语义衔接不自然，存在同音或识别疑点，可能影响理解。\"]]",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/RmyIADbJgx08xwNMNAla01041208D2Um0E040.mp4",
@@ -281348,10 +281353,10 @@
    "source": "bilibili_collection",
    "author": "投资大佬说",
    "publish_time": "2025-11-20T14:32:32+00:00",
-   "failed": false,
-   "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
-   "failure_stage": "editorial-or-render",
+   "failed": true,
+   "last_error": "已复查官方源元数据：BV1s6yABZEYV 当前明确禁止转载；原声话题诊断产生的成片仅供方法研究，不得投产、入库或计入45%目标",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
      "run_id": 38164361739,
@@ -281368,7 +281373,13 @@
    "recovery_origin_run_id": 38371199451,
    "source_check_run_id": 38371199451,
    "source_check_attempts": 2,
-   "production_dispatch_run_id": 53116793916
+   "production_dispatch_run_id": 53116793916,
+   "failure_evidence": {
+    "run_id": 53116793916,
+    "artifact_id": 18392806711,
+    "name": "source-reject-ly-1011-67b3ce",
+    "retained": true
+   }
   },
   {
    "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
