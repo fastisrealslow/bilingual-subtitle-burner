@@ -1,16 +1,16 @@
 {
   "version": 1,
-  "updated_at": 1798812613,
-  "inventory_updated_at": 1798812422,
+  "updated_at": 1798813711,
+  "inventory_updated_at": 1798813701,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
     "ordinary": {
       "target": 900,
-      "verified": 28,
-      "shortfall": 872,
+      "verified": 29,
+      "shortfall": 871,
       "by_layout": {
-        "portrait": 22,
+        "portrait": 23,
         "landscape": 6
       },
       "layout_policy": "native_geometry_flexible_control_slots"
@@ -27,8 +27,8 @@
     },
     "seeds": {
       "target": 10000,
-      "verified": 9191,
-      "shortfall": 809
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,8 +38,8 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 56,
-    "verified_daily_stock": 29,
-    "active_or_recovering_sources": 6,
+    "verified_daily_stock": 30,
+    "active_or_recovering_sources": 5,
     "waiting_candidates": 37,
     "status": "at_risk",
     "quality_gates_relaxed": false,
@@ -97,9 +97,9 @@
         "run_id": 53143389788,
         "ts": 1798809177,
         "kind": "reuse",
-        "status": "running",
+        "status": "experiment_fallback",
         "story": 0,
-        "regular": 0
+        "regular": 1
       },
       {
         "run_id": 53126841645,
@@ -1404,7 +1404,7 @@
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798812608,
+    "updated_at": 1798813708,
     "records": 27499,
     "video_records": 24787,
     "initial_candidates": 274,
@@ -1726,14 +1726,14 @@
     ]
   },
   "inventory": {
-    "verified_live": 29,
+    "verified_live": 30,
     "verified_audio_card": 0,
     "verified_landscape": 7,
-    "verified_portrait": 22,
+    "verified_portrait": 23,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 29,
+    "daily_mix_usable": 30,
     "target_reserve": 12,
     "publishable_now": 0
   },
@@ -1744,10 +1744,10 @@
     "interrupted": 50,
     "excluded": 147,
     "validation_failed": 42,
-    "experiment_fallback": 213,
+    "experiment_fallback": 214,
     "ready": 211,
     "unknown": 2,
-    "running": 6
+    "running": 5
   },
   "tasks": [
     {
@@ -96500,8 +96500,8 @@
     },
     {
       "slug": "ly-story-4fedbed01f",
-      "status": "running",
-      "detail": "正在出片",
+      "status": "experiment_fallback",
+      "detail": "实验未达标；1 条常规成片可补位，不计入实验库存",
       "signature": {
         "ts": 1798809177,
         "failed": null,
@@ -96514,7 +96514,7 @@
       "run_id": 53143389788,
       "run_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53143389788",
       "run_started_at": "2027-01-01T13:12:56Z",
-      "run_updated_at": "2027-01-01T13:13:01Z"
+      "run_updated_at": "2027-01-01T14:23:30Z"
     },
     {
       "slug": "ly-0101-1227c9",
@@ -150180,31 +150180,14 @@
     },
     "ly-story-4fedbed01f": {
       "id": 53143389788,
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2027-01-01T13:12:56Z",
-      "updated_at": "2027-01-01T13:13:01Z",
+      "updated_at": "2027-01-01T14:23:30Z",
       "run_started_at": "2027-01-01T13:12:56Z",
       "html_url": "https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53143389788",
       "run_number": 8263,
       "display_title": "中文源出片 · ly-story-4fedbed01f"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 32,
-    "at_least_120s": 3,
-    "unknown_or_conflicting": 0,
-    "share": 0.09375,
-    "required_at_current_total": 20,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-25T14:10:13+00:00",
-      "end": "2027-01-01T14:10:13+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 2
   }
 }
