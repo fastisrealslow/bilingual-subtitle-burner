@@ -88,7 +88,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 OPENER=build_opener(NoRedirect())
 
-def request_html(url,robots=True):
+def request_html(url,robots=True,redirects=0):
     h=domain(url)
     if h not in DIRECT or h in BLOCKED: raise ValueError('direct provider not permitted or blocked')
     if robots:
@@ -113,7 +113,13 @@ def request_html(url,robots=True):
                 BLOCKED.add(h);raise ValueError('provider challenge')
             return result
     except HTTPError as e:
-        if e.code in RESTRICTED:BLOCKED.add(h)
+        if e.code in RESTRICTED:
+            BLOCKED.add(h)
+            raise
+        if e.code in (301,302,303,307,308) and redirects<3:
+            target=urljoin(url,e.headers.get('Location',''))
+            if canonical(target) and domain(target)==h and target!=url:
+                return request_html(target,robots=robots,redirects=redirects+1)
         raise
 
 def duration(value):

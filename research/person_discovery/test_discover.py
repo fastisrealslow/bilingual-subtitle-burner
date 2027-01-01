@@ -1,4 +1,5 @@
 import unittest, json
+from unittest.mock import patch
 from pathlib import Path
 from discover import *
 class TestDiscovery(unittest.TestCase):
@@ -13,6 +14,22 @@ class TestDiscovery(unittest.TestCase):
     def test_subject_and_dedup(self):
         s={'groups':[{'query':'bili','rows':[{'url':'https://www.bilibili.com/video/BVx/?source=a','title':'芒格完整访谈'},{'url':'https://www.bilibili.com/video/BVx/','title':'芒格完整访谈'},{'url':'https://www.bilibili.com/video/BVy/','title':'林园完整访谈'}]}]}
         rows,_=index_rows(s,self.p);self.assertEqual(1,len(rows));self.assertFalse(list(rows.values())[0]['dispatch_allowed'])
+    def test_redirect_policy(self):
+        # The request wrapper follows only ordinary same-host redirects; an
+        # access denial is recorded and never retried.
+        import discover
+        u='https://buffett.cnbc.com/a'
+        bad=HTTPError(u,308,'redirect',{'Location':'https://example.com/b'},None)
+        with patch.object(discover.OPENER,'open',side_effect=bad) as req:
+            with self.assertRaises(HTTPError):request_html(u,robots=False)
+            self.assertEqual(1,req.call_count)
+        denied=HTTPError(u,412,'precondition',{},None)
+        try:
+            with patch.object(discover.OPENER,'open',side_effect=denied) as req:
+                with self.assertRaises(HTTPError):request_html(u,robots=False)
+                with self.assertRaises(ValueError):request_html(u,robots=False)
+                self.assertEqual(1,req.call_count)
+        finally:BLOCKED.discard(domain(u))
     def test_offhost(self):
         self.assertEqual([],routes_for('https://youtube.com.evil.example/watch?v=1','Munger'))
     def test_speaker_not_verified(self):
