@@ -1,0 +1,55 @@
+name: 林园评论质量 Qwen4 实测（合成样本）
+on:
+  push:
+    branches: ['review/comment-qwen4-benchmark-20270101']
+    paths:
+      - '.github/workflows/linyuan-comment-qwen4-benchmark.yml'
+      - 'linyuan/creator_comment_contextual.py'
+      - 'scripts/comment_model_benchmark.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: linyuan-comment-qwen4-benchmark-20270101
+  cancel-in-progress: true
+jobs:
+  qwen4:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/review/comment-qwen4-benchmark-20270101'
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Reserve scratch space on disposable hosted Linux
+        if: runner.environment == 'github-hosted'
+        run: |
+          set -eu
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+          df -h / /tmp
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test existing Qwen4 bootstrap and contextual safety
+        run: |
+          python -m unittest discover -s tests -p test_creator_comment_contextual.py
+      - name: Run actual pinned CPU Qwen4 against identical synthetic comments
+        env:
+          PYTHONPATH: linyuan:scripts
+        run: |
+          python -u - <<'PY'
+          import os
+          import subprocess
+          import sys
+          from qwen4_bootstrap import install, manage, DIGEST, QUANT
+          from text_runtime import QWEN4_MODEL
+          root=install()
+          try:
+              print('QWEN4_MODEL_IDENTITY',QWEN4_MODEL,QUANT,DIGEST,flush=True)
+              subprocess.run([sys.executable,'-u','scripts/comment_model_benchmark.py',
+                              '--model',QWEN4_MODEL],check=True)
+          finally:
+              manage(root,stop=True)
+          PY

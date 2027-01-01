@@ -32,6 +32,8 @@ VERIFY_SCHEMA = dict(type='object',properties={'verdict':dict(type='string',enum
     required=['verdict'],additionalProperties=False)
 
 def _call(model, prompt, payload, schema, limit):
+    if model == 'unsloth/Qwen4-35B-A3B-GGUF':
+        return _call_qwen4(model,prompt,payload,schema,limit)
     conn = http.client.HTTPConnection('127.0.0.1',11434,timeout=180)
     try:
         body = dict(model=model, messages=[dict(role='system',content=prompt),
@@ -96,3 +98,26 @@ def review(candidate, model, call=_call):
         return None
     result=call(model,VERIFY,dict(**fields,proposed_reply=reply),VERIFY_SCHEMA,32)
     return reply if result.get('verdict')=='approve' else None
+
+def _call_qwen4(model,prompt,payload,schema,limit):
+    # Reuse the repository's existing pinned, verified loopback llama.cpp engine.
+    from text_runtime import QWEN4_MODEL,qwen4_chat
+    if model!=QWEN4_MODEL:
+        raise ReviewError('contextual_invalid_model')
+    try:
+        response=qwen4_chat([dict(role='system',content=prompt),
+                    dict(role='user',content=json.dumps(payload,ensure_ascii=False))],
+                    temperature=0.15,max_tokens=limit,seed=42,schema=schema,timeout=180)
+        if response.get('done_reason')!='stop':
+            raise ReviewError('contextual_incomplete')
+        value=json.loads(response['message']['content'])
+        if type(value) is not dict or set(value)!=set(schema['required']):
+            raise ReviewError('contextual_invalid_json')
+        for key,spec in schema['properties'].items():
+            if not isinstance(value[key],str) or ('enum' in spec and value[key] not in spec['enum']):
+                raise ReviewError('contextual_invalid_json')
+        return value
+    except ReviewError:
+        raise
+    except Exception:
+        raise ReviewError('contextual_unavailable') from None
