@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - name: Check out current public main for dependency audit
         run: git clone --depth=1 --single-branch --branch main https://github.com/fastisrealslow/bilingual-subtitle-burner.git "$RUNNER_TEMP/linyuan-main-check"
-      - name: Verify and delete first batch of old merged refs
+      - name: Verify and delete first conservative batch of old merged refs
         env:
           GH_TOKEN: ${{ github.token }}
           MAX_DELETE: '12'
