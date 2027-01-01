@@ -33,9 +33,13 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: 离线回归（不生产、不投稿）
         run: PYTHON_BIN="$(command -v python)" bash scripts/check_linyuan_local.sh
+      - name: 真加解密和投稿凭据范围专项回归（合成配置）
+        run: |
+          command -v gpg
+          python -m pytest -vv tests/test_linyuan_private_strategy.py --tb=short
       - name: Linux 完整回归（含 ffprobe 与音频指纹）
         run: |
           python -m pip install yt-dlp==2026.8.19
-          python -m pytest -q tests/test_linyuan_*.py tests/test_fc_deploy_code.py tests/test_field_dialogue.py tests/test_private_reserve.py --tb=short
+          python -m pytest -q tests/test_linyuan_*.py tests/test_fc_deploy_code.py tests/test_field_dialogue.py tests/test_private_reserve.py tests/test_field_source_recall.py tests/test_story_gap_dispatch.py tests/test_week_dispatch.py --tb=short
       - name: 前端日更与实验状态回归（不生产、不投稿）
         run: node --test tests/test_production_status_page.cjs

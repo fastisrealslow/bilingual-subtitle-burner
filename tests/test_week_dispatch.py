@@ -147,7 +147,7 @@ def test_real_main_wakeups_can_recover_when_no_field_job_started(monkeypatch,tmp
     monkeypatch.setattr(F,'TOKEN','test')
     monkeypatch.setattr(F,'log_event',lambda *a:None)
     monkeypatch.setattr(F,'flush_logs',lambda:None)
-    monkeypatch.setattr(F,'dispatch_handler',lambda event:dict(dispatched=0,week_reserve=stock('P'*28+'W'*10),
+    monkeypatch.setattr(F,'dispatch_handler',lambda event, *, field_nominations=None:dict(dispatched=0,week_reserve=stock('P'*28+'W'*10),
                                                               experiment_supply=dict(status='ready')))
     visits=[]
     import story_gap_dispatch
