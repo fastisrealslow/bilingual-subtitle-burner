@@ -1,15 +1,15 @@
 # 林园未来 14 天待发库存
 
-更新于北京时间 2027-01-01 17:08。
-库存核验于 2027-01-01 17:06。超过三小时请以最新复核为准。
+更新于北京时间 2027-01-01 17:21。
+库存核验于 2027-01-01 17:17。超过三小时请以最新复核为准。
 
-合格日常成片 **16 条**。每天 4 个档位，从下一次未完成的发布开始算。
+合格日常成片 **18 条**。每天 4 个档位，从下一次未完成的发布开始算。
 
 | 档位 | 需要 | 可覆盖 | 还缺 |
 |---|---:|---:|---:|
-| 常规和周日专档 | 28 | 14 | 14 |
+| 常规和周日专档 | 28 | 16 | 12 |
 | 现场故事和对谈 | 28 | 2 | 26 |
-| **合计** | **56** | **16** | **40** |
+| **合计** | **56** | **18** | **38** |
 
 自动补库按缺口派单，受合格素材和可用并发限制。
 
@@ -22,7 +22,7 @@
 
 | 北京时间 | 任务 | 进度 | 现场故事 | 常规稿 |
 |---|---|---|---:|---:|
-| 01-01 16:44 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53114866614) | 待恢复 | 0 | 0 |
+| 01-01 17:20 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53118555279) | 制作中 | 0 | 0 |
 | 01-01 16:44 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53114841369) | 未通过 | 0 | 0 |
 | 01-01 16:35 | [未审片段](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53113966319) | 未通过 | 0 | 0 |
 | 01-01 16:35 | [未审片段](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53113948624) | 未通过 | 0 | 0 |
