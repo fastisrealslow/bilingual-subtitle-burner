@@ -35,7 +35,10 @@ ROUTES={
 'overseas_video_search':('youtube.com','acquired.fm','stripe.press'),
 }
 # These sources are index-only; a blocked source is never probed using another path.
-DIRECT={'lifestories.org','buffett.cnbc.com'}
+DIRECT={'buffett.cnbc.com'}
+# Life Stories terms (effective 2026-09-01, sections 2 and 5) restrict
+# automated extraction and downstream reuse without written permission.
+VIEW_ONLY={'lifestories.org':'https://lifestories.org/terms-of-use'}
 TRACKING={'source','utm_source','utm_medium','utm_campaign','utm_content','utm_term','spm_id_from','from','share_source','mibextid','pd','tab'}
 NOISE=re.compile(r'解读|领读|书摘|盘点|语录|模仿|AI配音|AI生成|AI芒格|悼念|去世|忆芒格|回忆与芒格|衣钵传人|summary|tribute|motivational',re.I)
 VIDEO_PATH=re.compile(r'/video/|/stories/|/interviews/|/v/video/|/watch$|/v$|/video-detail/|/video/|/live/detail/',re.I)
@@ -155,6 +158,9 @@ def index_rows(snapshot,profile):
             if not r:continue
             row=rows.setdefault(url,{'url':url,'title':title,'routes':r,'index_queries':[],'speaker_status':'unknown','rights_status':'unknown','media_verified':False,'dispatch_allowed':False})
             row['index_queries'].append(g['query'])
+            for h, evidence in VIEW_ONLY.items():
+                if host_is(domain(url),h):
+                    row.update(rights_status='personal_view_only_written_permission_required',rights_evidence=evidence,automated_fetch_allowed=False)
             if NOISE.search(title):row['status']='reference_or_commentary'
             elif host_is(domain(url),'xueqiu.com') or host_is(domain(url),'p5w.net') or not VIDEO_PATH.search(urlsplit(url).path):row['status']='reference_only'
             else:row['status']='indexed_video_lead'
@@ -177,29 +183,8 @@ def cnbc_catalog(body,profile):
 def discover_archive(profile,rows):
     # public first-party directories, not media streams: profile aliases determine the page.
     if profile.id!='munger':return [],[]
-    base='https://lifestories.org/index/people/charlie-munger'
-    archive=[];fail=[];urls=set();visited=set()
-    for i in range(1,5):
-        url=base if i==1 else base+'?page_stories='+str(i)
-        try:
-            p=parse_page(request_html(url));visited.add(url)
-            found={canonical(urljoin(base,a)) for a in p.links if a.startswith('/stories/')}
-            found={a for a in found if a and domain(a)=='lifestories.org'}
-            new=found-urls
-            urls.update(found)
-            if not new:break
-        except Exception as e:
-            fail.append({'url':url,'error':str(e)[:120]});break
-    for u in sorted(urls)[:24]:
-        try:
-            p=parse_page(request_html(u));m=video_metadata(p,profile)
-            if not m:continue
-            r=rows.setdefault(u,{'url':u,'routes':routes_for(u,m['title']),'index_queries':[]})
-            r.update(m,status='publisher_metadata_confirmed',rights_status='not_authorized_for_download_edit_or_commercial_reuse',rights_evidence='https://lifestories.org/terms-of-use',media_verified=False,dispatch_allowed=False)
-            archive.append(u)
-        except Exception as e:
-            fail.append({'url':u,'error':str(e)[:120]})
-            if domain(u) in BLOCKED:break
+    # Keep known Life Stories search leads as view-only references; no direct probe.
+    archive=[];fail=[]
     try:
         for m in cnbc_catalog(request_html('https://buffett.cnbc.com/cnbc-interviews/'),profile):
             u=m.pop('url')
@@ -224,7 +209,7 @@ def run(profile,snapshot,seed,live):
     return {'profile':profile.id,'captured_at':snapshot.get('captured_at'),'live_directory_probe':live,'seed':seed,
             'search_plan':search_plan(profile),'query_results':queries,'route_counts':tally,'unique_links':len(rows),'status_counts':dict(Counter(r['status'] for r in rows.values())),
             'publisher_metadata_count':len(archive),'short_preview_pool':n,'eligible_for_production':0,'random_four_preview_links':chosen,'first_party_confirmed':archive,'errors':errors,
-            'blocked_providers':['weibo.com (index robots restriction)']+sorted(BLOCKED),'rows':sorted(rows.values(),key=lambda r:r['url'])}
+            'view_only_providers':VIEW_ONLY,'blocked_providers':['weibo.com (index robots restriction)']+sorted(BLOCKED),'rows':sorted(rows.values(),key=lambda r:r['url'])}
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--profile',default='munger');p.add_argument('--index',type=Path,required=True);p.add_argument('--out',type=Path,required=True);p.add_argument('--seed',type=int,default=20270102);p.add_argument('--live',action='store_true')
