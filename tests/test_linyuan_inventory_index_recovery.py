@@ -1,13 +1,23 @@
 """An index outage must not erase independently verified producer files."""
+from datetime import datetime, timezone
 from pathlib import Path
 import subprocess
 import sys
-import time
 
 import pytest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'linyuan'))
 import source_supply as S
+
+
+# The archived fixture dates are intentionally historical. Use a stable clock
+# after their creation dates but before expiry, not the current runner date.
+NOW = datetime(2026,12,15,tzinfo=timezone.utc).timestamp()
+
+
+@pytest.fixture(autouse=True)
+def inventory_clock(monkeypatch):
+    monkeypatch.setattr(S.fc.time, 'time', lambda: NOW)
 
 
 def artifact(identity=7):
@@ -41,13 +51,15 @@ def test_cached_approval_needs_fresh_exact_identity_when_latest_run_has_no_deliv
     assert found=={'mother':artifact()} and calls.count('actions/runs/17/artifacts')==1
 
 
-@pytest.mark.parametrize('failure',['unavailable','missing','expired','wrong_name','wrong_id'])
+@pytest.mark.parametrize('failure',['unavailable','missing','expired','expiry_equal','expiry_past','wrong_name','wrong_id'])
 def test_no_fresh_stock_on_unknown_missing_expired_or_different_files(failure):
     def api(path):
         if path.startswith('actions/artifacts?'):raise TimeoutError('index unavailable')
         if failure=='unavailable':raise PermissionError('exact run unavailable')
         row=artifact()
         if failure=='expired':row['expired']=True
+        elif failure=='expiry_equal':row['expires_at']='2026-12-15T00:00:00Z'
+        elif failure=='expiry_past':row['expires_at']='2026-12-14T23:59:59Z'
         elif failure=='wrong_name':row['name']='deliver-other'
         elif failure=='wrong_id':row['id']=8
         return dict(artifacts=[] if failure=='missing' else [row])
