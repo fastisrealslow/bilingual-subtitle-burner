@@ -310,3 +310,31 @@ def test_failed_scheduled_check_has_one_immediate_recovery():
     r.inventory_runs.insert(0,dict(failed,event="workflow_dispatch"))
     assert wake.request_inventory(r.api,r.now,on_gap=True) == "inventory_recent"
     assert r.posts == [(r.now, wake.REFRESH + "/dispatches", {"ref":"main"})]
+
+
+@pytest.mark.parametrize("hour", wake.HOURS)
+def test_early_stock_check_only_if_not_valid_through_slot(hour):
+    r = Trial(hour - 1, 8, [h for h in wake.HOURS if h < hour])
+    start = r.now
+    r.run()
+    assert not r.posts
+    r.updated = stamp(hour - 3, 5)
+    r.run(from_inventory=True)
+    assert not r.posts
+    r.run()
+    assert r.now == start
+    assert r.posts == [(start, wake.REFRESH + "/dispatches", {"ref": "main"})]
+    r.inventory_runs = [dict(status="queued")]
+    r.run()
+    assert len(r.posts) == 1
+
+
+def test_early_stock_check_does_not_compete_with_previous_missing_slot():
+    r = Trial(15, 8, [10])
+    r.updated = stamp(13)
+    r.run()
+    assert len(r.posts) == 1 and publisher.WORKFLOW in r.posts[0][1]
+    r = Trial(18, 59, [10, 14, 16])
+    r.updated = stamp(16)
+    r.run()
+    assert not r.posts

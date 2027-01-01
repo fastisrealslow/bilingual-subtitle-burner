@@ -12,6 +12,7 @@ from publish_clock import REPO, request
 CST = timezone(timedelta(hours=8))
 HOURS = (10, 14, 16, 21)
 LEAD = 25 * 60
+PREFLIGHT = 2 * 3600
 FRESH_SECONDS = 3 * 3600
 INVENTORY = "linyuan-source-inventory.yml"
 REFRESH = f"/actions/workflows/{INVENTORY}"
@@ -118,11 +119,18 @@ def wake(gh, clock=time.time, sleep=time.sleep, *, from_inventory=False):
     now = datetime.fromtimestamp(clock(), CST)
     slots = [now.replace(hour=h, minute=0, second=0, microsecond=0) for h in HOURS]
     imminent = next((s for s in slots if 0 < (s - now).total_seconds() <= LEAD), None)
-    if now < slots[0] and not imminent:
-        return {"reason": "before_first_slot"}
     results = []
     if now >= slots[0]:
         results.append(check_due(gh, clock, sleep, from_inventory))
+    # Use the earlier clock (including the 52-minute tick) to start long
+    # inventory audits. Never wait, publish early, or recurse from an audit.
+    if (not from_inventory and not imminent
+            and (not results or results[0].get("reason") == "slots_already_recorded")):
+        upcoming = next((s for s in slots if LEAD < (s - now).total_seconds() <= PREFLIGHT), None)
+        if upcoming:
+            ensure_inventory(gh, clock(), upcoming.timestamp())
+    if now < slots[0] and not imminent:
+        return {"reason": "before_first_slot"}
     if imminent:
         target = imminent.timestamp()
         ensure_inventory(gh, clock(), target, from_inventory=from_inventory)
