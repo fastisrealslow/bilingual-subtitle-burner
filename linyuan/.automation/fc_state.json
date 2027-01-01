@@ -285212,7 +285212,8 @@
    "source_check_attempts": 2,
    "production_dispatch_run_id": 53191193895,
    "failed": true,
-   "source_check_exhausted": true
+   "source_check_exhausted": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/AptbGP4Llx08vbiBfo5W0104120647qr0E030.mp4",
@@ -285306,7 +285307,48 @@
    "spoken_recovery_revision": 5,
    "spoken_discovery_only": true,
    "gap_review_revision": 1,
-   "production_dispatch_run_id": 53192335649
+   "production_dispatch_run_id": 53192335649,
+   "production_failure_summary": {
+    "slug": "ly-spoken-f12cf796f55f8433",
+    "run_id": 53192335649,
+    "artifact_id": 18422508955,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "3be4f3cf984d29a58a528f6ed1e106414ec0278424b363538d0a70916561dee0",
+     "duration_sec": 1972.7,
+     "resolution": {
+      "width": 1280,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5265210216813984"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（句1）+ 理由/例证（句2-5）构成完整表达，结尾句5以具体投资经历收束，自然完成回答，无需主持人总结或新话题过渡。；原文问题：[[\"就是我我入市以后，这个这个炒股刚开始炒了这银行，那时候银行都是像发呃深发展，那都是小的那个小的储蓄所，就是一两个啊。\", \"'像发呃深发展'中'像发'语义不明，可能是'像什么'或'像深圳发展'等口语缩合，存在同音识别疑点，影响对举例银行名称的理解。\"]]"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：第3句'我看看这还有什么东西'是嘉宾在回答完毕后查看剩余问题的过渡语，属于片内自然收束后的串场，不影响前文回答的完整性。回答本身观点明确、理由充分、结论自然结束。；原文问题：[[\"就中到目前这个情况啊，我们的大概从投资医药股是，应该是九三年我就开始投了，到现在从来没吃亏过。\", \"'就中到目前这个情况啊'中'就中到'搭配不自然，可能是'就讲到'或'就说到'的同音误识别，影响句首理解。\"], [\"投资医药，就人的命的这个公司啊，就根本没吃亏过，不会错的。\", \"'投资医药，就人的命的这个公司啊'中'人的命'表述模糊，可能指'人命关天'类比喻，也可能是'人的命脉'等被截断，存在理"
+     },
+     {
+      "stage": "part-quality",
+      "reason": "该镜头未核实林园，不能切换到其他人"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53192335649,
+    "artifact_id": 18422508955,
+    "name": "production-reject-ly-spoken-f12cf796f55f8433",
+    "retained": true
+   },
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（句1）+ 理由/例证（句2-5）构成完整表达，结尾句5以具体投资经历收束，自然完成回答，无需主持人总结或新话题过渡。；原文问题：[[\"就是我我入市以后，这个这个炒股刚开始炒了这银行，那时候银行都是像发呃深发展，那都是小的那个小的储蓄所，就是一两个啊。\", \"'像发呃深发展'中'像发'语义不明，可能是'像什么'或'像深圳发展'等口语缩合，存在同音识别疑点，影响对举例银行名称的理解。\"]]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/xvexXU1Nlx08vq3CjtLO0104120bpg9Q0E050.mp4",
@@ -459765,6 +459807,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/AptbGP4Llx08vbiBfo5W0104120647qr0E030.mp4",
    "ts": 1798834360,
    "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：无结构不完整问题。嘉宾完整叙述了买入深发展的经历，包括时间（秋天八九月份）、价格（八十八块钱）、结果（一直不动），并以'深发展'点明标的，回答自然结束。；原文问题：[[\"买了以后，那个，哎，就一直不动啊，八十八块钱，八十八块钱一。\", \"'八十八块钱一'末尾的'一'语义不明，可能是'一股'的截断、语气词或口吃残留，影响对价格表述的理解，需听音确认。\"]]"
+  },
+  {
+   "slug": "ly-spoken-f12cf796f55f8433",
+   "key": "ly-spoken-f12cf796f55f8433",
+   "video_id": "https://f.video.weibocdn.com/o0/x1kFq1E7lx08vgsSzMSs01041206BuUq0E030.mp4",
+   "ts": 1798834893,
+   "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（句1）+ 理由/例证（句2-5）构成完整表达，结尾句5以具体投资经历收束，自然完成回答，无需主持人总结或新话题过渡。；原文问题：[[\"就是我我入市以后，这个这个炒股刚开始炒了这银行，那时候银行都是像发呃深发展，那都是小的那个小的储蓄所，就是一两个啊。\", \"'像发呃深发展'中'像发'语义不明，可能是'像什么'或'像深圳发展'等口语缩合，存在同音识别疑点，影响对举例银行名称的理解。\"]]"
   }
  ],
  "reviewed_third_video_0910": {
