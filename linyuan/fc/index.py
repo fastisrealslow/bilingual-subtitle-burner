@@ -1759,7 +1759,8 @@ def complete_short_candidate(candidate):
     return 60<=candidate_duration(candidate)<=110
 
 
-def pick_for_shortfall(items, state, limit, audit, treatment_needed=False,ordinary_needed=False):
+def pick_for_shortfall(items, state, limit, audit, treatment_needed=False, ordinary_needed=False, *,
+                       field_nominations=None):
     """Apply the required source class BEFORE the bounded attempt window.
 
     All original admission/dedup/ranking gates still run once. Scanning the
@@ -1768,10 +1769,10 @@ def pick_for_shortfall(items, state, limit, audit, treatment_needed=False,ordina
     """
     if not treatment_needed and not ordinary_needed:
         return pick(items,state,limit,audit=audit)
-    if treatment_needed and state.get('published') and state.get('_field_discovery') is True:
+    if (field_nominations is not None and treatment_needed and state.get('published')
+            and state.get('_field_discovery') is True):
         try:
-            from field_source_recall import nominations
-            proposals=nominations(items,state,sys.modules[__name__])
+            proposals=field_nominations(items,state,sys.modules[__name__])
             state=dict(state,_event_candidates=proposals)
             audit['event_nominations']=len(proposals)
         except (OSError,ImportError,KeyError,TypeError,ValueError,AttributeError) as exc:
@@ -2267,9 +2268,10 @@ def handler(event, context):
 
 # ---------- Handler 1：每日调度 ----------
 
-def dispatch_handler(event=None, context=None):
-    """Serialize admission so timer/refill/deploy cannot dispatch in parallel."""
-    return run_with_lease('dispatch',lambda:_dispatch_admitted(event,context))
+def dispatch_handler(event=None, context=None, *, field_nominations=None):
+    """Serialize admission; optional discovery is supplied only by the local runner."""
+    return run_with_lease('dispatch',lambda:_dispatch_admitted(event,context,
+                          field_nominations=field_nominations))
 
 
 def ci_public_source_page(candidate):
@@ -3238,7 +3240,7 @@ def _save_production_receipt(st, entry, response=None):
     raise ProductionReceiptUnconfirmed(slug)
 
 
-def _dispatch_admitted(event=None, context=None):
+def _dispatch_admitted(event=None, context=None, *, field_nominations=None):
     st = load_state()
     # Production/source gate failures happen in Actions after dispatch returns.
     # Consume their evidence before picking candidates so a terminally rejected
@@ -3332,14 +3334,16 @@ def _dispatch_admitted(event=None, context=None):
     items = j if isinstance(j, list) else j.get("items", [])
     admission = {}
     selection_state = dict(st, _reader_feedback=inventory.get('reader_feedback'))
-    if (week and week.get('priority_shortfall') and (event or {}).get('execution_backend')=='github'
+    if (field_nominations is not None and week and week.get('priority_shortfall')
+            and (event or {}).get('execution_backend')=='github'
             and os.environ.get('METERED_BACKGROUND')=='false' and os.environ.get('GITHUB_REPOSITORY')==REPO
             and os.environ.get('GITHUB_REF')=='refs/heads/main'):
         selection_state['_field_discovery']=True
         selection_state['_checked_event_pages']=event.get('_checked_event_pages')
     cands = pick_for_shortfall(items, selection_state, MAX_ATTEMPTS, admission,
                               treatment_needed=any(exp_needs.values()),
-                              ordinary_needed=inventory_targets.active() and any(normal_deficits.values()))
+                              ordinary_needed=inventory_targets.active() and any(normal_deficits.values()),
+                              field_nominations=field_nominations)
     if admission.get('event_nominations') is not None:
         window=admission.get('dispatch_window') or {}
         log.info("现场补源：目录 %s，有视频 %s，新增事件线索 %s，准入长片 %s，进入当轮长片 %s",
