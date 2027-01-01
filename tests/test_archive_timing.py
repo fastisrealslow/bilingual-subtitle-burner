@@ -75,3 +75,20 @@ def test_fetch_only_original_bound_to_receipt(tmp_path,sample):
     assert timing.compatible(timing.reference_path(work),current,gap)
     state['dispatched'][0]['source_url']='different'
     with pytest.raises(ValueError):timing.save_reference(work,state,'owner/repo',fetch=get)
+
+
+@pytest.mark.parametrize('case',['both','left','free','adjacent','expanded','over_budget','text'])
+def test_exact_neighbour_clipping_outside_excerpts(sample,case):
+    path,old,_,gap=sample
+    i=3 if case=='adjacent' else 0
+    old[i]=dict(text='甲乙丙',start=i,end=i+1,caption_chars=[
+        ['甲',i,i+.21],['乙',i+.21,i+.65],['丙',i+.61,i+1]])
+    if case=='over_budget':old[i]['caption_chars'][1][1]=i+.12
+    gap['transcript_sha256']=digest(old)
+    path.write_text(json.dumps(old))
+    current=deepcopy(old)
+    current[i]['caption_chars'][1][1:]=[i+.25,i+.65 if case=='left' else i+.61]
+    if case=='free':current[i]['caption_chars'][1][1]=i+.26
+    if case=='expanded':current[i]['caption_chars'][1][1]=i+.2
+    if case=='text':current[i]['caption_chars'][1][0]='改'
+    assert timing.compatible(path,current,gap)==(case=='both')

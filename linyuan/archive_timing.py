@@ -46,7 +46,7 @@ def save_reference(work, state, repo, *, fetch=subprocess.check_output):
 
 
 def compatible(path, cues, gap):
-    """Only a clipped overlap end (at most 120 ms) can differ.
+    """Only clipped character overlaps (at most 120 ms total) can differ.
 
     Preserve every sentence, all cue boundaries, all text and every character
     in or adjacent to the proposed selections. No edits to the current ASR.
@@ -66,12 +66,22 @@ def compatible(path, cues, gap):
             expected=[list(c) for c in chars]
             for j,(before,after) in enumerate(zip(chars,new['caption_chars'])):
                 if before==after:continue
-                if j+1>=len(chars):return False
-                at=chars[j+1][1]
-                if not (old['start']<=before[1]<at<before[2]<=old['end']
-                        and before[2]-at<=.120001 and at<chars[j+1][2]):
+                # Require exact clipping to the next character. Some
+                # aligners also trim the left edge by the same amount
+                # to preserve the original centre (at most 40 ms).
+                left,right=before[1:3]
+                if j+1>=len(chars) or not chars[j+1][1]<chars[j+1][2]:return False
+                right=chars[j+1][1]
+                if not right<before[2] or after[2]!=right:return False
+                if after[1]!=left:
+                    if j==0 or not chars[j-1][1]<chars[j-1][2]<=left:return False
+                    left=after[1]
+                    if not (0<left-before[1]<=.040001 and
+                            abs((left-before[1])-(before[2]-right))<.000001):return False
+                if not (old['start']<=before[1]<=left<right<=before[2]<=old['end']
+                        and left-before[1]+before[2]-right<=.120001):
                     return False
-                expected[j][2]=at
+                expected[j][1:3]=[left,right]
                 changed=True
             if story.digest(dict(old,caption_chars=expected))!=story.digest(new):return False
         return changed
