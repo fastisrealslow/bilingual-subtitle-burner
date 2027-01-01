@@ -132,7 +132,7 @@ def evidence(plan):
     return validated
 
 
-def admit(rows, check=False):
+def admit(rows, check=False, *, automatic_sent=None):
     seeds,held=archive.catalog()
     state=fc.load_state()
     if not fc.publisher_code_is_current():
@@ -161,6 +161,10 @@ def admit(rows, check=False):
         if (slug in names or any(e['slug'] in names or e.get('uploading') or e.get('source_check_retry_after')
                 or e.get('publication_quarantined') for e in group)):
             print('excluded',slug,'active or held sibling')
+            continue
+        if automatic_sent is not None and (len(group)!=1 or parent.get('uploading') or
+                parent.get('source_check_retry_after') or any(e.get('source_url')==url or
+                e.get('source_sha256')==sha for e in state['published'].values())):
             continue
         camera=None
         if 'caption_run' in row:
@@ -210,11 +214,104 @@ def admit(rows, check=False):
             entry['camera_replay']=camera
         if not check:
             archive.send(state,entry)
+            if automatic_sent is not None:
+                automatic_sent.append(slug)
         print('candidate' if check else 'sent',slug,entry.get('production_dispatch_run_id'),layout,flush=True)
         known.add(slug)
         fc.experiment.consume_production_need(needs,layout)
         room-=1
     return left
+
+
+def automatic_candidates(state, inventory, now, *, fetch=archive.download):
+    """Re-open only a verified zero-delivery long source with a different whole episode."""
+    from produce_cn import story_selection_inputs
+    from spoken_recovery import continuous_candidates
+    from story_event_proposals import additional
+    import publication_fingerprints as fp
+    seeds,held=archive.catalog()
+    rows=list(fc._latest_dispatches(state))
+    known={e['slug'] for e in rows}
+    used=[p for r in inventory['artifacts'] for p in r.get('parts',[]) if p.get('status')=='verified']
+    scans=0
+    for e in sorted(rows,key=lambda x:-x.get('ts',0)):
+        if (e.get('editorial_profile')!=fc.experiment.TREATMENT or e.get('weekly_full_week')
+                or e.get('failure_stage') not in ('editorial-or-render','quality-service')
+                or not e.get('failed') or e.get('experiment_parent_slug') or not 1800<now-e.get('ts',0)<28*archive.DAY
+                or e.get('source_check_retry_after') or e.get('uploading')):
+            continue
+        failure=e.get('production_failure_summary') or {}
+        ctx=failure.get('source_context') or {}
+        sha=ctx.get('source_sha256')
+        run=failure.get('run_id')
+        if (not sha or type(run)!=int or run<=0 or digest_slug(sha) in known
+                or ctx.get('passed') is not True or failure.get('accepted')!=0
+                or any(p.get('source_sha256')==sha for p in used)
+                or any(p.get('source_url')==e.get('source_url') or p.get('source_sha256')==sha
+                       for p in state['published'].values())):
+            continue
+        row=dict(slug=e['slug'],latest_run=run,original_run=run,source_sha256=sha,discovery_only=True)
+        try:
+            parent=original(state,row,seeds,held)
+        except ValueError:
+            continue
+        try:
+            if len(archive.related(state,parent['source_url'],sha))!=1:
+                continue
+            if scans>=12:
+                break
+            scans+=1
+            report=fetch(parent,run)
+            batch=report['batch_report']
+            cues=report['cues']
+            selection=report['story_selection']
+            n=sum(r.get('category')=='asr_transcript' for r in batch['rejected'])
+            if (not n or batch.get('retryable') or batch.get('accepted')!=0 or batch.get('accepted_finals')
+                    or batch['source_context']['source_sha256']!=sha
+                    or batch['experiment_production']['requested']!=fc.experiment.TREATMENT
+                    or selection.get('transcript_sha256')!=fc.experiment.digest(cues)):
+                continue
+            old={(p['start'],p['end']) for p in selection['candidates']}
+            picks=[p for p,_ in continuous_candidates(cues,additional(cues,[]))
+                   if (p['start'],p['end']) not in old]
+            if not picks:
+                continue
+            eligible,_=story_selection_inputs(cues,picks,batch['source_context'],parent['source_url'],state)
+            prints = [archive.fingerprint(cues,p) for p in eligible]
+            if not any(not any(fp.transcript_duplicate(proof,q.get('fingerprints')) for q in used)
+                       for proof in prints):
+                continue
+            yield dict(row,objections=n)
+        except Exception as exc:
+            print('原声候选证据不足',e['slug'],type(exc).__name__)
+
+
+def automatic(snapshot, room):
+    """Only normal dispatch on trusted main can invoke this bounded fallback."""
+    if (os.environ.get('GITHUB_REPOSITORY')!=fc.REPO or os.environ.get('GITHUB_REF')!='refs/heads/main'
+            or os.environ.get('GITHUB_EVENT_NAME') not in ('push','workflow_run','workflow_dispatch','schedule')
+            or os.environ.get('METERED_BACKGROUND')!='false' or room<=0):
+        return []
+    state,inv=snapshot[:2]
+    plan=[]
+    for row in automatic_candidates(state,inv,time.time()):
+        try:
+            plan.extend(evidence([row]))
+        except Exception as exc:
+            print('原声旧任务无法复核',row['slug'],type(exc).__name__)
+        if len(plan)>=min(2,room):
+            break
+    if not plan:
+        return []
+    def submit():
+        fresh=archive.snapshot()
+        if not fresh:
+            return []
+        sent=[]
+        admit(plan[:min(room,fresh[-1])],automatic_sent=sent)
+        return sent
+    result=fc.run_with_lease('dispatch',submit)
+    return result if isinstance(result,list) else []
 
 
 def main(check=True):

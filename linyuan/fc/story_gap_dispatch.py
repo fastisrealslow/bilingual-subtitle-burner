@@ -159,7 +159,7 @@ def snapshot():
         return None
     needs = fc.treatment_replenishment_deficits(ready,state,active,time.time())
     recent = len({e.get('experiment_mother_sha256',e['slug']) for e in fc._latest_dispatches(state)
-                  if e.get('archive_gap') and e['ts']>=time.time()-DAY})
+                  if (e.get('archive_gap') or e.get('spoken_discovery_only')) and e['ts']>=time.time()-DAY})
     room = min(MAX_RECOVERIES-recent,fc.MAX_ACTIVE_SOURCES-len(active),sum(needs.values()))
     if room<=0:
         return None
@@ -316,6 +316,7 @@ def recover(full_scan=False,max_jobs=None):
         if len(options)>=room:
             break
     if not options:
-        return []
+        from spoken_dispatch import automatic
+        return automatic(current,room)
     result = fc.run_with_lease('dispatch',lambda:submit(options))
     return result if isinstance(result,list) else []

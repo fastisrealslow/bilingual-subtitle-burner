@@ -325,3 +325,60 @@ def test_no_historical_bypass(reason):
     if reason=='rights':parent['no_reprint']=True
     if reason=='not_final':parent['failed']=False
     with pytest.raises(ValueError):dispatch.original(state,row,[],set())
+
+
+@pytest.mark.parametrize('blocked', ['none','published','hold','newer','same_range','retryable',
+                                     'digest','prior','expired','stock','used','held_sibling'])
+def test_daily_recovery_uses_bound_fresh_zero_delivery(monkeypatch,blocked):
+    import produce_cn as producer
+    state,row,parent=receipt()
+    now=1798792000
+    parent.update(ts=now-3700)
+    cues=[dict(start=i*9,end=i*9+8,text=s) for i,s in enumerate([
+        '那年有三位客户到了重庆。','我们接待了他们。','他们看完了公司生产的全部产品。'])]
+    monkeypatch.setattr(editorial,'MIN_SECONDS',20)
+    candidates=sr.continuous_candidates(cues,[])
+    assert len(candidates)==1 and candidates[0][0]['selection_method']=='continuous_experience_v1'
+    batch=dict(source_context=parent['production_failure_summary']['source_context'],
+               accepted=0,rejected=[dict(category='asr_transcript')],
+               experiment_production=dict(requested='field-story-v1'))
+    report=dict(batch_report=batch,cues=cues,story_selection=dict(candidates=[],
+                transcript_sha256=dispatch.fc.experiment.digest(cues)))
+    stock=dict(artifacts=[])
+    monkeypatch.setattr(dispatch.archive,'catalog',lambda:([],set()))
+    monkeypatch.setattr(producer,'story_selection_inputs',
+        lambda c,ps,*a: ([] if blocked=='used' else ps,[]))
+    if blocked=='published':state['published']['old']={}
+    if blocked=='hold':parent['source_check_retry_after']=now
+    if blocked=='newer':parent['production_dispatch_run_id']=12
+    if blocked=='same_range':report['story_selection']['candidates']=[candidates[0][0]]
+    if blocked=='retryable':batch['retryable']=True
+    if blocked=='digest':report['story_selection']['transcript_sha256']='wrong'
+    if blocked=='prior':state['dispatched'].append(dict(slug=dispatch.digest_slug('a'*64)))
+    if blocked=='expired':parent['ts']=now-29*86400
+    if blocked=='stock':stock['artifacts']=[dict(parts=[dict(status='verified',source_sha256='a'*64)])]
+    if blocked=='held_sibling':state['dispatched'].append(dict(parent,slug='other',uploading=True))
+    items=list(dispatch.automatic_candidates(state,stock,now,fetch=lambda *_:report))
+    assert len(items)==int(blocked=='none')
+    if items:
+        assert items[0]==dict(row,original_run=11,objections=1,discovery_only=True)
+
+
+def test_guarded_automatic_batch_has_no_direct_upload(monkeypatch):
+    calls=[]
+    monkeypatch.setenv('GITHUB_REPOSITORY',dispatch.fc.REPO)
+    monkeypatch.setenv('GITHUB_REF','refs/heads/main')
+    monkeypatch.setenv('GITHUB_EVENT_NAME','schedule')
+    monkeypatch.setenv('METERED_BACKGROUND','false')
+    snap=({}, {}, [], {}, 1)
+    monkeypatch.setattr(dispatch.archive,'snapshot',lambda:snap)
+    monkeypatch.setattr(dispatch,'automatic_candidates',lambda *a:iter([1,2,3]))
+    monkeypatch.setattr(dispatch,'evidence',lambda x:x)
+    monkeypatch.setattr(dispatch.fc,'run_with_lease',lambda kind,fn:fn() if kind=='dispatch' else pytest.fail(kind))
+    def admit(plan,automatic_sent):
+        calls.append(plan)
+        automatic_sent.extend(plan)
+    monkeypatch.setattr(dispatch,'admit',admit)
+    assert dispatch.automatic(snap,2)==[1] and calls==[[1]]
+    monkeypatch.setenv('GITHUB_EVENT_NAME','pull_request')
+    assert dispatch.automatic(snap,2)==[] and calls==[[1]]

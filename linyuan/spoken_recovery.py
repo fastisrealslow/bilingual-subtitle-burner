@@ -408,6 +408,36 @@ def episodes(cues, existing, limit=4):
     return chosen
 
 
+def continuous_candidates(cues, existing):
+    """Allow a complete new episode inside a longer failed answer, never an isolated fix."""
+    from archive_story_gap import _episodes
+    chosen = list(episodes(cues,existing))
+    if len(chosen) >= 4:
+        return chosen
+    units = sentence_units(cues)
+    starts = {u['start']: i for i,u in enumerate(units)}
+    ends = {u['end']: i for i,u in enumerate(units)}
+    for pick in _episodes(cues):
+        a,b = pick['start'],pick['end']
+        i,j = starts[a],ends[b]
+        if (j < i+2 or any(p['start'] <= b and p['end'] >= a for p,_ in chosen)
+                or any((p['start'],p['end']) == (a,b) for p in existing)):
+            continue
+        before = ''.join(u['text'] for u in units[max(0,i-2):i])
+        after = ''.join(u['text'] for u in units[j+1:j+3])
+        text = ''.join(u['text'] for u in units[i:j+1])
+        if (GUARD.search(before + after) or DEPENDENT.match(after)
+                or DEPENDENT.match(text) or len(text)>620
+                or editorial.transcript_integrity_error(text) or boundary_error(cues,pick)):
+            continue
+        chosen.append((dict(pick,score=7,selection_method='continuous_experience_v1',
+                            reason='从完整回答复查独立原声经历，保留原话及相邻语境'),
+                       dict(之前=before,原段=text,之后=after)))
+        if len(chosen) == 4:
+            break
+    return chosen
+
+
 def proposals(cues, existing, path):
     """Return proposals only. No generated quotations and no approval tokens.
 
@@ -416,7 +446,7 @@ def proposals(cues, existing, path):
     original passage, independently of this proposal stage.
     """
     audit=[]
-    for pick,context in episodes(cues,existing):
+    for pick,context in continuous_candidates(cues,existing):
         audit.append(dict(pick=pick,approved_for_delivery=False,
             transcript_sha256=editorial.text_digest(context['原段']),
             before=context['之前'],after=context['之后']))
