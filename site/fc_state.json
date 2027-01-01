@@ -284733,7 +284733,8 @@
    },
    "last_error": "与已发布内容文字指纹重复：转写片段重合 96%（BV1jdyGzbExL）",
    "source_quality_rejected": true,
-   "failure_stage": "editorial-or-render"
+   "failure_stage": "editorial-or-render",
+   "automatic_rule_recoveries": {}
   },
   {
    "key": "weibo_search:5264489491469610",
@@ -285090,7 +285091,40 @@
    "spoken_recovery_revision": 5,
    "spoken_discovery_only": true,
    "gap_review_revision": 1,
-   "production_dispatch_run_id": 53190872636
+   "production_dispatch_run_id": 53190872636,
+   "production_failure_summary": {
+    "slug": "ly-spoken-17f59083398e8150",
+    "run_id": 53190872636,
+    "artifact_id": 18421917845,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "908efda631111682f5530b08258c88714f011a6b444fc7850d982fc671f2e5d0",
+     "duration_sec": 2488.88,
+     "resolution": {
+      "width": 1278,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5261558544598945"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（熊市收缩股票、买确定性最高的）有明确表述，理由（熊市对思维的缩小/放大机制、算账已算死、跌到五百七百点跟没任何关系）充分展开，结尾句'所以这熊市里边能赚钱的人，在牛市里边不见得能赚钱'是完整的总结性判断，自然收束；原文问题：[[\"由自己它是放大，对思维放大。\", \"'由自己它是放大，对思维放大'语义不清晰，'由自己'可能是'牛市'的同音误识别，该句与第4句形成对比（熊市缩小vs牛市放大），但'由自己'无法确认指代牛市，存在影响理解的同音疑点\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53190872636,
+    "artifact_id": 18421917845,
+    "name": "production-reject-ly-spoken-17f59083398e8150",
+    "retained": true
+   },
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（熊市收缩股票、买确定性最高的）有明确表述，理由（熊市对思维的缩小/放大机制、算账已算死、跌到五百七百点跟没任何关系）充分展开，结尾句'所以这熊市里边能赚钱的人，在牛市里边不见得能赚钱'是完整的总结性判断，自然收束；原文问题：[[\"由自己它是放大，对思维放大。\", \"'由自己它是放大，对思维放大'语义不清晰，'由自己'可能是'牛市'的同音误识别，该句与第4句形成对比（熊市缩小vs牛市放大），但'由自己'无法确认指代牛市，存在影响理解的同音疑点\"]]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "key": "weibo_search:5382651152435458",
@@ -459620,6 +459654,13 @@
    "video_id": "https://f.video.weibocdn.com/o0/WJtRbDZElx08vthanwkw010412064XCY0E030.mp4",
    "ts": 1798833696,
    "error": "与已发布内容文字指纹重复：转写片段重合 96%（BV1jdyGzbExL）"
+  },
+  {
+   "slug": "ly-spoken-17f59083398e8150",
+   "key": "ly-spoken-17f59083398e8150",
+   "video_id": "https://f.video.weibocdn.com/o0/5E1WMZiilx08v0oo4kPC0104120fXXog0E060.mp4",
+   "ts": 1798834016,
+   "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（熊市收缩股票、买确定性最高的）有明确表述，理由（熊市对思维的缩小/放大机制、算账已算死、跌到五百七百点跟没任何关系）充分展开，结尾句'所以这熊市里边能赚钱的人，在牛市里边不见得能赚钱'是完整的总结性判断，自然收束；原文问题：[[\"由自己它是放大，对思维放大。\", \"'由自己它是放大，对思维放大'语义不清晰，'由自己'可能是'牛市'的同音误识别，该句与第4句形成对比（熊市缩小vs牛市放大），但'由自己'无法确认指代牛市，存在影响理解的同音疑点\"]]"
   }
  ],
  "reviewed_third_video_0910": {
