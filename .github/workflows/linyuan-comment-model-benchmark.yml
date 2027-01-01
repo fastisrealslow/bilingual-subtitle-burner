@@ -1,0 +1,91 @@
+name: 林园评论质量小模型实测（合成样本）
+on:
+  push:
+    branches: ['review/comment-model-benchmark-20270101']
+    paths:
+      - 'linyuan/creator_comment_contextual.py'
+      - 'tests/test_creator_comment_contextual.py'
+      - 'scripts/comment_model_benchmark.py'
+      - '.github/workflows/linyuan-comment-model-benchmark.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: linyuan-comment-model-benchmark-20270101
+  cancel-in-progress: true
+jobs:
+  synthetic:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/review/comment-model-benchmark-20270101'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - id: qwen3-4b
+            model: qwen3:4b
+            cache: ollama-qwen3-4b-v1
+          - id: qwen3-8b
+            model: qwen3:8b
+            cache: ollama-qwen3-8b-v1
+          - id: qwen35-4b
+            model: qwen3.5:4b-q4_K_M
+            cache: ollama-comment-qwen35-4b-q4-v1
+          - id: qwen35-9b
+            model: qwen3.5:9b
+            cache: ollama-qwen35-9b-v1
+          - id: mimo-distill-9b
+            model: hf.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF:Q4_K_M
+            cache: ollama-comment-mimo-distill-q4-v1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test isolated contextual safety invariants
+        run: python -m unittest discover -s tests -p test_creator_comment_contextual.py
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: ~/.ollama/models
+          key: ${{ matrix.cache }}
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: /tmp/ollama-runtime
+          key: ollama-linux-amd64-v0.33.3-c13cea8f3389db41
+      - name: Install pinned local runner and pull exact model
+        env:
+          MODEL: ${{ matrix.model }}
+          OLLAMA_VERSION: v0.33.3
+          OLLAMA_SHA256: c13cea8f3389db4145f8a6cb88d1747242a48639d7c13e3bda7c1ebdc6eebb2f
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/ollama-runtime
+          archive=/tmp/ollama-runtime/ollama-linux-amd64.tar.zst
+          if ! echo "$OLLAMA_SHA256  $archive" | sha256sum -c; then
+            curl -fsSL --retry 5 --retry-all-errors --max-time 600 -o "$archive" "https://github.com/ollama/ollama/releases/download/$OLLAMA_VERSION/ollama-linux-amd64.tar.zst"
+            echo "$OLLAMA_SHA256  $archive" | sha256sum -c -
+          fi
+          sudo tar --zstd -xf "$archive" -C /usr
+          OLLAMA_HOST=127.0.0.1:11434 OLLAMA_KEEP_ALIVE=10m OLLAMA_CONTEXT_LENGTH=4096 OLLAMA_NUM_PARALLEL=1 ollama serve >/dev/null 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
+          ollama pull "$MODEL"
+          ollama list
+      - name: Compare exact same synthetic comment cases
+        env:
+          MODEL: ${{ matrix.model }}
+          CASE_ID: ${{ matrix.id }}
+        run: |
+          set -euo pipefail
+          python -u scripts/comment_model_benchmark.py --model "$MODEL"
+          if [[ "$CASE_ID" == qwen3-4b ]]; then
+            python -u scripts/comment_model_benchmark.py --model "$MODEL" --baseline
+          fi
