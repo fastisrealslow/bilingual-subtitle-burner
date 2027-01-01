@@ -33,6 +33,10 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: 离线回归（不生产、不投稿）
         run: PYTHON_BIN="$(command -v python)" bash scripts/check_linyuan_local.sh
+      - name: 真加解密和投稿凭据范围专项回归（合成配置）
+        run: |
+          command -v gpg
+          python -m pytest -vv tests/test_linyuan_private_strategy.py --tb=short
       - name: Linux 完整回归（含 ffprobe 与音频指纹）
         run: |
           python -m pip install yt-dlp==2026.8.19
