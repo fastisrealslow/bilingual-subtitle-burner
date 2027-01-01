@@ -7,7 +7,7 @@ import sys
 import tempfile
 import zipfile
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"linyuan"))
-from encrypted_delivery_prototype import digest, encrypt, decrypt
+from encrypted_delivery_prototype import digest, encrypt, decrypt, verified_bundle
 
 def keypair(root,name):
     key=root/name
@@ -68,7 +68,26 @@ def verify(root, artifact):
     fail(lambda:decrypt(tampered,bad,key,expected["cipher"],expected["plain"]),bad)
     fail(lambda:decrypt(tampered,bad,key,digest(tampered),expected["plain"]),bad)
     fail(lambda:decrypt(sealed,bad,key,expected["cipher"],"0"*64),bad)
+    legacy_receipt={"format":"legacy-zip-v1","artifact_sha256":expected["plain"],"bundle_sha256":expected["plain"]}
+    age_receipt={"format":"age-zip-v1","artifact_sha256":expected["cipher"],"bundle_sha256":expected["plain"]}
+    legacy_out=root/"legacy-read.zip"
+    sealed_out=root/"sealed-read.zip"
+    verified_bundle(original,legacy_out,legacy_receipt)
+    verified_bundle(sealed,sealed_out,age_receipt,key)
+    assert legacy_out.read_bytes()==sealed_out.read_bytes()==original.read_bytes()
+    fail(lambda:verified_bundle(sealed,bad,age_receipt),bad)
+    fail(lambda:verified_bundle(sealed,bad,age_receipt,root/"wrong-test.key"),bad)
+    fail(lambda:verified_bundle(sealed,bad,legacy_receipt),bad)
+    fail(lambda:verified_bundle(original,bad,age_receipt,key),bad)
+    fail(lambda:verified_bundle(sealed,bad,dict(age_receipt,format="unexpected"),key),bad)
+    fake=root/"not-a-zip.txt";fake.write_text("not a delivery archive")
+    fake_sealed=root/"not-a-zip.age"
+    recipient=subprocess.check_output(["age-keygen","-y",str(key)],text=True).strip()
+    fake_cipher=encrypt(fake,fake_sealed,recipient)
+    fake_receipt={"format":"age-zip-v1","artifact_sha256":fake_cipher,"bundle_sha256":digest(fake)}
+    fail(lambda:verified_bundle(fake_sealed,bad,fake_receipt,key),bad)
     assert not list(root.glob(".sealed-*"))
+    print("COMPAT_OK validated legacy and encrypted bundles; no downgrade or plaintext fallback")
     print("DECRYPT_OK byte-identical video and JSON; wrong key, tamper, wrong hash fail closed")
 
 if __name__=="__main__":
