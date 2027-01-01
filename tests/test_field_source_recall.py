@@ -75,3 +75,48 @@ def test_restrictions(example,case):
     if case=='low':row['video_url']=x['video_url']=x['video_url'].replace('1280x720','854x480')
     if case=='blocked':x['diagnostic_only']=True
     assert not recall.nominations(inputs,s,fc,registry=path)
+
+
+def page_sample():
+    b='BV1234567890'
+    title='专访林园，揭秘看好赛道'
+    part='对话林园，揭秘看好赛道'
+    row=dict(source='bilibili_collection',url='https://www.bilibili.com/video/'+b+'?p=2',
+             id='bilibili_search:'+b+':p2',title='林园 P2 '+part,author='机构',
+             extra=dict(bvid=b,cid=222,page=2,duration=1900,metadata_status='known_duration',
+             source_role='mother_candidate',direct_dispatch=True,no_reprint=0,collection_title=title))
+    page=dict(page=2,cid=222,duration=1900,part=part,dimension=dict(width=1280,height=720))
+    data=dict(bvid=b,title=title,owner=dict(name='机构',mid=111),pages=[page],rights=dict(no_reprint=0))
+    return row,data
+
+
+@pytest.mark.parametrize('case',['ok','page','cid','repeat','owner','registered','blocked','absent',
+                                 'duration','rotate','video','low','title','timeout','unverified'])
+def test_current_page_verification(example,case):
+    _,s,path=example
+    row,data=page_sample()
+    seeds=[]
+    pg=data['pages'][0]
+    if case=='page':row['url']=row['url'][:-1]+'1'
+    if case=='cid':pg['cid']+=1
+    if case=='repeat':data['pages']*=2
+    if case=='owner':data['owner']['name']='另一个人'
+    if case=='registered':s['dispatched'].append(dict(source_url=row['url']))
+    if case=='blocked':seeds.append(dict(bvid=data['bvid'],no_reprint=1))
+    if case=='absent':data.pop('rights')
+    if case=='duration':pg['duration']+=5
+    if case=='rotate':pg['dimension']['rotate']=1
+    if case=='video':data['bvid']='BV0987654321'
+    if case=='low':pg['dimension']['height']=480
+    if case=='title':data['title']+='更改'
+    if case=='unverified':data['rights']['no_reprint']=1
+    def fetch(b,t):
+        if case=='timeout':raise TimeoutError()
+        return data
+    checked=recall.refresh_pages([row],s,fc,seeds,fetch=fetch)
+    assert bool(checked)==(case=='ok')
+    if checked:
+        state=dict(s,_checked_event_pages=checked)
+        assert recall.nominations([row],state,fc,registry=path)=={id(row)}
+        checked[next(iter(checked))]-=601
+        assert not recall.nominations([row],state,fc,registry=path)

@@ -118,7 +118,16 @@ def field_first(event):
     full = not inventory_call and os.environ.get('GITHUB_EVENT_NAME') == 'push'
     if full:
         event['_archive_pass_done'] = True
-    return gaps.recover(full_scan=full,max_jobs=room)
+    issued=gaps.recover(full_scan=full,max_jobs=room)
+    if not issued and state.get('published') and os.environ.get('GITHUB_ACTIONS')=='true':
+        try:
+            from field_source_recall import refresh_pages
+            data=json.loads((gaps.ROOT/'dashboard/data.json').read_text())
+            pages=refresh_pages(data if isinstance(data,list) else data['items'],state,fc,gaps.catalog()[0])
+            if pages:event['_checked_event_pages']=pages
+        except Exception as exc:
+            print('补充节目元数据不可用，保留正常补库',type(exc).__name__,flush=True)
+    return issued
 
 
 def main():

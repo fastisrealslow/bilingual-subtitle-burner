@@ -3336,6 +3336,7 @@ def _dispatch_admitted(event=None, context=None):
             and os.environ.get('METERED_BACKGROUND')=='false' and os.environ.get('GITHUB_REPOSITORY')==REPO
             and os.environ.get('GITHUB_REF')=='refs/heads/main'):
         selection_state['_field_discovery']=True
+        selection_state['_checked_event_pages']=event.get('_checked_event_pages')
     cands = pick_for_shortfall(items, selection_state, MAX_ATTEMPTS, admission,
                               treatment_needed=any(exp_needs.values()),
                               ordinary_needed=inventory_targets.active() and any(normal_deficits.values()))
