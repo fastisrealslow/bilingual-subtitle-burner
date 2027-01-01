@@ -6,6 +6,7 @@ on:
       - '.github/workflows/linyuan-encrypted-delivery-prototype.yml'
       - 'linyuan/encrypted_delivery_prototype.py'
       - 'scripts/encrypted_delivery_prototype_check.py'
+      - 'scripts/encrypted_delivery_range_check.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -62,3 +63,54 @@ jobs:
         if: always()
         run: |
           rm -rf -- "$RUNNER_TEMP/linyuan-encryption-proof" "$RUNNER_TEMP/linyuan-sealed-export" "$RUNNER_TEMP/linyuan-sealed-download" "$RUNNER_TEMP/linyuan-sealed-parts" "$RUNNER_TEMP/linyuan-sealed-parts-download"
+
+  range-proof:
+    if: github.repository == 'fastisrealslow/bilingual-subtitle-burner' && github.ref == 'refs/heads/review/public-encrypted-delivery-20270101'
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install signed distribution dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age python3-requests
+      - name: Seal two synthetic binary members and index
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 scripts/encrypted_delivery_range_check.py prepare "$RUNNER_TEMP/sealed-range-proof" "$RUNNER_TEMP/sealed-range-export"
+      - name: Upload ciphertext using compression 0
+        id: upload0
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-range-level0
+          path: ${{ runner.temp }}/sealed-range-export/*.age
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Upload identical ciphertext using compression 6
+        id: upload6
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-range-level6
+          path: ${{ runner.temp }}/sealed-range-export/*.age
+          compression-level: 6
+          retention-days: 1
+          if-no-files-found: error
+      - name: Fetch actual signed ZIP ranges and verify selected member
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_0: ${{ steps.upload0.outputs.artifact-id }}
+          ARTIFACT_6: ${{ steps.upload6.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 scripts/encrypted_delivery_range_check.py verify "$RUNNER_TEMP/sealed-range-proof"
+      - name: Delete only ephemeral synthetic files
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/sealed-range-proof" "$RUNNER_TEMP/sealed-range-export"
