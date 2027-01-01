@@ -1,0 +1,104 @@
+name: 人物配置化离线合成原型（不投稿）
+on:
+  push:
+    branches: [review/person-profile-prototype-20270102]
+    paths:
+      - 'person_profiles/**'
+      - '.github/workflows/person-profile-prototype-check.yml'
+permissions:
+  contents: read
+concurrency:
+  group: isolated-person-profile-prototype
+  cancel-in-progress: false
+jobs:
+  synthetic:
+    if: github.ref == 'refs/heads/review/person-profile-prototype-20270102'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install offline renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - name: Profile validation and isolation
+        run: python3 -m unittest -v person_profiles.test_engine
+      - name: Actual shared renderer, two profiles and two layouts each
+        run: |
+          set -eu
+          test ! -e "$RUNNER_TEMP/person-profile-fixtures"
+          for p in linyuan munger; do
+            for layout in landscape portrait; do
+              python3 -m person_profiles.engine "$p" --job "$layout" --layout "$layout" \
+                --synthetic-replay --root "$RUNNER_TEMP/person-profile-fixtures"
+            done
+          done
+      - name: Upload only synthetic replay proof
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-person-profile-proof
+          path: |
+            ${{ runner.temp }}/person-profile-fixtures/*/*/ledger/proof.json
+            ${{ runner.temp }}/person-profile-fixtures/*/*/deliver/01_synthetic-test-only.mp4
+          retention-days: 3
+          if-no-files-found: error
+  language-asr:
+    if: github.ref == 'refs/heads/review/person-profile-prototype-20270102'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      recognized: ${{ steps.asr.outputs.recognized }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Prepare existing CPU ASR and ordinary synthetic speech
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y espeak-ng ffmpeg
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-asr
+      - name: Real English recognition, no live source
+        id: asr
+        env:
+          PYTHONPATH: linyuan:.
+          CUDA_VISIBLE_DEVICES: ''
+        run: python -u -m person_profiles.language_probe asr --root "$RUNNER_TEMP/synthetic-language-asr"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: synthetic-english-asr-proof
+          path: ${{ runner.temp }}/synthetic-language-asr/asr-proof.json
+          retention-days: 3
+  language-translation:
+    needs: language-asr
+    if: github.ref == 'refs/heads/review/person-profile-prototype-20270102'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Reserve space on disposable hosted runner
+        if: runner.environment == 'github-hosted'
+        run: |
+          set -eu
+          if [ "$(df -Pk / | awk 'END{print $4}')" -lt 26214400 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk /usr/share/dotnet /opt/ghc
+          fi
+      - name: Actual pinned local Qwen4, Chinese translation from synthetic ASR
+        env:
+          PYTHONPATH: linyuan:scripts:.
+          SYNTHETIC_ASR_JSON: ${{ needs.language-asr.outputs.recognized }}
+        run: python3 -u -m person_profiles.language_probe translate --root "$RUNNER_TEMP/synthetic-language-translation"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: synthetic-translation-proof
+          path: ${{ runner.temp }}/synthetic-language-translation/translation-proof.json
+          retention-days: 3
