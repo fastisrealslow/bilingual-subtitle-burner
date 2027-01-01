@@ -115,6 +115,49 @@ def runner_env(monkeypatch, tmp_path):
     return tmp_path
 
 
+@pytest.mark.parametrize('repo,ref,metered,expected',[
+    (fc.REPO,'refs/heads/main','false',True),
+    ('other/repo','refs/heads/main','false',False),
+    (fc.REPO,'refs/heads/lab','false',False),
+    (fc.REPO,'refs/heads/main','true',False),
+])
+def test_only_trusted_runner_supplies_field_nominations(monkeypatch, runner_env,
+                                                       repo, ref, metered, expected):
+    for key,value in dict(GITHUB_REPOSITORY=repo,GITHUB_REF=ref,
+                          METERED_BACKGROUND=metered,GITHUB_EVENT_NAME='schedule').items():
+        monkeypatch.setenv(key,value)
+    monkeypatch.delenv('FINISHED_PRODUCTION_RUN',raising=False)
+    monkeypatch.setattr(runner,'field_first',lambda event:[])
+    monkeypatch.setattr(fc.fc_cost_policy,'ALIYUN_FC_ENABLED',False)
+    import private_supply
+    monkeypatch.setattr(private_supply,'allowed',lambda *args:True)
+    captured=[]
+    def dispatch(event, *, field_nominations=None):
+        assert event['execution_backend']=='github'
+        assert not callable(event.get('field_nominations'))
+        captured.append(field_nominations)
+        return dict(dispatched=0)
+    monkeypatch.setattr(fc,'dispatch_handler',dispatch)
+    assert runner.main()['completed']
+    assert captured == [runner.runner_field_nominations if expected else None]
+
+
+def test_field_nominations_is_forwarded_inside_existing_dispatch_lease(monkeypatch):
+    callback=runner.runner_field_nominations
+    calls=[]
+    def admitted(event,context,*,field_nominations=None):
+        calls.append((event,context,field_nominations))
+        return {'dispatched':0}
+    monkeypatch.setattr(fc,'_dispatch_admitted',admitted)
+    def lease(name,operation):
+        assert name=='dispatch' and not calls
+        return operation()
+    monkeypatch.setattr(fc,'run_with_lease',lease)
+    event={'execution_backend':'github'}
+    assert fc.dispatch_handler(event, field_nominations=callback)=={'dispatched':0}
+    assert calls==[(event,None,callback)]
+
+
 def test_default_runner_never_touches_fc_even_for_transfer(monkeypatch,runner_env):
     assert not fc.fc_cost_policy.ALIYUN_FC_ENABLED
     monkeypatch.setattr(fc,'dispatch_handler',lambda event:dict(dispatched=1,requires_mainland_transfer=True))
