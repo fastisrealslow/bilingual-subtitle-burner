@@ -26,11 +26,26 @@ def receipt(state, slug, source, url):
             or row.get('editorial_profile')!=story.TREATMENT or row.get('uploading')):
         raise ValueError('补选任务与来源、原片或现场类型不符')
     gap=row.get('archive_gap')
-    if (not isinstance(gap,dict) or set(gap)-{'fingerprints','retry_of','correction'}!={'version','transcript_sha256','picks'}
+    if (not isinstance(gap,dict) or set(gap)-{'fingerprints','retry_of','correction','recheck_run_id'}!={'version','transcript_sha256','picks'}
             or type(gap['version']) is not int or gap['version']!=1
             or not isinstance(gap['picks'],list) or not gap['picks']):
         raise ValueError('补选回执缺少指定选段或版本无效')
-    if 'retry_of' in gap or 'correction' in gap:
+    if 'recheck_run_id' in gap:
+        previous=gap.get('retry_of')
+        prior=[r for r in state['dispatched'] if r.get('slug')==previous]
+        original={k:v for k,v in gap.items() if k not in ('retry_of','recheck_run_id')}
+        run=gap['recheck_run_id']
+        if (not isinstance(previous,str) or not previous.startswith('ly-story-gap-')
+                or previous==slug or len(prior)!=1 or previous in state['published']
+                or type(run) is not int or run<=0 or 'correction' in gap
+                or type(row.get('recovery_origin_run_id')) is not int or row['recovery_origin_run_id']<=0
+                or not row.get('experiment_parent_slug') or prior[0].get('uploading')
+                or prior[0].get('production_dispatch_run_id')!=run
+                or any(prior[0].get(k)!=row.get(k) for k in ('source_url','experiment_mother_sha256',
+                        'editorial_profile','experiment_parent_slug','recovery_origin_run_id','output_layout'))
+                or story.digest(prior[0].get('archive_gap'))!=story.digest(original)):
+            raise ValueError('复核与原始补选任务或来源不一致')
+    elif 'retry_of' in gap or 'correction' in gap:
         retry=gap.get('retry_of')
         proof=gap.get('correction')
         prior=[r for r in state['dispatched'] if r.get('slug')==retry]

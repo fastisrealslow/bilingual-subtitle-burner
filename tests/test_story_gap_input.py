@@ -113,6 +113,9 @@ def test_cli_does_not_fall_back_or_expand_questions(tmp_path,monkeypatch,sample,
                                     subject_sentence=0,event_sentence=1,detail_sentence=2)}
     calls=[]
     def render(src,work,out,rows,*args,**kwargs):
+        import os
+        assert os.environ['LINYUAN_SPOKEN_VERIFIED']=='1'
+        assert kwargs['source_report']['measure_close_up'] is True
         calls.append((story.profile(),rows))
         if fault=='baseline':return dict(editorial_profile=story.BASELINE)
         raise pc.VisualQualityError('封面质检拒绝，不能回退常规版')
@@ -173,3 +176,29 @@ def test_broken_reviews_keep_runtime_recovery(change):
         requested_profile=story.TREATMENT,candidates=picks,rejected=[dict(index=0,reason='no_grounded_story')])
     assert gap.completed_skip(valid,picks,cues)
     assert not gap.completed_skip(dict(valid,**change),picks,cues)
+
+
+@pytest.mark.parametrize('change',['none','sha','run','source','parent','origin','upload','stock','changed','mixed'])
+def test_measured_review_preserves_original_dispatch_and_exclusions(sample,change):
+    state=sample['state']
+    row=state['dispatched'][0]
+    row.update(experiment_parent_slug='primary',recovery_origin_run_id=21,output_layout='landscape')
+    prior=deepcopy(row)
+    prior.update(slug='ly-story-gap-before',production_dispatch_run_id=32)
+    state['dispatched'].append(prior)
+    row['archive_gap'].update(retry_of=prior['slug'],recheck_run_id=32)
+    if change=='sha':prior['experiment_mother_sha256']='b'*64
+    if change=='run':prior['production_dispatch_run_id']=33
+    if change=='source':prior['source_url']+='0'
+    if change=='parent':prior['experiment_parent_slug']='other'
+    if change=='origin':row['recovery_origin_run_id']=31
+    if change=='upload':prior['uploading']=True
+    if change=='stock':
+        sample['inventory']['artifacts']=[dict(slug=prior['slug'],parts=[dict(status='verified')])]
+    if change=='changed':row['archive_gap']['picks'][0]['score']=9
+    if change=='mixed':row['archive_gap']['correction']={}
+    if change=='none':
+        assert gap.candidates(**sample)==prior['archive_gap']['picks']
+    else:
+        with pytest.raises(ValueError):
+            gap.candidates(**sample)

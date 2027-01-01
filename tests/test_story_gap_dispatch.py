@@ -213,3 +213,50 @@ def test_final_scan_page_wraps_instead_of_leaving_idle_seats(example,monkeypatch
     monkeypatch.setattr(flow,'related',lambda *a:[parent])
     candidates=list(flow.discover(state,{},runs,now=now,fetch=lambda *_:original,limit=2))
     assert [o[0]['slug'] for o in candidates]==['a']
+
+
+@pytest.mark.parametrize('case',['eligible','used','full','active','published','new_version','other_source',
+                                  'not_terminal','wrong_pick','other_reason','no_slot','mixed'])
+def test_measured_review_only_replays_bound_zero_delivery_once(example,monkeypatch,case):
+    parent,state,_,report,_=example
+    state['published']={'history':dict(bvid='BV-old')}
+    cues=report['cues']
+    item=dict(start=0,end=0)
+    sha=fc.experiment.digest(cues)
+    row=dict(parent,slug='ly-story-gap-old',experiment_mother_sha256='e'*64,
+        experiment_parent_slug=parent['slug'],recovery_origin_run_id=10,production_dispatch_run_id=11,
+        archive_gap=dict(version=1,transcript_sha256=sha,picks=[item]),output_layout='landscape')
+    state['dispatched'].append(row)
+    reason='整段取景预检：源 2.02s，原始画面不足以保留完整人脸及头顶余量'
+    rejected=dict(category='framing',part=1,reason=reason,retryable=False)
+    report['batch_report'].update(slug=row['slug'],accepted=0,accepted_finals=[],retryable=False,rejected=[rejected])
+    report['story_selection']=dict(requested_profile=fc.experiment.TREATMENT,candidates=[item],
+        selected=[dict(item,story_selection=dict(transcript_sha256=fc.experiment.digest('故事')))],
+        transcript_sha256=sha,selection_completed=True,unresolved=[])
+    stock=dict(artifacts=[])
+    active=[]
+    if case=='used':stock['artifacts']=[dict(slug=row['slug'],parts=[dict(status='verified')])]
+    if case=='active':active.append(dict(display_title='中文源出片 · '+row['slug']))
+    if case=='published':state['published'][row['slug']]={}
+    if case=='new_version':row['gap_review_revision']=1
+    if case=='other_source':report['batch_report']['source_context']['source_sha256']='d'*64
+    if case=='not_terminal':report['batch_report']['retryable']=True
+    if case=='mixed':report['batch_report']['accepted_finals']=['file']
+    if case=='wrong_pick':report['story_selection']['candidates']=[]
+    if case=='other_reason':rejected.update(category='asr_transcript',reason='需要核实金额')
+    def api(method,path,*args,**kwargs):
+        if method=='GET':
+            return dict(id=11,conclusion='failure',head_branch='main',status='completed',
+                display_title='中文源出片 · '+row['slug'],path='.github/workflows/'+fc.WF_PRODUCE)
+        assert method=='POST' and args[0]['inputs']['auto_publish']=='false'
+        return {}
+    monkeypatch.setattr(fc,'gh',api)
+    monkeypatch.setattr(fc,'_save_production_receipt',lambda *a:None)
+    monkeypatch.setattr(fc,'run_with_lease',lambda lease,f:f())
+    monkeypatch.setattr(fc,'load_state',lambda:state)
+    monkeypatch.setattr(fc,'publisher_code_is_current',lambda:True)
+    monkeypatch.setattr(flow,'download',lambda *a:report)
+    monkeypatch.setattr(flow,'snapshot',lambda **k:None if case=='full' else
+                        (state,stock,active,dict(landscape=int(case!='no_slot'),portrait=1),1))
+    assert len(flow.review_legacy(1))==int(case=='eligible')
+    assert not flow.review_legacy(1)

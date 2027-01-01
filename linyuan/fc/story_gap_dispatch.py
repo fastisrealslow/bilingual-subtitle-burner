@@ -143,7 +143,7 @@ def discover(state, stock, runs, *, now, fetch=download, limit=24):
             print('归档暂不具备复核条件', row['slug'], type(exc).__name__)
 
 
-def snapshot():
+def snapshot(*, same_source=False):
     active = [run for status in ('queued','in_progress') for run in
         fc.gh('GET', f'/actions/workflows/{fc.WF_PRODUCE}/runs?status={status}&per_page=100',
               timeout=15)['workflow_runs']]
@@ -160,7 +160,13 @@ def snapshot():
     needs = fc.treatment_replenishment_deficits(ready,state,active,time.time())
     recent = len({e.get('experiment_mother_sha256',e['slug']) for e in fc._latest_dispatches(state)
                   if (e.get('archive_gap') or e.get('spoken_discovery_only')) and e['ts']>=time.time()-DAY})
-    room = min(MAX_RECOVERIES-recent,fc.MAX_ACTIVE_SOURCES-len(active),sum(needs.values()))
+    # The limit is on distinct mothers. A retry can only reuse a source
+    # already counted above and has its own, smaller rolling limit.
+    budget=MAX_RECOVERIES-recent
+    if same_source:
+        budget=2-sum(1 for e in fc._latest_dispatches(state) if e['ts']>=time.time()-DAY
+                     and (e.get('archive_gap') or {}).get('recheck_run_id'))
+    room = min(budget,fc.MAX_ACTIVE_SOURCES-len(active),sum(needs.values()))
     if room<=0:
         return None
     return state,stock,active,needs,room
@@ -251,6 +257,7 @@ def send(state,entry):
             auto_publish='false',include_full='false',output_layout=entry['output_layout'],
             editorial_profile=fc.experiment.TREATMENT,source_platform=fc.platform_of(entry['source']),
             recovery_run_id=str(entry['recovery_origin_run_id']))})
+    entry['gap_review_revision']=1
     state['dispatched'].append(entry)
     fc._save_production_receipt(state,entry,response)
     return entry['slug']
@@ -297,7 +304,108 @@ def submit(options):
     return sent
 
 
+def reviewable(state):
+    """Only terminal receipts predating the measured review, never new failures."""
+    rows=list(fc._latest_dispatches(state))
+    retrying={(e.get('archive_gap') or {}).get('retry_of') for e in rows}
+    seeds,held=catalog()
+    for old in reversed(rows):
+        gap=old.get('archive_gap')
+        if (not gap or old.get('gap_review_revision') or gap.get('retry_of')
+                or not 0<=time.time()-old['ts']<DAY or old['slug'] in retrying
+                or old['slug'] in state['published'] or not state['published']
+                or old['slug'] in fc.REVIEW_PAUSED_SLUGS
+                or any(old.get(k) for k in ('uploading','publication_quarantined','diagnostic_only',
+                      'no_reprint','source_version_unresolved','source_check_retry_after'))
+                or old.get('editorial_profile')!=fc.experiment.TREATMENT
+                or old.get('output_layout') not in ('landscape','portrait')
+                or not old.get('experiment_mother_sha256')
+                or any(type(old.get(k)) is not int or old[k]<=0 for k in
+                       ('production_dispatch_run_id','recovery_origin_run_id'))):
+            continue
+        group=related(state,old['source_url'],old['experiment_mother_sha256'])
+        if (any(e.get('uploading') or e.get('archive_gap') and e!=old for e in group)
+                or not any(e['slug']==old.get('experiment_parent_slug') and allowed(e,seeds,held)
+                    and e.get('source_url')==old['source_url'] for e in group)):
+            continue
+        yield old
+
+
+def matched_failure(old,report):
+    from story_gap_input import require_selection
+    from camera_recovery import recoverable
+    batch,review,cues=report['batch_report'],report['story_selection'],report['cues']
+    ctx=batch['source_context']
+    gap=old['archive_gap']
+    failures=batch.get('rejected') or []
+    if (batch['slug']!=old['slug'] or ctx.get('passed') is not True
+            or ctx['source_url']!=old['source_url'] or ctx['source_sha256']!=old['experiment_mother_sha256']
+            or batch.get('accepted')!=0 or batch.get('retryable') is not False or batch.get('accepted_finals')!=[]
+            or not failures or len(failures)!=len(review['selected'])
+            or review.get('requested_profile')!=fc.experiment.TREATMENT
+            or review.get('candidates')!=gap['picks'] or review.get('transcript_sha256')!=gap['transcript_sha256']):
+        return False
+    require_selection(review,gap['picks'],cues)
+    return all(f.get('part')==i and f.get('retryable') is False and (
+        (f.get('category')=='framing' and old['output_layout']=='landscape' and recoverable(f.get('reason')))
+        or (f.get('category')=='asr_transcript' and '不影响' in str(f.get('reason'))))
+        for i,f in enumerate(failures,1))
+
+
+def submit_review(confirmed,limit):
+    current=snapshot(same_source=True)
+    if not current or not fc.publisher_code_is_current():return []
+    state,stock,active,needs,room=current
+    sent=[]
+    for old in list(reviewable(state)):
+        if len(sent)>=min(room,limit):break
+        layout=old['output_layout']
+        sha=old['experiment_mother_sha256']
+        slug='ly-story-gap-'+fc.experiment.digest(['measured-review-v1',sha])[:14]
+        group=related(state,old['source_url'],sha)
+        if (old not in confirmed or not needs.get(layout)
+                or any(e['slug']==slug for e in state['dispatched'])
+                or any(r['display_title'].endswith(' · '+e['slug']) for e in group for r in active)
+                or any(r['slug']==old['slug'] and any(p.get('status')=='verified' for p in r['parts'])
+                       for r in stock.get('artifacts',[]))):
+            continue
+        entry={k:old[k] for k in ('video_id','source_url','title','source','author','speech_date_context',
+              'publish_time','experiment_parent_slug','experiment_mother_sha256','recovery_origin_run_id',
+              'editorial_profile','output_layout') if k in old}
+        entry.update(slug=slug,key=slug,asset_url=old['source_url'],ts=int(time.time()),delay_hours=0,
+            required_presentation_version=2,production_rules_version=fc.PRODUCTION_RULES_VERSION,
+            experiment_selection_revision=fc.experiment.SELECTION_REVISION,
+            archive_gap=dict(old['archive_gap'],retry_of=old['slug'],
+                             recheck_run_id=old['production_dispatch_run_id']))
+        sent.append(send(state,entry))
+        fc.experiment.consume_production_need(needs,layout)
+    return sent
+
+
+def review_legacy(limit):
+    if limit<=0:return []
+    confirmed=[]
+    for old in reviewable(fc.load_state()):
+        rid=old['production_dispatch_run_id']
+        try:
+            run=fc.gh('GET',f'/actions/runs/{rid}',timeout=12)
+            if (run.get('conclusion')=='failure' and run['status']=='completed'
+                    and run['id']==rid and run['head_branch']=='main'
+                    and run['path'].split('@')[0]=='.github/workflows/'+fc.WF_PRODUCE
+                    and run['display_title']=='中文源出片 · '+old['slug']
+                    and matched_failure(old,download(old,rid))):
+                confirmed.append(old)
+        except Exception as exc:
+            print('旧版补选凭证不可用',old['slug'],type(exc).__name__)
+        if len(confirmed)>=min(2,limit):break
+    if not confirmed:return []
+    result=fc.run_with_lease('dispatch',lambda:submit_review(confirmed,limit))
+    return result if isinstance(result,list) else []
+
+
 def recover(full_scan=False,max_jobs=None):
+    retry=review_legacy(2 if max_jobs is None else max_jobs)
+    if retry:return retry
     current = snapshot()
     if not current:
         return []

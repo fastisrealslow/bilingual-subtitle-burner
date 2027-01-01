@@ -8734,7 +8734,15 @@ def main():
                 or spoken_recovery.camera_scope(cues,source_picks)!=camera_replay.get('shots')):
             raise VisualQualityError('取景重试与历史选段、原片或字幕不一致')
         print('[镜头复核] 原片、时间、候选原文与上次失败回执一致',len(source_picks),flush=True)
-    if speech_mode and (close_camera_daily or camera_replay):
+    # The dispatch digest locks archive cues. Do not run global spelling
+    # changes on them. After the independent selection check, allow the
+    # ordinary audio corroboration and measured camera fallback on that cut.
+    gap_review = (archive_gap and profile()==TREATMENT and source_picks
+        and source_picks==story_review.get('selected') and spoken_recovery.enabled(
+            publication_state,args.slug,source_report,gap_url))
+    if gap_review:
+        os.environ['LINYUAN_SPOKEN_VERIFIED']='1'
+    if (speech_mode or gap_review) and (close_camera_daily or camera_replay):
         source_report={**source_report,'measure_close_up':True}
     if archive_gap and (profile()!=TREATMENT or not source_picks or source_picks!=story_review.get('selected')):
         raise VisualQualityError('指定补选缺少有效现场选题，禁止回退')
