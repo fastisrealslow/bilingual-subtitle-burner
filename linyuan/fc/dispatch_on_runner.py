@@ -86,7 +86,12 @@ def large_field_gap_after_production(run_id):
 
 def field_first(event):
     """Bound archive recovery before ordinary retries can take every seat."""
-    if (os.environ.get('FIELD_RESERVE_FIRST')!='1' or fc.fc_cost_policy.ALIYUN_FC_ENABLED
+    # Inventory catch-up calls this module directly, without starting
+    # another workflow. Apply the same priority on that trusted path.
+    inventory_call=os.environ.get('GITHUB_WORKFLOW_REF')==(
+        fc.REPO+'/.github/workflows/linyuan-source-inventory.yml@refs/heads/main')
+    if ((not inventory_call and os.environ.get('FIELD_RESERVE_FIRST')!='1')
+            or fc.fc_cost_policy.ALIYUN_FC_ENABLED
             or os.environ.get('METERED_BACKGROUND')!='false'
             or os.environ.get('GITHUB_REPOSITORY')!=fc.REPO or os.environ.get('GITHUB_REF')!='refs/heads/main'
             or os.environ.get('GITHUB_EVENT_NAME') not in ('push','workflow_dispatch','schedule','workflow_run')):

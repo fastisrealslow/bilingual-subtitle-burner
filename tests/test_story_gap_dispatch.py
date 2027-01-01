@@ -263,12 +263,16 @@ def test_measured_review_only_replays_bound_zero_delivery_once(example,monkeypat
 
 
 @pytest.mark.parametrize('case,limit',[('fresh',2),('last',1),('busy',0),('one',1),('minor',0),
-                                       ('short',0),('stale',0),('private',0),('branch',0),('completion',1)])
+                                       ('short',0),('stale',0),('private',0),('branch',0),('completion',1),('inventory',2),('foreign',0)])
 def test_ordinary_retries_leave_a_chance_for_real_field_deficit(monkeypatch,case,limit):
     for k,v in dict(FIELD_RESERVE_FIRST='1',METERED_BACKGROUND='true' if case=='private' else 'false',
                     GITHUB_REPOSITORY=fc.REPO,GITHUB_EVENT_NAME='workflow_dispatch',
                     GITHUB_REF='other' if case=='branch' else 'refs/heads/main').items():
         monkeypatch.setenv(k,v)
+    if case in ('inventory','foreign'):
+        monkeypatch.delenv('FIELD_RESERVE_FIRST',raising=False)
+        repo=fc.REPO if case=='inventory' else 'other/project'
+        monkeypatch.setenv('GITHUB_WORKFLOW_REF',repo+'/.github/workflows/linyuan-source-inventory.yml@refs/heads/main')
     monkeypatch.setattr(fc.fc_cost_policy,'ALIYUN_FC_ENABLED',False)
     monkeypatch.setattr(fc,'load_state',lambda:dict(dispatched=[
         dict(slug='0',editorial_profile=fc.experiment.TREATMENT if case=='one' else 'baseline')]))
