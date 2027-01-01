@@ -281150,23 +281150,31 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-c2f56ad73a5e-1",
-    "run_id": 51940535104,
-    "artifact_id": 17908844079,
+    "run_id": 53116815816,
+    "artifact_id": 18393018233,
     "accepted": 0,
     "source_context": null,
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+      "stage": "part-quality",
+      "reason": "命中历史、库存或同批重复"
      }
     ]
    },
    "source_check_report_id": 17908844079,
    "source_check_run_id": 51940535104,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
-   "failure_stage": "quality-service",
+   "last_error": "命中历史、库存或同批重复",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 1,
-   "production_dispatch_run_id": 53116815816
+   "production_dispatch_run_id": 53116815816,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53116815816,
+    "artifact_id": 18393018233,
+    "name": "production-reject-ly-asr-c2f56ad73a5e-1",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/KHeJGM5llx08tmHFlrdK0104120hfVhx0E070.mp4",
@@ -281231,7 +281239,8 @@
     "name": "production-reject-ly-asr-9fa1721be684-1",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "BV1CP411Q724",
@@ -281382,7 +281391,8 @@
     "name": "production-reject-ly-asr-dbfd7f2d5309-2",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
@@ -281423,23 +281433,31 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-c2f56ad73a5e-3",
-    "run_id": 51945641469,
-    "artifact_id": 17911371540,
+    "run_id": 53116908001,
+    "artifact_id": 18394030112,
     "accepted": 0,
     "source_context": null,
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：unreported_workflow_step"
+      "stage": "part-quality",
+      "reason": "命中历史、库存或同批重复"
      }
     ]
    },
    "source_check_report_id": 17911371540,
    "source_check_run_id": 51945641469,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：unreported_workflow_step",
-   "failure_stage": "quality-service",
+   "last_error": "命中历史、库存或同批重复",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 1,
-   "production_dispatch_run_id": 53116908001
+   "production_dispatch_run_id": 53116908001,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53116908001,
+    "artifact_id": 18394030112,
+    "name": "production-reject-ly-asr-c2f56ad73a5e-3",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "video_id": "BV1CP411Q724",
@@ -281508,7 +281526,8 @@
     "name": "production-reject-ly-asr-f459b22e1fe0-6",
     "retained": true
    },
-   "source_quality_rejected": true
+   "source_quality_rejected": true,
+   "automatic_rule_recoveries": {}
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/0ncUnCIugx08t9osgKs80104120mzxmo0E080.mp4",
@@ -281549,8 +281568,8 @@
    "quality_failure": "历史字幕疑点原选段重核，按当前发布台账、成片和画面规则重新验收",
    "production_failure_summary": {
     "slug": "ly-asr-815eae3a58df-2",
-    "run_id": 51948207311,
-    "artifact_id": 17913406132,
+    "run_id": 53118489186,
+    "artifact_id": 18393103808,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -281566,23 +281585,23 @@
     "failures": [
      {
       "stage": "part-quality",
-      "reason": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 45, \"quote\": \"我这汉汉江呃，他他儿子告诉我：要多活。\", \"suspect_quote\": \"汉江呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“汉江”为地理名词，此处语境明显指代人名或特定称呼，属严重识别污染；“呃”为填充词不应保留。\"}, {\"sentence_id\": 52, \"quote\": \"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"suspect_quote\": \"陈寅\", \"kind\": \"unintelligible_term\", \"reason\": \"“陈寅”"
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：回答从判断到理由完整展开，最后以'七十八岁以上的人，每次每活半年，都是用的药，比前一几十年都用得多'收束，自然结束。；原文问题：[[\"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"'改变不了陈寅的'中'陈寅的'语义不明，可能为'陈旧的'或其他同音词，影响理解。\"], [\"我这汉汉江呃，他他儿子告诉我：要多活。\", \"'我这汉汉江呃'语义不明，无法确定所指实体或表达，影响理解。\"]]"
      },
      {
       "stage": "part-quality",
-      "reason": "成片动态窗口目标人物不足5/6帧：3/6"
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（句7）有理由支撑（句8-11以员工为例说明），结论（句18-20）自然收束主题，表达完整。；原文问题：[[\"他不明白这个人的这个这个真正确实是。\", \"'他不明白这个人的这个这个真正确实是'句子结构不完整，语义模糊，无法确定所指对象和完整意思，可能影响理解。\"]]"
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 51948207311,
-    "artifact_id": 17913406132,
+    "run_id": 53118489186,
+    "artifact_id": 18393103808,
     "name": "production-reject-ly-asr-815eae3a58df-2",
     "retained": true
    },
-   "last_error": "原始ASR存在影响理解的疑点，禁止猜改后发布：[{\"sentence_id\": 45, \"quote\": \"我这汉汉江呃，他他儿子告诉我：要多活。\", \"suspect_quote\": \"汉江呃\", \"kind\": \"unintelligible_term\", \"reason\": \"“汉江”为地理名词，此处语境明显指代人名或特定称呼，属严重识别污染；“呃”为填充词不应保留。\"}, {\"sentence_id\": 52, \"quote\": \"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"suspect_quote\": \"陈寅\", \"kind\": \"unintelligible_term\", \"reason\": \"“陈寅”非已知人物或概念，结合上下文“改变不了”，应为语音识别错误导致的无意义专名。\"}]",
-   "source_quality_rejected": false,
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：回答从判断到理由完整展开，最后以'七十八岁以上的人，每次每活半年，都是用的药，比前一几十年都用得多'收束，自然结束。；原文问题：[[\"嗯，嗯，但是没有办法，这个也是改变不了陈寅的是不是？\", \"'改变不了陈寅的'中'陈寅的'语义不明，可能为'陈旧的'或其他同音词，影响理解。\"], [\"我这汉汉江呃，他他儿子告诉我：要多活。\", \"'我这汉汉江呃'语义不明，无法确定所指实体或表达，影响理解。\"]]",
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "transcript-review-model-v3": {
@@ -281620,8 +281639,8 @@
    "publish_time": "2024-07-05T12:26:11+00:00",
    "production_failure_summary": {
     "slug": "ly-1228-fe9b24",
-    "run_id": 52353413676,
-    "artifact_id": 18073673493,
+    "run_id": 53118526771,
+    "artifact_id": 18393655704,
     "accepted": 0,
     "source_context": {
      "passed": true,
@@ -281641,15 +281660,15 @@
      }
     ]
    },
-   "failed": false,
+   "failed": true,
    "failure_evidence": {
-    "run_id": 52353413676,
-    "artifact_id": 18073673493,
+    "run_id": 53118526771,
+    "artifact_id": 18393655704,
     "name": "production-reject-ly-1228-fe9b24",
     "retained": true
    },
    "last_error": "原文中未找到满足20秒且起止边界明确的连续候选；需核对边界或换源，重复模型请求无助于恢复",
-   "source_quality_rejected": false,
+   "source_quality_rejected": true,
    "failure_stage": "editorial-or-render",
    "automatic_rule_recoveries": {
     "automatic-source-context-v10": {
@@ -281693,23 +281712,41 @@
    "spoken_discovery_only": true,
    "production_failure_summary": {
     "slug": "ly-spoken-f6c53fdb102c209c",
-    "run_id": 53114866614,
-    "artifact_id": 18392236133,
+    "run_id": 53118555279,
+    "artifact_id": 18392693743,
     "accepted": 0,
-    "source_context": null,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "f8bba92c4d2c95cdbbf70e073fedd50a514b183129282b395e91d69b6166839c",
+     "duration_sec": 2775.17,
+     "resolution": {
+      "width": 1302,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5381891834512284"
+    },
     "failures": [
      {
-      "stage": "workflow-runtime",
-      "reason": "工作流步骤失败，未形成素材不合格结论：render"
+      "stage": "editorial-selection",
+      "reason": "补选已完成评审，未发现有充分原话依据的独立故事"
      }
     ]
    },
    "source_check_report_id": 18392236133,
    "source_check_run_id": 53114866614,
-   "last_error": "工作流步骤失败，未形成素材不合格结论：render",
-   "failure_stage": "quality-service",
+   "last_error": "补选已完成评审，未发现有充分原话依据的独立故事",
+   "failure_stage": "editorial-or-render",
    "source_check_attempts": 1,
-   "production_dispatch_run_id": 53118555279
+   "production_dispatch_run_id": 53118555279,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53118555279,
+    "artifact_id": 18392693743,
+    "name": "production-reject-ly-spoken-f6c53fdb102c209c",
+    "retained": true
+   },
+   "source_quality_rejected": true
   },
   {
    "key": "weibo_search:4725118837984498",
@@ -281733,7 +281770,17 @@
     "basis": "unknown"
    },
    "publish_time": "2022-01-13T10:06:22+08:00",
-   "production_dispatch_run_id": 53118578789
+   "production_dispatch_run_id": 53118578789,
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53118578789,
+    "artifact_id": 18393381793,
+    "name": "source-reject-ly-0101-fa0652",
+    "retained": true
+   },
+   "last_error": "清理后预计短边 414 < 480",
+   "source_quality_rejected": true,
+   "failure_stage": "source-quality"
   },
   {
    "video_id": "https://f.video.weibocdn.com/u0/2rVzr63Ggx08ydNH2Sve01041206SnOJ0E030.mp4",
@@ -281802,7 +281849,40 @@
     "recheck_run_id": 53113948624
    },
    "gap_review_revision": 1,
-   "production_dispatch_run_id": 53119200173
+   "production_dispatch_run_id": 53119200173,
+   "production_failure_summary": {
+    "slug": "ly-story-gap-bb03e2afd6851c",
+    "run_id": 53119200173,
+    "artifact_id": 18392799492,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "ed600daeab6ebbf437b10c9563505d356da74beb31b151066eadfd3e81ec79dc",
+     "duration_sec": 1808.57,
+     "resolution": {
+      "width": 1484,
+      "height": 720,
+      "short_edge": 720
+     },
+     "source_url": "https://m.weibo.cn/detail/5306864352628541"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（回应开投顾业务）有理由支撑（以前没资格、资格要求三个基金经理、当时只挂一个所以赶紧补），最后一句以具体行动自然收束，构成完整表达。；原文问题：[[\"还有那个资格要求，三个有几个三，要三个基金经理。\", \"「三个有几个三」表述混乱，可能是「三个有几个？三」或口吃重复，具体数字含义存在听音歧义，但不影响整体理解（核心是要求三个基金经理）。\"], [\"那时候我们我们时间是够了，但是当时基金经理就挂了我一个，我就赶紧多弄几个基基金。\", \"「基基金」可能是「基金」的口吃重复，不影响理解。\"]]"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53119200173,
+    "artifact_id": 18392799492,
+    "name": "production-reject-ly-story-gap-bb03e2afd6851c",
+    "retained": true
+   },
+   "last_error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（回应开投顾业务）有理由支撑（以前没资格、资格要求三个基金经理、当时只挂一个所以赶紧补），最后一句以具体行动自然收束，构成完整表达。；原文问题：[[\"还有那个资格要求，三个有几个三，要三个基金经理。\", \"「三个有几个三」表述混乱，可能是「三个有几个？三」或口吃重复，具体数字含义存在听音歧义，但不影响整体理解（核心是要求三个基金经理）。\"], [\"那时候我们我们时间是够了，但是当时基金经理就挂了我一个，我就赶紧多弄几个基基金。\", \"「基基金」可能是「基金」的口吃重复，不影响理解。\"]]",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "https://f.video.weibocdn.com/o0/e0vYNGUUlx08zjTOvd5K0104120sAlgo0E0b0.mp4",
@@ -281898,7 +281978,40 @@
     "recheck_run_id": 53113912419
    },
    "gap_review_revision": 1,
-   "production_dispatch_run_id": 53120210962
+   "production_dispatch_run_id": 53120210962,
+   "production_failure_summary": {
+    "slug": "ly-story-gap-3206817f5e7771",
+    "run_id": 53120210962,
+    "artifact_id": 18394497326,
+    "accepted": 0,
+    "source_context": {
+     "passed": true,
+     "source_sha256": "1cbc9f1f4f256bec57fc1afbc3edd5381428dccf9d6ea76db1406fad7707f5a2",
+     "duration_sec": 3266.35,
+     "resolution": {
+      "width": 1916,
+      "height": 1080,
+      "short_edge": 1080
+     },
+     "source_url": "https://m.weibo.cn/detail/5322438892060895"
+    },
+    "failures": [
+     {
+      "stage": "part-quality",
+      "reason": "整段取景预检：源 1508.93s，原始画面不足以保留完整人脸及头顶余量"
+     }
+    ]
+   },
+   "failed": true,
+   "failure_evidence": {
+    "run_id": 53120210962,
+    "artifact_id": 18394497326,
+    "name": "production-reject-ly-story-gap-3206817f5e7771",
+    "retained": true
+   },
+   "last_error": "整段取景预检：源 1508.93s，原始画面不足以保留完整人脸及头顶余量",
+   "source_quality_rejected": true,
+   "failure_stage": "editorial-or-render"
   },
   {
    "video_id": "BV1GZCwzWEof:p2",
@@ -455785,6 +455898,48 @@
    "key": "ly-asr-9fa1721be684-1",
    "video_id": "https://f.video.weibocdn.com/o0/KHeJGM5llx08tmHFlrdK0104120hfVhx0E070.mp4",
    "ts": 1798795121,
+   "error": "命中历史、库存或同批重复"
+  },
+  {
+   "slug": "ly-story-gap-3206817f5e7771",
+   "key": "ly-story-gap-3206817f5e7771",
+   "video_id": "https://f.video.weibocdn.com/o0/e0vYNGUUlx08zjTOvd5K0104120sAlgo0E0b0.mp4",
+   "ts": 1798798330,
+   "error": "整段取景预检：源 1508.93s，原始画面不足以保留完整人脸及头顶余量"
+  },
+  {
+   "slug": "ly-story-gap-bb03e2afd6851c",
+   "key": "ly-story-gap-bb03e2afd6851c",
+   "video_id": "https://f.video.weibocdn.com/u0/2rVzr63Ggx08ydNH2Sve01041206SnOJ0E030.mp4",
+   "ts": 1798798331,
+   "error": "原话存在影响观点的识别歧义，须听辨或更换素材；完整性理由：观点（回应开投顾业务）有理由支撑（以前没资格、资格要求三个基金经理、当时只挂一个所以赶紧补），最后一句以具体行动自然收束，构成完整表达。；原文问题：[[\"还有那个资格要求，三个有几个三，要三个基金经理。\", \"「三个有几个三」表述混乱，可能是「三个有几个？三」或口吃重复，具体数字含义存在听音歧义，但不影响整体理解（核心是要求三个基金经理）。\"], [\"那时候我们我们时间是够了，但是当时基金经理就挂了我一个，我就赶紧多弄几个基基金。\", \"「基基金」可能是「基金」的口吃重复，不影响理解。\"]]"
+  },
+  {
+   "slug": "ly-0101-fa0652",
+   "key": "weibo_search:4725118837984498",
+   "video_id": "https://f.video.weibocdn.com/u0/L2fUO7I7gx07SVjnWHuw01041201DGvY0E010.mp4",
+   "ts": 1798798331,
+   "error": "清理后预计短边 414 < 480"
+  },
+  {
+   "slug": "ly-spoken-f6c53fdb102c209c",
+   "key": "ly-spoken-f6c53fdb102c209c",
+   "video_id": "https://f.video.weibocdn.com/u0/RmyIADbJgx08xwNMNAla01041208D2Um0E040.mp4",
+   "ts": 1798798332,
+   "error": "补选已完成评审，未发现有充分原话依据的独立故事"
+  },
+  {
+   "slug": "ly-asr-c2f56ad73a5e-3",
+   "key": "ly-asr-c2f56ad73a5e-3",
+   "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
+   "ts": 1798798333,
+   "error": "命中历史、库存或同批重复"
+  },
+  {
+   "slug": "ly-asr-c2f56ad73a5e-1",
+   "key": "ly-asr-c2f56ad73a5e-1",
+   "video_id": "https://f.video.weibocdn.com/JHko1JdXlx07L8jtYdiE0104120q6foa0E0a0.mp4",
+   "ts": 1798798334,
    "error": "命中历史、库存或同批重复"
   }
  ],
