@@ -53,6 +53,9 @@ def main():
     p.add_argument('--profile', required=True)
     p.add_argument('--workspace',type=Path,required=True)
     p.add_argument('--limit',type=int,default=4)
+    p.add_argument('--target',type=int,default=10000,help='Unique verified parent-video target, not index leads')
+    p.add_argument('--index-file',type=Path,help='Import public search references only, offline; never admit them as native seeds')
+    p.add_argument('--stage-bili-index',action='store_true',help='Stage offline leads for later permitted exact checks; no provider request')
     p.add_argument('--live',action='store_true',help='Execute bounded native Bilibili metadata requests; Weibo requires a separately permitted session')
     p.add_argument('--local-video',type=Path,help='Explicitly permitted local source file')
     p.add_argument('--evidence',type=Path,help='Profile/SHA/acquisition/permission evidence JSON')
@@ -61,6 +64,10 @@ def main():
     a=p.parse_args()
     if bool(a.local_video)!=bool(a.evidence) or (a.execute and not a.local_video) or (a.live and a.local_video):
         p.error('local video and evidence must be paired; no simultaneous provider or render without source')
+    if not 1<=a.target<=20000:
+        p.error('review target 1..20000')
+    if (a.index_file or a.stage_bili_index) and (a.local_video or a.live):
+        p.error('index import is a separate offline operation')
     if not 1<=a.limit<=16:
         p.error('review limit 1..16')
     profile=load_source_profile(a.profile)
@@ -72,12 +79,29 @@ def main():
         receipt=run_media_review(base,a.local_video,json.loads(a.evidence.read_text()),profile,a.episodes,execute=a.execute)
         print(json.dumps(receipt,ensure_ascii=False))
         return
+    from source_profile_index import import_index,index_summary,stage_bilibili
+    from seed_campaign import census
+    if a.index_file or a.stage_bili_index:
+        if a.index_file and (a.index_file.is_symlink() or not a.index_file.is_file() or a.index_file.stat().st_size>20000000):
+            p.error('invalid index file')
+        report=import_index(base,profile,json.loads(a.index_file.read_text())) if a.index_file else index_summary(base,profile)
+        if a.stage_bili_index:
+            report.update(stage_bilibili(base,profile))
+        verified=census(base,profile=profile)
+        result={'profile':profile.id,'target':a.target,'verified_seed_census':verified,
+                'remaining_to_target':max(0,a.target-verified['total']),
+                'accepted_mp4_count':0,'rights_approved_count':0,'production_dispatch':False,**report}
+        write_json(base/'index_import_report.json',result)
+        print(json.dumps(result,ensure_ascii=False))
+        return
     if not a.live:
         print(json.dumps({'profile':profile.id,'preview_queries':list(discovery_queries(
             None,True,state={},profile=profile)), 'media_verified':False,
             'production_dispatch':False},ensure_ascii=False))
         return
-    report=run(base,target=10000,limit=a.limit,profile=profile)
+    report=run(base,target=a.target,limit=a.limit,profile=profile)
+    report.update(index_summary(base,profile))
+    report['remaining_to_target']=max(0,a.target-report['after']['total'])
     write_json(base/'seed_growth_report.json',report)
     print(json.dumps(report,ensure_ascii=False))
 

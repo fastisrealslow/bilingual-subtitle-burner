@@ -86,3 +86,39 @@ unchanged; only shared local media checks are available for it in review.
 Four real new Munger outputs still require a permitted long original recording
 and an authorized model runtime. The review path never fetches or extracts
 blocked footage from a media page.
+
+### Seed scale and index backlog (phase five)
+
+The review CLI now takes `--target 20000` without changing production limits.
+Munger's event-year/category queries cover 1994–2023 Berkshire meetings,
+Daily Journal meetings, named interviews and investment themes (266 distinct
+query strings). Search capacity is not the same as distinct verified seeds.
+
+The isolated public-index import preserves research leads keyed by exact
+platform parent ID or official chapter URL. Query variations, Bilibili parts,
+tracking parameters and repeated imports cannot inflate the index. A lead
+never enters the verified native seed census or media inventory, regardless
+of approval-looking input fields. No provider request is made by import.
+
+```sh
+python linyuan/source_profile_review.py --profile munger \
+  --workspace /tmp/munger-review --target 20000 \
+  --index-file docs/munger-public-index-leads-20270102.json
+```
+
+Real public-index search on 2027-01-02 found 147 filtered video URLs.
+Against retained earlier exact video references, 112 are newly indexed.
+The union is 169 leads (93 Bilibili, 28 CNBC archive, 20 YouTube, 18 Douyin,
+10 Haokan). These are platform identities, not deduplicated original footage
+or confirmed speaker identity. The offline import admitted 169 references,
+zero verified seeds or media, and a repeated import added zero.
+Provider restrictions have not been retried or bypassed. Once independently
+permitted metadata access is restored, the native exact identifier/author/
+duration verifier must independently admit each source before it counts
+towards 20,000. No assurance that 20,000 distinct eligible parent videos
+actually exist; the target is an aspiration, not claimed inventory.
+
+`--stage-bili-index` stages 93 of those references into the existing Bilibili
+exact-metadata pending queue offline. Existing pending records and cooldowns
+are preserved. It makes zero provider requests; live verification is a
+separate operation subject to provider access and restriction handling.
