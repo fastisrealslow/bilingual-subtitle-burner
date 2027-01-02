@@ -1,4 +1,4 @@
-"""Run the native Bilibili seed-growth engine in a separate review catalogue.
+"""Run the native seed-pool engine in a separate review catalogue.
 
 Never dispatches production, changes main inventory, or downloads videos.
 Only exact metadata and independent candidate identities are recorded.
@@ -9,7 +9,8 @@ from pathlib import Path
 import sqlite3
 
 from source_profile import ROOT, load_source_profile, require_review_workspace
-from seed_growth import discovery_queries, run
+from seed_growth import discovery_queries
+from seed_pool_growth import run
 from batch_delivery import write_json
 
 
@@ -39,7 +40,7 @@ def main():
     p.add_argument('--profile', required=True)
     p.add_argument('--workspace',type=Path,required=True)
     p.add_argument('--limit',type=int,default=4)
-    p.add_argument('--live',action='store_true',help='Execute bounded native metadata requests')
+    p.add_argument('--live',action='store_true',help='Execute bounded native Bilibili metadata requests; Weibo requires a separately permitted session')
     a=p.parse_args()
     if not 1<=a.limit<=16:
         p.error('review limit 1..16')

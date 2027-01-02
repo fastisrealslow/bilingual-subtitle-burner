@@ -117,9 +117,9 @@ WEIBO_INTERVIEWS = (
 ) + tuple(f'{year}年 {kind}' for kind in ('采访','演讲','访谈') for year in range(2006,2027))
 
 
-def publisher_video_tags(evidence):
+def publisher_video_tags(evidence, *, profile=None):
     """Find exact publisher hashtags repeated on distinct verified videos."""
-    known = {tag.casefold() for tag in (*WEIBO_TOPICS, *WEIBO_ARCHIVES, '#林园#')}
+    known = {tag.casefold() for tag in ((*profile.queries, *profile.archive_queries, '#'+profile.display_name+'#') if profile else (*WEIBO_TOPICS, *WEIBO_ARCHIVES, '#林园#'))}
     parents = {}
     for row in evidence:
         name = (row.get('author') or '').strip()
@@ -157,10 +157,10 @@ def event_video_tags(evidence):
                         key=lambda tag: (-len(durations[tag]), tag))[:6])
 
 
-def shared_video_topics(evidence):
+def shared_video_topics(evidence, *, profile=None):
     """Only learn search terms from multiple authors with distinct video IDs."""
     authors, parents, labels = {}, {}, {}
-    reserved = set(WEIBO_TOPICS) | set(WEIBO_ARCHIVES) | {'#林园#'}
+    reserved = (set(profile.queries) | set(profile.archive_queries) | {'#'+profile.display_name+'#'}) if profile else set(WEIBO_TOPICS) | set(WEIBO_ARCHIVES) | {'#林园#'}
     reserved = {tag.casefold() for tag in reserved}
     for row in evidence:
         author = (row.get('author') or '').strip()
@@ -169,7 +169,7 @@ def shared_video_topics(evidence):
             continue
         for tag in re.findall(r'#[a-zA-Z0-9一-龥]{2,16}#', row.get('title') or ''):
             tag = labels.setdefault(tag.casefold(), tag)
-            if tag.casefold() in reserved or not re.search(r'林园|投资|财经|股|债|基金|茅台|医药|巴菲特|白酒|老龄化|雪球|复利|段永平|财商', tag):
+            if tag.casefold() in reserved or not (profile.title_allowed(tag) or re.search(r'投资|财经|股|债|基金|复利|价值|财商',tag) if profile else re.search(r'林园|投资|财经|股|债|基金|茅台|医药|巴菲特|白酒|老龄化|雪球|复利|段永平|财商', tag)):
                 continue
             authors.setdefault(tag, set()).add(author)
             parents.setdefault(tag, set()).add(parent)
@@ -177,31 +177,36 @@ def shared_video_topics(evidence):
                   key=lambda tag: (-len(authors[tag]), -len(parents[tag]), tag))[:32]
 
 
-def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
+def search_weibo_topics(request, xsrf, path, state, report, evidence=(), *, profile=None):
     from urllib.parse import quote
     source = monitor.WeiboSearchSource({}, {})
+    topics = profile.queries if profile else WEIBO_TOPICS
+    core_archives = profile.archive_queries if profile else WEIBO_ARCHIVES
+    interviews = profile.interview_queries if profile else WEIBO_INTERVIEWS
+    extras = profile.broad_archive_queries if profile else WEIBO_EXTRA_ARCHIVES
+    options = dict(profile=profile) if profile else {}
     pages = state.setdefault('topic_pages', {})
     rows = []
     recover = state.get('topic_no_new') is True
     # Spend one slot on the next page of a productive query. Keep the
     # first rotating slot so that other topics cannot starve.
     follow = state.pop('topic_followup', None)
-    if not recover and follow in WEIBO_TOPICS and pages.get(follow, 1) > 1:
-        rotation = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 2, state=state)
+    if not recover and follow in topics and pages.get(follow, 1) > 1:
+        rotation = rotating_batch('topic_rotation', topics, path, 2, state=state)
         first = next(rotation)
         ordinary = (first, follow if first != follow else next(rotation))
         report['followup_query'] = follow
-    elif not recover and not state.get('shared_tag_skip') and (tags := shared_video_topics(evidence)):
+    elif not recover and not state.get('shared_tag_skip') and (tags := shared_video_topics(evidence, **options)):
         # Keep both archive slots and the ordinary rotation. Never displace
         # dated interviews after dry rounds or a productive follow-up.
         tag = next(rotating_batch('shared_tag_rotation', tags, path, 1, state=state))
         report['shared_tag'] = tag
         state['shared_tag_skip'] = 3
-        ordinary = chain(rotating_batch('topic_rotation', WEIBO_TOPICS, path, 1, state=state), (tag,))
+        ordinary = chain(rotating_batch('topic_rotation', topics, path, 1, state=state), (tag,))
     else:
         if not recover and state.get('shared_tag_skip'):
             state['shared_tag_skip'] -= 1
-        ordinary = rotating_batch('topic_rotation', WEIBO_TOPICS, path, 1 if recover else 2, state=state)
+        ordinary = rotating_batch('topic_rotation', topics, path, 1 if recover else 2, state=state)
     if recover:
         # Alternate a dated interview with a tag observed on distinct long
         # videos from multiple publishers. Only borrow the dry search slot.
@@ -212,21 +217,21 @@ def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
             if type(row.get('duration_sec')) in (int, float)
             and 900 <= row['duration_sec'] <= 5400
             and not WEIBO_AUDIO.search(row.get('title') or '')
-        ]) if use_tag else []
+        ], **options) if use_tag else []
         if tags:
             tag = next(rotating_batch('long_tag_rotation', tags, path, 1, state=state))
             report['long_video_tag'] = tag
             ordinary = chain(ordinary, (tag,))
         else:
-            ordinary = chain(ordinary, rotating_batch('interview_rotation', WEIBO_INTERVIEWS,
+            ordinary = chain(ordinary, rotating_batch('interview_rotation', interviews,
                                                       path, 1, state=state))
     # Share the existing two archive slots. A publisher tag already
     # selected by another lane must not advance two pages in one pass.
     ordinary = tuple(ordinary)
     # Keep small catalogues on the short cycle through the core eight.
-    extra_tags = WEIBO_EXTRA_ARCHIVES if len(evidence) >= 500 else ()
+    extra_tags = extras if len(evidence) >= 500 else ()
     archive_tags = tuple(dict.fromkeys(
-        tag for tag in (*WEIBO_ARCHIVES, *extra_tags, *publisher_video_tags(evidence), *event_video_tags(evidence))
+        tag for tag in (*core_archives, *extra_tags, *publisher_video_tags(evidence, **options), *event_video_tags(evidence))
         if tag not in ordinary))
     archives = rotating_batch('archive_rotation', archive_tags, path, 2, state=state)
     # One rotating archive slot always survives. A second slot can follow
@@ -237,10 +242,10 @@ def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
         archives = (first, repeat_tag if first != repeat_tag else next(archives))
         report['archive_followup_query'] = repeat_tag
     for word in chain(ordinary, archives):
-        if word in WEIBO_INTERVIEWS:
+        if word in interviews:
             report['interview_query'] = word
         page = pages.get(word, 1)
-        query = quote('林园 ' + word)
+        query = quote((word if profile.title_allowed(word) else profile.display_name + ' ' + word) if profile else '林园 ' + word)
         url = f'https://weibo.com/ajax/statuses/search?q={query}&page={page}&hasvideo=1'
         headers = {'Accept':'application/json', 'X-XSRF-TOKEN':xsrf,
                    'X-Requested-With':'XMLHttpRequest','Referer':'https://s.weibo.com/weibo?q='+query}
@@ -248,7 +253,7 @@ def search_weibo_topics(request, xsrf, path, state, report, evidence=()):
         batch = result.get('statuses')
         if not isinstance(batch, list):
             raise ValueError('Search metadata unavailable')
-        items = list(source._items(batch))
+        items = list(source._items(batch, **options))
         for item in items:
             item['_query_word'] = word
         rows.extend(items)
@@ -292,7 +297,7 @@ def weibo_speaker(text):
     return '林园' in cleaned and fc.title_has_target_speaker(text)
 
 
-def weibo_leads(base, fresh=()):
+def weibo_leads(base, fresh=(), *, profile=None):
     """Cached search rows are discovery only; forwarding mentions are not identity."""
     from fc import index as fc
     data = json.loads((base / 'weibo_seeds.json').read_text())
@@ -318,12 +323,12 @@ def weibo_leads(base, fresh=()):
             duration = monitor.duration_seconds(extra.get('duration'))
             if (not re.fullmatch(r'\d{10,25}', mid) or mid in existing | research
                     or not extra.get('has_video') or not eligible_duration(duration)
-                    or not weibo_speaker(own_text)
-                    or fc.NOISE.search(title) or fc.AI_NOISE.search(title) or NO_MEDIA.search(title)
+                    or not (profile.speaker_title_hint(own_text) if profile else weibo_speaker(own_text))
+                    or (not profile.title_allowed(title) if profile else fc.NOISE.search(title) or fc.AI_NOISE.search(title) or NO_MEDIA.search(title))
                     or WEIBO_AUDIO.search(title) or held_programme_hint(title)
                     or extra.get('source_role') in {'reference', 'catalog_only'}
                     or extra.get('direct_dispatch') is False or extra.get('reuse_hold_reason')
-                    or row['author'] in {'', '园园滚雪球', '园来滚雪球'}):
+                    or (not profile.author_allowed(row['author']) if profile else row['author'] in {'', '园园滚雪球', '园来滚雪球'})):
                 continue
             leads[mid] = dict(mid=mid, title=title, duration=duration, author=row['author'],
                 cached_video_identity_sha256=video_path_hash(extra.get('video_url')) or extra.get('path_hash'),
@@ -333,7 +338,7 @@ def weibo_leads(base, fresh=()):
     return sorted(leads.values(), key=lambda r: (not 1200 <= r['duration'] <= 5400, -r['duration'], r['mid']))
 
 
-def verify_weibo(lead, request, xsrf):
+def verify_weibo(lead, request, xsrf, *, profile=None):
     from fc import index as fc
     from weibo_media import best_mp4
     mid = lead['mid']
@@ -351,9 +356,9 @@ def verify_weibo(lead, request, xsrf):
     media = page.get('media_info') or {}
     duration = monitor.duration_seconds(media.get('duration'))
     media_id = str(page.get('object_id') or media.get('object_id') or '')
-    checks = dict(known_author=bool(author and author not in {'园园滚雪球','园来滚雪球'}),
-        speaker_title=weibo_speaker(own_text),
-        relevant_live_title=not bool(fc.NOISE.search(text) or fc.AI_NOISE.search(text) or NO_MEDIA.search(text) or WEIBO_AUDIO.search(text)),
+    checks = dict(known_author=profile.author_allowed(author) if profile else bool(author and author not in {'园园滚雪球','园来滚雪球'}),
+        speaker_title=profile.speaker_title_hint(own_text) if profile else weibo_speaker(own_text),
+        relevant_live_title=(profile.title_allowed(text) and not WEIBO_AUDIO.search(text)) if profile else not bool(fc.NOISE.search(text) or fc.AI_NOISE.search(text) or NO_MEDIA.search(text) or WEIBO_AUDIO.search(text)),
         programme_not_held=not held_programme_hint(text),eligible_duration=eligible_duration(duration),
         public_video_present=bool(best_mp4(media)),stable_video_identity=bool(re.fullmatch(r'\d{4}:\d{10,25}',media_id)))
     if not all(checks.values()):
@@ -368,7 +373,8 @@ def verify_weibo(lead, request, xsrf):
         video_identity_sha256=video_path_hash(best_mp4(media)),
         metadata_provenance='weibo_public_exact_post_video_identity',
         checked_at=datetime.now(timezone.utc).isoformat(), media_verified=False,
-        editorial_approved=False, rights_status='not_determined')
+        editorial_approved=False, rights_status='not_determined',
+        **(dict(profile=profile.id,source_role='catalog_only',direct_dispatch=False) if profile else {}))
 
 
 def missing_duration_headlines(base):
@@ -509,12 +515,23 @@ def distinct_video_leads(rows):
         yield row
 
 
-def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
+def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None, profile=None):
     from batch_delivery import write_json
     base = Path(base)
+    if profile:
+        from source_profile import require_review_workspace
+        base = require_review_workspace(base,profile)
+        if session is None:
+            raise ValueError('explicit permitted review session required; no automatic visitor fallback')
+    options = dict(profile=profile) if profile else {}
+    topics = profile.queries if profile else WEIBO_TOPICS
+    core_archives = profile.archive_queries if profile else WEIBO_ARCHIVES
+    extras = profile.broad_archive_queries if profile else WEIBO_EXTRA_ARCHIVES
     before = census(base)
     report = dict(provider='weibo', target=target, before=before['total'], added_count=0,
         accepted_mp4_count=0, rights_approved_count=0, production_dispatch=False, errors=[])
+    if profile:
+        report['profile']=profile.id
     if before['total'] >= target:
         return report
     path = base / '.automation/seed_pool_growth_scan.json'
@@ -571,10 +588,10 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         mid=r['mid'], duration=r['duration'], has_video=True,
         video_object_id=r.get('cached_video_object_id'),
         path_hash=r.get('cached_video_identity_sha256')))) for r in pending]
-    if len(list(distinct_video_leads(pending))) < 48 and os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1':
+    if len(list(distinct_video_leads(pending))) < 48 and (profile or os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1'):
         try:
             connection = (session or monitor.WeiboSearchSource({}, {})._visitor_session)()
-            searched = search_weibo_topics(*connection, path, state, report, evidence)
+            searched = search_weibo_topics(*connection, path, state, report, evidence, **options)
             fresh.extend(searched)
         except Exception as exc:
             report['errors'].append(dict(stage='topic_search',error=type(exc).__name__))
@@ -582,7 +599,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
             write_json(path, state)
             return report
         write_json(path, state)
-    discovered = weibo_leads(base, fresh)
+    discovered = weibo_leads(base, fresh, **options)
     # These hints may only exclude a video already in the catalogue. Every
     # unseen identity still needs a fresh exact lookup before it can be added.
     duplicates=[lead for lead in discovered if (
@@ -642,7 +659,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         report['exact_checks'] += 1
         report['long_checks'] = report.get('long_checks',0)+int(lead['duration']>=900)
         try:
-            row = verify_weibo(lead, request, xsrf)
+            row = verify_weibo(lead, request, xsrf, **options)
             if (row['mid'] in ids or row['source_parent_id'] in parent_ids
                     or row['video_identity_sha256'] in seen_media or similar_programme(row, programmes)
                     or (row['duration_sec'] >= 900 and distinct_headline(row['title']) in unknown_duration_titles)
@@ -702,10 +719,10 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
         for item in searched:
             word = item.get('_query_word')
             mid = str(json.loads(item['extra'])['mid'])
-            if word in (*WEIBO_ARCHIVES, *WEIBO_EXTRA_ARCHIVES) and mid in accepted:
+            if word in (*core_archives, *extras) and mid in accepted:
                 accepted.remove(mid)
                 archive_hits[word] = archive_hits.get(word, 0) + 1
-            elif word in WEIBO_TOPICS and mid in accepted:
+            elif word in topics and mid in accepted:
                 accepted.remove(mid)
                 hits[word] = hits.get(word, 0) + 1
                 if mid in long_ids and re.search('访谈|专访|采访|实录|问答|演讲|回放|对话|视频大赛', word):
@@ -727,9 +744,29 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None):
     return report
 
 
-def run(base=BASE, *, target=TARGET, limit=48):
+def run(base=BASE, *, target=TARGET, limit=48, profile=None, review_weibo_session=None):
     """Provider cooldowns stay independent; the six-worker producer is untouched."""
     base = Path(base)
+    if profile:
+        from source_profile import require_review_workspace
+        base = require_review_workspace(base, profile)
+        before = census(base)
+        providers = {}
+        for name, call in (
+            ('bilibili', lambda: bilibili.run(base,target=target,limit=limit,profile=profile)),
+            ('weibo', lambda: grow_weibo(base,target=target,limit=limit,session=review_weibo_session,profile=profile)
+             if review_weibo_session is not None else dict(added_count=0,status='review_access_not_configured')),
+        ):
+            try:
+                providers[name] = call()
+            except Exception as exc:
+                providers[name] = dict(added_count=0,error=type(exc).__name__)
+        after = census(base)
+        return dict(profile=profile.id,target=target,baseline=before,after=after,
+            added_count=after['total']-before['total'],providers=providers,
+            accepted_mp4_count=0,rights_approved_count=0,production_dispatch=False,
+            counting_policy='isolated_verified_metadata_only')
+
     before = census(base)
     providers = {}
     archive_deadline = time.monotonic() + 395

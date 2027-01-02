@@ -114,3 +114,61 @@ def test_review_rejects_production_credentials_even_before_requests(tmp_path,mon
     monkeypatch.setenv('BILIBILI_COOKIES','fixture-not-real')
     with pytest.raises(ValueError,match='production Bilibili cookies'):
         growth.run(base,profile=PROFILE)
+
+
+def test_weibo_profile_native_search_verify_and_durable_dedup(tmp_path,monkeypatch):
+    import seed_pool_growth as pool
+    base=initialize(tmp_path/'m',PROFILE)
+    monkeypatch.setattr(pool.time,'sleep',lambda _:None)
+    first='5355011066565501';wrong='5355011066565502'
+    calls=[]
+    def record(mid, title):
+        return dict(mid=mid,text_raw=title,user=dict(screen_name='访谈制作方'),
+            page_info=dict(object_id=f'1034:{mid}',media_info=dict(duration=1800,
+                 stream_url_hd=f'https://cdn.example.com/{mid}.mp4?Expires=1234567890')))
+    def request(url,headers):
+        p=urlsplit(url);args=parse_qs(p.query);calls.append((p.path,args))
+        if 'search' in p.path:
+            return json.dumps(dict(statuses=[record(first,'芒格 真实访谈'),record(wrong,'林园 真实访谈')]))
+        return json.dumps(dict(data=record(args['id'][0],'芒格 真实访谈')))
+    report=pool.grow_weibo(base,target=10,limit=4,session=lambda:(request,'synthetic-token'),profile=PROFILE)
+    assert report['added_count']==1 and report['added_mids']==[first]
+    assert report['accepted_mp4_count']==report['rights_approved_count']==0 and not report['production_dispatch']
+    data=json.loads((base/'weibo_seeds.json').read_text())
+    assert data['verified_sources'][0]['profile']=='munger'
+    assert data['verified_sources'][0]['direct_dispatch'] is False
+    assert not data['verified_sources'][0]['media_verified']
+    assert not any('cdn.example.com' in p.read_text() or 'synthetic-token' in p.read_text()
+                   for p in base.rglob('*.json'))
+    assert all(PROFILE.title_allowed(args['q'][0]) for path,args in calls if 'search' in path)
+    assert pool.grow_weibo(base,target=10,limit=4,session=lambda:(request,'synthetic-token'),profile=PROFILE)['added_count']==0
+
+
+def test_weibo_profile_requires_explicit_session_and_keeps_cooldown(tmp_path):
+    import seed_pool_growth as pool
+    base=initialize(tmp_path/'m',PROFILE)
+    with pytest.raises(ValueError,match='explicit permitted review session'):
+        pool.grow_weibo(base,profile=PROFILE)
+    calls=[]
+    def blocked(url,headers):
+        calls.append(url)
+        raise HTTPError(url,403,'restricted',{},None)
+    report=pool.grow_weibo(base,target=10,limit=4,session=lambda:(blocked,'fixture'),profile=PROFILE)
+    assert len(calls)==1 and not report['added_count']
+    again=pool.grow_weibo(base,target=10,limit=4,session=lambda:(blocked,'fixture'),profile=PROFILE)
+    assert len(calls)==1 and again['paused_until']>0
+
+
+def test_shared_pool_entry_reports_review_provider_without_session(tmp_path,monkeypatch):
+    import seed_pool_growth as pool
+    base=initialize(tmp_path/'m',PROFILE)
+    calls=[]
+    def blocked(url,**kw):
+        calls.append(url)
+        raise HTTPError(url,412,'restricted',{},None)
+    monkeypatch.setattr(seed_campaign,'metadata_session',lambda:blocked)
+    r=pool.run(base,profile=PROFILE,limit=4)
+    assert len(calls)==1 and r['providers']['bilibili']['verification_paused']
+    assert r['providers']['weibo']['status']=='review_access_not_configured'
+    assert r['profile']=='munger' and r['added_count']==0 and not r['production_dispatch']
+    assert r['accepted_mp4_count']==0
