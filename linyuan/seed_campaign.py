@@ -108,7 +108,7 @@ def metadata_session():
     return fetch
 
 
-def verify_seed(candidate, fetch=monitor.http_get, *, series_leads=None):
+def verify_seed(candidate, fetch=monitor.http_get, *, series_leads=None, profile=None):
     from fc import index as fc
     bvid = candidate['bvid']
     observation={}
@@ -121,27 +121,27 @@ def verify_seed(candidate, fetch=monitor.http_get, *, series_leads=None):
             raise ValueError('exact video metadata unavailable')
         title = data.get('title') or ''
         author = (data.get('owner') or {}).get('name') or ''
-        if ('林园' not in title or fc.NOISE.search(title) or fc.AI_NOISE.search(title)
-                or monitor.YicaiVideoSource.NOISE.search(title) or NO_MEDIA.search(title)):
+        if (not profile.title_allowed(title) if profile else ('林园' not in title or fc.NOISE.search(title) or fc.AI_NOISE.search(title)
+                or monitor.YicaiVideoSource.NOISE.search(title) or NO_MEDIA.search(title))):
             raise ValueError('unrelated or non-live title')
-        if (author in {'', '园园滚雪球', '园来滚雪球', '账号已注销', '已注销'}
-                or (data.get('owner') or {}).get('mid') in {1700344493, 275211725}):
+        if (not profile.author_allowed(author, (data.get('owner') or {}).get('mid')) if profile else (author in {'', '园园滚雪球', '园来滚雪球', '账号已注销', '已注销'}
+                or (data.get('owner') or {}).get('mid') in {1700344493, 275211725})):
             raise ValueError('unknown, reference-only or self publisher')
         source_pages = data.get('pages') or []
         pages = [dict(page=int(p['page']), cid=int(p['cid']),
                       duration=monitor.duration_seconds(p.get('duration')), title=p.get('part', ''))
                  for p in source_pages
                  if eligible_duration(monitor.duration_seconds(p.get('duration')), len(source_pages))
-                 and not NO_MEDIA.search(p.get('part') or '')]
+                 and not (profile.non_media(p.get('part') or '') if profile else NO_MEDIA.search(p.get('part') or ''))]
         if not pages or any(p['page'] < 1 or p['cid'] < 1 for p in pages):
             raise ValueError('no eligible real video pages')
         no_reprint = (data.get('rights') or {}).get('no_reprint')
-        target_evidence = fc.title_has_target_speaker(title)
-        dispatch = no_reprint != 1 and target_evidence
+        target_evidence = profile.speaker_title_hint(title) if profile else fc.title_has_target_speaker(title)
+        dispatch = profile is None and no_reprint != 1 and target_evidence
         if series_leads is not None and data.get('ugc_season'):
             from bilibili_series import episode_items
             try:
-                episodes = episode_items(data, monitor.duration_seconds, monitor.source_publish_time)
+                episodes = episode_items(data, monitor.duration_seconds, monitor.source_publish_time, **(dict(profile=profile) if profile else {}))
             except (AttributeError, TypeError, ValueError, OverflowError):
                 # A malformed optional playlist must not invalidate the exact parent.
                 episodes = []

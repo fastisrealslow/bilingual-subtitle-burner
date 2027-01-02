@@ -14,72 +14,22 @@ from seed_scan import rotating_batch
 from source_catalogue_duration import eligible_duration
 import inventory_targets
 
-QUERIES = ('林园 完整访谈', '林园 演讲', '林园 第一财经', '林园 腾讯财经',
-           '林园 私募排排网', '林园 北大', '林园 春瑜会客厅', '林园 红周刊',
-           '林园 央视', '林园 雪球嘉年华', '林园 财联社', '林园 凤凰论坛',
-           '林园 早年 经历 完整访谈', '林园 创业 经历 访谈',
-           '林园 第一笔钱 买房 访谈', '林园 茅台 可口可乐 投资 访谈',
-           '林园 实地调研 访谈', '林园 看走眼 亏损 访谈',
-           '林园 投资', '林园 医药', '林园 消费', '林园 可转债',
-           '林园 茅台', '林园 片仔癀', '林园 达仁堂', '林园 同仁堂',
-           '林园 白酒', '林园 苹果 腾讯', '林园 分红', '林园 垄断',
-           '林园 现金流', '林园 股东大会', '林园 牛市', '林园 熊市',
-           '林园 首席说', '林园 大道财经', '林园 证券时间',
-           '林园 中国经营者', '林园 财富非常道', '林园 资本人物',
-           '林园 投资者说', '林园 商业人生', '林园 微观世界',
-           '林园 会见财经界', '林园 华南农大', '林园 雪球 2017',
-           '林园 新浪财经 2020', '林园 2026', '林园 2025',
-           '林园 2024', '林园 2019', '林园 投资经历',
-           '林园 投资者交流', '林园 圆桌会议', '林园 投资讲座', '林园 申万宏源 全集')
+from source_profile import load_source_profile, require_review_workspace
 
-LONG_QUERIES=('林园 2026 完整访谈','林园 2025 完整访谈')+QUERIES[:18]+('林园 投资者交流 完整','林园 圆桌会议 完整',
-    '林园 投资讲座 全程','林园 申万宏源 全集',
-    '林园 大咖访谈 投资故事','林园投研 线下交流 记录')
+_DEFAULT_PROFILE = load_source_profile('linyuan')
+QUERIES = _DEFAULT_PROFILE.queries
+LONG_QUERIES = _DEFAULT_PROFILE.long_queries
+ARCHIVE_QUERIES = _DEFAULT_PROFILE.archive_queries
+INTERVIEW_QUERIES = _DEFAULT_PROFILE.interview_queries
+BROAD_ARCHIVE_QUERIES = _DEFAULT_PROFILE.broad_archive_queries
 
 
-ARCHIVE_QUERIES = tuple('林园 ' + topic for topic in (
-    '港股', '可转债投资', '市场估值', '牙科', '人口老龄化', '白酒投资',
-    '大牛市', '满仓', '股息率', '现金分红', '市盈率', '低估值',
-    '嘴巴', '三大病', '糖尿病', '高血压', '心脑血管', '中药',
-    '投资逻辑', '医药股', '消费股', '股市行情', '选股', '投资机会',
-    '股神', '八千元', '深圳', '深发展', '招股说明书', '调研',
-    '贵州茅台', '五粮液', '伊利', '东阿阿胶', '云南白药', '招商银行',
-    '投资人交流会', '私募峰会', '投资策略会', '直播回放', '路演', '现场问答',
-    '投资者提问', '现场交流', '采访', '对话', '股东会', '演讲实录',
-    '投资心得', '投资风险', '长期持有', '价值投资', '资产配置', '复利',
-    '2015', '2016', '2017', '2018', '2020', '2021', '2022', '2023',
-    '牛市初期', '改变命运', '年轻人', '确定性', '炒股秘籍', '科技股',
-    '财务指标', '垄断企业', '好公司', '赚钱机器', '创新药', '医药行业',
-    '泡沫', '竞争格局', '原始观点', '早期采访', '估值体系', '可转债组合',
-    '港股通', '现金流折现', '分红再投资', '行业龙头', '牙科医院', '老登股',
-    '长期复利', '风险控制', '巴菲特', '能力圈', '片仔癀股东大会', '北大演讲',
-))
-
-
-INTERVIEW_QUERIES = tuple('林园 ' + topic for topic in (
-    '股东大会 交流', '私募峰会 现场', '红周刊 专访', '凤凰财经 对话',
-    '股民 提问', '机构 交流会', '大学 演讲', '实地调研 采访',
-    '第一财经 访谈', '投资策略会 问答', '股东 现场提问', '私募排排网 直播',
-    '访谈 2020', '对话 2021', '交流 2022', '采访 2023', '访谈 2024',
-    '论坛 2025', '采访 2026', '茅台 股东 发言',
-))
-
-
-# Common words in admitted titles that get crowded out by narrow phrases
-# ("选股" and "选股策略" can return very different result sets).
-BROAD_ARCHIVE_QUERIES = tuple('林园 ' + topic for topic in (
-    '行业', '赚钱', '风险', '公司', '股票', '市场', '未来', '股市', '机会',
-    '持有', '价值', '访谈', '专访', '分享', '龙头', '经济', '直播',
-    '炒股', '看好', '股东', '买入', '估值', '投资理念', '资产', '投资者',
-    '不卖', '逻辑', '便宜', '股票投资', '股价', '投资策略', '生意',
-    '持仓', '认知', '股民', '行情', '散户', '投资方法', '财富', '投资人',
-))
-
-
-def archive_batch(path, state, limit, *, broaden=False):
+def archive_batch(path, state, limit, *, broaden=False, profile=None):
     """Reserve up to one in three archive slots for a productive next page."""
-    ordinary = rotating_batch('archive_queries', ARCHIVE_QUERIES, path, limit, state=state)
-    broad = rotating_batch('broad_archive_queries', BROAD_ARCHIVE_QUERIES, path, limit, state=state)
+    archive = profile.archive_queries if profile else ARCHIVE_QUERIES
+    breadth = profile.broad_archive_queries if profile else BROAD_ARCHIVE_QUERIES
+    ordinary = rotating_batch('archive_queries', archive, path, limit, state=state)
+    broad = rotating_batch('broad_archive_queries', breadth, path, limit, state=state)
     queue = state.setdefault('archive_followups', [])
     prior = list(queue)
     used = set()
@@ -88,7 +38,7 @@ def archive_batch(path, state, limit, *, broaden=False):
         if index % 3 == 2:
             while prior:
                 candidate = prior.pop(0)
-                if candidate in ARCHIVE_QUERIES + BROAD_ARCHIVE_QUERIES and candidate in queue and candidate not in used:
+                if candidate in archive + breadth and candidate in queue and candidate not in used:
                     query = candidate
                     queue.remove(candidate)
                     break
@@ -102,23 +52,25 @@ def archive_batch(path, state, limit, *, broaden=False):
         yield query
 
 
-def discovery_queries(path, prefer_long=False, state=None):
+def discovery_queries(path, prefer_long=False, state=None, *, profile=None):
     """Keep six search pages, but don't starve the broader discovery catalogue.
 
     A T shortage used to pin every query to the small long-only list forever.
     Reserve two queries for long mothers and one for the remaining themes,
     years and programme names. This changes discovery only, not admission.
     """
+    general = profile.queries if profile else QUERIES
+    long = profile.long_queries if profile else LONG_QUERIES
     if not prefer_long:
-        yield from rotating_batch('queries',QUERIES,path,3,state=state)
+        yield from rotating_batch('queries',general,path,3,state=state)
         return
-    breadth=[query for query in QUERIES if query not in LONG_QUERIES]
-    yield from rotating_batch('long_queries',LONG_QUERIES,path,2 if breadth else 3,state=state)
+    breadth=[query for query in general if query not in long]
+    yield from rotating_batch('long_queries',long,path,2 if breadth else 3,state=state)
     if breadth:
         yield from rotating_batch('breadth_queries',breadth,path,1,state=state)
 
 
-def discovery_exclusion(lead):
+def discovery_exclusion(lead, *, profile=None):
     """Save exact-lookup slots, never infer approval from discovery metadata.
 
     Missing uploader/title can still be resolved by the exact lookup. Known
@@ -126,6 +78,12 @@ def discovery_exclusion(lead):
     supplies a different author/title; durable leads remain in the queue.
     """
     author=lead.get('catalog_author')
+    if profile is not None:
+        if author and author in profile.excluded_authors:
+            return 'ineligible_author'
+        if lead.get('catalog_title') and not profile.title_allowed(lead['catalog_title']):
+            return 'unrelated_or_non_live_title'
+        return None
     if isinstance(author,str) and author.strip() in {'园园滚雪球','园来滚雪球','账号已注销','已注销'}:
         return 'ineligible_author'
     title=lead.get('catalog_title')
@@ -344,7 +302,7 @@ def existing_roots(base):
     return roots
 
 
-def catalog_leads(db):
+def catalog_leads(db, *, profile=None):
     """Unapproved archive leads; includes historical programme titles, not rivals."""
     rows = {}
     with sqlite3.connect(db.resolve().as_uri() + '?mode=ro', uri=True) as conn:
@@ -355,9 +313,8 @@ def catalog_leads(db):
                 continue
             extra = json.loads(row['extra'] or '{}')
             bvid = extra.get('bvid', '')
-            if (not BVID.fullmatch(bvid) or '林园' not in row['title']
-                    or NO_MEDIA.search(row['title'])
-                    or row['author'] in {'', '园园滚雪球', '园来滚雪球', '账号已注销', '已注销'}
+            if (not BVID.fullmatch(bvid) or (not profile.title_allowed(row['title']) if profile else ('林园' not in row['title'] or NO_MEDIA.search(row['title'])))
+                    or (not profile.author_allowed(row['author']) if profile else row['author'] in {'', '园园滚雪球', '园来滚雪球', '账号已注销', '已注销'})
                     or extra.get('source_role') == 'reference'):
                 continue
             duration = monitor.duration_seconds(extra.get('duration'))
@@ -365,7 +322,7 @@ def catalog_leads(db):
                 continue
             lead = dict(bvid=bvid, discovery='historical_catalog_revalidated',
                 catalog_title=row['title'], catalog_author=row['author'], catalog_duration=duration)
-            if discovery_exclusion(lead):
+            if (discovery_exclusion(lead, profile=profile) if profile else discovery_exclusion(lead)):
                 continue
             if duration > rows.get(bvid, {}).get('catalog_duration', 0):
                 rows[bvid] = lead
@@ -445,7 +402,7 @@ def admit_verified(seed_data, rows, existing, limit):
     return added
 
 
-def pending_leads(path):
+def pending_leads(path, *, profile=None):
     """Unverified discovery work survives a batch; it never enters census."""
     if not path.exists():
         return {}
@@ -458,7 +415,7 @@ def pending_leads(path):
                  or (r.get('discovery') == 'indexed_public_video'
                      and r.get('catalog_duration') is None
                      and isinstance(r.get('catalog_title'), str)
-                     and '林园' in r['catalog_title'] and not discovery_exclusion(r)))}
+                     and (profile.title_allowed(r['catalog_title']) and not discovery_exclusion(r, profile=profile) if profile else '林园' in r['catalog_title'] and not discovery_exclusion(r))))}
 
 
 def save_pending_leads(path, leads):
@@ -508,7 +465,42 @@ def long_replenishment_budget(base):
     return min(4,max(0,8-added))
 
 
-def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=True, verify=None,replenish_long=False):
+def admit_review_metadata(seed_data, rows, existing, limit, profile):
+    added = []
+    for row in rows:
+        if len(added) >= limit:
+            break
+        bvid = row.get('bvid', '')
+        if (row.get('status') != 'verified_metadata' or not BVID.fullmatch(bvid)
+                or bvid in existing or not profile.title_allowed(row.get('title', ''))
+                or not profile.author_allowed(row.get('observed_author'), row.get('owner_mid'))):
+            continue
+        # Metadata does not authorize download, identity, publication or reuse.
+        entry = {key: row[key] for key in ('bvid', 'title', 'observed_author', 'owner_mid',
+            'url', 'published_at', 'metadata_provenance', 'checked_at', 'pages', 'no_reprint',
+            'discovery', 'target_speaker_title_evidence') if key in row}
+        entry.update(profile=profile.id, media_verified=False, editorial_approved=False,
+                     rights_status='not_determined', source_role='catalog_only',
+                     origin_role='repost_or_lead', direct_dispatch=False)
+        if row.get('no_reprint') == 1:
+            entry['reuse_hold_reason'] = 'provider_no_reprint'
+        seed_data['seeds'].append(entry)
+        existing.add(bvid)
+        added.append(entry)
+    return added
+
+
+def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=True, verify=None,replenish_long=False, profile=None):
+    if profile is not None:
+        base = require_review_workspace(base, profile)
+        if os.environ.get('BILIBILI_COOKIES'):
+            raise ValueError('review profile cannot use production Bilibili cookies')
+        if replenish_long:
+            raise ValueError("production replenishment unavailable for review profiles")
+    exclude = (lambda lead: discovery_exclusion(lead, profile=profile)) if profile else discovery_exclusion
+    archive_queries = profile.archive_queries if profile else ARCHIVE_QUERIES
+    broad_queries = profile.broad_archive_queries if profile else BROAD_ARCHIVE_QUERIES
+    interview_queries = profile.interview_queries if profile else INTERVIEW_QUERIES
     deadline = time.monotonic() + 210
     before = census(base)
     roots = existing_roots(base)
@@ -521,6 +513,9 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     # source shortage. Keep total requests fixed, choosing relevant queries
     # and independent parent cursors before reaching that catalogue target.
     prefer_long=bool(replenish_long and long_replenishment_budget(base)>0)
+    if profile:
+        report['profile'] = profile.id
+        prefer_long = True
     report['long_discovery_priority']=prefer_long
     report['search_query_policy']='two_long_one_breadth' if prefer_long else 'three_general'
     if replenishing:
@@ -543,7 +538,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     from seed_campaign import metadata_session
     request = metadata_session()
     series_leads = {}
-    inspect_anchors = (verify is None and not replenishing
+    inspect_anchors = (profile is None and verify is None and not replenishing
                        and os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') == '1')
     # A sibling is still an unverified lead. Suppress only redundant playlist
     # probes of already catalogued videos, never an episode's exact lookup.
@@ -554,7 +549,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         def verify(candidate):
             siblings = {}
             result = verify_seed(candidate, fetch=request,
-                series_leads=None if replenishing else siblings)
+                series_leads=None if replenishing else siblings, **(dict(profile=profile) if profile else {}))
             for key, lead in siblings.items():
                 series_leads.setdefault(key, lead)
             if inspect_anchors and result.get('status') == 'verified_metadata':
@@ -563,8 +558,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                     covered[key] = now + 86400
             return result
     pending_path = base / '.automation/seed_growth_leads.json'
-    pending = {key: row for key, row in pending_leads(pending_path).items() if key not in roots}
-    for row in catalog_leads(base / 'monitor_v2.db'):
+    pending = {key: row for key, row in (pending_leads(pending_path, profile=profile) if profile else pending_leads(pending_path)).items() if key not in roots}
+    for row in (catalog_leads(base / 'monitor_v2.db', profile=profile) if profile else catalog_leads(base / 'monitor_v2.db')):
         if row['bvid'] not in roots:
             # A cached catalogue row has no newer observation timestamp: it
             # must not clear a pending denial or reset exact-lookup budgets.
@@ -580,7 +575,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     recent = data['seeds'][-64:]
     # A short-only backlog can fill every ordinary search budget even when
     # none of the latest long videos passed the initial speaker/rights checks.
-    recover_long = (search and not prefer_long and not replenishing
+    recover_long = (profile is None and search and not prefer_long and not replenishing
                     and os.getenv('LINYUAN_SEED_ARCHIVE_SEARCH') == '1'
                     and len(recent) == 64 and not any(
                         r.get('direct_dispatch') is True and r.get('no_reprint') == 0
@@ -602,20 +597,20 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 breadth = [q for q in QUERIES if q not in LONG_QUERIES]
                 yield from rotating_batch('breadth_queries', breadth or QUERIES, state, 1, state=search_scan)
             else:
-                yield from discovery_queries(state, prefer_long, state=search_scan)
+                yield from discovery_queries(state, prefer_long, state=search_scan, **(dict(profile=profile) if profile else {}))
         def queries():
             for query in initial_queries():
                 yield query, False
-            if os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1' or replenishing:
+            if (profile is None and os.environ.get('LINYUAN_SEED_ARCHIVE_SEARCH') != '1') or replenishing:
                 return
-            archive = archive_batch(state, search_scan, 9, broaden=len(data['seeds']) >= 500)
-            authors = uploader_queries(data['seeds'])
+            archive = archive_batch(state, search_scan, min(9, len(archive_queries)) if profile else 9, broaden=len(data['seeds']) >= 500, **(dict(profile=profile) if profile else {}))
+            authors = [] if profile else uploader_queries(data['seeds'])
             by_author = rotating_batch('uploader_queries', authors, state, 1, state=search_scan)
-            interviews = rotating_batch('interview_queries', INTERVIEW_QUERIES, state, 3, state=search_scan)
-            for extra in range(min(9, len(ARCHIVE_QUERIES))):
+            interviews = rotating_batch('interview_queries', interview_queries, state, 3, state=search_scan)
+            for extra in range(min(9, len(archive_queries))):
                 if time.monotonic() >= deadline - 110:
                     break
-                ready = [row for row in pending.values() if not discovery_exclusion(row)
+                ready = [row for row in pending.values() if not exclude(row)
                          and float(row.get('verification_retry_after') or 0) <= time.time()]
                 older = False
                 budget = min(remaining, limit)
@@ -660,7 +655,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 # Search both within the existing page budget. Exact page
                 # metadata still determines whether a lead is 20–90 minutes.
                 duration_filter = (3,2)[index] if prefer_long and index<2 else None
-                if query in INTERVIEW_QUERIES:
+                if query in interview_queries:
                     duration_filter = (3, 2, None)[index % 3]
                 cursor_key = ('query_page_cursors' if duration_filter is None
                     else f'duration_{duration_filter}_query_page_cursors')
@@ -686,15 +681,15 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 for row in source._fetch_via_api(query):
                     bvid = row.get('bvid', '')
                     if (BVID.fullmatch(bvid) and bvid not in roots
-                            and '林园' in row.get('title', '') and not NO_MEDIA.search(row['title'])
-                            and row.get('up') not in {'', '园园滚雪球', '园来滚雪球'}
+                            and (profile.title_allowed(row.get('title', '')) if profile else ('林园' in row.get('title', '') and not NO_MEDIA.search(row['title'])))
+                            and (profile.author_allowed(row.get('up')) if profile else row.get('up') not in {'', '园园滚雪球', '园来滚雪球'})
                             and eligible_duration(monitor.duration_seconds(row.get('duration')))):
                         was_pending=bvid in pending
                         pending[bvid] = {**pending.get(bvid, {}), **dict(
                             bvid=bvid, discovery='normal_public_search',
                             catalog_title=row['title'], catalog_author=row['up'],
                             catalog_duration=row['duration'])}
-                        exclusion=discovery_exclusion(pending[bvid])
+                        exclusion=exclude(pending[bvid])
                         if exclusion:
                             # Keep existing clues for audit/re-discovery, but
                             # do not add known-ineligible new search results.
@@ -705,7 +700,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
                 # verified, change retry clocks or spend extra request slots.
                 new_count = len(pending) - previous_size
                 report.setdefault('search_new_leads', {})[label] = new_count
-                if query in ARCHIVE_QUERIES + BROAD_ARCHIVE_QUERIES and duration_filter is None:
+                if query in archive_queries + broad_queries and duration_filter is None:
                     queue = search_scan.setdefault('archive_followups', [])
                     if query in queue:
                         queue.remove(query)
@@ -731,18 +726,18 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     save_pending_leads(pending_path, pending)
     report['discovery_excluded']=dict(discovery_excluded)
     report['preverification_excluded']=dict(Counter(
-        reason for lead in pending.values() if (reason:=discovery_exclusion(lead))))
-    report['pending_eligible_lead_count']=sum(discovery_exclusion(lead) is None for lead in pending.values())
+        reason for lead in pending.values() if (reason:=exclude(lead))))
+    report['pending_eligible_lead_count']=sum(exclude(lead) is None for lead in pending.values())
     if report.get('verification_paused'):
         report.update(after=census(base),pending_lead_count=len(pending))
         return report
     candidates = sorted((r for r in pending.values()
                          if float(r.get('verification_retry_after') or 0) <= time.time()
-                         and discovery_exclusion(r) is None
+                         and exclude(r) is None
                          and (not replenishing or 1200<=float(r.get('catalog_duration') or 0)<=5400)),
                         key=lambda r: (-(r.get('catalog_duration') or 0), r['bvid']))
     report['verification_ready_lead_count']=len(candidates)
-    report['verification_deferred_lead_count']=sum(discovery_exclusion(lead) is None for lead in pending.values())-len(candidates)
+    report['verification_deferred_lead_count']=sum(exclude(lead) is None for lead in pending.values())-len(candidates)
     rows = []
     check_budget = min(64, max(1, limit))
     restricted = restricted_history(data['seeds'])
@@ -757,7 +752,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         while len(rows) < check_budget:
             if series_leads:
                 _, lead = series_leads.popitem()
-                if lead['bvid'] in roots or lead['bvid'] in pending or discovery_exclusion(lead):
+                if lead['bvid'] in roots or lead['bvid'] in pending or exclude(lead):
                     continue
                 pending[lead['bvid']] = lead
                 yield lead
@@ -809,7 +804,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
             lead['verification_retry_after'] = time.time() + delay
         time.sleep(.5)
     for bvid, lead in series_leads.items():
-        if bvid not in roots and bvid not in pending and not discovery_exclusion(lead):
+        if bvid not in roots and bvid not in pending and not exclude(lead):
             pending[bvid] = lead
     report['indexed_checks'] = sum(row.get('discovery') == 'indexed_public_video' for row in rows)
     report['series_checks'] = sum(row.get('discovery') == 'uploader_series' for row in rows)
@@ -832,6 +827,8 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         for row in rows:
             if row.get('status')=='verified_metadata' and row['bvid'] not in roots|eligible_ids:
                 pending[row['bvid']]['verification_retry_after']=time.time()+86400
+    elif profile:
+        added = admit_review_metadata(data, rows, roots, min(remaining, limit), profile)
     else:
         added = admit_verified(data, rows, roots, min(remaining, limit))
     from batch_delivery import write_json
@@ -853,7 +850,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     save_pending_leads(pending_path, pending)
     report.update(exact_checks=len(rows),added_count=len(added), added_bvids=[r['bvid'] for r in added],
         pending_lead_count=len(pending),
-        pending_eligible_lead_count=sum(discovery_exclusion(lead) is None for lead in pending.values()),
+        pending_eligible_lead_count=sum(exclude(lead) is None for lead in pending.values()),
         roles=dict(Counter(r['source_role'] for r in added)),
         new_long_parent_count=sum(any(p['duration'] >= 900 for p in r['pages']) for r in added),
         verification=dict(Counter(r['status'] for r in rows)), after=census(base))

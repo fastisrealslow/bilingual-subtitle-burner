@@ -1,0 +1,59 @@
+"""Run the native Bilibili seed-growth engine in a separate review catalogue.
+
+Never dispatches production, changes main inventory, or downloads videos.
+Only exact metadata and independent candidate identities are recorded.
+"""
+import argparse
+import json
+from pathlib import Path
+import sqlite3
+
+from source_profile import ROOT, load_source_profile, require_review_workspace
+from seed_growth import discovery_queries, run
+from batch_delivery import write_json
+
+
+def initialize(base, profile):
+    base = Path(base)
+    if base.is_symlink() or base.resolve() == ROOT.parent or ROOT.parent in base.resolve().parents:
+        raise ValueError('review workspace must be outside the production checkout')
+    if base.exists() and any(base.iterdir()):
+        return require_review_workspace(base, profile)
+    base.mkdir(parents=True, exist_ok=True)
+    for name,key in [('douyin','urls'),('haokan','vids'),('netease','vcodes'),
+                     ('yicai','ids'),('weibo','urls'),('bilibili','seeds')]:
+        write_json(base / (name+'_seeds.json'), {key:[]})
+    write_json(base / 'up_videos.json', [])
+    write_json(base / 'monitor_v2_config.json',
+               [{'type':'bilibili_collection','seeds_file':'bilibili_seeds.json'}])
+    with sqlite3.connect(base / 'monitor_v2.db') as cx:
+        cx.execute('CREATE TABLE items (id TEXT, source TEXT, title TEXT, author TEXT, '
+                   'publish_time TEXT, extra TEXT)')
+    write_json(base / '.source-profile-review.json',
+               {'schema':1,'profile':profile.id,'production_enabled':False})
+    return require_review_workspace(base, profile)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--profile', required=True)
+    p.add_argument('--workspace',type=Path,required=True)
+    p.add_argument('--limit',type=int,default=4)
+    p.add_argument('--live',action='store_true',help='Execute bounded native metadata requests')
+    a=p.parse_args()
+    if not 1<=a.limit<=16:
+        p.error('review limit 1..16')
+    profile=load_source_profile(a.profile)
+    base=initialize(a.workspace,profile)
+    if not a.live:
+        print(json.dumps({'profile':profile.id,'preview_queries':list(discovery_queries(
+            None,True,state={},profile=profile)), 'media_verified':False,
+            'production_dispatch':False},ensure_ascii=False))
+        return
+    report=run(base,target=10000,limit=a.limit,profile=profile)
+    write_json(base/'seed_growth_report.json',report)
+    print(json.dumps(report,ensure_ascii=False))
+
+
+if __name__=='__main__':
+    main()
