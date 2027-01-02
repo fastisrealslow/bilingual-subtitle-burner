@@ -1,11 +1,11 @@
 # 林园未来 14 天待发库存
 
-更新于北京时间 2027-01-02 14:56。
-库存核验于 2027-01-02 14:54。超过三小时请以最新复核为准。
+更新于北京时间 2027-01-02 15:10。
+库存核验于 2027-01-02 15:05。超过三小时请以最新复核为准。
 
 按当前库存，首个缺口在 **2027-01-03 14:00**（现场故事）。
 
-合格日常成片 **30 条**。每天 4 个档位，从下一次未完成的发布开始算。
+合格日常成片 **31 条**。每天 4 个档位，从下一次未完成的发布开始算。
 
 | 档位 | 需要 | 可覆盖 | 还缺 |
 |---|---:|---:|---:|
@@ -41,16 +41,16 @@
 
 ## 近 24 小时现场补库
 
-共 45 个任务，目前仍可排期的现场故事 **0 条**，常规稿 **2 条**。
+共 45 个任务，目前仍可排期的现场故事 **0 条**，常规稿 **3 条**。
 按最近派单时间统计，已发、重复、过期和待复验成片不计入。下表展示最近 20 个任务。
 
 | 北京时间 | 任务 | 进度 | 现场故事 | 常规稿 |
 |---|---|---|---:|---:|
-| 01-02 14:41 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53261529783) | 制作中 | 0 | 0 |
+| 01-02 14:41 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53261529783) | 待恢复 | 0 | 0 |
 | 01-02 14:41 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53261502609) | 制作中 | 0 | 0 |
-| 01-02 14:40 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53261475274) | 未完成 | 0 | 0 |
+| 01-02 14:40 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53261475274) | 未通过 | 0 | 0 |
 | 01-02 14:40 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53261446645) | 制作中 | 0 | 0 |
-| 01-02 14:11 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53258472550) | 制作中 | 0 | 0 |
+| 01-02 14:11 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53258472550) | 可排期 | 0 | 1 |
 | 01-02 14:11 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53258451847) | 未通过 | 0 | 0 |
 | 01-02 08:02 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53220118902) | 已处理 | 0 | 0 |
 | 01-02 08:02 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53220095336) | 暂无可排期成片 | 0 | 0 |
