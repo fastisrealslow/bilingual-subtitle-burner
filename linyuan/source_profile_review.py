@@ -1,7 +1,7 @@
 """Run the native seed-pool engine in a separate review catalogue.
 
 Never dispatches production, changes main inventory, or downloads videos.
-Only exact metadata and independent candidate identities are recorded.
+Metadata and explicitly permitted local media use the same person configuration.
 """
 import argparse
 import json
@@ -54,11 +54,24 @@ def main():
     p.add_argument('--workspace',type=Path,required=True)
     p.add_argument('--limit',type=int,default=4)
     p.add_argument('--live',action='store_true',help='Execute bounded native Bilibili metadata requests; Weibo requires a separately permitted session')
+    p.add_argument('--local-video',type=Path,help='Explicitly permitted local source file')
+    p.add_argument('--evidence',type=Path,help='Profile/SHA/acquisition/permission evidence JSON')
+    p.add_argument('--episodes',type=int,default=4)
+    p.add_argument('--execute',action='store_true',help='Private native bilingual rendering (authorized runtime only)')
     a=p.parse_args()
+    if bool(a.local_video)!=bool(a.evidence) or (a.execute and not a.local_video) or (a.live and a.local_video):
+        p.error('local video and evidence must be paired; no simultaneous provider or render without source')
     if not 1<=a.limit<=16:
         p.error('review limit 1..16')
     profile=load_source_profile(a.profile)
     base=initialize(a.workspace,profile)
+    if a.local_video:
+        from source_profile_media import run_media_review
+        if a.evidence.is_symlink() or not a.evidence.is_file() or a.evidence.stat().st_size>65536:
+            p.error('invalid local source evidence file')
+        receipt=run_media_review(base,a.local_video,json.loads(a.evidence.read_text()),profile,a.episodes,execute=a.execute)
+        print(json.dumps(receipt,ensure_ascii=False))
+        return
     if not a.live:
         print(json.dumps({'profile':profile.id,'preview_queries':list(discovery_queries(
             None,True,state={},profile=profile)), 'media_verified':False,

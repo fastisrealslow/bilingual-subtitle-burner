@@ -52,3 +52,37 @@ Remaining: parameterize other existing provider-specific discovery/admission
 routes (The Paper, other native publishers/seed refresh), unify
 download/admission against authorized actual source media, verify four
 real Munger clips and run full production regression before any deployment.
+
+### Local media admission (phase four)
+
+The same `source_profile_review.py` entry point now accepts an explicitly
+supplied local media file and a matching evidence JSON. It uses the original
+`ci_fetch_bilibili.validate_media` audio/video/decode gates and checks resolution,
+SHA-256, source restriction/processing evidence and the requested native
+episode duration. The profile also holds the native language and adapter.
+No media or evidence text is committed or uploaded. Local media intake does
+not count as approved raw stock or prove the actual speaker.
+
+For an independently received, permitted original file, example:
+
+```sh
+python linyuan/source_profile_review.py --profile munger \
+    --workspace /tmp/munger-review --local-video /tmp/original.mp4 \
+    --evidence /tmp/original-evidence.json --episodes 4
+```
+
+Evidence must be based on the actual source, not guessed: profile, SHA-256,
+acquisition (user-provided for processing or publisher-permitted download),
+`explicit_restriction=false`, `internal_processing_allowed=true`, and optionally
+expected duration. Synthetic fixtures and historical project artifacts are
+only for regression. Neither can be rendered as new original material.
+The native bilingual command uses existing `produce.py` strict highlights,
+VLM gate, translation, covers and manifest; `--execute` is explicit, requires an
+authorized model-processing flag and available native model runtime, and is
+blocked in public Actions. Output is isolated and still requires human identity
+and editorial review; no publication occurs. The Chinese production adapter is
+unchanged; only shared local media checks are available for it in review.
+
+Four real new Munger outputs still require a permitted long original recording
+and an authorized model runtime. The review path never fetches or extracts
+blocked footage from a media page.

@@ -21,6 +21,8 @@ QUERY_KEYS = ('queries','long_queries','archive_queries','interview_queries','br
 class SourceProfile:
     id: str
     display_name: str
+    source_language: str
+    native_adapter: str
     aliases: tuple[str, ...]
     excluded_authors: tuple[str, ...]
     excluded_owner_mids: tuple[int, ...]
@@ -56,7 +58,7 @@ def load_source_profile(profile_id):
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 65536:
         raise ValueError('unknown source profile')
     data = json.loads(path.read_text())
-    expected = {'id','display_name','aliases','excluded_authors','excluded_owner_mids',*QUERY_KEYS}
+    expected = {'id','display_name','source_language','native_adapter','aliases','excluded_authors','excluded_owner_mids',*QUERY_KEYS}
     if set(data) != expected or data['id'] != profile_id:
         raise ValueError('invalid profile fields')
     for name in ('aliases','excluded_authors',*QUERY_KEYS):
@@ -64,6 +66,8 @@ def load_source_profile(profile_id):
         if (not isinstance(values,list) or not values or len(set(values)) != len(values)
                 or not all(isinstance(v,str) and v.strip() == v and 1 <= len(v) <= 120 for v in values)):
             raise ValueError('invalid profile list: '+name)
+    if (data['source_language'],data['native_adapter']) not in {('zh','linyuan-cn'),('en','bilingual-existing')}:
+        raise ValueError('unsupported source language/adapter pair')
     if data['display_name'] not in data['aliases']:
         raise ValueError('display name must be an alias')
     mids=data['excluded_owner_mids']
