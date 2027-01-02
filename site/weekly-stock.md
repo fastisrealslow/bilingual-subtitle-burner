@@ -1,17 +1,17 @@
 # 林园未来 14 天待发库存
 
-更新于北京时间 2027-01-02 14:03。
-库存核验于 2027-01-02 14:01。超过三小时请以最新复核为准。
+更新于北京时间 2027-01-02 14:16。
+库存核验于 2027-01-02 14:11。超过三小时请以最新复核为准。
 
 按当前库存，首个缺口在 **2027-01-03 14:00**（现场故事）。
 
-合格日常成片 **31 条**。每天 4 个档位，从下一次未完成的发布开始算。
+合格日常成片 **30 条**。每天 4 个档位，从下一次未完成的发布开始算。
 
 | 档位 | 需要 | 可覆盖 | 还缺 |
 |---|---:|---:|---:|
 | 常规和周日专档 | 28 | 28 | 0 |
-| 现场故事和对谈 | 28 | 2 | 26 |
-| **合计** | **56** | **30** | **26** |
+| 现场故事和对谈 | 28 | 1 | 27 |
+| **合计** | **56** | **29** | **27** |
 
 自动补库按缺口派单，受合格素材和可用并发限制。
 
@@ -23,7 +23,7 @@
 
 | 日期 | 10:00 | 14:00 | 16:00 | 21:00 |
 |---|---:|---:|---:|---:|
-| 2027-01-02 | — | 有稿 | 有稿 | 有稿 |
+| 2027-01-02 | — | — | 有稿 | 有稿 |
 | 2027-01-03 | 有稿 | **缺稿** | 有稿 | **缺稿** |
 | 2027-01-04 | 有稿 | **缺稿** | 有稿 | **缺稿** |
 | 2027-01-05 | 有稿 | **缺稿** | 有稿 | **缺稿** |
@@ -37,17 +37,18 @@
 | 2027-01-13 | 有稿 | **缺稿** | 有稿 | **缺稿** |
 | 2027-01-14 | 有稿 | **缺稿** | 有稿 | **缺稿** |
 | 2027-01-15 | 有稿 | **缺稿** | 有稿 | **缺稿** |
-| 2027-01-16 | 有稿 | — | — | — |
+| 2027-01-16 | 有稿 | **缺稿** | — | — |
 
 ## 近 24 小时现场补库
 
-共 40 个任务，目前仍可排期的现场故事 **1 条**，常规稿 **2 条**。
+共 41 个任务，目前仍可排期的现场故事 **0 条**，常规稿 **2 条**。
 按最近派单时间统计，已发、重复、过期和待复验成片不计入。下表展示最近 20 个任务。
 
 | 北京时间 | 任务 | 进度 | 现场故事 | 常规稿 |
 |---|---|---|---:|---:|
-| 01-02 10:23 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53235427900) | 待恢复 | 0 | 0 |
-| 01-02 08:02 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53220118902) | 可排期 | 1 | 0 |
+| 01-02 14:11 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53258472550) | 制作中 | 0 | 0 |
+| 01-02 14:11 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53258451847) | 制作中 | 0 | 0 |
+| 01-02 08:02 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53220118902) | 已处理 | 0 | 0 |
 | 01-02 08:02 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53220095336) | 暂无可排期成片 | 0 | 0 |
 | 01-02 04:25 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53194833308) | 未通过 | 0 | 0 |
 | 01-02 04:16 | [历史重选](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53193747302) | 未通过 | 0 | 0 |
@@ -65,6 +66,5 @@
 | 01-02 01:41 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53174872163) | 未通过 | 0 | 0 |
 | 01-02 01:37 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53174436479) | 未通过 | 0 | 0 |
 | 01-02 00:40 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53167458363) | 未通过 | 0 | 0 |
-| 01-02 00:29 | [长片选题](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/runs/53166118944) | 未通过 | 0 | 0 |
 
 [查看自动补库记录](https://github.com/fastisrealslow/bilingual-subtitle-burner/actions/workflows/linyuan-dispatch-runner.yml)
