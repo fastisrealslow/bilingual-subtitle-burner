@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "updated_at": 1798890301,
-  "inventory_updated_at": 1798889938,
+  "updated_at": 1798897305,
+  "inventory_updated_at": 1798897295,
   "backlog": {
     "version": 2026112001,
     "status": "replenishing",
@@ -17,18 +17,18 @@
     },
     "treatment": {
       "target": 300,
-      "verified": 1,
-      "shortfall": 299,
+      "verified": 0,
+      "shortfall": 300,
       "by_layout": {
         "portrait": 0,
-        "landscape": 1
+        "landscape": 0
       },
       "minimum_landscape": 150
     },
     "seeds": {
       "target": 10000,
-      "verified": 9229,
-      "shortfall": 771
+      "verified": null,
+      "shortfall": null
     },
     "seed_target": 10000,
     "in_flight_counted": false,
@@ -38,17 +38,17 @@
   "continuity": {
     "daily_target": 4,
     "reserve_target": 56,
-    "verified_daily_stock": 31,
+    "verified_daily_stock": 30,
     "active_or_recovering_sources": 0,
-    "waiting_candidates": 49,
+    "waiting_candidates": 50,
     "status": "at_risk",
     "quality_gates_relaxed": false,
     "plan": {
       "version": 3,
       "planning_days": 14,
       "daily_target": 4,
-      "required_week_shortfall": 27,
-      "reserve_shortfall": 27,
+      "required_week_shortfall": 28,
+      "reserve_shortfall": 28,
       "includes_unfinished_production": false,
       "requires_publish_time_revalidation": true
     },
@@ -292,72 +292,19 @@
         "status": "experiment_fallback",
         "story": 0,
         "regular": 1
-      },
-      {
-        "run_id": 53144621538,
-        "ts": 1798809839,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 53144595076,
-        "ts": 1798809825,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 53144573922,
-        "ts": 1798809812,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 53144550271,
-        "ts": 1798809799,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 53144528551,
-        "ts": 1798809787,
-        "kind": "source",
-        "status": "failed",
-        "story": 0,
-        "regular": 0
-      },
-      {
-        "run_id": 53143389788,
-        "ts": 1798809177,
-        "kind": "reuse",
-        "status": "experiment_fallback",
-        "story": 0,
-        "regular": 1
       }
     ],
     "week_reserve": {
       "planning_days": 14,
       "target": 56,
-      "covered": 29,
-      "shortfall": 27,
+      "covered": 28,
+      "shortfall": 28,
       "priority_target": 28,
-      "priority_shortfall": 27,
-      "priority_covered": 1,
+      "priority_shortfall": 28,
+      "priority_covered": 0,
       "weekly_shortfall": 0,
       "full": false,
       "slots": [
-        {
-          "slot": "2027-01-02 21",
-          "kind": "evening",
-          "covered": true
-        },
         {
           "slot": "2027-01-03 10",
           "kind": "ordinary",
@@ -632,6 +579,11 @@
           "slot": "2027-01-16 16",
           "kind": "ordinary",
           "covered": true
+        },
+        {
+          "slot": "2027-01-16 21",
+          "kind": "evening",
+          "covered": false
         }
       ],
       "ordinary_deficits": {
@@ -639,7 +591,7 @@
         "landscape": 0
       },
       "treatment_deficits": {
-        "portrait": 13,
+        "portrait": 14,
         "landscape": 14
       }
     },
@@ -656,14 +608,14 @@
       "active": true,
       "date": "2027-01-02",
       "daily_target": 2,
-      "actual_treatment": 1,
+      "actual_treatment": 2,
       "actual_dialogue": 0,
-      "actual_story": 1,
-      "story_fallbacks": 0,
-      "expected_by_now": 1,
+      "actual_story": 2,
+      "story_fallbacks": 1,
+      "expected_by_now": 2,
       "gap_by_now": 0,
-      "remaining_today": 1,
-      "today_passed": false,
+      "remaining_today": 0,
+      "today_passed": true,
       "stable_7_complete_days": true,
       "complete_days": [
         {
@@ -735,10 +687,10 @@
     },
     "verified_treatment": {
       "portrait": 0,
-      "landscape": 1
+      "landscape": 0
     },
     "consecutive_fallbacks": 0,
-    "actual_treatment_published": 27,
+    "actual_treatment_published": 28,
     "valid_comparison_days": 1,
     "daily": [
       {
@@ -1568,34 +1520,34 @@
       },
       {
         "date": "2027-01-02",
-        "published": 3,
-        "treatment": 1,
+        "published": 4,
+        "treatment": 2,
         "controls": 2,
-        "story": 1,
+        "story": 2,
         "dialogue": 0,
-        "story_fallbacks": 0,
+        "story_fallbacks": 1,
         "fallback": 0,
         "valid_comparison": false
       }
     ],
     "status": "needs_attention",
-    "alert": "insufficient_treatment_by_layout"
+    "alert": "no_verified_treatment"
   },
   "source_admission": {
     "version": 1,
-    "updated_at": 1798890299,
-    "records": 27831,
-    "video_records": 25119,
-    "initial_candidates": 286,
-    "duration_eligible_records": 55,
-    "candidate_count": 49,
-    "known_duration_candidates": 43,
+    "updated_at": 1798897302,
+    "records": 27887,
+    "video_records": 25174,
+    "initial_candidates": 287,
+    "duration_eligible_records": 56,
+    "candidate_count": 50,
+    "known_duration_candidates": 44,
     "unknown_duration_candidates": 6,
     "excluded": {
-      "already_attempted_or_cooling": 6782,
-      "speaker_unconfirmed": 13785,
-      "clip_title": 2559,
-      "no_video": 2712,
+      "speaker_unconfirmed": 13832,
+      "no_video": 2713,
+      "already_attempted_or_cooling": 6788,
+      "clip_title": 2560,
       "reference_only": 1448,
       "unrelated": 124,
       "noise": 68,
@@ -1606,6 +1558,14 @@
       "duplicate_source": 6
     },
     "candidates": [
+      {
+        "key": "weibo_search:5382979404695637",
+        "title": "2026年12月30日，大道财经对话林园先生，回顾过去展望未来，听听他的常识判断。林园表示，2027年，经济基本面平稳，",
+        "source": "weibo_search",
+        "author": "价值成长的天空一追求复合增长",
+        "url": "https://m.weibo.cn/detail/5382979404695637",
+        "duration_sec": 1252.0
+      },
       {
         "key": "weibo_search:5382890981425549",
         "title": "下半年消费龙头从低位反弹超30%，究竟是资金避险还是泡沫出清？林园认为这是双重因素叠加。消费板块估值处于历史合理低位，趋",
@@ -2001,26 +1961,26 @@
     ]
   },
   "inventory": {
-    "verified_live": 31,
+    "verified_live": 30,
     "verified_audio_card": 0,
-    "verified_landscape": 9,
+    "verified_landscape": 8,
     "verified_portrait": 22,
     "verified_weekly_full": 0,
     "portrait_target": 10,
     "landscape_target": 2,
-    "daily_mix_usable": 31,
+    "daily_mix_usable": 30,
     "target_reserve": 12,
     "publishable_now": 0
   },
   "counts": {
-    "complete": 298,
+    "complete": 299,
     "failed": 4320,
     "paused": 12,
     "interrupted": 50,
     "excluded": 148,
     "validation_failed": 42,
     "experiment_fallback": 217,
-    "ready": 209,
+    "ready": 208,
     "unknown": 2
   },
   "tasks": [
@@ -95730,13 +95690,13 @@
     },
     {
       "slug": "ly-story-gap-9ae259a62212cf",
-      "status": "ready",
-      "detail": "1 条成片已验收，等待发布时段及配额",
+      "status": "complete",
+      "detail": "本批次已处理完毕",
       "signature": {
         "ts": 1798558614,
         "failed": null,
-        "published_parts": null,
-        "processed_part_indices": null,
+        "published_parts": 1,
+        "processed_part_indices": [],
         "source_check_retry_after": null,
         "weekly_full_week": null
       },
@@ -151333,22 +151293,5 @@
       "run_number": 8309,
       "display_title": "中文源出片 · ly-0102-e89780"
     }
-  },
-  "long_mother_clip_mix_7d": {
-    "minimum_seconds": 120,
-    "target_share": 0.6,
-    "accepted": 24,
-    "at_least_120s": 1,
-    "unknown_or_conflicting": 0,
-    "share": 0.041666666666666664,
-    "required_at_current_total": 15,
-    "achieved": false,
-    "window": {
-      "start": "2026-12-26T11:45:01+00:00",
-      "end": "2027-01-02T11:45:01+00:00",
-      "days": 7
-    },
-    "mother_min_seconds": 900,
-    "unclassified_sources": 1
   }
 }
