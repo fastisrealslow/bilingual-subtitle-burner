@@ -23,7 +23,7 @@ BLOCKED=set()
 ROBOTS={}
 ROUTES={
 'yicai_video':('yicai.com',),'weibo_video':('weibo.com','weibo.cn'),
-'p5w_video':('p5w.net',),'public_roadshow_catalog':('caltech.edu','usc.edu','umich.edu'),
+'p5w_video':('p5w.net',),'public_roadshow_catalog':('caltech.edu','usc.edu','umich.edu','stanford.edu'),
 'ifeng_video':('ifeng.com',),'competitor_reference':('bilibili.com','douyin.com','haokan.baidu.com'),
 'bilibili_series':('bilibili.com',),'bilibili_search':('bilibili.com',),
 'bilibili_collection':('bilibili.com',),'reference_origin_search':('buffett.cnbc.com','lifestories.org','youtube.com','acquired.fm','stripe.press'),
@@ -31,7 +31,7 @@ ROUTES={
 'tencent_live':('qq.com',),'douyin_video':('douyin.com',),'haokan_video':('haokan.baidu.com',),
 'shareholder_meeting':('buffett.cnbc.com','dailyjournal.com','youtube.com'),
 'netease_video':('163.com',),'publisher_catalog':('sina.com.cn','stcn.com','cctv.com','21jingji.com','nbd.com.cn','thepaper.cn'),
-'official_interview_archive':('lifestories.org','buffett.cnbc.com'),
+'official_interview_archive':('lifestories.org','buffett.cnbc.com','mungerarchive.com','finance.yahoo.com'),
 'overseas_video_search':('youtube.com','acquired.fm','stripe.press'),
 }
 # These sources are index-only; a blocked source is never probed using another path.
