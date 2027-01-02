@@ -49,9 +49,12 @@ def embedded(page, marker):
     return json.JSONDecoder().raw_decode(tail.lstrip())[0]
 
 
-def relevant(title):
+def relevant(title, *, profile=None):
     from fc import index as fc
     from seed_pool_growth import held_programme_hint, WEIBO_AUDIO
+    if profile:
+        return (profile.speaker_title_hint(title) and not WEIBO_AUDIO.search(title)
+                and not held_programme_hint(title) and not re.search(r'偷拍视频|偷录|内部流出|内部演讲|会议纪要|纯文字|AI配音',title))
     # A comparison with Lin Yuan is not evidence that he appears.
     attribution = re.sub(r'[和跟与]林园(?:老师|先生|总)?(?:说的|讲的|的观点|的看法|的思路)(?:是)?(?:一样|一致|相同|相似)', '', title)
     return ('林园' in attribution and fc.title_has_target_speaker(title) and not any(p.search(title) for p in
@@ -60,7 +63,7 @@ def relevant(title):
             and not re.search('音频资料|纯音频|纯录音|为什么林园说|偷拍|内部流出|内部演讲|偷录|游轮演讲|邮轮演讲|把好资产[装放]进兜里|完整发家史|我心目中的|投资故事|解讀|第一人称|主持人吐槽|虎林园|林园区|高雄|林园间|深度研究|会议纪要|纯文字', title))
 
 
-def discover(page):
+def discover(page, *, profile=None):
     def visit(item):
         if isinstance(item, list):
             for child in item:
@@ -70,7 +73,7 @@ def discover(page):
             if isinstance(entry, dict):
                 title = ''.join(t.get('text','') for t in entry.get('title',{}).get('runs',[]))
                 vid = entry.get('videoId', '')
-                if VIDEO.fullmatch(vid) and relevant(title):
+                if VIDEO.fullmatch(vid) and relevant(title, **(dict(profile=profile) if profile else {})):
                     yield vid
             short = item.get('shortsLockupViewModel')
             if isinstance(short, dict):
@@ -82,14 +85,14 @@ def discover(page):
                     return node
                 vid = field(short, 'onTap', 'innertubeCommand', 'reelWatchEndpoint', 'videoId')
                 title = field(short, 'overlayMetadata', 'primaryText', 'content')
-                if isinstance(vid, str) and VIDEO.fullmatch(vid) and isinstance(title, str) and relevant(title):
+                if isinstance(vid, str) and VIDEO.fullmatch(vid) and isinstance(title, str) and relevant(title, **(dict(profile=profile) if profile else {})):
                     yield vid
             card = item.get('lockupViewModel')
             if isinstance(card, dict) and card.get('contentType') == 'LOCKUP_CONTENT_TYPE_VIDEO':
                 vid = card.get('contentId')
                 meta = (card.get('metadata') or {}).get('lockupMetadataViewModel') or {}
                 title = (meta.get('title') or {}).get('content')
-                if isinstance(vid, str) and VIDEO.fullmatch(vid) and isinstance(title, str) and relevant(title):
+                if isinstance(vid, str) and VIDEO.fullmatch(vid) and isinstance(title, str) and relevant(title, **(dict(profile=profile) if profile else {})):
                     yield vid
             for child in item.values():
                 yield from visit(child)
@@ -99,15 +102,15 @@ def discover(page):
     return list(dict.fromkeys(visit(data['contents'])))
 
 
-def watch(vid, html):
+def watch(vid, html, *, profile=None):
     data = embedded(html, 'ytInitialPlayerResponse = ')
     details = data.get('videoDetails') or {}
     author = details.get('author')
     title = details.get('title', '')
     if (not VIDEO.fullmatch(vid) or details.get('videoId') != vid
             or data.get('playabilityStatus', {}).get('status') != 'OK'
-            or not details.get('channelId') or not author or author in ('园园滚雪球','园来滚雪球')
-            or details.get('isPrivate') or details.get('isLive') or not relevant(title)):
+            or not details.get('channelId') or (not profile.author_allowed(author) if profile else not author or author in ('园园滚雪球','园来滚雪球'))
+            or details.get('isPrivate') or details.get('isLive') or not relevant(title, **(dict(profile=profile) if profile else {}))):
         return None
     length = str(details.get('lengthSeconds', ''))
     if not length.isdigit() or not eligible_duration(int(length)):
@@ -117,18 +120,20 @@ def watch(vid, html):
                 published_at=data.get('microformat',{}).get('playerMicroformatRenderer',{}).get('publishDate',''),
                 metadata_verified=True, evidence='youtube_public_watch_videoDetails_v1',
                 checked_at=datetime.now(timezone.utc).isoformat(), source_role='catalog_only',
-                direct_dispatch=False)
+                direct_dispatch=False,
+                **(dict(profile=profile.id,rights_status="not_determined",media_verified=False,editorial_approved=False) if profile else {}))
 
 
-def pending_long_titles(base):
+def pending_long_titles(base, *, profile=None):
     """Bilibili leads may postpone a matching watch once, never count as evidence."""
     from seed_growth import pending_leads, discovery_exclusion
-    rows = pending_leads(Path(base)/'.automation/seed_growth_leads.json')
+    options = dict(profile=profile) if profile else {}
+    rows = pending_leads(Path(base)/'.automation/seed_growth_leads.json',**options)
     titles = set()
     for lead in rows.values():
         duration = lead.get('catalog_duration')
         if (type(duration) not in (float, int) or not 1200 <= duration <= 5400
-                or lead.get('verification_retry_after', 0) > time.time() or discovery_exclusion(lead)):
+                or lead.get('verification_retry_after', 0) > time.time() or discovery_exclusion(lead,**options)):
             continue
         title = re.sub(r'[\W_]+', '', lead.get('catalog_title') or '').casefold()
         if len(title) >= 16:
@@ -136,8 +141,15 @@ def pending_long_titles(base):
     return titles
 
 
-def grow(base, target, fetch=public_page, seconds=45):
+def grow(base, target, fetch=public_page, seconds=45, *, profile=None):
     from seed_pool_growth import weibo_programme, similar_programme
+    options = dict(profile=profile) if profile else {}
+    queries = profile.queries if profile else QUERIES
+    if profile:
+        from source_profile import require_review_workspace
+        base=require_review_workspace(base,profile)
+        if fetch is public_page:
+            raise ValueError('explicit permitted review fetcher required')
     path = Path(base) / 'public_video_seeds.json'
     result = dict(added_count=0, exact_checks=0, production_dispatch=False)
     if not path.exists() or seconds < 12:
@@ -145,7 +157,7 @@ def grow(base, target, fetch=public_page, seconds=45):
     state = json.loads(path.read_text())
     if state.get('cooldown_until',0) > time.time():
         return dict(result, paused_until=state['cooldown_until'])
-    remaining = target - census(base)['total']
+    remaining = target - census(base,**options)['total']
     if remaining <= 0:
         return result
     deadline = time.monotonic() + seconds
@@ -153,7 +165,7 @@ def grow(base, target, fetch=public_page, seconds=45):
     old = catalogue_history(base)
     seen = {weibo_programme(r) for r in old + state['seeds']} - {None}
     pending = state.setdefault('pending', [])
-    titles = pending_long_titles(base)
+    titles = pending_long_titles(base,**options)
     # Give an exact-title, exact-runtime Bilibili candidate one day to
     # resolve. Then independently recheck the watch even if the lead stalled.
     waiting = state.setdefault('awaiting_bilibili', {})
@@ -176,7 +188,7 @@ def grow(base, target, fetch=public_page, seconds=45):
                     break
                 time.sleep(1.5)
             # Borrow only the last empty search slot. All leads require a watch check.
-            if attempt == 2 and state.get('seeds'):
+            if profile is None and attempt == 2 and state.get('seeds'):
                 size = len(PLAYLISTS) + len(SHORTS_CHANNELS) + len(SEARCH_CHANNELS)
                 index = state.get('playlist_cursor', 0) % size
                 state['playlist_cursor'] = (index + 1) % size
@@ -202,11 +214,11 @@ def grow(base, target, fetch=public_page, seconds=45):
                     url = 'https://www.youtube.com/channel/' + channel + '/search?query=' + quote(query)
                 found = discover(fetch(url))
             else:
-                index = state.get('cursor',0) % len(QUERIES)
-                result['query'] = QUERIES[index]
-                result.setdefault('queries', []).append(QUERIES[index])
-                state['cursor'] = (index+1) % len(QUERIES)
-                found = discover(fetch('https://www.youtube.com/results?search_query=' + quote(QUERIES[index])))
+                index = state.get('cursor',0) % len(queries)
+                result['query'] = queries[index]
+                result.setdefault('queries', []).append(queries[index])
+                state['cursor'] = (index+1) % len(queries)
+                found = discover(fetch('https://www.youtube.com/results?search_query=' + quote(queries[index])),**options)
             pending.extend(vid for vid in found if vid not in known and vid not in deferred and vid not in pending and vid not in waiting)
         for _ in range(min(8,len(pending),remaining)):
             if time.monotonic() + 11 >= deadline:
@@ -219,7 +231,7 @@ def grow(base, target, fetch=public_page, seconds=45):
             result['exact_checks'] += 1
             stage = 'watch'
             try:
-                row = watch(vid, fetch('https://www.youtube.com/watch?v=' + vid))
+                row = watch(vid, fetch('https://www.youtube.com/watch?v=' + vid),**options)
             except Exception:
                 pending.append(pending.pop(0))
                 raise
@@ -230,8 +242,8 @@ def grow(base, target, fetch=public_page, seconds=45):
                 waiting[vid] = int(time.time()) + 86400
                 result['pending_title_matches'] = result.get('pending_title_matches', 0) + 1
                 continue
-            if (not row or similar_programme(row,seen) or possible_repost(row, old + state['seeds'])
-                    or not list(archive_seeds(dict(seeds=[row])))):
+            if (not row or similar_programme(row,seen) or possible_repost(row, old + state['seeds'],**options)
+                    or not list(archive_seeds(dict(seeds=[row]),**options))):
                 deferred[vid] = int(time.time())+7*86400
                 continue
             state['seeds'].append(row)
@@ -263,30 +275,33 @@ def catalogue_history(base):
     return rows
 
 
-def shared_caption_terms(title):
+def shared_caption_terms(title, *, profile=None):
     # Remove common speaker and market words before comparing retitled
     # uploads by the same publisher. Keep terms within word boundaries.
     text = re.sub(r'https?://\S+|#[^#\n]+#|#[^#\s]+', ' ', title or '')
-    text = re.sub(r'林园|投资|股神|中国|股市|股票|理念|企业|就是|什么|为什么|公司|我们|市场|怎么|一个|[^一-龥]', ' ', text)
+    names = '|'.join(re.escape(a) for a in profile.aliases) if profile else '林园'
+    text = re.sub(names+r'|投资|股神|中国|股市|股票|理念|企业|就是|什么|为什么|公司|我们|市场|怎么|一个|[^一-龥]', ' ', text,flags=re.I if profile else 0)
     return {a+b for a,b in zip(text,text[1:]) if ' ' not in a+b}
 
 
-def possible_repost(row, history):
+def possible_repost(row, history, *, profile=None):
     from difflib import SequenceMatcher
+    options=dict(profile=profile) if profile else {}
+    names='|'.join(re.escape(re.sub(r'[\W_]+','',name)) for name in sorted(profile.aliases,key=len,reverse=True)) if profile else '林园'
     def normal(title):
         # Remove topic delimiters before punctuation. Otherwise a preceding
         # exclamation mark consumes the '#' and turns tags into shared prose.
         title = re.sub(r'https?://\S+|[@＠][^\s@＠]+', '', title or '')
-        title = re.sub(r'#([^#\n]+)#', lambda m: m[1] if '林园' in m[1] and len(m[1]) >= 9 else '', title)
+        title = re.sub(r'#([^#\n]+)#', lambda m: m[1] if (profile.title_allowed(m[1]) if profile else '林园' in m[1]) and len(m[1]) >= 9 else '', title)
         title = re.sub(r'[\W_]+', '', title)
-        return re.sub('林园|股神|完整版|高清修复版|最新|投资大师', '', title).casefold()
+        return re.sub(names+'|股神|完整版|高清修复版|最新|投资大师', '', title,flags=re.I if profile else 0).casefold()
     def headline(t):
         return re.sub(r'[\W_]+', '', re.sub(r'https?://\S+|#[^#]*#', '', t or ''))
     head = headline(row['title'])
     title = normal(row['title'])
     duration = row['duration_sec']
     publisher = row.get('author') if row.get('source') == 'youtube_video' else None
-    terms = shared_caption_terms(row['title']) if publisher else set()
+    terms = shared_caption_terms(row['title'],**options) if publisher else set()
     close_titles = set()
     for other in history:
         seconds = other.get('duration_sec') or 0
@@ -297,7 +312,7 @@ def possible_repost(row, history):
                         and other.get('author') == publisher and seconds == duration)
         if (publisher and (other.get('single_video_author') == publisher or same_uploader_hint)
                 and abs(duration-seconds) <= 1 and len(terms) >= 2
-                and len(terms & shared_caption_terms(other.get('title'))) >= 2):
+                and len(terms & shared_caption_terms(other.get('title'),**options)) >= 2):
             return True
         if not seconds and duration >= 600 and len(head) >= 16:
             # Public player captions can cut off in the middle of a word.
@@ -348,15 +363,17 @@ SINA_URL = re.compile(r'https://(?:k[.]sina[.]com[.]cn/article_[0-9]+_m[0-9a-z]+
                       r'video[.]sina[.]com[.]cn/p/finance/20[0-9-]+/detail-[a-z0-9]+[.]d[.]html)')
 
 
-def sina_candidate(title):
+def sina_candidate(title, *, profile=None):
+    if profile:
+        return relevant(title,profile=profile) and not re.search(r'冒充|假冒|仿冒|弟子|语录|合集|内部|音频|录音|AI配音',title)
     return relevant(title) and not re.search(
         '冒充林园|假冒林园|假林园|林园.{0,16}直播.{0,8}真相|林园.{0,18}仿冒账号|'
         '华林园|玉林园|弟子|语录|合集|内部|音频|录音|谁更像|投資解讀|极速版|AI配音', title)
 
 
-def sina_watch(url, author, fetch, *, expected_title=None):
+def sina_watch(url, author, fetch, *, expected_title=None, profile=None):
     from html import unescape
-    if not SINA_URL.fullmatch(url) or not author:
+    if not SINA_URL.fullmatch(url) or (not profile.author_allowed(author) if profile else not author):
         return None
     page = fetch(url)
     # Finance results can point at another representation of the same
@@ -364,7 +381,7 @@ def sina_watch(url, author, fetch, *, expected_title=None):
     if expected_title and (author not in page or expected_title[:10] not in unescape(page)):
         return None
     ids = set(re.findall(r"""["']?video_id["']?\s*:\s*["']?(\d{6,13})\b""", page))
-    if len(ids) != 1 or '林园' not in page:
+    if len(ids) != 1 or not (any(a.casefold() in page.casefold() for a in profile.aliases) if profile else '林园' in page):
         return None
     key = ids.pop()
     api = ('https://api.ivideo.sina.com.cn/public/video/play?appver=1.1&appname=h5VideoLog'
@@ -376,20 +393,29 @@ def sina_watch(url, author, fetch, *, expected_title=None):
     title = unescape(d.get('title') or '')
     length = str(d.get('length',''))
     if (str(d.get('video_id')) != key or d.get('is_drm') or not d.get('videos')
-            or not length.isdigit() or not 20000 <= int(length) <= 5400000 or not sina_candidate(title)):
+            or not length.isdigit() or not 20000 <= int(length) <= 5400000 or not sina_candidate(title,**(dict(profile=profile) if profile else {}))):
         return None
     return dict(id=key, media_id=key, source='sina_video', title=title, author=author,
                 url=url, duration_sec=int(length)/1000, metadata_verified=True,
                 checked_at=datetime.now(timezone.utc).isoformat(), media_verified=False,
                 rights_status='not_determined', source_role='catalog_only', direct_dispatch=False,
-                evidence='sina_public_player_video_id_title_duration_v1')
+                evidence='sina_public_player_video_id_title_duration_v1',
+                **(dict(profile=profile.id,editorial_approved=False) if profile else {}))
 
 
 SINA_TOPICS = ('价值投资', '茅台', '股东大会', '大健康', '访谈', '演讲', '可转债', '牛市',
                '投资者', '牛市初期', '市场', '老龄化', '医药', '估值', '私募', '分红')
 
 
-def grow_sina(base, target, fetch=public_page, seconds=40):
+def grow_sina(base, target, fetch=public_page, seconds=40, *, profile=None):
+    options=dict(profile=profile) if profile else {}
+    topics=profile.queries if profile else SINA_TOPICS
+    speaker=profile.display_name if profile else '林园'
+    if profile:
+        from source_profile import require_review_workspace
+        base=require_review_workspace(base,profile)
+        if fetch is public_page:
+            raise ValueError('explicit permitted review fetcher required')
     path = Path(base)/'public_video_seeds.json'
     report = dict(added_count=0, exact_checks=0, production_dispatch=False)
     if seconds < 21:
@@ -399,7 +425,7 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
     scan = state.setdefault('sina_scan', {})
     if scan.get('cooldown_until',0) > time.time():
         return dict(report, paused_until=scan['cooldown_until'])
-    remaining = target-census(base)['total']
+    remaining = target-census(base,**options)['total']
     if remaining <= 0:
         return report
     configs = json.loads((Path(base)/'monitor_v2_config.json').read_text())
@@ -415,10 +441,10 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
             # so a targeted search never skips a page of the general archive.
             topic = None
             if not pending and scan.pop('topic_next', False):
-                index = scan.get('topic_index', 0) % len(SINA_TOPICS)
-                topic = SINA_TOPICS[index]
-                scan['topic_index'] = (index+1) % len(SINA_TOPICS)
-            query = '林园 ' + topic if topic else '林园'
+                index = scan.get('topic_index', 0) % len(topics)
+                topic = topics[index]
+                scan['topic_index'] = (index+1) % len(topics)
+            query = (topic if profile else speaker + ' ' + topic) if topic else speaker
             page = scan.get('topic_pages', {}).get(topic, 1) if topic else scan.get('page', 1)
             report.update(page=page, query=query)
             response=json.loads(fetch('https://search.sina.com.cn/api/videos?q='+quote(query)+
@@ -433,7 +459,7 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
                 finance = re.fullmatch(r'https://cj[.]sina[.]com[.]cn/articles/view/([0-9]+)/(m[0-9a-z]+)', url)
                 if finance:
                     url = f'https://k.sina.com.cn/article_{finance[1]}_{finance[2]}.html'
-                if url not in skip and SINA_URL.fullmatch(url) and author and sina_candidate(title):
+                if url not in skip and SINA_URL.fullmatch(url) and author and sina_candidate(title,**options):
                     pending.append([url,author,title[:10]] if finance else [url,author])
                     skip.add(url)
             if topic:
@@ -452,21 +478,21 @@ def grow_sina(base, target, fetch=public_page, seconds=40):
             url,author,*heading=pending[0]
             report['exact_checks']+=1
             try:
-                row=sina_watch(url,author,fetch,expected_title=heading[0] if heading else None)
+                row=sina_watch(url,author,fetch,expected_title=heading[0] if heading else None,**options)
             except Exception:
                 scan['retry_last'] = url
                 raise
             pending.pop(0)
             seen[url]=int(time.time())+7*86400
-            if (not row or row['id'] in ids or possible_repost(row,history)
-                    or not list(archive_seeds(dict(seeds=[row])))):
+            if (not row or row['id'] in ids or possible_repost(row,history,**options)
+                    or not list(archive_seeds(dict(seeds=[row]),**options))):
                 continue
             state['seeds'].append(row)
             ids.add(row['id'])
             history.append(row)
             report['added_count']+=1
             write_json(path,state)
-        if not pending and not report['added_count'] and report.get('query') == '林园':
+        if not pending and not report['added_count'] and report.get('query') == speaker:
             scan['topic_next'] = True
     except Exception as exc:
         scan['cooldown_until']=int(time.time())+3600

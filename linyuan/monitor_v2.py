@@ -907,7 +907,7 @@ class WeiboSearchSource(Source):
                 self.partial_items=self._items(statuses)
         return self._items(statuses)
 
-    def _items(self, statuses):
+    def _items(self, statuses, *, profile=None):
         """The same actual API metadata rules apply to search and exact links."""
         items, seen, dropped = [], set(), 0
         for s in statuses:
@@ -915,7 +915,7 @@ class WeiboSearchSource(Source):
             text = re.sub(r"<[^>]+>", "", s.get("text_raw") or s.get("text") or "").strip()
             if not mid or not text or len(text) < 5 or mid in seen:
                 continue
-            if not self._relevant(text):
+            if not (profile.title_allowed(text.split("//@", 1)[0]) if profile else self._relevant(text)):
                 dropped += 1
                 continue
             seen.add(mid)

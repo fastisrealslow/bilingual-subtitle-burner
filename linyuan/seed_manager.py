@@ -131,7 +131,7 @@ def add_seeds(kind, raw_items):
             "invalid": invalid, "total": total, "file": path.name}
 
 
-def archive_seeds(config, base=None):
+def archive_seeds(config, base=None, *, profile=None):
     """Yield distinct, documented public video identities for catalogue intake."""
     hosts = {
         'youtube_video': ('www.youtube.com',),
@@ -173,7 +173,7 @@ def archive_seeds(config, base=None):
                 or not page.path.strip('/') or row.get('metadata_verified') is not True
                 or not row.get('evidence') or not row.get('author') or not row.get('id')
                 or row.get('source_role') != 'catalog_only' or row.get('direct_dispatch') is not False
-                or '林园' not in row.get('title', '') or type(duration) not in (float, int)
+                or (row.get('profile') != profile.id or not profile.title_allowed(row.get('title','')) if profile else '林园' not in row.get('title', '')) or type(duration) not in (float, int)
                 or not 20 <= duration <= 5400 or not re.fullmatch(r'[\w.-]{5,150}', key[1] or '')
                 or key in seen):
             continue
@@ -181,7 +181,7 @@ def archive_seeds(config, base=None):
         yield row
 
 
-def publisher_counts(configs, base=None):
+def publisher_counts(configs, base=None, *, profile=None):
     """Count only independently identified publisher videos, never feed URLs."""
     providers = {
         'p5w_video': ('p5w', r'https://www\.p5w\.net/v/ip/typyq/20\d{4}/t20\d{6}_\d+\.htm',
@@ -192,10 +192,10 @@ def publisher_counts(configs, base=None):
     roots = {}
     for config in configs:
         if config.get('type') == 'publisher_catalog':
-            for row in archive_seeds(config, base):
+            for row in archive_seeds(config, base, **(dict(profile=profile) if profile else {})):
                 roots.setdefault(row['source'].removesuffix('_video'), set()).add(row['media_id'])
             continue
-        if config.get('type') not in providers:
+        if profile or config.get('type') not in providers:
             continue
         name, page, media, evidence = providers[config['type']]
         for seed in config.get('seeds', []):
