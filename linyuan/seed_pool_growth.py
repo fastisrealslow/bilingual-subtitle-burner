@@ -527,7 +527,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None, pro
     topics = profile.queries if profile else WEIBO_TOPICS
     core_archives = profile.archive_queries if profile else WEIBO_ARCHIVES
     extras = profile.broad_archive_queries if profile else WEIBO_EXTRA_ARCHIVES
-    before = census(base)
+    before = census(base, **options)
     report = dict(provider='weibo', target=target, before=before['total'], added_count=0,
         accepted_mp4_count=0, rights_approved_count=0, production_dispatch=False, errors=[])
     if profile:
@@ -549,7 +549,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None, pro
     configs = json.loads((base/'monitor_v2_config.json').read_text())
     for config in configs:
         if config['type'] == 'publisher_catalog':
-            history.extend(archive_seeds(config, base))
+            history.extend(archive_seeds(config, base, **options))
         elif config['type'] in ('p5w_video', 'tencent_live'):
             for original in config.get('seeds', []):
                 if publisher_counts([dict(type=config['type'], seeds=[original])]):
@@ -654,7 +654,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None, pro
     for lead in chain(priority, tail):
         if report['exact_checks']:
             time.sleep(1)
-        if time.monotonic() >= deadline or census(base)['total'] >= target:
+        if time.monotonic() >= deadline or census(base, **options)['total'] >= target:
             break
         report['exact_checks'] += 1
         report['long_checks'] = report.get('long_checks',0)+int(lead['duration']>=900)
@@ -665,7 +665,7 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None, pro
                     or (row['duration_sec'] >= 900 and distinct_headline(row['title']) in unknown_duration_titles)
                     or (re.search('天玉|全景网', row['title']) and any(
                         abs(row['duration_sec'] - seconds) <= 1 for seconds in tianyu_lengths))
-                    or possible_repost(row, history)):
+                    or possible_repost(row, history, **options)):
                 duplicate_mids_checked.add(lead['mid'])
                 report.setdefault('duplicate_video_count', 0)
                 report['duplicate_video_count'] += 1
@@ -740,28 +740,37 @@ def grow_weibo(base=BASE, *, target=TARGET, limit=WEIBO_LIMIT, session=None, pro
                                   if r['mid'] not in ids and attempts.get(r['mid'], {}).get('next_check_at', 0) <= now]
         report['topic_pending'] = len(state['topic_pending'])
         write_json(path, state)
-    report['after'] = census(base)['total']
+    report['after'] = census(base, **options)['total']
     return report
 
 
-def run(base=BASE, *, target=TARGET, limit=48, profile=None, review_weibo_session=None):
+def run(base=BASE, *, target=TARGET, limit=48, profile=None, review_weibo_session=None, review_archive_fetch=None):
     """Provider cooldowns stay independent; the six-worker producer is untouched."""
     base = Path(base)
     if profile:
         from source_profile import require_review_workspace
         base = require_review_workspace(base, profile)
-        before = census(base)
+        before = census(base,profile=profile)
         providers = {}
+        from public_video_archive import grow, grow_sina
+        fetchers=review_archive_fetch or {}
+        if set(fetchers)-{"youtube","sina"}:
+            raise ValueError("unsupported review archive provider")
         for name, call in (
             ('bilibili', lambda: bilibili.run(base,target=target,limit=limit,profile=profile)),
             ('weibo', lambda: grow_weibo(base,target=target,limit=limit,session=review_weibo_session,profile=profile)
              if review_weibo_session is not None else dict(added_count=0,status='review_access_not_configured')),
+            ('public_archive', lambda: grow(base,target,fetch=fetchers['youtube'],profile=profile)
+             if 'youtube' in fetchers else dict(added_count=0,status='review_access_not_configured')),
+            ('sina_archive', lambda: grow_sina(base,target,fetch=fetchers['sina'],profile=profile)
+             if 'sina' in fetchers else dict(added_count=0,status='review_access_not_configured')),
+            ('paper_archive', lambda: dict(added_count=0,status='person_publisher_tag_not_configured')),
         ):
             try:
                 providers[name] = call()
             except Exception as exc:
                 providers[name] = dict(added_count=0,error=type(exc).__name__)
-        after = census(base)
+        after = census(base,profile=profile)
         return dict(profile=profile.id,target=target,baseline=before,after=after,
             added_count=after['total']-before['total'],providers=providers,
             accepted_mp4_count=0,rights_approved_count=0,production_dispatch=False,

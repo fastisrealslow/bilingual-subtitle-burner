@@ -501,8 +501,9 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
     archive_queries = profile.archive_queries if profile else ARCHIVE_QUERIES
     broad_queries = profile.broad_archive_queries if profile else BROAD_ARCHIVE_QUERIES
     interview_queries = profile.interview_queries if profile else INTERVIEW_QUERIES
+    census_options = dict(profile=profile) if profile else {}
     deadline = time.monotonic() + 210
-    before = census(base)
+    before = census(base, **census_options)
     roots = existing_roots(base)
     remaining = max(0, target - before['total'])
     report = dict(baseline=before, target=target, accepted_mp4_count=0,
@@ -729,7 +730,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         reason for lead in pending.values() if (reason:=exclude(lead))))
     report['pending_eligible_lead_count']=sum(exclude(lead) is None for lead in pending.values())
     if report.get('verification_paused'):
-        report.update(after=census(base),pending_lead_count=len(pending))
+        report.update(after=census(base, **census_options),pending_lead_count=len(pending))
         return report
     candidates = sorted((r for r in pending.values()
                          if float(r.get('verification_retry_after') or 0) <= time.time()
@@ -853,7 +854,7 @@ def run(base=BASE, *, target=inventory_targets.SEED_TARGET, limit=48, search=Tru
         pending_eligible_lead_count=sum(exclude(lead) is None for lead in pending.values()),
         roles=dict(Counter(r['source_role'] for r in added)),
         new_long_parent_count=sum(any(p['duration'] >= 900 for p in r['pages']) for r in added),
-        verification=dict(Counter(r['status'] for r in rows)), after=census(base))
+        verification=dict(Counter(r['status'] for r in rows)), after=census(base, **census_options))
     failed=[r for r in rows if r['status']!='verified_metadata']
     # Provider availability is not a media-quality rejection. Keep safe codes,
     # never response bodies, credentials, or a failed lead's rights approval.

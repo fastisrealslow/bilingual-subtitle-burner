@@ -19,7 +19,8 @@ def initialize(base, profile):
     if base.is_symlink() or base.resolve() == ROOT.parent or ROOT.parent in base.resolve().parents:
         raise ValueError('review workspace must be outside the production checkout')
     if base.exists() and any(base.iterdir()):
-        return require_review_workspace(base, profile)
+        base=require_review_workspace(base, profile)
+        return initialize_archive(base)
     base.mkdir(parents=True, exist_ok=True)
     for name,key in [('douyin','urls'),('haokan','vids'),('netease','vcodes'),
                      ('yicai','ids'),('weibo','urls'),('bilibili','seeds')]:
@@ -32,7 +33,19 @@ def initialize(base, profile):
                    'publish_time TEXT, extra TEXT)')
     write_json(base / '.source-profile-review.json',
                {'schema':1,'profile':profile.id,'production_enabled':False})
-    return require_review_workspace(base, profile)
+    return initialize_archive(require_review_workspace(base, profile))
+
+
+def initialize_archive(base):
+    path=base/'public_video_seeds.json'
+    config_path=base/'monitor_v2_config.json'
+    configs=json.loads(config_path.read_text())
+    if not path.exists():
+        write_json(path,{'seeds':[]})
+    if not any(c.get('type')=='publisher_catalog' for c in configs):
+        configs.append({'type':'publisher_catalog','archive_file':'public_video_seeds.json'})
+        write_json(config_path,configs)
+    return base
 
 
 def main():

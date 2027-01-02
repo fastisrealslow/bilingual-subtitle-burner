@@ -172,3 +172,56 @@ def test_shared_pool_entry_reports_review_provider_without_session(tmp_path,monk
     assert r['providers']['weibo']['status']=='review_access_not_configured'
     assert r['profile']=='munger' and r['added_count']==0 and not r['production_dispatch']
     assert r['accepted_mp4_count']==0
+
+
+def test_native_publisher_discovery_and_exact_metadata_profiles(tmp_path,monkeypatch):
+    import public_video_archive as arch
+    from seed_campaign import census
+    base=initialize(tmp_path/'m',PROFILE)
+    monkeypatch.setattr(arch.time,'sleep',lambda _:None)
+    vid='abCde_f-G01'; other='12345678900'
+    url='https://k.sina.com.cn/article_123456_m1def45.html'
+    calls=[]
+    def yt(u):
+        calls.append(u)
+        if '/results?' in u:
+            return 'var ytInitialData = '+json.dumps(dict(contents=dict(items=[
+                dict(videoRenderer=dict(videoId=vid,title=dict(runs=[dict(text='Charlie Munger full interview')]))),
+                dict(videoRenderer=dict(videoId=other,title=dict(runs=[dict(text='林园访谈')])))])))
+        assert u.endswith(vid)
+        return 'ytInitialPlayerResponse = '+json.dumps(dict(playabilityStatus=dict(status='OK'),
+            videoDetails=dict(videoId=vid,title='Charlie Munger full interview',author='访谈制作者',
+                             channelId='channel',lengthSeconds='1200'),streamingData=dict(url='NOT_PERSISTED')))
+    def sina(u):
+        if 'search.sina' in u:
+            return json.dumps(dict(code=0,data=dict(list=[dict(url=url,title='芒格 投资对话',media_show='采访机构')])))
+        if u==url:
+            return '芒格 投资对话 video_id:123456789,'
+        return json.dumps(dict(code=1,data=dict(video_id='123456789',title='芒格 投资对话',length=1800000,
+                                                videos=[{'url':'NOT_PERSISTED'}])))
+    assert arch.grow(base,10,yt,profile=PROFILE)['added_count']==1
+    assert len(calls)==2 and '林园' not in calls[0]
+    assert arch.grow_sina(base,10,sina,profile=PROFILE)['added_count']==1
+    assert census(base,profile=PROFILE)['counts']['youtube']==1
+    assert census(base,profile=PROFILE)['counts']['sina']==1
+    rows=json.loads((base/'public_video_seeds.json').read_text())['seeds']
+    assert all(r['profile']=='munger' and not r['direct_dispatch'] and not r['media_verified']
+               and not r['editorial_approved'] and r['rights_status']=='not_determined' for r in rows)
+    assert 'NOT_PERSISTED' not in (base/'public_video_seeds.json').read_text()
+    # The existing Lin Yuan admission path cannot count these review-only records.
+    assert census(base)['total']==0
+    with pytest.raises(ValueError,match='explicit permitted review fetcher'):
+        arch.grow(base,10,profile=PROFILE)
+
+
+def test_archive_provider_cooldown_does_not_poison_other_provider(tmp_path,monkeypatch):
+    import public_video_archive as arch
+    base=initialize(tmp_path/'m',PROFILE)
+    calls=[]
+    def blocked(url):
+        calls.append(url)
+        raise HTTPError(url,403,'restricted',{},None)
+    assert arch.grow_sina(base,10,blocked,profile=PROFILE)['error']=='HTTPError'
+    assert arch.grow_sina(base,10,blocked,profile=PROFILE)['paused_until']
+    assert len(calls)==1
+    assert 'cooldown_until' not in json.loads((base/'public_video_seeds.json').read_text())

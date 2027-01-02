@@ -40,7 +40,15 @@ share state, and the same native engine rejects unrelated titles, independently
 verifies series episodes, persists its cursor, stops on restrictions and never
 promotes research metadata into production stock.
 
+Phase three wires the native YouTube public metadata and Sina public player
+metadata search/dedup paths into the same pool. Review callers must supply
+an explicitly permitted fetcher. No Lin Yuan playlist or channels are reused
+for another person; no streaming URL, credentials, playback manifest or media
+bytes are persisted. The exact metadata identity tests are offline fixtures.
+The Paper requires a separately verified person-specific publisher tag; review
+reports it as not configured instead of borrowing Lin Yuan's tag.
+
 Remaining: parameterize other existing provider-specific discovery/admission
-routes (publisher archives and other native providers), unify
+routes (The Paper, other native publishers/seed refresh), unify
 download/admission against authorized actual source media, verify four
 real Munger clips and run full production regression before any deployment.

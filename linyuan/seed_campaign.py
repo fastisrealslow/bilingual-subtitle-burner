@@ -23,7 +23,7 @@ NO_MEDIA = re.compile(r'纯音频|纯录音|会议录音|音频版|录音版|文
     r'林园(?:好友|朋友|徒弟|粉丝)|林园与散户乙')
 
 
-def census(base=BASE):
+def census(base=BASE, *, profile=None):
     """Count unique parent videos, not collection parts or reference videos."""
     counts = {}
     for kind, filename, key in (
@@ -41,7 +41,7 @@ def census(base=BASE):
     roots = set()
     from seed_manager import publisher_counts
     configs = json.loads((base / 'monitor_v2_config.json').read_text())
-    counts.update(publisher_counts(configs, base))
+    counts.update(publisher_counts(configs, base, **(dict(profile=profile) if profile else {})))
     for config in configs:
         if config['type'] not in {'bilibili_collection', 'bilibili_series'}:
             continue
